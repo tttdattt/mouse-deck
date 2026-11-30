@@ -41,7 +41,7 @@ Standard wireless mice only report coarse 1% battery steps with non-linear LiPo 
 ## Supported Hardware
 
 - **Verified**: Standard **LAMZU MAYA** (300 mAh battery, 8K wireless receiver / USB wired).
-- **Other Models** (e.g., MAYA X / MAYA Fnatic / Atlantis): Not verified. HID protocols or battery capacities may differ.
+- **Other Models** (e.g., **MAYA V2**, MAYA X, MAYA Fnatic, Atlantis): **Not supported (compatibility not verified)**. USB PIDs, HID protocols, or battery capacities may differ.
 
 ---
 
@@ -111,7 +111,7 @@ Released under the [MIT License](./LICENSE).
 ## 対応機種
 
 - **動作確認済み**: 標準版 **LAMZU MAYA**（300 mAh / 8K レシーバー・有線接続）
-- ※ MAYA X など別モデルではバッテリー容量や通信仕様が異なる場合があり、動作保証外です。
+- **その他のモデル（新型 MAYA V2・MAYA X など）**: **未対応（実機での互換性は未確認）**です。USB ID・通信仕様・バッテリー容量が異なる可能性があり、動作保証外となります。
 
 ## 免責事項・ライセンス
 
