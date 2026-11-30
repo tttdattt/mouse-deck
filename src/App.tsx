@@ -1,0 +1,1002 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  DeviceSettings,
+  MacroSlot,
+  MouseHubState,
+  MouseTelemetry,
+  ProfileConfig,
+  ProfileId,
+  SaveStatus,
+  TabId,
+} from './types/mouse';
+import { isTauriRuntime, listenTauriEvent, mouseApi } from './services/mouseApi';
+import { Header } from './components/Header';
+import { HomeView } from './components/HomeView';
+import { BatteryView } from './components/BatteryView';
+import { ButtonsView } from './components/ButtonsView';
+import { MacroView } from './components/MacroView';
+import { SettingsView } from './components/SettingsView';
+import {
+  WelcomeModal,
+  hasCompletedOnboarding,
+  markOnboardingCompleted,
+} from './components/WelcomeModal';
+import { UserGuideModal } from './components/UserGuideModal';
+import { Language, useI18n } from './i18n';
+
+const PROFILE_SYNC_DEBOUNCE_MS = 180;
+const SETTINGS_SYNC_DEBOUNCE_MS = 150;
+const HYDRATION_RETRY_MS = 2500;
+
+export default function App() {
+  const { t } = useI18n();
+  const isTauri = isTauriRuntime();
+  const [hubState, setHubState] = useState<MouseHubState>(() => mouseApi.loadState());
+  const [isHydrated, setIsHydrated] = useState<boolean>(() => !isTauri);
+  const [hasRealTelemetry, setHasRealTelemetry] = useState<boolean>(() => !isTauri);
+
+  const isHydratedRef = useRef<boolean>(!isTauri);
+  isHydratedRef.current = isHydrated;
+
+  const activeProfileIdRef = useRef<ProfileId>(hubState.activeProfileId);
+  activeProfileIdRef.current = hubState.activeProfileId;
+
+  const mountedRef = useRef<boolean>(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const [activeTab, setActiveTab] = useState<TabId>('Home');
+  const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(() => !hasCompletedOnboarding());
+  const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
+  const [guideInitialLang, setGuideInitialLang] = useState<Language | undefined>(undefined);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
+  const [savePulseKey, setSavePulseKey] = useState<number>(1);
+  const saveTimerRef = useRef<number | null>(null);
+  const saveRequestIdRef = useRef<number>(0);
+
+  // Sync trigger states (incremented only by local user actions, never by Tauri events)
+  const [profileSyncSignal, setProfileSyncSignal] = useState<{
+    seq: number;
+    immediate: boolean;
+    profileId?: ProfileId;
+  }>({ seq: 0, immediate: false });
+  const [macroSyncSignal, setMacroSyncSignal] = useState<{ seq: number; slotId: number }>({
+    seq: 0,
+    slotId: 0,
+  });
+  const [settingsSyncSeq, setSettingsSyncSeq] = useState<number>(0);
+
+  const lastHandledProfileSeqRef = useRef<number>(0);
+  const lastHandledMacroSeqRef = useRef<number>(0);
+  const lastHandledSettingsSeqRef = useRef<number>(0);
+
+  // Debounce + single-flight serialization refs for syncProfileToDevice
+  const profileDebounceTimerRef = useRef<number | null>(null);
+  const profileSyncInFlightRef = useRef<boolean>(false);
+  const pendingProfileToSyncRef = useRef<ProfileConfig | null>(null);
+
+  // Debounce + single-flight serialization refs for updateDeviceSettings
+  const settingsDebounceTimerRef = useRef<number | null>(null);
+  const settingsSyncInFlightRef = useRef<boolean>(false);
+  const pendingSettingsToSyncRef = useRef<DeviceSettings | null>(null);
+
+  // Monotonic state revision counters to prevent stale fetchHubState() / fetchTelemetry() overwrites
+  const stateRevisionRef = useRef<number>(0);
+  const sliceRevisionRef = useRef<{
+    telemetry: number;
+    activeProfileId: number;
+    macros: number;
+    settings: number;
+    profiles: Record<ProfileId, number>;
+  }>({
+    telemetry: 0,
+    activeProfileId: 0,
+    macros: 0,
+    settings: 0,
+    profiles: { 1: 0, 2: 0, 3: 0 },
+  });
+
+  // Hydration dedupe + reconnect detection refs
+  const hydrateInFlightRef = useRef<Promise<boolean> | null>(null);
+  const prevConnectedRef = useRef<boolean | null>(null);
+  const retryTimerRef = useRef<number | null>(null);
+
+  const activeProfile = hubState.profiles[hubState.activeProfileId];
+  const isCompletelyDisconnected =
+    !hubState.telemetry.dongleConnected && !hubState.telemetry.wiredConnected;
+
+  useEffect(() => {
+    if (!isTauri) {
+      mouseApi.saveState(hubState);
+    }
+  }, [hubState, isTauri]);
+
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+      }
+      if (profileDebounceTimerRef.current !== null) {
+        window.clearTimeout(profileDebounceTimerRef.current);
+      }
+      if (settingsDebounceTimerRef.current !== null) {
+        window.clearTimeout(settingsDebounceTimerRef.current);
+      }
+      if (retryTimerRef.current !== null) {
+        window.clearTimeout(retryTimerRef.current);
+      }
+    };
+  }, []);
+
+  const hydrateFromDevice = useCallback(
+    async (options?: { scheduleRetryOnError?: boolean }): Promise<boolean> => {
+      if (!isTauri) return true;
+      if (hydrateInFlightRef.current) {
+        return hydrateInFlightRef.current;
+      }
+
+      const task = (async () => {
+        const rev = stateRevisionRef.current;
+        const snapRevs = {
+          telemetry: sliceRevisionRef.current.telemetry,
+          activeProfileId: sliceRevisionRef.current.activeProfileId,
+          macros: sliceRevisionRef.current.macros,
+          settings: sliceRevisionRef.current.settings,
+          profiles: { ...sliceRevisionRef.current.profiles },
+        };
+
+        try {
+          const freshState = await mouseApi.fetchHubState();
+          if (!mountedRef.current) return false;
+
+          if (retryTimerRef.current !== null) {
+            window.clearTimeout(retryTimerRef.current);
+            retryTimerRef.current = null;
+          }
+
+          isHydratedRef.current = true;
+          setHasRealTelemetry(true);
+          setIsHydrated(true);
+
+          if (stateRevisionRef.current === rev) {
+            prevConnectedRef.current = Boolean(
+              freshState.telemetry.dongleConnected || freshState.telemetry.wiredConnected
+            );
+            setHubState(freshState);
+          } else {
+            // Merge only slices that have not received newer events or local edits while fetchHubState() was in flight
+            const curRevs = sliceRevisionRef.current;
+            const telemetryUnchanged = curRevs.telemetry === snapRevs.telemetry;
+            if (telemetryUnchanged) {
+              prevConnectedRef.current = Boolean(
+                freshState.telemetry.dongleConnected || freshState.telemetry.wiredConnected
+              );
+            }
+            setHubState((prev) => ({
+              telemetry: telemetryUnchanged ? freshState.telemetry : prev.telemetry,
+              activeProfileId:
+                curRevs.activeProfileId === snapRevs.activeProfileId
+                  ? freshState.activeProfileId
+                  : prev.activeProfileId,
+              profiles: {
+                1:
+                  curRevs.profiles[1] === snapRevs.profiles[1]
+                    ? freshState.profiles[1]
+                    : prev.profiles[1],
+                2:
+                  curRevs.profiles[2] === snapRevs.profiles[2]
+                    ? freshState.profiles[2]
+                    : prev.profiles[2],
+                3:
+                  curRevs.profiles[3] === snapRevs.profiles[3]
+                    ? freshState.profiles[3]
+                    : prev.profiles[3],
+              },
+              macros: curRevs.macros === snapRevs.macros ? freshState.macros : prev.macros,
+              settings: curRevs.settings === snapRevs.settings ? freshState.settings : prev.settings,
+            }));
+          }
+          return true;
+        } catch {
+          if (!mountedRef.current) return false;
+
+          try {
+            const telemetry = await mouseApi.fetchTelemetry();
+            if (
+              mountedRef.current &&
+              telemetry &&
+              sliceRevisionRef.current.telemetry === snapRevs.telemetry
+            ) {
+              prevConnectedRef.current = Boolean(
+                telemetry.dongleConnected || telemetry.wiredConnected
+              );
+              setHasRealTelemetry(true);
+              setHubState((prev) => ({
+                ...prev,
+                telemetry,
+              }));
+            }
+          } catch {
+            // Keep waiting for telemetry event or next retry
+          }
+
+          if (
+            options?.scheduleRetryOnError &&
+            mountedRef.current &&
+            !isHydratedRef.current
+          ) {
+            if (retryTimerRef.current !== null) {
+              window.clearTimeout(retryTimerRef.current);
+            }
+            retryTimerRef.current = window.setTimeout(() => {
+              retryTimerRef.current = null;
+              if (mountedRef.current && !isHydratedRef.current) {
+                void hydrateFromDevice({ scheduleRetryOnError: true });
+              }
+            }, HYDRATION_RETRY_MS);
+          }
+
+          return false;
+        } finally {
+          hydrateInFlightRef.current = null;
+        }
+      })();
+
+      hydrateInFlightRef.current = task;
+      return task;
+    },
+    [isTauri]
+  );
+
+  // Tauri startup: register all 4 event listeners via Promise.allSettled BEFORE fetchHubState()
+  useEffect(() => {
+    if (!isTauri) return;
+
+    let cancelled = false;
+    const unlisteners: Array<() => void> = [];
+
+    const setupTauriBridge = async () => {
+      const results = await Promise.allSettled([
+        listenTauriEvent<MouseTelemetry>('telemetry-updated', (telemetry) => {
+          if (cancelled || !mountedRef.current) return;
+          stateRevisionRef.current += 1;
+          sliceRevisionRef.current.telemetry += 1;
+          const nowConnected = Boolean(
+            telemetry.dongleConnected || telemetry.wiredConnected
+          );
+          const wasConnected = prevConnectedRef.current;
+          prevConnectedRef.current = nowConnected;
+          setHasRealTelemetry(true);
+          setHubState((prev) => ({
+            ...prev,
+            telemetry,
+          }));
+
+          if (
+            (wasConnected === false && nowConnected) ||
+            (!isHydratedRef.current && nowConnected)
+          ) {
+            void hydrateFromDevice({ scheduleRetryOnError: true });
+          }
+        }),
+        listenTauriEvent<ProfileConfig>('profile-updated', (profile) => {
+          if (cancelled || !mountedRef.current) return;
+          stateRevisionRef.current += 1;
+          sliceRevisionRef.current.profiles[profile.id] =
+            (sliceRevisionRef.current.profiles[profile.id] ?? 0) + 1;
+          setHubState((prev) => ({
+            ...prev,
+            profiles: {
+              ...prev.profiles,
+              [profile.id]: profile,
+            },
+          }));
+        }),
+        listenTauriEvent<{ profileId: ProfileId; activeStageIndex: number }>(
+          'active-dpi-changed',
+          ({ profileId, activeStageIndex }) => {
+            if (cancelled || !mountedRef.current) return;
+            activeProfileIdRef.current = profileId;
+            stateRevisionRef.current += 1;
+            sliceRevisionRef.current.activeProfileId += 1;
+            sliceRevisionRef.current.profiles[profileId] =
+              (sliceRevisionRef.current.profiles[profileId] ?? 0) + 1;
+            setHubState((prev) => {
+              const target = prev.profiles[profileId];
+              if (!target) {
+                return {
+                  ...prev,
+                  activeProfileId: profileId,
+                };
+              }
+              return {
+                ...prev,
+                activeProfileId: profileId,
+                profiles: {
+                  ...prev.profiles,
+                  [profileId]: {
+                    ...target,
+                    activeStageIndex,
+                  },
+                },
+              };
+            });
+          }
+        ),
+        listenTauriEvent<DeviceSettings>('settings-updated', (settings) => {
+          if (cancelled || !mountedRef.current) return;
+          stateRevisionRef.current += 1;
+          sliceRevisionRef.current.settings += 1;
+          setHubState((prev) => ({
+            ...prev,
+            settings,
+          }));
+        }),
+      ]);
+
+      for (const result of results) {
+        if (result.status === 'fulfilled') {
+          if (cancelled) {
+            try {
+              result.value();
+            } catch {
+              // Ignore unlisten errors on teardown
+            }
+          } else {
+            unlisteners.push(result.value);
+          }
+        }
+      }
+
+      if (cancelled) return;
+      await hydrateFromDevice({ scheduleRetryOnError: true });
+    };
+
+    void setupTauriBridge();
+
+    return () => {
+      cancelled = true;
+      if (retryTimerRef.current !== null) {
+        window.clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
+      for (const unlisten of unlisteners) {
+        try {
+          unlisten();
+        } catch {
+          // Ignore unlisten errors on teardown
+        }
+      }
+    };
+  }, [isTauri, hydrateFromDevice]);
+
+  const triggerSaveFeedback = useCallback(
+    <T,>(
+      syncPromise: Promise<T>,
+      options?: { rollbackOnError?: boolean }
+    ): Promise<boolean> => {
+      const reqId = ++saveRequestIdRef.current;
+
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+
+      setSaveStatus('saving');
+      setSavePulseKey((k) => k + 1);
+
+      return syncPromise
+        .then((result) => {
+          const isOkFalse =
+            typeof result === 'object' &&
+            result !== null &&
+            'ok' in result &&
+            (result as { ok?: unknown }).ok === false;
+
+          if (isOkFalse) {
+            if (mountedRef.current && reqId === saveRequestIdRef.current) {
+              setSaveStatus('error');
+              setSavePulseKey((k) => k + 1);
+            }
+            if (
+              options?.rollbackOnError &&
+              isTauri &&
+              mountedRef.current &&
+              reqId === saveRequestIdRef.current
+            ) {
+              void hydrateFromDevice({ scheduleRetryOnError: false });
+            }
+            return false;
+          }
+
+          if (mountedRef.current && reqId === saveRequestIdRef.current) {
+            saveTimerRef.current = window.setTimeout(() => {
+              saveTimerRef.current = null;
+              if (mountedRef.current && reqId === saveRequestIdRef.current) {
+                setSaveStatus('saved');
+                setSavePulseKey((k) => k + 1);
+              }
+            }, 320);
+          }
+          return true;
+        })
+        .catch(() => {
+          if (mountedRef.current && reqId === saveRequestIdRef.current) {
+            setSaveStatus('error');
+            setSavePulseKey((k) => k + 1);
+          }
+          if (
+            options?.rollbackOnError &&
+            isTauri &&
+            mountedRef.current &&
+            reqId === saveRequestIdRef.current
+          ) {
+            void hydrateFromDevice({ scheduleRetryOnError: false });
+          }
+          return false;
+        });
+    },
+    [isTauri, hydrateFromDevice]
+  );
+
+  // Single-flight serialized sender for syncProfileToDevice
+  const flushProfileSync = useCallback(async () => {
+    if (profileSyncInFlightRef.current) return;
+
+    const nextProfile = pendingProfileToSyncRef.current;
+    if (!nextProfile) return;
+
+    pendingProfileToSyncRef.current = null;
+    profileSyncInFlightRef.current = true;
+
+    try {
+      await triggerSaveFeedback(mouseApi.syncProfileToDevice(nextProfile), {
+        rollbackOnError: true,
+      });
+    } finally {
+      profileSyncInFlightRef.current = false;
+      if (mountedRef.current && pendingProfileToSyncRef.current !== null) {
+        void flushProfileSync();
+      }
+    }
+  }, [triggerSaveFeedback]);
+
+  const scheduleProfileSync = useCallback(
+    (profile: ProfileConfig, immediate: boolean) => {
+      pendingProfileToSyncRef.current = profile;
+
+      if (profileDebounceTimerRef.current !== null) {
+        window.clearTimeout(profileDebounceTimerRef.current);
+        profileDebounceTimerRef.current = null;
+      }
+
+      if (immediate) {
+        void flushProfileSync();
+      } else {
+        profileDebounceTimerRef.current = window.setTimeout(() => {
+          profileDebounceTimerRef.current = null;
+          void flushProfileSync();
+        }, PROFILE_SYNC_DEBOUNCE_MS);
+      }
+    },
+    [flushProfileSync]
+  );
+
+  // Single-flight serialized sender for updateDeviceSettings
+  const flushSettingsSync = useCallback(async () => {
+    if (settingsSyncInFlightRef.current) return;
+
+    const nextSettings = pendingSettingsToSyncRef.current;
+    if (!nextSettings) return;
+
+    pendingSettingsToSyncRef.current = null;
+    settingsSyncInFlightRef.current = true;
+
+    try {
+      await triggerSaveFeedback(mouseApi.updateDeviceSettings(nextSettings), {
+        rollbackOnError: true,
+      });
+    } finally {
+      settingsSyncInFlightRef.current = false;
+      if (mountedRef.current && pendingSettingsToSyncRef.current !== null) {
+        void flushSettingsSync();
+      }
+    }
+  }, [triggerSaveFeedback]);
+
+  const scheduleSettingsSync = useCallback(
+    (settings: DeviceSettings) => {
+      pendingSettingsToSyncRef.current = settings;
+
+      if (settingsDebounceTimerRef.current !== null) {
+        window.clearTimeout(settingsDebounceTimerRef.current);
+        settingsDebounceTimerRef.current = null;
+      }
+
+      settingsDebounceTimerRef.current = window.setTimeout(() => {
+        settingsDebounceTimerRef.current = null;
+        void flushSettingsSync();
+      }, SETTINGS_SYNC_DEBOUNCE_MS);
+    },
+    [flushSettingsSync]
+  );
+
+  // Effect-driven sync after pure functional state commits
+  useEffect(() => {
+    if (
+      profileSyncSignal.seq === 0 ||
+      profileSyncSignal.seq === lastHandledProfileSeqRef.current
+    ) {
+      return;
+    }
+    lastHandledProfileSeqRef.current = profileSyncSignal.seq;
+    const targetPid = profileSyncSignal.profileId ?? hubState.activeProfileId;
+    const targetProfile = hubState.profiles[targetPid];
+    if (targetProfile) {
+      scheduleProfileSync(targetProfile, profileSyncSignal.immediate);
+    }
+  }, [profileSyncSignal, hubState.activeProfileId, hubState.profiles, scheduleProfileSync]);
+
+  useEffect(() => {
+    if (
+      macroSyncSignal.seq === 0 ||
+      macroSyncSignal.seq === lastHandledMacroSeqRef.current
+    ) {
+      return;
+    }
+    lastHandledMacroSeqRef.current = macroSyncSignal.seq;
+    const updatedSlot = hubState.macros.find((m) => m.slotId === macroSyncSignal.slotId);
+    if (updatedSlot) {
+      void triggerSaveFeedback(mouseApi.syncMacroSlot(updatedSlot), {
+        rollbackOnError: true,
+      });
+    }
+  }, [macroSyncSignal, hubState.macros, triggerSaveFeedback]);
+
+  useEffect(() => {
+    if (settingsSyncSeq === 0 || settingsSyncSeq === lastHandledSettingsSeqRef.current) {
+      return;
+    }
+    lastHandledSettingsSeqRef.current = settingsSyncSeq;
+    scheduleSettingsSync(hubState.settings);
+  }, [settingsSyncSeq, hubState.settings, scheduleSettingsSync]);
+
+  const handleCycleSaveStatusPreview = useCallback(() => {
+    if (isTauri) return;
+    setSaveStatus((prev) => {
+      const next: SaveStatus =
+        prev === 'saved' ? 'saving' : prev === 'saving' ? 'error' : 'saved';
+      return next;
+    });
+    setSavePulseKey((k) => k + 1);
+  }, [isTauri]);
+
+  const handleUpdateProfile = useCallback(
+    (updater: (prev: ProfileConfig) => ProfileConfig) => {
+      if (isTauri && !isHydratedRef.current) return;
+      const targetPid = activeProfileIdRef.current;
+      stateRevisionRef.current += 1;
+      sliceRevisionRef.current.profiles[targetPid] =
+        (sliceRevisionRef.current.profiles[targetPid] ?? 0) + 1;
+      setHubState((prev) => {
+        const pid = prev.activeProfileId;
+        const updatedProfile = updater(prev.profiles[pid]);
+        return {
+          ...prev,
+          profiles: {
+            ...prev.profiles,
+            [pid]: updatedProfile,
+          },
+        };
+      });
+      setProfileSyncSignal((prev) => ({
+        seq: prev.seq + 1,
+        immediate: false,
+      }));
+    },
+    [isTauri]
+  );
+
+  const handleSelectProfile = useCallback(
+    (profileId: ProfileId) => {
+      if (isTauri && !isHydratedRef.current) return;
+      activeProfileIdRef.current = profileId;
+      stateRevisionRef.current += 1;
+      sliceRevisionRef.current.activeProfileId += 1;
+      setHubState((prev) => ({
+        ...prev,
+        activeProfileId: profileId,
+      }));
+      setProfileSyncSignal((prev) => ({
+        seq: prev.seq + 1,
+        immediate: true,
+        profileId,
+      }));
+    },
+    [isTauri]
+  );
+
+  const handleUpdateTelemetryHardware = useCallback(
+    (
+      patch: Partial<
+        Pick<MouseTelemetry, 'dongleConnected' | 'wiredConnected' | 'batteryPercent' | 'isCharging'>
+      >
+    ) => {
+      if (isTauri) return;
+      stateRevisionRef.current += 1;
+      sliceRevisionRef.current.telemetry += 1;
+      setHubState((prev) => {
+        const nextTelemetry: MouseTelemetry = {
+          ...prev.telemetry,
+          ...patch,
+        };
+        nextTelemetry.deviceName = nextTelemetry.dongleConnected
+          ? 'LAMZU MAYA 8K RECEIVER'
+          : 'LAMZU MAYA';
+
+        // ハードウェア仕様に基づく自動接続モード判定（USBケーブル接続状態と8Kレシーバー状態から自動切替）
+        if (patch.wiredConnected === true && !prev.telemetry.wiredConnected) {
+          nextTelemetry.connectionMode = 'Wired';
+          nextTelemetry.isCharging = true;
+        } else if (patch.wiredConnected === false && nextTelemetry.dongleConnected) {
+          nextTelemetry.connectionMode = '2.4GHz';
+          nextTelemetry.isCharging = false;
+        } else if (
+          patch.dongleConnected === false &&
+          prev.telemetry.connectionMode === '2.4GHz' &&
+          nextTelemetry.wiredConnected
+        ) {
+          nextTelemetry.connectionMode = 'Wired';
+          nextTelemetry.isCharging = true;
+        } else if (
+          patch.dongleConnected === true &&
+          !nextTelemetry.wiredConnected
+        ) {
+          nextTelemetry.connectionMode = '2.4GHz';
+          nextTelemetry.isCharging = false;
+        }
+
+        if (nextTelemetry.isCharging) {
+          const currentPct = nextTelemetry.virtualBatteryPercent ?? nextTelemetry.batteryPercent;
+          const targetPct = Math.min(99, Math.max(50, Math.round(prev.settings.chargeTargetPct ?? 80)));
+          nextTelemetry.chargeStatus = currentPct >= 100 ? 'Done' : 'Estimating';
+          nextTelemetry.estimatedChargeMinutes =
+            currentPct >= 100 ? 0 : Math.max(1, Math.round((100 - currentPct) * 1.75));
+          nextTelemetry.estimatedChargeMinutesToTarget =
+            currentPct >= targetPct ? 0 : Math.max(1, Math.round((targetPct - currentPct) * 1.75));
+        } else {
+          nextTelemetry.chargeStatus = 'Inactive';
+        }
+
+        return {
+          ...prev,
+          telemetry: nextTelemetry,
+        };
+      });
+    },
+    [isTauri]
+  );
+
+  const handleToggleDongleConnected = useCallback(() => {
+    if (isTauri) return;
+    stateRevisionRef.current += 1;
+    sliceRevisionRef.current.telemetry += 1;
+    setHubState((prev) => {
+      const nextDongle = !prev.telemetry.dongleConnected;
+      const nextTelemetry: MouseTelemetry = {
+        ...prev.telemetry,
+        dongleConnected: nextDongle,
+        deviceName: nextDongle ? 'LAMZU MAYA 8K RECEIVER' : 'LAMZU MAYA',
+      };
+
+      if (!nextDongle && prev.telemetry.connectionMode === '2.4GHz' && nextTelemetry.wiredConnected) {
+        nextTelemetry.connectionMode = 'Wired';
+        nextTelemetry.isCharging = true;
+      } else if (nextDongle && !nextTelemetry.wiredConnected) {
+        nextTelemetry.connectionMode = '2.4GHz';
+        nextTelemetry.isCharging = false;
+      }
+
+      if (nextTelemetry.isCharging) {
+        const currentPct = nextTelemetry.virtualBatteryPercent ?? nextTelemetry.batteryPercent;
+        const targetPct = Math.min(99, Math.max(50, Math.round(prev.settings.chargeTargetPct ?? 80)));
+        nextTelemetry.chargeStatus = currentPct >= 100 ? 'Done' : 'Estimating';
+        nextTelemetry.estimatedChargeMinutes =
+          currentPct >= 100 ? 0 : Math.max(1, Math.round((100 - currentPct) * 1.75));
+        nextTelemetry.estimatedChargeMinutesToTarget =
+          currentPct >= targetPct ? 0 : Math.max(1, Math.round((targetPct - currentPct) * 1.75));
+      } else {
+        nextTelemetry.chargeStatus = 'Inactive';
+      }
+
+      return {
+        ...prev,
+        telemetry: nextTelemetry,
+      };
+    });
+  }, [isTauri]);
+
+  const handleUpdateMacro = useCallback(
+    (slotId: number, updater: (prev: MacroSlot) => MacroSlot) => {
+      if (isTauri && !isHydratedRef.current) return;
+      stateRevisionRef.current += 1;
+      sliceRevisionRef.current.macros += 1;
+      setHubState((prev) => ({
+        ...prev,
+        macros: prev.macros.map((m) => (m.slotId === slotId ? updater(m) : m)),
+      }));
+      setMacroSyncSignal((prev) => ({
+        seq: prev.seq + 1,
+        slotId,
+      }));
+    },
+    [isTauri]
+  );
+
+  const handleUpdateSettings = useCallback(
+    (patch: Partial<DeviceSettings>) => {
+      if (isTauri && !isHydratedRef.current) return;
+      stateRevisionRef.current += 1;
+      sliceRevisionRef.current.settings += 1;
+      setHubState((prev) => {
+        const nextSettings: DeviceSettings = {
+          ...prev.settings,
+          ...patch,
+        };
+        if (typeof nextSettings.lowBatteryThreshold === 'number') {
+          nextSettings.lowBatteryThreshold = Math.min(
+            99,
+            Math.max(1, Math.round(nextSettings.lowBatteryThreshold))
+          );
+        }
+        if (typeof nextSettings.chargeTargetPct === 'number') {
+          nextSettings.chargeTargetPct = Math.min(
+            99,
+            Math.max(50, Math.round(nextSettings.chargeTargetPct))
+          );
+        }
+
+        let nextTelemetry = prev.telemetry;
+        if (!isTauri) {
+          const currentPct = prev.telemetry.virtualBatteryPercent ?? prev.telemetry.batteryPercent;
+          const targetPct = nextSettings.chargeTargetPct ?? 80;
+          nextTelemetry = {
+            ...prev.telemetry,
+            estimatedChargeMinutesToTarget:
+              currentPct >= targetPct
+                ? 0
+                : Math.max(1, Math.round((targetPct - currentPct) * 1.75)),
+          };
+        }
+
+        return {
+          ...prev,
+          telemetry: nextTelemetry,
+          settings: nextSettings,
+        };
+      });
+      setSettingsSyncSeq((s) => s + 1);
+    },
+    [isTauri]
+  );
+
+  const handleFactoryReset = useCallback(async () => {
+    if (isTauri && !isHydratedRef.current) return;
+
+    // Cancel any pending debounced profile/settings syncs before factory reset
+    if (profileDebounceTimerRef.current !== null) {
+      window.clearTimeout(profileDebounceTimerRef.current);
+      profileDebounceTimerRef.current = null;
+    }
+    pendingProfileToSyncRef.current = null;
+
+    if (settingsDebounceTimerRef.current !== null) {
+      window.clearTimeout(settingsDebounceTimerRef.current);
+      settingsDebounceTimerRef.current = null;
+    }
+    pendingSettingsToSyncRef.current = null;
+
+    stateRevisionRef.current += 1;
+    sliceRevisionRef.current.telemetry += 1;
+    sliceRevisionRef.current.activeProfileId += 1;
+    sliceRevisionRef.current.macros += 1;
+    sliceRevisionRef.current.settings += 1;
+    sliceRevisionRef.current.profiles[1] += 1;
+    sliceRevisionRef.current.profiles[2] += 1;
+    sliceRevisionRef.current.profiles[3] += 1;
+
+    const p = mouseApi.factoryResetDevice();
+    void triggerSaveFeedback(p, { rollbackOnError: false });
+    try {
+      const resetState = await p;
+      if (mountedRef.current) {
+        if (profileDebounceTimerRef.current !== null) {
+          window.clearTimeout(profileDebounceTimerRef.current);
+          profileDebounceTimerRef.current = null;
+        }
+        pendingProfileToSyncRef.current = null;
+        if (settingsDebounceTimerRef.current !== null) {
+          window.clearTimeout(settingsDebounceTimerRef.current);
+          settingsDebounceTimerRef.current = null;
+        }
+        pendingSettingsToSyncRef.current = null;
+
+        stateRevisionRef.current += 1;
+        sliceRevisionRef.current.telemetry += 1;
+        sliceRevisionRef.current.activeProfileId += 1;
+        sliceRevisionRef.current.macros += 1;
+        sliceRevisionRef.current.settings += 1;
+        sliceRevisionRef.current.profiles[1] += 1;
+        sliceRevisionRef.current.profiles[2] += 1;
+        sliceRevisionRef.current.profiles[3] += 1;
+        setHubState(resetState);
+      }
+    } catch {
+      // Save feedback handles error status; prevent unhandled rejection
+    }
+  }, [isTauri, triggerSaveFeedback]);
+
+  const handleCloseWelcome = useCallback(() => {
+    markOnboardingCompleted();
+    setShowWelcomeModal(false);
+  }, []);
+
+  const handleOpenFullGuideFromWelcome = useCallback((preferredLang: Language) => {
+    markOnboardingCompleted();
+    setShowWelcomeModal(false);
+    setGuideInitialLang(preferredLang);
+    setShowGuideModal(true);
+  }, []);
+
+  const showInitialHydrationLoading = isTauri && !isHydrated && !(hasRealTelemetry && isCompletelyDisconnected);
+
+  return (
+    <div className="min-h-screen bg-[#111113] text-[#F4F4F6] flex flex-col">
+      <AnimatePresence mode="wait" initial={false}>
+        {showInitialHydrationLoading ? (
+          <motion.div
+            key="device-hydrating-screen"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full flex flex-col items-center justify-center px-6 text-center select-none"
+          >
+            <div className="text-sm font-mono tracking-wide text-[#F4F4F6]">
+              {t.app.loadingTitle}
+            </div>
+            <p className="mt-2 text-xs text-[#8E8E96]">
+              {t.app.loadingSub}
+            </p>
+          </motion.div>
+        ) : isCompletelyDisconnected ? (
+          <motion.div
+            key="device-disconnected-screen"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            onClick={
+              isTauri
+                ? undefined
+                : () =>
+                    handleUpdateTelemetryHardware({
+                      dongleConnected: true,
+                      wiredConnected: true,
+                    })
+            }
+            title={isTauri ? undefined : t.app.simulateReconnectTitle}
+            className={`flex-1 min-h-screen w-full flex flex-col items-center justify-center px-6 text-center select-none ${
+              isTauri ? 'cursor-default' : 'cursor-pointer'
+            }`}
+          >
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F4F4F6]">
+              {t.app.disconnectedTitle}
+            </h1>
+            <p className="mt-3 text-sm text-[#8E8E96]">
+              {t.app.disconnectedSub}
+            </p>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="device-connected-hub"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="h-screen flex flex-col overflow-hidden"
+          >
+            <Header
+              telemetry={hubState.telemetry}
+              lowBatteryThreshold={hubState.settings.lowBatteryThreshold}
+              activeTab={activeTab}
+              activeProfileId={hubState.activeProfileId}
+              saveStatus={saveStatus}
+              savePulseKey={savePulseKey}
+              onSelectTab={setActiveTab}
+              onSelectProfile={handleSelectProfile}
+              onToggleDongleConnected={isTauri ? undefined : handleToggleDongleConnected}
+              onCycleSaveStatusPreview={isTauri ? undefined : handleCycleSaveStatusPreview}
+            />
+
+            <main className="flex-1 min-h-0 w-full px-8 xl:px-14 overflow-x-hidden overflow-y-auto subtle-scrollbar">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeTab}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {activeTab === 'Home' && (
+                    <HomeView
+                      telemetry={hubState.telemetry}
+                      settings={hubState.settings}
+                      profile={activeProfile}
+                      onUpdateProfile={handleUpdateProfile}
+                      onNavigateBattery={() => setActiveTab('Battery')}
+                    />
+                  )}
+
+                  {activeTab === 'Battery' && (
+                    <BatteryView
+                      telemetry={hubState.telemetry}
+                      settings={hubState.settings}
+                      onUpdateSettings={handleUpdateSettings}
+                    />
+                  )}
+
+                  {activeTab === 'Buttons' && (
+                    <ButtonsView
+                      profile={activeProfile}
+                      macros={hubState.macros}
+                      onUpdateProfile={handleUpdateProfile}
+                    />
+                  )}
+
+                  {activeTab === 'Macro' && (
+                    <MacroView macros={hubState.macros} onUpdateMacro={handleUpdateMacro} />
+                  )}
+
+                  {activeTab === 'Settings' && (
+                    <SettingsView
+                      settings={hubState.settings}
+                      telemetry={hubState.telemetry}
+                      profile={activeProfile}
+                      onUpdateProfile={handleUpdateProfile}
+                      onUpdateSettings={handleUpdateSettings}
+                      onUpdateTelemetryHardware={handleUpdateTelemetryHardware}
+                      onFactoryReset={handleFactoryReset}
+                      onOpenWelcome={() => setShowWelcomeModal(true)}
+                      onOpenGuide={() => {
+                        setGuideInitialLang(undefined);
+                        setShowGuideModal(true);
+                      }}
+                    />
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </main>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <WelcomeModal
+        open={showWelcomeModal && !showInitialHydrationLoading}
+        onClose={handleCloseWelcome}
+        onOpenFullGuide={handleOpenFullGuideFromWelcome}
+      />
+
+      <UserGuideModal
+        open={showGuideModal}
+        initialLang={guideInitialLang}
+        onClose={() => setShowGuideModal(false)}
+      />
+    </div>
+  );
+}

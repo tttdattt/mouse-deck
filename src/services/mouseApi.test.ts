@@ -1,0 +1,220 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  normalizeDpiValue,
+  applyPerformanceInterlock,
+  getPollingRatesForConnection,
+  validateMainButtonAssignment,
+  applyMacroDelayMode,
+  moveMacroEvent,
+  getInitialHubState,
+  listenTauriEvent,
+  mouseApi,
+} from './mouseApi';
+
+test('normalizeDpiValue clamps between 50 and 30000 in 50-step increments', () => {
+  assert.equal(normalizeDpiValue(20), 50);
+  assert.equal(normalizeDpiValue(35000), 30000);
+  assert.equal(normalizeDpiValue(824), 800);
+  assert.equal(normalizeDpiValue(826), 850);
+  assert.equal(normalizeDpiValue(1600), 1600);
+});
+
+test('applyPerformanceInterlock disables 20K FPS automatically when HyperMode is OFF', () => {
+  const initial = getInitialHubState().profiles[1].performance;
+  const hyperOn = applyPerformanceInterlock(initial, { hyperMode: true, fps20k: true });
+  assert.equal(hyperOn.hyperMode, true);
+  assert.equal(hyperOn.fps20k, true);
+
+  const hyperOff = applyPerformanceInterlock(hyperOn, { hyperMode: false });
+  assert.equal(hyperOff.hyperMode, false);
+  assert.equal(hyperOff.fps20k, false);
+});
+
+test('getPollingRatesForConnection adapts between 2.4GHz 8K and Wired 1K', () => {
+  const perf = getInitialHubState().profiles[3].performance;
+  const wireless = getPollingRatesForConnection('2.4GHz', perf);
+  assert.deepEqual(wireless.options, [500, 1000, 2000, 4000, 8000]);
+  assert.equal(wireless.active, 8000);
+
+  const wired = getPollingRatesForConnection('Wired', perf);
+  assert.deepEqual(wired.options, [125, 250, 500, 1000]);
+  assert.equal(wired.active, 1000);
+});
+
+test('validateMainButtonAssignment enforces minimum 1 LeftClick across main 5 buttons', () => {
+  const main = getInitialHubState().profiles[1].buttons.main;
+  const blocked = validateMainButtonAssignment(main, 'btnLeft', { category: 'Disable' });
+  assert.equal(blocked.valid, false);
+
+  const withSecondaryLeft = {
+    ...main,
+    btnRight: { category: 'Mouse' as const, mouseFunc: 'LeftClick' as const },
+  };
+  const allowed = validateMainButtonAssignment(withSecondaryLeft, 'btnLeft', { category: 'Disable' });
+  assert.equal(allowed.valid, true);
+});
+
+test('applyMacroDelayMode supports RecordDelay and CustomDelay (Fixed, Minimum, Individual)', () => {
+  const events = getInitialHubState().macros[0].events;
+  const moved = moveMacroEvent(events, 1, 'down');
+  assert.equal(moved[2].id, 'ev-2');
+
+  const customFixed85 = applyMacroDelayMode(events, 'CustomDelay', 'Fixed', 85);
+  const delays = customFixed85.filter((e) => e.type === 'Delay');
+  assert.ok(delays.length > 0 && delays.every((d) => d.delayMs === 85));
+
+  const customMin = applyMacroDelayMode(events, 'CustomDelay', 'Minimum', 85);
+  assert.equal(customMin.some((e) => e.type === 'Delay'), false);
+
+  // Restoring from Minimum to Individual re-inserts editable delays
+  const restoredIndividual = applyMacroDelayMode(customMin, 'CustomDelay', 'Individual', 40);
+  assert.equal(restoredIndividual.some((e) => e.type === 'Delay'), true);
+});
+
+test('getInitialHubState includes 8K receiver detection flags, Virtual BMS telemetry, taskbar/OSD defaults, and 5 DPI stages', () => {
+  const initial = getInitialHubState();
+  assert.equal(initial.telemetry.dongleConnected, true);
+  assert.equal(initial.telemetry.wiredConnected, true);
+  assert.equal(initial.telemetry.virtualBatteryPercent, 84.0);
+  assert.equal(initial.telemetry.remainingHours, 19.5);
+  assert.equal(initial.telemetry.remainingHoursActive, 13.8);
+  assert.equal(initial.telemetry.currentDrawMa, 4.85);
+  assert.equal(initial.telemetry.sensorPowerState, 'RUN');
+  assert.equal(initial.telemetry.batteryHealthPct, null);
+  assert.equal(initial.telemetry.batteryHealthStatus, 'Uncalibrated');
+  assert.equal(initial.telemetry.estimatedCapacityMah, 288);
+  assert.equal(initial.telemetry.internalResistanceMohm, 198);
+  assert.equal(initial.telemetry.equivalentCycles, 6.4);
+  assert.equal(initial.telemetry.bmsConfidence, 'Locked');
+  assert.equal(initial.telemetry.estimatedChargeMinutes, 28);
+  assert.equal(initial.telemetry.estimatedChargeMinutesToTarget, 0);
+  assert.equal(initial.telemetry.chargeStatus, 'Inactive');
+  assert.equal(initial.telemetry.chargePauseReason, null);
+  assert.equal(initial.telemetry.chargeConfidencePct, 92);
+  assert.equal(initial.settings.autoStart, true);
+  assert.equal(initial.settings.autoStartMode, 'tray');
+  assert.equal(initial.settings.fullBatteryNotify, true);
+  assert.equal(initial.settings.chargeTargetEnabled, false);
+  assert.equal(initial.settings.chargeTargetPct, 80);
+  assert.equal(initial.settings.trayBatteryIcon, true);
+  assert.equal(initial.settings.taskbarShowBattery, true);
+  assert.equal(initial.settings.taskbarShowDpi, true);
+  assert.equal(initial.settings.taskbarShowPolling, true);
+  assert.equal(initial.settings.osdEnabled, true);
+  assert.equal(initial.profiles[1].stages.length, 5);
+  assert.equal(initial.profiles[1].stages[4].x, 6400);
+  assert.equal(initial.profiles[1].stages[4].color, '#F43F5E');
+});
+
+test('mouseApi.getBmsUsageSnapshot, selectBmsLogDir, and logUserLabel return realistic Virtual BMS v2.25 data', async () => {
+  const snap = await mouseApi.getBmsUsageSnapshot();
+  assert.ok(snap !== null);
+  assert.equal(snap.accuracyPct, 88);
+  assert.equal(snap.bands.length, 4);
+  assert.equal(snap.bands.filter((b) => b.active).length, 1);
+
+  const newDir = await mouseApi.selectBmsLogDir();
+  assert.ok(typeof newDir === 'string' && newDir.length > 0);
+  const updatedSnap = await mouseApi.getBmsUsageSnapshot();
+  assert.equal(updatedSnap?.logDir, newDir);
+
+  assert.equal(await mouseApi.logUserLabel('ゲーム開始'), true);
+  assert.equal(await mouseApi.logUserLabel('   '), false);
+});
+
+test('non-Tauri browser fallback supports fetchHubState, fetchTelemetry, and listenTauriEvent no-op', async () => {
+  const state = await mouseApi.fetchHubState();
+  assert.equal(state.activeProfileId, 1);
+  const tel = await mouseApi.fetchTelemetry();
+  assert.equal(tel.batteryPercent, 84);
+  const unlisten = await listenTauriEvent('telemetry-updated', () => {});
+  assert.equal(typeof unlisten, 'function');
+  unlisten();
+});
+
+test('Tauri runtime routes all mouseApi commands through window.__TAURI_INTERNALS__.invoke', async () => {
+  const calls: Array<{ cmd: string; args?: Record<string, unknown> }> = [];
+  const mockState = getInitialHubState();
+  mockState.telemetry.batteryPercent = 73;
+
+  const prevWindow = (globalThis as { window?: unknown }).window;
+  (globalThis as { window?: unknown }).window = {
+    __TAURI_INTERNALS__: {
+      invoke: async (cmd: string, args?: Record<string, unknown>) => {
+        calls.push({ cmd, args });
+        switch (cmd) {
+          case 'get_hub_state':
+            return mockState;
+          case 'get_telemetry':
+            return mockState.telemetry;
+          case 'sync_profile_to_device':
+            return { ok: true, syncedAt: '12:00:00' };
+          case 'sync_macro_slot':
+            return { ok: false };
+          case 'update_device_settings':
+            return true;
+          case 'factory_reset_device':
+            return mockState;
+          case 'get_bms_usage_snapshot':
+            return null;
+          case 'log_user_label':
+            return true;
+          case 'select_bms_log_dir':
+            return 'C:\\Logs';
+          case 'reset_soh_learning_state':
+            return true;
+          default:
+            throw new Error(`Unexpected command: ${cmd}`);
+        }
+      },
+    },
+  };
+
+  try {
+    const hub = await mouseApi.fetchHubState();
+    assert.equal(hub.telemetry.batteryPercent, 73);
+
+    const tel = await mouseApi.fetchTelemetry();
+    assert.equal(tel.batteryPercent, 73);
+
+    const profRes = await mouseApi.syncProfileToDevice(mockState.profiles[1]);
+    assert.equal(profRes.ok, true);
+
+    const macroRes = await mouseApi.syncMacroSlot(mockState.macros[0]);
+    assert.equal(macroRes.ok, false);
+
+    const settingsRes = await mouseApi.updateDeviceSettings(mockState.settings);
+    assert.equal(settingsRes.ok, true);
+
+    await mouseApi.factoryResetDevice();
+    assert.equal(await mouseApi.getBmsUsageSnapshot(), null);
+    assert.equal(await mouseApi.logUserLabel('test'), true);
+    assert.equal(await mouseApi.selectBmsLogDir(), 'C:\\Logs');
+    assert.equal(await mouseApi.resetSohLearningState(), true);
+
+    assert.deepEqual(
+      calls.map((c) => c.cmd),
+      [
+        'get_hub_state',
+        'get_telemetry',
+        'sync_profile_to_device',
+        'sync_macro_slot',
+        'update_device_settings',
+        'factory_reset_device',
+        'get_bms_usage_snapshot',
+        'log_user_label',
+        'select_bms_log_dir',
+        'reset_soh_learning_state',
+      ]
+    );
+  } finally {
+    if (prevWindow === undefined) {
+      delete (globalThis as { window?: unknown }).window;
+    } else {
+      (globalThis as { window?: unknown }).window = prevWindow;
+    }
+  }
+});
+
+

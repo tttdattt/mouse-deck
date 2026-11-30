@@ -1,0 +1,232 @@
+export type ConnectionMode = '2.4GHz' | 'Wired';
+
+export type TabId = 'Home' | 'Buttons' | 'Macro' | 'Battery' | 'Settings';
+
+export type ProfileId = 1 | 2 | 3;
+
+export type SaveStatus = 'saved' | 'saving' | 'error';
+
+export interface DpiStage {
+  id: number;
+  x: number; // 50..30000, step 50
+  y: number; // 50..30000, step 50
+  color: string; // Hex color
+}
+
+export type WirelessPollingRate = 500 | 1000 | 2000 | 4000 | 8000;
+export type WiredPollingRate = 125 | 250 | 500 | 1000;
+export type PollingRate = WirelessPollingRate | WiredPollingRate;
+
+export type LodValue = '0.7mm' | '1mm' | '2mm';
+
+export type SleepTimeValue = '10s' | '30s' | '1min' | '5min' | '10min' | '30min';
+
+export interface PerformanceConfig {
+  pollingRateWireless: WirelessPollingRate;
+  pollingRateWired: WiredPollingRate;
+  lod: LodValue;
+  debounceMs: number; // 0..15, step 1
+  angleTuneDeg: number; // -30..30, step 1
+  sleepTime: SleepTimeValue;
+  hyperMode: boolean;
+  fps20k: boolean; // Only active when hyperMode is true
+  motionSync: boolean;
+  angleSnap: boolean;
+  rippleControl: boolean;
+}
+
+export type MainButtonId = 'btnLeft' | 'btnRight' | 'btnMiddle' | 'btnForward' | 'btnBack';
+
+export type ButtonCategory =
+  | 'Mouse'
+  | 'XClick'
+  | 'Keyboard'
+  | 'Media'
+  | 'ShortCut'
+  | 'DPI'
+  | 'Macro'
+  | 'Disable';
+
+export type MouseFuncType =
+  | 'LeftClick'
+  | 'RightClick'
+  | 'MiddleClick'
+  | 'Forward'
+  | 'Back'
+  | 'ScrollUp'
+  | 'ScrollDown';
+
+export type MediaFuncType =
+  | 'PlayPause'
+  | 'Stop'
+  | 'NextTrack'
+  | 'PrevTrack'
+  | 'VolumeUp'
+  | 'VolumeDown'
+  | 'Mute';
+
+export type ShortCutFuncType =
+  | 'Calculator'
+  | 'MyComputer'
+  | 'Browser'
+  | 'Mail'
+  | 'Search'
+  | 'ShowDesktop';
+
+export type DpiOpType = 'DPILoop' | 'DPIUp' | 'DPIDown' | 'DPILock';
+
+export type MacroExecMode = 'Count' | 'Hold' | 'Toggle';
+
+export interface KeyModifiers {
+  ctrl: boolean;
+  shift: boolean;
+  alt: boolean;
+  win: boolean;
+}
+
+export interface ButtonAssignment {
+  category: ButtonCategory;
+  mouseFunc?: MouseFuncType;
+  xClickCount?: number; // 1..99
+  xClickIntervalMs?: number; // >= 10ms
+  keyboardModifiers?: KeyModifiers;
+  keyboardKey?: string;
+  mediaFunc?: MediaFuncType;
+  shortCutFunc?: ShortCutFuncType;
+  dpiOp?: DpiOpType;
+  dpiLockValue?: number; // 50..30000, step 50
+  macroSlotId?: number; // 1..30
+  macroExecMode?: MacroExecMode;
+  macroRepeatCount?: number; // 1..99
+}
+
+export type BottomDpiBtnFunc = 'DPILoop' | 'LOD' | 'PollingRate' | 'GameMode';
+
+export interface ButtonsConfig {
+  main: Record<MainButtonId, ButtonAssignment>;
+  btnDPI: BottomDpiBtnFunc;
+}
+
+export interface ProfileConfig {
+  id: ProfileId;
+  name: string;
+  activeStageIndex: number; // 0..(stageCount-1)
+  stageCount: 1 | 2 | 3 | 4 | 5;
+  xyIndependent: boolean;
+  stages: DpiStage[];
+  performance: PerformanceConfig;
+  buttons: ButtonsConfig;
+}
+
+export type MacroDelayMode = 'RecordDelay' | 'CustomDelay';
+
+export type CustomDelaySubMode = 'Fixed' | 'Minimum' | 'Individual';
+
+export type MacroEventType = 'Delay' | 'MouseKey' | 'KeyboardKey';
+
+export type KeyActionState = 'Down' | 'Up' | 'Click';
+
+export interface MacroEvent {
+  id: string;
+  type: MacroEventType;
+  delayMs?: number; // Used when type === 'Delay'
+  keyOrButton?: string; // e.g., 'LeftClick', 'RightClick', 'A', 'Space', 'F1'
+  action?: KeyActionState;
+}
+
+export interface MacroSlot {
+  slotId: number; // 1..30
+  name: string;
+  created: boolean;
+  delayMode: MacroDelayMode;
+  customSubMode: CustomDelaySubMode;
+  customFixedDelayMs: number; // arbitrary ms when customSubMode === 'Fixed'
+  events: MacroEvent[];
+}
+
+export type AutoStartMode = 'normal' | 'tray' | 'minimized';
+
+export interface DeviceSettings {
+  autoStart: boolean;
+  autoStartMode: AutoStartMode; // 'normal' = 通常起動, 'tray' = 裏(トレイ)で起動, 'minimized' = 最小化して起動
+  lowBatteryNotify: boolean;
+  lowBatteryThreshold: number; // 1..99
+  fullBatteryNotify: boolean;
+  chargeTargetEnabled?: boolean; // 初期値 false
+  chargeTargetPct?: number;      // 初期値 80、範囲 50..=99
+  trayResidentMode: boolean;
+  trayBatteryIcon: boolean;
+  taskbarShowBattery: boolean;
+  taskbarShowDpi: boolean;
+  taskbarShowPolling: boolean;
+  osdEnabled: boolean;
+  mouseFwVersion: string;
+  dongleFwVersion: string;
+}
+
+export interface MouseTelemetry {
+  deviceName: string;
+  connectionMode: ConnectionMode;
+  dongleConnected: boolean;
+  wiredConnected: boolean;
+  batteryPercent: number;
+  isCharging: boolean;
+  virtualBatteryPercent?: number | null; // 0.01%分解能の仮想クーロン残量 (例: 84.36)
+  remainingHours?: number | null;        // 通常使用での推定残り時間 (時間単位, 例: 18.4)
+  remainingHoursActive?: number | null;  // 連続ゲーム操作時の推定残り時間 (例: 12.6)
+  currentDrawMa?: number | null;         // リアルタイム推定消費電流 mA (例: 6.24)
+  sensorPowerState?: string | null;      // 例: "RUN 8K·20K" | "RUN" | "REST1" | "SLEEP"
+  batteryHealthPct?: number | null;      // バッテリー寿命 SOH % (例: 98.4, 未学習時は null)
+  batteryHealthStatus?: 'Uncalibrated' | 'Provisional' | 'Calibrated' | null;
+  estimatedCapacityMah?: number | null;  // 推定実効容量 mAh (例: 285)
+  internalResistanceMohm?: number | null;// 推定内部抵抗 mΩ (例: 205)
+  equivalentCycles?: number | null;      // 等価充電サイクル回数 (例: 14.2)
+  bmsConfidence?: 'Calibrating' | 'Locked' | 'Low' | null;
+  estimatedChargeMinutes?: number | null;         // 満タン 100% までの残り時間・分単位
+  estimatedChargeMinutesToTarget?: number | null; // 任意設定した目標%までの残り時間・分単位。到達済みは 0
+  chargeStatus?: 'Inactive' | 'Calibrating' | 'Estimating' | 'Finishing' | 'Done' | 'Paused' | null;
+  chargePauseReason?: 'Contradiction' | 'NotCharging' | 'Suspended' | 'Stalled' | null;
+  chargeConfidencePct?: number | null;
+}
+
+export interface BmsBandInfo {
+  key: string;       // 'LowHzStd' | 'LowHzComp' | 'HighHzStd' | 'HighHzComp'
+  label: string;     // 例: '1K 以下 · 通常'
+  qEffMah: number;   // 学習済み実効容量 (mAh)
+  rho: number;       // 実効パケット率 (0.0..1.0)
+  updateCount: number;
+  initialized: boolean;
+  active: boolean;
+}
+
+export interface BmsUsageSnapshot {
+  accuracyPct?: number;      // 現在の推定精度 0..100 (%)
+  dPred: number;             // 予測稼働率 (0.0..1.0)
+  dShort: number;            // 短期稼働率 7分 (0.0..1.0)
+  dLong: number;             // 長期稼働率 1時間 (0.0..1.0)
+  fSleep: number;            // スリープ比率 (0.0..1.0)
+  iEwmaMa: number;           // 平均負荷電流 (mA)
+  iKinEwmaMa: number;
+  cumPkts: number;           // 累積パケット数
+  cumL1Counts: number;       // 累積移動カウント
+  cumClicks: number;         // 累積クリック数
+  cumScrolls: number;        // 累積ホイール数
+  cumActiveSec: number;      // 累積稼働時間 (秒)
+  idleGapSec: number;        // 最後の操作からの経過秒
+  unplugGuardRemSec: number; // 抜線直後ガード残り秒数
+  activeDpi: number;
+  cfgHz: number;
+  hyperMode: boolean;
+  fps20k: boolean;
+  logDir: string;
+  currentDate: string;       // 'YYYY-MM-DD'
+  bands: BmsBandInfo[];
+}
+
+export interface MouseHubState {
+  telemetry: MouseTelemetry;
+  activeProfileId: ProfileId;
+  profiles: Record<ProfileId, ProfileConfig>;
+  macros: MacroSlot[]; // 30 slots
+  settings: DeviceSettings;
+}
