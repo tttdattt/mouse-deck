@@ -1,0 +1,1261 @@
+use serde::Serialize;
+use std::collections::HashMap;
+use std::fs;
+use std::path::PathBuf;
+use std::sync::Mutex;
+use std::thread;
+use std::time::{Duration, Instant};
+use tauri::State;
+
+use crate::hid_protocol::{ConnectionMode, MayaHidClient};
+use crate::models::{
+    button_key_to_hw_id, decode_bottom_dpi_btn, decode_button_assignment, encode_bottom_dpi_btn,
+    encode_button_assignment, encode_macro_events, sleep_label_to_sec, sleep_sec_to_label,
+    ButtonAssignment, ButtonsConfig, DeviceSettings, DpiStage, MacroSlot, MouseHubState,
+    MouseTelemetry, PerformanceConfig, ProfileConfig,
+};
+
+pub struct AppState {
+    pub client: Mutex<Option<MayaHidClient>>,
+    pub settings: Mutex<DeviceSettings>,
+    pub low_battery_notified: Mutex<bool>,
+    pub full_battery_notified: Mutex<bool>,
+    pub charge_target_notified: Mutex<bool>,
+    pub macros_lock: Mutex<()>,
+    pub wireless_polling_rates: Mutex<HashMap<u8, u16>>,
+    pub last_synced_profiles: Mutex<HashMap<u8, ProfileConfig>>,
+    pub last_synced_active_profile: Mutex<Option<u8>>,
+    pub last_user_write: Mutex<Option<Instant>>,
+    pub shared_active_stage: Mutex<Option<(u8, u8)>>,
+    pub last_telemetry: Mutex<Option<MouseTelemetry>>,
+    pub app_data_dir: PathBuf,
+}
+
+impl AppState {
+    pub fn new(app_data_dir: PathBuf) -> Self {
+        let _ = fs::create_dir_all(&app_data_dir);
+        let settings = load_settings_from_disk(&app_data_dir).unwrap_or_default();
+        let wireless_polling_rates = load_wireless_polling_rates_from_disk(&app_data_dir);
+        Self {
+            client: Mutex::new(None),
+            settings: Mutex::new(settings),
+            low_battery_notified: Mutex::new(false),
+            full_battery_notified: Mutex::new(false),
+            charge_target_notified: Mutex::new(false),
+            macros_lock: Mutex::new(()),
+            wireless_polling_rates: Mutex::new(wireless_polling_rates),
+            last_synced_profiles: Mutex::new(HashMap::new()),
+            last_synced_active_profile: Mutex::new(None),
+            last_user_write: Mutex::new(None),
+            shared_active_stage: Mutex::new(None),
+            last_telemetry: Mutex::new(None),
+            app_data_dir,
+        }
+    }
+
+    pub fn remember_wireless_polling_rate(&self, profile_id: u8, hz: u16) {
+        if !matches!(hz, 125 | 250 | 500 | 1000 | 2000 | 4000 | 8000) {
+            return;
+        }
+        let mut changed = false;
+        let snapshot = if let Ok(mut map) = self.wireless_polling_rates.lock() {
+            if map.get(&profile_id).copied() != Some(hz) {
+                map.insert(profile_id, hz);
+                changed = true;
+            }
+            if changed {
+                Some(map.clone())
+            } else {
+                None
+            }
+        } else {
+            None
+        };
+        if let Some(map) = snapshot {
+            save_wireless_polling_rates_to_disk(&self.app_data_dir, &map);
+        }
+    }
+
+    pub fn get_saved_wireless_polling_rate(&self, profile_id: u8) -> Option<u16> {
+        self.wireless_polling_rates
+            .lock()
+            .ok()
+            .and_then(|m| m.get(&profile_id).copied())
+    }
+
+    pub fn mark_user_write(&self) {
+        if let Ok(mut w) = self.last_user_write.lock() {
+            *w = Some(Instant::now());
+        }
+    }
+
+    pub fn is_in_write_cooldown(&self, cooldown: Duration) -> bool {
+        if let Ok(w) = self.last_user_write.lock() {
+            if let Some(inst) = *w {
+                return inst.elapsed() < cooldown;
+            }
+        }
+        false
+    }
+}
+
+pub fn build_telemetry(
+    connection_mode: ConnectionMode,
+    is_charging: bool,
+    battery_percent: u8,
+) -> MouseTelemetry {
+    build_telemetry_ex(connection_mode, is_charging, battery_percent, false, false, false)
+}
+
+pub fn build_telemetry_with_anchor(
+    connection_mode: ConnectionMode,
+    is_charging: bool,
+    battery_percent: u8,
+    is_relaxed_anchor_poll: bool,
+) -> MouseTelemetry {
+    build_telemetry_ex(
+        connection_mode,
+        is_charging,
+        battery_percent,
+        is_relaxed_anchor_poll,
+        true,
+        true,
+    )
+}
+
+pub fn build_telemetry_ex(
+    connection_mode: ConnectionMode,
+    is_charging: bool,
+    battery_percent: u8,
+    is_relaxed_anchor_poll: bool,
+    hid_sample_arrived: bool,
+    hid_ok: bool,
+) -> MouseTelemetry {
+    let (dongle_connected, wired_connected) = MayaHidClient::detect_connected_hardware();
+    let device_name = if dongle_connected {
+        "LAMZU MAYA 8K RECEIVER".to_string()
+    } else {
+        "LAMZU MAYA".to_string()
+    };
+    let base = MouseTelemetry {
+        device_name,
+        connection_mode,
+        dongle_connected,
+        wired_connected,
+        battery_percent,
+        is_charging,
+        virtual_battery_percent: None,
+        remaining_hours: None,
+        remaining_hours_active: None,
+        current_draw_ma: None,
+        sensor_power_state: None,
+        battery_health_pct: None,
+        battery_health_status: None,
+        estimated_capacity_mah: None,
+        internal_resistance_mohm: None,
+        equivalent_cycles: None,
+        bms_confidence: None,
+        estimated_charge_minutes: None,
+        estimated_charge_minutes_to_target: None,
+        charge_status: None,
+        charge_pause_reason: None,
+        charge_confidence_pct: None,
+    };
+    crate::bms::enrich_telemetry_with_bms_ex(
+        base,
+        is_relaxed_anchor_poll,
+        hid_sample_arrived,
+        hid_ok,
+    )
+}
+
+fn settings_path(dir: &PathBuf) -> PathBuf {
+    dir.join("settings.json")
+}
+
+fn macros_path(dir: &PathBuf) -> PathBuf {
+    dir.join("macros.json")
+}
+
+fn wireless_polling_rates_path(dir: &PathBuf) -> PathBuf {
+    dir.join("wireless_polling_rates.json")
+}
+
+fn load_wireless_polling_rates_from_disk(dir: &PathBuf) -> HashMap<u8, u16> {
+    if let Ok(raw) = fs::read_to_string(wireless_polling_rates_path(dir)) {
+        if let Ok(map) = serde_json::from_str::<HashMap<u8, u16>>(&raw) {
+            return map;
+        }
+    }
+    HashMap::new()
+}
+
+fn save_wireless_polling_rates_to_disk(dir: &PathBuf, map: &HashMap<u8, u16>) {
+    if let Ok(json) = serde_json::to_string_pretty(map) {
+        write_text_atomic(&wireless_polling_rates_path(dir), &json);
+    }
+}
+
+fn load_settings_from_disk(dir: &PathBuf) -> Option<DeviceSettings> {
+    let raw = fs::read_to_string(settings_path(dir)).ok()?;
+    let mut settings: DeviceSettings = serde_json::from_str(&raw).ok()?;
+    settings.low_battery_threshold = settings.low_battery_threshold.clamp(1, 99);
+    settings.charge_target_pct = settings.charge_target_pct.clamp(50, 99);
+    Some(settings)
+}
+
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn MoveFileExW(
+        lp_existing_file_name: *const u16,
+        lp_new_file_name: *const u16,
+        dw_flags: u32,
+    ) -> i32;
+}
+
+static WRITE_TMP_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+fn write_text_atomic(path: &std::path::Path, content: &str) {
+    use std::io::Write;
+    use std::os::windows::ffi::OsStrExt;
+    use std::sync::atomic::Ordering;
+    const MOVEFILE_REPLACE_EXISTING: u32 = 0x1;
+    const MOVEFILE_WRITE_THROUGH: u32 = 0x8;
+
+    let pid = std::process::id();
+    let seq = WRITE_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+    let fname = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("config.json");
+    let tmp = path.with_file_name(format!("{fname}.tmp.{pid}.{seq}"));
+    let ok = fs::OpenOptions::new()
+        .create_new(true)
+        .write(true)
+        .open(&tmp)
+        .and_then(|mut f| {
+            f.write_all(content.as_bytes())?;
+            f.flush()?;
+            f.sync_all()
+        })
+        .is_ok();
+    if !ok {
+        let _ = fs::remove_file(&tmp);
+        return;
+    }
+
+    let src_w: Vec<u16> = tmp
+        .as_os_str()
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect();
+    let dst_w: Vec<u16> = path
+        .as_os_str()
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect();
+    let mut moved = false;
+    for attempt in 0..3 {
+        let res = unsafe {
+            MoveFileExW(
+                src_w.as_ptr(),
+                dst_w.as_ptr(),
+                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
+            )
+        };
+        if res != 0 {
+            moved = true;
+            break;
+        }
+        if attempt < 2 {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
+    if !moved {
+        let _ = fs::remove_file(&tmp);
+    }
+}
+
+/// V16 P2-12 6-step deterministic ProfileConfig normalization.
+fn normalize_profile_config(mut profile: ProfileConfig) -> ProfileConfig {
+    // 1. Guarantee stages.len() == 5
+    profile.stages.truncate(5);
+    while profile.stages.len() < 5 {
+        let id = (profile.stages.len() + 1) as u8;
+        profile.stages.push(DpiStage {
+            id,
+            x: 800,
+            y: 800,
+            color: "#FF5500".to_string(),
+        });
+    }
+    // 2. Clamp and snap all 5 stages (including unused ones) to 50..=30000 in 50 DPI steps
+    for (idx, st) in profile.stages.iter_mut().enumerate() {
+        st.id = (idx + 1) as u8;
+        let clamp_snap = |v: u16| -> u16 { ((v.clamp(50, 30000) + 25) / 50 * 50).clamp(50, 30000) };
+        st.x = clamp_snap(st.x);
+        st.y = clamp_snap(st.y);
+    }
+    // 3. Clamp stage_count to 1..=5
+    profile.stage_count = profile.stage_count.clamp(1, 5);
+    // 4. Clamp active_stage_index < stage_count
+    profile.active_stage_index = profile
+        .active_stage_index
+        .min(profile.stage_count.saturating_sub(1) as usize);
+    // 5. Normalize polling rates, debounce, angle tune, and hyper/20K interlock
+    profile.performance.polling_rate_wireless = match profile.performance.polling_rate_wireless {
+        500 | 1000 | 2000 | 4000 | 8000 => profile.performance.polling_rate_wireless,
+        _ => 1000,
+    };
+    profile.performance.polling_rate_wired = match profile.performance.polling_rate_wired {
+        125 | 250 | 500 | 1000 => profile.performance.polling_rate_wired,
+        _ => 1000,
+    };
+    profile.performance.debounce_ms = profile.performance.debounce_ms.min(15);
+    profile.performance.angle_tune_deg = profile.performance.angle_tune_deg.clamp(-30, 30);
+    if !profile.performance.hyper_mode {
+        profile.performance.fps20k = false;
+    }
+    profile
+}
+
+pub fn save_settings_to_disk(dir: &PathBuf, settings: &DeviceSettings) {
+    if let Ok(json) = serde_json::to_string_pretty(settings) {
+        write_text_atomic(&settings_path(dir), &json);
+    }
+}
+
+fn load_macros_from_disk(dir: &PathBuf) -> Vec<MacroSlot> {
+    if let Ok(raw) = fs::read_to_string(macros_path(dir)) {
+        if let Ok(list) = serde_json::from_str::<Vec<MacroSlot>>(&raw) {
+            if list.len() == 30 {
+                return list;
+            }
+        }
+    }
+    default_macros()
+}
+
+fn save_macros_to_disk(dir: &PathBuf, macros: &[MacroSlot]) {
+    if let Ok(json) = serde_json::to_string_pretty(macros) {
+        write_text_atomic(&macros_path(dir), &json);
+    }
+}
+
+fn default_macros() -> Vec<MacroSlot> {
+    (1..=30)
+        .map(|slot_id| MacroSlot {
+            slot_id,
+            name: format!("マクロ {slot_id}"),
+            created: false,
+            delay_mode: "RecordDelay".to_string(),
+            custom_sub_mode: "Fixed".to_string(),
+            custom_fixed_delay_ms: 50,
+            events: vec![],
+        })
+        .collect()
+}
+
+fn ensure_connected<'a>(guard: &'a mut Option<MayaHidClient>) -> Result<&'a MayaHidClient, String> {
+    let (dongle_connected, wired_connected) = MayaHidClient::detect_connected_hardware();
+    if !dongle_connected && !wired_connected {
+        *guard = None;
+        return Err("Device not connected".to_string());
+    }
+    let target_mode = if wired_connected {
+        ConnectionMode::Wired
+    } else {
+        ConnectionMode::Wireless24G
+    };
+    let need_switch = match guard.as_ref() {
+        None => true,
+        Some(c) => c.info.connection_mode != target_mode,
+    };
+    if need_switch {
+        *guard = None;
+        *guard = Some(MayaHidClient::connect_with_mode(Some(target_mode))?);
+    }
+    guard
+        .as_ref()
+        .ok_or_else(|| "Device not connected".to_string())
+}
+
+fn read_profile_from_device(
+    client: &MayaHidClient,
+    profile_id: u8,
+    saved_wireless_pr: Option<u16>,
+) -> Result<ProfileConfig, String> {
+    let (stage_count, stage_tuples) = client.get_dpi_stage_info(profile_id)?;
+    let active_stage_1based = client.get_active_dpi_stage(profile_id).unwrap_or(1);
+    let xy_independent = client.get_dpi_xy_on_off(profile_id).unwrap_or(false);
+    let colors = client
+        .get_dpi_stage_colors(profile_id)
+        .unwrap_or_else(|_| {
+            vec![
+                "#E4E4E7".to_string(),
+                "#FF5500".to_string(),
+                "#38BDF8".to_string(),
+                "#A3E635".to_string(),
+                "#F43F5E".to_string(),
+            ]
+        });
+
+    let stages: Vec<DpiStage> = (0..5)
+        .map(|i| {
+            let (x, y) = stage_tuples.get(i).copied().unwrap_or((800, 800));
+            let color = colors
+                .get(i)
+                .cloned()
+                .unwrap_or_else(|| "#FF5500".to_string());
+            DpiStage {
+                id: (i + 1) as u8,
+                x: x.clamp(50, 30000),
+                y: y.clamp(50, 30000),
+                color,
+            }
+        })
+        .collect();
+
+    let pr = client.get_polling_rate_hz(profile_id)?;
+    let lod = client
+        .get_lod(profile_id)
+        .unwrap_or_else(|_| "1mm".to_string());
+    let debounce_ms = client.get_debounce_time(profile_id).unwrap_or(2);
+    let angle_tune_deg = client.get_angle_tune(profile_id).unwrap_or(0);
+    let sleep_sec = client.get_sleep_time_sec(profile_id)?;
+    let hyper_mode = client.get_hyper_mode(profile_id)?;
+    let fps20k = if hyper_mode {
+        client.get_tracking_mode_20k(profile_id)?
+    } else {
+        false
+    };
+    let motion_sync = client.get_motion_sync(profile_id).unwrap_or(false);
+    let angle_snap = client.get_angle_snap(profile_id).unwrap_or(false);
+    let ripple_control = client.get_ripple_control(profile_id).unwrap_or(false);
+
+    let (pr_wireless, pr_wired) = match client.info.connection_mode {
+        ConnectionMode::Wireless24G => (if pr == 0 { 1000 } else { pr }, 1000),
+        ConnectionMode::Wired => (
+            saved_wireless_pr.unwrap_or(1000),
+            if pr == 0 || pr > 1000 { 1000 } else { pr },
+        ),
+    };
+
+    let mut main_buttons = HashMap::new();
+    for key in ["btnLeft", "btnRight", "btnMiddle", "btnForward", "btnBack"] {
+        if let Some(hw_id) = button_key_to_hw_id(key) {
+            let assignment = match client.get_button(profile_id, hw_id) {
+                Ok((ft, data)) => decode_button_assignment(ft, &data),
+                Err(_) => ButtonAssignment {
+                    category: "Mouse".to_string(),
+                    mouse_func: Some(
+                        match key {
+                            "btnLeft" => "LeftClick",
+                            "btnRight" => "RightClick",
+                            "btnMiddle" => "MiddleClick",
+                            "btnForward" => "Forward",
+                            "btnBack" => "Back",
+                            _ => "LeftClick",
+                        }
+                        .to_string(),
+                    ),
+                    x_click_count: None,
+                    x_click_interval_ms: None,
+                    keyboard_modifiers: None,
+                    keyboard_key: None,
+                    media_func: None,
+                    short_cut_func: None,
+                    dpi_op: None,
+                    dpi_lock_value: None,
+                    macro_slot_id: None,
+                    macro_exec_mode: None,
+                    macro_repeat_count: None,
+                },
+            };
+            main_buttons.insert(key.to_string(), assignment);
+        }
+    }
+
+    let btn_dpi = match client.get_button(profile_id, 20) {
+        Ok((ft, _)) => decode_bottom_dpi_btn(ft),
+        Err(_) => "DPILoop".to_string(),
+    };
+
+    Ok(ProfileConfig {
+        id: profile_id,
+        name: format!("プロファイル {profile_id}"),
+        active_stage_index: (active_stage_1based.saturating_sub(1) as usize)
+            .min(stage_count.saturating_sub(1) as usize),
+        stage_count,
+        xy_independent,
+        stages,
+        performance: PerformanceConfig {
+            polling_rate_wireless: pr_wireless,
+            polling_rate_wired: pr_wired,
+            lod,
+            debounce_ms,
+            angle_tune_deg,
+            sleep_time: sleep_sec_to_label(sleep_sec),
+            hyper_mode,
+            fps20k,
+            motion_sync,
+            angle_snap,
+            ripple_control,
+        },
+        buttons: ButtonsConfig {
+            main: main_buttons,
+            btn_dpi,
+        },
+    })
+}
+
+fn parse_hex_rgb(hex: &str) -> [u8; 3] {
+    let s = hex.trim_start_matches('#');
+    if s.len() >= 6 {
+        let r = u8::from_str_radix(&s[0..2], 16).unwrap_or(255);
+        let g = u8::from_str_radix(&s[2..4], 16).unwrap_or(85);
+        let b = u8::from_str_radix(&s[4..6], 16).unwrap_or(0);
+        [r, g, b]
+    } else {
+        [255, 85, 0]
+    }
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SyncResult {
+    pub ok: bool,
+    pub synced_at: String,
+}
+
+pub(crate) fn sync_active_profile_from_client(
+    state: &AppState,
+    client: &MayaHidClient,
+) -> Result<(u8, ProfileConfig), String> {
+    let active_pid = client.get_profile_id()?;
+    let saved_wpr = state.get_saved_wireless_polling_rate(active_pid);
+    let prof = read_profile_from_device(client, active_pid, saved_wpr)?;
+    if client.info.connection_mode == ConnectionMode::Wireless24G {
+        state.remember_wireless_polling_rate(active_pid, prof.performance.polling_rate_wireless);
+    }
+    let active_1based = ((prof.active_stage_index + 1) as u8)
+        .clamp(1, prof.stage_count.clamp(1, 5));
+    if let Ok(mut s) = state.shared_active_stage.lock() {
+        *s = Some((active_pid, active_1based));
+    }
+    crate::bms::sync_active_profile_to_bms(&prof, client.info.connection_mode);
+    if let Ok(mut synced_map) = state.last_synced_profiles.lock() {
+        synced_map.insert(active_pid, prof.clone());
+    }
+    if let Ok(mut synced_active) = state.last_synced_active_profile.lock() {
+        *synced_active = Some(active_pid);
+    }
+    Ok((active_pid, prof))
+}
+
+pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
+    let mut guard = state.client.lock().map_err(|e| e.to_string())?;
+    let client = ensure_connected(&mut guard)?;
+
+    let mouse_fw = client
+        .get_firmware_version()
+        .unwrap_or_else(|_| "0.0.0.0".to_string());
+    let dongle_fw = client
+        .get_dongle_firmware_version()
+        .unwrap_or_else(|_| "0.0.0.0".to_string());
+    let (hid_ok, is_charging, battery_percent) = match client.get_battery() {
+        Ok((chg, pct)) => (true, chg, pct),
+        Err(_) => {
+            let (prev_chg, prev_pct) = state
+                .last_telemetry
+                .lock()
+                .ok()
+                .and_then(|lt| lt.as_ref().map(|t| (t.is_charging, t.battery_percent)))
+                .unwrap_or((false, 0));
+            (false, prev_chg, prev_pct)
+        }
+    };
+    let active_profile_id = client.get_profile_id().unwrap_or(1);
+
+    let mut profiles = HashMap::new();
+    for pid in 1..=3 {
+        let saved_wpr = state.get_saved_wireless_polling_rate(pid);
+        match read_profile_from_device(client, pid, saved_wpr) {
+            Ok(prof) => {
+                if client.info.connection_mode == ConnectionMode::Wireless24G {
+                    state.remember_wireless_polling_rate(pid, prof.performance.polling_rate_wireless);
+                }
+                profiles.insert(pid, prof);
+            }
+            Err(e) => {
+                log::warn!("Failed to read profile {pid}: {e}");
+            }
+        }
+    }
+    if profiles.is_empty() {
+        return Err("Failed to read any profile from device".to_string());
+    }
+    let active_profile_id = if profiles.contains_key(&active_profile_id) {
+        active_profile_id
+    } else {
+        *profiles.keys().next().unwrap_or(&1)
+    };
+
+    if let Some(active_prof) = profiles.get(&active_profile_id) {
+        let active_1based = ((active_prof.active_stage_index + 1) as u8)
+            .clamp(1, active_prof.stage_count.clamp(1, 5));
+        if let Ok(mut s) = state.shared_active_stage.lock() {
+            *s = Some((active_profile_id, active_1based));
+        }
+        crate::bms::sync_active_profile_to_bms(active_prof, client.info.connection_mode);
+    }
+
+    if let Ok(mut synced_map) = state.last_synced_profiles.lock() {
+        *synced_map = profiles.clone();
+    }
+    if let Ok(mut synced_active) = state.last_synced_active_profile.lock() {
+        *synced_active = Some(active_profile_id);
+    }
+
+    let settings_snapshot = {
+        let mut settings = state.settings.lock().map_err(|e| e.to_string())?;
+        settings.mouse_fw_version = mouse_fw;
+        settings.dongle_fw_version = dongle_fw;
+        settings.clone()
+    };
+
+    let macros = {
+        let _mlock = state.macros_lock.lock();
+        load_macros_from_disk(&state.app_data_dir)
+    };
+    let telemetry = build_telemetry_ex(
+        client.info.connection_mode,
+        is_charging,
+        battery_percent,
+        false,
+        true,
+        hid_ok,
+    );
+    if let Ok(mut lt) = state.last_telemetry.lock() {
+        *lt = Some(telemetry.clone());
+    }
+
+    Ok(MouseHubState {
+        telemetry,
+        active_profile_id,
+        profiles,
+        macros,
+        settings: settings_snapshot,
+    })
+}
+
+#[tauri::command]
+pub async fn get_hub_state(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+) -> Result<MouseHubState, String> {
+    let hub = get_hub_state_sync(&state)?;
+    crate::tray_ui::refresh_tray_appearance(&app, &hub.settings, Some(&hub.telemetry));
+    Ok(hub)
+}
+
+#[tauri::command]
+pub async fn get_telemetry(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+) -> Result<MouseTelemetry, String> {
+    let tel = {
+        let mut guard = state.client.lock().map_err(|e| e.to_string())?;
+        let (dongle_connected, wired_connected) = MayaHidClient::detect_connected_hardware();
+        if !dongle_connected && !wired_connected {
+            *guard = None;
+            let tel = build_telemetry(ConnectionMode::Wireless24G, false, 0);
+            if let Ok(mut lt) = state.last_telemetry.lock() {
+                *lt = Some(tel.clone());
+            }
+            tel
+        } else {
+            let target_mode = if wired_connected {
+                ConnectionMode::Wired
+            } else {
+                ConnectionMode::Wireless24G
+            };
+            let need_switch = match guard.as_ref() {
+                None => true,
+                Some(c) => c.info.connection_mode != target_mode,
+            };
+            if need_switch {
+                *guard = None;
+                *guard = Some(MayaHidClient::connect_with_mode(Some(target_mode))?);
+            }
+
+            let client = guard
+                .as_ref()
+                .ok_or_else(|| "Device not connected".to_string())?;
+            match client.get_battery_fast() {
+                Ok((is_charging, battery_percent)) => {
+                    let tel = build_telemetry_with_anchor(
+                        client.info.connection_mode,
+                        is_charging,
+                        battery_percent,
+                        false,
+                    );
+                    if let Ok(mut lt) = state.last_telemetry.lock() {
+                        *lt = Some(tel.clone());
+                    }
+                    tel
+                }
+                Err(e) => {
+                    *guard = None;
+                    return Err(e);
+                }
+            }
+        }
+    };
+
+    // Release both `client` and `settings` locks BEFORE calling `refresh_tray_appearance`
+    // to prevent AB-BA main-thread deadlock with tray/close callbacks.
+    let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+    if let Some(s) = settings_snap {
+        crate::tray_ui::refresh_tray_appearance(&app, &s, Some(&tel));
+    }
+    Ok(tel)
+}
+
+/// Delta-only (diff-based) profile sync:
+/// Compares incoming `profile` with the last synced state for this profile ID,
+/// and sends ONLY the specific 64-byte HID command(s) that actually changed!
+#[tauri::command]
+pub async fn sync_profile_to_device(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    profile: ProfileConfig,
+) -> Result<SyncResult, String> {
+    state.mark_user_write();
+    let profile = normalize_profile_config(profile);
+
+    let pid = profile.id.clamp(1, 3);
+    let prev_opt = state
+        .last_synced_profiles
+        .lock()
+        .ok()
+        .and_then(|m| m.get(&pid).cloned());
+    let prev_active_pid = state
+        .last_synced_active_profile
+        .lock()
+        .ok()
+        .and_then(|a| *a);
+
+    let mut guard = state.client.lock().map_err(|e| e.to_string())?;
+    let write_res: Result<(ConnectionMode, u8), String> = (|| {
+        let client = ensure_connected(&mut guard)?;
+
+        // 1. Profile ID switch
+        if prev_active_pid != Some(pid) {
+            client.set_profile_id(pid)?;
+            if let Ok(mut a) = state.last_synced_active_profile.lock() {
+                *a = Some(pid);
+            }
+        }
+
+        // 2. X/Y independent toggle
+        if prev_opt
+            .as_ref()
+            .map_or(true, |p| p.xy_independent != profile.xy_independent)
+        {
+            client.set_dpi_xy_on_off(pid, profile.xy_independent)?;
+        }
+
+        // 3. DPI stage values & stage count
+        let stages_xy_changed = prev_opt.as_ref().map_or(true, |p| {
+            if p.stage_count != profile.stage_count || p.xy_independent != profile.xy_independent {
+                return true;
+            }
+            for (s_old, s_new) in p.stages.iter().take(5).zip(profile.stages.iter().take(5)) {
+                let old_y = if p.xy_independent { s_old.y } else { s_old.x };
+                let new_y = if profile.xy_independent { s_new.y } else { s_new.x };
+                if s_old.x != s_new.x || old_y != new_y {
+                    return true;
+                }
+            }
+            false
+        });
+        if stages_xy_changed {
+            let stages: Vec<(u16, u16)> = profile
+                .stages
+                .iter()
+                .take(5)
+                .map(|s| (s.x, if profile.xy_independent { s.y } else { s.x }))
+                .collect();
+            client.set_dpi_stage_info(pid, profile.stage_count.clamp(1, 5), &stages)?;
+        }
+
+        // 4. Active DPI stage index
+        let active_1based =
+            ((profile.active_stage_index + 1) as u8).clamp(1, profile.stage_count.clamp(1, 5));
+        let active_stage_changed = prev_opt.as_ref().map_or(true, |p| {
+            p.active_stage_index != profile.active_stage_index
+                || p.stage_count != profile.stage_count
+        });
+        if active_stage_changed || stages_xy_changed {
+            client.set_active_dpi_stage(pid, active_1based)?;
+        }
+
+        // 5. DPI stage colors
+        let colors_changed = prev_opt.as_ref().map_or(true, |p| {
+            p.stages
+                .iter()
+                .take(5)
+                .zip(profile.stages.iter().take(5))
+                .any(|(a, b)| a.color != b.color)
+        });
+        if colors_changed {
+            let mut rgb_bytes = Vec::with_capacity(18);
+            for s in profile.stages.iter().take(5) {
+                rgb_bytes.extend_from_slice(&parse_hex_rgb(&s.color));
+            }
+            while rgb_bytes.len() < 18 {
+                rgb_bytes.extend_from_slice(&[255, 255, 255]);
+            }
+            client.set_dpi_stage_colors(pid, &rgb_bytes)?;
+        }
+
+        // 6. Performance parameters (only write the exact parameter that changed!)
+        let conn_mode = client.info.connection_mode;
+        let new_pr = match conn_mode {
+            ConnectionMode::Wireless24G => profile.performance.polling_rate_wireless,
+            ConnectionMode::Wired => profile.performance.polling_rate_wired,
+        };
+        let pr_changed = prev_opt.as_ref().map_or(true, |p| {
+            let old_pr = match conn_mode {
+                ConnectionMode::Wireless24G => p.performance.polling_rate_wireless,
+                ConnectionMode::Wired => p.performance.polling_rate_wired,
+            };
+            old_pr != new_pr
+        });
+        if pr_changed {
+            client.set_polling_rate_hz(pid, new_pr)?;
+        }
+
+        if prev_opt
+            .as_ref()
+            .map_or(true, |p| p.performance.lod != profile.performance.lod)
+        {
+            client.set_lod(pid, &profile.performance.lod)?;
+        }
+
+        if prev_opt.as_ref().map_or(true, |p| {
+            p.performance.debounce_ms != profile.performance.debounce_ms
+        }) {
+            client.set_debounce_time(pid, profile.performance.debounce_ms)?;
+        }
+
+        if prev_opt.as_ref().map_or(true, |p| {
+            p.performance.angle_tune_deg != profile.performance.angle_tune_deg
+        }) {
+            client.set_angle_tune(pid, profile.performance.angle_tune_deg)?;
+        }
+
+        if prev_opt.as_ref().map_or(true, |p| {
+            p.performance.sleep_time != profile.performance.sleep_time
+        }) {
+            client.set_sleep_time_sec(pid, sleep_label_to_sec(&profile.performance.sleep_time))?;
+        }
+
+        let hyper = profile.performance.hyper_mode;
+        let target_20k = hyper && profile.performance.fps20k;
+        let hyper_changed = prev_opt
+            .as_ref()
+            .map_or(true, |p| p.performance.hyper_mode != hyper);
+        let fps20k_changed = prev_opt.as_ref().map_or(true, |p| {
+            (p.performance.hyper_mode && p.performance.fps20k) != target_20k
+        });
+        if hyper_changed {
+            client.set_hyper_mode(pid, hyper)?;
+        }
+        if fps20k_changed || hyper_changed {
+            client.set_tracking_mode_20k(pid, target_20k)?;
+        }
+
+        if prev_opt.as_ref().map_or(true, |p| {
+            p.performance.motion_sync != profile.performance.motion_sync
+        }) {
+            client.set_motion_sync(pid, profile.performance.motion_sync)?;
+        }
+
+        if prev_opt.as_ref().map_or(true, |p| {
+            p.performance.angle_snap != profile.performance.angle_snap
+        }) {
+            client.set_angle_snap(pid, profile.performance.angle_snap)?;
+        }
+
+        if prev_opt.as_ref().map_or(true, |p| {
+            p.performance.ripple_control != profile.performance.ripple_control
+        }) {
+            client.set_ripple_control(pid, profile.performance.ripple_control)?;
+        }
+
+        // 7. Main buttons (only write the button(s) that changed!)
+        for (key, assignment) in &profile.buttons.main {
+            let btn_changed = prev_opt.as_ref().map_or(true, |p| {
+                p.buttons.main.get(key) != Some(assignment)
+            });
+            if btn_changed {
+                if let Some(hw_id) = button_key_to_hw_id(key) {
+                    let (ft, data) = encode_button_assignment(assignment);
+                    client.set_button(pid, hw_id, ft, &data)?;
+                }
+            }
+        }
+
+        // 8. Bottom DPI button
+        if prev_opt
+            .as_ref()
+            .map_or(true, |p| p.buttons.btn_dpi != profile.buttons.btn_dpi)
+        {
+            let (dpi_ft, dpi_data) = encode_bottom_dpi_btn(&profile.buttons.btn_dpi);
+            client.set_button(pid, 20, dpi_ft, &dpi_data)?;
+        }
+
+        Ok((conn_mode, active_1based))
+    })();
+
+    let (conn_mode, active_1based) = match write_res {
+        Ok(v) => v,
+        Err(e) => {
+            *guard = None;
+            return Err(e);
+        }
+    };
+    drop(guard);
+
+    if let Ok(mut s) = state.shared_active_stage.lock() {
+        *s = Some((pid, active_1based));
+    }
+
+    if conn_mode == ConnectionMode::Wireless24G {
+        state.remember_wireless_polling_rate(pid, profile.performance.polling_rate_wireless);
+    }
+    crate::bms::sync_active_profile_to_bms(&profile, conn_mode);
+    if let Ok(mut synced_map) = state.last_synced_profiles.lock() {
+        synced_map.insert(pid, profile);
+    }
+    state.mark_user_write();
+
+    let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+    if let Some(s) = settings_snap {
+        let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
+        crate::tray_ui::refresh_tray_appearance(&app, &s, tel_opt.as_ref());
+    }
+
+    Ok(SyncResult {
+        ok: true,
+        synced_at: "OK".to_string(),
+    })
+}
+
+#[tauri::command]
+pub async fn sync_macro_slot(state: State<'_, AppState>, slot: MacroSlot) -> Result<bool, String> {
+    state.mark_user_write();
+
+    {
+        let _mlock = state.macros_lock.lock();
+        let mut macros = load_macros_from_disk(&state.app_data_dir);
+        if let Some(existing) = macros.iter_mut().find(|m| m.slot_id == slot.slot_id) {
+            *existing = slot.clone();
+        }
+        save_macros_to_disk(&state.app_data_dir, &macros);
+    }
+
+    let mut guard = state.client.lock().map_err(|e| e.to_string())?;
+    let write_res: Result<(), String> = (|| {
+        let client = ensure_connected(&mut guard)?;
+
+        let bytes = encode_macro_events(&slot.events);
+        if !slot.created || bytes.is_empty() {
+            client.delete_macro(slot.slot_id)?;
+            return Ok(());
+        }
+
+        let mut allocated = false;
+        for _ in 0..5 {
+            if client.allocate_macro_data_size(slot.slot_id, bytes.len() as u32)? {
+                allocated = true;
+                break;
+            }
+        }
+        if !allocated {
+            return Err("Failed to allocate macro size on device".to_string());
+        }
+
+        for (chunk_idx, chunk) in bytes.chunks(51).enumerate() {
+            let offset = (chunk_idx * 51) as u32;
+            if !client.set_macro_data(slot.slot_id, offset, chunk)? {
+                return Err("Failed to write macro data to device".to_string());
+            }
+        }
+        Ok(())
+    })();
+
+    if let Err(e) = write_res {
+        *guard = None;
+        return Err(e);
+    }
+
+    state.mark_user_write();
+    Ok(true)
+}
+
+pub fn sync_windows_autostart(enabled: bool, mode: &str) {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+    const VALUE_NAME: &str = "MayaDeck";
+
+    if enabled {
+        let Ok(exe) = std::env::current_exe() else {
+            return;
+        };
+        let cmd_val = match mode {
+            "minimized" => format!("\"{}\" --minimized", exe.to_string_lossy()),
+            "tray" => format!("\"{}\" --tray", exe.to_string_lossy()),
+            _ => format!("\"{}\"", exe.to_string_lossy()),
+        };
+        let _ = std::process::Command::new("reg")
+            .args([
+                "add",
+                RUN_KEY,
+                "/v",
+                VALUE_NAME,
+                "/t",
+                "REG_SZ",
+                "/d",
+                &cmd_val,
+                "/f",
+            ])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output();
+    } else {
+        let _ = std::process::Command::new("reg")
+            .args(["delete", RUN_KEY, "/v", VALUE_NAME, "/f"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output();
+    }
+}
+
+#[tauri::command]
+pub async fn update_device_settings(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    settings: DeviceSettings,
+) -> Result<bool, String> {
+    let (
+        saved_settings,
+        autostart_changed,
+        low_notify_changed,
+        full_notify_changed,
+        target_changed,
+    ) = {
+        let mut guard = state.settings.lock().map_err(|e| e.to_string())?;
+        let next_mode = match settings.auto_start_mode.as_str() {
+            "minimized" => "minimized".to_string(),
+            "normal" => "normal".to_string(),
+            _ => "tray".to_string(),
+        };
+        let next_target_pct = settings.charge_target_pct.clamp(50, 99);
+        let next_low_th = settings.low_battery_threshold.clamp(1, 99);
+
+        let autostart_changed =
+            guard.auto_start != settings.auto_start || guard.auto_start_mode != next_mode;
+        let low_notify_changed = guard.low_battery_notify != settings.low_battery_notify
+            || guard.low_battery_threshold != next_low_th;
+        let full_notify_changed = guard.full_battery_notify != settings.full_battery_notify;
+        let target_changed = guard.charge_target_enabled != settings.charge_target_enabled
+            || guard.charge_target_pct != next_target_pct;
+
+        guard.low_battery_notify = settings.low_battery_notify;
+        guard.low_battery_threshold = next_low_th;
+        guard.full_battery_notify = settings.full_battery_notify;
+        guard.tray_resident_mode = settings.tray_resident_mode;
+        guard.tray_battery_icon = settings.tray_battery_icon;
+        guard.taskbar_show_battery = settings.taskbar_show_battery;
+        guard.taskbar_show_dpi = settings.taskbar_show_dpi;
+        guard.taskbar_show_polling = settings.taskbar_show_polling;
+        guard.osd_enabled = settings.osd_enabled;
+        guard.auto_start = settings.auto_start;
+        guard.auto_start_mode = next_mode;
+        guard.charge_target_enabled = settings.charge_target_enabled;
+        guard.charge_target_pct = next_target_pct;
+        save_settings_to_disk(&state.app_data_dir, &guard);
+        (
+            guard.clone(),
+            autostart_changed,
+            low_notify_changed,
+            full_notify_changed,
+            target_changed,
+        )
+    };
+
+    if autostart_changed {
+        sync_windows_autostart(saved_settings.auto_start, &saved_settings.auto_start_mode);
+    }
+    crate::bms::sync_notify_threshold(saved_settings.low_battery_threshold);
+    crate::bms::sync_charge_target(
+        saved_settings.charge_target_enabled,
+        saved_settings.charge_target_pct,
+    );
+
+    if low_notify_changed {
+        if let Ok(mut notified) = state.low_battery_notified.lock() {
+            *notified = false;
+        }
+    }
+    if full_notify_changed {
+        if let Ok(mut notified) = state.full_battery_notified.lock() {
+            *notified = false;
+        }
+    }
+    if target_changed {
+        if let Ok(mut notified) = state.charge_target_notified.lock() {
+            *notified = false;
+        }
+    }
+
+    let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
+    crate::tray_ui::refresh_tray_appearance(&app, &saved_settings, tel_opt.as_ref());
+
+    Ok(true)
+}
+
+#[tauri::command]
+pub async fn factory_reset_device(state: State<'_, AppState>) -> Result<MouseHubState, String> {
+    state.mark_user_write();
+    {
+        let mut guard = state.client.lock().map_err(|e| e.to_string())?;
+        let client = ensure_connected(&mut guard)?;
+        client.factory_reset()?;
+        *guard = None;
+    }
+    if let Ok(mut synced_map) = state.last_synced_profiles.lock() {
+        synced_map.clear();
+    }
+    if let Ok(mut synced_active) = state.last_synced_active_profile.lock() {
+        *synced_active = None;
+    }
+    if let Ok(mut wpr) = state.wireless_polling_rates.lock() {
+        wpr.clear();
+        save_wireless_polling_rates_to_disk(&state.app_data_dir, &wpr);
+    }
+    {
+        let _mlock = state.macros_lock.lock();
+        save_macros_to_disk(&state.app_data_dir, &default_macros());
+    }
+    thread::sleep(Duration::from_millis(800));
+    get_hub_state_sync(&state)
+}
+
+#[tauri::command]
+pub async fn get_bms_usage_snapshot() -> Result<Option<crate::bms::BmsUsageSnapshot>, String> {
+    Ok(crate::bms::get_bms_usage_snapshot())
+}
+
+#[tauri::command]
+pub async fn log_user_label(label: String) -> Result<bool, String> {
+    Ok(crate::bms::log_user_label(&label))
+}
+
+#[tauri::command]
+pub async fn reset_soh_learning_state() -> Result<bool, String> {
+    crate::bms::reset_soh_learning_state()?;
+    Ok(true)
+}
+
+#[tauri::command]
+pub async fn select_bms_log_dir() -> Result<Option<String>, String> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+    let initial = crate::bms::current_bms_log_dir()
+        .map(|p| p.to_string_lossy().replace('\'', "''"))
+        .unwrap_or_default();
+
+    let script = format!(
+        "Add-Type -AssemblyName System.Windows.Forms; \
+         $d = New-Object System.Windows.Forms.FolderBrowserDialog; \
+         $d.Description = 'BMS ログの保存先フォルダを選択してください'; \
+         $d.ShowNewFolderButton = $true; \
+         if ('{initial}' -ne '' -and (Test-Path '{initial}')) {{ $d.SelectedPath = '{initial}' }}; \
+         if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {{ Write-Output $d.SelectedPath }}"
+    );
+
+    let out = tauri::async_runtime::spawn_blocking(move || {
+        std::process::Command::new("powershell")
+            .args(["-NoProfile", "-Sta", "-Command", &script])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+    })
+    .await
+    .map_err(|e| format!("フォルダ選択タスクに失敗しました: {e}"))?
+    .map_err(|e| format!("フォルダ選択の起動に失敗しました: {e}"))?;
+
+    let chosen = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if chosen.is_empty() {
+        return Ok(None);
+    }
+    let updated = crate::bms::change_bms_log_dir(std::path::PathBuf::from(chosen))?;
+    Ok(Some(updated))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn v16_normalize_profile_config_six_step_order() {
+        let prof = ProfileConfig {
+            id: 0,
+            name: "Test".to_string(),
+            active_stage_index: 10,
+            stage_count: 9,
+            xy_independent: false,
+            stages: vec![DpiStage {
+                id: 1,
+                x: 12,
+                y: 45_000,
+                color: "#112233".to_string(),
+            }],
+            performance: PerformanceConfig {
+                polling_rate_wireless: 3000,
+                polling_rate_wired: 4000,
+                lod: "1mm".to_string(),
+                debounce_ms: 99,
+                angle_tune_deg: -99,
+                sleep_time: "1m".to_string(),
+                hyper_mode: false,
+                fps20k: true,
+                motion_sync: false,
+                angle_snap: false,
+                ripple_control: false,
+            },
+            buttons: ButtonsConfig {
+                main: std::collections::HashMap::new(),
+                btn_dpi: "DPI Cycle".to_string(),
+            },
+        };
+
+        let prof = normalize_profile_config(prof);
+
+        assert_eq!(prof.stages.len(), 5);
+        assert_eq!(prof.stages[0].x, 50);
+        assert_eq!(prof.stages[0].y, 30_000);
+        assert_eq!(prof.stages[4].x, 800);
+        assert_eq!(prof.stages[4].color, "#FF5500");
+        assert_eq!(prof.stage_count, 5);
+        assert_eq!(prof.active_stage_index, 4);
+        assert_eq!(prof.performance.polling_rate_wireless, 1000);
+        assert_eq!(prof.performance.polling_rate_wired, 1000);
+        assert_eq!(prof.performance.debounce_ms, 15);
+        assert_eq!(prof.performance.angle_tune_deg, -30);
+        assert!(!prof.performance.fps20k);
+    }
+}

@@ -1,0 +1,1092 @@
+pub mod bms;
+pub mod bms_core;
+pub mod bms_logger;
+pub mod charge_eta;
+pub mod commands;
+pub mod hid_protocol;
+pub mod models;
+pub mod osd_overlay;
+pub mod taskbar_widget;
+pub mod tray_ui;
+
+use std::thread;
+use std::time::Duration;
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{Emitter, Manager, WindowEvent};
+use tauri_plugin_notification::NotificationExt;
+
+use commands::{
+    build_telemetry, build_telemetry_ex, build_telemetry_with_anchor, save_settings_to_disk,
+    AppState,
+};
+use hid_protocol::{ConnectionMode, MayaHidClient};
+use models::MouseTelemetry;
+use taskbar_widget::{TaskbarClickAction, TaskbarHoverEvent};
+use tray_ui::{refresh_tray_appearance, TrayMenuHandles};
+
+#[derive(serde::Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct ActiveDpiChangedPayload {
+    profile_id: u8,
+    active_stage_index: usize,
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(win) = app.get_webview_window("main") {
+                let _ = win.show();
+                let _ = win.unminimize();
+                let _ = win.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_notification::init())
+        .setup(|app| {
+            if cfg!(debug_assertions) {
+                app.handle().plugin(
+                    tauri_plugin_log::Builder::default()
+                        .level(log::LevelFilter::Info)
+                        .build(),
+                )?;
+            }
+
+            let project_data_dir = std::env::current_exe().ok().and_then(|exe| {
+                let mut cur = exe.parent();
+                while let Some(dir) = cur {
+                    if dir.join("package.json").exists() && dir.join("src-tauri").exists() {
+                        return Some(dir.join("app_data"));
+                    }
+                    cur = dir.parent();
+                }
+                None
+            });
+            let app_data_dir = project_data_dir.unwrap_or_else(|| {
+                app.path()
+                    .app_data_dir()
+                    .unwrap_or_else(|_| std::env::temp_dir().join("lamzu-maya-hub"))
+            });
+            let state = AppState::new(app_data_dir.clone());
+            let initial_settings = state.settings.lock().map(|s| s.clone()).unwrap_or_default();
+            commands::sync_windows_autostart(
+                initial_settings.auto_start,
+                &initial_settings.auto_start_mode,
+            );
+            bms::sync_notify_threshold(initial_settings.low_battery_threshold);
+            bms::sync_charge_target(
+                initial_settings.charge_target_enabled,
+                initial_settings.charge_target_pct,
+            );
+            bms::init_bms(&app_data_dir);
+            app.manage(state);
+
+            // Handle autostart launch flags (--tray / --minimized); window starts hidden in tauri.conf.json
+            let launch_args: Vec<String> = std::env::args().collect();
+            if let Some(win) = app.get_webview_window("main") {
+                if launch_args.iter().any(|a| a == "--tray") {
+                    let _ = win.hide();
+                } else if launch_args.iter().any(|a| a == "--minimized") {
+                    let _ = win.show();
+                    let _ = win.minimize();
+                } else {
+                    let _ = win.show();
+                }
+            }
+
+            let show_item = MenuItem::with_id(app, "show", "MAYA DECK を開く", true, None::<&str>)?;
+            let battery_item = MenuItem::with_id(app, "battery", "バッテリー: 確認中...", false, None::<&str>)?;
+            let sep1 = PredefinedMenuItem::separator(app)?;
+            let tray_battery_icon_item = CheckMenuItem::with_id(
+                app,
+                "toggle_tray_battery_icon",
+                "トレイアイコンに残量表示",
+                true,
+                initial_settings.tray_battery_icon,
+                None::<&str>,
+            )?;
+            let low_battery_notify_item = CheckMenuItem::with_id(
+                app,
+                "toggle_low_battery_notify",
+                "低バッテリー通知",
+                true,
+                initial_settings.low_battery_notify,
+                None::<&str>,
+            )?;
+            let full_battery_notify_item = CheckMenuItem::with_id(
+                app,
+                "toggle_full_battery_notify",
+                "充電完了通知",
+                true,
+                initial_settings.full_battery_notify,
+                None::<&str>,
+            )?;
+            let tray_resident_mode_item = CheckMenuItem::with_id(
+                app,
+                "toggle_tray_resident_mode",
+                "タスクトレイ常駐モード",
+                true,
+                initial_settings.tray_resident_mode,
+                None::<&str>,
+            )?;
+            let sep2 = PredefinedMenuItem::separator(app)?;
+            let quit_item = MenuItem::with_id(app, "quit", "終了", true, None::<&str>)?;
+            let menu = Menu::with_items(
+                app,
+                &[
+                    &show_item,
+                    &battery_item,
+                    &sep1,
+                    &tray_battery_icon_item,
+                    &low_battery_notify_item,
+                    &full_battery_notify_item,
+                    &tray_resident_mode_item,
+                    &sep2,
+                    &quit_item,
+                ],
+            )?;
+
+            app.manage(TrayMenuHandles {
+                battery_item: battery_item.clone(),
+                tray_battery_icon_item,
+                low_battery_notify_item,
+                full_battery_notify_item,
+                tray_resident_mode_item,
+            });
+
+            let mut tray_builder = TrayIconBuilder::with_id("main-tray")
+                .menu(&menu)
+                .tooltip("MAYA DECK")
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "show" => {
+                        if let Some(win) = app.get_webview_window("main") {
+                            let _ = win.show();
+                            let _ = win.unminimize();
+                            let _ = win.set_focus();
+                        }
+                    }
+                    "toggle_tray_battery_icon"
+                    | "toggle_low_battery_notify"
+                    | "toggle_full_battery_notify"
+                    | "toggle_tray_resident_mode" => {
+                        let state = app.state::<AppState>();
+                        let updated_opt = if let Ok(mut guard) = state.settings.lock() {
+                            match event.id.as_ref() {
+                                "toggle_tray_battery_icon" => {
+                                    guard.tray_battery_icon = !guard.tray_battery_icon;
+                                }
+                                "toggle_low_battery_notify" => {
+                                    guard.low_battery_notify = !guard.low_battery_notify;
+                                }
+                                "toggle_full_battery_notify" => {
+                                    guard.full_battery_notify = !guard.full_battery_notify;
+                                }
+                                "toggle_tray_resident_mode" => {
+                                    guard.tray_resident_mode = !guard.tray_resident_mode;
+                                }
+                                _ => {}
+                            }
+                            save_settings_to_disk(&state.app_data_dir, &guard);
+                            Some(guard.clone())
+                        } else {
+                            None
+                        };
+
+                        if let Some(updated) = updated_opt {
+                            let tel_opt =
+                                state.last_telemetry.lock().ok().and_then(|t| t.clone());
+                            refresh_tray_appearance(app, &updated, tel_opt.as_ref());
+                            let _ = app.emit("settings-updated", &updated);
+                        }
+                    }
+                    "quit" => {
+                        bms::shutdown_bms();
+                        app.exit(0);
+                    }
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        let app = tray.app_handle();
+                        if let Some(win) = app.get_webview_window("main") {
+                            let _ = win.show();
+                            let _ = win.unminimize();
+                            let _ = win.set_focus();
+                        }
+                    }
+                });
+
+            if let Some(icon) = app.default_window_icon() {
+                tray_builder = tray_builder.icon(icon.clone());
+            }
+            let _tray = tray_builder.build(app)?;
+
+            let click_app_handle = app.handle().clone();
+            taskbar_widget::set_click_handler(move |action| {
+                let app = click_app_handle.clone();
+                thread::spawn(move || {
+                    handle_taskbar_click(&app, action);
+                });
+            });
+            let hover_app_handle = app.handle().clone();
+            taskbar_widget::set_hover_handler(move |ev| {
+                handle_taskbar_hover(&hover_app_handle, ev);
+            });
+            taskbar_widget::start_taskbar_widget_thread();
+
+            let app_handle = app.handle().clone();
+            let battery_menu_item = battery_item.clone();
+            thread::spawn(move || {
+                let mut prev_dongle = false;
+                let mut prev_wired = false;
+                let mut prev_charging: Option<bool> = None;
+                let mut prev_battery: Option<u8> = None;
+                let mut prev_mode: Option<hid_protocol::ConnectionMode> = None;
+                let mut cached_profile: u8 = 1;
+                let mut need_battery_sync = true;
+                let mut battery_fail_streak: u32 = 0;
+                let mut battery_retry_wait_ticks: u32 = 0;
+                let mut pending_wireless_pr_restore = false;
+                let mut pr_restore_fail_streak: u32 = 0;
+                let mut pr_restore_wait_ticks: u32 = 0;
+                let mut was_ever_wired = false;
+                let mut need_profile_sync = true;
+                let mut profile_sync_wait_ticks: u32 = 0;
+                let mut tick: u32 = 0;
+
+                loop {
+                    // 300ms lightweight USB & DPI check for near-instant cable & bottom-DPI-button response
+                    thread::sleep(Duration::from_millis(300));
+                    tick = tick.wrapping_add(1);
+                    battery_retry_wait_ticks = battery_retry_wait_ticks.saturating_sub(1);
+                    pr_restore_wait_ticks = pr_restore_wait_ticks.saturating_sub(1);
+                    profile_sync_wait_ticks = profile_sync_wait_ticks.saturating_sub(1);
+
+                    let (dongle_connected, wired_connected) = MayaHidClient::detect_connected_hardware();
+                    let hw_changed = dongle_connected != prev_dongle || wired_connected != prev_wired;
+                    let unplugged_to_wireless = prev_wired && !wired_connected && dongle_connected;
+                    let became_connected =
+                        (!prev_dongle && !prev_wired) && (dongle_connected || wired_connected);
+                    prev_dongle = dongle_connected;
+                    prev_wired = wired_connected;
+
+                    if wired_connected {
+                        was_ever_wired = true;
+                        pending_wireless_pr_restore = false;
+                        pr_restore_fail_streak = 0;
+                        pr_restore_wait_ticks = 0;
+                    } else if dongle_connected && (unplugged_to_wireless || (hw_changed && was_ever_wired)) {
+                        pending_wireless_pr_restore = true;
+                        pr_restore_fail_streak = 0;
+                        pr_restore_wait_ticks = 0;
+                    } else if !dongle_connected {
+                        pending_wireless_pr_restore = false;
+                        pr_restore_fail_streak = 0;
+                        pr_restore_wait_ticks = 0;
+                    }
+
+                    if hw_changed {
+                        need_battery_sync = true;
+                        battery_fail_streak = 0;
+                        battery_retry_wait_ticks = 0;
+                        if became_connected || wired_connected || unplugged_to_wireless {
+                            need_profile_sync = true;
+                            profile_sync_wait_ticks = 0;
+                        }
+                    }
+
+                    let win_visible = app_handle
+                        .get_webview_window("main")
+                        .and_then(|w| w.is_visible().ok())
+                        .unwrap_or(false);
+
+                    // Immediate emit on USB hot-plug (only if we already have a known battery reading)
+                    if hw_changed {
+                        let immediate_mode = if wired_connected {
+                            hid_protocol::ConnectionMode::Wired
+                        } else {
+                            hid_protocol::ConnectionMode::Wireless24G
+                        };
+                        prev_charging = Some(wired_connected);
+                        prev_mode = Some(immediate_mode);
+                        if let Some(known_bat) = prev_battery {
+                            let immediate_tel = build_telemetry(
+                                immediate_mode,
+                                wired_connected,
+                                if dongle_connected || wired_connected {
+                                    known_bat
+                                } else {
+                                    0
+                                },
+                            );
+                            let _ = app_handle.emit("telemetry-updated", &immediate_tel);
+                        } else if !dongle_connected && !wired_connected {
+                            let immediate_tel = build_telemetry(immediate_mode, false, 0);
+                            let _ = app_handle.emit("telemetry-updated", &immediate_tel);
+                        }
+                    }
+
+                    let state = app_handle.state::<AppState>();
+
+                    // Yield 100% of HID bandwidth while user is actively tweaking sliders/settings
+                    if !hw_changed && state.is_in_write_cooldown(Duration::from_millis(650)) {
+                        continue;
+                    }
+
+                    // Check First-Packet Post-Rest Wake Anchor trigger from Raw Input thread
+                    let wake_anchor = bms::take_wake_anchor_request();
+                    if wake_anchor {
+                        need_battery_sync = true;
+                        battery_fail_streak = 0;
+                        battery_retry_wait_ticks = 0;
+                    }
+
+                    // Never run DPI poll and Battery poll on the exact same 300ms tick to avoid RF command collision.
+                    // Shared divisor (`BATTERY_POLL_TICK_DIVISOR = 14`, ~7.2-8.7s) matches `DEFAULT_HID_POLL_INTERVAL_MS = 8000` in `bms_core.rs`.
+                    let do_battery_poll = battery_retry_wait_ticks == 0
+                        && (need_battery_sync
+                            || tick % crate::bms_core::BATTERY_POLL_TICK_DIVISOR == 0);
+                    let do_profile_sync = need_profile_sync
+                        && profile_sync_wait_ticks == 0
+                        && (dongle_connected || wired_connected)
+                        && !do_battery_poll;
+                    let do_pr_restore =
+                        pending_wireless_pr_restore && pr_restore_wait_ticks == 0 && dongle_connected && !wired_connected;
+                    let do_dpi_poll =
+                        (win_visible || tick % 3 == 0) && !do_battery_poll && !do_profile_sync;
+
+                    // Periodic live BMS coulomb update every 1.2s even without RF battery poll
+                    // (never starved by sleeping-mouse battery retries).
+                    if !do_battery_poll && tick % 4 == 0 {
+                        let updated_tel_opt = state
+                            .last_telemetry
+                            .lock()
+                            .ok()
+                            .and_then(|mut lt| lt.take())
+                            .map(|prev_tel| {
+                                let updated_tel = bms::enrich_telemetry_with_bms(prev_tel, false);
+                                if let Ok(mut lt) = state.last_telemetry.lock() {
+                                    *lt = Some(updated_tel.clone());
+                                }
+                                updated_tel
+                            });
+                        if let Some(updated_tel) = updated_tel_opt {
+                            let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+                            if let Some(s) = settings_snap {
+                                refresh_tray_appearance(&app_handle, &s, Some(&updated_tel));
+                            }
+                            let _ = app_handle.emit("telemetry-updated", &updated_tel);
+                        }
+                    }
+
+                    if !do_dpi_poll && !do_battery_poll && !do_pr_restore && !do_profile_sync {
+                        continue;
+                    }
+
+                    let mut dpi_changed_payload: Option<ActiveDpiChangedPayload> = None;
+                    let mut restored_profile_payload: Option<models::ProfileConfig> = None;
+                    let mut got_real_battery = false;
+
+                    let telemetry: MouseTelemetry = {
+                        // Use try_lock so background polling NEVER blocks a user command!
+                        let mut guard = match state.client.try_lock() {
+                            Ok(g) => g,
+                            Err(_) => continue,
+                        };
+
+                        if !dongle_connected && !wired_connected {
+                            *guard = None;
+                            need_battery_sync = false;
+                            build_telemetry(hid_protocol::ConnectionMode::Wireless24G, false, 0)
+                        } else {
+                            let target_mode = if wired_connected {
+                                hid_protocol::ConnectionMode::Wired
+                            } else {
+                                hid_protocol::ConnectionMode::Wireless24G
+                            };
+
+                            let need_reconnect = match guard.as_ref() {
+                                None => true,
+                                Some(c) => c.info.connection_mode != target_mode,
+                            };
+
+                            if need_reconnect {
+                                *guard = None;
+                                *guard = MayaHidClient::connect_with_mode(Some(target_mode)).ok();
+                            }
+
+                            if let Some(client) = guard.as_ref() {
+                                // When returning from Wired (forced 1000Hz) to Wireless 2.4GHz,
+                                // restore the remembered wireless polling rate back onto the mouse.
+                                if do_pr_restore
+                                    && client.info.connection_mode == hid_protocol::ConnectionMode::Wireless24G
+                                {
+                                    let active_pid = client
+                                        .get_profile_id()
+                                        .ok()
+                                        .or_else(|| {
+                                            state
+                                                .last_synced_active_profile
+                                                .lock()
+                                                .ok()
+                                                .and_then(|p| *p)
+                                        })
+                                        .unwrap_or(cached_profile);
+                                    cached_profile = active_pid;
+
+                                    let target_hz = state
+                                        .get_saved_wireless_polling_rate(active_pid)
+                                        .or_else(|| {
+                                            state
+                                                .last_synced_profiles
+                                                .lock()
+                                                .ok()
+                                                .and_then(|m| {
+                                                    m.get(&active_pid)
+                                                        .map(|p| p.performance.polling_rate_wireless)
+                                                })
+                                        });
+
+                                    if let Some(hz) = target_hz {
+                                        if client.set_polling_rate_hz(active_pid, hz).is_ok() {
+                                            pending_wireless_pr_restore = false;
+                                            was_ever_wired = false;
+                                            pr_restore_fail_streak = 0;
+                                            pr_restore_wait_ticks = 0;
+                                            let synced_in_cache = if let Ok(mut map) = state.last_synced_profiles.lock() {
+                                                if let Some(prof) = map.get_mut(&active_pid) {
+                                                    prof.performance.polling_rate_wireless = hz;
+                                                    bms::sync_active_profile_to_bms(
+                                                        prof,
+                                                        hid_protocol::ConnectionMode::Wireless24G,
+                                                    );
+                                                    restored_profile_payload = Some(prof.clone());
+                                                    true
+                                                } else {
+                                                    false
+                                                }
+                                            } else {
+                                                false
+                                            };
+                                            if !synced_in_cache {
+                                                need_profile_sync = true;
+                                                profile_sync_wait_ticks = 0;
+                                            }
+                                        } else {
+                                            pr_restore_fail_streak = pr_restore_fail_streak.saturating_add(1);
+                                            pr_restore_wait_ticks = 10; // ~3s backoff
+                                            if pr_restore_fail_streak >= 10 {
+                                                pending_wireless_pr_restore = false;
+                                            }
+                                        }
+                                    } else {
+                                        pending_wireless_pr_restore = false;
+                                        was_ever_wired = false;
+                                    }
+                                }
+
+                                // Auto-sync real active profile on cold `--tray` startup, reconnect, or HW profile switch
+                                if do_profile_sync {
+                                    match commands::sync_active_profile_from_client(&state, client) {
+                                        Ok((pid, prof)) => {
+                                            cached_profile = pid;
+                                            need_profile_sync = false;
+                                            profile_sync_wait_ticks = 0;
+                                            restored_profile_payload = Some(prof);
+                                        }
+                                        Err(_) => {
+                                            profile_sync_wait_ticks = 10; // ~3s backoff while mouse sleeps
+                                        }
+                                    }
+                                }
+
+                                if do_dpi_poll {
+                                    if let Ok(s) = state.shared_active_stage.lock() {
+                                        if let Some((p, _)) = *s {
+                                            cached_profile = p;
+                                        }
+                                    }
+                                    if tick % 10 == 0 {
+                                        if let Ok(prof) = client.get_profile_id() {
+                                            if prof != cached_profile {
+                                                cached_profile = prof;
+                                                need_profile_sync = true;
+                                                profile_sync_wait_ticks = 0;
+                                            }
+                                        }
+                                    }
+                                    if let Ok(stage_1based) = client.get_active_dpi_stage_fast(cached_profile) {
+                                        let pair = (cached_profile, stage_1based);
+                                        if let Ok(mut shared_stage) = state.shared_active_stage.lock() {
+                                            if *shared_stage != Some(pair) {
+                                                let should_emit = shared_stage.is_some();
+                                                *shared_stage = Some(pair);
+                                                if should_emit {
+                                                    dpi_changed_payload = Some(ActiveDpiChangedPayload {
+                                                        profile_id: cached_profile,
+                                                        active_stage_index: stage_1based.saturating_sub(1) as usize,
+                                                    });
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if do_battery_poll {
+                                    let conn_mode = client.info.connection_mode;
+                                    match client.get_battery_fast() {
+                                        Ok((is_charging, battery_percent)) => {
+                                            got_real_battery = true;
+                                            need_battery_sync = false;
+                                            battery_fail_streak = 0;
+                                            battery_retry_wait_ticks = 0;
+                                            build_telemetry_with_anchor(
+                                                conn_mode,
+                                                is_charging,
+                                                battery_percent,
+                                                wake_anchor,
+                                            )
+                                        }
+                                        Err(_) => {
+                                            *guard = None;
+                                            // Clear tight retry flag and apply exponential backoff (~2.4s -> 18s)
+                                            // so sleeping/powered-off mouse never starves BMS or UI commands.
+                                            need_battery_sync = false;
+                                            battery_fail_streak = battery_fail_streak.saturating_add(1);
+                                            let shift = battery_fail_streak.saturating_sub(1).min(3);
+                                            battery_retry_wait_ticks = (8u32.saturating_mul(1u32 << shift)).min(60);
+                                            build_telemetry_ex(
+                                                conn_mode,
+                                                wired_connected,
+                                                prev_battery.unwrap_or(0),
+                                                wake_anchor,
+                                                true,
+                                                false,
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    build_telemetry(
+                                        client.info.connection_mode,
+                                        prev_charging.unwrap_or(wired_connected),
+                                        prev_battery.unwrap_or(0),
+                                    )
+                                }
+                            } else {
+                                build_telemetry(hid_protocol::ConnectionMode::Wireless24G, false, 0)
+                            }
+                        }
+                    };
+
+                    if let Some(restored_prof) = restored_profile_payload {
+                        let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+                        if let Some(s) = settings_snap {
+                            let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
+                            refresh_tray_appearance(&app_handle, &s, tel_opt.as_ref());
+                        }
+                        let _ = app_handle.emit("profile-updated", &restored_prof);
+                    }
+
+                    if let Some(payload) = dpi_changed_payload {
+                        // Also update cached profile active_stage_index & show OSD + update taskbar
+                        let mut osd_info: Option<(u16, usize)> = None;
+                        if let Ok(mut map) = state.last_synced_profiles.lock() {
+                            if let Some(prof) = map.get_mut(&payload.profile_id) {
+                                let clamped = payload
+                                    .active_stage_index
+                                    .min(prof.stage_count.saturating_sub(1) as usize);
+                                prof.active_stage_index = clamped;
+                                let dpi_val = prof.stages.get(clamped).map(|s| s.x).unwrap_or(800);
+                                bms::sync_active_dpi(dpi_val as u32);
+                                osd_info = Some((dpi_val, clamped + 1));
+                            }
+                        }
+                        let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+                        if let Some(s) = settings_snap {
+                            if let Some((dpi_val, stg_num)) = osd_info {
+                                osd_overlay::show_osd(
+                                    s.osd_enabled,
+                                    &format!("DPI ステージ 0{stg_num}"),
+                                    &format!("{dpi_val} DPI"),
+                                    [255, 85, 0],
+                                );
+                            }
+                            let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
+                            refresh_tray_appearance(&app_handle, &s, tel_opt.as_ref());
+                        }
+                        let _ = app_handle.emit("active-dpi-changed", &payload);
+                    }
+
+                    let connected = telemetry.dongle_connected || telemetry.wired_connected;
+                    if connected {
+                        if got_real_battery || prev_battery.is_some() {
+                            let disp_pct = if telemetry.charge_status.as_deref() == Some("Finishing") {
+                                telemetry.battery_percent.min(99)
+                            } else {
+                                telemetry.battery_percent
+                            };
+                            let status_text = if telemetry.is_charging {
+                                format!("バッテリー: {}% (充電中)", disp_pct)
+                            } else {
+                                format!("バッテリー: {}%", disp_pct)
+                            };
+                            let _ = battery_menu_item.set_text(&status_text);
+                            if let Some(tray) = app_handle.tray_by_id("main-tray") {
+                                let _ = tray.set_tooltip(Some(&format!("MAYA DECK — {status_text}")));
+                            }
+                        }
+
+                        if got_real_battery {
+                            if let Ok(mut lt) = state.last_telemetry.lock() {
+                                *lt = Some(telemetry.clone());
+                            }
+                            let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+                            if let Some(s) = settings_snap {
+                                refresh_tray_appearance(&app_handle, &s, Some(&telemetry));
+                            }
+                        }
+
+                        if got_real_battery
+                            && (hw_changed
+                                || prev_charging != Some(telemetry.is_charging)
+                                || prev_battery != Some(telemetry.battery_percent)
+                                || prev_mode != Some(telemetry.connection_mode))
+                        {
+                            prev_charging = Some(telemetry.is_charging);
+                            prev_battery = Some(telemetry.battery_percent);
+                            prev_mode = Some(telemetry.connection_mode);
+                            let _ = app_handle.emit("telemetry-updated", &telemetry);
+                        }
+
+                        if got_real_battery {
+                            let (low_enabled, threshold, full_enabled, target_enabled, target_pct) = {
+                                let s = state.settings.lock().unwrap();
+                                (
+                                    s.low_battery_notify,
+                                    s.low_battery_threshold,
+                                    s.full_battery_notify,
+                                    s.charge_target_enabled,
+                                    s.charge_target_pct,
+                                )
+                            };
+
+                            if let Ok(mut notified) = state.low_battery_notified.lock() {
+                                if telemetry.is_charging || telemetry.battery_percent > threshold.saturating_add(5) {
+                                    *notified = false;
+                                } else if low_enabled
+                                    && !telemetry.is_charging
+                                    && telemetry.battery_percent <= threshold
+                                    && !*notified
+                                {
+                                    *notified = true;
+                                    let _ = app_handle
+                                        .notification()
+                                        .builder()
+                                        .title("MAYA DECK — バッテリー低下")
+                                        .body(format!(
+                                            "マウスバッテリー残量が {}% になりました（設定しきい値: {}%）。充電してください。",
+                                            telemetry.battery_percent, threshold
+                                        ))
+                                        .show();
+                                }
+                            }
+
+                            if let Ok(mut target_notified) = state.charge_target_notified.lock() {
+                                if !telemetry.is_charging
+                                    || telemetry.battery_percent < target_pct.saturating_sub(3)
+                                {
+                                    *target_notified = false;
+                                } else if target_enabled
+                                    && telemetry.is_charging
+                                    && telemetry.battery_percent >= target_pct
+                                    && !*target_notified
+                                {
+                                    *target_notified = true;
+                                    let _ = app_handle
+                                        .notification()
+                                        .builder()
+                                        .title("MAYA DECK — 目標充電量に到達")
+                                        .body(format!(
+                                            "マウスバッテリー残量が目標の {}% に到達しました（現在 {}%）。ケーブルを外せます。",
+                                            target_pct, telemetry.battery_percent
+                                        ))
+                                        .show();
+                                }
+                            }
+
+                            if let Ok(mut full_notified) = state.full_battery_notified.lock() {
+                                if !telemetry.is_charging || telemetry.battery_percent < 95 {
+                                    *full_notified = false;
+                                } else if full_enabled
+                                    && telemetry.is_charging
+                                    && telemetry.battery_percent >= 100
+                                    && !*full_notified
+                                {
+                                    *full_notified = true;
+                                    let _ = app_handle
+                                        .notification()
+                                        .builder()
+                                        .title("MAYA DECK — 充電完了")
+                                        .body("マウスバッテリーが満充電（100%）になりました。")
+                                        .show();
+                                }
+                            }
+                        }
+                    } else {
+                        prev_charging = None;
+                        prev_battery = None;
+                        prev_mode = None;
+                        if let Ok(mut s) = state.shared_active_stage.lock() {
+                            *s = None;
+                        }
+                        let _ = battery_menu_item.set_text("バッテリー: 未接続");
+                        if let Some(tray) = app_handle.tray_by_id("main-tray") {
+                            let _ = tray.set_tooltip(Some("MAYA DECK — 未接続"));
+                        }
+                        if hw_changed {
+                            if let Ok(mut lt) = state.last_telemetry.lock() {
+                                *lt = Some(telemetry.clone());
+                            }
+                            let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+                            if let Some(s) = settings_snap {
+                                refresh_tray_appearance(&app_handle, &s, Some(&telemetry));
+                            }
+                            let _ = app_handle.emit("telemetry-updated", &telemetry);
+                        }
+                    }
+                }
+            });
+
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                let state = window.state::<AppState>();
+                let tray_mode = state
+                    .settings
+                    .lock()
+                    .map(|s| s.tray_resident_mode)
+                    .unwrap_or(true);
+                if tray_mode {
+                    let _ = window.hide();
+                    api.prevent_close();
+                }
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::get_hub_state,
+            commands::get_telemetry,
+            commands::sync_profile_to_device,
+            commands::sync_macro_slot,
+            commands::update_device_settings,
+            commands::factory_reset_device,
+            commands::get_bms_usage_snapshot,
+            commands::log_user_label,
+            commands::reset_soh_learning_state,
+            commands::select_bms_log_dir,
+        ])
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|_app, event| {
+            if let tauri::RunEvent::Exit = event {
+                bms::shutdown_bms();
+            }
+        });
+}
+
+fn format_remaining_hours_jp(hours: f64) -> String {
+    let clamped = if hours.is_finite() {
+        hours.max(0.0)
+    } else {
+        0.0
+    };
+    let mins = (clamped * 60.0).round() as u64;
+    if mins < 60 {
+        if clamped > 0.0 && mins == 0 {
+            "1分未満".to_string()
+        } else {
+            format!("約 {mins}分")
+        }
+    } else {
+        format!("約 {clamped:.1}時間")
+    }
+}
+
+fn handle_taskbar_hover(app: &tauri::AppHandle, event: TaskbarHoverEvent) {
+    match event {
+        TaskbarHoverEvent::BatteryLeave => {
+            osd_overlay::hide_hover_card();
+        }
+        TaskbarHoverEvent::BatteryEnter {
+            anchor_x,
+            taskbar_top_y,
+        } => {
+            let state = app.state::<AppState>();
+            let threshold = state
+                .settings
+                .lock()
+                .map(|s| s.low_battery_threshold)
+                .unwrap_or(20);
+            let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
+            if let Some(tel) = tel_opt {
+                let v_soc = tel
+                    .virtual_battery_percent
+                    .unwrap_or(tel.battery_percent as f64);
+                let is_wired_charge_view = tel.is_charging
+                    || (tel.wired_connected && tel.charge_status.as_deref() == Some("Done"));
+                let (title, value, accent) = if is_wired_charge_view {
+                    let status_str = tel.charge_status.as_deref();
+                    let top_line = if status_str == Some("Done") {
+                        let done_soc = if tel.battery_percent >= 100 { 100.0 } else { v_soc };
+                        format!("残量 {done_soc:.1}% · 充電完了")
+                    } else if status_str == Some("Finishing") {
+                        "残量 99% · 充電中".to_string()
+                    } else {
+                        format!("残量 {v_soc:.1}% · 充電中")
+                    };
+                    let bottom_line = if status_str == Some("Done") {
+                        "充電完了".to_string()
+                    } else if status_str == Some("Finishing") && tel.estimated_charge_minutes == Some(0) {
+                        "まもなく完了".to_string()
+                    } else if let Some(mins) = tel.estimated_charge_minutes {
+                        if mins >= 60 {
+                            let h = mins / 60;
+                            let m = mins % 60;
+                            if m == 0 {
+                                format!("充電完了まで 約 {h}時間")
+                            } else {
+                                format!("充電完了まで 約 {h}時間 {m}分")
+                            }
+                        } else {
+                            format!("充電完了まで 約 {mins}分")
+                        }
+                    } else {
+                        "充電完了まで 計測中".to_string()
+                    };
+                    (top_line, bottom_line, [34, 197, 94])
+                } else {
+                    let rem_total = match tel.remaining_hours {
+                        Some(h) => format!("残量 {v_soc:.1}% · 残り{}", format_remaining_hours_jp(h)),
+                        None => format!("残量 {v_soc:.1}% · 計測中"),
+                    };
+                    let title = match bms::estimate_hours_to_threshold(threshold) {
+                        Some(h) if h <= 0.001 || tel.battery_percent <= threshold => {
+                            format!("{threshold}%以下")
+                        }
+                        Some(h) => format!("{threshold}%まで {}", format_remaining_hours_jp(h)),
+                        None => format!("{threshold}%設定"),
+                    };
+                    let accent = if tel.battery_percent <= threshold {
+                        [255, 85, 0]
+                    } else {
+                        [34, 197, 94]
+                    };
+                    (title, rem_total, accent)
+                };
+                osd_overlay::show_hover_card(anchor_x, taskbar_top_y, &title, &value, accent);
+            }
+        }
+    }
+}
+
+fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
+    let state = app.state::<AppState>();
+    let osd_enabled = state
+        .settings
+        .lock()
+        .map(|s| s.osd_enabled)
+        .unwrap_or(true);
+
+    if action == TaskbarClickAction::ClickBattery {
+        if let Some(win) = app.get_webview_window("main") {
+            let _ = win.show();
+            let _ = win.unminimize();
+            let _ = win.set_focus();
+        }
+        return;
+    }
+
+    let pid = state
+        .last_synced_active_profile
+        .lock()
+        .ok()
+        .and_then(|p| *p)
+        .unwrap_or(1);
+
+    let mut updated_prof = match state
+        .last_synced_profiles
+        .lock()
+        .ok()
+        .and_then(|m| m.get(&pid).cloned())
+    {
+        Some(p) => p,
+        None => return,
+    };
+
+    let conn_mode = state
+        .last_telemetry
+        .lock()
+        .ok()
+        .and_then(|t| t.as_ref().map(|x| x.connection_mode))
+        .unwrap_or(ConnectionMode::Wireless24G);
+
+    state.mark_user_write();
+    let mut osd_msg: Option<(String, String, [u8; 3])> = None;
+
+    {
+        let Ok(mut guard) = state.client.lock() else {
+            return;
+        };
+        if guard.is_none() {
+            *guard = MayaHidClient::connect_with_mode(Some(conn_mode)).ok();
+        }
+        let Some(client) = guard.as_ref() else {
+            return;
+        };
+
+        match action {
+            TaskbarClickAction::CycleMode => {
+                // Off -> 競技モード -> 20Kモード -> Off
+                let (next_hyper, next_20k, label, rgb) = if !updated_prof.performance.hyper_mode {
+                    (true, false, "競技モード", [235, 235, 242])
+                } else if !updated_prof.performance.fps20k {
+                    (true, true, "20K FPS モード", [255, 85, 0])
+                } else {
+                    (false, false, "通常モード (オフ)", [160, 160, 170])
+                };
+                if client.set_hyper_mode(pid, next_hyper).is_err()
+                    || client.set_tracking_mode_20k(pid, next_20k).is_err()
+                {
+                    *guard = None;
+                    return;
+                }
+                updated_prof.performance.hyper_mode = next_hyper;
+                updated_prof.performance.fps20k = next_20k;
+                osd_msg = Some(("トラッキングモード".to_string(), label.to_string(), rgb));
+            }
+            TaskbarClickAction::CycleDpi => {
+                let cnt = updated_prof.stage_count.clamp(1, 5) as usize;
+                let next_idx = (updated_prof.active_stage_index + 1) % cnt;
+                let active_1based = (next_idx + 1) as u8;
+                if client.set_active_dpi_stage(pid, active_1based).is_err() {
+                    *guard = None;
+                    return;
+                }
+                updated_prof.active_stage_index = next_idx;
+                if let Ok(mut s) = state.shared_active_stage.lock() {
+                    *s = Some((pid, active_1based));
+                }
+                let dpi_val = updated_prof
+                    .stages
+                    .get(next_idx)
+                    .map(|s| s.x)
+                    .unwrap_or(800);
+                osd_msg = Some((
+                    format!("DPI ステージ 0{active_1based}"),
+                    format!("{dpi_val} DPI"),
+                    [255, 85, 0],
+                ));
+                let _ = app.emit(
+                    "active-dpi-changed",
+                    &ActiveDpiChangedPayload {
+                        profile_id: pid,
+                        active_stage_index: next_idx,
+                    },
+                );
+            }
+            TaskbarClickAction::CyclePollingRate => {
+                let next_hz = match conn_mode {
+                    ConnectionMode::Wireless24G => {
+                        match updated_prof.performance.polling_rate_wireless {
+                            125 => 250,
+                            250 => 500,
+                            500 => 1000,
+                            1000 => 2000,
+                            2000 => 4000,
+                            4000 => 8000,
+                            _ => 1000,
+                        }
+                    }
+                    ConnectionMode::Wired => match updated_prof.performance.polling_rate_wired {
+                        125 => 250,
+                        250 => 500,
+                        500 => 1000,
+                        _ => 125,
+                    },
+                };
+                if client.set_polling_rate_hz(pid, next_hz).is_err() {
+                    *guard = None;
+                    return;
+                }
+                if conn_mode == ConnectionMode::Wireless24G {
+                    updated_prof.performance.polling_rate_wireless = next_hz;
+                    state.remember_wireless_polling_rate(pid, next_hz);
+                } else {
+                    updated_prof.performance.polling_rate_wired = next_hz;
+                }
+                osd_msg = Some((
+                    "ポーリングレート".to_string(),
+                    format!("{next_hz} Hz"),
+                    [255, 85, 0],
+                ));
+            }
+            TaskbarClickAction::ClickBattery => {}
+        }
+    }
+
+    bms::sync_active_profile_to_bms(&updated_prof, conn_mode);
+    if let Ok(mut map) = state.last_synced_profiles.lock() {
+        map.insert(pid, updated_prof.clone());
+    }
+    state.mark_user_write();
+
+    if let Some((title, val, rgb)) = osd_msg {
+        osd_overlay::show_osd(osd_enabled, &title, &val, rgb);
+    }
+
+    let updated_tel_opt = state
+        .last_telemetry
+        .lock()
+        .ok()
+        .and_then(|mut lt| lt.take())
+        .map(|prev_tel| {
+            let updated_tel = bms::enrich_telemetry_with_bms(prev_tel, false);
+            if let Ok(mut lt) = state.last_telemetry.lock() {
+                *lt = Some(updated_tel.clone());
+            }
+            updated_tel
+        });
+    if let Some(updated_tel) = updated_tel_opt {
+        let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+        if let Some(s) = settings_snap {
+            refresh_tray_appearance(app, &s, Some(&updated_tel));
+        }
+        let _ = app.emit("telemetry-updated", &updated_tel);
+    }
+
+    let _ = app.emit("profile-updated", &updated_prof);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::format_remaining_hours_jp;
+
+    #[test]
+    fn format_remaining_hours_jp_matches_frontend_contract() {
+        assert_eq!(format_remaining_hours_jp(0.0), "約 0分");
+        assert_eq!(format_remaining_hours_jp(-1.0), "約 0分");
+        assert_eq!(format_remaining_hours_jp(f64::NAN), "約 0分");
+        assert_eq!(format_remaining_hours_jp(0.004), "1分未満");
+        assert_eq!(format_remaining_hours_jp(0.2), "約 12分");
+        assert_eq!(format_remaining_hours_jp(17.0 / 60.0), "約 17分");
+        assert_eq!(format_remaining_hours_jp(59.0 / 60.0), "約 59分");
+        assert_eq!(format_remaining_hours_jp(59.6 / 60.0), "約 1.0時間");
+        assert_eq!(format_remaining_hours_jp(1.0), "約 1.0時間");
+        assert_eq!(format_remaining_hours_jp(12.34), "約 12.3時間");
+    }
+}

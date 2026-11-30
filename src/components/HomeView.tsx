@@ -1,0 +1,1179 @@
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  DeviceSettings,
+  DpiStage,
+  LodValue,
+  MouseTelemetry,
+  PerformanceConfig,
+  PollingRate,
+  ProfileConfig,
+  SleepTimeValue,
+  WiredPollingRate,
+  WirelessPollingRate,
+} from '../types/mouse';
+import {
+  applyPerformanceInterlock,
+  getPollingRatesForConnection,
+  normalizeDpiValue,
+  STAGE_COLOR_PRESETS,
+} from '../services/mouseApi';
+import { formatChargeMinutes, formatRemainingHours } from '../utils/formatTime';
+import { useI18n } from '../i18n';
+import { HelpTooltip } from './HelpTooltip';
+
+interface HomeViewProps {
+  telemetry: MouseTelemetry;
+  settings: DeviceSettings;
+  profile: ProfileConfig;
+  onUpdateProfile: (updater: (prev: ProfileConfig) => ProfileConfig) => void;
+  onNavigateBattery: () => void;
+}
+
+const STAGE_COUNTS: Array<1 | 2 | 3 | 4 | 5> = [1, 2, 3, 4, 5];
+const LOD_OPTIONS: LodValue[] = ['0.7mm', '1mm', '2mm'];
+const SLEEP_VALUES: SleepTimeValue[] = ['10s', '30s', '1min', '5min', '10min', '30min'];
+const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+export const HomeView: React.FC<HomeViewProps> = ({
+  telemetry,
+  settings,
+  profile,
+  onUpdateProfile,
+  onNavigateBattery,
+}) => {
+  const { lang, t } = useI18n();
+  const [showHyperConfirm, setShowHyperConfirm] = useState(false);
+
+  const isFiniteNum = (v: number | null | undefined): v is number =>
+    typeof v === 'number' && Number.isFinite(v);
+
+  // --- 1. Battery Overview calculations (exact parity with BatteryView) ---
+  const isChargeMode =
+    telemetry.isCharging || (telemetry.wiredConnected && telemetry.chargeStatus === 'Done');
+
+  const remainingHoursText = isFiniteNum(telemetry.remainingHours)
+    ? formatRemainingHours(telemetry.remainingHours, { spaced: true, lang })
+    : t.common.measuring;
+  const activeContinuousText = isFiniteNum(telemetry.remainingHoursActive)
+    ? formatRemainingHours(telemetry.remainingHoursActive, { spaced: true, lang })
+    : '--';
+
+  const targetPct = Math.min(99, Math.max(50, Math.round(settings.chargeTargetPct ?? 80)));
+  let mainChargeText = t.common.measuringEllipsis;
+  if (telemetry.chargeStatus === 'Done') {
+    mainChargeText = t.battery.chargeDone;
+  } else if (telemetry.chargeStatus === 'Finishing' && telemetry.estimatedChargeMinutes === 0) {
+    mainChargeText = t.battery.chargeFinishingSoon;
+  } else if (
+    telemetry.chargeStatus === 'Paused' &&
+    telemetry.chargePauseReason === 'NotCharging'
+  ) {
+    mainChargeText = t.battery.chargePaused;
+  } else if (isFiniteNum(telemetry.estimatedChargeMinutes)) {
+    mainChargeText = formatChargeMinutes(telemetry.estimatedChargeMinutes, lang);
+  }
+
+  let subChargeText: string;
+  if (settings.chargeTargetEnabled) {
+    if (telemetry.estimatedChargeMinutesToTarget === 0) {
+      subChargeText = t.battery.chargeTargetReached(targetPct);
+    } else if (isFiniteNum(telemetry.estimatedChargeMinutesToTarget)) {
+      subChargeText = t.battery.chargeTargetUntil(
+        targetPct,
+        formatChargeMinutes(telemetry.estimatedChargeMinutesToTarget, lang)
+      );
+    } else {
+      subChargeText = t.battery.chargeTargetUntil(targetPct, t.common.measuringEllipsis);
+    }
+  } else {
+    subChargeText = t.battery.chargeFullSub;
+  }
+
+  const hasRawBatteryPercent = isFiniteNum(telemetry.batteryPercent);
+  const displayBatteryPercentText = hasRawBatteryPercent ? `${telemetry.batteryPercent}%` : '--%';
+  const rawVirtualBatteryPercent = isFiniteNum(telemetry.virtualBatteryPercent)
+    ? telemetry.virtualBatteryPercent
+    : hasRawBatteryPercent
+      ? telemetry.batteryPercent
+      : null;
+  const virtualBatteryPercent =
+    rawVirtualBatteryPercent === null
+      ? null
+      : telemetry.chargeStatus === 'Done' &&
+          hasRawBatteryPercent &&
+          telemetry.batteryPercent >= 100
+        ? 100
+        : telemetry.chargeStatus === 'Finishing'
+          ? Math.min(rawVirtualBatteryPercent, 99.9)
+          : rawVirtualBatteryPercent;
+  const virtualBatteryPercentText = isFiniteNum(virtualBatteryPercent)
+    ? `${virtualBatteryPercent.toFixed(2)}%`
+    : '--%';
+
+  // --- 2. DPI state & handlers ---
+  const visibleStages = profile.stages.slice(0, profile.stageCount);
+  const safeActiveIdx = Math.min(profile.activeStageIndex, profile.stageCount - 1);
+  const activeStage = visibleStages[safeActiveIdx] || visibleStages[0];
+
+  const [dpiXInput, setDpiXInput] = useState<string>(() => String(activeStage.x));
+  const [dpiYInput, setDpiYInput] = useState<string>(() => String(activeStage.y));
+
+  useEffect(() => {
+    setDpiXInput(String(activeStage.x));
+  }, [profile.id, safeActiveIdx, activeStage.x]);
+
+  useEffect(() => {
+    setDpiYInput(String(activeStage.y));
+  }, [profile.id, safeActiveIdx, activeStage.y]);
+
+  const handleStageCountChange = (count: 1 | 2 | 3 | 4 | 5) => {
+    onUpdateProfile((prev) => ({
+      ...prev,
+      stageCount: count,
+      activeStageIndex: Math.min(prev.activeStageIndex, count - 1),
+    }));
+  };
+
+  const handleToggleXyIndependent = () => {
+    onUpdateProfile((prev) => {
+      const nextXy = !prev.xyIndependent;
+      const syncedStages = nextXy
+        ? prev.stages
+        : prev.stages.map((s) => ({ ...s, y: s.x }));
+      return {
+        ...prev,
+        xyIndependent: nextXy,
+        stages: syncedStages,
+      };
+    });
+  };
+
+  const handleSelectActiveStage = (index: number) => {
+    onUpdateProfile((prev) => ({
+      ...prev,
+      activeStageIndex: index,
+    }));
+  };
+
+  const handleUpdateStageDpi = (index: number, axis: 'x' | 'y' | 'both', rawValue: number) => {
+    const normalized = normalizeDpiValue(rawValue);
+    onUpdateProfile((prev) => {
+      const nextStages = prev.stages.map((s, idx) => {
+        if (idx !== index) return s;
+        if (axis === 'both' || !prev.xyIndependent) {
+          return { ...s, x: normalized, y: normalized };
+        }
+        return { ...s, [axis]: normalized };
+      });
+      return {
+        ...prev,
+        stages: nextStages,
+      };
+    });
+  };
+
+  const commitDpiInput = (axis: 'x' | 'y') => {
+    const rawStr = (axis === 'x' ? dpiXInput : dpiYInput).trim();
+    const fallbackVal = axis === 'x' ? activeStage.x : activeStage.y;
+    const parsed = rawStr === '' ? Number.NaN : Number(rawStr);
+    const normalized = Number.isFinite(parsed) ? normalizeDpiValue(parsed) : fallbackVal;
+
+    if (axis === 'x') {
+      setDpiXInput(String(normalized));
+      const isUnchanged = profile.xyIndependent
+        ? normalized === activeStage.x
+        : normalized === activeStage.x && normalized === activeStage.y;
+      if (!isUnchanged) {
+        handleUpdateStageDpi(safeActiveIdx, profile.xyIndependent ? 'x' : 'both', normalized);
+      }
+    } else {
+      setDpiYInput(String(normalized));
+      if (normalized !== activeStage.y) {
+        handleUpdateStageDpi(safeActiveIdx, 'y', normalized);
+      }
+    }
+  };
+
+  const handleStepDpi = (index: number, axis: 'x' | 'y' | 'both', delta: number) => {
+    onUpdateProfile((prev) => {
+      const targetStage = prev.stages[index];
+      if (!targetStage) return prev;
+      const base = axis === 'y' ? targetStage.y : targetStage.x;
+      const normalized = normalizeDpiValue(base + delta);
+      const nextStages = prev.stages.map((s, idx) => {
+        if (idx !== index) return s;
+        if (axis === 'both' || !prev.xyIndependent) {
+          return { ...s, x: normalized, y: normalized };
+        }
+        return { ...s, [axis]: normalized };
+      });
+      return {
+        ...prev,
+        stages: nextStages,
+      };
+    });
+  };
+
+  const handleUpdateStageColor = (index: number, color: string) => {
+    onUpdateProfile((prev) => ({
+      ...prev,
+      stages: prev.stages.map((s, idx) => (idx === index ? { ...s, color } : s)),
+    }));
+  };
+
+  // --- 3. Performance & Sensor state & handlers ---
+  const perf = profile.performance;
+  const connectionMode = telemetry.connectionMode;
+  const { options: pollingOptions, active: activePollingRate } =
+    getPollingRatesForConnection(connectionMode, perf);
+
+  const updatePerformance = (patch: Partial<PerformanceConfig>) => {
+    onUpdateProfile((prev) => ({
+      ...prev,
+      performance: applyPerformanceInterlock(prev.performance, patch),
+    }));
+  };
+
+  const handleSelectPollingRate = (rate: PollingRate) => {
+    if (connectionMode === '2.4GHz') {
+      updatePerformance({ pollingRateWireless: rate as WirelessPollingRate });
+    } else {
+      updatePerformance({ pollingRateWired: rate as WiredPollingRate });
+    }
+  };
+
+  const handleToggleHyperMode = () => {
+    if (!perf.hyperMode) {
+      setShowHyperConfirm(true);
+    } else {
+      // Interlock rule: turning HyperMode OFF automatically disables 20K FPS
+      updatePerformance({ hyperMode: false, fps20k: false });
+    }
+  };
+
+  const confirmEnableHyperMode = () => {
+    updatePerformance({ hyperMode: true });
+    setShowHyperConfirm(false);
+  };
+
+  const currentSleepLabel = t.performance.sleepLabels[perf.sleepTime] || perf.sleepTime;
+
+  return (
+    <section className="min-h-[calc(100vh-110px)] flex flex-col justify-center py-6 xl:py-8 2xl:py-10">
+      {/* ========================================================================= */}
+      {/* Full-Height 2-Column Workspace                                            */}
+      {/* Left (5 cols): Battery Overview + DPI Control                             */}
+      {/* Right (7 cols): Performance & Sensor Control                              */}
+      {/* ========================================================================= */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-10 lg:gap-y-0 items-stretch">
+        {/* ----------------------------------------------------------------------- */}
+        {/* LEFT COLUMN: Top = Battery Overview / Bottom = DPI Control              */}
+        {/* ----------------------------------------------------------------------- */}
+        <div className="lg:col-span-5 lg:pr-8 xl:pr-10 2xl:pr-16 flex flex-col justify-between gap-6 xl:gap-8 2xl:gap-10">
+          {/* Block 1: Battery Overview (Contained cleanly inside Left Column) */}
+          <div className="bg-white/[0.02] border border-white/[0.08] px-5 py-4 2xl:px-7 2xl:py-6">
+            <div className="flex items-center justify-between gap-4 pb-3 border-b border-white/[0.07]">
+              <span className="text-xs font-mono text-[#8E8E96]">{t.home.batteryOverview}</span>
+              <button
+                type="button"
+                onClick={onNavigateBattery}
+                className="text-xs font-medium text-[#8E8E96] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                {t.home.batteryDetailsLink} →
+              </button>
+            </div>
+
+            <div className="pt-4 2xl:pt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 2xl:gap-8">
+              {/* Left Metric: Est. Remaining Runtime / Est. Time to Full */}
+              <div className="space-y-1 2xl:space-y-1.5 min-w-0">
+                <div className="text-[11px] 2xl:text-xs text-[#8E8E96] whitespace-nowrap">
+                  {isChargeMode ? t.home.chargeTimeToFull : t.battery.remainingRuntime}
+                </div>
+                <div className="font-mono tabular-nums text-2xl 2xl:text-3xl font-light text-[#F4F4F6] tracking-tight whitespace-nowrap">
+                  {isChargeMode ? mainChargeText : remainingHoursText}
+                </div>
+                <div className="font-mono tabular-nums text-[11px] 2xl:text-xs text-[#8E8E96] whitespace-nowrap">
+                  {isChargeMode
+                    ? subChargeText
+                    : `${t.home.activeContinuous}: ${activeContinuousText}`}
+                </div>
+              </div>
+
+              {/* Right Metric: Precision Battery Level */}
+              <div className="sm:border-l sm:border-white/[0.08] sm:pl-4 2xl:pl-8 space-y-1 2xl:space-y-1.5 min-w-0">
+                <div className="flex items-center gap-1.5 text-[11px] 2xl:text-xs text-[#8E8E96]">
+                  <span className="whitespace-nowrap">{t.battery.precisionBattery}</span>
+                  <HelpTooltip
+                    text={t.battery.help.precisionBattery}
+                    label={t.battery.precisionBattery}
+                  />
+                </div>
+                <div className="font-mono tabular-nums text-2xl 2xl:text-3xl font-light text-[#F4F4F6] tracking-tight whitespace-nowrap">
+                  {virtualBatteryPercentText}
+                </div>
+                <div className="font-mono tabular-nums text-[11px] 2xl:text-xs text-[#8E8E96] whitespace-nowrap">
+                  {t.home.hardwareReported}: {displayBatteryPercentText}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Block 2: DPI Control */}
+          <div className="space-y-6 xl:space-y-7">
+            <div className="flex items-center justify-between gap-4 pb-3 border-b border-white/[0.08]">
+              <h2 className="text-sm font-medium text-[#F4F4F6]">{t.home.dpiSectionTitle}</h2>
+              <div className="flex items-center gap-2 text-xs font-mono tabular-nums text-[#8E8E96]">
+                <span>{t.dpi.stageLabel(safeActiveIdx + 1)}</span>
+                <span
+                  className="inline-block w-2.5 h-2.5 shrink-0 transition-colors duration-200"
+                  style={{ backgroundColor: activeStage.color }}
+                  title={t.dpi.stageColorTitle(activeStage.color)}
+                />
+              </div>
+            </div>
+
+            {/* Active DPI Hero Readout */}
+            <div className="flex items-baseline font-mono tabular-nums min-h-[56px]">
+              <AnimatePresence initial={false}>
+                {profile.xyIndependent && (
+                  <motion.span
+                    key="home-x-label"
+                    initial={{ width: 0, opacity: 0, marginRight: 0 }}
+                    animate={{ width: 'auto', opacity: 1, marginRight: 8 }}
+                    exit={{ width: 0, opacity: 0, marginRight: 0 }}
+                    transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                    className="inline-block overflow-hidden whitespace-nowrap text-xs text-[#8E8E96]"
+                  >
+                    {t.dpi.xAxis}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+
+              <span
+                data-testid="active-dpi-readout"
+                className="inline-block min-w-[3ch] text-left font-mono tabular-nums text-5xl xl:text-6xl font-light tracking-tight text-[#F4F4F6] leading-none"
+              >
+                {activeStage.x}
+              </span>
+
+              <AnimatePresence initial={false}>
+                {profile.xyIndependent && (
+                  <motion.div
+                    key="home-y-split"
+                    initial={{ width: 0, opacity: 0, x: -12 }}
+                    animate={{ width: 'auto', opacity: 1, x: 0 }}
+                    exit={{ width: 0, opacity: 0, x: -12 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                    className="flex items-baseline overflow-hidden whitespace-nowrap"
+                  >
+                    <span className="text-2xl text-white/20 font-light mx-3">/</span>
+                    <span className="text-xs text-[#8E8E96] mr-2">{t.dpi.yAxis}</span>
+                    <span className="inline-block min-w-[3ch] text-left font-mono tabular-nums text-5xl xl:text-6xl font-light tracking-tight text-[#F4F4F6] leading-none">
+                      {activeStage.y}
+                    </span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <span className="text-xs text-[#8E8E96] ml-3 shrink-0">DPI</span>
+            </div>
+
+            {/* One-Click Stage Switcher Strip */}
+            <div
+              role="radiogroup"
+              aria-label={t.dpi.activeSensitivity}
+              className="grid gap-2"
+              style={{
+                gridTemplateColumns: `repeat(${visibleStages.length}, minmax(0, 1fr))`,
+              }}
+            >
+              {visibleStages.map((stage: DpiStage, idx: number) => {
+                const isCurrent = idx === safeActiveIdx;
+                return (
+                  <button
+                    key={stage.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isCurrent}
+                    onClick={() => handleSelectActiveStage(idx)}
+                    className={`relative pt-3 pb-2.5 px-2.5 text-left border transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
+                      isCurrent
+                        ? 'border-white/25 bg-white/[0.04]'
+                        : 'border-white/[0.08] bg-white/[0.01] hover:border-white/20'
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-0 left-0 right-0 transition-opacity duration-150 ${
+                        isCurrent ? 'h-[2.5px] opacity-100' : 'h-[2px] opacity-45'
+                      }`}
+                      style={{ backgroundColor: stage.color }}
+                      aria-hidden="true"
+                    />
+                    <div className="flex items-center justify-between gap-1 text-[10px] font-mono tabular-nums text-[#8E8E96]">
+                      <span>0{idx + 1}</span>
+                      {isCurrent && (
+                        <span className="text-[#FF5500] truncate">{t.dpi.inUse}</span>
+                      )}
+                    </div>
+                    <div
+                      className={`mt-1 font-mono tabular-nums text-sm font-medium truncate transition-colors ${
+                        isCurrent ? 'text-[#F4F4F6]' : 'text-[#8E8E96]'
+                      }`}
+                    >
+                      {profile.xyIndependent && stage.x !== stage.y
+                        ? `${stage.x}/${stage.y}`
+                        : stage.x}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Stage DPI Slider & Numeric Controls */}
+            <div className="space-y-4 border-t border-white/[0.08] pt-4">
+              {/* X (or Synced) Slider + Numeric Input */}
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-3">
+                  <AnimatePresence initial={false}>
+                    {profile.xyIndependent && (
+                      <motion.span
+                        key="active-x-axis-label"
+                        initial={{ width: 0, opacity: 0 }}
+                        animate={{ width: 22, opacity: 1 }}
+                        exit={{ width: 0, opacity: 0 }}
+                        transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                        className="text-xs font-mono text-[#8E8E96] overflow-hidden whitespace-nowrap shrink-0"
+                      >
+                        {t.dpi.xAxis}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+
+                  <input
+                    type="range"
+                    min={50}
+                    max={30000}
+                    step={50}
+                    value={activeStage.x}
+                    aria-label={t.dpi.sliderAria(
+                      safeActiveIdx + 1,
+                      profile.xyIndependent ? 'x' : undefined
+                    )}
+                    onChange={(e) =>
+                      handleUpdateStageDpi(
+                        safeActiveIdx,
+                        profile.xyIndependent ? 'x' : 'both',
+                        Number(e.target.value)
+                      )
+                    }
+                    className="industrial-slider flex-1"
+                  />
+
+                  <div className="flex items-center gap-1 font-mono tabular-nums shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleStepDpi(safeActiveIdx, profile.xyIndependent ? 'x' : 'both', -50)
+                      }
+                      aria-label={t.dpi.stepDownAria(safeActiveIdx + 1)}
+                      className="w-6 py-1 text-center text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                    >
+                      -
+                    </button>
+                    <input
+                      type="number"
+                      min={50}
+                      max={30000}
+                      step={50}
+                      aria-label={t.dpi.inputAria(
+                        safeActiveIdx + 1,
+                        profile.xyIndependent ? 'x' : undefined
+                      )}
+                      value={dpiXInput}
+                      onChange={(e) => setDpiXInput(e.target.value)}
+                      onBlur={() => commitDpiInput('x')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          commitDpiInput('x');
+                        } else if (e.key === 'Escape') {
+                          setDpiXInput(String(activeStage.x));
+                          e.currentTarget.blur();
+                        }
+                      }}
+                      className="w-16 bg-transparent border-b border-white/20 focus:border-[#FF5500] py-1 text-right font-mono tabular-nums text-base text-[#F4F4F6] transition-colors focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleStepDpi(safeActiveIdx, profile.xyIndependent ? 'x' : 'both', 50)
+                      }
+                      aria-label={t.dpi.stepUpAria(safeActiveIdx + 1)}
+                      className="w-6 py-1 text-center text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                {/* Y Axis Slider (only when xyIndependent is ON) */}
+                <AnimatePresence initial={false}>
+                  {profile.xyIndependent && (
+                    <motion.div
+                      key="active-y-axis-row"
+                      initial={{ height: 0, opacity: 0, y: -8 }}
+                      animate={{ height: 'auto', opacity: 1, y: 0 }}
+                      exit={{ height: 0, opacity: 0, y: -8 }}
+                      transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pt-1 flex items-center gap-3">
+                        <span className="text-xs font-mono text-[#8E8E96] w-[22px] shrink-0">
+                          {t.dpi.yAxis}
+                        </span>
+                        <input
+                          type="range"
+                          min={50}
+                          max={30000}
+                          step={50}
+                          value={activeStage.y}
+                          aria-label={t.dpi.sliderAria(safeActiveIdx + 1, 'y')}
+                          onChange={(e) =>
+                            handleUpdateStageDpi(safeActiveIdx, 'y', Number(e.target.value))
+                          }
+                          className="industrial-slider flex-1"
+                        />
+                        <div className="flex items-center gap-1 font-mono tabular-nums shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleStepDpi(safeActiveIdx, 'y', -50)}
+                            aria-label={t.dpi.stepDownAria(safeActiveIdx + 1, 'y')}
+                            className="w-6 py-1 text-center text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                          >
+                            -
+                          </button>
+                          <input
+                            type="number"
+                            min={50}
+                            max={30000}
+                            step={50}
+                            aria-label={t.dpi.inputAria(safeActiveIdx + 1, 'y')}
+                            value={dpiYInput}
+                            onChange={(e) => setDpiYInput(e.target.value)}
+                            onBlur={() => commitDpiInput('y')}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                commitDpiInput('y');
+                              } else if (e.key === 'Escape') {
+                                setDpiYInput(String(activeStage.y));
+                                e.currentTarget.blur();
+                              }
+                            }}
+                            className="w-16 bg-transparent border-b border-white/20 focus:border-[#FF5500] py-1 text-right font-mono tabular-nums text-base text-[#F4F4F6] transition-colors focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleStepDpi(safeActiveIdx, 'y', 50)}
+                            aria-label={t.dpi.stepUpAria(safeActiveIdx + 1, 'y')}
+                            className="w-6 py-1 text-center text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#8E8E96]">
+                  <span>50 DPI</span>
+                  <span>30,000 DPI</span>
+                </div>
+              </div>
+
+              {/* Active Stage Color Swatches + Custom Color Picker */}
+              <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
+                <span className="text-xs text-[#8E8E96]">{t.home.stageColorLabel}</span>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
+                    {STAGE_COLOR_PRESETS.map((preset) => {
+                      const isColorSelected =
+                        activeStage.color.toLowerCase() === preset.toLowerCase();
+                      return (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => handleUpdateStageColor(safeActiveIdx, preset)}
+                          aria-label={t.dpi.colorPresetAria(safeActiveIdx + 1, preset)}
+                          className={`relative w-3.5 h-3.5 shrink-0 transition-opacity duration-150 cursor-pointer ${
+                            isColorSelected ? 'opacity-100' : 'opacity-60 hover:opacity-100'
+                          }`}
+                          style={{ backgroundColor: preset }}
+                        >
+                          {isColorSelected && (
+                            <span
+                              className="absolute -inset-[3px] border border-white/75 pointer-events-none"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <span aria-hidden="true" className="text-white/15 mx-0.5">|</span>
+                  <label className="relative flex items-center gap-1.5 text-xs font-mono tabular-nums text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer">
+                    <input
+                      type="color"
+                      value={activeStage.color}
+                      aria-label={t.dpi.customColorAria(safeActiveIdx + 1)}
+                      onChange={(e) => handleUpdateStageColor(safeActiveIdx, e.target.value)}
+                      className="sr-only"
+                    />
+                    <span
+                      className="w-3 h-3 shrink-0 border border-white/30 transition-colors"
+                      style={{ backgroundColor: activeStage.color }}
+                    />
+                    <span className="inline-block w-[60px] text-left">
+                      {activeStage.color.toUpperCase()}
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Stage Count (1–5) & X/Y Independent Toggle */}
+              <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-5">
+                <div>
+                  <div className="text-xs text-[#8E8E96] mb-2">{t.dpi.stageCountTitle}</div>
+                  <div
+                    role="group"
+                    aria-label={t.dpi.stageCountAria}
+                    className="flex items-center gap-4 font-mono tabular-nums text-xs"
+                  >
+                    {STAGE_COUNTS.map((cnt) => {
+                      const selected = profile.stageCount === cnt;
+                      return (
+                        <button
+                          key={cnt}
+                          type="button"
+                          onClick={() => handleStageCountChange(cnt)}
+                          aria-label={t.dpi.stageCountOptionAria(cnt)}
+                          className={`relative w-5 py-1 text-center font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
+                            selected
+                              ? 'text-[#FF5500]'
+                              : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                          }`}
+                        >
+                          0{cnt}
+                          {selected && (
+                            <motion.span
+                              layoutId="home-dpi-stage-count-underline"
+                              transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                              className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#FF5500] pointer-events-none"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs text-[#8E8E96] mb-2">{t.dpi.xyIndependentTitle}</div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={profile.xyIndependent}
+                    onClick={handleToggleXyIndependent}
+                    className="group flex items-center gap-2.5 py-1 text-xs font-mono tabular-nums cursor-pointer focus-visible:outline-none"
+                  >
+                    <span
+                      className={`block w-8 h-4 relative transition-colors duration-200 border shrink-0 ${
+                        profile.xyIndependent
+                          ? 'border-[#FF5500] bg-[#FF5500]/15'
+                          : 'border-white/25 bg-transparent'
+                      }`}
+                    >
+                      <span
+                        className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          profile.xyIndependent
+                            ? 'translate-x-[16px] bg-[#FF5500]'
+                            : 'translate-x-[2px] bg-[#8E8E96]'
+                        }`}
+                      />
+                    </span>
+                    <span
+                      className={`font-medium transition-colors whitespace-nowrap ${
+                        profile.xyIndependent ? 'text-[#F4F4F6]' : 'text-[#8E8E96]'
+                      }`}
+                    >
+                      {profile.xyIndependent ? t.dpi.xyIndependentOn : t.dpi.xyIndependentOff}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ----------------------------------------------------------------------- */}
+        {/* RIGHT COLUMN: Full Top-to-Bottom Performance & Sensor Control           */}
+        {/* ----------------------------------------------------------------------- */}
+        <div className="lg:col-span-7 lg:border-l lg:border-white/10 lg:pl-8 xl:pl-10 2xl:pl-16 flex flex-col justify-between gap-6 xl:gap-7 2xl:gap-9">
+          {/* Header */}
+          <div className="flex items-center justify-between gap-4 pb-3 border-b border-white/[0.08]">
+            <h2 className="text-sm font-medium text-[#F4F4F6]">
+              {t.home.performanceSectionTitle}
+            </h2>
+            <span className="text-xs text-[#8E8E96] font-mono whitespace-nowrap">
+              {connectionMode === '2.4GHz'
+                ? t.performance.wireless8kMode
+                : t.performance.wired1kMode}
+            </span>
+          </div>
+
+          {/* Primary Control 1: Polling Rate (spacious horizontal strip) */}
+          <div className="space-y-2.5">
+            <div className="text-xs text-[#8E8E96]">{t.performance.pollingRate}</div>
+            <div
+              role="radiogroup"
+              aria-label={t.performance.pollingRateAria}
+              className="flex items-stretch border-t border-white/[0.08]"
+            >
+              <AnimatePresence initial={false} mode="popLayout">
+                {pollingOptions.map((hz) => {
+                  const isSelected = activePollingRate === hz;
+                  const intervalMs = (1000 / hz)
+                    .toFixed(hz >= 2000 ? 3 : 2)
+                    .replace(/\.?0+$/, '');
+                  return (
+                    <motion.button
+                      layout
+                      key={hz}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                      onClick={() => handleSelectPollingRate(hz)}
+                      className={`flex-1 pt-4 pb-2 px-2 text-left transition-colors duration-150 relative cursor-pointer focus-visible:outline-none ${
+                        isSelected ? 'text-[#F4F4F6]' : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                      }`}
+                    >
+                      {isSelected && (
+                        <motion.span
+                          layoutId="home-polling-rate-indicator"
+                          transition={{ type: 'spring', stiffness: 440, damping: 36 }}
+                          className="absolute top-0 left-2 w-7 h-[2px] bg-[#FF5500] pointer-events-none"
+                        />
+                      )}
+                      <div className="font-mono tabular-nums text-2xl font-light tracking-tight">
+                        {hz}
+                      </div>
+                      <div className="text-[11px] font-mono tabular-nums text-[#8E8E96] mt-0.5 whitespace-nowrap">
+                        {intervalMs}ms
+                      </div>
+                    </motion.button>
+                  );
+                })}
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* Primary Control 2: Hyper Mode & 20K FPS (Side-by-side clean toggle cards) */}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 xl:gap-5">
+            {/* Hyper Mode Card */}
+            <div className="bg-white/[0.02] border border-white/[0.08] px-5 py-4 xl:px-6 xl:py-5 flex flex-col justify-between gap-3.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-sm font-medium text-[#F4F4F6] truncate">
+                  {t.performance.hyperMode}
+                </span>
+                <HelpTooltip text={t.performance.help.hyperMode} label={t.performance.hyperMode} />
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <span
+                  className={`text-[11px] font-mono truncate transition-opacity duration-150 text-[#FF5500] ${
+                    perf.hyperMode ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'
+                  }`}
+                >
+                  {t.performance.hyperModeActive}
+                </span>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-label={t.performance.hyperMode}
+                  aria-checked={perf.hyperMode}
+                  onClick={handleToggleHyperMode}
+                  className="shrink-0 flex items-center gap-2.5 font-mono text-xs cursor-pointer focus-visible:outline-none"
+                >
+                  <span
+                    className={`inline-block w-8 text-right ${
+                      perf.hyperMode ? 'text-[#FF5500]' : 'text-[#8E8E96]'
+                    }`}
+                  >
+                    {perf.hyperMode ? t.common.on : t.common.off}
+                  </span>
+                  <span
+                    className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
+                      perf.hyperMode
+                        ? 'border-[#FF5500] bg-[#FF5500]/15'
+                        : 'border-white/25 bg-transparent'
+                    }`}
+                  >
+                    <span
+                      className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        perf.hyperMode
+                          ? 'translate-x-[20px] bg-[#FF5500]'
+                          : 'translate-x-[3px] bg-[#8E8E96]'
+                      }`}
+                    />
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* 20K FPS Card (strictly interlocked with Hyper Mode) */}
+            <div
+              className={`bg-white/[0.02] border border-white/[0.08] px-5 py-4 xl:px-6 xl:py-5 flex flex-col justify-between gap-3.5 transition-opacity duration-200 ${
+                perf.hyperMode ? 'opacity-100' : 'opacity-50'
+              }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-sm font-medium text-[#F4F4F6] truncate">
+                  {t.performance.fps20k}
+                </span>
+                <HelpTooltip text={t.performance.help.fps20k} label={t.performance.fps20k} />
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[11px] font-mono text-[#8E8E96] truncate">
+                  {perf.hyperMode
+                    ? t.performance.fps20kAvailable
+                    : t.performance.fps20kRequiresHyper}
+                </span>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-label={t.performance.fps20k}
+                  aria-checked={perf.fps20k}
+                  disabled={!perf.hyperMode}
+                  onClick={() => {
+                    if (perf.hyperMode) {
+                      updatePerformance({ fps20k: !perf.fps20k });
+                    }
+                  }}
+                  className={`shrink-0 flex items-center gap-2.5 font-mono text-xs focus-visible:outline-none ${
+                    perf.hyperMode ? 'cursor-pointer' : 'cursor-not-allowed'
+                  }`}
+                >
+                  <span
+                    className={`inline-block w-8 text-right ${
+                      perf.fps20k ? 'text-[#FF5500]' : 'text-[#8E8E96]'
+                    }`}
+                  >
+                    {perf.fps20k ? t.common.on : t.common.off}
+                  </span>
+                  <span
+                    className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
+                      perf.fps20k
+                        ? 'border-[#FF5500] bg-[#FF5500]/15'
+                        : 'border-white/25 bg-transparent'
+                    }`}
+                  >
+                    <span
+                      className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        perf.fps20k
+                          ? 'translate-x-[20px] bg-[#FF5500]'
+                          : 'translate-x-[3px] bg-[#8E8E96]'
+                      }`}
+                    />
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Sensor & Switch Tuning (Spacious 2-column grid + comfortable toggle rows) */}
+          <div className="space-y-6 xl:space-y-7 pt-1">
+            <div className="text-xs font-mono text-[#8E8E96]">{t.home.fineSensorTuning}</div>
+
+            {/* Row 1: LOD + Sleep Timer */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 xl:gap-12">
+              {/* LOD */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-1.5 text-xs text-[#8E8E96]">
+                  <span className="truncate">{t.performance.lod}</span>
+                  <HelpTooltip text={t.performance.help.lod} label={t.performance.lod} />
+                </div>
+                <div
+                  role="radiogroup"
+                  aria-label={t.performance.lodAria}
+                  className="grid grid-cols-3 border-t border-white/[0.08]"
+                >
+                  {LOD_OPTIONS.map((lodVal) => {
+                    const isSelected = perf.lod === lodVal;
+                    return (
+                      <button
+                        key={lodVal}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        onClick={() => updatePerformance({ lod: lodVal })}
+                        className={`pt-3 pb-1 px-1.5 text-left transition-colors duration-150 relative cursor-pointer focus-visible:outline-none ${
+                          isSelected ? 'text-[#F4F4F6]' : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                        }`}
+                      >
+                        {isSelected && (
+                          <motion.span
+                            layoutId="home-lod-active-indicator"
+                            transition={{ type: 'spring', stiffness: 440, damping: 36 }}
+                            className="absolute top-0 left-1.5 w-5 h-[2px] bg-[#FF5500] pointer-events-none"
+                          />
+                        )}
+                        <span className="font-mono tabular-nums text-base font-light">
+                          {lodVal.replace('mm', '')}
+                        </span>
+                        <span className="text-[10px] font-mono text-[#8E8E96] ml-0.5">mm</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Sleep Timer */}
+              <div className="space-y-3">
+                <div className="flex items-baseline justify-between gap-2 text-xs">
+                  <span className="text-[#8E8E96]">{t.performance.sleepTime}</span>
+                  <span className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                    {currentSleepLabel}
+                  </span>
+                </div>
+                <div
+                  role="radiogroup"
+                  aria-label={t.performance.sleepTimeAria}
+                  className="grid grid-cols-6 border-t border-white/[0.08] pt-2.5 font-mono tabular-nums text-xs"
+                >
+                  {SLEEP_VALUES.map((sleepVal) => {
+                    const selected = perf.sleepTime === sleepVal;
+                    return (
+                      <button
+                        key={sleepVal}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => updatePerformance({ sleepTime: sleepVal })}
+                        className={`relative py-1 text-center font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
+                          selected
+                            ? 'text-[#FF5500]'
+                            : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                        }`}
+                      >
+                        {t.performance.sleepLabels[sleepVal]}
+                        {selected && (
+                          <motion.span
+                            layoutId="home-sleep-time-indicator"
+                            transition={{ type: 'spring', stiffness: 440, damping: 36 }}
+                            className="absolute bottom-0 left-1/2 -translate-x-1/2 w-5 h-[1.5px] bg-[#FF5500] pointer-events-none"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Row 2: Debounce Time + Angle Tuning */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 xl:gap-12 pt-1">
+              {/* Debounce (0–15 ms) */}
+              <div className="space-y-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-xs text-[#8E8E96]">{t.performance.debounce}</span>
+                  <span className="font-mono tabular-nums text-base text-[#F4F4F6]">
+                    {perf.debounceMs}
+                    <span className="text-[11px] text-[#8E8E96] ml-0.5">ms</span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">0</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={15}
+                    step={1}
+                    aria-label={t.performance.debounceAria}
+                    value={perf.debounceMs}
+                    onChange={(e) => updatePerformance({ debounceMs: Number(e.target.value) })}
+                    className="industrial-slider flex-1"
+                  />
+                  <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">15</span>
+                </div>
+              </div>
+
+              {/* Angle Tune (-30° to +30°) */}
+              <div className="space-y-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-xs text-[#8E8E96]">{t.performance.angleTune}</span>
+                  <div className="flex items-baseline gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => updatePerformance({ angleTuneDeg: 0 })}
+                      className={`text-[11px] font-mono text-[#8E8E96] hover:text-[#FF5500] transition-opacity duration-150 cursor-pointer ${
+                        perf.angleTuneDeg !== 0 ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                      }`}
+                    >
+                      {t.performance.resetToZero}
+                    </button>
+                    <span className="font-mono tabular-nums text-base text-[#F4F4F6]">
+                      {perf.angleTuneDeg > 0 ? `+${perf.angleTuneDeg}` : perf.angleTuneDeg}°
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">-30°</span>
+                  <input
+                    type="range"
+                    min={-30}
+                    max={30}
+                    step={1}
+                    aria-label={t.performance.angleTuneAria}
+                    value={perf.angleTuneDeg}
+                    onChange={(e) => updatePerformance({ angleTuneDeg: Number(e.target.value) })}
+                    className="industrial-slider flex-1"
+                  />
+                  <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">+30°</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Row 3: Motion Sync / Ripple Control / Angle Snapping */}
+            <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+              {(
+                [
+                  {
+                    key: 'motionSync',
+                    label: t.performance.motionSync,
+                    help: t.performance.help.motionSync,
+                    checked: perf.motionSync,
+                  },
+                  {
+                    key: 'rippleControl',
+                    label: t.performance.rippleControl,
+                    help: t.performance.help.rippleControl,
+                    checked: perf.rippleControl,
+                  },
+                  {
+                    key: 'angleSnap',
+                    label: t.performance.angleSnap,
+                    help: t.performance.help.angleSnap,
+                    checked: perf.angleSnap,
+                  },
+                ] as const
+              ).map((toggle) => (
+                <div
+                  key={toggle.key}
+                  className="py-3.5 xl:py-4 flex items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-[#F4F4F6]">{toggle.label}</span>
+                    <HelpTooltip text={toggle.help} label={toggle.label} />
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-label={toggle.label}
+                    aria-checked={toggle.checked}
+                    onClick={() => updatePerformance({ [toggle.key]: !toggle.checked })}
+                    className="shrink-0 flex items-center gap-2.5 font-mono text-xs cursor-pointer focus-visible:outline-none"
+                  >
+                    <span
+                      className={`inline-block w-8 text-right ${
+                        toggle.checked ? 'text-[#FF5500]' : 'text-[#8E8E96]'
+                      }`}
+                    >
+                      {toggle.checked ? t.common.on : t.common.off}
+                    </span>
+                    <span
+                      className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
+                        toggle.checked
+                          ? 'border-[#FF5500] bg-[#FF5500]/15'
+                          : 'border-white/25 bg-transparent'
+                      }`}
+                    >
+                      <span
+                        className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          toggle.checked
+                            ? 'translate-x-[20px] bg-[#FF5500]'
+                            : 'translate-x-[3px] bg-[#8E8E96]'
+                        }`}
+                      />
+                    </span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* HyperMode Activation Confirmation Dialog */}
+      <AnimatePresence>
+        {showHyperConfirm && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="hypermode-dialog-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-6"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+              className="w-full max-w-md bg-[#161619] border border-white/15 p-8 space-y-6"
+            >
+              <div className="space-y-2">
+                <div className="text-xs font-mono text-[#FF5500]">
+                  {t.performance.hyperDialog.kicker}
+                </div>
+                <h3 id="hypermode-dialog-title" className="text-lg font-semibold text-[#F4F4F6]">
+                  {t.performance.hyperDialog.title}
+                </h3>
+                <p className="text-xs text-[#8E8E96] leading-relaxed">
+                  {t.performance.hyperDialog.body}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-end gap-6 pt-4 border-t border-white/[0.08] font-mono text-xs">
+                <button
+                  type="button"
+                  onClick={() => setShowHyperConfirm(false)}
+                  className="py-2 px-3 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                >
+                  {t.common.cancel}
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmEnableHyperMode}
+                  className="py-2 px-5 bg-[#FF5500] text-[#111113] font-semibold hover:bg-[#FF6B22] transition-colors cursor-pointer"
+                >
+                  {t.performance.hyperDialog.confirm}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+};

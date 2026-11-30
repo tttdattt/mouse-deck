@@ -1,0 +1,25 @@
+# Dependencies & Build Outputs
+node_modules/
+build/
+dist/
+coverage/
+src-tauri/target/
+
+# Local Runtime Data & Logs
+app_data/
+*.log
+*.bak.json
+
+# Environment & Secrets
+.env*
+!.env.example
+
+# Editor / AI Studio / Unused Template Metadata
+.aistudio/
+public/assets/aistudio/
+cloudflare-deploy-info/
+wrangler.jsonc
+bun.lock
+metadata.json
+.DS_Store
+Thumbs.db
