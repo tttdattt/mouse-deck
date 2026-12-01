@@ -113,13 +113,6 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
     }
   }
 
-  const batteryHealthStatus = telemetry.batteryHealthStatus ?? 'Uncalibrated';
-  const hasValidSoh =
-    isFiniteNum(telemetry.batteryHealthPct) && batteryHealthStatus !== 'Uncalibrated';
-  const sohText = hasValidSoh
-    ? `${telemetry.batteryHealthPct!.toFixed(1)}%`
-    : t.common.measuring;
-
   const enabledTiles = overlay.tiles.filter((tile) => tile.enabled);
   const tightBounds = getEnabledTilesBounds(overlay.tiles);
 
@@ -429,18 +422,6 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
                 {chargeTargetText}
               </div>
             )}
-
-            <div
-              className="pt-1.5 flex items-baseline justify-between gap-4"
-              style={{ borderTop: `1px solid ${overlay.textColor}22` }}
-            >
-              <span className="text-[11px] opacity-70 whitespace-nowrap">
-                {t.overlay.hud.hoverDetailSoh}
-              </span>
-              <span className="font-mono tabular-nums text-xs font-medium whitespace-nowrap">
-                {isOffline ? t.overlay.hud.offline : sohText}
-              </span>
-            </div>
           </motion.div>
         )}
       </AnimatePresence>
