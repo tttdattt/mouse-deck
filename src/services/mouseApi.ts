@@ -37,7 +37,7 @@ export const STAGE_COLOR_PRESETS = [
 export const WIRELESS_POLLING_RATES: WirelessPollingRate[] = [500, 1000, 2000, 4000, 8000];
 export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
-export const APP_VERSION = 'v1.4.2';
+export const APP_VERSION = 'v1.1.2';
 
 export interface AppUpdateInfo {
   available: boolean;
