@@ -389,7 +389,9 @@ export interface Translations {
     };
   };
   settings: {
-    sectionSystem: string;
+    sectionGeneral: string;
+    sectionTrayAlerts: string;
+    sectionDevice: string;
     languageTitle: string;
     languageJa: string;
     languageEn: string;
@@ -397,11 +399,31 @@ export interface Translations {
     quickGuideButton: string;
     userGuideTitle: string;
     userGuideButton: string;
+    appUpdateTitle: string;
+    appUpdateVersion: (version: string) => string;
+    appUpdateCheckButton: string;
+    appUpdateChecking: string;
+    appUpdateUpToDate: string;
+    appUpdateAvailable: (version: string) => string;
+    appUpdateInstallButton: string;
+    appUpdateInstalling: string;
+    appUpdateDone: string;
+    appUpdateError: string;
+    appUpdateNotifyTitle: string;
     autoStartTitle: string;
     autoStartTrayTitle: string;
     autoStartMinimizedTitle: string;
     trayResidentTitle: string;
-    taskbarStatusTitle: string;
+    trayBatteryIconTitle: string;
+    taskbarSettingsTitle: string;
+    taskbarOpenLabel: string;
+    taskbarCloseLabel: string;
+    taskbarActiveSummary: (count: number) => string;
+    osdTitle: string;
+    lowBatteryNotifyTitle: string;
+    lowBatteryThresholdLabel: string;
+    lowBatteryThresholdAria: string;
+    fullBatteryNotifyTitle: string;
     quickModeChip: string;
     quickModeTitle: (label: string) => string;
     quickModeLabels: {
@@ -418,7 +440,6 @@ export interface Translations {
     chargeTargetTitle: string;
     chargeTargetValueLabel: string;
     chargeTargetSliderAria: string;
-    sectionFirmware: string;
     mouseFwTitle: string;
     wiredConnected: string;
     wiredDisconnected: string;
@@ -453,7 +474,9 @@ export interface Translations {
       autoStartTray: string;
       autoStartMinimized: string;
       trayResident: string;
-      taskbarStatus: string;
+      trayBatteryIcon: string;
+      taskbarSettings: string;
+      osd: string;
       chargeTarget: string;
       pairingTauri: string;
       pairingPreview: string;
@@ -464,7 +487,11 @@ export interface Translations {
   overlay: {
     sectionTitle: string;
     enableTitle: string;
+    detailsOpen: string;
+    detailsClose: string;
+    detailsDisabledHint: string;
     clickBehaviorTitle: string;
+    clickBehaviorHelp: string;
     lockedLabel: string;
     unlockedLabel: string;
     monitorTitle: string;
@@ -492,7 +519,7 @@ export interface Translations {
     textColorPickerAria: string;
     textColorHexAria: string;
     showBorderLabel: string;
-    showBorderHint: string;
+    showBorderHelp: string;
     visibleTilesTitle: string;
     tileNames: {
       battery: string;
@@ -503,7 +530,9 @@ export interface Translations {
       connection: string;
     };
     layoutEditorTitle: string;
-    layoutEditorHint: string;
+    layoutEditorHelp: string;
+    autoArrangeToggleLabel: string;
+    autoArrangeToggleHelp: string;
     autoArrange: {
       row: string;
       column: string;
@@ -511,7 +540,12 @@ export interface Translations {
     };
     frameSizeLabel: string;
     emptyTilesHint: string;
-    resizeHandleAria: string;
+    resizeHandles: {
+      nw: string;
+      ne: string;
+      sw: string;
+      se: string;
+    };
     hud: {
       tileLabels: {
         battery: string;
@@ -1027,7 +1061,9 @@ export const translations: Record<Language, Translations> = {
       },
     },
     settings: {
-      sectionSystem: 'システム ＆ トレイ常駐',
+      sectionGeneral: '一般 ＆ アプリ',
+      sectionTrayAlerts: 'トレイ ＆ タスクバー・通知',
+      sectionDevice: 'デバイス ＆ メンテナンス',
       languageTitle: '表示言語',
       languageJa: '日本語',
       languageEn: 'English',
@@ -1035,42 +1071,61 @@ export const translations: Record<Language, Translations> = {
       quickGuideButton: 'クイックガイド',
       userGuideTitle: 'ユーザーガイド',
       userGuideButton: 'ユーザーガイド',
+      appUpdateTitle: 'アプリのアップデート',
+      appUpdateVersion: (version) => `現在 ${version}`,
+      appUpdateCheckButton: '更新を確認',
+      appUpdateChecking: '確認中...',
+      appUpdateUpToDate: '最新バージョンです',
+      appUpdateAvailable: (version) => `新しいバージョン ${version} が利用可能です`,
+      appUpdateInstallButton: '今すぐ更新',
+      appUpdateInstalling: '更新中...',
+      appUpdateDone: '更新を適用しました',
+      appUpdateError: '確認に失敗しました',
+      appUpdateNotifyTitle: 'アップデート通知',
       autoStartTitle: 'Windows 起動時に自動起動',
-      autoStartTrayTitle: 'システム裏（トレイ）で起動',
-      autoStartMinimizedTitle: '最小化した状態で起動',
-      trayResidentTitle: 'タスクトレイ常駐モード',
-      taskbarStatusTitle: 'タスクバー常駐ステータス ＆ クイック操作',
-      quickModeChip: 'モード切替 (常時)',
-      quickModeTitle: (label) => `クリックでモード切替（オフ → 競技 → 20K / 現在: ${label}）`,
+      autoStartTrayTitle: 'トレイで起動',
+      autoStartMinimizedTitle: '最小化して起動',
+      trayResidentTitle: 'トレイ常駐',
+      trayBatteryIconTitle: 'トレイ残量アイコン',
+      taskbarSettingsTitle: 'タスクバー設定',
+      taskbarOpenLabel: '表示項目を設定',
+      taskbarCloseLabel: '閉じる',
+      taskbarActiveSummary: (count) => `${count} 項目オン`,
+      osdTitle: 'ゲーム中 OSD',
+      lowBatteryNotifyTitle: 'バッテリー低下通知',
+      lowBatteryThresholdLabel: '通知しきい値',
+      lowBatteryThresholdAria: '通知しきい値パーセント',
+      fullBatteryNotifyTitle: '満充電通知',
+      quickModeChip: 'モード切替',
+      quickModeTitle: (label) => `クリックでモード切替（現在: ${label}）`,
       quickModeLabels: {
-        off: 'オフ',
-        hyper: '競技モード',
+        off: '標準',
+        hyper: '競技',
         '20k': '20K FPS',
       },
       taskbarChips: {
-        taskbarShowBattery: 'バッテリー残量 (%)',
-        taskbarShowDpi: 'DPI 数値',
-        taskbarShowPolling: 'ポーリングレート (K)',
-        osdEnabled: 'ゲーム中 OSD通知',
+        taskbarShowBattery: 'バッテリー',
+        taskbarShowDpi: 'DPI',
+        taskbarShowPolling: 'ポーリングレート',
+        osdEnabled: 'ゲーム中 OSD',
       },
-      chargeTargetTitle: '目標充電残量までの時間予測',
-      chargeTargetValueLabel: '目標充電残量 (50%〜99%)',
+      chargeTargetTitle: '目標充電までの時間予測',
+      chargeTargetValueLabel: '目標残量',
       chargeTargetSliderAria: '目標充電残量パーセント',
-      sectionFirmware: 'ファームウェア ＆ メンテナンス',
       mouseFwTitle: 'マウス本体ファームウェア',
       wiredConnected: '有線: 接続中',
       wiredDisconnected: '有線: 未接続',
-      simulateWiredTitle: 'クリックでマウス本体（有線ケーブル）の接続状態をシミュレーション切替',
+      simulateWiredTitle: 'クリックで有線接続状態を切替',
       dongleFwTitle: '2.4GHz ドングルファームウェア',
       dongleConnected: '8Kレシーバー: 接続中',
       dongleDisconnected: '8Kレシーバー: 未接続',
-      simulateDongleTitle: 'クリックで 8K レシーバーの接続状態をシミュレーション切替',
+      simulateDongleTitle: 'クリックで 8K レシーバー接続状態を切替',
       pairingTitle: '2.4GHz ドングル・ペアリング',
       pairingSearching: 'ドングルを検索中...',
       pairingStart: 'ペアリング開始',
-      pairingDone: (id) => `ペアリング完了 · 接続ID: ${id}`,
-      pairingUnsupportedTitle: '未対応（ファームウェア標準ツールを使用）',
-      factoryResetTitle: 'ファクトリーリセット（工場出荷時設定に戻す）',
+      pairingDone: (id) => `ペアリング完了 · ID: ${id}`,
+      pairingUnsupportedTitle: '未対応',
+      factoryResetTitle: 'ファクトリーリセット',
       factoryResetButton: '初期化を実行',
       sohResetTitle: 'バッテリー寿命の学習リセット',
       sohResetDone: 'リセット完了',
@@ -1085,37 +1140,45 @@ export const translations: Record<Language, Translations> = {
         confirm: '初期化する',
       },
       help: {
-        language: 'アプリ全体の表示言語（English / 日本語）を切り替えます。設定は自動で保存されます。',
-        quickGuide: '初回起動時のウェルカムガイド（対応機種・Virtual BMS・トレイ常駐の案内）をいつでも再表示します。',
-        autoStart: 'PC起動時に MOUSE DECK を自動で立ち上げます。',
-        autoStartTray: 'ウィンドウを表示せず、タスクトレイに常駐した状態で静かに起動します。',
-        autoStartMinimized: 'ウィンドウをタスクバーに最小化した状態で起動します。',
+        language: 'アプリ全体の表示言語を切り替えます。設定は自動で保存されます。',
+        quickGuide: '初回起動時のクイックガイドをいつでも再表示します。',
+        autoStart: 'PC起動時にアプリを自動で立ち上げます。',
+        autoStartTray: 'ウィンドウを開かずタスクトレイに常駐した状態で起動します。',
+        autoStartMinimized: 'ウィンドウをタスクバーへ最小化した状態で起動します。',
         trayResident:
-          'ウィンドウを閉じても終了せずタスクトレイに常駐し、バックグラウンドでバッテリー残量と設定を監視します。',
-        taskbarStatus:
-          'タスクバー通知領域に常駐ステータスとクイックモード切替を表示します。オフ時は通常のアプリアイコンを表示します。',
+          'ウィンドウを閉じても終了せずタスクトレイに常駐し、裏でバッテリー残量と学習を継続します。',
+        trayBatteryIcon:
+          '通知領域のアプリアイコンをバッテリー残量表示に切り替えます。',
+        taskbarSettings:
+          'タスクバーに表示するステータス項目（バッテリー・DPI・ポーリングレート）とモード切替を設定します。',
+        osd: 'DPI ステージや競技モードを切り替えた際に、画面上へ控えめな通知を表示します。',
         chargeTarget:
-          '有線充電中、満充電（100%）とは別に指定した目標%（50〜99%）へ到達するまでの残り時間をバッテリー画面に追加表示します。',
+          '有線充電中、満充電とは別に指定した目標残量（50〜99%）までの予測残り時間を表示します。',
         pairingTauri:
           '現在このアプリからのドングル・ペアリングは未対応です。ファームウェア標準ツールを使用してください。',
         pairingPreview:
           'マウスの左・中・右ボタンを同時に長押ししてペアリング待機モードにしてから実行してください。',
         factoryReset:
-          '全プロファイル（1〜3）、DPIステージ、ボタン割り当て、登録マクロを工場出荷時の初期状態に戻します。',
+          '全プロファイル・DPI・ボタン割り当て・登録マクロを工場出荷時設定へ戻します。',
         sohReset:
-          'バッテリー寿命（SOH）の推定学習が大きくずれた場合のみ、学習データだけを初期状態に戻します（設定やログファイルは消えません）。',
+          'バッテリー寿命の推定が大きくずれた場合のみ学習データを初期化します。設定やログは消えません。',
       },
     },
     overlay: {
       sectionTitle: 'デスクトップオーバーレイ',
       enableTitle: 'オーバーレイを表示',
+      detailsOpen: '詳細設定を開く',
+      detailsClose: '詳細設定を閉じる',
+      detailsDisabledHint: 'オンにすると詳細設定を編集できます',
       clickBehaviorTitle: 'クリック挙動',
-      lockedLabel: '固定（クリック透過）',
-      unlockedLabel: '解除（クリック操作可）',
+      clickBehaviorHelp:
+        '「固定」はクリックが背後のゲームやデスクトップへ透過します。「解除」はタイルをクリックして DPI・Hz・モード・プロファイルを切り替えでき、バッテリータイルにカーソルを合わせると詳細カードが表示されます。',
+      lockedLabel: '固定',
+      unlockedLabel: '解除',
       monitorTitle: '表示モニター',
       monitorAria: '表示モニター選択',
       primaryBadge: 'メイン',
-      positionTitle: '表示位置',
+      positionTitle: 'モニター表示位置',
       anchors: {
         'top-left': '左上',
         'top-right': '右上',
@@ -1124,20 +1187,20 @@ export const translations: Record<Language, Translations> = {
         custom: '自由位置',
       },
       minimapAria: 'モニター配置ミニマップ',
-      minimapHint: 'モニター内の点をドラッグして自由配置',
-      posXLabel: '横位置 (X)',
-      posYLabel: '縦位置 (Y)',
-      appearanceTitle: '見た目カスタム',
+      minimapHint: 'モニター内をドラッグして配置',
+      posXLabel: '横位置',
+      posYLabel: '縦位置',
+      appearanceTitle: '見た目',
       opacityLabel: '不透明度',
       scaleLabel: '大きさ',
-      bgColorLabel: 'タイル背景色',
+      bgColorLabel: '背景色',
       bgColorPickerAria: 'タイル背景色カラーピッカー',
       bgColorHexAria: 'タイル背景色 HEX 入力',
       textColorLabel: '文字色',
       textColorPickerAria: '文字色カラーピッカー',
       textColorHexAria: '文字色 HEX 入力',
       showBorderLabel: '枠線を表示',
-      showBorderHint: 'オン時は文字色と同じ色が自動適用されます',
+      showBorderHelp: 'オンにすると文字色と同じ色の 1px 枠線をタイルへ適用します。',
       visibleTilesTitle: '表示タイル',
       tileNames: {
         battery: 'バッテリー',
@@ -1148,15 +1211,24 @@ export const translations: Record<Language, Translations> = {
         connection: '接続状態',
       },
       layoutEditorTitle: 'カスタム配置エディター',
-      layoutEditorHint: 'タイルを枠内で自由にドラッグ配置できます（見た目・大きさが即時反映）',
+      layoutEditorHelp:
+        'タイルを枠内でドラッグして自由に並べ替え、枠の四隅ハンドルからサイズを調整できます。実オーバーレイでは有効タイル以外の余白はクリック透過になります。',
+      autoArrangeToggleLabel: '自動配列',
+      autoArrangeToggleHelp:
+        'オン時はタイル移動・枠リサイズ・項目切替のたびに重なりを自動で押し出して防止します。オフにすると完全に自由配置できます。',
       autoArrange: {
         row: '横1列',
         column: '縦1列',
         grid2: '2列グリッド',
       },
       frameSizeLabel: '枠サイズ',
-      emptyTilesHint: '上の表示タイルを 1 つ以上オンにすると配置プレビューが表示されます。',
-      resizeHandleAria: 'オーバーレイ枠サイズをドラッグして変更',
+      emptyTilesHint: '表示タイルを 1 つ以上オンにすると配置プレビューが表示されます。',
+      resizeHandles: {
+        nw: '左上ハンドルで枠サイズを変更',
+        ne: '右上ハンドルで枠サイズを変更',
+        sw: '左下ハンドルで枠サイズを変更',
+        se: '右下ハンドルで枠サイズを変更',
+      },
       hud: {
         tileLabels: {
           battery: 'BAT',
@@ -1175,11 +1247,11 @@ export const translations: Record<Language, Translations> = {
         mode20k: '20K',
         cycleDpiTitle: 'クリックで DPI ステージ切替',
         cyclePollingTitle: 'クリックでポーリングレート切替',
-        cycleModeTitle: 'クリックでモード切替 (標準 → 競技 → 20K)',
-        cycleProfileTitle: 'クリックでプロファイル切替 (P1 → P2 → P3)',
+        cycleModeTitle: 'クリックでモード切替',
+        cycleProfileTitle: 'クリックでプロファイル切替',
         hoverDetailRuntime: '残り稼働時間',
         hoverDetailCharge: '満充電まで',
-        hoverDetailSoh: '健全度 (SOH)',
+        hoverDetailSoh: '健全度',
         hoverDetailCharging: '充電中',
       },
     },
@@ -1670,7 +1742,9 @@ export const translations: Record<Language, Translations> = {
       },
     },
     settings: {
-      sectionSystem: 'System & Tray',
+      sectionGeneral: 'General & App',
+      sectionTrayAlerts: 'Tray, Taskbar & Alerts',
+      sectionDevice: 'Device & Maintenance',
       languageTitle: 'Language',
       languageJa: '日本語',
       languageEn: 'English',
@@ -1678,28 +1752,47 @@ export const translations: Record<Language, Translations> = {
       quickGuideButton: 'Quick Guide',
       userGuideTitle: 'User Guide',
       userGuideButton: 'User Guide',
+      appUpdateTitle: 'App Updates',
+      appUpdateVersion: (version) => `Current ${version}`,
+      appUpdateCheckButton: 'Check for Updates',
+      appUpdateChecking: 'Checking...',
+      appUpdateUpToDate: 'Up to date',
+      appUpdateAvailable: (version) => `Version ${version} available`,
+      appUpdateInstallButton: 'Update Now',
+      appUpdateInstalling: 'Updating...',
+      appUpdateDone: 'Update installed',
+      appUpdateError: 'Check failed',
+      appUpdateNotifyTitle: 'Update Notifications',
       autoStartTitle: 'Launch at Windows Startup',
       autoStartTrayTitle: 'Start in System Tray',
       autoStartMinimizedTitle: 'Start Minimized',
       trayResidentTitle: 'Keep Running in System Tray',
-      taskbarStatusTitle: 'Taskbar Live Status & Quick Controls',
-      quickModeChip: 'Mode Switch (Always)',
-      quickModeTitle: (label) => `Click to cycle mode (OFF → Hyper → 20K / Current: ${label})`,
+      trayBatteryIconTitle: 'Tray Battery Icon',
+      taskbarSettingsTitle: 'Taskbar Settings',
+      taskbarOpenLabel: 'Configure Items',
+      taskbarCloseLabel: 'Close',
+      taskbarActiveSummary: (count) => `${count} enabled`,
+      osdTitle: 'In-Game OSD',
+      lowBatteryNotifyTitle: 'Low Battery Alert',
+      lowBatteryThresholdLabel: 'Alert Threshold',
+      lowBatteryThresholdAria: 'Low battery alert threshold percentage',
+      fullBatteryNotifyTitle: 'Full Charge Alert',
+      quickModeChip: 'Mode Switch',
+      quickModeTitle: (label) => `Click to cycle mode (Current: ${label})`,
       quickModeLabels: {
-        off: 'OFF',
+        off: 'Standard',
         hyper: 'Hyper',
         '20k': '20K FPS',
       },
       taskbarChips: {
-        taskbarShowBattery: 'Battery (%)',
-        taskbarShowDpi: 'DPI Value',
-        taskbarShowPolling: 'Polling (K)',
+        taskbarShowBattery: 'Battery',
+        taskbarShowDpi: 'DPI',
+        taskbarShowPolling: 'Polling Rate',
         osdEnabled: 'In-Game OSD',
       },
       chargeTargetTitle: 'Target Charge ETA',
-      chargeTargetValueLabel: 'Target Charge Level (50%–99%)',
+      chargeTargetValueLabel: 'Target Level',
       chargeTargetSliderAria: 'Target charge level percentage',
-      sectionFirmware: 'Firmware & Maintenance',
       mouseFwTitle: 'Mouse Firmware',
       wiredConnected: 'Wired: Connected',
       wiredDisconnected: 'Wired: Disconnected',
@@ -1711,8 +1804,8 @@ export const translations: Record<Language, Translations> = {
       pairingTitle: '2.4GHz Dongle Pairing',
       pairingSearching: 'Searching dongle...',
       pairingStart: 'Start Pairing',
-      pairingDone: (id) => `Paired · Dongle ID: ${id}`,
-      pairingUnsupportedTitle: 'Unsupported (use official firmware tool)',
+      pairingDone: (id) => `Paired · ID: ${id}`,
+      pairingUnsupportedTitle: 'Unsupported',
       factoryResetTitle: 'Factory Reset',
       factoryResetButton: 'Factory Reset',
       sohResetTitle: 'Reset Battery Health Learning',
@@ -1729,36 +1822,44 @@ export const translations: Record<Language, Translations> = {
       },
       help: {
         language: 'Switches the interface language between English and Japanese. Saved automatically.',
-        quickGuide: 'Reopens the welcome quick guide covering supported devices, Virtual BMS tooltips, and tray/taskbar features.',
-        autoStart: 'Automatically launches MOUSE DECK when Windows starts.',
+        quickGuide: 'Reopens the welcome quick guide anytime.',
+        autoStart: 'Automatically launches the app when Windows starts.',
         autoStartTray: 'Starts silently in the system tray without opening the main window.',
         autoStartMinimized: 'Starts minimized to the Windows taskbar.',
         trayResident:
           'Keeps monitoring battery telemetry in the system tray instead of exiting when you close the window.',
-        taskbarStatus:
-          'Displays live telemetry and quick mode switching in the taskbar notification area. Shows the standard app icon when off.',
+        trayBatteryIcon:
+          'Replaces the system tray icon with a live battery percentage indicator.',
+        taskbarSettings:
+          'Choose which live telemetry items (Battery, DPI, Polling Rate) and mode switcher appear in the taskbar area.',
+        osd: 'Displays a brief on-screen notification when switching DPI stages or competitive modes.',
         chargeTarget:
-          'During wired charging, shows an additional ETA to reach a custom target charge level (50%–99%) on the Battery tab.',
+          'During wired charging, shows an extra ETA to reach a custom target charge level (50%–99%).',
         pairingTauri:
-          'Dongle pairing is currently unsupported in this app. Please use the official LAMZU firmware pairing tool.',
+          'Dongle pairing is currently unsupported in this app. Please use the official firmware pairing tool.',
         pairingPreview:
           'Hold Left, Middle, and Right mouse buttons simultaneously to enter pairing mode before starting.',
         factoryReset:
-          'Resets all profiles (1–3), DPI stages, button bindings, and macro slots back to factory defaults.',
+          'Resets all profiles, DPI stages, button bindings, and macro slots back to factory defaults.',
         sohReset:
-          'Resets only the Battery Health (SOH) learning data if estimates drift significantly. Your mouse settings and CSV logs are preserved.',
+          'Resets only Battery Health (SOH) learning data if estimates drift significantly. Settings and CSV logs are preserved.',
       },
     },
     overlay: {
       sectionTitle: 'Desktop Overlay',
       enableTitle: 'Show Desktop Overlay',
+      detailsOpen: 'Open Details',
+      detailsClose: 'Close Details',
+      detailsDisabledHint: 'Turn on to customize overlay settings',
       clickBehaviorTitle: 'Click Behavior',
-      lockedLabel: 'Locked (Click-through)',
-      unlockedLabel: 'Unlocked (Interactive)',
+      clickBehaviorHelp:
+        'Locked lets clicks pass through to games and desktop. Unlocked lets you click DPI, Hz, Mode, and Profile tiles to cycle settings and hover the Battery tile for details.',
+      lockedLabel: 'Locked',
+      unlockedLabel: 'Unlocked',
       monitorTitle: 'Display Monitor',
       monitorAria: 'Select display monitor',
       primaryBadge: 'Primary',
-      positionTitle: 'Position',
+      positionTitle: 'Monitor Position',
       anchors: {
         'top-left': 'Top Left',
         'top-right': 'Top Right',
@@ -1767,20 +1868,20 @@ export const translations: Record<Language, Translations> = {
         custom: 'Custom',
       },
       minimapAria: 'Monitor placement minimap',
-      minimapHint: 'Drag indicator inside monitor for custom placement',
-      posXLabel: 'Horizontal (X)',
-      posYLabel: 'Vertical (Y)',
+      minimapHint: 'Drag indicator inside monitor to place',
+      posXLabel: 'Horizontal',
+      posYLabel: 'Vertical',
       appearanceTitle: 'Appearance',
       opacityLabel: 'Opacity',
       scaleLabel: 'Scale',
-      bgColorLabel: 'Tile Background',
+      bgColorLabel: 'Background',
       bgColorPickerAria: 'Tile background color picker',
       bgColorHexAria: 'Tile background HEX color',
       textColorLabel: 'Text Color',
       textColorPickerAria: 'Text color picker',
       textColorHexAria: 'Text HEX color',
       showBorderLabel: 'Show Border',
-      showBorderHint: 'Automatically matches text color when enabled',
+      showBorderHelp: 'Draws a 1px border on each tile using the selected text color.',
       visibleTilesTitle: 'Visible Tiles',
       tileNames: {
         battery: 'Battery',
@@ -1791,15 +1892,24 @@ export const translations: Record<Language, Translations> = {
         connection: 'Connection',
       },
       layoutEditorTitle: 'Custom Layout Editor',
-      layoutEditorHint: 'Drag tiles freely inside the frame (appearance & scale update live)',
+      layoutEditorHelp:
+        'Drag tiles freely inside the frame and resize from any of the 4 corners. Empty frame space stays click-through on the live overlay.',
+      autoArrangeToggleLabel: 'Auto-Arrange',
+      autoArrangeToggleHelp:
+        'Automatically pushes tiles apart to prevent overlaps when dragging, resizing the frame, or toggling tiles. Turn off for freeform overlap.',
       autoArrange: {
         row: '1 Row',
         column: '1 Column',
         grid2: '2-Col Grid',
       },
       frameSizeLabel: 'Frame',
-      emptyTilesHint: 'Enable at least one tile above to preview and arrange.',
-      resizeHandleAria: 'Drag to resize overlay frame',
+      emptyTilesHint: 'Enable at least one tile below to preview and arrange.',
+      resizeHandles: {
+        nw: 'Drag top-left corner to resize frame',
+        ne: 'Drag top-right corner to resize frame',
+        sw: 'Drag bottom-left corner to resize frame',
+        se: 'Drag bottom-right corner to resize frame',
+      },
       hud: {
         tileLabels: {
           battery: 'BAT',
@@ -1818,11 +1928,11 @@ export const translations: Record<Language, Translations> = {
         mode20k: '20K',
         cycleDpiTitle: 'Click to cycle DPI stage',
         cyclePollingTitle: 'Click to cycle polling rate',
-        cycleModeTitle: 'Click to cycle mode (STD → HYPER → 20K)',
-        cycleProfileTitle: 'Click to cycle profile (P1 → P2 → P3)',
+        cycleModeTitle: 'Click to cycle mode',
+        cycleProfileTitle: 'Click to cycle profile',
         hoverDetailRuntime: 'Est. Runtime',
         hoverDetailCharge: 'Est. Full Charge',
-        hoverDetailSoh: 'Battery Health (SOH)',
+        hoverDetailSoh: 'Health',
         hoverDetailCharging: 'Charging',
       },
     },

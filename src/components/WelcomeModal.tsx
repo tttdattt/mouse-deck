@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Language, useI18n } from '../i18n';
-import { MouseDeviceKind } from '../types/mouse';
+import { DeviceKind } from '../types/mouse';
 
 export const ONBOARDED_STORAGE_KEY = 'mouse_deck_onboarded';
 
@@ -25,7 +25,7 @@ export function markOnboardingCompleted(): void {
 
 interface WelcomeModalProps {
   open: boolean;
-  deviceKind?: MouseDeviceKind | null;
+  deviceKind?: DeviceKind | null;
   onClose: () => void;
   onOpenFullGuide?: (lang: Language) => void;
 }

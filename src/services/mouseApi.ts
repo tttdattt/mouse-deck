@@ -4,6 +4,7 @@ import {
   ButtonsConfig,
   ConnectionMode,
   CustomDelaySubMode,
+  DeviceKind,
   DeviceSettings,
   DpiStage,
   MacroDelayMode,
@@ -35,6 +36,26 @@ export const STAGE_COLOR_PRESETS = [
 
 export const WIRELESS_POLLING_RATES: WirelessPollingRate[] = [500, 1000, 2000, 4000, 8000];
 export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
+
+export const APP_VERSION = 'v1.4.2';
+
+export interface AppUpdateInfo {
+  available: boolean;
+  currentVersion: string;
+  latestVersion: string;
+}
+
+export function resolveDeviceKind(
+  telemetry: Pick<MouseTelemetry, 'deviceKind' | 'deviceName'>
+): DeviceKind {
+  if (telemetry.deviceKind === 'attack-shark-x11' || telemetry.deviceKind === 'lamzu-maya') {
+    return telemetry.deviceKind;
+  }
+  if (/attack\s*shark|\bx11\b/i.test(telemetry.deviceName || '')) {
+    return 'attack-shark-x11';
+  }
+  return 'lamzu-maya';
+}
 
 /**
  * Clamps and snaps any numeric DPI input to valid LAMZU Maya Aurora hardware bounds:
@@ -313,7 +334,6 @@ export function getInitialHubState(): MouseHubState {
   return {
     telemetry: {
       deviceName: 'LAMZU MAYA 8K RECEIVER',
-      deviceKind: 'lamzu-maya',
       connectionMode: '2.4GHz',
       dongleConnected: true,
       wiredConnected: true,
@@ -346,6 +366,7 @@ export function getInitialHubState(): MouseHubState {
     settings: {
       autoStart: true,
       autoStartMode: 'tray',
+      updateNotify: true,
       lowBatteryNotify: true,
       lowBatteryThreshold: 20,
       fullBatteryNotify: true,
@@ -359,7 +380,6 @@ export function getInitialHubState(): MouseHubState {
       osdEnabled: true,
       mouseFwVersion: 'v1.24.08 (Maya Aurora)',
       dongleFwVersion: 'v1.19.02 (8K ドングル)',
-      updateNotifyEnabled: true,
       overlay: getDefaultOverlayConfig(),
     },
   };
@@ -590,6 +610,10 @@ export const mouseApi = {
                 parsed.settings?.autoStartMode === 'minimized'
                   ? parsed.settings.autoStartMode
                   : defaults.settings.autoStartMode,
+              updateNotify: boolOrDefault(
+                parsed.settings?.updateNotify,
+                defaults.settings.updateNotify ?? true
+              ),
               lowBatteryThreshold,
               fullBatteryNotify: boolOrDefault(
                 parsed.settings?.fullBatteryNotify,
@@ -841,26 +865,41 @@ export const mouseApi = {
     ];
   },
 
-  async checkForUpdates(): Promise<import('../types/mouse').AppUpdateInfo> {
+  async checkAppUpdate(): Promise<AppUpdateInfo> {
     if (isTauriRuntime()) {
-      return await invoke<import('../types/mouse').AppUpdateInfo>('check_for_updates');
+      try {
+        const res = await invoke<AppUpdateInfo>('check_app_update');
+        if (res && typeof res.currentVersion === 'string') {
+          return res;
+        }
+      } catch {
+        // Fallback when updater command is not registered
+      }
+      return {
+        available: false,
+        currentVersion: APP_VERSION,
+        latestVersion: APP_VERSION,
+      };
     }
-    await new Promise((r) => setTimeout(r, 250));
+    await new Promise((r) => setTimeout(r, 380));
     return {
-      currentVersion: 'v1.1.0',
-      latestVersion: 'v1.1.0',
-      updateAvailable: false,
-      downloadUrl: 'https://github.com/tttdattt/mouse-deck/releases/latest',
-      error: null,
+      available: false,
+      currentVersion: APP_VERSION,
+      latestVersion: APP_VERSION,
     };
   },
 
-  async installAppUpdate(): Promise<string> {
+  async installAppUpdate(): Promise<{ ok: boolean }> {
     if (isTauriRuntime()) {
-      return await invoke<string>('install_app_update');
+      try {
+        const res = await invoke<boolean | { ok: boolean }>('install_app_update');
+        return typeof res === 'boolean' ? { ok: res } : { ok: Boolean(res?.ok) };
+      } catch {
+        return { ok: false };
+      }
     }
-    await new Promise((r) => setTimeout(r, 250));
-    return 'Opened release page';
+    await new Promise((r) => setTimeout(r, 450));
+    return { ok: true };
   },
 };
 
