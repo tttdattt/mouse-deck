@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { isTauriRuntime, listenTauriEvent, mouseApi } from '../services/mouseApi';
 import { Language, Translations, translations } from './translations';
-import { mouseApi } from '../services/mouseApi';
 
 export const LANG_STORAGE_KEY = 'maya_deck_lang';
 
@@ -67,6 +67,79 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     void mouseApi.setAppLanguage(lang);
   }, [lang]);
+
+  // Live language sync across Main window and Desktop Overlay window
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const readStoredLang = (): Language | null => {
+      try {
+        const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+        return saved === 'ja' || saved === 'en' ? saved : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== LANG_STORAGE_KEY) return;
+      const next =
+        event.newValue === 'ja' || event.newValue === 'en' ? event.newValue : readStoredLang();
+      if (next) {
+        setLangState((prev) => (prev === next ? prev : next));
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+
+    let cancelled = false;
+    let unlistenSettings: (() => void) | null = null;
+
+    if (isTauriRuntime()) {
+      void listenTauriEvent<{ language?: string; lang?: string }>(
+        'settings-updated',
+        (payload) => {
+          if (cancelled) return;
+          const fromPayload =
+            payload?.language === 'ja' || payload?.language === 'en'
+              ? payload.language
+              : payload?.lang === 'ja' || payload?.lang === 'en'
+                ? payload.lang
+                : null;
+          const next = fromPayload ?? readStoredLang();
+          if (next) {
+            setLangState((prev) => (prev === next ? prev : next));
+          }
+        }
+      )
+        .then((unlisten) => {
+          if (cancelled) {
+            try {
+              unlisten();
+            } catch {
+              // Ignore teardown errors
+            }
+          } else {
+            unlistenSettings = unlisten;
+          }
+        })
+        .catch(() => {
+          // Ignore listener registration errors
+        });
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('storage', handleStorage);
+      if (unlistenSettings) {
+        try {
+          unlistenSettings();
+        } catch {
+          // Ignore teardown errors
+        }
+      }
+    };
+  }, []);
 
   const value = useMemo<I18nContextValue>(
     () => ({

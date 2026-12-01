@@ -108,7 +108,7 @@ pub fn check_github_latest_release() -> AppUpdateInfo {
     let release_notes = json
         .get("body")
         .and_then(|v| v.as_str())
-        .map(|s| s.chars().take(600).collect::<String>());
+        .map(|s| truncate_release_notes(s, 600));
 
     let exe_asset_url = json
         .get("assets")
@@ -204,6 +204,17 @@ pub fn install_update(app: &tauri::AppHandle) -> Result<String, String> {
     }
 }
 
+/// Truncate release notes at a character boundary with `"..."` appended when truncated.
+pub fn truncate_release_notes(raw: &str, max_chars: usize) -> String {
+    let mut chars = raw.chars();
+    let prefix: String = chars.by_ref().take(max_chars).collect();
+    if chars.next().is_some() {
+        format!("{prefix}...")
+    } else {
+        prefix
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -215,5 +226,13 @@ mod tests {
         assert!(is_newer_version("v1.1.0", "v2.0.0"));
         assert!(!is_newer_version("v1.1.0", "v1.1.0"));
         assert!(!is_newer_version("v1.2.0", "v1.1.9"));
+    }
+
+    #[test]
+    fn truncate_release_notes_appends_ellipsis_only_when_truncated() {
+        assert_eq!(truncate_release_notes("short", 10), "short");
+        assert_eq!(truncate_release_notes("0123456789", 10), "0123456789");
+        assert_eq!(truncate_release_notes("0123456789X", 10), "0123456789...");
+        assert_eq!(truncate_release_notes("あいうえお", 3), "あいう...");
     }
 }

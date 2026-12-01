@@ -307,7 +307,7 @@ fn write_text_atomic(path: &std::path::Path, content: &str) {
 }
 
 /// V16 P2-12 6-step deterministic ProfileConfig normalization.
-fn normalize_profile_config(mut profile: ProfileConfig) -> ProfileConfig {
+fn normalize_profile_config_for_device(mut profile: ProfileConfig, is_x11: bool) -> ProfileConfig {
     // 1. Guarantee stages.len() == 5
     profile.stages.truncate(5);
     while profile.stages.len() < 5 {
@@ -333,9 +333,16 @@ fn normalize_profile_config(mut profile: ProfileConfig) -> ProfileConfig {
         .active_stage_index
         .min(profile.stage_count.saturating_sub(1) as usize);
     // 5. Normalize polling rates, debounce, angle tune, and hyper/20K interlock
-    profile.performance.polling_rate_wireless = match profile.performance.polling_rate_wireless {
-        500 | 1000 | 2000 | 4000 | 8000 => profile.performance.polling_rate_wireless,
-        _ => 1000,
+    profile.performance.polling_rate_wireless = if is_x11 {
+        match profile.performance.polling_rate_wireless {
+            125 | 250 | 500 | 1000 => profile.performance.polling_rate_wireless,
+            _ => 1000,
+        }
+    } else {
+        match profile.performance.polling_rate_wireless {
+            500 | 1000 | 2000 | 4000 | 8000 => profile.performance.polling_rate_wireless,
+            _ => 1000,
+        }
     };
     profile.performance.polling_rate_wired = match profile.performance.polling_rate_wired {
         125 | 250 | 500 | 1000 => profile.performance.polling_rate_wired,
@@ -347,6 +354,11 @@ fn normalize_profile_config(mut profile: ProfileConfig) -> ProfileConfig {
         profile.performance.fps20k = false;
     }
     profile
+}
+
+#[cfg(test)]
+fn normalize_profile_config(profile: ProfileConfig) -> ProfileConfig {
+    normalize_profile_config_for_device(profile, false)
 }
 
 pub fn save_settings_to_disk(dir: &PathBuf, settings: &DeviceSettings) {
@@ -376,7 +388,7 @@ fn default_macros() -> Vec<MacroSlot> {
     (1..=30)
         .map(|slot_id| MacroSlot {
             slot_id,
-            name: format!("マクロ {slot_id}"),
+            name: format!("Macro {slot_id}"),
             created: false,
             delay_mode: "RecordDelay".to_string(),
             custom_sub_mode: "Fixed".to_string(),
@@ -513,7 +525,7 @@ fn read_profile_from_device(
 
     Ok(ProfileConfig {
         id: profile_id,
-        name: format!("プロファイル {profile_id}"),
+        name: format!("Profile {profile_id}"),
         active_stage_index: (active_stage_1based.saturating_sub(1) as usize)
             .min(stage_count.saturating_sub(1) as usize),
         stage_count,
@@ -905,7 +917,9 @@ pub async fn sync_profile_to_device(
     profile: ProfileConfig,
 ) -> Result<SyncResult, String> {
     state.mark_user_write();
-    let profile = normalize_profile_config(profile);
+    let (kind, _, _) = detect_any_connected_hardware();
+    let is_x11 = kind == Some("attack-shark-x11");
+    let profile = normalize_profile_config_for_device(profile, is_x11);
 
     let pid = profile.id.clamp(1, 3);
     let prev_opt = state
@@ -919,8 +933,7 @@ pub async fn sync_profile_to_device(
         .ok()
         .and_then(|a| *a);
 
-    let (kind, _, _) = detect_any_connected_hardware();
-    if kind == Some("attack-shark-x11") {
+    if is_x11 {
         let conn_mode = {
             let mut x11_guard = state.x11_client.lock().map_err(|e| e.to_string())?;
             if x11_guard.is_none() {
@@ -954,6 +967,7 @@ pub async fn sync_profile_to_device(
             let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
             crate::tray_ui::refresh_tray_appearance(&app, &s, tel_opt.as_ref());
         }
+        let _ = app.emit("profile-updated", &profile);
 
         return Ok(SyncResult {
             ok: true,
@@ -1154,7 +1168,7 @@ pub async fn sync_profile_to_device(
     }
     crate::bms::sync_active_profile_to_bms(&profile, conn_mode);
     if let Ok(mut synced_map) = state.last_synced_profiles.lock() {
-        synced_map.insert(pid, profile);
+        synced_map.insert(pid, profile.clone());
     }
     state.mark_user_write();
 
@@ -1163,6 +1177,7 @@ pub async fn sync_profile_to_device(
         let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
         crate::tray_ui::refresh_tray_appearance(&app, &s, tel_opt.as_ref());
     }
+    let _ = app.emit("profile-updated", &profile);
 
     Ok(SyncResult {
         ok: true,
@@ -1226,7 +1241,14 @@ pub fn sync_windows_autostart(enabled: bool, mode: &str) {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
-    const VALUE_NAME: &str = "MayaDeck";
+    const VALUE_NAME: &str = "MouseDeck";
+    const LEGACY_VALUE_NAME: &str = "MayaDeck";
+
+    // Always clean up legacy "MayaDeck" Run entry so no duplicate autostart remains
+    let _ = std::process::Command::new("reg")
+        .args(["delete", RUN_KEY, "/v", LEGACY_VALUE_NAME, "/f"])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output();
 
     if enabled {
         let Ok(exe) = std::env::current_exe() else {
@@ -1303,9 +1325,8 @@ pub async fn update_device_settings(
         guard.charge_target_enabled = settings.charge_target_enabled;
         guard.charge_target_pct = next_target_pct;
         guard.update_notify_enabled = settings.update_notify_enabled;
-        if settings.language == "ja" || settings.language == "en" {
-            guard.language = settings.language;
-        }
+        // Preserve guard.language (managed exclusively via set_app_language so omitting
+        // `language` in frontend DeviceSettings never reverts "ja" back to serde's "en" default).
         if let Some(ov) = settings.overlay {
             guard.overlay = Some(ov);
         }
@@ -1375,14 +1396,27 @@ pub async fn set_overlay_battery_hover(
 
 #[tauri::command]
 pub async fn set_app_language(
+    app: tauri::AppHandle,
     state: State<'_, AppState>,
     lang: String,
 ) -> Result<(), String> {
     let normalized = if lang == "ja" { "ja" } else { "en" };
-    if let Ok(mut guard) = state.settings.lock() {
+    let mut changed = false;
+    let updated_settings = if let Ok(mut guard) = state.settings.lock() {
         if guard.language != normalized {
             guard.language = normalized.to_string();
             save_settings_to_disk(&state.app_data_dir, &guard);
+            changed = true;
+        }
+        Some(guard.clone())
+    } else {
+        None
+    };
+    if let Some(updated) = updated_settings {
+        let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
+        crate::tray_ui::refresh_tray_appearance(&app, &updated, tel_opt.as_ref());
+        if changed {
+            let _ = app.emit("settings-updated", &updated);
         }
     }
     Ok(())
@@ -1447,18 +1481,30 @@ pub async fn reset_soh_learning_state() -> Result<bool, String> {
 }
 
 #[tauri::command]
-pub async fn select_bms_log_dir() -> Result<Option<String>, String> {
+pub async fn select_bms_log_dir(state: State<'_, AppState>) -> Result<Option<String>, String> {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+    let is_ja = state
+        .settings
+        .lock()
+        .map(|s| s.language == "ja")
+        .unwrap_or(false);
 
     let initial = crate::bms::current_bms_log_dir()
         .map(|p| p.to_string_lossy().replace('\'', "''"))
         .unwrap_or_default();
 
+    let description = if is_ja {
+        "BMS ログの保存先フォルダを選択してください"
+    } else {
+        "Select a folder to save BMS logs"
+    };
+
     let script = format!(
         "Add-Type -AssemblyName System.Windows.Forms; \
          $d = New-Object System.Windows.Forms.FolderBrowserDialog; \
-         $d.Description = 'BMS ログの保存先フォルダを選択してください'; \
+         $d.Description = '{description}'; \
          $d.ShowNewFolderButton = $true; \
          if ('{initial}' -ne '' -and (Test-Path '{initial}')) {{ $d.SelectedPath = '{initial}' }}; \
          if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {{ Write-Output $d.SelectedPath }}"
@@ -1471,8 +1517,20 @@ pub async fn select_bms_log_dir() -> Result<Option<String>, String> {
             .output()
     })
     .await
-    .map_err(|e| format!("フォルダ選択タスクに失敗しました: {e}"))?
-    .map_err(|e| format!("フォルダ選択の起動に失敗しました: {e}"))?;
+    .map_err(|e| {
+        if is_ja {
+            format!("フォルダ選択タスクに失敗しました: {e}")
+        } else {
+            format!("Folder picker task failed: {e}")
+        }
+    })?
+    .map_err(|e| {
+        if is_ja {
+            format!("フォルダ選択の起動に失敗しました: {e}")
+        } else {
+            format!("Failed to launch folder picker: {e}")
+        }
+    })?;
 
     let chosen = String::from_utf8_lossy(&out.stdout).trim().to_string();
     if chosen.is_empty() {
@@ -1533,5 +1591,55 @@ mod tests {
         assert_eq!(prof.performance.debounce_ms, 15);
         assert_eq!(prof.performance.angle_tune_deg, -30);
         assert!(!prof.performance.fps20k);
+    }
+
+    #[test]
+    fn normalize_profile_config_x11_preserves_125_250_and_clamps_over_1000() {
+        let base = ProfileConfig {
+            id: 1,
+            name: "Profile 1".to_string(),
+            active_stage_index: 0,
+            stage_count: 4,
+            xy_independent: false,
+            stages: vec![],
+            performance: PerformanceConfig {
+                polling_rate_wireless: 125,
+                polling_rate_wired: 250,
+                lod: "1mm".to_string(),
+                debounce_ms: 4,
+                angle_tune_deg: 0,
+                sleep_time: "1min".to_string(),
+                hyper_mode: false,
+                fps20k: false,
+                motion_sync: false,
+                angle_snap: false,
+                ripple_control: false,
+            },
+            buttons: ButtonsConfig {
+                main: std::collections::HashMap::new(),
+                btn_dpi: "DPILoop".to_string(),
+            },
+        };
+
+        let p125 = normalize_profile_config_for_device(base.clone(), true);
+        assert_eq!(p125.performance.polling_rate_wireless, 125);
+
+        let mut p250 = base.clone();
+        p250.performance.polling_rate_wireless = 250;
+        assert_eq!(
+            normalize_profile_config_for_device(p250, true)
+                .performance
+                .polling_rate_wireless,
+            250
+        );
+
+        let mut p4000 = base;
+        p4000.performance.polling_rate_wireless = 4000;
+        assert_eq!(
+            normalize_profile_config_for_device(p4000, true)
+                .performance
+                .polling_rate_wireless,
+            1000
+        );
     }
 }

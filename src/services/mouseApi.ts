@@ -39,13 +39,14 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.1.2';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.2.2';
 
 export interface AppUpdateInfo {
   available: boolean;
   currentVersion: string;
   latestVersion: string;
   releaseNotes?: string | null;
+  error?: string | null;
 }
 
 export function resolveDeviceKind(
@@ -598,7 +599,13 @@ export const mouseApi = {
                 parsed.telemetry?.chargeConfidencePct,
                 defaults.telemetry.chargeConfidencePct
               ),
-              deviceName: dongleConnected ? 'LAMZU MAYA 8K RECEIVER' : 'LAMZU MAYA',
+              deviceName:
+                typeof parsed.telemetry?.deviceName === 'string' &&
+                parsed.telemetry.deviceName.trim().length > 0
+                  ? parsed.telemetry.deviceName
+                  : dongleConnected
+                    ? 'MOUSE DECK 2.4GHz'
+                    : 'MOUSE DECK',
             },
             settings: {
               ...defaults.settings,
@@ -880,19 +887,17 @@ export const mouseApi = {
 
   async checkAppUpdate(): Promise<AppUpdateInfo> {
     if (isTauriRuntime()) {
-      try {
-        const res = await invoke<AppUpdateInfo>('check_app_update');
-        if (res && typeof res.currentVersion === 'string') {
-          return res;
-        }
-      } catch {
-        // Fallback when updater command is not registered
+      const res = await invoke<AppUpdateInfo>('check_app_update');
+      if (res?.error) {
+        throw new Error(res.error);
       }
-      return {
-        available: false,
-        currentVersion: APP_VERSION,
-        latestVersion: APP_VERSION,
-      };
+      if (res && typeof res.currentVersion === 'string') {
+        return {
+          ...res,
+          latestVersion: res.latestVersion ?? res.currentVersion,
+        };
+      }
+      throw new Error('Invalid update check response');
     }
     await new Promise((r) => setTimeout(r, 380));
     return {

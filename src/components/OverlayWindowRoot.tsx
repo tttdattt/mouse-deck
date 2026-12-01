@@ -55,9 +55,10 @@ export const OverlayWindowRoot: React.FC = () => {
           setHubState((prev) => ({ ...prev, telemetry }));
         }),
         listenTauriEvent<ProfileConfig>('profile-updated', (profile) => {
-          if (cancelled) return;
+          if (cancelled || !profile || !profile.id) return;
           setHubState((prev) => ({
             ...prev,
+            activeProfileId: profile.id,
             profiles: { ...prev.profiles, [profile.id]: profile },
           }));
         }),
@@ -159,7 +160,10 @@ export const OverlayWindowRoot: React.FC = () => {
       const pid = prev.activeProfileId;
       const curr = prev.profiles[pid];
       const isWireless = prev.telemetry.connectionMode === '2.4GHz';
-      const rates = isWireless ? WIRELESS_POLLING_RATES : WIRED_POLLING_RATES;
+      const isX11 =
+        /x11/i.test(prev.telemetry.deviceName || '') ||
+        prev.telemetry.deviceKind === 'attack-shark-x11';
+      const rates = isWireless && !isX11 ? WIRELESS_POLLING_RATES : WIRED_POLLING_RATES;
       const currentRate = isWireless
         ? curr.performance.pollingRateWireless
         : curr.performance.pollingRateWired;

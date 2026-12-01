@@ -164,7 +164,7 @@ impl MayaHidClient {
             }
         }
 
-        Err("LAMZU MAYA (VID: 0x37B0) が見つかりませんでした。接続を確認してください。".to_string())
+        Err("LAMZU MAYA (VID: 0x37B0) not found. Please check the connection.".to_string())
     }
 
     fn set_report(&self, payload: &[u8; 64]) -> Result<(), String> {
