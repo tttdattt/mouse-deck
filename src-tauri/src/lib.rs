@@ -808,9 +808,14 @@ pub fn run() {
                         let settings_snap = state.settings.lock().ok().map(|s| s.clone());
                         if let Some(s) = settings_snap {
                             if let Some((dpi_val, stg_num)) = osd_info {
+                                let stage_title = if s.language == "ja" {
+                                    format!("DPI ステージ 0{stg_num}")
+                                } else {
+                                    format!("DPI Stage 0{stg_num}")
+                                };
                                 osd_overlay::show_osd(
                                     s.osd_enabled,
-                                    &format!("DPI ステージ 0{stg_num}"),
+                                    &stage_title,
                                     &format!("{dpi_val} DPI"),
                                     [255, 85, 0],
                                 );
@@ -997,6 +1002,7 @@ pub fn run() {
             commands::select_bms_log_dir,
             commands::list_monitors,
             commands::set_overlay_battery_hover,
+            commands::set_app_language,
             commands::check_app_update,
             commands::install_app_update,
         ])
@@ -1027,6 +1033,24 @@ fn format_remaining_hours_jp(hours: f64) -> String {
     }
 }
 
+fn format_remaining_hours_en(hours: f64) -> String {
+    let clamped = if hours.is_finite() {
+        hours.max(0.0)
+    } else {
+        0.0
+    };
+    let mins = (clamped * 60.0).round() as u64;
+    if mins < 60 {
+        if clamped > 0.0 && mins == 0 {
+            "< 1 min".to_string()
+        } else {
+            format!("~{mins} min")
+        }
+    } else {
+        format!("~{clamped:.1}h")
+    }
+}
+
 fn handle_taskbar_hover(app: &tauri::AppHandle, event: TaskbarHoverEvent) {
     match event {
         TaskbarHoverEvent::BatteryLeave => {
@@ -1037,11 +1061,11 @@ fn handle_taskbar_hover(app: &tauri::AppHandle, event: TaskbarHoverEvent) {
             taskbar_top_y,
         } => {
             let state = app.state::<AppState>();
-            let threshold = state
+            let (threshold, is_ja) = state
                 .settings
                 .lock()
-                .map(|s| s.low_battery_threshold)
-                .unwrap_or(20);
+                .map(|s| (s.low_battery_threshold, s.language == "ja"))
+                .unwrap_or((20, false));
             let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
             if let Some(tel) = tel_opt {
                 let v_soc = tel
@@ -1053,43 +1077,67 @@ fn handle_taskbar_hover(app: &tauri::AppHandle, event: TaskbarHoverEvent) {
                     let status_str = tel.charge_status.as_deref();
                     let top_line = if status_str == Some("Done") {
                         let done_soc = if tel.battery_percent >= 100 { 100.0 } else { v_soc };
-                        format!("残量 {done_soc:.1}% · 充電完了")
+                        if is_ja {
+                            format!("残量 {done_soc:.1}% · 充電完了")
+                        } else {
+                            format!("{done_soc:.1}% · Full")
+                        }
                     } else if status_str == Some("Finishing") {
-                        "残量 99% · 充電中".to_string()
-                    } else {
+                        if is_ja {
+                            "残量 99% · 充電中".to_string()
+                        } else {
+                            "99% · Charging".to_string()
+                        }
+                    } else if is_ja {
                         format!("残量 {v_soc:.1}% · 充電中")
+                    } else {
+                        format!("{v_soc:.1}% · Charging")
                     };
                     let bottom_line = if status_str == Some("Done") {
-                        "充電完了".to_string()
+                        if is_ja { "充電完了".to_string() } else { "Fully charged".to_string() }
                     } else if status_str == Some("Finishing") && tel.estimated_charge_minutes == Some(0) {
-                        "まもなく完了".to_string()
+                        if is_ja { "まもなく完了".to_string() } else { "Almost done".to_string() }
                     } else if let Some(mins) = tel.estimated_charge_minutes {
                         if mins >= 60 {
                             let h = mins / 60;
                             let m = mins % 60;
-                            if m == 0 {
-                                format!("充電完了まで 約 {h}時間")
+                            if is_ja {
+                                if m == 0 {
+                                    format!("充電完了まで 約 {h}時間")
+                                } else {
+                                    format!("充電完了まで 約 {h}時間 {m}分")
+                                }
+                            } else if m == 0 {
+                                format!("Full in ~{h}h")
                             } else {
-                                format!("充電完了まで 約 {h}時間 {m}分")
+                                format!("Full in ~{h}h {m}m")
                             }
-                        } else {
+                        } else if is_ja {
                             format!("充電完了まで 約 {mins}分")
+                        } else {
+                            format!("Full in ~{mins} min")
                         }
-                    } else {
+                    } else if is_ja {
                         "充電完了まで 計測中".to_string()
+                    } else {
+                        "Full ETA: Measuring".to_string()
                     };
                     (top_line, bottom_line, [34, 197, 94])
                 } else {
                     let rem_total = match tel.remaining_hours {
-                        Some(h) => format!("残量 {v_soc:.1}% · 残り{}", format_remaining_hours_jp(h)),
-                        None => format!("残量 {v_soc:.1}% · 計測中"),
+                        Some(h) if is_ja => format!("残量 {v_soc:.1}% · 残り{}", format_remaining_hours_jp(h)),
+                        Some(h) => format!("{v_soc:.1}% · {} left", format_remaining_hours_en(h)),
+                        None if is_ja => format!("残量 {v_soc:.1}% · 計測中"),
+                        None => format!("{v_soc:.1}% · Measuring"),
                     };
                     let title = match bms::estimate_hours_to_threshold(threshold) {
                         Some(h) if h <= 0.001 || tel.battery_percent <= threshold => {
-                            format!("{threshold}%以下")
+                            if is_ja { format!("{threshold}%以下") } else { format!("<= {threshold}%") }
                         }
-                        Some(h) => format!("{threshold}%まで {}", format_remaining_hours_jp(h)),
-                        None => format!("{threshold}%設定"),
+                        Some(h) if is_ja => format!("{threshold}%まで {}", format_remaining_hours_jp(h)),
+                        Some(h) => format!("{threshold}% in {}", format_remaining_hours_en(h)),
+                        None if is_ja => format!("{threshold}%設定"),
+                        None => format!("Alert at {threshold}%"),
                     };
                     let accent = if tel.battery_percent <= threshold {
                         [255, 85, 0]
@@ -1159,15 +1207,20 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
             return;
         };
 
+        let is_ja = state
+            .settings
+            .lock()
+            .map(|s| s.language == "ja")
+            .unwrap_or(false);
+
         match action {
             TaskbarClickAction::CycleMode => {
-                // Off -> 競技モード -> 20Kモード -> Off
                 let (next_hyper, next_20k, label, rgb) = if !updated_prof.performance.hyper_mode {
-                    (true, false, "競技モード", [235, 235, 242])
+                    (true, false, if is_ja { "競技モード" } else { "Hyper Mode" }, [235, 235, 242])
                 } else if !updated_prof.performance.fps20k {
-                    (true, true, "20K FPS モード", [255, 85, 0])
+                    (true, true, if is_ja { "20K FPS モード" } else { "20K FPS Mode" }, [255, 85, 0])
                 } else {
-                    (false, false, "通常モード (オフ)", [160, 160, 170])
+                    (false, false, if is_ja { "通常モード (オフ)" } else { "Standard (Off)" }, [160, 160, 170])
                 };
                 if client.set_hyper_mode(pid, next_hyper).is_err()
                     || client.set_tracking_mode_20k(pid, next_20k).is_err()
@@ -1177,7 +1230,8 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
                 }
                 updated_prof.performance.hyper_mode = next_hyper;
                 updated_prof.performance.fps20k = next_20k;
-                osd_msg = Some(("トラッキングモード".to_string(), label.to_string(), rgb));
+                let mode_title = if is_ja { "トラッキングモード" } else { "Tracking Mode" };
+                osd_msg = Some((mode_title.to_string(), label.to_string(), rgb));
             }
             TaskbarClickAction::CycleDpi => {
                 let cnt = updated_prof.stage_count.clamp(1, 5) as usize;
@@ -1196,11 +1250,12 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
                     .get(next_idx)
                     .map(|s| s.x)
                     .unwrap_or(800);
-                osd_msg = Some((
-                    format!("DPI ステージ 0{active_1based}"),
-                    format!("{dpi_val} DPI"),
-                    [255, 85, 0],
-                ));
+                let dpi_title = if is_ja {
+                    format!("DPI ステージ 0{active_1based}")
+                } else {
+                    format!("DPI Stage 0{active_1based}")
+                };
+                osd_msg = Some((dpi_title, format!("{dpi_val} DPI"), [255, 85, 0]));
                 let _ = app.emit(
                     "active-dpi-changed",
                     &ActiveDpiChangedPayload {
@@ -1239,11 +1294,8 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
                 } else {
                     updated_prof.performance.polling_rate_wired = next_hz;
                 }
-                osd_msg = Some((
-                    "ポーリングレート".to_string(),
-                    format!("{next_hz} Hz"),
-                    [255, 85, 0],
-                ));
+                let pr_title = if is_ja { "ポーリングレート" } else { "Polling Rate" };
+                osd_msg = Some((pr_title.to_string(), format!("{next_hz} Hz"), [255, 85, 0]));
             }
             TaskbarClickAction::ClickBattery => {}
         }

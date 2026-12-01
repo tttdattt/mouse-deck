@@ -432,7 +432,11 @@ export interface Translations {
     appUpdateCheckButton: string;
     appUpdateChecking: string;
     appUpdateUpToDate: string;
+    appUpdateCheckedAt: (time: string) => string;
     appUpdateAvailable: (version: string) => string;
+    appUpdateNewAvailable: string;
+    appUpdateReleaseNotesOpen: string;
+    appUpdateReleaseNotesClose: string;
     appUpdateInstallButton: string;
     appUpdateInstalling: string;
     appUpdateDone: string;
@@ -1092,7 +1096,11 @@ export const translations: Record<Language, Translations> = {
       appUpdateCheckButton: '更新を確認',
       appUpdateChecking: '確認中...',
       appUpdateUpToDate: '最新バージョンです',
+      appUpdateCheckedAt: (time) => `${time} 確認済み`,
       appUpdateAvailable: (version) => `新しいバージョン ${version} が利用可能です`,
+      appUpdateNewAvailable: '新しいバージョンがあります',
+      appUpdateReleaseNotesOpen: '変更点を見る',
+      appUpdateReleaseNotesClose: '変更点を閉じる',
       appUpdateInstallButton: '今すぐ更新',
       appUpdateInstalling: '更新中...',
       appUpdateDone: '更新を適用しました',
@@ -1760,7 +1768,11 @@ export const translations: Record<Language, Translations> = {
       appUpdateCheckButton: 'Check for Updates',
       appUpdateChecking: 'Checking...',
       appUpdateUpToDate: 'Up to date',
+      appUpdateCheckedAt: (time) => `Checked ${time}`,
       appUpdateAvailable: (version) => `Version ${version} available`,
+      appUpdateNewAvailable: 'New version available',
+      appUpdateReleaseNotesOpen: 'View release notes',
+      appUpdateReleaseNotesClose: 'Hide release notes',
       appUpdateInstallButton: 'Update Now',
       appUpdateInstalling: 'Updating...',
       appUpdateDone: 'Update installed',

@@ -16,6 +16,7 @@ interface HeaderProps {
   onSelectProfile: (profileId: ProfileId) => void;
   onToggleDongleConnected?: () => void;
   onCycleSaveStatusPreview?: () => void;
+  hasSettingsUpdateBadge?: boolean;
 }
 
 const TAB_IDS: TabId[] = ['Home', 'Buttons', 'Macro', 'Battery', 'Settings'];
@@ -48,6 +49,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectProfile,
   onToggleDongleConnected,
   onCycleSaveStatusPreview,
+  hasSettingsUpdateBadge = false,
 }) => {
   const { lang, t } = useI18n();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -291,7 +293,23 @@ export const Header: React.FC<HeaderProps> = ({
                     : 'text-[#8E8E96] hover:text-[#F4F4F6]'
                 }`}
               >
-                {t.header.tabs[tabId]}
+                <span className="relative inline-flex items-center">
+                  {t.header.tabs[tabId]}
+                  <AnimatePresence initial={false}>
+                    {tabId === 'Settings' && hasSettingsUpdateBadge && (
+                      <motion.span
+                        key="settings-update-dot"
+                        data-testid="header-settings-update-dot"
+                        aria-hidden="true"
+                        initial={{ opacity: 0, scale: 0.6 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.6 }}
+                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute -top-0.5 -right-2 w-[5px] h-[5px] rounded-full bg-[#FF5500] pointer-events-none"
+                      />
+                    )}
+                  </AnimatePresence>
+                </span>
                 {isActive && (
                   <motion.span
                     layoutId="header-active-tab-indicator"

@@ -15,6 +15,10 @@ fn default_charge_target_pct() -> u8 {
     80
 }
 
+fn default_language() -> String {
+    "en".to_string()
+}
+
 fn default_overlay_anchor() -> String {
     "top-right".to_string()
 }
@@ -288,6 +292,8 @@ pub struct DeviceSettings {
     pub charge_target_pct: u8,
     #[serde(default = "default_true", rename = "updateNotify", alias = "updateNotifyEnabled")]
     pub update_notify_enabled: bool,
+    #[serde(default = "default_language")]
+    pub language: String,
     #[serde(default)]
     pub overlay: Option<OverlayConfig>,
     pub mouse_fw_version: String,
@@ -311,6 +317,7 @@ impl Default for DeviceSettings {
             charge_target_enabled: false,
             charge_target_pct: default_charge_target_pct(),
             update_notify_enabled: true,
+            language: default_language(),
             overlay: Some(OverlayConfig::default()),
             mouse_fw_version: "0.0.0.0".to_string(),
             dongle_fw_version: "0.0.0.0".to_string(),

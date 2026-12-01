@@ -11,7 +11,7 @@ Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant on
 ## Download (Windows 10 / 11 x64)
 
 1. Open the [**Latest Release**](https://github.com/tttdattt/mouse-deck/releases/latest) page.
-2. Download `MOUSE-DECK-v1.2.0-win-x64.exe` and double-click to launch (no installation required).
+2. Download `MOUSE-DECK-v1.2.1-win-x64.exe` and double-click to launch (no installation required).
 
 > **Note**: Because this is an unsigned indie open-source app, Windows Defender SmartScreen may show a warning on first launch. Click **More info → Run anyway** if you trust the build, or build from source below.
 
@@ -77,7 +77,7 @@ Released under the [MIT License](./LICENSE).
 ## ダウンロード・使い方（Windows 10 / 11 64bit）
 
 1. [**Releases（最新リリース）**](https://github.com/tttdattt/mouse-deck/releases/latest) を開きます。
-2. `MOUSE-DECK-v1.2.0-win-x64.exe` をダウンロードしてダブルクリックで起動します（インストール不要）。
+2. `MOUSE-DECK-v1.2.1-win-x64.exe` をダウンロードしてダブルクリックで起動します（インストール不要）。
 3. 日本語表示はアプリ内の **`Settings → Language`** から **日本語** を選択してください。
 
 ## 主な機能

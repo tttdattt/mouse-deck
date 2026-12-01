@@ -1303,6 +1303,9 @@ pub async fn update_device_settings(
         guard.charge_target_enabled = settings.charge_target_enabled;
         guard.charge_target_pct = next_target_pct;
         guard.update_notify_enabled = settings.update_notify_enabled;
+        if settings.language == "ja" || settings.language == "en" {
+            guard.language = settings.language;
+        }
         if let Some(ov) = settings.overlay {
             guard.overlay = Some(ov);
         }
@@ -1365,6 +1368,21 @@ pub async fn set_overlay_battery_hover(
     if let Ok(guard) = state.settings.lock() {
         if let Some(ov) = guard.overlay.as_ref() {
             crate::overlay_window::sync_overlay_window_with_hover(&app, ov, hovered);
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn set_app_language(
+    state: State<'_, AppState>,
+    lang: String,
+) -> Result<(), String> {
+    let normalized = if lang == "ja" { "ja" } else { "en" };
+    if let Ok(mut guard) = state.settings.lock() {
+        if guard.language != normalized {
+            guard.language = normalized.to_string();
+            save_settings_to_disk(&state.app_data_dir, &guard);
         }
     }
     Ok(())
