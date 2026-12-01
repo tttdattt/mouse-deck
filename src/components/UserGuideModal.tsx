@@ -81,9 +81,9 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
             body: '変更した設定は接続中のマウスへ自動で同期され、ヘッダー右上の保存ステータスから同期状態を確認できます。複数プロファイルを切り替えて用途ごとに使い分けられます。',
           },
           {
-            heading: '表示言語・アップデート・ガイド',
-            tag: '設定 → 一般 ＆ アプリ',
-            body: 'アプリ全体の表示言語は「設定 → 表示言語」からいつでも English / 日本語 に切り替えできます。同じセクションから Git タグ連動のバージョン確認・ワンクリック更新・起動時のアップデート通知 ON/OFF、クイックガイド・ユーザーガイドの再表示も行えます。',
+            heading: '表示言語・ガイド・アップデート',
+            tag: '設定 → 一般 / システム',
+            body: 'アプリ全体の表示言語とガイド再表示は「設定 → 一般」から操作できます。Git タグ連動のバージョン確認・ワンクリック更新は「設定 → システム」、起動時のアップデート通知は「設定 → 通知」から管理できます。',
           },
         ],
       },
@@ -106,12 +106,12 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
           {
             heading: 'バッテリー寿命と学習リセット',
             tag: '計測中 → 確定',
-            body: '充放電サイクルを通じて実効容量と内部抵抗を自動学習します。初期状態は「計測中」、学習が進むと「暫定値」、十分なデータが揃うと「校正済み」へ移行します。推定が大きくずれた場合のみ、設定タブの「デバイス ＆ メンテナンス」から学習データを初期化できます。',
+            body: '充放電サイクルを通じて実効容量と内部抵抗を自動学習します。初期状態は「計測中」、学習が進むと「暫定値」、十分なデータが揃うと「校正済み」へ移行します。推定が大きくずれた場合のみ、「設定 → システム → メンテナンス」から学習データを初期化できます。',
           },
           {
             heading: '充電時間予測・通知・目標充電',
-            tag: '設定 → トレイ ＆ タスクバー・通知',
-            body: '有線充電中は満充電までの残り時間を予測します。「目標充電までの時間予測」を ON にすると任意の目標残量（50〜99%）までの予測も表示でき、低残量通知や満充電通知も設定タブから管理できます。',
+            tag: '設定 → 通知',
+            body: '有線充電中は満充電までの残り時間を予測します。「設定 → 通知 → バッテリー通知」を展開すると、低残量通知・満充電通知に加え、任意の目標残量（50〜99%）までの充電時間予測と通知を管理できます。',
           },
         ],
       },
@@ -132,13 +132,13 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
             body: '最大 30 スロットのオンボードマクロを録画または手動ステップ追加で作成できます。実測ディレイとカスタムディレイ（固定 ms・最小間隔・個別編集）を切り替え可能です。',
           },
           {
-            heading: 'トレイ常駐・タスクバー設定・OSD',
-            tag: '設定 → トレイ ＆ タスクバー・通知',
-            body: 'ウィンドウを閉じても裏で監視を続けるトレイ常駐、通知領域の残量アイコン、折りたたみアコーディオン式のタスクバー設定（展開してバッテリー・DPI・ポーリングレート・モード切替を選択）、ゲーム中 OSD 通知をそれぞれ個別に切り替えできます。',
+            heading: 'トレイ常駐 ＆ タスクバー表示',
+            tag: '設定 → 一般 / 表示',
+            body: '「設定 → 一般」のトレイ常駐でウィンドウを閉じても裏で監視を継続でき、「設定 → 表示」のタスクバー表示（マスター ON/OFF ＋ 詳細アコーディオン）からトレイ残量アイコン・バッテリー残量・DPI・ポーリングレートの表示をまとめて管理できます。',
           },
           {
             heading: 'デスクトップオーバーレイ HUD',
-            tag: '設定 → デスクトップオーバーレイ',
+            tag: '設定 → 表示',
             body: '画面上にバッテリー・DPI・Hz・モード・プロファイル・接続状態を常時表示できます。詳細設定は折りたたみアコーディオン式で、必要なときだけ開いて編集できます。',
             bullets: [
               'クリック挙動：「固定」はゲームやデスクトップへ完全クリック透過。「解除」はタイルクリックで DPI・Hz・モード・プロファイルを切替でき、バッテリータイルにカーソルを合わせると残り時間・充電予想時間を確認できます。',
@@ -253,9 +253,9 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
           body: 'Changes synchronize automatically to your mouse onboard memory. You can verify live sync status from the top-right header indicator and switch between saved profiles anytime.',
         },
         {
-          heading: 'Language, Updates & Guides',
-          tag: 'Settings → General & App',
-          body: 'Switch the interface between English and Japanese anytime under Settings → Language. From the same section, check for Git tag-synced releases, install updates with one click, toggle startup update notifications, and reopen the Quick Guide or this User Guide.',
+          heading: 'Language, Guides & Updates',
+          tag: 'Settings → General / System',
+          body: 'Switch between English and Japanese or reopen Guides under Settings → General. Check for Git tag-synced releases and install one-click updates under Settings → System, and manage update notifications under Settings → Notifications.',
         },
       ],
     },
@@ -278,12 +278,12 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
         {
           heading: 'Battery Health & Learning Reset',
           tag: 'Measuring → Calibrated',
-          body: 'Tracks effective capacity and internal resistance across charge cycles, progressing from Measuring to Provisional and Calibrated. If estimates ever drift, reset only the learning data under Settings → Device & Maintenance.',
+          body: 'Tracks effective capacity and internal resistance across charge cycles, progressing from Measuring to Provisional and Calibrated. If estimates ever drift, reset only the learning data under Settings → System → Maintenance.',
         },
         {
           heading: 'Wired Charge ETA, Alerts & Target Charge',
-          tag: 'Settings → Tray, Taskbar & Alerts',
-          body: 'While charging via USB, Virtual BMS forecasts remaining time to full charge. Enable Target Charge ETA to track a custom goal (50%–99%) alongside Low Battery and Full Charge Windows notifications.',
+          tag: 'Settings → Notifications',
+          body: 'While charging via USB, Virtual BMS forecasts remaining time to full charge. Expand Battery Notifications under Settings → Notifications to configure Low Battery, Full Charge, and custom Target Charge (50%–99%) alerts and ETA.',
         },
       ],
     },
@@ -304,13 +304,13 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
           body: 'Build up to 30 macros with real-time recording or manual Delay, Mouse, and Keyboard steps. Switch between Recorded Delay and Custom Delay (Fixed, Minimum, or Individual per-step timing).',
         },
         {
-          heading: 'Tray Resident, Taskbar Settings & OSD',
-          tag: 'Settings → Tray, Taskbar & Alerts',
-          body: 'Keep battery tracking active in the system tray when closing the window, toggle the tray battery icon, expand the collapsible Taskbar Settings accordion to pick live taskbar items, and toggle In-Game OSD notifications.',
+          heading: 'Tray Resident & Taskbar Display',
+          tag: 'Settings → General / Display',
+          body: 'Keep battery tracking active in the system tray under Settings → General. Under Settings → Display, toggle Taskbar Display and expand its accordion to manage the Tray Battery Icon alongside Battery Level, DPI, and Polling Rate items.',
         },
         {
           heading: 'Desktop Overlay HUD',
-          tag: 'Settings → Desktop Overlay',
+          tag: 'Settings → Display',
           body: 'Pin live Battery, DPI, Hz, Mode, Profile, and Connection tiles directly on any monitor. Detailed controls stay neatly tucked inside a collapsible accordion until needed.',
           bullets: [
             'Click Behavior: Locked passes all clicks through to games and desktop. Unlocked lets you click tiles to cycle settings and hover Battery for runtime & charge ETA details.',

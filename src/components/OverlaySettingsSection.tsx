@@ -39,6 +39,7 @@ interface OverlaySettingsSectionProps {
   profile: ProfileConfig;
   activeProfileId: ProfileId;
   onUpdateSettings: (patch: Partial<DeviceSettings>) => void;
+  embedded?: boolean;
 }
 
 type ResizeCorner = 'nw' | 'ne' | 'sw' | 'se';
@@ -58,6 +59,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
   profile,
   activeProfileId,
   onUpdateSettings,
+  embedded = false,
 }) => {
   const { t } = useI18n();
   const overlay = normalizeOverlayConfig(settings.overlay);
@@ -468,103 +470,112 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
   const enabledCount = overlay.tiles.filter((tile) => tile.enabled).length;
   const isExpanded = overlay.enabled && detailsOpen;
 
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-start">
-      <div className="lg:col-span-4 xl:col-span-3 pt-1">
-        <h2 className="text-base font-medium text-[#F4F4F6]">{t.overlay.sectionTitle}</h2>
-      </div>
-
-      <div className="lg:col-span-8 xl:col-span-9 divide-y divide-white/[0.08]">
-        {/* 1. オーバーレイ マスタースイッチ ＆ 詳細アコーディオン開閉行 */}
-        <div className="pt-1 pb-5 space-y-4">
-          <div className="flex items-center justify-between gap-8">
-            <span className="text-base font-medium text-[#F4F4F6]">{t.overlay.enableTitle}</span>
-            <button
-              type="button"
-              role="switch"
-              data-testid="overlay-master-switch"
-              aria-label={t.overlay.enableTitle}
-              aria-checked={overlay.enabled}
-              onClick={handleToggleMaster}
-              className="shrink-0 flex items-center gap-3 font-mono text-xs cursor-pointer focus-visible:outline-none"
+  const overlayBody = (
+    <>
+      {/* 1. オーバーレイ マスタースイッチ ＆ 詳細アコーディオン開閉行 */}
+      <div className={embedded ? 'space-y-2.5' : 'pt-1 pb-5 space-y-3'}>
+        <div className="flex items-center justify-between gap-8">
+          <span className="text-base font-medium text-[#F4F4F6]">{t.overlay.enableTitle}</span>
+          <button
+            type="button"
+            role="switch"
+            data-testid="overlay-master-switch"
+            aria-label={t.overlay.enableTitle}
+            aria-checked={overlay.enabled}
+            onClick={handleToggleMaster}
+            className="shrink-0 flex items-center gap-3 font-mono text-xs cursor-pointer focus-visible:outline-none"
+          >
+            <span
+              className={`inline-block w-8 text-right ${
+                overlay.enabled ? 'text-[#FF5500]' : 'text-[#8E8E96]'
+              }`}
             >
-              <span
-                className={`inline-block w-8 text-right ${
-                  overlay.enabled ? 'text-[#FF5500]' : 'text-[#8E8E96]'
-                }`}
-              >
-                {overlay.enabled ? t.common.on : t.common.off}
-              </span>
-              <span
-                className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
-                  overlay.enabled
-                    ? 'border-[#FF5500] bg-[#FF5500]/15'
-                    : 'border-white/25 bg-transparent'
-                }`}
-              >
-                <motion.span
-                  initial={false}
-                  animate={{
-                    x: overlay.enabled ? 20 : 3,
-                    backgroundColor: overlay.enabled ? '#FF5500' : '#8E8E96',
-                  }}
-                  transition={{ type: 'spring', stiffness: 520, damping: 35 }}
-                  className="block absolute left-0 top-[2px] w-2.5 h-2.5"
-                />
-              </span>
-            </button>
-          </div>
-
-          {/* 詳細設定アコーディオントリガー（OFF時は開けず、ON時も初期折りたたみ） */}
-          <div className="flex items-center justify-between gap-4 pt-1">
-            {overlay.enabled ? (
-              <button
-                type="button"
-                data-testid="overlay-details-toggle"
-                aria-expanded={isExpanded}
-                onClick={() => setDetailsOpen((prev) => !prev)}
-                className="inline-flex items-center gap-2 text-xs font-medium text-[#8E8E96] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
-              >
-                <span>{isExpanded ? t.overlay.detailsClose : t.overlay.detailsOpen}</span>
-                <motion.svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  aria-hidden="true"
-                  animate={{ rotate: isExpanded ? 180 : 0 }}
-                  transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                  className="shrink-0"
-                >
-                  <path
-                    d="M2.5 4.5L6 8L9.5 4.5"
-                    stroke="currentColor"
-                    strokeWidth="1.35"
-                    strokeLinecap="square"
-                  />
-                </motion.svg>
-              </button>
-            ) : (
-              <span className="text-xs text-[#8E8E96]/70 select-none">
-                {t.overlay.detailsDisabledHint}
-              </span>
-            )}
-          </div>
+              {overlay.enabled ? t.common.on : t.common.off}
+            </span>
+            <span
+              className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
+                overlay.enabled
+                  ? 'border-[#FF5500] bg-[#FF5500]/15'
+                  : 'border-white/25 bg-transparent'
+              }`}
+            >
+              <motion.span
+                initial={false}
+                animate={{
+                  x: overlay.enabled ? 20 : 3,
+                  backgroundColor: overlay.enabled ? '#FF5500' : '#8E8E96',
+                }}
+                transition={{ type: 'spring', stiffness: 520, damping: 35 }}
+                className="block absolute left-0 top-[2px] w-2.5 h-2.5"
+              />
+            </span>
+          </button>
         </div>
 
-        {/* 折りたたみ式 オーバーレイ詳細パネル */}
-        <AnimatePresence initial={false}>
-          {isExpanded && (
-            <motion.div
-              key="overlay-details-accordion"
-              data-testid="overlay-details-panel"
-              initial={{ opacity: 0, height: 0, y: -6 }}
-              animate={{ opacity: 1, height: 'auto', y: 0 }}
-              exit={{ opacity: 0, height: 0, y: -6 }}
-              transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-              className="overflow-hidden border-t-0"
+        {/* 詳細設定アコーディオントリガー（OFF時は開けず、ON時も初期折りたたみ） */}
+        <div className="flex items-center justify-between gap-4">
+          {overlay.enabled ? (
+            <button
+              type="button"
+              data-testid="overlay-details-toggle"
+              aria-expanded={isExpanded}
+              onClick={() => setDetailsOpen((prev) => !prev)}
+              className="inline-flex items-center gap-2 text-xs text-[#8E8E96] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              <div className="divide-y divide-white/[0.08]">
+              <span className="font-mono tabular-nums">
+                {t.overlay.activeTilesSummary(enabledCount)}
+              </span>
+              <span aria-hidden="true" className="text-white/20">
+                ·
+              </span>
+              <span className="font-medium">
+                {isExpanded ? t.overlay.detailsClose : t.overlay.detailsOpen}
+              </span>
+              <motion.svg
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                fill="none"
+                aria-hidden="true"
+                animate={{ rotate: isExpanded ? 180 : 0 }}
+                transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                className="shrink-0"
+              >
+                <path
+                  d="M2.5 4.5L6 8L9.5 4.5"
+                  stroke="currentColor"
+                  strokeWidth="1.35"
+                  strokeLinecap="square"
+                />
+              </motion.svg>
+            </button>
+          ) : (
+            <span className="text-xs text-[#8E8E96]/70 select-none">
+              {t.overlay.detailsDisabledHint}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* 折りたたみ式 オーバーレイ詳細パネル */}
+      <AnimatePresence initial={false}>
+        {isExpanded && (
+          <motion.div
+            key="overlay-details-accordion"
+            data-testid="overlay-details-panel"
+            initial={{ opacity: 0, height: 0, y: -6 }}
+            animate={{ opacity: 1, height: 'auto', y: 0 }}
+            exit={{ opacity: 0, height: 0, y: -6 }}
+            transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+            className="overflow-hidden border-t-0"
+          >
+            <div
+              className={
+                embedded
+                  ? 'mt-4 pl-4 border-l border-white/[0.1] divide-y divide-white/[0.08]'
+                  : 'divide-y divide-white/[0.08]'
+              }
+            >
                 {/* 1. クリック挙動（固定 / 解除 + ? ツールチップ） */}
                 <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-2">
@@ -1343,6 +1354,24 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
             </motion.div>
           )}
         </AnimatePresence>
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div data-testid="settings-overlay-block" className="py-5">
+        {overlayBody}
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-start">
+      <div className="lg:col-span-4 xl:col-span-3 pt-1">
+        <h2 className="text-base font-medium text-[#F4F4F6]">{t.overlay.sectionTitle}</h2>
+      </div>
+      <div className="lg:col-span-8 xl:col-span-9 divide-y divide-white/[0.08]">
+        {overlayBody}
       </div>
     </div>
   );

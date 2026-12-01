@@ -994,6 +994,8 @@ export default function App() {
 
       <WelcomeModal
         open={showWelcomeModal && !showInitialHydrationLoading}
+        deviceKind={resolveDeviceKind(hubState.telemetry)}
+        isDisconnected={isCompletelyDisconnected}
         onClose={handleCloseWelcome}
         onOpenFullGuide={handleOpenFullGuideFromWelcome}
       />

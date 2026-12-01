@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { DeviceKind } from '../types/mouse';
 import { Language, useI18n } from '../i18n';
 
 export const ONBOARDED_STORAGE_KEY = 'maya_deck_onboarded';
@@ -26,6 +27,8 @@ interface WelcomeModalProps {
   open: boolean;
   onClose: () => void;
   onOpenFullGuide?: (lang: Language) => void;
+  deviceKind?: DeviceKind;
+  isDisconnected?: boolean;
 }
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -43,58 +46,95 @@ interface WelcomeCopy {
   cta: string;
 }
 
-const WELCOME_COPY: Record<Language, WelcomeCopy> = {
-  en: {
-    title: 'Welcome to MAYA DECK',
+function buildWelcomeCopy(
+  lang: Language,
+  deviceKind?: DeviceKind,
+  isDisconnected?: boolean
+): WelcomeCopy {
+  const isUnconnected = Boolean(isDisconnected || !deviceKind);
+
+  if (lang === 'ja') {
+    const deviceHighlight = isUnconnected
+      ? {
+          key: 'device' as const,
+          title: '対応マウス（自動判別）',
+          body: '初代 LAMZU MAYA（8K）と Attack Shark X11（PAW3311）を自動判別し、接続したマウスに合わせて設定と専用ガイドを最適化します。',
+        }
+      : deviceKind === 'attack-shark-x11'
+        ? {
+            key: 'device' as const,
+            title: '対応マウス：ATTACK SHARK X11',
+            body: 'PAW3311 センサーおよび 2.4GHz 無線・USB 有線接続に対応。接続中の ATTACK SHARK X11 に最適化した設定を利用できます。',
+          }
+        : {
+            key: 'device' as const,
+            title: '対応マウス：初代 LAMZU MAYA',
+            body: '初代 LAMZU MAYA（8K レシーバー）と実測校正済み（V16）の Virtual BMS に対応。接続中の本体に最適化した設定を利用できます。',
+          };
+
+    return {
+      title: 'MOUSE DECK へようこそ',
+      langSwitchAria: 'ガイドの表示言語',
+      highlights: [
+        deviceHighlight,
+        {
+          key: 'bms-tooltips',
+          title: 'バッテリー診断 ＆ デスクトップオーバーレイ',
+          body: '普段使いで残り時間や充電時間を自動学習し、画面上の好きな位置へ自由配置できるカスタムオーバーレイも搭載しています。',
+        },
+        {
+          key: 'tray-taskbar',
+          title: 'トレイ常駐・タスクバー・自動更新',
+          body: 'ウィンドウを閉じてもトレイ常駐でき、タスクバー表示や最新バージョンの更新通知にも対応しています。',
+        },
+      ],
+      footerNote:
+        'アプリ本体の言語は「設定 → 表示言語」からいつでも変更できます。この案内は「設定 → ガイド」から再表示できます。',
+      openFullGuide: '詳しいガイドを見る',
+      cta: 'はじめる',
+    };
+  }
+
+  const deviceHighlight = isUnconnected
+    ? {
+        key: 'device' as const,
+        title: 'Supported Mice (Auto-Detect)',
+        body: 'Automatically detects Original LAMZU MAYA (8K) and Attack Shark X11 (PAW3311), tailoring controls and hardware guides to your connected mouse.',
+      }
+    : deviceKind === 'attack-shark-x11'
+      ? {
+          key: 'device' as const,
+          title: 'Connected: ATTACK SHARK X11',
+          body: 'Built for PAW3311 sensor tuning and 2.4GHz Wireless / USB Wired operation, tailored specifically for your connected ATTACK SHARK X11.',
+        }
+      : {
+          key: 'device' as const,
+          title: 'Connected: Original LAMZU MAYA',
+          body: 'Built for Original LAMZU MAYA (8K Receiver) with hardware-calibrated (V16) Virtual BMS tailored to your connected mouse.',
+        };
+
+  return {
+    title: 'Welcome to MOUSE DECK',
     langSwitchAria: 'Guide display language',
     highlights: [
-      {
-        key: 'device',
-        title: 'Supported Device',
-        body: 'Unofficial desktop hub built exclusively for LAMZU MAYA (Standard / 8K Receiver).',
-      },
+      deviceHighlight,
       {
         key: 'bms-tooltips',
-        title: 'Virtual BMS & ? Tooltips',
-        body: 'Automatically learns battery runtime and charge ETA through daily use. Hover any ? icon for quick explanations.',
+        title: 'Battery Diagnostics & Desktop Overlay',
+        body: 'Automatically learns remaining runtime and charge ETA through daily use, paired with a customizable desktop overlay you can place anywhere.',
       },
       {
         key: 'tray-taskbar',
-        title: 'Tray & Taskbar',
-        body: 'Stay resident in the system tray when closed, and show live battery, DPI, and polling rate on your taskbar.',
+        title: 'Tray Resident, Taskbar & Updates',
+        body: 'Stay resident in the system tray when closed, show live telemetry on your taskbar, and receive notifications when new versions release.',
       },
     ],
     footerNote:
-      'You can change the app language anytime in Settings → Language. Reopen this guide from Settings → Quick Guide.',
+      'You can change the app language anytime in Settings → Language. Reopen this guide from Settings → Guides.',
     openFullGuide: 'Open Full Guide',
     cta: 'Get Started',
-  },
-  ja: {
-    title: 'MAYA DECK へようこそ',
-    langSwitchAria: 'ガイドの表示言語',
-    highlights: [
-      {
-        key: 'device',
-        title: '対応機種',
-        body: 'LAMZU MAYA（通常モデル / 8K レシーバー）専用の非公式デスクトップハブです。',
-      },
-      {
-        key: 'bms-tooltips',
-        title: 'バッテリー診断と ? ガイド',
-        body: '普段使いするだけで残り時間や充電時間を自動学習します。各項目の ? にカーソルを合わせると詳しい説明が見られます。',
-      },
-      {
-        key: 'tray-taskbar',
-        title: 'トレイ常駐＆タスクバー表示',
-        body: 'ウィンドウを閉じてもトレイ常駐でき、タスクバーに残量・DPI・ポーリングレートを表示できます。',
-      },
-    ],
-    footerNote:
-      'アプリ本体の言語は「設定 → 表示言語」からいつでも変更できます。この案内は「設定 → クイックガイド」から再表示できます。',
-    openFullGuide: '詳しいガイドを見る',
-    cta: 'はじめる',
-  },
-};
+  };
+}
 
 const HIGHLIGHT_ICONS: Record<'device' | 'bms-tooltips' | 'tray-taskbar', React.ReactNode> = {
   device: (
@@ -210,15 +250,15 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
   open,
   onClose,
   onOpenFullGuide,
+  deviceKind,
+  isDisconnected = false,
 }) => {
   const { lang: appLang } = useI18n();
   const [modalLang, setModalLang] = useState<Language>(() => appLang);
 
-  // Sync initial modal display language to current app language whenever reopened
+  // Sync modal display language to current app language whenever app language changes or modal reopens
   useEffect(() => {
-    if (open) {
-      setModalLang(appLang);
-    }
+    setModalLang(appLang);
   }, [open, appLang]);
 
   useEffect(() => {
@@ -232,7 +272,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose]);
 
-  const copy = WELCOME_COPY[modalLang];
+  const copy = buildWelcomeCopy(modalLang, deviceKind, isDisconnected);
 
   return (
     <AnimatePresence>

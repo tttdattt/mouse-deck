@@ -390,15 +390,43 @@ export interface Translations {
   };
   settings: {
     sectionGeneral: string;
-    sectionTrayAlerts: string;
-    sectionDevice: string;
+    sectionDisplay: string;
+    sectionNotifications: string;
+    sectionSystem: string;
     languageTitle: string;
     languageJa: string;
     languageEn: string;
-    quickGuideTitle: string;
+    guidesTitle: string;
     quickGuideButton: string;
-    userGuideTitle: string;
     userGuideButton: string;
+    trayResidentTitle: string;
+    autoStartTitle: string;
+    autoStartDisabledHint: string;
+    autoStartModeNormal: string;
+    autoStartTrayTitle: string;
+    autoStartMinimizedTitle: string;
+    taskbarDisplayTitle: string;
+    taskbarDisabledHint: string;
+    taskbarActiveSummary: (count: number) => string;
+    trayBatteryIconTitle: string;
+    taskbarItems: {
+      taskbarShowBattery: string;
+      taskbarShowDpi: string;
+      taskbarShowPolling: string;
+    };
+    batteryNotificationsTitle: string;
+    batteryNotifySummaryOff: string;
+    batteryNotifySummaryLow: (pct: number) => string;
+    batteryNotifySummaryFull: string;
+    batteryNotifySummaryTarget: (pct: number) => string;
+    lowBatteryNotifyTitle: string;
+    lowBatteryThresholdLabel: string;
+    lowBatteryThresholdAria: string;
+    fullBatteryNotifyTitle: string;
+    chargeTargetTitle: string;
+    chargeTargetValueLabel: string;
+    chargeTargetSliderAria: string;
+    appUpdateNotifyTitle: string;
     appUpdateTitle: string;
     appUpdateVersion: (version: string) => string;
     appUpdateCheckButton: string;
@@ -409,36 +437,7 @@ export interface Translations {
     appUpdateInstalling: string;
     appUpdateDone: string;
     appUpdateError: string;
-    appUpdateNotifyTitle: string;
-    autoStartTitle: string;
-    autoStartTrayTitle: string;
-    autoStartMinimizedTitle: string;
-    trayResidentTitle: string;
-    trayBatteryIconTitle: string;
-    taskbarSettingsTitle: string;
-    taskbarOpenLabel: string;
-    taskbarCloseLabel: string;
-    taskbarActiveSummary: (count: number) => string;
-    osdTitle: string;
-    lowBatteryNotifyTitle: string;
-    lowBatteryThresholdLabel: string;
-    lowBatteryThresholdAria: string;
-    fullBatteryNotifyTitle: string;
-    quickModeChip: string;
-    quickModeTitle: (label: string) => string;
-    quickModeLabels: {
-      off: string;
-      hyper: string;
-      '20k': string;
-    };
-    taskbarChips: {
-      taskbarShowBattery: string;
-      taskbarShowDpi: string;
-      taskbarShowPolling: string;
-    };
-    chargeTargetTitle: string;
-    chargeTargetValueLabel: string;
-    chargeTargetSliderAria: string;
+    deviceInfoTitle: string;
     mouseFwTitle: string;
     wiredConnected: string;
     wiredDisconnected: string;
@@ -447,19 +446,17 @@ export interface Translations {
     dongleConnected: string;
     dongleDisconnected: string;
     simulateDongleTitle: string;
-    pairingTitle: string;
-    pairingSearching: string;
-    pairingStart: string;
-    pairingDone: (id: string) => string;
-    pairingUnsupportedTitle: string;
-    factoryResetTitle: string;
-    factoryResetButton: string;
+    maintenanceTitle: string;
     sohResetTitle: string;
     sohResetDone: string;
     sohResetError: string;
     sohResetConfirmPrompt: string;
     sohResetButton: string;
     sohResetting: string;
+    factoryResetTitle: string;
+    factoryResetButton: string;
+    accordionOpen: string;
+    accordionClose: string;
     resetDialog: {
       kicker: string;
       title: string;
@@ -467,20 +464,12 @@ export interface Translations {
       confirm: string;
     };
     help: {
-      language: string;
-      quickGuide: string;
-      autoStart: string;
-      autoStartTray: string;
-      autoStartMinimized: string;
       trayResident: string;
       trayBatteryIcon: string;
       taskbarSettings: string;
-      osd: string;
       chargeTarget: string;
-      pairingTauri: string;
-      pairingPreview: string;
-      factoryReset: string;
       sohReset: string;
+      factoryReset: string;
     };
   };
   overlay: {
@@ -489,6 +478,7 @@ export interface Translations {
     detailsOpen: string;
     detailsClose: string;
     detailsDisabledHint: string;
+    activeTilesSummary: (count: number) => string;
     clickBehaviorTitle: string;
     clickBehaviorHelp: string;
     lockedLabel: string;
@@ -1059,17 +1049,45 @@ export const translations: Record<Language, Translations> = {
       },
     },
     settings: {
-      sectionGeneral: '一般 ＆ アプリ',
-      sectionTrayAlerts: 'トレイ ＆ タスクバー・通知',
-      sectionDevice: 'デバイス ＆ メンテナンス',
+      sectionGeneral: '一般',
+      sectionDisplay: '表示',
+      sectionNotifications: '通知',
+      sectionSystem: 'システム',
       languageTitle: '表示言語',
       languageJa: '日本語',
       languageEn: 'English',
-      quickGuideTitle: 'クイックガイド',
+      guidesTitle: 'ガイド',
       quickGuideButton: 'クイックガイド',
-      userGuideTitle: 'ユーザーガイド',
       userGuideButton: 'ユーザーガイド',
-      appUpdateTitle: 'アプリのアップデート',
+      trayResidentTitle: 'トレイ常駐',
+      autoStartTitle: '自動起動',
+      autoStartDisabledHint: 'オンにすると起動方法を設定できます',
+      autoStartModeNormal: '通常起動',
+      autoStartTrayTitle: 'トレイで起動',
+      autoStartMinimizedTitle: '最小化して起動',
+      taskbarDisplayTitle: 'タスクバー表示',
+      taskbarDisabledHint: 'オンにすると表示項目を設定できます',
+      taskbarActiveSummary: (count) => `${count} 項目オン`,
+      trayBatteryIconTitle: 'トレイ残量アイコン',
+      taskbarItems: {
+        taskbarShowBattery: 'バッテリー残量',
+        taskbarShowDpi: 'DPI',
+        taskbarShowPolling: 'ポーリングレート',
+      },
+      batteryNotificationsTitle: 'バッテリー通知',
+      batteryNotifySummaryOff: 'すべてオフ',
+      batteryNotifySummaryLow: (pct) => `低下 ${pct}%`,
+      batteryNotifySummaryFull: '満充電',
+      batteryNotifySummaryTarget: (pct) => `目標 ${pct}%`,
+      lowBatteryNotifyTitle: 'バッテリー低下通知',
+      lowBatteryThresholdLabel: '通知しきい値',
+      lowBatteryThresholdAria: '通知しきい値パーセント',
+      fullBatteryNotifyTitle: '満充電通知',
+      chargeTargetTitle: '目標充電通知 / 時間予測',
+      chargeTargetValueLabel: '目標残量',
+      chargeTargetSliderAria: '目標充電残量パーセント',
+      appUpdateNotifyTitle: 'アップデート通知',
+      appUpdateTitle: 'アプリ更新',
       appUpdateVersion: (version) => `現在 ${version}`,
       appUpdateCheckButton: '更新を確認',
       appUpdateChecking: '確認中...',
@@ -1079,36 +1097,7 @@ export const translations: Record<Language, Translations> = {
       appUpdateInstalling: '更新中...',
       appUpdateDone: '更新を適用しました',
       appUpdateError: '確認に失敗しました',
-      appUpdateNotifyTitle: 'アップデート通知',
-      autoStartTitle: 'Windows 起動時に自動起動',
-      autoStartTrayTitle: 'トレイで起動',
-      autoStartMinimizedTitle: '最小化して起動',
-      trayResidentTitle: 'トレイ常駐',
-      trayBatteryIconTitle: 'トレイ残量アイコン',
-      taskbarSettingsTitle: 'タスクバー設定',
-      taskbarOpenLabel: '表示項目を設定',
-      taskbarCloseLabel: '閉じる',
-      taskbarActiveSummary: (count) => `${count} 項目オン`,
-      osdTitle: 'ゲーム中 OSD',
-      lowBatteryNotifyTitle: 'バッテリー低下通知',
-      lowBatteryThresholdLabel: '通知しきい値',
-      lowBatteryThresholdAria: '通知しきい値パーセント',
-      fullBatteryNotifyTitle: '満充電通知',
-      quickModeChip: 'モード切替',
-      quickModeTitle: (label) => `クリックでモード切替（現在: ${label}）`,
-      quickModeLabels: {
-        off: '標準',
-        hyper: '競技',
-        '20k': '20K FPS',
-      },
-      taskbarChips: {
-        taskbarShowBattery: 'バッテリー',
-        taskbarShowDpi: 'DPI',
-        taskbarShowPolling: 'ポーリングレート',
-      },
-      chargeTargetTitle: '目標充電までの時間予測',
-      chargeTargetValueLabel: '目標残量',
-      chargeTargetSliderAria: '目標充電残量パーセント',
+      deviceInfoTitle: 'デバイス情報',
       mouseFwTitle: 'マウス本体ファームウェア',
       wiredConnected: '有線: 接続中',
       wiredDisconnected: '有線: 未接続',
@@ -1117,19 +1106,17 @@ export const translations: Record<Language, Translations> = {
       dongleConnected: '2.4GHz レシーバー: 接続中',
       dongleDisconnected: '2.4GHz レシーバー: 未接続',
       simulateDongleTitle: 'クリックで 2.4GHz レシーバー接続状態を切替',
-      pairingTitle: '2.4GHz ドングル・ペアリング',
-      pairingSearching: 'ドングルを検索中...',
-      pairingStart: 'ペアリング開始',
-      pairingDone: (id) => `ペアリング完了 · ID: ${id}`,
-      pairingUnsupportedTitle: '未対応',
-      factoryResetTitle: 'ファクトリーリセット',
-      factoryResetButton: '初期化を実行',
-      sohResetTitle: 'バッテリー寿命の学習リセット',
+      maintenanceTitle: 'メンテナンス',
+      sohResetTitle: 'SOH 学習データのリセット',
       sohResetDone: 'リセット完了',
       sohResetError: 'リセットに失敗しました',
       sohResetConfirmPrompt: 'リセットしますか？',
       sohResetButton: '学習をリセット',
       sohResetting: 'リセット中...',
+      factoryResetTitle: '工場出荷時リセット',
+      factoryResetButton: '初期化を実行',
+      accordionOpen: '詳細設定を開く',
+      accordionClose: '閉じる',
       resetDialog: {
         kicker: 'ハードウェア設定の初期化',
         title: 'すべての設定を工場出荷時状態に戻しますか？',
@@ -1137,36 +1124,27 @@ export const translations: Record<Language, Translations> = {
         confirm: '初期化する',
       },
       help: {
-        language: 'アプリ全体の表示言語を切り替えます。設定は自動で保存されます。',
-        quickGuide: '初回起動時のクイックガイドをいつでも再表示します。',
-        autoStart: 'PC起動時にアプリを自動で立ち上げます。',
-        autoStartTray: 'ウィンドウを開かずタスクトレイに常駐した状態で起動します。',
-        autoStartMinimized: 'ウィンドウをタスクバーへ最小化した状態で起動します。',
         trayResident:
           'ウィンドウを閉じても終了せずタスクトレイに常駐し、裏でバッテリー残量と学習を継続します。',
         trayBatteryIcon:
           '通知領域のアプリアイコンをバッテリー残量表示に切り替えます。',
         taskbarSettings:
-          'タスクバーに表示するステータス項目（バッテリー・DPI・ポーリングレート）とモード切替を設定します。',
-        osd: 'DPI ステージや競技モードを切り替えた際に、画面上へ控えめな通知を表示します。',
+          'トレイ残量アイコンおよびタスクバーに表示するステータス項目（バッテリー残量・DPI・ポーリングレート）を一括管理します。',
         chargeTarget:
-          '有線充電中、満充電とは別に指定した目標残量（50〜99%）までの予測残り時間を表示します。',
-        pairingTauri:
-          '現在このアプリからのドングル・ペアリングは未対応です。ファームウェア標準ツールを使用してください。',
-        pairingPreview:
-          'マウスの左・中・右ボタンを同時に長押ししてペアリング待機モードにしてから実行してください。',
+          '有線充電中、満充電とは別に指定した目標残量（50〜99%）までの予測残り時間と到達通知を有効にします。',
+        sohReset:
+          'バッテリー寿命（SOH）の推定が大きくずれた場合のみ学習データを初期化します。設定やログは消えません。',
         factoryReset:
           '全プロファイル・DPI・ボタン割り当て・登録マクロを工場出荷時設定へ戻します。',
-        sohReset:
-          'バッテリー寿命の推定が大きくずれた場合のみ学習データを初期化します。設定やログは消えません。',
       },
     },
     overlay: {
       sectionTitle: 'デスクトップオーバーレイ',
-      enableTitle: 'オーバーレイを表示',
+      enableTitle: 'デスクトップオーバーレイ',
       detailsOpen: '詳細設定を開く',
-      detailsClose: '詳細設定を閉じる',
+      detailsClose: '閉じる',
       detailsDisabledHint: 'オンにすると詳細設定を編集できます',
+      activeTilesSummary: (count) => `${count} タイル表示`,
       clickBehaviorTitle: 'クリック挙動',
       clickBehaviorHelp:
         '「固定」はクリックが背後のゲームやデスクトップへ透過します。「解除」はタイルをクリックして DPI・Hz・モード・プロファイルを切り替えでき、バッテリータイルにカーソルを合わせると詳細カードが表示されます。',
@@ -1739,16 +1717,44 @@ export const translations: Record<Language, Translations> = {
       },
     },
     settings: {
-      sectionGeneral: 'General & App',
-      sectionTrayAlerts: 'Tray, Taskbar & Alerts',
-      sectionDevice: 'Device & Maintenance',
+      sectionGeneral: 'General',
+      sectionDisplay: 'Display',
+      sectionNotifications: 'Notifications',
+      sectionSystem: 'System',
       languageTitle: 'Language',
       languageJa: '日本語',
       languageEn: 'English',
-      quickGuideTitle: 'Quick Guide',
+      guidesTitle: 'Guides',
       quickGuideButton: 'Quick Guide',
-      userGuideTitle: 'User Guide',
       userGuideButton: 'User Guide',
+      trayResidentTitle: 'Keep Running in System Tray',
+      autoStartTitle: 'Launch at Startup',
+      autoStartDisabledHint: 'Turn on to configure startup mode',
+      autoStartModeNormal: 'Normal Window',
+      autoStartTrayTitle: 'Start in System Tray',
+      autoStartMinimizedTitle: 'Start Minimized',
+      taskbarDisplayTitle: 'Taskbar Display',
+      taskbarDisabledHint: 'Turn on to configure visible items',
+      taskbarActiveSummary: (count) => `${count} enabled`,
+      trayBatteryIconTitle: 'Tray Battery Icon',
+      taskbarItems: {
+        taskbarShowBattery: 'Battery Level',
+        taskbarShowDpi: 'DPI',
+        taskbarShowPolling: 'Polling Rate',
+      },
+      batteryNotificationsTitle: 'Battery Notifications',
+      batteryNotifySummaryOff: 'All off',
+      batteryNotifySummaryLow: (pct) => `Low ${pct}%`,
+      batteryNotifySummaryFull: 'Full',
+      batteryNotifySummaryTarget: (pct) => `Target ${pct}%`,
+      lowBatteryNotifyTitle: 'Low Battery Alert',
+      lowBatteryThresholdLabel: 'Alert Threshold',
+      lowBatteryThresholdAria: 'Low battery alert threshold percentage',
+      fullBatteryNotifyTitle: 'Full Charge Alert',
+      chargeTargetTitle: 'Target Charge Alert / ETA',
+      chargeTargetValueLabel: 'Target Level',
+      chargeTargetSliderAria: 'Target charge level percentage',
+      appUpdateNotifyTitle: 'Update Notifications',
       appUpdateTitle: 'App Updates',
       appUpdateVersion: (version) => `Current ${version}`,
       appUpdateCheckButton: 'Check for Updates',
@@ -1759,36 +1765,7 @@ export const translations: Record<Language, Translations> = {
       appUpdateInstalling: 'Updating...',
       appUpdateDone: 'Update installed',
       appUpdateError: 'Check failed',
-      appUpdateNotifyTitle: 'Update Notifications',
-      autoStartTitle: 'Launch at Windows Startup',
-      autoStartTrayTitle: 'Start in System Tray',
-      autoStartMinimizedTitle: 'Start Minimized',
-      trayResidentTitle: 'Keep Running in System Tray',
-      trayBatteryIconTitle: 'Tray Battery Icon',
-      taskbarSettingsTitle: 'Taskbar Settings',
-      taskbarOpenLabel: 'Configure Items',
-      taskbarCloseLabel: 'Close',
-      taskbarActiveSummary: (count) => `${count} enabled`,
-      osdTitle: 'In-Game OSD',
-      lowBatteryNotifyTitle: 'Low Battery Alert',
-      lowBatteryThresholdLabel: 'Alert Threshold',
-      lowBatteryThresholdAria: 'Low battery alert threshold percentage',
-      fullBatteryNotifyTitle: 'Full Charge Alert',
-      quickModeChip: 'Mode Switch',
-      quickModeTitle: (label) => `Click to cycle mode (Current: ${label})`,
-      quickModeLabels: {
-        off: 'Standard',
-        hyper: 'Hyper',
-        '20k': '20K FPS',
-      },
-      taskbarChips: {
-        taskbarShowBattery: 'Battery',
-        taskbarShowDpi: 'DPI',
-        taskbarShowPolling: 'Polling Rate',
-      },
-      chargeTargetTitle: 'Target Charge ETA',
-      chargeTargetValueLabel: 'Target Level',
-      chargeTargetSliderAria: 'Target charge level percentage',
+      deviceInfoTitle: 'Device Info',
       mouseFwTitle: 'Mouse Firmware',
       wiredConnected: 'Wired: Connected',
       wiredDisconnected: 'Wired: Disconnected',
@@ -1797,19 +1774,17 @@ export const translations: Record<Language, Translations> = {
       dongleConnected: '2.4GHz Receiver: Connected',
       dongleDisconnected: '2.4GHz Receiver: Disconnected',
       simulateDongleTitle: 'Click to toggle simulated 2.4GHz receiver connection',
-      pairingTitle: '2.4GHz Dongle Pairing',
-      pairingSearching: 'Searching dongle...',
-      pairingStart: 'Start Pairing',
-      pairingDone: (id) => `Paired · ID: ${id}`,
-      pairingUnsupportedTitle: 'Unsupported',
-      factoryResetTitle: 'Factory Reset',
-      factoryResetButton: 'Factory Reset',
-      sohResetTitle: 'Reset Battery Health Learning',
+      maintenanceTitle: 'Maintenance',
+      sohResetTitle: 'Reset SOH Learning Data',
       sohResetDone: 'Reset complete',
       sohResetError: 'Reset failed',
       sohResetConfirmPrompt: 'Reset SOH data?',
       sohResetButton: 'Reset Learning',
       sohResetting: 'Resetting...',
+      factoryResetTitle: 'Factory Reset',
+      factoryResetButton: 'Factory Reset',
+      accordionOpen: 'Open Details',
+      accordionClose: 'Close',
       resetDialog: {
         kicker: 'Confirm Hardware Reset',
         title: 'Restore all factory defaults?',
@@ -1817,36 +1792,27 @@ export const translations: Record<Language, Translations> = {
         confirm: 'Reset Now',
       },
       help: {
-        language: 'Switches the interface language between English and Japanese. Saved automatically.',
-        quickGuide: 'Reopens the welcome quick guide anytime.',
-        autoStart: 'Automatically launches the app when Windows starts.',
-        autoStartTray: 'Starts silently in the system tray without opening the main window.',
-        autoStartMinimized: 'Starts minimized to the Windows taskbar.',
         trayResident:
           'Keeps monitoring battery telemetry in the system tray instead of exiting when you close the window.',
         trayBatteryIcon:
           'Replaces the system tray icon with a live battery percentage indicator.',
         taskbarSettings:
-          'Choose which live telemetry items (Battery, DPI, Polling Rate) and mode switcher appear in the taskbar area.',
-        osd: 'Displays a brief on-screen notification when switching DPI stages or competitive modes.',
+          'Manage the tray battery icon and live taskbar telemetry items (Battery Level, DPI, Polling Rate) together.',
         chargeTarget:
-          'During wired charging, shows an extra ETA to reach a custom target charge level (50%–99%).',
-        pairingTauri:
-          'Dongle pairing is currently unsupported in this app. Please use the official firmware pairing tool.',
-        pairingPreview:
-          'Hold Left, Middle, and Right mouse buttons simultaneously to enter pairing mode before starting.',
-        factoryReset:
-          'Resets all profiles, DPI stages, button bindings, and macro slots back to factory defaults.',
+          'During wired charging, shows an extra ETA and alert for reaching a custom target charge level (50%–99%).',
         sohReset:
           'Resets only Battery Health (SOH) learning data if estimates drift significantly. Settings and CSV logs are preserved.',
+        factoryReset:
+          'Resets all profiles, DPI stages, button bindings, and macro slots back to factory defaults.',
       },
     },
     overlay: {
       sectionTitle: 'Desktop Overlay',
-      enableTitle: 'Show Desktop Overlay',
+      enableTitle: 'Desktop Overlay',
       detailsOpen: 'Open Details',
-      detailsClose: 'Close Details',
+      detailsClose: 'Close',
       detailsDisabledHint: 'Turn on to customize overlay settings',
+      activeTilesSummary: (count) => `${count} tiles`,
       clickBehaviorTitle: 'Click Behavior',
       clickBehaviorHelp:
         'Locked lets clicks pass through to games and desktop. Unlocked lets you click DPI, Hz, Mode, and Profile tiles to cycle settings and hover the Battery tile for details.',
