@@ -62,6 +62,8 @@ pub struct OverlayConfig {
     pub enabled: bool,
     #[serde(default = "default_true")]
     pub locked: bool,
+    #[serde(default = "default_true")]
+    pub auto_arrange: bool,
     #[serde(default)]
     pub monitor_index: usize,
     #[serde(default = "default_overlay_anchor")]
@@ -93,6 +95,7 @@ impl Default for OverlayConfig {
         Self {
             enabled: false,
             locked: true,
+            auto_arrange: true,
             monitor_index: 0,
             anchor: default_overlay_anchor(),
             pos_x: 92.0,
@@ -129,6 +132,7 @@ pub struct MonitorInfo {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppUpdateInfo {
+    pub available: bool,
     pub current_version: String,
     pub latest_version: Option<String>,
     pub update_available: bool,
@@ -279,7 +283,7 @@ pub struct DeviceSettings {
     pub charge_target_enabled: bool,
     #[serde(default = "default_charge_target_pct")]
     pub charge_target_pct: u8,
-    #[serde(default = "default_true")]
+    #[serde(default = "default_true", rename = "updateNotify", alias = "updateNotifyEnabled")]
     pub update_notify_enabled: bool,
     #[serde(default)]
     pub overlay: Option<OverlayConfig>,

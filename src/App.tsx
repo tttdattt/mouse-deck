@@ -10,7 +10,12 @@ import {
   SaveStatus,
   TabId,
 } from './types/mouse';
-import { isTauriRuntime, listenTauriEvent, mouseApi } from './services/mouseApi';
+import {
+  isTauriRuntime,
+  listenTauriEvent,
+  mouseApi,
+  resolveDeviceKind,
+} from './services/mouseApi';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
 import { BatteryView } from './components/BatteryView';
@@ -989,15 +994,14 @@ export default function App() {
 
       <WelcomeModal
         open={showWelcomeModal && !showInitialHydrationLoading}
-        deviceKind={hubState.telemetry.deviceKind}
         onClose={handleCloseWelcome}
         onOpenFullGuide={handleOpenFullGuideFromWelcome}
       />
 
       <UserGuideModal
         open={showGuideModal}
-        deviceKind={hubState.telemetry.deviceKind}
         initialLang={guideInitialLang}
+        deviceKind={resolveDeviceKind(hubState.telemetry)}
         onClose={() => setShowGuideModal(false)}
       />
     </div>

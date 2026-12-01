@@ -12,7 +12,7 @@ use crate::models::{
     button_key_to_hw_id, decode_bottom_dpi_btn, decode_button_assignment, encode_bottom_dpi_btn,
     encode_button_assignment, encode_macro_events, sleep_label_to_sec, sleep_sec_to_label,
     AppUpdateInfo, ButtonAssignment, ButtonsConfig, DeviceSettings, DpiStage, MacroSlot,
-    MonitorInfo, MouseHubState, MouseTelemetry, OverlayConfig, PerformanceConfig, ProfileConfig,
+    MonitorInfo, MouseHubState, MouseTelemetry, PerformanceConfig, ProfileConfig,
 };
 use crate::x11_protocol::{X11Event, X11HidClient, BATTERY_CHARGING, BATTERY_FULL};
 
@@ -1297,17 +1297,23 @@ pub async fn list_monitors(app: tauri::AppHandle) -> Result<Vec<MonitorInfo>, St
 }
 
 #[tauri::command]
-pub async fn check_for_updates() -> Result<AppUpdateInfo, String> {
+pub async fn check_app_update() -> Result<AppUpdateInfo, String> {
     tauri::async_runtime::spawn_blocking(crate::updater::check_github_latest_release)
         .await
         .map_err(|e| format!("Update check task failed: {e}"))
 }
 
 #[tauri::command]
-pub async fn install_app_update(app: tauri::AppHandle) -> Result<String, String> {
+pub async fn check_for_updates() -> Result<AppUpdateInfo, String> {
+    check_app_update().await
+}
+
+#[tauri::command]
+pub async fn install_app_update(app: tauri::AppHandle) -> Result<bool, String> {
     tauri::async_runtime::spawn_blocking(move || crate::updater::install_update(&app))
         .await
-        .map_err(|e| format!("Update install task failed: {e}"))?
+        .map_err(|e| format!("Update install task failed: {e}"))??;
+    Ok(true)
 }
 
 #[tauri::command]

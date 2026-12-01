@@ -12,6 +12,7 @@ import {
 import { getPollingRatesForConnection } from '../services/mouseApi';
 import { formatChargeMinutes, formatRemainingHours } from '../utils/formatTime';
 import {
+  getEnabledTilesBounds,
   OVERLAY_TILE_HEIGHT,
   OVERLAY_TILE_WIDTH,
   resolveOverlayPopoverDirection,
@@ -120,8 +121,19 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
     : t.common.measuring;
 
   const enabledTiles = overlay.tiles.filter((tile) => tile.enabled);
-  const scaledWidth = Math.round(overlay.frameWidth * overlay.scale);
-  const scaledHeight = Math.round(overlay.frameHeight * overlay.scale);
+  const tightBounds = getEnabledTilesBounds(overlay.tiles);
+
+  if (!editorMode && enabledTiles.length === 0) {
+    return null;
+  }
+
+  const baseWidth = editorMode ? overlay.frameWidth : tightBounds.width;
+  const baseHeight = editorMode ? overlay.frameHeight : tightBounds.height;
+  const offsetX = editorMode ? 0 : tightBounds.minX;
+  const offsetY = editorMode ? 0 : tightBounds.minY;
+
+  const scaledWidth = Math.round(baseWidth * overlay.scale);
+  const scaledHeight = Math.round(baseHeight * overlay.scale);
 
   const isInteractive = !editorMode && !overlay.locked;
 
@@ -229,21 +241,22 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
     <div
       data-testid="desktop-overlay-root"
       data-popover-direction={popoverDir}
-      className="relative select-none"
+      data-tight-bounds={editorMode ? undefined : `${baseWidth}x${baseHeight}`}
+      className="relative select-none pointer-events-none"
       style={{
         width: `${scaledWidth}px`,
         height: `${scaledHeight}px`,
         opacity: overlay.opacity,
       }}
     >
-      {/* Scaled base-coordinate frame */}
+      {/* Scaled base-coordinate frame (transparent empty areas remain pointer-events-none) */}
       <div
-        className={`relative origin-top-left ${
+        className={`relative origin-top-left pointer-events-none ${
           editorMode ? 'border border-dashed border-white/25' : ''
         }`}
         style={{
-          width: `${overlay.frameWidth}px`,
-          height: `${overlay.frameHeight}px`,
+          width: `${baseWidth}px`,
+          height: `${baseHeight}px`,
           transform: `scale(${overlay.scale})`,
         }}
       >
@@ -256,8 +269,8 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
           const isDragging = editorMode && draggingTileId === tile.id;
 
           const tileBoxStyle: React.CSSProperties = {
-            left: `${tile.x}px`,
-            top: `${tile.y}px`,
+            left: `${tile.x - offsetX}px`,
+            top: `${tile.y - offsetY}px`,
             width: `${OVERLAY_TILE_WIDTH}px`,
             height: `${OVERLAY_TILE_HEIGHT}px`,
             backgroundColor: overlay.bgColor,
@@ -307,7 +320,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
                 data-overlay-tile={tile.id}
                 onPointerDown={(e) => onTilePointerDown?.(tile.id, e)}
                 style={tileBoxStyle}
-                className={`absolute touch-none select-none transition-shadow duration-150 ${
+                className={`absolute pointer-events-auto touch-none select-none transition-shadow duration-150 ${
                   isDragging
                     ? 'cursor-grabbing z-20 ring-1 ring-[#FF5500]'
                     : 'cursor-grab hover:ring-1 hover:ring-[#FF5500]/75 z-10'
@@ -327,7 +340,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
                 onClick={action.onClick}
                 title={action.title}
                 style={tileBoxStyle}
-                className="absolute text-left cursor-pointer transition-[transform,filter] duration-150 ease-out hover:brightness-115 active:scale-[0.97] focus-visible:outline-1 focus-visible:outline-[#FF5500]"
+                className="absolute pointer-events-auto text-left cursor-pointer transition-[transform,filter] duration-150 ease-out hover:brightness-115 active:scale-[0.97] focus-visible:outline-1 focus-visible:outline-[#FF5500]"
               >
                 {tileContent}
               </button>
@@ -345,8 +358,8 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
               onBlur={isInteractive && isBatteryTile ? () => setBatteryHovered(false) : undefined}
               style={tileBoxStyle}
               className={`absolute ${
-                isInteractive && isBatteryTile
-                  ? 'cursor-default focus-visible:outline-1 focus-visible:outline-[#FF5500]'
+                isInteractive
+                  ? 'pointer-events-auto cursor-default focus-visible:outline-1 focus-visible:outline-[#FF5500]'
                   : 'pointer-events-none'
               }`}
             >
@@ -363,6 +376,8 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
             key="overlay-battery-detail-card"
             data-testid="overlay-battery-detail"
             data-direction={popoverDir}
+            onMouseEnter={() => setBatteryHovered(true)}
+            onMouseLeave={() => setBatteryHovered(false)}
             initial={{ opacity: 0, scale: 0.96, ...popoverMotionOffset }}
             animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, ...popoverMotionOffset }}
@@ -373,7 +388,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
               color: overlay.textColor,
               border: borderStyleValue,
             }}
-            className="absolute z-30 min-w-[212px] px-3 py-2.5 pointer-events-none space-y-2"
+            className="absolute z-30 min-w-[212px] px-3 py-2.5 pointer-events-auto space-y-2"
           >
             <div className="flex items-baseline justify-between gap-4">
               <span className="text-[11px] opacity-70 whitespace-nowrap">

@@ -54,6 +54,7 @@ pub fn check_github_latest_release() -> AppUpdateInfo {
 
     let Ok(output) = out else {
         return AppUpdateInfo {
+            available: false,
             current_version: current,
             latest_version: None,
             update_available: false,
@@ -66,6 +67,7 @@ pub fn check_github_latest_release() -> AppUpdateInfo {
 
     if !output.status.success() {
         return AppUpdateInfo {
+            available: false,
             current_version: current,
             latest_version: None,
             update_available: false,
@@ -79,6 +81,7 @@ pub fn check_github_latest_release() -> AppUpdateInfo {
     let body = String::from_utf8_lossy(&output.stdout);
     let Ok(json) = serde_json::from_str::<serde_json::Value>(&body) else {
         return AppUpdateInfo {
+            available: false,
             current_version: current,
             latest_version: None,
             update_available: false,
@@ -91,6 +94,7 @@ pub fn check_github_latest_release() -> AppUpdateInfo {
 
     let Some(tag) = json.get("tag_name").and_then(|v| v.as_str()) else {
         return AppUpdateInfo {
+            available: false,
             current_version: current,
             latest_version: None,
             update_available: false,
@@ -129,6 +133,7 @@ pub fn check_github_latest_release() -> AppUpdateInfo {
     let update_available = is_newer_version(&current, tag);
 
     AppUpdateInfo {
+        available: update_available,
         current_version: current,
         latest_version: Some(tag.to_string()),
         update_available,

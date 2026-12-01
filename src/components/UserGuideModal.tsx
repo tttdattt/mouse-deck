@@ -1,16 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { DeviceKind } from '../types/mouse';
 import { Language, useI18n } from '../i18n';
-import { MouseDeviceKind } from '../types/mouse';
 
-export type GuideSectionId = 'overview' | 'mouse' | 'bms' | 'performance' | 'controls';
+export type GuideSectionId = 'overview' | 'bms' | 'controls' | 'device' | 'performance';
+
+type CanonicalSectionId = 'overview' | 'bms' | 'controls' | 'device';
 
 interface UserGuideModalProps {
   open: boolean;
-  deviceKind?: MouseDeviceKind | null;
   onClose: () => void;
   initialSection?: GuideSectionId;
   initialLang?: Language;
+  deviceKind?: DeviceKind;
 }
 
 interface GuideEntry {
@@ -21,7 +23,7 @@ interface GuideEntry {
 }
 
 interface GuideSectionContent {
-  id: GuideSectionId;
+  id: CanonicalSectionId;
   navLabel: string;
   title: string;
   lead: string;
@@ -41,219 +43,55 @@ interface GuideLocaleContent {
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-const GUIDE_CONTENT: Record<Language, GuideLocaleContent> = {
-  en: {
-    modalTitle: 'MOUSE DECK User Guide',
-    modalSubtitle: 'App Guide & Per-Mouse Hardware Reference',
-    langSwitchAria: 'Guide display language',
-    closeAria: 'Close user guide',
-    closeButton: 'Close',
-    prevButton: 'Previous',
-    nextButton: 'Next',
-    sections: [
+function toCanonicalSection(section?: GuideSectionId): CanonicalSectionId {
+  if (section === 'bms' || section === 'controls' || section === 'device') {
+    return section;
+  }
+  if (section === 'performance') {
+    return 'device';
+  }
+  return 'overview';
+}
+
+function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleContent {
+  if (lang === 'ja') {
+    const isX11 = deviceKind === 'attack-shark-x11';
+    const deviceLabel = isX11 ? 'ATTACK SHARK X11' : 'LAMZU MAYA';
+
+    const commonSections: GuideSectionContent[] = [
       {
         id: 'overview',
-        navLabel: 'App Guide',
-        title: 'MOUSE DECK App Guide',
-        lead: 'MOUSE DECK is a lightweight unofficial desktop hub for gaming mice with real-time Virtual BMS, customizable Desktop Overlay, and auto-update notifications.',
+        navLabel: 'アプリ概要',
+        title: 'アプリ概要・基本操作',
+        lead: `MOUSE DECK は、接続中の ${deviceLabel} を軽量かつ快適に管理できるデスクトップハブです。`,
         entries: [
           {
-            heading: 'Supported Mice (Auto-Detected)',
-            tag: 'LAMZU MAYA / Attack Shark X11',
-            body: 'Automatically detects Original LAMZU MAYA (8K Receiver / Wired) and Attack Shark X11 (PAW3311 2.4GHz / Wired) when plugged in. See the Mouse Guide tab for per-mouse specs and hardware tips.',
+            heading: '5 タブ構成と統合ホーム画面',
+            tag: 'ホーム | ボタン | マクロ | バッテリー | 設定',
+            body: '画面は全 5 タブで構成されています。起動直後の「ホーム」タブにバッテリー概要・DPI・ポーリングレート・各種センサー調整を集約し、詳細なバッテリー診断は「バッテリー」、割り当てやマクロは「ボタン」「マクロ」タブで行えます。',
           },
           {
-            heading: 'Desktop Overlay (Always-on-Top HUD)',
-            tag: 'Settings → Desktop Overlay',
-            body: 'Place a customizable HUD on any connected monitor using 4-corner presets or the interactive minimap. Arrange tiles freely inside the frame, adjust opacity/scale/colors/border, and toggle Locked (click-through for gaming) vs. Unlocked (click DPI/Hz/Mode/Profile directly, hover Battery for details).',
+            heading: 'オンボード同期と自動保存',
+            tag: 'リアルタイム同期',
+            body: '変更した設定は接続中のマウスへ自動で同期され、ヘッダー右上の保存ステータスから同期状態を確認できます。複数プロファイルを切り替えて用途ごとに使い分けられます。',
           },
           {
-            heading: 'App Updates & Notifications',
-            tag: 'Settings → App Updates',
-            body: 'MOUSE DECK checks GitHub Releases for new versions automatically (can be toggled ON/OFF in Settings). You can also check manually and update with one click.',
-          },
-          {
-            heading: 'Language & Guide Access',
-            tag: 'English / 日本語',
-            body: 'Switch the app interface between English and Japanese anytime in Settings → Language (saved automatically). Reopen this manual from Settings → User Guide.',
+            heading: '表示言語・アップデート・ガイド',
+            tag: '設定 → 一般 ＆ アプリ',
+            body: 'アプリ全体の表示言語は「設定 → 表示言語」からいつでも English / 日本語 に切り替えできます。同じセクションからアプリのアップデート確認や通知の ON/OFF、クイックガイド・ユーザーガイドの再表示も行えます。',
           },
         ],
-      },
-      {
-        id: 'mouse',
-        navLabel: 'Mouse Guide',
-        title: 'Mouse Hardware Guide',
-        lead: 'Dedicated specifications, connection modes, and tuning tips for your connected mouse.',
-        entries: [],
-      },
-      {
-        id: 'bms',
-        navLabel: 'Virtual BMS',
-        title: 'Virtual BMS & Battery Diagnostics',
-        lead: 'Check remaining runtime and precision battery level right at the top of Home, or open Battery for full Virtual BMS diagnostics, current draw, health, and usage logs.',
-        entries: [
-          {
-            heading: 'Precision Battery Level vs. Device-Reported %',
-            tag: 'Home & Battery',
-            body: 'Mouse hardware reports battery in coarse integer steps that fluctuate under load. Virtual BMS integrates active, idle, and sleep current draw continuously (coulomb counting) to estimate smooth 0.01% precision between firmware steps.',
-          },
-          {
-            heading: 'Remaining Runtime Forecast',
-            tag: 'Short & Long-Term Duty',
-            body: 'Estimates both typical mixed-use runtime and continuous active runtime by combining your short-term and long-term mouse activity rates with per-mode power profiles. Durations under 1 hour automatically display in minutes.',
-          },
-          {
-            heading: 'Post-Unplug Voltage Stabilization Guard',
-            tag: '45 min Guard',
-            body: 'Immediately after unplugging USB charging, Li-Po cell voltage settles downward over time. A 45-minute stabilization guard runs automatically after unplugging so transient voltage sag does not skew capacity learning.',
-          },
-          {
-            heading: 'Sleep Resume & External Charging Auto-Sync',
-            tag: 'Auto-Resync',
-            body: 'When your PC wakes from sleep or the mouse is charged via a separate wall charger or another PC, Virtual BMS detects the state discontinuity and resynchronizes virtual SoC automatically.',
-          },
-          {
-            heading: 'Battery Health (SOH) & Per-Mode Learning',
-            tag: 'Measuring → Calibrated',
-            body: 'Tracks effective battery capacity (mAh) and internal resistance (mΩ) across real usage cycles. Health starts as Measuring, moves to Provisional, and locks to Calibrated once enough clean discharge/charge data is collected.',
-            bullets: [
-              'Per-mode bands (Low/High Hz × Standard/Hyper) learn automatically during normal use.',
-              'If SOH estimates drift significantly, you can reset only the SOH learning data at the bottom of Settings.',
-            ],
-          },
-          {
-            heading: 'Wired Charge ETA & Target Charge Level',
-            tag: '99% Finishing · 50–99% Target',
-            body: 'While charging via USB, Virtual BMS forecasts remaining time to 100%. During finishing trickle-charge the display holds at 99% until charging fully completes (100%). Enable Target Charge ETA in Settings to track time to any custom goal (50%–99%).',
-          },
-        ],
-      },
-      {
-        id: 'performance',
-        navLabel: 'Home (DPI & Performance)',
-        title: 'Home: DPI, Performance & Sensor',
-        lead: 'All sensitivity, polling rate, competitive mode, and sensor tuning controls are unified on the Home tab per profile.',
-        entries: [
-          {
-            heading: 'Wireless 8K vs. Wired 1K Polling',
-            tag: '500–8000 Hz / 125–1000 Hz',
-            body: 'With the 8K Receiver connected over 2.4GHz Wireless, polling rates from 500 Hz up to 8,000 Hz (0.125 ms interval) are available. Over Wired USB, the mouse operates in 125–1,000 Hz mode. Higher polling rates deliver smoother motion at higher battery draw.',
-          },
-          {
-            heading: 'Hyper Mode & 20K FPS Interlock',
-            tag: 'Competitive Modes',
-            body: 'Hyper Mode keeps the sensor and MCU in a high-responsiveness competitive state, reducing wake/tracking latency while increasing current draw. 20K FPS unlocks maximum sensor frame scanning and requires Hyper Mode ON — disabling Hyper Mode automatically turns 20K FPS OFF.',
-          },
-          {
-            heading: 'Sensor Tracking & Click Tuning',
-            tag: 'Optical Tuning',
-            body: 'Adjust sensor tracking and switch filtering to match your pad, grip, and aim preferences:',
-            bullets: [
-              'LOD (0.7 / 1 / 2 mm): Lift-off height where tracking cuts off when lifting the mouse.',
-              'Motion Sync: Aligns sensor frames to USB polling intervals for ultra-consistent spacing (~1 polling cycle delay).',
-              'Ripple Control: Smooths high-frequency micro-jitter at very high DPI (> 3200 DPI).',
-              'Angle Snapping: Straightens nearly horizontal/vertical strokes (recommended OFF for raw FPS aim).',
-              'Debounce (0–15 ms): Filters mechanical switch chatter; lower values reduce click latency.',
-              'Angle Tuning (-30° to +30°) & Sleep Timer: Rotates sensor axis to fit grip angle and sets idle sleep timeout.',
-            ],
-          },
-          {
-            heading: 'DPI Stages & Independent X / Y',
-            tag: '50–30,000 DPI',
-            body: 'Configure 1 to 5 active DPI stages in 50-DPI increments with per-stage indicator LED colors. Enable Independent X / Y DPI to set separate horizontal and vertical sensitivities on any stage.',
-          },
-        ],
-      },
-      {
-        id: 'controls',
-        navLabel: 'Buttons, Macros & Tray',
-        title: 'Buttons, Macros, Tray & Logs',
-        lead: 'Customize every hardware switch, build onboard macros, and monitor live mouse telemetry right from your Windows taskbar.',
-        entries: [
-          {
-            heading: 'Main 5 Buttons & Bottom DPI Switch',
-            tag: 'Left-Click Guard',
-            body: 'Switch between Top and Bottom mouse diagrams to remap Left, Right, Middle, Forward, and Back across 8 categories (Mouse, Rapid Fire, Keyboard, Media, Shortcut, DPI, Macro, Disable) plus set the bottom button to DPI Cycle, LOD, Polling Rate, or Game Mode. For safety, at least one of the 5 main buttons must always remain Left Click.',
-          },
-          {
-            heading: 'Macro Editor & Delay Modes',
-            tag: '30 Onboard Slots',
-            body: 'Create up to 30 onboard macros via live keyboard recording or manual Delay / Mouse / Key step insertion. Choose between Recorded Delay (preserves typing rhythm) and Custom Delay (Fixed ms, Minimum / No Delay, or Individual per-step editing). Assign macros with Repeat N Times, Hold to Repeat, or Toggle execution.',
-          },
-          {
-            heading: 'Tray Resident, Taskbar Status & OSD',
-            tag: 'Windows Integration',
-            body: 'Configure background operation and quick glances in Settings → System & Tray:',
-            bullets: [
-              'Tray Resident Mode: Closing the window hides MOUSE DECK to the system tray so Virtual BMS keeps tracking continuously.',
-              'Taskbar Live Status: Show Battery %, DPI value, Polling Rate (K), and a quick mode cycle control directly in the taskbar area.',
-              'In-Game OSD: Displays subtle on-screen notifications when switching DPI stages or competitive modes.',
-              'Auto-Start Modes: Launch normally, minimized to taskbar, or silently in the system tray when Windows boots.',
-            ],
-          },
-          {
-            heading: 'Usage Telemetry & CSV Log Directory',
-            tag: 'Battery Tab',
-            body: 'Inspect live session active time, click/scroll counts, movement packets, and per-mode learning updates on the Battery tab. Click Change next to the log path on the Battery tab to select a custom folder for daily CSV telemetry logs.',
-          },
-        ],
-      },
-    ],
-  },
-  ja: {
-    modalTitle: 'MOUSE DECK ユーザーガイド',
-    modalSubtitle: 'アプリ共通ガイド ＆ マウス別ハードウェア解説',
-    langSwitchAria: 'ガイドの表示言語',
-    closeAria: 'ユーザーガイドを閉じる',
-    closeButton: '閉じる',
-    prevButton: '前の項目',
-    nextButton: '次の項目',
-    sections: [
-      {
-        id: 'overview',
-        navLabel: 'アプリガイド',
-        title: 'MOUSE DECK アプリガイド',
-        lead: 'MOUSE DECK は、仮想バッテリー管理（BMS）・自由配置デスクトップオーバーレイ・自動更新通知を備えた軽量な非公式マウス管理ハブです。',
-        entries: [
-          {
-            heading: '対応マウス（自動判別）',
-            tag: 'LAMZU MAYA / Attack Shark X11',
-            body: '初代 LAMZU MAYA（8K レシーバー / 有線）および Attack Shark X11（PAW3311 / 2.4GHz・有線）を接続するだけで自動判別します。機種ごとの仕様や注意点は「マウス別ガイド」タブで確認できます。',
-          },
-          {
-            heading: 'デスクトップオーバーレイ（最前面 HUD）',
-            tag: '設定 → デスクトップオーバーレイ',
-            body: '好きなモニターの4隅またはミニマップの自由位置にオーバーレイを配置できます。不透明度・サイズ・背景色・文字色・枠線やタイル配置を自由にカスタムでき、固定（クリック透過）と解除（クリック切替＆バッテリーホバー詳細）を切り替えられます。',
-          },
-          {
-            heading: '最新バージョン確認 ＆ アップデート通知',
-            tag: '設定 → アプリのアップデート',
-            body: 'GitHub Releases から最新バージョンを自動確認し、更新があれば通知します（ON/OFF 可能）。設定画面から手動チェック・ワンクリック更新も行えます。',
-          },
-          {
-            heading: '言語切替とガイドの再表示',
-            tag: 'English / 日本語',
-            body: 'アプリ本体の表示言語は「設定 → 表示言語（Language）」からいつでも切り替えできます（自動保存）。本マニュアルは「設定 → ユーザーガイド」からいつでも開けます。',
-          },
-        ],
-      },
-      {
-        id: 'mouse',
-        navLabel: 'マウス別ガイド',
-        title: 'マウス別ハードウェアガイド',
-        lead: '接続中のマウスに合わせた専用スペック・接続仕様・おすすめ設定のガイドです。',
-        entries: [],
       },
       {
         id: 'bms',
         navLabel: 'バッテリー診断',
         title: 'Virtual BMS・バッテリー診断',
-        lead: 'ホームタブ上部のバッテリー概要で残り時間と精密残量をすぐ確認でき、バッテリータブでは消費電流・寿命（SOH）・使用状況ログまで詳しく確認できます。',
+        lead: 'ホームタブ上部のバッテリー概要で残り時間と精密残量をすぐ確認でき、バッテリータブでは消費電流・寿命・使用状況ログまで詳しく確認できます。',
         entries: [
           {
             heading: '精密バッテリー残量と本体表示の違い',
             tag: 'ホーム ＆ バッテリー',
-            body: 'マウス本体の残量報告は負荷による電圧変動が大きく粗い整数刻みです。Virtual BMS はアクティブ・アイドル・スリープ時の消費電流を連続積算（クーロン積算）し、本体％の合間を 0.01% 単位で滑らかに推定します。',
+            body: 'マウス本体の残量報告は負荷による電圧変動が大きく粗い整数刻みです。Virtual BMS はアクティブ・アイドル・スリープ時の消費電流を連続積算し、本体％の合間を 0.01% 単位で滑らかに推定します。',
           },
           {
             heading: '推定残り駆動時間の予測ロジック',
@@ -261,193 +99,299 @@ const GUIDE_CONTENT: Record<Language, GuideLocaleContent> = {
             body: '直近の短期稼働率と普段の長期稼働率にモード別の消費電力モデルを組み合わせ、「普段使いペースの残り時間」と「連続操作ベース予測」を算出します。残り 1 時間未満になると自動的に分表示へ切り替わります。',
           },
           {
-            heading: '抜線直後の電圧安定ガード',
-            tag: '45 分ガード',
-            body: '有線充電ケーブルを抜いた直後は Li-Po バッテリーの電圧が一時的に降下して安定するまで時間がかかります。抜線後 45 分間は自動ガードが働き、過渡的な電圧低下による学習のズレを防ぎます。',
-          },
-          {
-            heading: 'スリープ復帰・外部充電時の自動同期',
-            tag: '自動リシンク',
-            body: 'PC のスリープ復帰後や、別 PC・充電器などで外部充電を行った場合でも、残量の不連続を自動検出して内部の仮想残量をスムーズに再同期します。',
-          },
-          {
-            heading: 'バッテリー寿命（SOH）と学習状況の見方',
+            heading: 'バッテリー寿命と学習リセット',
             tag: '計測中 → 確定',
-            body: '充放電サイクルを通じて実効容量（mAh）と内部抵抗（mΩ）を自動学習します。初期状態は「計測中」、一定の学習が進むと「暫定」、十分なデータが揃うと「確定」へ移行します。',
-            bullets: [
-              'モード別学習（低/高 Hz × 通常/競技）は普段使いするだけで自動的に精度が上がります。',
-              '寿命推定が大きくズレた場合のみ、設定タブ最下部の「バッテリー寿命の学習リセット」で学習データだけを初期化できます。',
-            ],
+            body: '充放電サイクルを通じて実効容量と内部抵抗を自動学習します。初期状態は「計測中」、学習が進むと「暫定値」、十分なデータが揃うと「校正済み」へ移行します。推定が大きくずれた場合のみ、設定タブの「デバイス ＆ メンテナンス」から学習データを初期化できます。',
           },
           {
-            heading: '有線充電 ETA と目標残量予測',
-            tag: '仕上げ充電 99% · 目標 50〜99%',
-            body: '有線充電中は 100% までの残り充電時間を自動予測します。仕上げ充電（トリクル）中は完了まで 99% 表示を保ち、完全満充電で 100% になります。設定タブの「目標充電残量までの時間予測」を ON にすると、任意の目標％（50〜99%）までの残り時間も併せて確認できます。',
-          },
-        ],
-      },
-      {
-        id: 'performance',
-        navLabel: 'ホーム（DPI・性能）',
-        title: 'ホーム：DPI・性能・センサー設定',
-        lead: 'DPI ステージ、ポーリングレート、競技モード、各種センサー補正はすべてホームタブに集約されており、プロファイルごとに最適化できます。',
-        entries: [
-          {
-            heading: '8K 無線と 1K 有線のポーリングレート',
-            tag: '500–8000 Hz / 125–1000 Hz',
-            body: '2.4GHz 8K レシーバー接続時は 500〜8,000 Hz（最小 0.125 ms 間隔）、有線 USB 接続時は 125〜1,000 Hz の選択肢に自動適応します。レートが高いほどカーソル追従が滑らかになりますが、バッテリー消費も増加します。',
-          },
-          {
-            heading: 'Hyper Mode と 20K FPS の連動',
-            tag: '競技向け・消費電力増',
-            body: 'Hyper Mode（競技モード）はセンサーと MCU を低遅延・高応答状態に保ち、競技 FPS での応答性を高めます（バッテリー消費増）。20K FPS はセンサーのフレームレートを最大化する拡張設定で、Hyper Mode が ON のときのみ有効化できます（Hyper Mode を OFF にすると自動連動で OFF になります）。',
-          },
-          {
-            heading: '各種センサー補正・クリック調整',
-            tag: 'センサーチューニング',
-            body: 'マウスパッドや持ち方に合わせてセンサー特性を微調整できます：',
-            bullets: [
-              'LOD（0.7 / 1 / 2 mm）：マウスを持ち上げたときにトラッキングが切れる高さ。',
-              'Motion Sync：センサー読み取りを USB ポーリング周期に同期し追従を均一化（約 1 周期分の微小遅延）。',
-              'Ripple Control：高 DPI（3,200 DPI 超）時の微細なカーソルブレを平滑化。',
-              'Angle Snapping：水平・垂直に近い軌跡を直線補正（FPS エイムでは通常 OFF 推奨）。',
-              'デバウンス（0〜15 ms）：スイッチのチャタリング（誤ダブルクリック）防止時間。短いほど応答が速くなります。',
-              '角度調整（-30°〜+30°）・スリープ時間：手首の傾きに合わせたセンサー軸補正と、無操作時の省電力移行時間。',
-            ],
-          },
-          {
-            heading: 'DPI ステージと X / Y 独立設定',
-            tag: '50〜30,000 DPI',
-            body: '1〜5 段階の DPI ステージを 50 DPI 刻みで設定し、ステージごとに識別カラー（LED 色）を指定できます。「X / Y 軸の個別 DPI 設定」を ON にすると、横軸と縦軸で異なる感度を個別に設定できます。',
+            heading: '充電時間予測・通知・目標充電',
+            tag: '設定 → トレイ ＆ 通知',
+            body: '有線充電中は満充電までの残り時間を予測します。「目標充電までの時間予測」を ON にすると任意の目標残量（50〜99%）までの予測も表示でき、低残量通知や満充電通知も設定タブから管理できます。',
           },
         ],
       },
       {
         id: 'controls',
-        navLabel: 'ボタン・マクロ・常駐',
-        title: 'ボタン・マクロ・常駐・ログ',
-        lead: 'ボタン割り当て・オンボードマクロ・Windows タスクトレイ常駐・タスクバー表示までを一元管理できます。',
+        navLabel: 'ボタン・マクロ・オーバーレイ',
+        title: 'ボタン・マクロ・トレイ・オーバーレイ',
+        lead: 'ボタン割り当て・マクロ編集・タスクバー常駐・デスクトップオーバーレイを一元管理できます。',
         entries: [
           {
-            heading: 'メイン 5 ボタン＆底面 DPI ボタン',
-            tag: '左クリック必須ルール',
-            body: 'マウス上面／底面ビューを切り替え、主要 5 ボタンへ 8 カテゴリ（マウス・連射・キーボード・メディア・ショートカット・DPI・マクロ・無効）を自由に割り当てられます。底面ボタンは「DPI 切替 / LOD / ポーリングレート / ゲームモード」から選択可能です。安全保護のため、メイン 5 ボタンのうち最低 1 つは常に「左クリック」である必要があります。',
+            heading: 'ボタン割り当てと左クリック保護',
+            tag: 'ボタンタブ',
+            body: 'マウス各ボタンへマウス機能・連射・キーボード・メディア・ショートカット・DPI 操作・マクロ・無効を自由に割り当てられます。誤って操作不能にならないよう、主要ボタンのうち最低 1 つは常に左クリックを維持する安全保護が働きます。',
           },
           {
-            heading: 'マクロ記録とディレイモード',
-            tag: '最大 30 スロット',
-            body: '最大 30 個のオンボードマクロを作成できます。リアルタイム録画または手動での「待機時間 / マウス / キー」追加に対応し、実測ディレイとカスタムディレイ（固定 ms・最小間隔・ステップ個別編集）を切り替え可能です。ボタン割り当て時は「回数指定 / 押下中リピート / トグル」から実行方式を選べます。',
+            heading: 'マクロ記録とディレイ制御',
+            tag: 'マクロタブ',
+            body: '最大 30 スロットのオンボードマクロを録画または手動ステップ追加で作成できます。実測ディレイとカスタムディレイ（固定 ms・最小間隔・個別編集）を切り替え可能です。',
           },
           {
-            heading: 'トレイ常駐・タスクバー表示・OSD 通知',
-            tag: 'Windows 連携',
-            body: '設定タブの「システム ＆ トレイ常駐」からバックグラウンド動作と常時表示を細かく制御できます：',
+            heading: 'トレイ常駐・タスクバー設定・OSD',
+            tag: '設定 → トレイ ＆ タスクバー・通知',
+            body: 'ウィンドウを閉じても裏で監視を続けるトレイ常駐、通知領域の残量アイコン、タスクバー設定（バッテリー・DPI・ポーリングレート・モード切替）、ゲーム中 OSD 通知をそれぞれ個別に切り替えできます。',
+          },
+          {
+            heading: 'デスクトップオーバーレイ HUD',
+            tag: '設定 → デスクトップオーバーレイ',
+            body: '画面上にバッテリー・DPI・Hz・モード・プロファイル・接続状態を常時表示できます。',
             bullets: [
-              'タスクトレイ常駐モード：ウィンドウを閉じても終了せず裏で監視を続け、Virtual BMS の学習を継続します。',
-              'タスクバー常駐ステータス：通知領域にバッテリー残量（%）・DPI 数値・ポーリングレート（K）とモード切替を表示できます。',
-              'ゲーム中 OSD 通知：DPI 変更や競技モード切替時に控えめな画面通知を表示します。',
-              'Windows 自動起動：通常起動・最小化起動・トレイ起動の 3 パターンから選べます。',
+              'クリック挙動：「固定」はゲームやデスクトップへ完全クリック透過、「解除」は各タイルクリックで設定切替＆バッテリーホバー詳細を表示します。',
+              'カスタム配置エディター：枠内でタイルをドラッグ移動し、枠の四隅ハンドルからサイズ調整できます。「自動配列」をオンにすると重なりを自動で回避します。',
+              '実オーバーレイでは有効タイル以外の余白は常にクリック透過になるため、画面操作を邪魔しません。',
             ],
-          },
-          {
-            heading: '使用状況テレメトリとログ保存先',
-            tag: 'バッテリータブ',
-            body: 'バッテリータブの「マウスの使用状況」では、セッション稼働時間・クリック／スクロール数・移動パケット数・日次 CSV ログファイルを確認できます。ログ保存先の「変更」ボタンから、任意の保存フォルダへいつでも変更可能です。',
           },
         ],
       },
-    ],
-  },
-};
+    ];
 
-const MOUSE_GUIDES: Record<'lamzu-maya' | 'attack-shark-x11', Record<Language, GuideEntry[]>> = {
-  'lamzu-maya': {
-    en: [
-      {
-        heading: 'Original LAMZU MAYA (OG / 8K Receiver)',
-        tag: 'PAW3395 · 300 mAh · 8000 Hz',
-        body: 'Verified on the Original LAMZU MAYA (VID 0x37B0 / PID 0x0015 8K Dongle, 0x0011 Wired, 0x0013 1K Dongle). Note: MAYA V2 and MAYA X use different hardware IDs and are currently unverified.',
-      },
-      {
-        heading: 'Wireless 8K & Competitive Modes',
-        tag: '500–8000 Hz · Hyper · 20K FPS',
-        body: 'Supports up to 8,000 Hz over the 8K Receiver (125–1,000 Hz wired). Hyper Mode reduces wake/tracking latency, and 20K FPS maximizes sensor scan rate (requires Hyper Mode ON).',
-      },
-      {
-        heading: 'Real-Hardware Calibrated Virtual BMS',
-        tag: 'V16 Calibrated',
-        body: 'Includes real-hardware calibrated 8K RF current (17 mA link) and Li-Po discharge curve knots. Battery Health (SOH) unlocks automatically on 8000 Hz / Hyper / 20K after ~30% cumulative mid-band discharge.',
-      },
-    ],
-    ja: [
-      {
-        heading: '初代 LAMZU MAYA（無印 / 8K レシーバー）',
-        tag: 'PAW3395 · 300 mAh · 最大 8000 Hz',
-        body: '初代 LAMZU MAYA（VID 0x37B0 / 8K レシーバー 0x0015・有線 0x0011・1K 0x0013）で実機検証済みです。※ 新型 MAYA V2 / MAYA X は別ハードウェアのため互換性未確認です。',
-      },
-      {
-        heading: '8K ワイヤレス ＆ 競技モード',
-        tag: '500–8000 Hz · Hyper · 20K FPS',
-        body: '8K レシーバー接続時は最大 8,000 Hz（有線時は最大 1,000 Hz）に対応。Hyper Mode で低遅延化し、20K FPS で最大スキャンレートを有効にできます（Hyper Mode ON が必須）。',
-      },
-      {
-        heading: '実機キャリブレーション済み Virtual BMS',
-        tag: 'V16 校正済み',
-        body: '実測した 8K 消費電流と Li-Po 放電カーブを組み込んでいます。8000 Hz / Hyper / 20K 環境で中残量帯を合計 30% ほど放電すると、バッテリー健全度（SOH）が自動表示されます。',
-      },
-    ],
-  },
-  'attack-shark-x11': {
-    en: [
-      {
-        heading: 'Attack Shark X11 (Standard · PAW3311)',
-        tag: 'PAW3311 · 50–22,000 DPI · 1000 Hz',
-        body: 'Supports Attack Shark X11 via 2.4GHz Receiver (VID 0x1D57 / PID 0xFA60) and Wired USB-C (PID 0xFA55). Note: Bluetooth mode does not expose the vendor HID control interface — use 2.4GHz or Wired USB for configuration.',
-      },
-      {
-        heading: 'DPI, Polling Rate & Sensor Tuning',
-        tag: '125–1000 Hz · 5 Stages',
-        body: 'Uses the PAW3311 sensitivity codec (50–22,000 DPI) with per-stage RGB colors, Angle Snapping, Ripple Control, and 125 / 250 / 500 / 1,000 Hz polling rate. Debounce snaps to hardware 2 ms steps (4–50 ms).',
-      },
-      {
-        heading: 'Battery Events & Charging Dock',
-        tag: 'Interrupt-IN Live Sync',
-        body: 'X11 pushes battery %, charging/full status, and bottom DPI button events over HID Report 0x03 automatically. Close the official Attack Shark driver while using MOUSE DECK to avoid USB HID conflicts.',
-      },
-    ],
-    ja: [
-      {
-        heading: 'Attack Shark X11（PAW3311 標準モデル）',
-        tag: 'PAW3311 · 50–22,000 DPI · 最大 1000 Hz',
-        body: 'Attack Shark X11 の 2.4GHz レシーバー（VID 0x1D57 / PID 0xFA60）および有線 USB-C（PID 0xFA55）に対応しています。※ Bluetooth 接続では設定用 HID が使えないため、設定時は 2.4GHz または有線で接続してください。',
-      },
-      {
-        heading: 'DPI・ポーリングレート・センサー設定',
-        tag: '125–1000 Hz · 5 ステージ',
-        body: 'PAW3311 専用コーデックで 50〜22,000 DPI・ステージ別カラー・アングルスナップ・リップル制御・ポーリングレート（125 / 250 / 500 / 1000 Hz）を直接書き込みます。デバウンスは実機仕様の 2 ms 刻み（4 ms〜）に自動調整されます。',
-      },
-      {
-        heading: 'バッテリー通知と注意点',
-        tag: 'リアルタイムイベント受信',
-        body: '充電ドック／USB 充電状態や残量％、本体 DPI ボタン切替は HID イベント（0x03）で自動反映されます。通信競合を避けるため、Attack Shark 公式ソフトとは同時に起動しないでください。',
-      },
-    ],
-  },
-};
+    const deviceSection: GuideSectionContent = isX11
+      ? {
+          id: 'device',
+          navLabel: 'ATTACK SHARK X11',
+          title: 'ATTACK SHARK X11 専用ガイド',
+          lead: '接続中の ATTACK SHARK X11 のハードウェア仕様に合わせた接続・センサー・充電ドック運用ガイドです。',
+          entries: [
+            {
+              heading: '2.4GHz 無線 ＆ 有線 USB 接続',
+              tag: '最大 1,000 Hz',
+              body: '付属 2.4GHz レシーバーによる低遅延ワイヤレス接続と、USB-C 有線接続（充電同時動作）に対応します。USB ケーブルを接続すると自動的に有線モードへ切り替わり、充電状態の計測が始まります。',
+            },
+            {
+              heading: 'PAW3311 光学センサー ＆ DPI ステージ',
+              tag: '最大 22,000 DPI',
+              body: 'ホームタブから DPI ステージ数・各ステージの感度・識別 LED カラーを設定できます。ゲーム用途や作業用途に合わせて複数ステージを登録しておくと、マウス側の DPI ボタンから素早く切り替えられます。',
+            },
+            {
+              heading: 'ポーリングレート・デバウンス・スリープ時間',
+              tag: '省電力 ＆ 応答性バランス',
+              body: '125 / 250 / 500 / 1,000 Hz からポーリングレートを選択できます。競技用途では 1,000 Hz 推奨、バッテリー持ちを重視する日常作業では 500 Hz 以下と短めのスリープ時間設定が効果的です。',
+            },
+            {
+              heading: 'マグネット充電ドック ＆ バッテリー運用',
+              tag: 'ドック充電対応',
+              body: '使用後にマグネット充電ドックへ置くだけで手軽に充電できます。外付けドック充電後でも Virtual BMS が残量変化を検知して自動で仮想残量を再同期します。',
+            },
+          ],
+        }
+      : {
+          id: 'device',
+          navLabel: 'LAMZU MAYA',
+          title: 'LAMZU MAYA 専用ガイド',
+          lead: '接続中の LAMZU MAYA / 8K レシーバーのハードウェア仕様に合わせた性能・センサー・底面ボタンガイドです。',
+          entries: [
+            {
+              heading: '2.4GHz 8K レシーバー ＆ 有線 1K モード',
+              tag: '500–8,000 Hz / 125–1,000 Hz',
+              body: 'LAMZU MAYA 8K レシーバー接続時は 500〜8,000 Hz（最小 0.125 ms 間隔）の超低遅延ポーリングに対応します。USB 有線接続時は自動的に 125〜1,000 Hz モード（充電同時動作）へ切り替わります。',
+            },
+            {
+              heading: 'Hyper Mode ＆ 20K FPS 連動',
+              tag: 'PAW3950 競技モード',
+              body: 'Hyper Mode はセンサーと無線 MCU を常時最高クロックで駆動して遅延を最小化します。20K FPS トラッキングモードはセンサーのスキャンレートを 20,000 FPS に固定する拡張設定で、Hyper Mode がオンのときのみ有効化できます（Hyper Mode オフ時は自動連動でオフになります）。',
+            },
+            {
+              heading: 'PAW3950 センサーチューニング ＆ DPI',
+              tag: '50〜30,000 DPI · LOD 0.7 / 1 / 2mm',
+              body: '1〜5 段階の DPI ステージ（50 DPI 刻み・X/Y 軸個別設定対応）と、各種センサー補正をホームタブでプロファイルごとに調整できます。',
+              bullets: [
+                'LOD（0.7 / 1 / 2 mm）：マウスを持ち上げたときにトラッキングが切れる検知高度。',
+                'Motion Sync：センサー読み取りを USB ポーリング周期へ同期して追従間隔を均一化。',
+                'Ripple Control / Angle Snapping / 角度調整（-30°〜+30°） / デバウンス（0〜15 ms）。',
+              ],
+            },
+            {
+              heading: '底面 DPI スイッチ ＆ オンボード 3 プロファイル',
+              tag: '上面 5 ボタン ＋ 底面スイッチ',
+              body: 'ボタンタブの「底面」ビューから、底面物理スイッチの機能を DPI 順送り・LOD 切替・ポーリングレート切替・競技モード切替のいずれかに割り当てられます。すべての設定は本体オンボードの 3 プロファイルへ保存されます。',
+            },
+          ],
+        };
 
-const SECTION_ICONS: Record<GuideSectionId, React.ReactNode> = {
+    return {
+      modalTitle: 'MOUSE DECK ユーザーガイド',
+      modalSubtitle: `アプリ共通ガイド ＆ ${deviceLabel} 専用リファレンス`,
+      langSwitchAria: 'ガイドの表示言語',
+      closeAria: 'ユーザーガイドを閉じる',
+      closeButton: '閉じる',
+      prevButton: '前の項目',
+      nextButton: '次の項目',
+      sections: [...commonSections, deviceSection],
+    };
+  }
+
+  // English content
+  const isX11 = deviceKind === 'attack-shark-x11';
+  const deviceLabel = isX11 ? 'ATTACK SHARK X11' : 'LAMZU MAYA';
+
+  const commonSections: GuideSectionContent[] = [
+    {
+      id: 'overview',
+      navLabel: 'App Overview',
+      title: 'App Overview & Setup',
+      lead: `MOUSE DECK is a lightweight desktop hub tailored for managing your connected ${deviceLabel} mouse.`,
+      entries: [
+        {
+          heading: '5-Tab Layout & Unified Home',
+          tag: 'Home | Buttons | Macros | Battery | Settings',
+          body: 'Controls are organized across 5 focused tabs. Home combines your Battery Overview, DPI stages, Polling Rate, and sensor tuning in one view, while deep battery analytics live in Battery and remapping/macros live in Buttons & Macros.',
+        },
+        {
+          heading: 'Automatic Onboard Sync',
+          tag: 'Live Sync',
+          body: 'Changes synchronize automatically to your mouse onboard memory. You can verify live sync status from the top-right header indicator and switch between saved profiles anytime.',
+        },
+        {
+          heading: 'Language, Updates & Guides',
+          tag: 'Settings → General & App',
+          body: 'Switch the interface between English and Japanese anytime under Settings → Language. You can also check for app updates, toggle update notifications, and reopen the Quick Guide or this User Guide from the same section.',
+        },
+      ],
+    },
+    {
+      id: 'bms',
+      navLabel: 'Virtual BMS',
+      title: 'Virtual BMS & Battery Diagnostics',
+      lead: 'Monitor remaining runtime and precision battery level right at the top of Home, or open Battery for power draw, health, and usage telemetry.',
+      entries: [
+        {
+          heading: 'Precision Battery Level vs. Hardware %',
+          tag: 'Home & Battery',
+          body: 'Hardware battery reports jump in coarse 1% steps under load. Virtual BMS continuously integrates active, idle, and sleep current draw to estimate smooth 0.01% precision between hardware steps.',
+        },
+        {
+          heading: 'Remaining Runtime Forecast',
+          tag: 'Short & Long-Term Duty',
+          body: 'Combines your short-term and long-term activity rates with per-mode power models to forecast both typical mixed-use runtime and continuous active runtime. Durations under 1 hour display in minutes.',
+        },
+        {
+          heading: 'Battery Health & Learning Reset',
+          tag: 'Measuring → Calibrated',
+          body: 'Tracks effective capacity and internal resistance across charge cycles, progressing from Measuring to Provisional and Calibrated. If estimates ever drift, reset only the learning data under Settings → Device & Maintenance.',
+        },
+        {
+          heading: 'Wired Charge ETA, Alerts & Target Charge',
+          tag: 'Settings → Tray, Taskbar & Alerts',
+          body: 'While charging via USB, Virtual BMS forecasts remaining time to full charge. Enable Target Charge ETA to track a custom goal (50%–99%) alongside Low Battery and Full Charge Windows notifications.',
+        },
+      ],
+    },
+    {
+      id: 'controls',
+      navLabel: 'Controls & Overlay',
+      title: 'Buttons, Macros, Tray & Overlay',
+      lead: 'Customize hardware switches, record onboard macros, and display live telemetry via the Windows taskbar or Desktop Overlay.',
+      entries: [
+        {
+          heading: 'Button Remapping & Left-Click Guard',
+          tag: 'Buttons Tab',
+          body: 'Remap buttons across Mouse, Rapid Fire, Keyboard, Media, Shortcut, DPI, Macro, and Disable categories. To prevent lockout, at least one main button must always remain assigned to Left Click.',
+        },
+        {
+          heading: 'Macro Editor & Delay Modes',
+          tag: '30 Onboard Slots',
+          body: 'Build up to 30 macros with real-time recording or manual Delay, Mouse, and Keyboard steps. Switch between Recorded Delay and Custom Delay (Fixed, Minimum, or Individual per-step timing).',
+        },
+        {
+          heading: 'Tray Resident, Taskbar Settings & OSD',
+          tag: 'Settings → Tray, Taskbar & Alerts',
+          body: 'Keep battery tracking active in the system tray when closing the window, toggle the tray battery icon, expand Taskbar Settings to pick live taskbar items, and toggle In-Game OSD notifications.',
+        },
+        {
+          heading: 'Desktop Overlay HUD',
+          tag: 'Settings → Desktop Overlay',
+          body: 'Pin live Battery, DPI, Hz, Mode, Profile, and Connection tiles directly on any monitor.',
+          bullets: [
+            'Click Behavior: Locked passes all clicks through to games and desktop. Unlocked lets you click tiles to cycle settings and hover Battery for runtime & health details.',
+            'Custom Layout Editor: Drag tiles inside the frame and resize from all 4 corners. Enable Auto-Arrange to automatically prevent tile overlaps.',
+            'Tight Live Hit-Testing: Empty editor frame space stays completely click-through on the live overlay.',
+          ],
+        },
+      ],
+    },
+  ];
+
+  const deviceSection: GuideSectionContent = isX11
+    ? {
+        id: 'device',
+        navLabel: 'ATTACK SHARK X11',
+        title: 'ATTACK SHARK X11 Hardware Guide',
+        lead: 'Dedicated reference for your connected ATTACK SHARK X11 wireless mouse, sensor settings, and magnetic charging dock.',
+        entries: [
+          {
+            heading: '2.4GHz Wireless & Wired USB Connection',
+            tag: 'Up to 1,000 Hz',
+            body: 'Supports low-latency 2.4GHz wireless via the bundled receiver and USB-C wired operation with simultaneous charging. Plugging in the USB cable automatically switches to Wired mode and starts charge estimation.',
+          },
+          {
+            heading: 'PAW3311 Optical Sensor & DPI Stages',
+            tag: 'Up to 22,000 DPI',
+            body: 'Configure active DPI stages, per-stage sensitivity values, and indicator colors directly on the Home tab so you can cycle smoothly between desktop work and gaming sensitivity.',
+          },
+          {
+            heading: 'Polling Rate, Debounce & Sleep Timer',
+            tag: 'Latency vs. Battery Life',
+            body: 'Choose between 125, 250, 500, and 1,000 Hz polling rates. Use 1,000 Hz for competitive responsiveness or 500 Hz with a shorter sleep timeout to maximize multi-day wireless battery endurance.',
+          },
+          {
+            heading: 'Magnetic Charging Dock & Battery Sync',
+            tag: 'Dock Charging',
+            body: 'Set the mouse on its magnetic charging dock between sessions to top up effortlessly. When lifted off the dock, Virtual BMS detects the state jump and resynchronizes virtual battery level automatically.',
+          },
+        ],
+      }
+    : {
+        id: 'device',
+        navLabel: 'LAMZU MAYA',
+        title: 'LAMZU MAYA Hardware Guide',
+        lead: 'Dedicated reference for your connected LAMZU MAYA mouse and 8K Receiver.',
+        entries: [
+          {
+            heading: '2.4GHz 8K Receiver & Wired 1K Mode',
+            tag: '500–8,000 Hz / 125–1,000 Hz',
+            body: 'Over 2.4GHz with the 8K Receiver, select polling rates from 500 Hz up to 8,000 Hz (0.125 ms interval). Over Wired USB, the mouse operates in 125–1,000 Hz mode with charging active.',
+          },
+          {
+            heading: 'Hyper Mode & 20K FPS Interlock',
+            tag: 'PAW3950 Competitive Modes',
+            body: 'Hyper Mode locks the sensor and wireless MCU at peak clock for minimal latency at higher battery draw. 20K FPS locks sensor scanning at 20,000 FPS and requires Hyper Mode ON — disabling Hyper Mode turns 20K FPS off automatically.',
+          },
+          {
+            heading: 'PAW3950 Sensor Tuning & DPI Stages',
+            tag: '50–30,000 DPI · LOD 0.7 / 1 / 2mm',
+            body: 'Configure 1–5 onboard DPI stages in 50-DPI increments (including independent X / Y sensitivity) alongside fine tracking parameters on the Home tab:',
+            bullets: [
+              'LOD (0.7 / 1 / 2 mm): Lift-off height where tracking cuts off when repositioning.',
+              'Motion Sync: Aligns optical sensor reads to USB polling intervals for uniform spacing.',
+              'Ripple Control, Angle Snapping, Angle Tuning (-30° to +30°), and Debounce (0–15 ms).',
+            ],
+          },
+          {
+            heading: 'Bottom DPI Switch & 3 Onboard Profiles',
+            tag: 'Top 5 Buttons + Underside Switch',
+            body: 'Switch to the Bottom view in the Buttons tab to assign the physical underside switch to DPI Cycle, LOD Toggle, Polling Rate, or Hyper Mode. All settings persist across 3 onboard hardware profiles.',
+          },
+        ],
+      };
+
+  return {
+    modalTitle: 'MOUSE DECK User Guide',
+    modalSubtitle: `App Guide & ${deviceLabel} Reference`,
+    langSwitchAria: 'Guide display language',
+    closeAria: 'Close user guide',
+    closeButton: 'Close',
+    prevButton: 'Previous',
+    nextButton: 'Next',
+    sections: [...commonSections, deviceSection],
+  };
+}
+
+const SECTION_ICONS: Record<CanonicalSectionId, React.ReactNode> = {
   overview: (
     <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true" className="shrink-0">
-      <rect x="2.5" y="2.5" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.35" />
-      <rect x="10" y="2.5" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.35" />
-      <rect x="2.5" y="10" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.35" />
-      <rect x="10" y="10" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.35" />
-    </svg>
-  ),
-  mouse: (
-    <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true" className="shrink-0">
-      <rect x="4.5" y="2" width="9" height="14" rx="4.5" stroke="currentColor" strokeWidth="1.35" />
-      <line x1="9" y1="4.8" x2="9" y2="7.8" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
+      <rect x="2.5" y="3" width="13" height="12" rx="1.5" stroke="currentColor" strokeWidth="1.35" />
+      <line x1="2.5" y1="6.8" x2="15.5" y2="6.8" stroke="currentColor" strokeWidth="1.2" />
+      <line x1="5.5" y1="10.2" x2="12.5" y2="10.2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
     </svg>
   ),
   bms: (
@@ -455,12 +399,6 @@ const SECTION_ICONS: Record<GuideSectionId, React.ReactNode> = {
       <rect x="1.8" y="4.8" width="12.4" height="8.4" rx="1.6" stroke="currentColor" strokeWidth="1.35" />
       <path d="M16 7.4V10.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       <path d="M4.6 9H6.5L7.6 7L9.1 11L10.3 9H11.6" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  ),
-  performance: (
-    <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true" className="shrink-0">
-      <circle cx="9" cy="9" r="6.5" stroke="currentColor" strokeWidth="1.35" />
-      <path d="M9 5.2V9L11.8 10.8" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
   controls: (
@@ -471,38 +409,40 @@ const SECTION_ICONS: Record<GuideSectionId, React.ReactNode> = {
       <line x1="4.6" y1="13.3" x2="8.2" y2="13.3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
     </svg>
   ),
+  device: (
+    <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true" className="shrink-0">
+      <rect x="4.5" y="2" width="9" height="14" rx="4.5" stroke="currentColor" strokeWidth="1.35" />
+      <line x1="9" y1="4.8" x2="9" y2="7.8" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
+    </svg>
+  ),
 };
 
 export const UserGuideModal: React.FC<UserGuideModalProps> = ({
   open,
-  deviceKind,
   onClose,
   initialSection = 'overview',
   initialLang,
+  deviceKind = 'lamzu-maya',
 }) => {
   const { lang: appLang } = useI18n();
   const [guideLang, setGuideLang] = useState<Language>(() => initialLang ?? appLang);
-  const [activeSection, setActiveSection] = useState<GuideSectionId>(initialSection);
-  const [selectedMouseGuide, setSelectedMouseGuide] = useState<'lamzu-maya' | 'attack-shark-x11'>(
-    () => (deviceKind === 'attack-shark-x11' ? 'attack-shark-x11' : 'lamzu-maya')
+  const [activeSection, setActiveSection] = useState<CanonicalSectionId>(() =>
+    toCanonicalSection(initialSection)
   );
   const contentScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (open) {
       setGuideLang(initialLang ?? appLang);
-      setActiveSection(initialSection);
-      if (deviceKind === 'attack-shark-x11' || deviceKind === 'lamzu-maya') {
-        setSelectedMouseGuide(deviceKind);
-      }
+      setActiveSection(toCanonicalSection(initialSection));
     }
-  }, [open, appLang, initialLang, initialSection, deviceKind]);
+  }, [open, appLang, initialLang, initialSection]);
 
   useEffect(() => {
     if (contentScrollRef.current) {
       contentScrollRef.current.scrollTop = 0;
     }
-  }, [activeSection, guideLang]);
+  }, [activeSection, guideLang, deviceKind]);
 
   useEffect(() => {
     if (!open) return;
@@ -515,16 +455,12 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose]);
 
-  const locale = GUIDE_CONTENT[guideLang];
+  const locale = buildGuideContent(guideLang, deviceKind);
   const currentIdx = Math.max(
     0,
     locale.sections.findIndex((s) => s.id === activeSection)
   );
-  const rawSection = locale.sections[currentIdx] ?? locale.sections[0];
-  const currentSection =
-    rawSection.id === 'mouse'
-      ? { ...rawSection, entries: MOUSE_GUIDES[selectedMouseGuide][guideLang] }
-      : rawSection;
+  const currentSection = locale.sections[currentIdx] ?? locale.sections[0];
   const prevSection = currentIdx > 0 ? locale.sections[currentIdx - 1] : null;
   const nextSection =
     currentIdx < locale.sections.length - 1 ? locale.sections[currentIdx + 1] : null;
@@ -536,6 +472,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="user-guide-modal-title"
+          data-device-kind={deviceKind}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -627,7 +564,6 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
 
             {/* 2-Pane Body: Left Section Navigation + Right Scrollable Reference */}
             <div className="flex-1 min-h-0 flex flex-col md:flex-row">
-              {/* Navigation Sidebar (vertical on md+, horizontal tab strip on small screens) */}
               <nav
                 aria-label={locale.modalTitle}
                 className="md:w-[228px] shrink-0 border-b md:border-b-0 md:border-r border-white/[0.08] bg-[#111113]/65 flex md:flex-col overflow-x-auto md:overflow-y-auto subtle-scrollbar"
@@ -663,14 +599,13 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                 })}
               </nav>
 
-              {/* Scrollable Content Pane */}
               <div
                 ref={contentScrollRef}
                 className="flex-1 min-h-0 overflow-y-auto subtle-scrollbar px-6 py-6 sm:px-8 sm:py-7"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
-                    key={`${guideLang}-${currentSection.id}`}
+                    key={`${guideLang}-${deviceKind}-${currentSection.id}`}
                     initial={{ opacity: 0, y: 5 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
@@ -684,35 +619,8 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                       <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
                         {currentSection.lead}
                       </p>
-                      {currentSection.id === 'mouse' && (
-                        <div className="pt-2 flex flex-wrap items-center gap-2">
-                          {(
-                            [
-                              { id: 'lamzu-maya', label: 'Original LAMZU MAYA (8K)' },
-                              { id: 'attack-shark-x11', label: 'Attack Shark X11' },
-                            ] as const
-                          ).map((m) => {
-                            const active = selectedMouseGuide === m.id;
-                            return (
-                              <button
-                                key={m.id}
-                                type="button"
-                                onClick={() => setSelectedMouseGuide(m.id)}
-                                className={`px-3 py-1.5 text-xs font-mono border transition-colors cursor-pointer ${
-                                  active
-                                    ? 'border-[#FF5500] bg-[#FF5500]/15 text-[#FF5500]'
-                                    : 'border-white/15 text-[#8E8E96] hover:text-[#F4F4F6] hover:border-white/30'
-                                }`}
-                              >
-                                {m.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
                     </header>
 
-                    {/* Clean single-level cards separated cleanly (no nested cards) */}
                     <div className="space-y-3.5">
                       {currentSection.entries.map((entry) => (
                         <article

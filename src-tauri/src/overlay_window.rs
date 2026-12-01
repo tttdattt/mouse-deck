@@ -88,17 +88,40 @@ pub fn sync_overlay_window(app: &tauri::AppHandle, cfg: &OverlayConfig) {
     };
 
     let scale = cfg.scale.clamp(0.6, 2.0);
-    let scaled_w = (cfg.frame_width as f64 * scale).round();
-    let scaled_h = (cfg.frame_height as f64 * scale).round();
+    // Compute tight bounding box of enabled tiles only so empty editor frame space
+    // never creates dead click zones on the desktop when unlocked.
+    const TILE_W: f64 = 128.0;
+    const TILE_H: f64 = 32.0;
+    let enabled_tiles: Vec<_> = cfg.tiles.iter().filter(|t| t.enabled).collect();
+    if enabled_tiles.is_empty() {
+        if let Some(win) = app.get_webview_window(OVERLAY_WINDOW_LABEL) {
+            let _ = win.hide();
+        }
+        return;
+    }
+    let mut min_x = f64::INFINITY;
+    let mut min_y = f64::INFINITY;
+    let mut max_x = f64::NEG_INFINITY;
+    let mut max_y = f64::NEG_INFINITY;
+    for t in &enabled_tiles {
+        min_x = min_x.min(t.x);
+        min_y = min_y.min(t.y);
+        max_x = max_x.max(t.x + TILE_W);
+        max_y = max_y.max(t.y + TILE_H);
+    }
+    let tight_w = (max_x - min_x).max(TILE_W);
+    let tight_h = (max_y - min_y).max(TILE_H);
+    let scaled_w = (tight_w * scale).round();
+    let scaled_h = (tight_h * scale).round();
+    let has_battery_tile = enabled_tiles.iter().any(|t| t.id == "battery");
 
-    // Locked (click-through): cover full monitor so positioning & hover animations never clip.
-    // Unlocked (clickable): compact window around the overlay with room for battery hover popout,
-    // so clicks outside the overlay still reach desktop/game windows.
+    // Locked (click-through): cover full monitor so positioning & animations never clip.
+    // Unlocked (clickable): tight box around enabled tiles (plus compact popout space only if battery is enabled).
     let (win_x, win_y, win_w, win_h) = if cfg.locked {
         (mon_x, mon_y, mon_w, mon_h)
     } else {
-        let pad_w = 240.0;
-        let pad_h = 180.0;
+        let pad_w = if has_battery_tile { 110.0 } else { 16.0 };
+        let pad_h = if has_battery_tile { 120.0 } else { 16.0 };
         let w = (scaled_w + pad_w).min(mon_w);
         let h = (scaled_h + pad_h).min(mon_h);
         let margin = 16.0;

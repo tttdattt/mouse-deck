@@ -10,12 +10,16 @@ import {
   getInitialHubState,
   listenTauriEvent,
   mouseApi,
+  resolveDeviceKind,
 } from './mouseApi';
 import {
   autoArrangeOverlayTiles,
   getDefaultOverlayConfig,
+  getEnabledTilesBounds,
+  hasAnyEnabledTileOverlap,
   normalizeOverlayConfig,
   resolveOverlayPopoverDirection,
+  resolveTileOverlaps,
 } from '../utils/overlayLayout';
 
 test('normalizeDpiValue clamps between 50 and 30000 in 50-step increments', () => {
@@ -289,6 +293,53 @@ test('Desktop Overlay defaults, auto-arrange presets, popover directions, and li
   assert.equal(monitors[0].isPrimary, true);
   assert.equal(monitors[1].isPrimary, false);
 });
+
+test('Overlay autoArrange overlap prevention, tight bounds, deviceKind resolution, and app update check', async () => {
+  const def = getDefaultOverlayConfig();
+  assert.equal(def.autoArrange, true);
+  assert.equal(normalizeOverlayConfig({ autoArrange: false }).autoArrange, false);
+
+  // Overlapping tiles dragged onto same spot get pushed apart with 0 overlap
+  const collidingTiles = def.tiles.map((t) =>
+    t.id === 'dpi' ? { ...t, x: def.tiles[0].x + 12, y: def.tiles[0].y + 4 } : { ...t }
+  );
+  assert.equal(hasAnyEnabledTileOverlap(collidingTiles), true);
+
+  const resolved = resolveTileOverlaps(collidingTiles, 360, 180, 'dpi');
+  assert.equal(hasAnyEnabledTileOverlap(resolved.tiles), false);
+  const dpiTile = resolved.tiles.find((t) => t.id === 'dpi');
+  assert.equal(dpiTile?.x, def.tiles[0].x + 12);
+  assert.equal(dpiTile?.y, def.tiles[0].y + 4);
+
+  // Tight live bounds wrap ONLY enabled tiles, ignoring empty editor frame margins
+  const twoTiles = def.tiles.map((t) => ({
+    ...t,
+    enabled: t.id === 'battery' || t.id === 'dpi',
+    x: t.id === 'battery' ? 40 : t.id === 'dpi' ? 180 : 0,
+    y: t.id === 'battery' ? 32 : t.id === 'dpi' ? 32 : 0,
+  }));
+  const bounds = getEnabledTilesBounds(twoTiles);
+  assert.deepEqual(bounds, {
+    minX: 40,
+    minY: 32,
+    width: 180 + 128 - 40, // 268
+    height: 32,
+  });
+
+  // Device kind detection
+  assert.equal(resolveDeviceKind({ deviceName: 'LAMZU MAYA 8K RECEIVER' }), 'lamzu-maya');
+  assert.equal(resolveDeviceKind({ deviceName: 'ATTACK SHARK X11' }), 'attack-shark-x11');
+  assert.equal(
+    resolveDeviceKind({ deviceKind: 'attack-shark-x11', deviceName: 'Custom' }),
+    'attack-shark-x11'
+  );
+
+  // App update check returns structured info in preview mode
+  const updateInfo = await mouseApi.checkAppUpdate();
+  assert.equal(typeof updateInfo.currentVersion, 'string');
+  assert.equal(typeof updateInfo.available, 'boolean');
+});
+
 
 
 

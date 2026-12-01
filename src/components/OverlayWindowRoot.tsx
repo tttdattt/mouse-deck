@@ -14,7 +14,7 @@ import {
   WIRED_POLLING_RATES,
   WIRELESS_POLLING_RATES,
 } from '../services/mouseApi';
-import { normalizeOverlayConfig } from '../utils/overlayLayout';
+import { getEnabledTilesBounds, normalizeOverlayConfig } from '../utils/overlayLayout';
 import { DesktopOverlay } from './DesktopOverlay';
 
 const OVERLAY_VIEWPORT_MARGIN = 16;
@@ -227,8 +227,9 @@ export const OverlayWindowRoot: React.FC = () => {
   const overlay = normalizeOverlayConfig(hubState.settings.overlay);
   const activeProfile = hubState.profiles[hubState.activeProfileId];
 
-  const scaledW = Math.round(overlay.frameWidth * overlay.scale);
-  const scaledH = Math.round(overlay.frameHeight * overlay.scale);
+  const tightBounds = getEnabledTilesBounds(overlay.tiles);
+  const scaledW = Math.round(tightBounds.width * overlay.scale);
+  const scaledH = Math.round(tightBounds.height * overlay.scale);
   // Use comfortable edge padding only when viewport is larger than a tight Tauri overlay window
   const hasMarginRoom = viewport.w > scaledW + 64 && viewport.h > scaledH + 64;
   const edgeOffset = hasMarginRoom ? OVERLAY_VIEWPORT_MARGIN : 0;
@@ -259,7 +260,8 @@ export const OverlayWindowRoot: React.FC = () => {
   return (
     <div className="fixed inset-0 bg-transparent overflow-hidden pointer-events-none">
       <div
-        className={`fixed ${overlay.locked ? 'pointer-events-none' : 'pointer-events-auto'}`}
+        data-testid="overlay-window-anchor"
+        className="fixed pointer-events-none"
         style={anchorPositionStyle}
       >
         <DesktopOverlay

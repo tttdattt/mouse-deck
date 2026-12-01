@@ -146,6 +146,8 @@ export interface MacroSlot {
 
 export type AutoStartMode = 'normal' | 'tray' | 'minimized';
 
+export type DeviceKind = 'lamzu-maya' | 'attack-shark-x11';
+
 export type OverlayTileId =
   | 'battery'
   | 'dpi'
@@ -171,6 +173,7 @@ export interface OverlayTileLayout {
 export interface OverlayConfig {
   enabled: boolean;        // default: false
   locked: boolean;         // default: true (true = click-through, false = interactive)
+  autoArrange?: boolean;   // default: true (prevent tile overlaps on drag/resize/toggle)
   monitorIndex: number;    // default: 0
   anchor: OverlayAnchor;   // default: 'top-right'
   posX: number;            // 0..100 (%)
@@ -193,21 +196,10 @@ export interface MonitorInfo {
   isPrimary: boolean;
 }
 
-export type MouseDeviceKind = 'lamzu-maya' | 'attack-shark-x11' | 'unknown';
-
-export interface AppUpdateInfo {
-  currentVersion: string;
-  latestVersion: string | null;
-  updateAvailable: boolean;
-  releaseNotes?: string | null;
-  downloadUrl?: string | null;
-  checkedAt?: string | null;
-  error?: string | null;
-}
-
 export interface DeviceSettings {
   autoStart: boolean;
   autoStartMode: AutoStartMode; // 'normal' = 通常起動, 'tray' = 裏(トレイ)で起動, 'minimized' = 最小化して起動
+  updateNotify?: boolean; // default: true
   lowBatteryNotify: boolean;
   lowBatteryThreshold: number; // 1..99
   fullBatteryNotify: boolean;
@@ -221,13 +213,12 @@ export interface DeviceSettings {
   osdEnabled: boolean;
   mouseFwVersion: string;
   dongleFwVersion: string;
-  updateNotifyEnabled?: boolean;
   overlay?: OverlayConfig;
 }
 
 export interface MouseTelemetry {
+  deviceKind?: DeviceKind;
   deviceName: string;
-  deviceKind?: MouseDeviceKind | null;
   connectionMode: ConnectionMode;
   dongleConnected: boolean;
   wiredConnected: boolean;
