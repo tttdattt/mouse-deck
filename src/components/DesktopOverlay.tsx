@@ -53,6 +53,22 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
 }) => {
   const { lang, t } = useI18n();
   const [batteryHovered, setBatteryHovered] = useState(false);
+  const isInteractive = !editorMode && !overlay.locked;
+
+  useEffect(() => {
+    if (!isInteractive) {
+      setBatteryHovered(false);
+      return;
+    }
+    void mouseApi.setOverlayBatteryHover(batteryHovered);
+  }, [isInteractive, batteryHovered]);
+
+  useEffect(() => {
+    if (!isInteractive) return;
+    return () => {
+      void mouseApi.setOverlayBatteryHover(false);
+    };
+  }, [isInteractive]);
 
   const isFiniteNum = (v: number | null | undefined): v is number =>
     typeof v === 'number' && Number.isFinite(v);
@@ -127,18 +143,6 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
 
   const scaledWidth = Math.round(baseWidth * overlay.scale);
   const scaledHeight = Math.round(baseHeight * overlay.scale);
-
-  const isInteractive = !editorMode && !overlay.locked;
-
-  useEffect(() => {
-    if (!isInteractive) return;
-    void mouseApi.setOverlayBatteryHover(batteryHovered);
-    return () => {
-      if (batteryHovered) {
-        void mouseApi.setOverlayBatteryHover(false);
-      }
-    };
-  }, [isInteractive, batteryHovered]);
 
   const { direction: popoverDir, align: popoverAlign } = resolveOverlayPopoverDirection(
     overlay.anchor,
