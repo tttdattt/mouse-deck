@@ -1,11 +1,43 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import {execSync} from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+function resolveAppVersion(): string {
+  // 1. Try latest Git tag (e.g., v1.1.2) so app version always matches GitHub Release
+  try {
+    const tag = execSync('git describe --tags --abbrev=0', {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+      .toString()
+      .trim();
+    if (/^v?\d+\.\d+\.\d+/.test(tag)) {
+      return tag.startsWith('v') ? tag : `v${tag}`;
+    }
+  } catch {
+    // Fallback to tauri.conf.json when git is unavailable
+  }
+  // 2. Fallback to src-tauri/tauri.conf.json version
+  try {
+    const confPath = path.resolve(__dirname, 'src-tauri/tauri.conf.json');
+    const conf = JSON.parse(fs.readFileSync(confPath, 'utf-8')) as {version?: string};
+    if (conf.version) {
+      return conf.version.startsWith('v') ? conf.version : `v${conf.version}`;
+    }
+  } catch {
+    // ignore
+  }
+  return 'v1.1.2';
+}
+
 export default defineConfig(() => {
+  const appVersion = resolveAppVersion();
   return {
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
+    },
     plugins: [
       react(),
       tailwindcss(),
