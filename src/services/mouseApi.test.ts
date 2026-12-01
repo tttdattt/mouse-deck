@@ -297,7 +297,9 @@ test('Desktop Overlay defaults, auto-arrange presets, popover directions, and li
 test('Overlay autoArrange overlap prevention, tight bounds, deviceKind resolution, and app update check', async () => {
   const def = getDefaultOverlayConfig();
   assert.equal(def.autoArrange, true);
+  assert.equal(def.showBackground, true);
   assert.equal(normalizeOverlayConfig({ autoArrange: false }).autoArrange, false);
+  assert.equal(normalizeOverlayConfig({ showBackground: false }).showBackground, false);
 
   // Overlapping tiles dragged onto same spot get pushed apart with 0 overlap
   const collidingTiles = def.tiles.map((t) =>

@@ -62,6 +62,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
   const { t } = useI18n();
   const overlay = normalizeOverlayConfig(settings.overlay);
   const autoArrangeEnabled = overlay.autoArrange !== false;
+  const showBackgroundEnabled = overlay.showBackground !== false;
 
   // Defaults to collapsed even when overlay.enabled is ON; forced closed when OFF
   const [detailsOpen, setDetailsOpen] = useState<boolean>(false);
@@ -1083,83 +1084,142 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                     </div>
 
                     {/* 背景色 & 文字色 */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                      <div className="space-y-3">
-                        <span className="block text-xs text-[#8E8E96]">
-                          {t.overlay.bgColorLabel}
-                        </span>
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <div className="flex items-center gap-2">
-                            {OVERLAY_BG_PRESETS.map((hex) => {
-                              const selected = overlay.bgColor.toUpperCase() === hex.toUpperCase();
-                              return (
-                                <button
-                                  key={hex}
-                                  type="button"
-                                  aria-label={`${t.overlay.bgColorLabel} ${hex}`}
-                                  onClick={() => updateOverlay({ bgColor: hex })}
-                                  style={{ backgroundColor: hex }}
-                                  className={`relative w-5 h-5 border border-white/25 shrink-0 transition-opacity cursor-pointer ${
-                                    selected ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-                                  }`}
-                                >
-                                  {selected && (
-                                    <span
-                                      aria-hidden="true"
-                                      className="absolute -inset-[3px] border border-[#FF5500] pointer-events-none"
-                                    />
-                                  )}
-                                </button>
-                              );
-                            })}
-                          </div>
-
-                          <span aria-hidden="true" className="text-white/15">
-                            |
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 items-start">
+                      <div className="space-y-2.5">
+                        <div className="min-h-[24px] flex items-center justify-between gap-4">
+                          <span className="block text-xs text-[#8E8E96]">
+                            {t.overlay.bgColorLabel}
                           </span>
-
-                          <label className="relative flex items-center cursor-pointer shrink-0">
-                            <input
-                              type="color"
-                              aria-label={t.overlay.bgColorPickerAria}
-                              value={overlay.bgColor}
-                              onChange={(e) =>
-                                updateOverlay({
-                                  bgColor: normalizeHexColor(e.target.value, overlay.bgColor),
-                                })
-                              }
-                              className="sr-only"
-                            />
+                          <button
+                            type="button"
+                            role="switch"
+                            data-testid="overlay-show-background-switch"
+                            aria-label={t.overlay.bgColorLabel}
+                            aria-checked={showBackgroundEnabled}
+                            onClick={() =>
+                              updateOverlay({ showBackground: !showBackgroundEnabled })
+                            }
+                            className="shrink-0 flex items-center gap-2.5 font-mono text-xs cursor-pointer focus-visible:outline-none"
+                          >
                             <span
-                              className="w-5 h-5 border border-white/35 hover:border-[#FF5500] transition-colors"
-                              style={{ backgroundColor: overlay.bgColor }}
-                            />
-                          </label>
-
-                          <input
-                            type="text"
-                            maxLength={7}
-                            aria-label={t.overlay.bgColorHexAria}
-                            value={bgHexDraft}
-                            onChange={(e) => handleHexChange('bgColor', e.target.value)}
-                            onBlur={() => handleHexCommit('bgColor')}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') {
-                                e.preventDefault();
-                                handleHexCommit('bgColor');
-                              }
-                            }}
-                            className="w-[78px] bg-transparent border-b border-white/20 focus:border-[#FF5500] py-0.5 font-mono tabular-nums text-xs uppercase text-[#F4F4F6] focus:outline-none transition-colors"
-                          />
+                              className={`inline-block w-8 text-right ${
+                                showBackgroundEnabled ? 'text-[#FF5500]' : 'text-[#8E8E96]'
+                              }`}
+                            >
+                              {showBackgroundEnabled ? t.common.on : t.common.off}
+                            </span>
+                            <span
+                              className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
+                                showBackgroundEnabled
+                                  ? 'border-[#FF5500] bg-[#FF5500]/15'
+                                  : 'border-white/25 bg-transparent'
+                              }`}
+                            >
+                              <motion.span
+                                initial={false}
+                                animate={{
+                                  x: showBackgroundEnabled ? 20 : 3,
+                                  backgroundColor: showBackgroundEnabled ? '#FF5500' : '#8E8E96',
+                                }}
+                                transition={{ type: 'spring', stiffness: 520, damping: 35 }}
+                                className="block absolute left-0 top-[2px] w-2.5 h-2.5"
+                              />
+                            </span>
+                          </button>
                         </div>
+
+                        <AnimatePresence initial={false}>
+                          {showBackgroundEnabled && (
+                            <motion.div
+                              key="overlay-bg-color-palette"
+                              data-testid="overlay-bg-color-controls"
+                              initial={{ opacity: 0, height: 0, y: -4 }}
+                              animate={{ opacity: 1, height: 'auto', y: 0 }}
+                              exit={{ opacity: 0, height: 0, y: -4 }}
+                              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                              className="overflow-hidden"
+                            >
+                              <div className="flex flex-wrap items-center gap-2.5 p-1">
+                                <div className="flex items-center gap-2.5">
+                                  {OVERLAY_BG_PRESETS.map((hex) => {
+                                    const selected =
+                                      overlay.bgColor.toUpperCase() === hex.toUpperCase();
+                                    return (
+                                      <button
+                                        key={hex}
+                                        type="button"
+                                        aria-label={`${t.overlay.bgColorLabel} ${hex}`}
+                                        onClick={() => updateOverlay({ bgColor: hex })}
+                                        style={{ backgroundColor: hex }}
+                                        className={`relative w-5 h-5 border border-white/25 shrink-0 transition-opacity cursor-pointer ${
+                                          selected ? 'opacity-100' : 'opacity-70 hover:opacity-100'
+                                        }`}
+                                      >
+                                        {selected && (
+                                          <span
+                                            aria-hidden="true"
+                                            className="absolute -inset-[3px] border border-[#FF5500] pointer-events-none"
+                                          />
+                                        )}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+
+                                <span aria-hidden="true" className="text-white/15">
+                                  |
+                                </span>
+
+                                <label className="relative flex items-center cursor-pointer shrink-0">
+                                  <input
+                                    type="color"
+                                    aria-label={t.overlay.bgColorPickerAria}
+                                    value={overlay.bgColor}
+                                    onChange={(e) =>
+                                      updateOverlay({
+                                        bgColor: normalizeHexColor(
+                                          e.target.value,
+                                          overlay.bgColor
+                                        ),
+                                      })
+                                    }
+                                    className="sr-only"
+                                  />
+                                  <span
+                                    className="w-5 h-5 border border-white/35 hover:border-[#FF5500] transition-colors"
+                                    style={{ backgroundColor: overlay.bgColor }}
+                                  />
+                                </label>
+
+                                <input
+                                  type="text"
+                                  maxLength={7}
+                                  aria-label={t.overlay.bgColorHexAria}
+                                  value={bgHexDraft}
+                                  onChange={(e) => handleHexChange('bgColor', e.target.value)}
+                                  onBlur={() => handleHexCommit('bgColor')}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                      e.preventDefault();
+                                      handleHexCommit('bgColor');
+                                    }
+                                  }}
+                                  className="w-[78px] bg-transparent border-b border-white/20 focus:border-[#FF5500] py-0.5 font-mono tabular-nums text-xs uppercase text-[#F4F4F6] focus:outline-none transition-colors"
+                                />
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
                       </div>
 
-                      <div className="space-y-3">
-                        <span className="block text-xs text-[#8E8E96]">
-                          {t.overlay.textColorLabel}
-                        </span>
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <div className="flex items-center gap-2">
+                      <div className="space-y-2.5">
+                        <div className="min-h-[24px] flex items-center">
+                          <span className="block text-xs text-[#8E8E96]">
+                            {t.overlay.textColorLabel}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2.5 p-1">
+                          <div className="flex items-center gap-2.5">
                             {OVERLAY_TEXT_PRESETS.map((hex) => {
                               const selected =
                                 overlay.textColor.toUpperCase() === hex.toUpperCase();

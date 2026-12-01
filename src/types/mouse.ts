@@ -180,6 +180,7 @@ export interface OverlayConfig {
   posY: number;            // 0..100 (%)
   opacity: number;         // 0.1..1.0, default: 0.88
   scale: number;           // 0.6..2.0, default: 1.0
+  showBackground?: boolean;// default: true (false = transparent tile background)
   bgColor: string;         // Shared tile background HEX, default: '#0E0E11'
   textColor: string;       // Shared tile text HEX, default: '#F4F4F6'
   showBorder: boolean;     // default: true (uses textColor when enabled)

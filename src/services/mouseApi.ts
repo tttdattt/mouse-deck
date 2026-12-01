@@ -865,6 +865,16 @@ export const mouseApi = {
     ];
   },
 
+  async setOverlayBatteryHover(hovered: boolean): Promise<void> {
+    if (isTauriRuntime()) {
+      try {
+        await invoke<void>('set_overlay_battery_hover', { hovered });
+      } catch {
+        // Ignore if backend command is unavailable
+      }
+    }
+  },
+
   async checkAppUpdate(): Promise<AppUpdateInfo> {
     if (isTauriRuntime()) {
       try {

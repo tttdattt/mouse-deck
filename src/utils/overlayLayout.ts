@@ -455,6 +455,7 @@ export function getDefaultOverlayConfig(): OverlayConfig {
     posY: 0,
     opacity: 0.88,
     scale: 1.0,
+    showBackground: true,
     bgColor: '#0E0E11',
     textColor: '#F4F4F6',
     showBorder: true,
@@ -534,6 +535,8 @@ export function normalizeOverlayConfig(raw?: Partial<OverlayConfig> | null): Ove
     posY: numClamp(raw.posY, 0, 100, defaults.posY),
     opacity: numClamp(raw.opacity, 0.1, 1.0, defaults.opacity, 2),
     scale: numClamp(raw.scale, 0.6, 2.0, defaults.scale, 2),
+    showBackground:
+      typeof raw.showBackground === 'boolean' ? raw.showBackground : defaults.showBackground,
     bgColor: normalizeHexColor(raw.bgColor, defaults.bgColor),
     textColor: normalizeHexColor(raw.textColor, defaults.textColor),
     showBorder: typeof raw.showBorder === 'boolean' ? raw.showBorder : defaults.showBorder,

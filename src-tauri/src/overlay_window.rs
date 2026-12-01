@@ -1,14 +1,70 @@
 //! Transparent, always-on-top Desktop Overlay window manager (Tauri v2).
 //!
-//! Manages a dedicated `"overlay"` WebviewWindow rendering `index.html?overlay=1`,
-//! supporting multi-monitor placement, 4-corner presets, custom percentage coordinates,
-//! and click-through toggling (`set_ignore_cursor_events`).
+//! Uses a full-monitor transparent `"overlay"` WebviewWindow paired with:
+//! - `set_ignore_cursor_events(true)` when Locked (100% click-through)
+//! - Win32 `SetWindowRgn` clipped strictly to the union of enabled tile rectangles
+//!   when Unlocked so empty canvas space NEVER blocks desktop/game clicks!
 
 use tauri::{Emitter, LogicalPosition, LogicalSize, Manager, WebviewUrl, WebviewWindowBuilder};
 
 use crate::models::{MonitorInfo, OverlayConfig};
 
 pub const OVERLAY_WINDOW_LABEL: &str = "overlay";
+
+#[cfg(windows)]
+mod win_rgn {
+    use core::ffi::c_void;
+
+    const RGN_OR: i32 = 2;
+
+    #[link(name = "gdi32")]
+    unsafe extern "system" {
+        fn CreateRectRgn(x1: i32, y1: i32, x2: i32, y2: i32) -> *mut c_void;
+        fn CombineRgn(
+            hrgn_dest: *mut c_void,
+            hrgn_src1: *mut c_void,
+            hrgn_src2: *mut c_void,
+            fn_combine_mode: i32,
+        ) -> i32;
+        fn DeleteObject(ho: *mut c_void) -> i32;
+    }
+
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn SetWindowRgn(hwnd: *mut c_void, hrgn: *mut c_void, b_redraw: i32) -> i32;
+    }
+
+    pub fn clear_window_region(hwnd: *mut c_void) {
+        unsafe {
+            let _ = SetWindowRgn(hwnd, core::ptr::null_mut(), 1);
+        }
+    }
+
+    pub fn apply_rects_region(hwnd: *mut c_void, rects: &[(i32, i32, i32, i32)]) {
+        if rects.is_empty() {
+            clear_window_region(hwnd);
+            return;
+        }
+        unsafe {
+            let (l0, t0, r0, b0) = rects[0];
+            let acc = CreateRectRgn(l0, t0, r0, b0);
+            if acc.is_null() {
+                return;
+            }
+            for &(l, t, r, b) in &rects[1..] {
+                let next = CreateRectRgn(l, t, r, b);
+                if !next.is_null() {
+                    let _ = CombineRgn(acc, acc, next, RGN_OR);
+                    let _ = DeleteObject(next);
+                }
+            }
+            // Ownership of `acc` transfers to Windows on success; free only if SetWindowRgn fails.
+            if SetWindowRgn(hwnd, acc, 1) == 0 {
+                let _ = DeleteObject(acc);
+            }
+        }
+    }
+}
 
 /// Enumerate connected monitors with logical dimensions and primary flag.
 pub fn list_monitors_info(app: &tauri::AppHandle) -> Vec<MonitorInfo> {
@@ -61,7 +117,26 @@ pub fn list_monitors_info(app: &tauri::AppHandle) -> Vec<MonitorInfo> {
 
 /// Synchronize the `"overlay"` WebviewWindow with the current `OverlayConfig`.
 pub fn sync_overlay_window(app: &tauri::AppHandle, cfg: &OverlayConfig) {
+    sync_overlay_window_with_hover(app, cfg, false);
+}
+
+/// Synchronize the `"overlay"` WebviewWindow, optionally expanding the Win32 region for the battery hover card.
+pub fn sync_overlay_window_with_hover(
+    app: &tauri::AppHandle,
+    cfg: &OverlayConfig,
+    battery_hovered: bool,
+) {
     if !cfg.enabled {
+        if let Some(win) = app.get_webview_window(OVERLAY_WINDOW_LABEL) {
+            let _ = win.hide();
+        }
+        return;
+    }
+
+    const TILE_W: f64 = 128.0;
+    const TILE_H: f64 = 32.0;
+    let enabled_tiles: Vec<_> = cfg.tiles.iter().filter(|t| t.enabled).collect();
+    if enabled_tiles.is_empty() {
         if let Some(win) = app.get_webview_window(OVERLAY_WINDOW_LABEL) {
             let _ = win.hide();
         }
@@ -73,76 +148,19 @@ pub fn sync_overlay_window(app: &tauri::AppHandle, cfg: &OverlayConfig) {
         .get(cfg.monitor_index)
         .or_else(|| monitors.first());
 
-    let (mon_x, mon_y, mon_w, mon_h) = if let Some(m) = target_mon {
-        let scale = m.scale_factor().max(0.5);
+    let (mon_x, mon_y, mon_w, mon_h, dpi_scale) = if let Some(m) = target_mon {
+        let s = m.scale_factor().max(0.5);
         let pos = m.position();
         let size = m.size();
         (
-            (pos.x as f64) / scale,
-            (pos.y as f64) / scale,
-            (size.width as f64) / scale,
-            (size.height as f64) / scale,
+            (pos.x as f64) / s,
+            (pos.y as f64) / s,
+            (size.width as f64) / s,
+            (size.height as f64) / s,
+            s,
         )
     } else {
-        (0.0, 0.0, 1920.0, 1080.0)
-    };
-
-    let scale = cfg.scale.clamp(0.6, 2.0);
-    // Compute tight bounding box of enabled tiles only so empty editor frame space
-    // never creates dead click zones on the desktop when unlocked.
-    const TILE_W: f64 = 128.0;
-    const TILE_H: f64 = 32.0;
-    let enabled_tiles: Vec<_> = cfg.tiles.iter().filter(|t| t.enabled).collect();
-    if enabled_tiles.is_empty() {
-        if let Some(win) = app.get_webview_window(OVERLAY_WINDOW_LABEL) {
-            let _ = win.hide();
-        }
-        return;
-    }
-    let mut min_x = f64::INFINITY;
-    let mut min_y = f64::INFINITY;
-    let mut max_x = f64::NEG_INFINITY;
-    let mut max_y = f64::NEG_INFINITY;
-    for t in &enabled_tiles {
-        min_x = min_x.min(t.x);
-        min_y = min_y.min(t.y);
-        max_x = max_x.max(t.x + TILE_W);
-        max_y = max_y.max(t.y + TILE_H);
-    }
-    let tight_w = (max_x - min_x).max(TILE_W);
-    let tight_h = (max_y - min_y).max(TILE_H);
-    let scaled_w = (tight_w * scale).round();
-    let scaled_h = (tight_h * scale).round();
-    let has_battery_tile = enabled_tiles.iter().any(|t| t.id == "battery");
-
-    // Locked (click-through): cover full monitor so positioning & animations never clip.
-    // Unlocked (clickable): tight box around enabled tiles (plus compact popout space only if battery is enabled).
-    let (win_x, win_y, win_w, win_h) = if cfg.locked {
-        (mon_x, mon_y, mon_w, mon_h)
-    } else {
-        let pad_w = if has_battery_tile { 110.0 } else { 16.0 };
-        let pad_h = if has_battery_tile { 120.0 } else { 16.0 };
-        let w = (scaled_w + pad_w).min(mon_w);
-        let h = (scaled_h + pad_h).min(mon_h);
-        let margin = 16.0;
-        let (x, y) = match cfg.anchor.as_str() {
-            "top-left" => (mon_x + margin, mon_y + margin),
-            "top-right" => (mon_x + (mon_w - w - margin).max(0.0), mon_y + margin),
-            "bottom-left" => (mon_x + margin, mon_y + (mon_h - h - margin).max(0.0)),
-            "bottom-right" => (
-                mon_x + (mon_w - w - margin).max(0.0),
-                mon_y + (mon_h - h - margin).max(0.0),
-            ),
-            _ => {
-                let px = cfg.pos_x.clamp(0.0, 100.0) / 100.0;
-                let py = cfg.pos_y.clamp(0.0, 100.0) / 100.0;
-                (
-                    mon_x + ((mon_w - w).max(0.0) * px),
-                    mon_y + ((mon_h - h).max(0.0) * py),
-                )
-            }
-        };
-        (x, y, w, h)
+        (0.0, 0.0, 1920.0, 1080.0, 1.0)
     };
 
     let win = if let Some(existing) = app.get_webview_window(OVERLAY_WINDOW_LABEL) {
@@ -162,8 +180,8 @@ pub fn sync_overlay_window(app: &tauri::AppHandle, cfg: &OverlayConfig) {
         .resizable(false)
         .focused(false)
         .visible(false)
-        .inner_size(win_w, win_h)
-        .position(win_x, win_y)
+        .inner_size(mon_w, mon_h)
+        .position(mon_x, mon_y)
         .build()
         {
             Ok(w) => w,
@@ -175,9 +193,75 @@ pub fn sync_overlay_window(app: &tauri::AppHandle, cfg: &OverlayConfig) {
     };
 
     let _ = win.set_always_on_top(true);
-    let _ = win.set_size(LogicalSize::new(win_w, win_h));
-    let _ = win.set_position(LogicalPosition::new(win_x, win_y));
+    let _ = win.set_size(LogicalSize::new(mon_w, mon_h));
+    let _ = win.set_position(LogicalPosition::new(mon_x, mon_y));
     let _ = win.set_ignore_cursor_events(cfg.locked);
+
+    #[cfg(windows)]
+    if let Ok(hwnd) = win.hwnd() {
+        let raw_hwnd = hwnd.0 as *mut core::ffi::c_void;
+        if cfg.locked {
+            // Full monitor click-through; clear region so nothing ever clips.
+            win_rgn::clear_window_region(raw_hwnd);
+        } else {
+            // Clip window strictly to enabled tile rectangles in physical pixels so empty space
+            // around or between tiles passes clicks straight through to the desktop/game.
+            let scale = cfg.scale.clamp(0.6, 2.0);
+            let mut min_x = f64::INFINITY;
+            let mut min_y = f64::INFINITY;
+            let mut max_x = f64::NEG_INFINITY;
+            let mut max_y = f64::NEG_INFINITY;
+            for t in &enabled_tiles {
+                min_x = min_x.min(t.x);
+                min_y = min_y.min(t.y);
+                max_x = max_x.max(t.x + TILE_W);
+                max_y = max_y.max(t.y + TILE_H);
+            }
+            let tight_w = (max_x - min_x).max(TILE_W);
+            let tight_h = (max_y - min_y).max(TILE_H);
+            let scaled_w = (tight_w * scale).round();
+            let scaled_h = (tight_h * scale).round();
+            let has_margin = mon_w > scaled_w + 64.0 && mon_h > scaled_h + 64.0;
+            let edge = if has_margin { 16.0 } else { 0.0 };
+
+            let (anchor_x, anchor_y) = match cfg.anchor.as_str() {
+                "top-left" => (edge, edge),
+                "top-right" => (mon_w - edge - scaled_w, edge),
+                "bottom-left" => (edge, mon_h - edge - scaled_h),
+                "bottom-right" => (mon_w - edge - scaled_w, mon_h - edge - scaled_h),
+                _ => {
+                    let px = cfg.pos_x.clamp(0.0, 100.0) / 100.0;
+                    let py = cfg.pos_y.clamp(0.0, 100.0) / 100.0;
+                    (mon_w * px - scaled_w * px, mon_h * py - scaled_h * py)
+                }
+            };
+
+            let mut rects: Vec<(i32, i32, i32, i32)> = Vec::with_capacity(enabled_tiles.len() + 1);
+            for t in &enabled_tiles {
+                let lx = anchor_x + (t.x - min_x) * scale;
+                let ly = anchor_y + (t.y - min_y) * scale;
+                let lw = TILE_W * scale;
+                let lh = TILE_H * scale;
+                let l = (lx * dpi_scale).floor() as i32;
+                let top = (ly * dpi_scale).floor() as i32;
+                let r = ((lx + lw) * dpi_scale).ceil() as i32;
+                let b = ((ly + lh) * dpi_scale).ceil() as i32;
+                rects.push((l, top, r, b));
+
+                if battery_hovered && t.id == "battery" {
+                    // Temporarily include popover area around the battery tile while hovered
+                    let pad = 260.0;
+                    let pl = ((lx - pad).max(0.0) * dpi_scale).floor() as i32;
+                    let pt = ((ly - 180.0).max(0.0) * dpi_scale).floor() as i32;
+                    let pr = ((lx + lw + pad).min(mon_w) * dpi_scale).ceil() as i32;
+                    let pb = ((ly + lh + 180.0).min(mon_h) * dpi_scale).ceil() as i32;
+                    rects.push((pl, pt, pr, pb));
+                }
+            }
+            win_rgn::apply_rects_region(raw_hwnd, &rects);
+        }
+    }
+
     let _ = win.show();
     let _ = win.emit("overlay-config-synced", cfg);
 }
