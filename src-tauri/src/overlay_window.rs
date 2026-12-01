@@ -26,7 +26,7 @@ mod win_rgn {
             hrgn_src2: *mut c_void,
             fn_combine_mode: i32,
         ) -> i32;
-        fn DeleteObject(ho: *mut c_void) -> i32;
+        fn DeleteObject(ho: isize) -> i32;
     }
 
     #[link(name = "user32")]
@@ -55,12 +55,12 @@ mod win_rgn {
                 let next = CreateRectRgn(l, t, r, b);
                 if !next.is_null() {
                     let _ = CombineRgn(acc, acc, next, RGN_OR);
-                    let _ = DeleteObject(next);
+                    let _ = DeleteObject(next as isize);
                 }
             }
             // Ownership of `acc` transfers to Windows on success; free only if SetWindowRgn fails.
             if SetWindowRgn(hwnd, acc, 1) == 0 {
-                let _ = DeleteObject(acc);
+                let _ = DeleteObject(acc as isize);
             }
         }
     }
