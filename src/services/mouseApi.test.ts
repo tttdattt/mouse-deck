@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  APP_VERSION,
   normalizeDpiValue,
   applyPerformanceInterlock,
   getPollingRatesForConnection,
@@ -141,6 +142,9 @@ test('non-Tauri browser fallback supports fetchHubState, fetchTelemetry, and lis
   const unlisten = await listenTauriEvent('telemetry-updated', () => {});
   assert.equal(typeof unlisten, 'function');
   unlisten();
+  assert.equal(APP_VERSION, 'v1.1.2');
+  await mouseApi.setOverlayBatteryHover(true);
+  await mouseApi.setOverlayBatteryHover(false);
 });
 
 test('Tauri runtime routes all mouseApi commands through window.__TAURI_INTERNALS__.invoke', async () => {
@@ -174,6 +178,8 @@ test('Tauri runtime routes all mouseApi commands through window.__TAURI_INTERNAL
             return 'C:\\Logs';
           case 'reset_soh_learning_state':
             return true;
+          case 'set_overlay_battery_hover':
+            return undefined;
           default:
             throw new Error(`Unexpected command: ${cmd}`);
         }
@@ -202,6 +208,7 @@ test('Tauri runtime routes all mouseApi commands through window.__TAURI_INTERNAL
     assert.equal(await mouseApi.logUserLabel('test'), true);
     assert.equal(await mouseApi.selectBmsLogDir(), 'C:\\Logs');
     assert.equal(await mouseApi.resetSohLearningState(), true);
+    await mouseApi.setOverlayBatteryHover(true);
 
     assert.deepEqual(
       calls.map((c) => c.cmd),
@@ -216,8 +223,10 @@ test('Tauri runtime routes all mouseApi commands through window.__TAURI_INTERNAL
         'log_user_label',
         'select_bms_log_dir',
         'reset_soh_learning_state',
+        'set_overlay_battery_hover',
       ]
     );
+    assert.deepEqual(calls[calls.length - 1].args, { hovered: true });
   } finally {
     if (prevWindow === undefined) {
       delete (globalThis as { window?: unknown }).window;

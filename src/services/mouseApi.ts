@@ -38,7 +38,6 @@ export const WIRELESS_POLLING_RATES: WirelessPollingRate[] = [500, 1000, 2000, 4
 export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
-
 export const APP_VERSION =
   typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.1.2';
 
@@ -868,16 +867,6 @@ export const mouseApi = {
     ];
   },
 
-  async setOverlayBatteryHover(hovered: boolean): Promise<void> {
-    if (isTauriRuntime()) {
-      try {
-        await invoke<void>('set_overlay_battery_hover', { hovered });
-      } catch {
-        // Ignore if backend command is unavailable
-      }
-    }
-  },
-
   async checkAppUpdate(): Promise<AppUpdateInfo> {
     if (isTauriRuntime()) {
       try {
@@ -913,6 +902,18 @@ export const mouseApi = {
     }
     await new Promise((r) => setTimeout(r, 450));
     return { ok: true };
+  },
+
+  async setOverlayBatteryHover(hovered: boolean): Promise<void> {
+    if (isTauriRuntime()) {
+      try {
+        await invoke<void>('set_overlay_battery_hover', { hovered });
+      } catch {
+        // Ignore when command is not registered
+      }
+      return;
+    }
+    void hovered;
   },
 };
 

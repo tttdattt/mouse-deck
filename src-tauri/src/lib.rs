@@ -68,7 +68,7 @@ pub fn run() {
             let app_data_dir = project_data_dir.unwrap_or_else(|| {
                 app.path()
                     .app_data_dir()
-                    .unwrap_or_else(|_| std::env::temp_dir().join("lamzu-maya-hub"))
+                    .unwrap_or_else(|_| std::env::temp_dir().join("mouse-deck"))
             });
             let state = AppState::new(app_data_dir.clone());
             let initial_settings = state.settings.lock().map(|s| s.clone()).unwrap_or_default();

@@ -395,7 +395,7 @@ fn ensure_marker_file(dir: &Path) {
     if !marker.exists() {
         let _ = fs::write(
             marker,
-            "MAYA DECK のログ保存フォルダを自動追従するための目印ファイルです。削除しないでください。\r\n",
+            "MOUSE DECK のログ保存フォルダを自動追従するための目印ファイルです。削除しないでください。\r\n",
         );
     }
 }
@@ -433,7 +433,7 @@ fn resolve_bms_log_dir(app_data_dir: &Path) -> PathBuf {
         return dir.clone();
     }
 
-    let chosen = app_data_dir.join("MAYA_DECK_Logs");
+    let chosen = app_data_dir.join("MOUSE_DECK_Logs");
     ensure_marker_file(&chosen);
     save_log_dir_config(app_data_dir, &chosen);
     chosen
