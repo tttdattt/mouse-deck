@@ -6,7 +6,17 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 function resolveAppVersion(): string {
-  // 1. Try latest Git tag (e.g., v1.1.2) so app version always matches GitHub Release
+  // 1. Primary source of truth: src-tauri/tauri.conf.json (kept in lockstep with Cargo.toml & Git release tags)
+  try {
+    const confPath = path.resolve(__dirname, 'src-tauri/tauri.conf.json');
+    const conf = JSON.parse(fs.readFileSync(confPath, 'utf-8')) as {version?: string};
+    if (conf.version) {
+      return conf.version.startsWith('v') ? conf.version : `v${conf.version}`;
+    }
+  } catch {
+    // ignore
+  }
+  // 2. Fallback to latest Git tag
   try {
     const tag = execSync('git describe --tags --abbrev=0', {
       stdio: ['ignore', 'pipe', 'ignore'],
@@ -17,19 +27,9 @@ function resolveAppVersion(): string {
       return tag.startsWith('v') ? tag : `v${tag}`;
     }
   } catch {
-    // Fallback to tauri.conf.json when git is unavailable
-  }
-  // 2. Fallback to src-tauri/tauri.conf.json version
-  try {
-    const confPath = path.resolve(__dirname, 'src-tauri/tauri.conf.json');
-    const conf = JSON.parse(fs.readFileSync(confPath, 'utf-8')) as {version?: string};
-    if (conf.version) {
-      return conf.version.startsWith('v') ? conf.version : `v${conf.version}`;
-    }
-  } catch {
     // ignore
   }
-  return 'v1.1.2';
+  return 'v1.2.0';
 }
 
 export default defineConfig(() => {

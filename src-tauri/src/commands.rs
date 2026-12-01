@@ -1297,7 +1297,7 @@ pub async fn update_device_settings(
         guard.taskbar_show_battery = settings.taskbar_show_battery;
         guard.taskbar_show_dpi = settings.taskbar_show_dpi;
         guard.taskbar_show_polling = settings.taskbar_show_polling;
-        guard.osd_enabled = settings.osd_enabled;
+        guard.osd_enabled = true;
         guard.auto_start = settings.auto_start;
         guard.auto_start_mode = next_mode;
         guard.charge_target_enabled = settings.charge_target_enabled;
