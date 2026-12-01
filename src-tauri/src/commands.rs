@@ -5,18 +5,21 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
-use tauri::State;
+use tauri::{Emitter, State};
 
 use crate::hid_protocol::{ConnectionMode, MayaHidClient};
 use crate::models::{
     button_key_to_hw_id, decode_bottom_dpi_btn, decode_button_assignment, encode_bottom_dpi_btn,
     encode_button_assignment, encode_macro_events, sleep_label_to_sec, sleep_sec_to_label,
-    ButtonAssignment, ButtonsConfig, DeviceSettings, DpiStage, MacroSlot, MouseHubState,
-    MouseTelemetry, PerformanceConfig, ProfileConfig,
+    AppUpdateInfo, ButtonAssignment, ButtonsConfig, DeviceSettings, DpiStage, MacroSlot,
+    MonitorInfo, MouseHubState, MouseTelemetry, OverlayConfig, PerformanceConfig, ProfileConfig,
 };
+use crate::x11_protocol::{X11Event, X11HidClient, BATTERY_CHARGING, BATTERY_FULL};
 
 pub struct AppState {
     pub client: Mutex<Option<MayaHidClient>>,
+    pub x11_client: Mutex<Option<X11HidClient>>,
+    pub x11_last_battery: Mutex<Option<(bool, u8)>>,
     pub settings: Mutex<DeviceSettings>,
     pub low_battery_notified: Mutex<bool>,
     pub full_battery_notified: Mutex<bool>,
@@ -38,6 +41,8 @@ impl AppState {
         let wireless_polling_rates = load_wireless_polling_rates_from_disk(&app_data_dir);
         Self {
             client: Mutex::new(None),
+            x11_client: Mutex::new(None),
+            x11_last_battery: Mutex::new(None),
             settings: Mutex::new(settings),
             low_battery_notified: Mutex::new(false),
             full_battery_notified: Mutex::new(false),
@@ -123,6 +128,18 @@ pub fn build_telemetry_with_anchor(
     )
 }
 
+pub fn detect_any_connected_hardware() -> (Option<&'static str>, bool, bool) {
+    let (maya_dongle, maya_wired) = MayaHidClient::detect_connected_hardware();
+    if maya_dongle || maya_wired {
+        return (Some("lamzu-maya"), maya_dongle, maya_wired);
+    }
+    let (x11_dongle, x11_wired) = X11HidClient::detect_connected_hardware();
+    if x11_dongle || x11_wired {
+        return (Some("attack-shark-x11"), x11_dongle, x11_wired);
+    }
+    (None, false, false)
+}
+
 pub fn build_telemetry_ex(
     connection_mode: ConnectionMode,
     is_charging: bool,
@@ -131,14 +148,27 @@ pub fn build_telemetry_ex(
     hid_sample_arrived: bool,
     hid_ok: bool,
 ) -> MouseTelemetry {
-    let (dongle_connected, wired_connected) = MayaHidClient::detect_connected_hardware();
-    let device_name = if dongle_connected {
-        "LAMZU MAYA 8K RECEIVER".to_string()
-    } else {
-        "LAMZU MAYA".to_string()
+    let (device_kind, dongle_connected, wired_connected) = detect_any_connected_hardware();
+    let device_name = match device_kind {
+        Some("attack-shark-x11") => {
+            if dongle_connected && connection_mode == ConnectionMode::Wireless24G {
+                "ATTACK SHARK X11 2.4GHz".to_string()
+            } else {
+                "ATTACK SHARK X11".to_string()
+            }
+        }
+        Some("lamzu-maya") => {
+            if dongle_connected {
+                "LAMZU MAYA 8K RECEIVER".to_string()
+            } else {
+                "LAMZU MAYA".to_string()
+            }
+        }
+        _ => "NO DEVICE CONNECTED".to_string(),
     };
     let base = MouseTelemetry {
         device_name,
+        device_kind: device_kind.map(|s| s.to_string()),
         connection_mode,
         dongle_connected,
         wired_connected,
@@ -554,6 +584,94 @@ pub(crate) fn sync_active_profile_from_client(
 }
 
 pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
+    let (kind, _, _) = detect_any_connected_hardware();
+    if kind == Some("attack-shark-x11") {
+        let mut x11_guard = state.x11_client.lock().map_err(|e| e.to_string())?;
+        if x11_guard.is_none() {
+            *x11_guard = Some(X11HidClient::connect_with_mode(None)?);
+        }
+        let client = x11_guard
+            .as_ref()
+            .ok_or_else(|| "Attack Shark X11 not connected".to_string())?;
+        let mouse_fw = client
+            .get_firmware_version()
+            .unwrap_or_else(|_| "v1.0.0".to_string());
+        let mut is_charging = false;
+        let mut battery_percent = 80u8;
+        if let Ok(prev) = state.x11_last_battery.lock() {
+            if let Some((chg, pct)) = *prev {
+                is_charging = chg;
+                battery_percent = pct;
+            }
+        }
+        let mut hid_ok = false;
+        for ev in client.drain_events() {
+            if let X11Event::Battery { state: st, percent } = ev {
+                is_charging = st == BATTERY_CHARGING || st == BATTERY_FULL;
+                battery_percent = percent;
+                hid_ok = true;
+                if let Ok(mut prev) = state.x11_last_battery.lock() {
+                    *prev = Some((is_charging, battery_percent));
+                }
+            }
+        }
+
+        let mut profiles = HashMap::new();
+        for pid in 1..=3 {
+            profiles.insert(pid, client.read_profile_config(pid));
+        }
+        let active_profile_id = state
+            .last_synced_active_profile
+            .lock()
+            .ok()
+            .and_then(|p| *p)
+            .unwrap_or(1)
+            .clamp(1, 3);
+
+        if let Some(active_prof) = profiles.get(&active_profile_id) {
+            let active_1based = ((active_prof.active_stage_index + 1) as u8)
+                .clamp(1, active_prof.stage_count.clamp(1, 5));
+            if let Ok(mut s) = state.shared_active_stage.lock() {
+                *s = Some((active_profile_id, active_1based));
+            }
+            crate::bms::sync_active_profile_to_bms(active_prof, client.info.connection_mode);
+        }
+        if let Ok(mut synced_map) = state.last_synced_profiles.lock() {
+            *synced_map = profiles.clone();
+        }
+        if let Ok(mut synced_active) = state.last_synced_active_profile.lock() {
+            *synced_active = Some(active_profile_id);
+        }
+        let settings_snapshot = {
+            let mut settings = state.settings.lock().map_err(|e| e.to_string())?;
+            settings.mouse_fw_version = mouse_fw;
+            settings.dongle_fw_version = "X11 2.4GHz".to_string();
+            settings.clone()
+        };
+        let macros = {
+            let _mlock = state.macros_lock.lock();
+            load_macros_from_disk(&state.app_data_dir)
+        };
+        let telemetry = build_telemetry_ex(
+            client.info.connection_mode,
+            is_charging,
+            battery_percent,
+            false,
+            hid_ok,
+            hid_ok,
+        );
+        if let Ok(mut lt) = state.last_telemetry.lock() {
+            *lt = Some(telemetry.clone());
+        }
+        return Ok(MouseHubState {
+            telemetry,
+            active_profile_id,
+            profiles,
+            macros,
+            settings: settings_snapshot,
+        });
+    }
+
     let mut guard = state.client.lock().map_err(|e| e.to_string())?;
     let client = ensure_connected(&mut guard)?;
 
@@ -747,6 +865,44 @@ pub async fn sync_profile_to_device(
         .and_then(|a| *a);
 
     let mut guard = state.client.lock().map_err(|e| e.to_string())?;
+    let (kind, _, _) = detect_any_connected_hardware();
+    if kind == Some("attack-shark-x11") {
+        let mut x11_guard = state.x11_client.lock().map_err(|e| e.to_string())?;
+        if x11_guard.is_none() {
+            *x11_guard = Some(X11HidClient::connect_with_mode(None)?);
+        }
+        let client = x11_guard
+            .as_ref()
+            .ok_or_else(|| "Attack Shark X11 not connected".to_string())?;
+        if let Err(e) = client.write_profile(&profile) {
+            *x11_guard = None;
+            return Err(e);
+        }
+        let conn_mode = client.info.connection_mode;
+        let active_1based =
+            ((profile.active_stage_index + 1) as u8).clamp(1, profile.stage_count.clamp(1, 5));
+        if let Ok(mut s) = state.shared_active_stage.lock() {
+            *s = Some((pid, active_1based));
+        }
+        if let Ok(mut synced_map) = state.last_synced_profiles.lock() {
+            synced_map.insert(pid, profile.clone());
+        }
+        if let Ok(mut synced_active) = state.last_synced_active_profile.lock() {
+            *synced_active = Some(pid);
+        }
+        crate::bms::sync_active_profile_to_bms(&profile, conn_mode);
+        return Ok(SyncResult {
+            ok: true,
+            synced_at: format!(
+                "{}",
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_secs())
+                    .unwrap_or(0)
+            ),
+        });
+    }
+
     let write_res: Result<(ConnectionMode, u8), String> = (|| {
         let client = ensure_connected(&mut guard)?;
 
@@ -1086,6 +1242,10 @@ pub async fn update_device_settings(
         guard.auto_start_mode = next_mode;
         guard.charge_target_enabled = settings.charge_target_enabled;
         guard.charge_target_pct = next_target_pct;
+        guard.update_notify_enabled = settings.update_notify_enabled;
+        if let Some(ov) = settings.overlay {
+            guard.overlay = Some(ov);
+        }
         save_settings_to_disk(&state.app_data_dir, &guard);
         (
             guard.clone(),
@@ -1123,8 +1283,31 @@ pub async fn update_device_settings(
 
     let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
     crate::tray_ui::refresh_tray_appearance(&app, &saved_settings, tel_opt.as_ref());
+    if let Some(ov) = saved_settings.overlay.as_ref() {
+        crate::overlay_window::sync_overlay_window(&app, ov);
+    }
+    let _ = app.emit("settings-updated", &saved_settings);
 
     Ok(true)
+}
+
+#[tauri::command]
+pub async fn list_monitors(app: tauri::AppHandle) -> Result<Vec<MonitorInfo>, String> {
+    Ok(crate::overlay_window::list_monitors_info(&app))
+}
+
+#[tauri::command]
+pub async fn check_for_updates() -> Result<AppUpdateInfo, String> {
+    tauri::async_runtime::spawn_blocking(crate::updater::check_github_latest_release)
+        .await
+        .map_err(|e| format!("Update check task failed: {e}"))
+}
+
+#[tauri::command]
+pub async fn install_app_update(app: tauri::AppHandle) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || crate::updater::install_update(&app))
+        .await
+        .map_err(|e| format!("Update install task failed: {e}"))?
 }
 
 #[tauri::command]

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Language, useI18n } from '../i18n';
+import { MouseDeviceKind } from '../types/mouse';
 
-export const ONBOARDED_STORAGE_KEY = 'maya_deck_onboarded';
+export const ONBOARDED_STORAGE_KEY = 'mouse_deck_onboarded';
 
 export function hasCompletedOnboarding(): boolean {
   if (typeof window === 'undefined') return true;
@@ -24,6 +25,7 @@ export function markOnboardingCompleted(): void {
 
 interface WelcomeModalProps {
   open: boolean;
+  deviceKind?: MouseDeviceKind | null;
   onClose: () => void;
   onOpenFullGuide?: (lang: Language) => void;
 }
@@ -45,53 +47,53 @@ interface WelcomeCopy {
 
 const WELCOME_COPY: Record<Language, WelcomeCopy> = {
   en: {
-    title: 'Welcome to MAYA DECK',
+    title: 'Welcome to MOUSE DECK',
     langSwitchAria: 'Guide display language',
     highlights: [
       {
         key: 'device',
-        title: 'Supported Device',
-        body: 'Unofficial desktop hub built exclusively for LAMZU MAYA (Standard / 8K Receiver).',
+        title: 'Supported Devices',
+        body: 'Unofficial lightweight desktop hub supporting Original LAMZU MAYA (8K) & Attack Shark X11 (PAW3311).',
       },
       {
         key: 'bms-tooltips',
-        title: 'Virtual BMS & ? Tooltips',
-        body: 'Automatically learns battery runtime and charge ETA through daily use. Hover any ? icon for quick explanations.',
+        title: 'Virtual BMS & Desktop Overlay',
+        body: 'Automatically learns battery runtime and charge ETA, with a customizable always-on-top screen overlay.',
       },
       {
         key: 'tray-taskbar',
-        title: 'Tray & Taskbar',
-        body: 'Stay resident in the system tray when closed, and show live battery, DPI, and polling rate on your taskbar.',
+        title: 'Tray, Taskbar & Auto-Updates',
+        body: 'Stay resident in the system tray, show live stats on your taskbar, and get notified when new versions arrive.',
       },
     ],
     footerNote:
       'You can change the app language anytime in Settings → Language. Reopen this guide from Settings → Quick Guide.',
-    openFullGuide: 'Open Full Guide',
+    openFullGuide: 'Open App & Mouse Guide',
     cta: 'Get Started',
   },
   ja: {
-    title: 'MAYA DECK へようこそ',
+    title: 'MOUSE DECK へようこそ',
     langSwitchAria: 'ガイドの表示言語',
     highlights: [
       {
         key: 'device',
-        title: '対応機種',
-        body: 'LAMZU MAYA（通常モデル / 8K レシーバー）専用の非公式デスクトップハブです。',
+        title: '対応マウス（自動切替）',
+        body: '初代 LAMZU MAYA（8K）および Attack Shark X11（PAW3311）に対応した非公式デスクトップハブです。',
       },
       {
         key: 'bms-tooltips',
-        title: 'バッテリー診断と ? ガイド',
-        body: '普段使いするだけで残り時間や充電時間を自動学習します。各項目の ? にカーソルを合わせると詳しい説明が見られます。',
+        title: '仮想 BMS ＆ デスクトップオーバーレイ',
+        body: '普段使いで残り時間や充電時間を自動学習し、画面上に自由配置できるカスタムオーバーレイも搭載しています。',
       },
       {
         key: 'tray-taskbar',
-        title: 'トレイ常駐＆タスクバー表示',
-        body: 'ウィンドウを閉じてもトレイ常駐でき、タスクバーに残量・DPI・ポーリングレートを表示できます。',
+        title: 'トレイ常駐・タスクバー・自動更新通知',
+        body: 'トレイ常駐やタスクバー表示に加え、最新バージョン公開時のアップデート通知・更新にも対応しています。',
       },
     ],
     footerNote:
       'アプリ本体の言語は「設定 → 言語（Language）」からいつでも変更できます。この案内は「設定 → クイックガイド」から再表示できます。',
-    openFullGuide: '詳しいガイドを見る',
+    openFullGuide: 'アプリ＆マウス別ガイドを見る',
     cta: 'はじめる',
   },
 };
@@ -208,6 +210,7 @@ const HIGHLIGHT_ICONS: Record<'device' | 'bms-tooltips' | 'tray-taskbar', React.
 
 export const WelcomeModal: React.FC<WelcomeModalProps> = ({
   open,
+  deviceKind,
   onClose,
   onOpenFullGuide,
 }) => {
@@ -232,7 +235,23 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose]);
 
-  const copy = WELCOME_COPY[modalLang];
+  const baseCopy = WELCOME_COPY[modalLang];
+  const deviceHighlightBody =
+    deviceKind === 'attack-shark-x11'
+      ? modalLang === 'ja'
+        ? 'Attack Shark X11（PAW3311 / 2.4GHz・有線 / 最大22,000 DPI・1000Hz）を検出しました。専用設定とガイドが利用できます。'
+        : 'Attack Shark X11 (PAW3311 / 2.4GHz & Wired / up to 22,000 DPI, 1000Hz) detected. Dedicated controls and mouse guide are ready.'
+      : deviceKind === 'lamzu-maya'
+        ? modalLang === 'ja'
+          ? '初代 LAMZU MAYA（8K レシーバー / 最大30,000 DPI・8000Hz・20K FPS・実測校正済み BMS）を検出しました。'
+          : 'Original LAMZU MAYA (8K Receiver / up to 30,000 DPI, 8000Hz, 20K FPS & calibrated BMS) detected.'
+        : baseCopy.highlights[0].body;
+  const copy: WelcomeCopy = {
+    ...baseCopy,
+    highlights: baseCopy.highlights.map((h, idx) =>
+      idx === 0 ? { ...h, body: deviceHighlightBody } : h
+    ),
+  };
 
   return (
     <AnimatePresence>

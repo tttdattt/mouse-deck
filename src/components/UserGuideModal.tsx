@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Language, useI18n } from '../i18n';
+import { MouseDeviceKind } from '../types/mouse';
 
-export type GuideSectionId = 'overview' | 'bms' | 'performance' | 'controls';
+export type GuideSectionId = 'overview' | 'mouse' | 'bms' | 'performance' | 'controls';
 
 interface UserGuideModalProps {
   open: boolean;
+  deviceKind?: MouseDeviceKind | null;
   onClose: () => void;
   initialSection?: GuideSectionId;
   initialLang?: Language;
@@ -41,8 +43,8 @@ const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const GUIDE_CONTENT: Record<Language, GuideLocaleContent> = {
   en: {
-    modalTitle: 'MAYA DECK User Guide',
-    modalSubtitle: 'LAMZU MAYA / 8K Receiver Reference',
+    modalTitle: 'MOUSE DECK User Guide',
+    modalSubtitle: 'App Guide & Per-Mouse Hardware Reference',
     langSwitchAria: 'Guide display language',
     closeAria: 'Close user guide',
     closeButton: 'Close',
@@ -51,31 +53,38 @@ const GUIDE_CONTENT: Record<Language, GuideLocaleContent> = {
     sections: [
       {
         id: 'overview',
-        navLabel: 'Overview',
-        title: 'Overview & Setup',
-        lead: 'MAYA DECK is a lightweight unofficial desktop hub tailored for the LAMZU MAYA wireless mouse and its 8K receiver.',
+        navLabel: 'App Guide',
+        title: 'MOUSE DECK App Guide',
+        lead: 'MOUSE DECK is a lightweight unofficial desktop hub for gaming mice with real-time Virtual BMS, customizable Desktop Overlay, and auto-update notifications.',
         entries: [
           {
-            heading: 'Supported Hardware & Connection Modes',
-            tag: '2.4GHz 8K / Wired 1K',
-            body: 'Built exclusively for LAMZU MAYA (Standard) and the LAMZU MAYA 8K Receiver. Connection mode switches automatically between 2.4GHz Wireless (up to 8,000 Hz) and Wired USB (up to 1,000 Hz, charging active) as you plug or unplug the cable.',
+            heading: 'Supported Mice (Auto-Detected)',
+            tag: 'LAMZU MAYA / Attack Shark X11',
+            body: 'Automatically detects Original LAMZU MAYA (8K Receiver / Wired) and Attack Shark X11 (PAW3311 2.4GHz / Wired) when plugged in. See the Mouse Guide tab for per-mouse specs and hardware tips.',
           },
           {
-            heading: 'Unofficial Community Tool',
-            tag: 'Onboard Sync',
-            body: 'MAYA DECK is an independent community-built utility and is not affiliated with LAMZU. Changes sync directly to the mouse onboard memory across 3 switchable profiles, with live sync status shown by the indicator dot in the top-right header.',
+            heading: 'Desktop Overlay (Always-on-Top HUD)',
+            tag: 'Settings → Desktop Overlay',
+            body: 'Place a customizable HUD on any connected monitor using 4-corner presets or the interactive minimap. Arrange tiles freely inside the frame, adjust opacity/scale/colors/border, and toggle Locked (click-through for gaming) vs. Unlocked (click DPI/Hz/Mode/Profile directly, hover Battery for details).',
           },
           {
-            heading: '5-Tab Layout & Unified Home',
-            tag: 'Home | Buttons | Macros | Battery | Settings',
-            body: 'MAYA DECK organizes controls across 5 tabs. The Home tab brings together your quick Battery Overview, DPI stages, Polling Rate, Hyper Mode / 20K FPS, and sensor tuning in one place, while full Virtual BMS diagnostics live in Battery and remapping/macros live in Buttons & Macros.',
+            heading: 'App Updates & Notifications',
+            tag: 'Settings → App Updates',
+            body: 'MOUSE DECK checks GitHub Releases for new versions automatically (can be toggled ON/OFF in Settings). You can also check manually and update with one click.',
           },
           {
             heading: 'Language & Guide Access',
-            tag: 'Settings',
-            body: 'Switch the app interface between English and Japanese anytime in Settings → Language (saved automatically). You can reopen the short summary from Settings → Quick Guide or return to this full manual from Settings → User Guide.',
+            tag: 'English / 日本語',
+            body: 'Switch the app interface between English and Japanese anytime in Settings → Language (saved automatically). Reopen this manual from Settings → User Guide.',
           },
         ],
+      },
+      {
+        id: 'mouse',
+        navLabel: 'Mouse Guide',
+        title: 'Mouse Hardware Guide',
+        lead: 'Dedicated specifications, connection modes, and tuning tips for your connected mouse.',
+        entries: [],
       },
       {
         id: 'bms',
@@ -176,7 +185,7 @@ const GUIDE_CONTENT: Record<Language, GuideLocaleContent> = {
             tag: 'Windows Integration',
             body: 'Configure background operation and quick glances in Settings → System & Tray:',
             bullets: [
-              'Tray Resident Mode: Closing the window hides MAYA DECK to the system tray so Virtual BMS keeps tracking continuously.',
+              'Tray Resident Mode: Closing the window hides MOUSE DECK to the system tray so Virtual BMS keeps tracking continuously.',
               'Taskbar Live Status: Show Battery %, DPI value, Polling Rate (K), and a quick mode cycle control directly in the taskbar area.',
               'In-Game OSD: Displays subtle on-screen notifications when switching DPI stages or competitive modes.',
               'Auto-Start Modes: Launch normally, minimized to taskbar, or silently in the system tray when Windows boots.',
@@ -192,8 +201,8 @@ const GUIDE_CONTENT: Record<Language, GuideLocaleContent> = {
     ],
   },
   ja: {
-    modalTitle: 'MAYA DECK ユーザーガイド',
-    modalSubtitle: 'LAMZU MAYA / 8K レシーバー機能リファレンス',
+    modalTitle: 'MOUSE DECK ユーザーガイド',
+    modalSubtitle: 'アプリ共通ガイド ＆ マウス別ハードウェア解説',
     langSwitchAria: 'ガイドの表示言語',
     closeAria: 'ユーザーガイドを閉じる',
     closeButton: '閉じる',
@@ -202,31 +211,38 @@ const GUIDE_CONTENT: Record<Language, GuideLocaleContent> = {
     sections: [
       {
         id: 'overview',
-        navLabel: '概要',
-        title: '概要・基本操作',
-        lead: 'MAYA DECK は、LAMZU MAYA および 8K レシーバー専用に作られた軽量な非公式デスクトップハブです。',
+        navLabel: 'アプリガイド',
+        title: 'MOUSE DECK アプリガイド',
+        lead: 'MOUSE DECK は、仮想バッテリー管理（BMS）・自由配置デスクトップオーバーレイ・自動更新通知を備えた軽量な非公式マウス管理ハブです。',
         entries: [
           {
-            heading: '対応機種と接続モード',
-            tag: '2.4GHz 8K / 有線 1K',
-            body: 'LAMZU MAYA（無印モデル）および LAMZU MAYA 8K レシーバーに対応しています。USB ケーブルの抜き差しに応じて、2.4GHz 無線（最大 8,000 Hz）と有線 USB（最大 1,000 Hz・充電動作）を自動で判別して切り替えます。',
+            heading: '対応マウス（自動判別）',
+            tag: 'LAMZU MAYA / Attack Shark X11',
+            body: '初代 LAMZU MAYA（8K レシーバー / 有線）および Attack Shark X11（PAW3311 / 2.4GHz・有線）を接続するだけで自動判別します。機種ごとの仕様や注意点は「マウス別ガイド」タブで確認できます。',
           },
           {
-            heading: '非公式ツールとオンボード同期',
-            tag: 'プロファイル 1〜3',
-            body: '本アプリは有志制作の非公式ツールであり、LAMZU 公式ソフトウェアではありません。設定変更はマウス本体のオンボードメモリ（3 プロファイル）へ直接書き込まれ、ヘッダー右上のステータスドットで保存状態を確認できます。',
+            heading: 'デスクトップオーバーレイ（最前面 HUD）',
+            tag: '設定 → デスクトップオーバーレイ',
+            body: '好きなモニターの4隅またはミニマップの自由位置にオーバーレイを配置できます。不透明度・サイズ・背景色・文字色・枠線やタイル配置を自由にカスタムでき、固定（クリック透過）と解除（クリック切替＆バッテリーホバー詳細）を切り替えられます。',
           },
           {
-            heading: '5 タブ構成と統合ホーム画面',
-            tag: 'ホーム | ボタン | マクロ | バッテリー | 設定',
-            body: '画面は全 5 タブで構成されています。起動直後の「ホーム」タブにバッテリー概要・DPI・ポーリングレート・Hyper Mode / 20K FPS・各種センサー調整を集約し、詳細なバッテリー診断は「バッテリー」タブ、割り当てやマクロは「ボタン」「マクロ」タブで行えます。',
+            heading: '最新バージョン確認 ＆ アップデート通知',
+            tag: '設定 → アプリのアップデート',
+            body: 'GitHub Releases から最新バージョンを自動確認し、更新があれば通知します（ON/OFF 可能）。設定画面から手動チェック・ワンクリック更新も行えます。',
           },
           {
             heading: '言語切替とガイドの再表示',
-            tag: '設定タブ',
-            body: 'アプリ本体の表示言語は「設定 → 表示言語（Language）」からいつでも English / 日本語 に切り替えできます（自動保存）。簡易案内は「設定 → クイックガイド」、本マニュアルは「設定 → ユーザーガイド」からいつでも開けます。',
+            tag: 'English / 日本語',
+            body: 'アプリ本体の表示言語は「設定 → 表示言語（Language）」からいつでも切り替えできます（自動保存）。本マニュアルは「設定 → ユーザーガイド」からいつでも開けます。',
           },
         ],
+      },
+      {
+        id: 'mouse',
+        navLabel: 'マウス別ガイド',
+        title: 'マウス別ハードウェアガイド',
+        lead: '接続中のマウスに合わせた専用スペック・接続仕様・おすすめ設定のガイドです。',
+        entries: [],
       },
       {
         id: 'bms',
@@ -344,8 +360,91 @@ const GUIDE_CONTENT: Record<Language, GuideLocaleContent> = {
   },
 };
 
+const MOUSE_GUIDES: Record<'lamzu-maya' | 'attack-shark-x11', Record<Language, GuideEntry[]>> = {
+  'lamzu-maya': {
+    en: [
+      {
+        heading: 'Original LAMZU MAYA (OG / 8K Receiver)',
+        tag: 'PAW3395 · 300 mAh · 8000 Hz',
+        body: 'Verified on the Original LAMZU MAYA (VID 0x37B0 / PID 0x0015 8K Dongle, 0x0011 Wired, 0x0013 1K Dongle). Note: MAYA V2 and MAYA X use different hardware IDs and are currently unverified.',
+      },
+      {
+        heading: 'Wireless 8K & Competitive Modes',
+        tag: '500–8000 Hz · Hyper · 20K FPS',
+        body: 'Supports up to 8,000 Hz over the 8K Receiver (125–1,000 Hz wired). Hyper Mode reduces wake/tracking latency, and 20K FPS maximizes sensor scan rate (requires Hyper Mode ON).',
+      },
+      {
+        heading: 'Real-Hardware Calibrated Virtual BMS',
+        tag: 'V16 Calibrated',
+        body: 'Includes real-hardware calibrated 8K RF current (17 mA link) and Li-Po discharge curve knots. Battery Health (SOH) unlocks automatically on 8000 Hz / Hyper / 20K after ~30% cumulative mid-band discharge.',
+      },
+    ],
+    ja: [
+      {
+        heading: '初代 LAMZU MAYA（無印 / 8K レシーバー）',
+        tag: 'PAW3395 · 300 mAh · 最大 8000 Hz',
+        body: '初代 LAMZU MAYA（VID 0x37B0 / 8K レシーバー 0x0015・有線 0x0011・1K 0x0013）で実機検証済みです。※ 新型 MAYA V2 / MAYA X は別ハードウェアのため互換性未確認です。',
+      },
+      {
+        heading: '8K ワイヤレス ＆ 競技モード',
+        tag: '500–8000 Hz · Hyper · 20K FPS',
+        body: '8K レシーバー接続時は最大 8,000 Hz（有線時は最大 1,000 Hz）に対応。Hyper Mode で低遅延化し、20K FPS で最大スキャンレートを有効にできます（Hyper Mode ON が必須）。',
+      },
+      {
+        heading: '実機キャリブレーション済み Virtual BMS',
+        tag: 'V16 校正済み',
+        body: '実測した 8K 消費電流と Li-Po 放電カーブを組み込んでいます。8000 Hz / Hyper / 20K 環境で中残量帯を合計 30% ほど放電すると、バッテリー健全度（SOH）が自動表示されます。',
+      },
+    ],
+  },
+  'attack-shark-x11': {
+    en: [
+      {
+        heading: 'Attack Shark X11 (Standard · PAW3311)',
+        tag: 'PAW3311 · 50–22,000 DPI · 1000 Hz',
+        body: 'Supports Attack Shark X11 via 2.4GHz Receiver (VID 0x1D57 / PID 0xFA60) and Wired USB-C (PID 0xFA55). Note: Bluetooth mode does not expose the vendor HID control interface — use 2.4GHz or Wired USB for configuration.',
+      },
+      {
+        heading: 'DPI, Polling Rate & Sensor Tuning',
+        tag: '125–1000 Hz · 5 Stages',
+        body: 'Uses the PAW3311 sensitivity codec (50–22,000 DPI) with per-stage RGB colors, Angle Snapping, Ripple Control, and 125 / 250 / 500 / 1,000 Hz polling rate. Debounce snaps to hardware 2 ms steps (4–50 ms).',
+      },
+      {
+        heading: 'Battery Events & Charging Dock',
+        tag: 'Interrupt-IN Live Sync',
+        body: 'X11 pushes battery %, charging/full status, and bottom DPI button events over HID Report 0x03 automatically. Close the official Attack Shark driver while using MOUSE DECK to avoid USB HID conflicts.',
+      },
+    ],
+    ja: [
+      {
+        heading: 'Attack Shark X11（PAW3311 標準モデル）',
+        tag: 'PAW3311 · 50–22,000 DPI · 最大 1000 Hz',
+        body: 'Attack Shark X11 の 2.4GHz レシーバー（VID 0x1D57 / PID 0xFA60）および有線 USB-C（PID 0xFA55）に対応しています。※ Bluetooth 接続では設定用 HID が使えないため、設定時は 2.4GHz または有線で接続してください。',
+      },
+      {
+        heading: 'DPI・ポーリングレート・センサー設定',
+        tag: '125–1000 Hz · 5 ステージ',
+        body: 'PAW3311 専用コーデックで 50〜22,000 DPI・ステージ別カラー・アングルスナップ・リップル制御・ポーリングレート（125 / 250 / 500 / 1000 Hz）を直接書き込みます。デバウンスは実機仕様の 2 ms 刻み（4 ms〜）に自動調整されます。',
+      },
+      {
+        heading: 'バッテリー通知と注意点',
+        tag: 'リアルタイムイベント受信',
+        body: '充電ドック／USB 充電状態や残量％、本体 DPI ボタン切替は HID イベント（0x03）で自動反映されます。通信競合を避けるため、Attack Shark 公式ソフトとは同時に起動しないでください。',
+      },
+    ],
+  },
+};
+
 const SECTION_ICONS: Record<GuideSectionId, React.ReactNode> = {
   overview: (
+    <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true" className="shrink-0">
+      <rect x="2.5" y="2.5" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.35" />
+      <rect x="10" y="2.5" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.35" />
+      <rect x="2.5" y="10" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.35" />
+      <rect x="10" y="10" width="5.5" height="5.5" stroke="currentColor" strokeWidth="1.35" />
+    </svg>
+  ),
+  mouse: (
     <svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true" className="shrink-0">
       <rect x="4.5" y="2" width="9" height="14" rx="4.5" stroke="currentColor" strokeWidth="1.35" />
       <line x1="9" y1="4.8" x2="9" y2="7.8" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
@@ -376,6 +475,7 @@ const SECTION_ICONS: Record<GuideSectionId, React.ReactNode> = {
 
 export const UserGuideModal: React.FC<UserGuideModalProps> = ({
   open,
+  deviceKind,
   onClose,
   initialSection = 'overview',
   initialLang,
@@ -383,14 +483,20 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
   const { lang: appLang } = useI18n();
   const [guideLang, setGuideLang] = useState<Language>(() => initialLang ?? appLang);
   const [activeSection, setActiveSection] = useState<GuideSectionId>(initialSection);
+  const [selectedMouseGuide, setSelectedMouseGuide] = useState<'lamzu-maya' | 'attack-shark-x11'>(
+    () => (deviceKind === 'attack-shark-x11' ? 'attack-shark-x11' : 'lamzu-maya')
+  );
   const contentScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (open) {
       setGuideLang(initialLang ?? appLang);
       setActiveSection(initialSection);
+      if (deviceKind === 'attack-shark-x11' || deviceKind === 'lamzu-maya') {
+        setSelectedMouseGuide(deviceKind);
+      }
     }
-  }, [open, appLang, initialLang, initialSection]);
+  }, [open, appLang, initialLang, initialSection, deviceKind]);
 
   useEffect(() => {
     if (contentScrollRef.current) {
@@ -414,7 +520,11 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     0,
     locale.sections.findIndex((s) => s.id === activeSection)
   );
-  const currentSection = locale.sections[currentIdx] ?? locale.sections[0];
+  const rawSection = locale.sections[currentIdx] ?? locale.sections[0];
+  const currentSection =
+    rawSection.id === 'mouse'
+      ? { ...rawSection, entries: MOUSE_GUIDES[selectedMouseGuide][guideLang] }
+      : rawSection;
   const prevSection = currentIdx > 0 ? locale.sections[currentIdx - 1] : null;
   const nextSection =
     currentIdx < locale.sections.length - 1 ? locale.sections[currentIdx + 1] : null;
@@ -574,6 +684,32 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                       <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
                         {currentSection.lead}
                       </p>
+                      {currentSection.id === 'mouse' && (
+                        <div className="pt-2 flex flex-wrap items-center gap-2">
+                          {(
+                            [
+                              { id: 'lamzu-maya', label: 'Original LAMZU MAYA (8K)' },
+                              { id: 'attack-shark-x11', label: 'Attack Shark X11' },
+                            ] as const
+                          ).map((m) => {
+                            const active = selectedMouseGuide === m.id;
+                            return (
+                              <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => setSelectedMouseGuide(m.id)}
+                                className={`px-3 py-1.5 text-xs font-mono border transition-colors cursor-pointer ${
+                                  active
+                                    ? 'border-[#FF5500] bg-[#FF5500]/15 text-[#FF5500]'
+                                    : 'border-white/15 text-[#8E8E96] hover:text-[#F4F4F6] hover:border-white/30'
+                                }`}
+                              >
+                                {m.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </header>
 
                     {/* Clean single-level cards separated cleanly (no nested cards) */}

@@ -146,6 +146,65 @@ export interface MacroSlot {
 
 export type AutoStartMode = 'normal' | 'tray' | 'minimized';
 
+export type OverlayTileId =
+  | 'battery'
+  | 'dpi'
+  | 'polling'
+  | 'mode'
+  | 'profile'
+  | 'connection';
+
+export type OverlayAnchor =
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right'
+  | 'custom';
+
+export interface OverlayTileLayout {
+  id: OverlayTileId;
+  enabled: boolean;
+  x: number; // Frame-relative X coordinate (px)
+  y: number; // Frame-relative Y coordinate (px)
+}
+
+export interface OverlayConfig {
+  enabled: boolean;        // default: false
+  locked: boolean;         // default: true (true = click-through, false = interactive)
+  monitorIndex: number;    // default: 0
+  anchor: OverlayAnchor;   // default: 'top-right'
+  posX: number;            // 0..100 (%)
+  posY: number;            // 0..100 (%)
+  opacity: number;         // 0.1..1.0, default: 0.88
+  scale: number;           // 0.6..2.0, default: 1.0
+  bgColor: string;         // Shared tile background HEX, default: '#0E0E11'
+  textColor: string;       // Shared tile text HEX, default: '#F4F4F6'
+  showBorder: boolean;     // default: true (uses textColor when enabled)
+  frameWidth: number;      // Base frame width (px), default: 280
+  frameHeight: number;     // Base frame height (px), default: 124
+  tiles: OverlayTileLayout[];
+}
+
+export interface MonitorInfo {
+  index: number;
+  name: string;
+  width: number;
+  height: number;
+  isPrimary: boolean;
+}
+
+export type MouseDeviceKind = 'lamzu-maya' | 'attack-shark-x11' | 'unknown';
+
+export interface AppUpdateInfo {
+  currentVersion: string;
+  latestVersion: string | null;
+  updateAvailable: boolean;
+  releaseNotes?: string | null;
+  downloadUrl?: string | null;
+  checkedAt?: string | null;
+  error?: string | null;
+}
+
 export interface DeviceSettings {
   autoStart: boolean;
   autoStartMode: AutoStartMode; // 'normal' = 通常起動, 'tray' = 裏(トレイ)で起動, 'minimized' = 最小化して起動
@@ -162,10 +221,13 @@ export interface DeviceSettings {
   osdEnabled: boolean;
   mouseFwVersion: string;
   dongleFwVersion: string;
+  updateNotifyEnabled?: boolean;
+  overlay?: OverlayConfig;
 }
 
 export interface MouseTelemetry {
   deviceName: string;
+  deviceKind?: MouseDeviceKind | null;
   connectionMode: ConnectionMode;
   dongleConnected: boolean;
   wiredConnected: boolean;

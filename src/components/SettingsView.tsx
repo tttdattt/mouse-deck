@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { DeviceSettings, MouseTelemetry, ProfileConfig } from '../types/mouse';
+import { DeviceSettings, MouseTelemetry, ProfileConfig, ProfileId } from '../types/mouse';
 import { applyPerformanceInterlock, isTauriRuntime, mouseApi } from '../services/mouseApi';
 import { useI18n } from '../i18n';
 import { HelpTooltip } from './HelpTooltip';
+import { OverlaySettingsSection } from './OverlaySettingsSection';
 
 interface SettingsViewProps {
   settings: DeviceSettings;
   telemetry: MouseTelemetry;
   profile?: ProfileConfig;
+  activeProfileId?: ProfileId;
   onUpdateProfile?: (updater: (prev: ProfileConfig) => ProfileConfig) => void;
   onUpdateSettings: (patch: Partial<DeviceSettings>) => void;
   onUpdateTelemetryHardware: (
@@ -25,6 +27,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   settings,
   telemetry,
   profile,
+  activeProfileId,
   onUpdateProfile,
   onUpdateSettings,
   onUpdateTelemetryHardware,
@@ -40,7 +43,36 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [sohResetStep, setSohResetStep] = useState<
     'idle' | 'confirm' | 'resetting' | 'done' | 'error'
   >('idle');
+  const [updateChecking, setUpdateChecking] = useState(false);
+  const [updateInstalling, setUpdateInstalling] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<import('../types/mouse').AppUpdateInfo | null>(null);
   const [localQuickMode, setLocalQuickMode] = useState<'off' | 'hyper' | '20k'>('off');
+
+  const handleCheckUpdates = async () => {
+    setUpdateChecking(true);
+    try {
+      const info = await mouseApi.checkForUpdates();
+      setUpdateInfo(info);
+    } catch {
+      setUpdateInfo({
+        currentVersion: 'v1.1.0',
+        latestVersion: null,
+        updateAvailable: false,
+        error: lang === 'ja' ? '確認に失敗しました' : 'Check failed',
+      });
+    } finally {
+      setUpdateChecking(false);
+    }
+  };
+
+  const handleInstallUpdate = async () => {
+    setUpdateInstalling(true);
+    try {
+      await mouseApi.installAppUpdate();
+    } finally {
+      setUpdateInstalling(false);
+    }
+  };
 
   const currentQuickMode: 'off' | 'hyper' | '20k' = profile
     ? profile.performance.hyperMode && profile.performance.fps20k
@@ -195,6 +227,112 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
             </div>
           )}
+
+          {/* アプリのアップデート確認 ＆ 通知 */}
+          <div className="py-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span className="text-base font-medium text-[#F4F4F6]">
+                  {lang === 'ja' ? 'アプリのアップデート' : 'App Updates'}
+                </span>
+                <p className="mt-1 text-xs font-mono text-[#8E8E96]">
+                  {lang === 'ja' ? '現在: ' : 'Current: '}
+                  {updateInfo?.currentVersion ?? 'v1.1.0'}
+                  {updateInfo && !updateInfo.error && (
+                    <span className={updateInfo.updateAvailable ? ' text-[#FF5500] ml-2' : ' text-[#22C55E] ml-2'}>
+                      {updateInfo.updateAvailable
+                        ? lang === 'ja'
+                          ? `最新 ${updateInfo.latestVersion} が利用可能`
+                          : `Update available: ${updateInfo.latestVersion}`
+                        : lang === 'ja'
+                          ? '最新バージョンです'
+                          : 'Up to date'}
+                    </span>
+                  )}
+                  {updateInfo?.error && (
+                    <span className="text-[#EF4444] ml-2">{updateInfo.error}</span>
+                  )}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  disabled={updateChecking}
+                  onClick={() => void handleCheckUpdates()}
+                  className="px-3.5 py-2 text-center border border-white/20 hover:border-[#FF5500] hover:text-[#FF5500] disabled:opacity-50 text-xs text-[#F4F4F6] transition-colors cursor-pointer"
+                >
+                  {updateChecking
+                    ? lang === 'ja'
+                      ? '確認中...'
+                      : 'Checking...'
+                    : lang === 'ja'
+                      ? '最新バージョンを確認'
+                      : 'Check for Updates'}
+                </button>
+                {updateInfo?.updateAvailable && (
+                  <button
+                    type="button"
+                    disabled={updateInstalling}
+                    onClick={() => void handleInstallUpdate()}
+                    className="px-3.5 py-2 text-center border border-[#FF5500] bg-[#FF5500]/15 hover:bg-[#FF5500] hover:text-[#111113] disabled:opacity-50 text-xs font-medium text-[#FF5500] transition-colors cursor-pointer"
+                  >
+                    {updateInstalling
+                      ? lang === 'ja'
+                        ? '更新中...'
+                        : 'Updating...'
+                      : lang === 'ja'
+                        ? '今すぐ更新'
+                        : 'Update Now'}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-8 pt-1">
+              <span className="text-sm text-[#A1A1AA]">
+                {lang === 'ja'
+                  ? '最新バージョンが公開されたら通知する'
+                  : 'Notify when a new version is available'}
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={settings.updateNotifyEnabled !== false}
+                onClick={() =>
+                  onUpdateSettings({
+                    updateNotifyEnabled: !(settings.updateNotifyEnabled !== false),
+                  })
+                }
+                className="shrink-0 flex items-center gap-3 font-mono text-xs cursor-pointer focus-visible:outline-none"
+              >
+                <span
+                  className={`inline-block w-8 text-right ${
+                    settings.updateNotifyEnabled !== false ? 'text-[#FF5500]' : 'text-[#8E8E96]'
+                  }`}
+                >
+                  {settings.updateNotifyEnabled !== false ? t.common.on : t.common.off}
+                </span>
+                <span
+                  className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
+                    settings.updateNotifyEnabled !== false
+                      ? 'border-[#FF5500] bg-[#FF5500]/15'
+                      : 'border-white/25 bg-transparent'
+                  }`}
+                >
+                  <motion.span
+                    initial={false}
+                    animate={{
+                      x: settings.updateNotifyEnabled !== false ? 20 : 3,
+                      backgroundColor:
+                        settings.updateNotifyEnabled !== false ? '#FF5500' : '#8E8E96',
+                    }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 35 }}
+                    className="block absolute left-0 top-[2px] w-2.5 h-2.5"
+                  />
+                </span>
+              </button>
+            </div>
+          </div>
 
           {/* Windows 起動時に自動起動 */}
           <div className="py-5">
@@ -638,7 +776,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
       </div>
 
-      {/* セクション2：ファームウェア ＆ メンテナンス */}
+      {/* セクション2：デスクトップオーバーレイ */}
+      {profile && (
+        <OverlaySettingsSection
+          settings={settings}
+          telemetry={telemetry}
+          profile={profile}
+          activeProfileId={activeProfileId ?? profile.id}
+          onUpdateSettings={onUpdateSettings}
+        />
+      )}
+
+      {/* セクション3：ファームウェア ＆ メンテナンス */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-start">
         <div className="lg:col-span-4 xl:col-span-3 pt-1">
           <h2 className="text-base font-medium text-[#F4F4F6]">

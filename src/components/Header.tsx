@@ -57,7 +57,8 @@ export const Header: React.FC<HeaderProps> = ({
     ...SAVE_STATUS_COLORS[saveStatus],
     label: t.header.saveStatus[saveStatus],
   };
-  const displayDeviceName = telemetry.dongleConnected ? 'LAMZU MAYA 8K RECEIVER' : 'LAMZU MAYA';
+  const displayDeviceName =
+    telemetry.deviceName || (telemetry.dongleConnected ? 'LAMZU MAYA 8K RECEIVER' : 'LAMZU MAYA');
 
   const hasFiniteBattery =
     typeof telemetry.batteryPercent === 'number' && Number.isFinite(telemetry.batteryPercent);

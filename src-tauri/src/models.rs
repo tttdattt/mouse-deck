@@ -15,6 +15,133 @@ fn default_charge_target_pct() -> u8 {
     80
 }
 
+fn default_overlay_anchor() -> String {
+    "top-right".to_string()
+}
+
+fn default_overlay_opacity() -> f64 {
+    0.88
+}
+
+fn default_overlay_scale() -> f64 {
+    1.0
+}
+
+fn default_overlay_bg_color() -> String {
+    "#0E0E11".to_string()
+}
+
+fn default_overlay_text_color() -> String {
+    "#F4F4F6".to_string()
+}
+
+fn default_overlay_frame_width() -> u32 {
+    280
+}
+
+fn default_overlay_frame_height() -> u32 {
+    124
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OverlayTileLayout {
+    pub id: String,
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+    #[serde(default)]
+    pub x: f64,
+    #[serde(default)]
+    pub y: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OverlayConfig {
+    #[serde(default)]
+    pub enabled: bool,
+    #[serde(default = "default_true")]
+    pub locked: bool,
+    #[serde(default)]
+    pub monitor_index: usize,
+    #[serde(default = "default_overlay_anchor")]
+    pub anchor: String,
+    #[serde(default)]
+    pub pos_x: f64,
+    #[serde(default)]
+    pub pos_y: f64,
+    #[serde(default = "default_overlay_opacity")]
+    pub opacity: f64,
+    #[serde(default = "default_overlay_scale")]
+    pub scale: f64,
+    #[serde(default = "default_overlay_bg_color")]
+    pub bg_color: String,
+    #[serde(default = "default_overlay_text_color")]
+    pub text_color: String,
+    #[serde(default = "default_true")]
+    pub show_border: bool,
+    #[serde(default = "default_overlay_frame_width")]
+    pub frame_width: u32,
+    #[serde(default = "default_overlay_frame_height")]
+    pub frame_height: u32,
+    #[serde(default)]
+    pub tiles: Vec<OverlayTileLayout>,
+}
+
+impl Default for OverlayConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            locked: true,
+            monitor_index: 0,
+            anchor: default_overlay_anchor(),
+            pos_x: 92.0,
+            pos_y: 8.0,
+            opacity: default_overlay_opacity(),
+            scale: default_overlay_scale(),
+            bg_color: default_overlay_bg_color(),
+            text_color: default_overlay_text_color(),
+            show_border: true,
+            frame_width: default_overlay_frame_width(),
+            frame_height: default_overlay_frame_height(),
+            tiles: vec![
+                OverlayTileLayout { id: "battery".to_string(), enabled: true, x: 10.0, y: 10.0 },
+                OverlayTileLayout { id: "dpi".to_string(), enabled: true, x: 146.0, y: 10.0 },
+                OverlayTileLayout { id: "mode".to_string(), enabled: true, x: 10.0, y: 66.0 },
+                OverlayTileLayout { id: "polling".to_string(), enabled: true, x: 146.0, y: 66.0 },
+                OverlayTileLayout { id: "profile".to_string(), enabled: false, x: 10.0, y: 122.0 },
+                OverlayTileLayout { id: "connection".to_string(), enabled: false, x: 146.0, y: 122.0 },
+            ],
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MonitorInfo {
+    pub index: usize,
+    pub name: String,
+    pub width: u32,
+    pub height: u32,
+    pub is_primary: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AppUpdateInfo {
+    pub current_version: String,
+    pub latest_version: Option<String>,
+    pub update_available: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub release_notes: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub download_url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub checked_at: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DpiStage {
@@ -152,6 +279,10 @@ pub struct DeviceSettings {
     pub charge_target_enabled: bool,
     #[serde(default = "default_charge_target_pct")]
     pub charge_target_pct: u8,
+    #[serde(default = "default_true")]
+    pub update_notify_enabled: bool,
+    #[serde(default)]
+    pub overlay: Option<OverlayConfig>,
     pub mouse_fw_version: String,
     pub dongle_fw_version: String,
 }
@@ -172,6 +303,8 @@ impl Default for DeviceSettings {
             auto_start_mode: default_auto_start_mode(),
             charge_target_enabled: false,
             charge_target_pct: default_charge_target_pct(),
+            update_notify_enabled: true,
+            overlay: Some(OverlayConfig::default()),
             mouse_fw_version: "0.0.0.0".to_string(),
             dongle_fw_version: "0.0.0.0".to_string(),
         }
@@ -182,6 +315,8 @@ impl Default for DeviceSettings {
 #[serde(rename_all = "camelCase")]
 pub struct MouseTelemetry {
     pub device_name: String,
+    #[serde(default)]
+    pub device_kind: Option<String>,
     pub connection_mode: ConnectionMode,
     pub dongle_connected: bool,
     pub wired_connected: bool,

@@ -10,6 +10,7 @@ import {
   MacroEvent,
   MacroSlot,
   MainButtonId,
+  MonitorInfo,
   MouseHubState,
   MouseTelemetry,
   PerformanceConfig,
@@ -19,6 +20,7 @@ import {
   WiredPollingRate,
   WirelessPollingRate,
 } from '../types/mouse';
+import { getDefaultOverlayConfig, normalizeOverlayConfig } from '../utils/overlayLayout';
 
 const STORAGE_KEY = 'lamzu_maya_hub_state_v3';
 
@@ -311,6 +313,7 @@ export function getInitialHubState(): MouseHubState {
   return {
     telemetry: {
       deviceName: 'LAMZU MAYA 8K RECEIVER',
+      deviceKind: 'lamzu-maya',
       connectionMode: '2.4GHz',
       dongleConnected: true,
       wiredConnected: true,
@@ -356,6 +359,8 @@ export function getInitialHubState(): MouseHubState {
       osdEnabled: true,
       mouseFwVersion: 'v1.24.08 (Maya Aurora)',
       dongleFwVersion: 'v1.19.02 (8K ドングル)',
+      updateNotifyEnabled: true,
+      overlay: getDefaultOverlayConfig(),
     },
   };
 }
@@ -615,6 +620,7 @@ export const mouseApi = {
                 parsed.settings?.osdEnabled,
                 defaults.settings.osdEnabled
               ),
+              overlay: normalizeOverlayConfig(parsed.settings?.overlay),
             },
           };
         }
@@ -815,6 +821,46 @@ export const mouseApi = {
     }
     await new Promise((r) => setTimeout(r, 120));
     return true;
+  },
+
+  async listMonitors(): Promise<MonitorInfo[]> {
+    if (isTauriRuntime()) {
+      try {
+        const monitors = await invoke<MonitorInfo[]>('list_monitors');
+        if (Array.isArray(monitors) && monitors.length > 0) {
+          return monitors;
+        }
+      } catch {
+        // Fallback to single primary monitor if backend command is unavailable
+      }
+      return [{ index: 0, name: 'Monitor 1', width: 1920, height: 1080, isPrimary: true }];
+    }
+    return [
+      { index: 0, name: 'Monitor 1', width: 2560, height: 1440, isPrimary: true },
+      { index: 1, name: 'Monitor 2', width: 1920, height: 1080, isPrimary: false },
+    ];
+  },
+
+  async checkForUpdates(): Promise<import('../types/mouse').AppUpdateInfo> {
+    if (isTauriRuntime()) {
+      return await invoke<import('../types/mouse').AppUpdateInfo>('check_for_updates');
+    }
+    await new Promise((r) => setTimeout(r, 250));
+    return {
+      currentVersion: 'v1.1.0',
+      latestVersion: 'v1.1.0',
+      updateAvailable: false,
+      downloadUrl: 'https://github.com/tttdattt/mouse-deck/releases/latest',
+      error: null,
+    };
+  },
+
+  async installAppUpdate(): Promise<string> {
+    if (isTauriRuntime()) {
+      return await invoke<string>('install_app_update');
+    }
+    await new Promise((r) => setTimeout(r, 250));
+    return 'Opened release page';
   },
 };
 

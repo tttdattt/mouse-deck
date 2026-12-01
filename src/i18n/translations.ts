@@ -461,6 +461,83 @@ export interface Translations {
       sohReset: string;
     };
   };
+  overlay: {
+    sectionTitle: string;
+    enableTitle: string;
+    clickBehaviorTitle: string;
+    lockedLabel: string;
+    unlockedLabel: string;
+    monitorTitle: string;
+    monitorAria: string;
+    primaryBadge: string;
+    positionTitle: string;
+    anchors: {
+      'top-left': string;
+      'top-right': string;
+      'bottom-left': string;
+      'bottom-right': string;
+      custom: string;
+    };
+    minimapAria: string;
+    minimapHint: string;
+    posXLabel: string;
+    posYLabel: string;
+    appearanceTitle: string;
+    opacityLabel: string;
+    scaleLabel: string;
+    bgColorLabel: string;
+    bgColorPickerAria: string;
+    bgColorHexAria: string;
+    textColorLabel: string;
+    textColorPickerAria: string;
+    textColorHexAria: string;
+    showBorderLabel: string;
+    showBorderHint: string;
+    visibleTilesTitle: string;
+    tileNames: {
+      battery: string;
+      dpi: string;
+      polling: string;
+      mode: string;
+      profile: string;
+      connection: string;
+    };
+    layoutEditorTitle: string;
+    layoutEditorHint: string;
+    autoArrange: {
+      row: string;
+      column: string;
+      grid2: string;
+    };
+    frameSizeLabel: string;
+    emptyTilesHint: string;
+    resizeHandleAria: string;
+    hud: {
+      tileLabels: {
+        battery: string;
+        dpi: string;
+        polling: string;
+        mode: string;
+        profile: string;
+        connection: string;
+      };
+      sleep: string;
+      offline: string;
+      wired: string;
+      wireless: string;
+      modeOff: string;
+      modeHyper: string;
+      mode20k: string;
+      cycleDpiTitle: string;
+      cyclePollingTitle: string;
+      cycleModeTitle: string;
+      cycleProfileTitle: string;
+      hoverDetailRuntime: string;
+      hoverDetailCharge: string;
+      hoverDetailSoh: string;
+      hoverDetailCharging: string;
+    };
+  };
 }
 
 export const translations: Record<Language, Translations> = {
@@ -1010,7 +1087,7 @@ export const translations: Record<Language, Translations> = {
       help: {
         language: 'アプリ全体の表示言語（English / 日本語）を切り替えます。設定は自動で保存されます。',
         quickGuide: '初回起動時のウェルカムガイド（対応機種・Virtual BMS・トレイ常駐の案内）をいつでも再表示します。',
-        autoStart: 'PC起動時に MAYA DECK を自動で立ち上げます。',
+        autoStart: 'PC起動時に MOUSE DECK を自動で立ち上げます。',
         autoStartTray: 'ウィンドウを表示せず、タスクトレイに常駐した状態で静かに起動します。',
         autoStartMinimized: 'ウィンドウをタスクバーに最小化した状態で起動します。',
         trayResident:
@@ -1027,6 +1104,83 @@ export const translations: Record<Language, Translations> = {
           '全プロファイル（1〜3）、DPIステージ、ボタン割り当て、登録マクロを工場出荷時の初期状態に戻します。',
         sohReset:
           'バッテリー寿命（SOH）の推定学習が大きくずれた場合のみ、学習データだけを初期状態に戻します（設定やログファイルは消えません）。',
+      },
+    },
+    overlay: {
+      sectionTitle: 'デスクトップオーバーレイ',
+      enableTitle: 'オーバーレイを表示',
+      clickBehaviorTitle: 'クリック挙動',
+      lockedLabel: '固定（クリック透過）',
+      unlockedLabel: '解除（クリック操作可）',
+      monitorTitle: '表示モニター',
+      monitorAria: '表示モニター選択',
+      primaryBadge: 'メイン',
+      positionTitle: '表示位置',
+      anchors: {
+        'top-left': '左上',
+        'top-right': '右上',
+        'bottom-left': '左下',
+        'bottom-right': '右下',
+        custom: '自由位置',
+      },
+      minimapAria: 'モニター配置ミニマップ',
+      minimapHint: 'モニター内の点をドラッグして自由配置',
+      posXLabel: '横位置 (X)',
+      posYLabel: '縦位置 (Y)',
+      appearanceTitle: '見た目カスタム',
+      opacityLabel: '不透明度',
+      scaleLabel: '大きさ',
+      bgColorLabel: 'タイル背景色',
+      bgColorPickerAria: 'タイル背景色カラーピッカー',
+      bgColorHexAria: 'タイル背景色 HEX 入力',
+      textColorLabel: '文字色',
+      textColorPickerAria: '文字色カラーピッカー',
+      textColorHexAria: '文字色 HEX 入力',
+      showBorderLabel: '枠線を表示',
+      showBorderHint: 'オン時は文字色と同じ色が自動適用されます',
+      visibleTilesTitle: '表示タイル',
+      tileNames: {
+        battery: 'バッテリー',
+        dpi: 'DPI',
+        polling: 'Hz',
+        mode: 'モード',
+        profile: 'プロファイル',
+        connection: '接続状態',
+      },
+      layoutEditorTitle: 'カスタム配置エディター',
+      layoutEditorHint: 'タイルを枠内で自由にドラッグ配置できます（見た目・大きさが即時反映）',
+      autoArrange: {
+        row: '横1列',
+        column: '縦1列',
+        grid2: '2列グリッド',
+      },
+      frameSizeLabel: '枠サイズ',
+      emptyTilesHint: '上の表示タイルを 1 つ以上オンにすると配置プレビューが表示されます。',
+      resizeHandleAria: 'オーバーレイ枠サイズをドラッグして変更',
+      hud: {
+        tileLabels: {
+          battery: 'BAT',
+          dpi: 'DPI',
+          polling: 'HZ',
+          mode: 'MODE',
+          profile: 'PROF',
+          connection: 'LINK',
+        },
+        sleep: 'SLEEP',
+        offline: 'OFFLINE',
+        wired: '有線',
+        wireless: '2.4G',
+        modeOff: '標準',
+        modeHyper: '競技',
+        mode20k: '20K',
+        cycleDpiTitle: 'クリックで DPI ステージ切替',
+        cyclePollingTitle: 'クリックでポーリングレート切替',
+        cycleModeTitle: 'クリックでモード切替 (標準 → 競技 → 20K)',
+        cycleProfileTitle: 'クリックでプロファイル切替 (P1 → P2 → P3)',
+        hoverDetailRuntime: '残り稼働時間',
+        hoverDetailCharge: '満充電まで',
+        hoverDetailSoh: '健全度 (SOH)',
+        hoverDetailCharging: '充電中',
       },
     },
   },
@@ -1576,7 +1730,7 @@ export const translations: Record<Language, Translations> = {
       help: {
         language: 'Switches the interface language between English and Japanese. Saved automatically.',
         quickGuide: 'Reopens the welcome quick guide covering supported devices, Virtual BMS tooltips, and tray/taskbar features.',
-        autoStart: 'Automatically launches MAYA DECK when Windows starts.',
+        autoStart: 'Automatically launches MOUSE DECK when Windows starts.',
         autoStartTray: 'Starts silently in the system tray without opening the main window.',
         autoStartMinimized: 'Starts minimized to the Windows taskbar.',
         trayResident:
@@ -1593,6 +1747,83 @@ export const translations: Record<Language, Translations> = {
           'Resets all profiles (1–3), DPI stages, button bindings, and macro slots back to factory defaults.',
         sohReset:
           'Resets only the Battery Health (SOH) learning data if estimates drift significantly. Your mouse settings and CSV logs are preserved.',
+      },
+    },
+    overlay: {
+      sectionTitle: 'Desktop Overlay',
+      enableTitle: 'Show Desktop Overlay',
+      clickBehaviorTitle: 'Click Behavior',
+      lockedLabel: 'Locked (Click-through)',
+      unlockedLabel: 'Unlocked (Interactive)',
+      monitorTitle: 'Display Monitor',
+      monitorAria: 'Select display monitor',
+      primaryBadge: 'Primary',
+      positionTitle: 'Position',
+      anchors: {
+        'top-left': 'Top Left',
+        'top-right': 'Top Right',
+        'bottom-left': 'Bottom Left',
+        'bottom-right': 'Bottom Right',
+        custom: 'Custom',
+      },
+      minimapAria: 'Monitor placement minimap',
+      minimapHint: 'Drag indicator inside monitor for custom placement',
+      posXLabel: 'Horizontal (X)',
+      posYLabel: 'Vertical (Y)',
+      appearanceTitle: 'Appearance',
+      opacityLabel: 'Opacity',
+      scaleLabel: 'Scale',
+      bgColorLabel: 'Tile Background',
+      bgColorPickerAria: 'Tile background color picker',
+      bgColorHexAria: 'Tile background HEX color',
+      textColorLabel: 'Text Color',
+      textColorPickerAria: 'Text color picker',
+      textColorHexAria: 'Text HEX color',
+      showBorderLabel: 'Show Border',
+      showBorderHint: 'Automatically matches text color when enabled',
+      visibleTilesTitle: 'Visible Tiles',
+      tileNames: {
+        battery: 'Battery',
+        dpi: 'DPI',
+        polling: 'Hz',
+        mode: 'Mode',
+        profile: 'Profile',
+        connection: 'Connection',
+      },
+      layoutEditorTitle: 'Custom Layout Editor',
+      layoutEditorHint: 'Drag tiles freely inside the frame (appearance & scale update live)',
+      autoArrange: {
+        row: '1 Row',
+        column: '1 Column',
+        grid2: '2-Col Grid',
+      },
+      frameSizeLabel: 'Frame',
+      emptyTilesHint: 'Enable at least one tile above to preview and arrange.',
+      resizeHandleAria: 'Drag to resize overlay frame',
+      hud: {
+        tileLabels: {
+          battery: 'BAT',
+          dpi: 'DPI',
+          polling: 'HZ',
+          mode: 'MODE',
+          profile: 'PROF',
+          connection: 'LINK',
+        },
+        sleep: 'SLEEP',
+        offline: 'OFFLINE',
+        wired: 'Wired',
+        wireless: '2.4G',
+        modeOff: 'STD',
+        modeHyper: 'HYPER',
+        mode20k: '20K',
+        cycleDpiTitle: 'Click to cycle DPI stage',
+        cyclePollingTitle: 'Click to cycle polling rate',
+        cycleModeTitle: 'Click to cycle mode (STD → HYPER → 20K)',
+        cycleProfileTitle: 'Click to cycle profile (P1 → P2 → P3)',
+        hoverDetailRuntime: 'Est. Runtime',
+        hoverDetailCharge: 'Est. Full Charge',
+        hoverDetailSoh: 'Battery Health (SOH)',
+        hoverDetailCharging: 'Charging',
       },
     },
   },

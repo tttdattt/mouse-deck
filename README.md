@@ -1,119 +1,93 @@
-# MAYA DECK
+# MOUSE DECK
 
-**An unofficial, lightweight Windows desktop hub & real-time battery manager for the standard LAMZU MAYA (8K wireless).**
+**An unofficial, lightweight Windows desktop hub, customizable screen overlay & real-time Virtual BMS for gaming mice.**
 
-Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant settings sync, and a real-hardware calibrated Virtual Battery Management System (BMS) that automatically adapts to your mouse and usage style.
+Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant onboard settings sync, a customizable always-on-top Desktop Overlay, automatic GitHub Releases update notifications, and a real-hardware calibrated Virtual Battery Management System (BMS).
 
-> **日本語の説明はページ後半にあります** → [日本語 README](#maya-deck-日本語)
+> **日本語の説明はページ後半にあります** → [日本語 README](#mouse-deck-日本語)
 
 ---
 
 ## Download (Windows 10 / 11 x64)
 
-1. Open the [**Latest Release**](https://github.com/tttdattt/maya-deck/releases/latest) page.
-2. Download `MAYA-DECK-v1.0.0-win-x64.exe` and double-click to launch (no installation required).
+1. Open the [**Latest Release**](https://github.com/tttdattt/mouse-deck/releases/latest) page.
+2. Download `MOUSE-DECK-v1.1.0-win-x64.exe` and double-click to launch (no installation required).
 
 > **Note**: Because this is an unsigned indie open-source app, Windows Defender SmartScreen may show a warning on first launch. Click **More info → Run anyway** if you trust the build, or build from source below.
 
 ---
 
-## Key Features
+## Supported Mice (Auto-Detected)
 
-### Mouse Configuration
-- **DPI Stages**: Configure up to 6 DPI stages, active stage switching, and custom stage colors.
-- **Sensor & Performance**: Polling rate (`125 Hz` – `8000 Hz`), Lift-Off Distance (LOD), Motion Sync, High-Speed Mode, 20K FPS, Angle Snapping, Ripple Control, Debounce Time, and Sleep Timer.
-- **Buttons & Macros**: Remap mouse buttons and create/edit custom keyboard/mouse macros.
-
-### Real-Hardware Calibrated Virtual BMS (V16)
-Standard wireless mice only report coarse 1% battery steps with non-linear LiPo voltage curves. MAYA DECK runs a physics-based Virtual BMS in Rust that learns automatically as you use your mouse:
-- **Remaining Runtime Estimation**: Continuously adapts to your personal active/idle ratio and polling rate.
-- **Automatic Capacity Learning (Kalman Filter)**: Adapts to your individual battery's real capacity over normal discharge cycles — whether brand-new or aged.
-- **Charge Time (ETA) Learning**: Automatically learns your USB port / charger speed to estimate time to `100%` or a custom target `%`.
-- **Battery Health (SOH)**: Real-hardware calibrated for `8000 Hz / High-Speed ON / 20K FPS ON` (appears automatically once enough mid-band discharge data is collected).
-
-### Desktop Integration & UI
-- **System Tray & Taskbar Widget**: Live battery percentage and status directly in the Windows tray / taskbar.
-- **OSD Overlay & Alerts**: Optional on-screen notifications for DPI changes and low-battery warnings.
-- **Bilingual UI**: Switch between **English** and **Japanese** anytime in `Settings → Language`.
+- **Original LAMZU MAYA (OG / V1 · 8K Receiver & Wired USB)**:
+  - Full configuration (up to 30,000 DPI, 8,000 Hz wireless / 1,000 Hz wired, LOD, Motion Sync, Hyper Mode, 20K FPS, Angle Tuning, Debounce, Buttons, 30 Macros)
+  - Real-hardware calibrated Virtual BMS (V16) with Kalman capacity learning, Charge ETA, and Battery Health (SOH) on `8000 Hz / Hyper / 20K`
+- **Attack Shark X11 (Standard · PAW3311 · 2.4GHz Receiver & Wired USB-C)**:
+  - PAW3311 DPI codec (`50–22,000 DPI`, per-stage RGB colors), `125–1,000 Hz` polling rate, Angle Snapping, Ripple Control, Debounce, Sleep Timer, main button remapping, and live Interrupt-IN (`0x03`) battery & DPI events
+- **Other Models** (e.g., **MAYA V2**, MAYA X, Atlantis): **Not supported (compatibility not verified)**.
 
 ---
 
-## Supported Hardware
+## Key Features
 
-- **Verified**: Standard **LAMZU MAYA** (300 mAh battery, 8K wireless receiver / USB wired).
-- **Other Models** (e.g., **MAYA V2**, MAYA X, MAYA Fnatic, Atlantis): **Not supported (compatibility not verified)**. USB PIDs, HID protocols, or battery capacities may differ.
+### Customizable Desktop Overlay (Always-on-Top HUD)
+- Place a sleek HUD on **any connected monitor** using 4-corner presets or the interactive minimap (`Settings → Desktop Overlay`).
+- Freely arrange 6 toggleable tiles (`Battery`, `DPI`, `Hz`, `Mode`, `Profile`, `Connection`) inside a scalable frame, or use **Auto-Arrange** (`1-Row`, `1-Column`, `2-Column Grid`).
+- Customize **Opacity**, **Scale**, **Tile Background Color**, **Text Color**, and **Border ON/OFF** (border automatically matches text color).
+- **Locked (Click-Through)** mode lets mouse clicks pass straight through to your game; **Unlocked** mode lets you click `DPI / Hz / Mode / Profile` to cycle settings and hover `Battery` for an auto-positioned detail popout.
+
+### Real-Hardware Calibrated Virtual BMS (V16)
+- Continuously adapts remaining runtime to your personal active/idle ratio and polling rate.
+- Learns real battery capacity (Kalman filter) and USB charging speed (Charge ETA) automatically.
+
+### App & Mouse Guides + Auto-Updates
+- **Dual Built-in Guide**: Includes both an **App Guide** and a **Per-Mouse Hardware Guide** that automatically matches your connected mouse.
+- **Auto-Update Notifications**: Automatically checks GitHub Releases for new versions (toggleable ON/OFF in `Settings → App Updates`) with one-click check & update.
+- **Bilingual UI**: Switch between **English** and **Japanese** anytime in `Settings → Language`.
 
 ---
 
 ## Build from Source
 
-### Prerequisites
-- [Node.js](https://nodejs.org/) (v20+)
-- [Rust](https://www.rust-lang.org/) (stable)
-- Windows 10/11 with WebView2 Runtime
-
-### Commands
 ```bash
 npm install
-
-# Development mode
-npm run tauri dev
-
-# Release build (standalone .exe)
-npx tauri build --no-bundle
+npm run tauri dev          # Development mode
+npx tauri build --no-bundle # Standalone release .exe
 ```
-The compiled executable will be output to `src-tauri/target/release/lamzu-maya-hub.exe`.
-
-### Run Tests
-```bash
-# Frontend tests
-npx tsx --test src/utils/formatTime.test.ts src/services/mouseApi.test.ts
-
-# Rust BMS & HID unit tests
-cd src-tauri && cargo test --lib
-```
-
----
 
 ## Disclaimer & License
 
-This project is an **unofficial community-made tool** and is not affiliated with, endorsed by, or supported by LAMZU. Use at your own risk.
-
+This project is an **unofficial community-made tool** and is not affiliated with LAMZU or Attack Shark. Use at your own risk.  
 Released under the [MIT License](./LICENSE).
 
 ---
 
-# MAYA DECK（日本語）
+# MOUSE DECK（日本語）
 
-**標準版 LAMZU MAYA（8K ワイヤレス対応）向けの非公式・軽量 Windows デスクトップ管理アプリです。**
+**ゲーミングマウス向けの非公式・軽量 Windows デスクトップ管理アプリ＆カスタムオーバーレイ＆仮想バッテリー管理（BMS）ツールです。**
 
-**Tauri v2 + React + Rust** で動作し、USB HID 通信による各種設定変更と、実機計測でキャリブレーションされた **仮想バッテリー管理システム（Virtual BMS）** による高精度な残り時間・充電時間・劣化度（SOH）予測を備えています。
+**Tauri v2 + React + Rust** で動作し、USB HID 通信によるオンボード設定、自由配置デスクトップオーバーレイ、実測キャリブレーション済み仮想 BMS、最新バージョン自動通知機能を備えています。
+
+## 対応マウス（接続するだけで自動判別）
+
+- **初代 LAMZU MAYA（無印 / 8K レシーバー＆有線）**: フル設定（最大 30,000 DPI・8,000 Hz・Hyper / 20K FPS・LOD・Motion Sync・ボタン＆マクロ）＋ 実測キャリブレーション済み仮想 BMS（SOH 対応）
+- **Attack Shark X11（PAW3311 / 2.4GHz レシーバー＆有線 USB-C）**: PAW3311 DPI（50〜22,000 DPI）・ステージ別カラー・125〜1,000 Hz・アングルスナップ・リップル制御・デバウンス・ボタン設定・リアルタイムバッテリー＆DPI イベント受信
+- **その他のモデル（新型 MAYA V2・MAYA X など）**: **未対応（実機での互換性は未確認）**です。
 
 ## ダウンロード・使い方（Windows 10 / 11 64bit）
 
-1. [**Releases（最新リリース）**](https://github.com/tttdattt/maya-deck/releases/latest) を開きます。
-2. `MAYA-DECK-v1.0.0-win-x64.exe` をダウンロードしてダブルクリックで起動します（インストール不要）。
-3. 日本語表示にする場合は、アプリ内の **`Settings → Language`** から **日本語** を選択してください。
-
-> ※ 個人開発の未署名アプリのため、初回起動時に Windows の SmartScreen 警告が表示される場合があります。内容を確認のうえ「詳細情報 → 実行」で起動するか、ソースコードからご自身でビルドしてください。
+1. [**Releases（最新リリース）**](https://github.com/tttdattt/mouse-deck/releases/latest) を開きます。
+2. `MOUSE-DECK-v1.1.0-win-x64.exe` をダウンロードしてダブルクリックで起動します（インストール不要）。
+3. 日本語表示はアプリ内の **`Settings → Language`** から **日本語** を選択してください。
 
 ## 主な機能
 
-- **マウス設定**: DPI ステージ（最大6段階）・ポーリングレート（最大 8000 Hz）・LOD・Motion Sync・ハイスピード / 20K FPS・アングルスナップ・リップル制御・デバウンス・スリープ時間
-- **ボタン割り当て & マクロ**: 各ボタンのリマップとマクロ作成・編集
-- **自動学習つき仮想 BMS（V16）**:
-  - **残り稼働時間の高精度予測**: 使う人の操作頻度やスリープ比率に合わせて自動適応します。
-  - **個体差の自動学習（カルマンフィルタ）**: 新品でも少し劣化した個体でも、普段どおり使っているだけでそのマウスの実容量を自動学習します。
-  - **充電完了までの残り時間（Charge ETA）**: 繋いでいる USB ポートや充電器の速度を自動学習します。
-  - **バッテリー健全度（SOH）**: 実機キャリブレーション済みの `8000Hz / ハイスピード ON / 20K ON` 環境で一定量放電すると、劣化度（%）が自動表示されます。
-- **Windows 常駐機能**: システムトレイ残量表示・タスクバーウィジェット・DPI 変更 OSD・低バッテリー通知
-
-## 対応機種
-
-- **動作確認済み**: 標準版 **LAMZU MAYA**（300 mAh / 8K レシーバー・有線接続）
-- **その他のモデル（新型 MAYA V2・MAYA X など）**: **未対応（実機での互換性は未確認）**です。USB ID・通信仕様・バッテリー容量が異なる可能性があり、動作保証外となります。
+- **自由配置デスクトップオーバーレイ**: 好きなモニターの 4 隅またはミニマップ上の自由位置に配置可能。不透明度・サイズ・背景色・文字色・枠線 ON/OFF、タイルの自由配置＆自動整列、固定（クリック透過）／解除（クリック切替＆バッテリーホバー詳細）に対応。
+- **自動学習つき仮想 BMS（V16）**: 残り稼働時間・充電完了予想時間（Charge ETA）・個体容量・SOH 劣化度を自動学習。
+- **アプリガイド ＆ マウス別ガイド**: 接続中のマウスに合わせた専用ガイドとアプリ共通ガイドを内蔵。
+- **最新バージョン確認 ＆ アップデート通知**: GitHub Releases の新バージョンを自動チェックして通知（ON/OFF 可能）。
 
 ## 免責事項・ライセンス
 
-本アプリは個人が作成した**非公式ツール**であり、LAMZU 社とは一切関係ありません。ご利用は自己責任でお願いいたします。  
+本アプリは個人が作成した**非公式ツール**であり、各メーカーとは一切関係ありません。ご利用は自己責任でお願いいたします。  
 ライセンスは [MIT License](./LICENSE) です。
