@@ -247,16 +247,17 @@ pub fn sync_overlay_window_with_hover(
                 let r = ((lx + lw) * dpi_scale).ceil() as i32;
                 let b = ((ly + lh) * dpi_scale).ceil() as i32;
                 rects.push((l, top, r, b));
-
-                if battery_hovered && t.id == "battery" {
-                    // Temporarily include popover area around the battery tile while hovered
-                    let pad = 260.0;
-                    let pl = ((lx - pad).max(0.0) * dpi_scale).floor() as i32;
-                    let pt = ((ly - 180.0).max(0.0) * dpi_scale).floor() as i32;
-                    let pr = ((lx + lw + pad).min(mon_w) * dpi_scale).ceil() as i32;
-                    let pb = ((ly + lh + 180.0).min(mon_h) * dpi_scale).ceil() as i32;
-                    rects.push((pl, pt, pr, pb));
-                }
+            }
+            if battery_hovered {
+                // Temporarily include generous popover area around the entire overlay bounds while hovered
+                // so the battery detail card is never clipped regardless of anchor or language width.
+                let pad_x = 280.0;
+                let pad_y = 200.0;
+                let pl = ((anchor_x - pad_x).max(0.0) * dpi_scale).floor() as i32;
+                let pt = ((anchor_y - pad_y).max(0.0) * dpi_scale).floor() as i32;
+                let pr = ((anchor_x + scaled_w + pad_x).min(mon_w) * dpi_scale).ceil() as i32;
+                let pb = ((anchor_y + scaled_h + pad_y).min(mon_h) * dpi_scale).ceil() as i32;
+                rects.push((pl, pt, pr, pb));
             }
             win_rgn::apply_rects_region(raw_hwnd, &rects);
         }

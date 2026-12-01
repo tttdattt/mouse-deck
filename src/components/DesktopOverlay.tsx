@@ -201,34 +201,75 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
     }
   };
 
+  const batteryTile = enabledTiles.find((tile) => tile.id === 'battery');
+  const batLeft = Math.round((batteryTile ? batteryTile.x - offsetX : 0) * overlay.scale);
+  const batTop = Math.round((batteryTile ? batteryTile.y - offsetY : 0) * overlay.scale);
+  const batRight = batLeft + Math.round(OVERLAY_TILE_WIDTH * overlay.scale);
+  const batBottom = batTop + Math.round(OVERLAY_TILE_HEIGHT * overlay.scale);
+
+  const POPOVER_SAFE_WIDTH = 240;
+  const POPOVER_SAFE_HEIGHT = chargeTargetText ? 68 : 46;
+
   const popoverPositionStyle: React.CSSProperties = (() => {
-    switch (popoverDir) {
-      case 'top':
-        return {
-          bottom: 'calc(100% + 8px)',
-          ...(popoverAlign === 'end' ? { right: 0 } : { left: 0 }),
-          transformOrigin: popoverAlign === 'end' ? 'bottom right' : 'bottom left',
-        };
-      case 'left':
-        return {
-          right: 'calc(100% + 8px)',
-          ...(popoverAlign === 'end' ? { bottom: 0 } : { top: 0 }),
-          transformOrigin: popoverAlign === 'end' ? 'bottom right' : 'top right',
-        };
-      case 'right':
-        return {
-          left: 'calc(100% + 8px)',
-          ...(popoverAlign === 'end' ? { bottom: 0 } : { top: 0 }),
-          transformOrigin: popoverAlign === 'end' ? 'bottom left' : 'top left',
-        };
-      case 'bottom':
-      default:
-        return {
-          top: 'calc(100% + 8px)',
-          ...(popoverAlign === 'end' ? { right: 0 } : { left: 0 }),
-          transformOrigin: popoverAlign === 'end' ? 'top right' : 'top left',
-        };
+    if (popoverDir === 'top' || popoverDir === 'bottom') {
+      const verticalEdge =
+        popoverDir === 'top'
+          ? { bottom: 'calc(100% + 8px)' }
+          : { top: 'calc(100% + 8px)' };
+      const verticalOrigin = popoverDir === 'top' ? 'bottom' : 'top';
+
+      let horizontalStyle: Pick<React.CSSProperties, 'left' | 'right'>;
+      let horizontalOrigin: 'left' | 'right';
+
+      if (batLeft + POPOVER_SAFE_WIDTH <= scaledWidth) {
+        horizontalStyle = { left: `${Math.max(0, batLeft)}px` };
+        horizontalOrigin = 'left';
+      } else if (batRight >= POPOVER_SAFE_WIDTH) {
+        horizontalStyle = { right: `${Math.max(0, scaledWidth - batRight)}px` };
+        horizontalOrigin = 'right';
+      } else if (popoverAlign === 'end') {
+        horizontalStyle = { right: '0px' };
+        horizontalOrigin = 'right';
+      } else {
+        horizontalStyle = { left: `${Math.max(0, batLeft)}px` };
+        horizontalOrigin = 'left';
+      }
+
+      return {
+        ...verticalEdge,
+        ...horizontalStyle,
+        transformOrigin: `${verticalOrigin} ${horizontalOrigin}`,
+      };
     }
+
+    const horizontalEdge =
+      popoverDir === 'left'
+        ? { right: 'calc(100% + 8px)' }
+        : { left: 'calc(100% + 8px)' };
+    const horizontalOrigin = popoverDir === 'left' ? 'right' : 'left';
+
+    let verticalStyle: Pick<React.CSSProperties, 'top' | 'bottom'>;
+    let verticalOrigin: 'top' | 'bottom';
+
+    if (batTop + POPOVER_SAFE_HEIGHT <= scaledHeight) {
+      verticalStyle = { top: `${Math.max(0, batTop)}px` };
+      verticalOrigin = 'top';
+    } else if (batBottom >= POPOVER_SAFE_HEIGHT) {
+      verticalStyle = { bottom: `${Math.max(0, scaledHeight - batBottom)}px` };
+      verticalOrigin = 'bottom';
+    } else if (popoverAlign === 'end') {
+      verticalStyle = { bottom: '0px' };
+      verticalOrigin = 'bottom';
+    } else {
+      verticalStyle = { top: `${Math.max(0, batTop)}px` };
+      verticalOrigin = 'top';
+    }
+
+    return {
+      ...horizontalEdge,
+      ...verticalStyle,
+      transformOrigin: `${verticalOrigin} ${horizontalOrigin}`,
+    };
   })();
 
   const popoverMotionOffset =
@@ -295,7 +336,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
           };
 
           const tileContent = (
-            <div className="w-full h-full px-2.5 flex items-center justify-between gap-2 min-w-0">
+            <div className="w-full h-full px-2.5 flex items-center justify-center gap-2 min-w-0">
               <div className="flex items-center gap-1.5 min-w-0 shrink-0">
                 {tile.id === 'dpi' && activeStage && (
                   <span
@@ -404,15 +445,15 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
               color: overlay.textColor,
               border: hoverCardBorder,
             }}
-            className="absolute z-30 min-w-[212px] px-3 py-2.5 pointer-events-auto space-y-2"
+            className="absolute z-30 w-max min-w-[228px] px-3.5 py-2.5 pointer-events-auto space-y-2"
           >
             <div className="flex items-baseline justify-between gap-4">
-              <span className="text-[11px] opacity-70 whitespace-nowrap">
+              <span className="text-[11px] opacity-70 whitespace-nowrap shrink-0">
                 {isChargeMode
                   ? t.overlay.hud.hoverDetailCharge
                   : t.overlay.hud.hoverDetailRuntime}
               </span>
-              <span className="font-mono tabular-nums text-xs font-medium whitespace-nowrap">
+              <span className="font-mono tabular-nums text-xs font-medium whitespace-nowrap shrink-0">
                 {isOffline
                   ? t.overlay.hud.offline
                   : isChargeMode
