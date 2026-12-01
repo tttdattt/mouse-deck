@@ -435,7 +435,6 @@ export interface Translations {
       taskbarShowBattery: string;
       taskbarShowDpi: string;
       taskbarShowPolling: string;
-      osdEnabled: string;
     };
     chargeTargetTitle: string;
     chargeTargetValueLabel: string;
@@ -513,6 +512,7 @@ export interface Translations {
     opacityLabel: string;
     scaleLabel: string;
     bgColorLabel: string;
+    showBackgroundHelp: string;
     bgColorPickerAria: string;
     bgColorHexAria: string;
     textColorLabel: string;
@@ -568,8 +568,6 @@ export interface Translations {
       cycleProfileTitle: string;
       hoverDetailRuntime: string;
       hoverDetailCharge: string;
-      hoverDetailSoh: string;
-      hoverDetailCharging: string;
     };
   };
 }
@@ -1107,7 +1105,6 @@ export const translations: Record<Language, Translations> = {
         taskbarShowBattery: 'バッテリー',
         taskbarShowDpi: 'DPI',
         taskbarShowPolling: 'ポーリングレート',
-        osdEnabled: 'ゲーム中 OSD',
       },
       chargeTargetTitle: '目標充電までの時間予測',
       chargeTargetValueLabel: '目標残量',
@@ -1117,9 +1114,9 @@ export const translations: Record<Language, Translations> = {
       wiredDisconnected: '有線: 未接続',
       simulateWiredTitle: 'クリックで有線接続状態を切替',
       dongleFwTitle: '2.4GHz ドングルファームウェア',
-      dongleConnected: '8Kレシーバー: 接続中',
-      dongleDisconnected: '8Kレシーバー: 未接続',
-      simulateDongleTitle: 'クリックで 8K レシーバー接続状態を切替',
+      dongleConnected: '2.4GHz レシーバー: 接続中',
+      dongleDisconnected: '2.4GHz レシーバー: 未接続',
+      simulateDongleTitle: 'クリックで 2.4GHz レシーバー接続状態を切替',
       pairingTitle: '2.4GHz ドングル・ペアリング',
       pairingSearching: 'ドングルを検索中...',
       pairingStart: 'ペアリング開始',
@@ -1194,6 +1191,8 @@ export const translations: Record<Language, Translations> = {
       opacityLabel: '不透明度',
       scaleLabel: '大きさ',
       bgColorLabel: '背景色',
+      showBackgroundHelp:
+        'オフにするとタイル背景が透明（背景なし）になり、カラー選択が折りたたまれます。',
       bgColorPickerAria: 'タイル背景色カラーピッカー',
       bgColorHexAria: 'タイル背景色 HEX 入力',
       textColorLabel: '文字色',
@@ -1251,8 +1250,6 @@ export const translations: Record<Language, Translations> = {
         cycleProfileTitle: 'クリックでプロファイル切替',
         hoverDetailRuntime: '残り稼働時間',
         hoverDetailCharge: '満充電まで',
-        hoverDetailSoh: '健全度',
-        hoverDetailCharging: '充電中',
       },
     },
   },
@@ -1279,7 +1276,7 @@ export const translations: Record<Language, Translations> = {
       loadingTitle: 'Loading device state...',
       loadingSub: 'Syncing hardware status and configuration',
       disconnectedTitle: 'Mouse Not Connected',
-      disconnectedSub: 'Please check your 8K receiver or USB cable connection',
+      disconnectedSub: 'Please check your receiver or USB cable connection',
       simulateReconnectTitle: 'Click to simulate reconnect',
     },
     header: {
@@ -1788,7 +1785,6 @@ export const translations: Record<Language, Translations> = {
         taskbarShowBattery: 'Battery',
         taskbarShowDpi: 'DPI',
         taskbarShowPolling: 'Polling Rate',
-        osdEnabled: 'In-Game OSD',
       },
       chargeTargetTitle: 'Target Charge ETA',
       chargeTargetValueLabel: 'Target Level',
@@ -1798,9 +1794,9 @@ export const translations: Record<Language, Translations> = {
       wiredDisconnected: 'Wired: Disconnected',
       simulateWiredTitle: 'Click to toggle simulated wired USB connection',
       dongleFwTitle: '2.4GHz Dongle Firmware',
-      dongleConnected: '8K Receiver: Connected',
-      dongleDisconnected: '8K Receiver: Disconnected',
-      simulateDongleTitle: 'Click to toggle simulated 8K receiver connection',
+      dongleConnected: '2.4GHz Receiver: Connected',
+      dongleDisconnected: '2.4GHz Receiver: Disconnected',
+      simulateDongleTitle: 'Click to toggle simulated 2.4GHz receiver connection',
       pairingTitle: '2.4GHz Dongle Pairing',
       pairingSearching: 'Searching dongle...',
       pairingStart: 'Start Pairing',
@@ -1875,6 +1871,8 @@ export const translations: Record<Language, Translations> = {
       opacityLabel: 'Opacity',
       scaleLabel: 'Scale',
       bgColorLabel: 'Background',
+      showBackgroundHelp:
+        'Turn off to render tiles with a transparent background and collapse the color controls.',
       bgColorPickerAria: 'Tile background color picker',
       bgColorHexAria: 'Tile background HEX color',
       textColorLabel: 'Text Color',
@@ -1932,8 +1930,6 @@ export const translations: Record<Language, Translations> = {
         cycleProfileTitle: 'Click to cycle profile',
         hoverDetailRuntime: 'Est. Runtime',
         hoverDetailCharge: 'Est. Full Charge',
-        hoverDetailSoh: 'Health',
-        hoverDetailCharging: 'Charging',
       },
     },
   },

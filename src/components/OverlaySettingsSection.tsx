@@ -1087,9 +1087,15 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 items-start">
                       <div className="space-y-2.5">
                         <div className="min-h-[24px] flex items-center justify-between gap-4">
-                          <span className="block text-xs text-[#8E8E96]">
-                            {t.overlay.bgColorLabel}
-                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="block text-xs text-[#8E8E96]">
+                              {t.overlay.bgColorLabel}
+                            </span>
+                            <HelpTooltip
+                              text={t.overlay.showBackgroundHelp}
+                              label={t.overlay.bgColorLabel}
+                            />
+                          </div>
                           <button
                             type="button"
                             role="switch"

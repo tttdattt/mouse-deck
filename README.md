@@ -11,7 +11,7 @@ Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant on
 ## Download (Windows 10 / 11 x64)
 
 1. Open the [**Latest Release**](https://github.com/tttdattt/mouse-deck/releases/latest) page.
-2. Download `MOUSE-DECK-v1.1.0-win-x64.exe` and double-click to launch (no installation required).
+2. Download `MOUSE-DECK-v1.1.2-win-x64.exe` and double-click to launch (no installation required).
 
 > **Note**: Because this is an unsigned indie open-source app, Windows Defender SmartScreen may show a warning on first launch. Click **More info → Run anyway** if you trust the build, or build from source below.
 
@@ -32,9 +32,9 @@ Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant on
 
 ### Customizable Desktop Overlay (Always-on-Top HUD)
 - Place a sleek HUD on **any connected monitor** using 4-corner presets or the interactive minimap (`Settings → Desktop Overlay`).
-- Freely arrange 6 toggleable tiles (`Battery`, `DPI`, `Hz`, `Mode`, `Profile`, `Connection`) inside a scalable frame, or use **Auto-Arrange** (`1-Row`, `1-Column`, `2-Column Grid`).
-- Customize **Opacity**, **Scale**, **Tile Background Color**, **Text Color**, and **Border ON/OFF** (border automatically matches text color).
-- **Locked (Click-Through)** mode lets mouse clicks pass straight through to your game; **Unlocked** mode lets you click `DPI / Hz / Mode / Profile` to cycle settings and hover `Battery` for an auto-positioned detail popout.
+- Freely arrange 6 toggleable tiles (`Battery`, `DPI`, `Hz`, `Mode`, `Profile`, `Connection`) inside a 4-corner resizable frame with toggleable **Auto-Arrange** overlap prevention, or snap with **Auto-Layout** (`1-Row`, `1-Column`, `2-Column Grid`).
+- Customize **Opacity**, **Scale**, **Tile Background ON/OFF (transparent mode)**, **Text Color**, and **Border ON/OFF** (border automatically matches text color).
+- **Locked (Click-Through)** mode passes clicks straight through to your game; **Unlocked** mode clips the Win32 hitbox strictly to enabled tiles (`SetWindowRgn`), letting you click `DPI / Hz / Mode / Profile` and hover `Battery` for runtime / charge ETA without blocking empty desktop space.
 
 ### Real-Hardware Calibrated Virtual BMS (V16)
 - Continuously adapts remaining runtime to your personal active/idle ratio and polling rate.
@@ -51,7 +51,7 @@ Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant on
 
 ```bash
 npm install
-npm run tauri dev          # Development mode
+npx tauri dev               # Development mode
 npx tauri build --no-bundle # Standalone release .exe
 ```
 
@@ -77,12 +77,12 @@ Released under the [MIT License](./LICENSE).
 ## ダウンロード・使い方（Windows 10 / 11 64bit）
 
 1. [**Releases（最新リリース）**](https://github.com/tttdattt/mouse-deck/releases/latest) を開きます。
-2. `MOUSE-DECK-v1.1.0-win-x64.exe` をダウンロードしてダブルクリックで起動します（インストール不要）。
+2. `MOUSE-DECK-v1.1.2-win-x64.exe` をダウンロードしてダブルクリックで起動します（インストール不要）。
 3. 日本語表示はアプリ内の **`Settings → Language`** から **日本語** を選択してください。
 
 ## 主な機能
 
-- **自由配置デスクトップオーバーレイ**: 好きなモニターの 4 隅またはミニマップ上の自由位置に配置可能。不透明度・サイズ・背景色・文字色・枠線 ON/OFF、タイルの自由配置＆自動整列、固定（クリック透過）／解除（クリック切替＆バッテリーホバー詳細）に対応。
+- **自由配置デスクトップオーバーレイ**: 好きなモニターの 4 隅またはミニマップ上の自由位置に配置可能。4 隅リサイズ・自動配列（重なり防止）・不透明度・サイズ・タイル背景 ON/OFF（透明背景）・文字色・枠線 ON/OFF に対応。固定（クリック透過）／解除（タイル本体のみクリック反応＆バッテリーホバーで残り時間/充電予想時間表示）を切り替え可能。
 - **自動学習つき仮想 BMS（V16）**: 残り稼働時間・充電完了予想時間（Charge ETA）・個体容量・SOH 劣化度を自動学習。
 - **アプリガイド ＆ マウス別ガイド**: 接続中のマウスに合わせた専用ガイドとアプリ共通ガイドを内蔵。
 - **最新バージョン確認 ＆ アップデート通知**: GitHub Releases の新バージョンを自動チェックして通知（ON/OFF 可能）。

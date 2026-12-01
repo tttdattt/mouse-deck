@@ -56,7 +56,7 @@ function toCanonicalSection(section?: GuideSectionId): CanonicalSectionId {
 function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleContent {
   if (lang === 'ja') {
     const isX11 = deviceKind === 'attack-shark-x11';
-    const deviceLabel = isX11 ? 'ATTACK SHARK X11' : 'LAMZU MAYA';
+    const deviceLabel = isX11 ? 'ATTACK SHARK X11' : '初代 LAMZU MAYA';
 
     const commonSections: GuideSectionContent[] = [
       {
@@ -65,6 +65,11 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
         title: 'アプリ概要・基本操作',
         lead: `MOUSE DECK は、接続中の ${deviceLabel} を軽量かつ快適に管理できるデスクトップハブです。`,
         entries: [
+          {
+            heading: '対応マウスの自動判別',
+            tag: '初代 LAMZU MAYA / Attack Shark X11',
+            body: '初代 LAMZU MAYA（8K レシーバー対応）と Attack Shark X11（PAW3311）の自動判別に対応しています。接続したマウスに応じて操作項目・ポーリングレート選択肢・専用ガイドが自動で切り替わります。',
+          },
           {
             heading: '5 タブ構成と統合ホーム画面',
             tag: 'ホーム | ボタン | マクロ | バッテリー | 設定',
@@ -78,7 +83,7 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
           {
             heading: '表示言語・アップデート・ガイド',
             tag: '設定 → 一般 ＆ アプリ',
-            body: 'アプリ全体の表示言語は「設定 → 表示言語」からいつでも English / 日本語 に切り替えできます。同じセクションからアプリのアップデート確認や通知の ON/OFF、クイックガイド・ユーザーガイドの再表示も行えます。',
+            body: 'アプリ全体の表示言語は「設定 → 表示言語」からいつでも English / 日本語 に切り替えできます。同じセクションから Git タグ連動のバージョン確認・ワンクリック更新・起動時のアップデート通知 ON/OFF、クイックガイド・ユーザーガイドの再表示も行えます。',
           },
         ],
       },
@@ -86,12 +91,12 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
         id: 'bms',
         navLabel: 'バッテリー診断',
         title: 'Virtual BMS・バッテリー診断',
-        lead: 'ホームタブ上部のバッテリー概要で残り時間と精密残量をすぐ確認でき、バッテリータブでは消費電流・寿命・使用状況ログまで詳しく確認できます。',
+        lead: '実機キャリブレーション済み（V16）の電力モデルを搭載。ホームタブ上部のバッテリー概要で残り時間と精密残量をすぐ確認でき、バッテリータブでは消費電流・寿命・使用状況ログまで詳しく確認できます。',
         entries: [
           {
             heading: '精密バッテリー残量と本体表示の違い',
-            tag: 'ホーム ＆ バッテリー',
-            body: 'マウス本体の残量報告は負荷による電圧変動が大きく粗い整数刻みです。Virtual BMS はアクティブ・アイドル・スリープ時の消費電流を連続積算し、本体％の合間を 0.01% 単位で滑らかに推定します。',
+            tag: '実機校正 V16 · ホーム ＆ バッテリー',
+            body: 'マウス本体の残量報告は負荷による電圧変動が大きく粗い整数刻みです。実機キャリブレーション済み（V16）の Virtual BMS がアクティブ・アイドル・スリープ時の消費電流を連続積算し、本体％の合間を 0.01% 単位で滑らかに推定します。',
           },
           {
             heading: '推定残り駆動時間の予測ロジック',
@@ -105,7 +110,7 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
           },
           {
             heading: '充電時間予測・通知・目標充電',
-            tag: '設定 → トレイ ＆ 通知',
+            tag: '設定 → トレイ ＆ タスクバー・通知',
             body: '有線充電中は満充電までの残り時間を予測します。「目標充電までの時間予測」を ON にすると任意の目標残量（50〜99%）までの予測も表示でき、低残量通知や満充電通知も設定タブから管理できます。',
           },
         ],
@@ -129,16 +134,17 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
           {
             heading: 'トレイ常駐・タスクバー設定・OSD',
             tag: '設定 → トレイ ＆ タスクバー・通知',
-            body: 'ウィンドウを閉じても裏で監視を続けるトレイ常駐、通知領域の残量アイコン、タスクバー設定（バッテリー・DPI・ポーリングレート・モード切替）、ゲーム中 OSD 通知をそれぞれ個別に切り替えできます。',
+            body: 'ウィンドウを閉じても裏で監視を続けるトレイ常駐、通知領域の残量アイコン、折りたたみアコーディオン式のタスクバー設定（展開してバッテリー・DPI・ポーリングレート・モード切替を選択）、ゲーム中 OSD 通知をそれぞれ個別に切り替えできます。',
           },
           {
             heading: 'デスクトップオーバーレイ HUD',
             tag: '設定 → デスクトップオーバーレイ',
-            body: '画面上にバッテリー・DPI・Hz・モード・プロファイル・接続状態を常時表示できます。',
+            body: '画面上にバッテリー・DPI・Hz・モード・プロファイル・接続状態を常時表示できます。詳細設定は折りたたみアコーディオン式で、必要なときだけ開いて編集できます。',
             bullets: [
-              'クリック挙動：「固定」はゲームやデスクトップへ完全クリック透過、「解除」は各タイルクリックで設定切替＆バッテリーホバー詳細を表示します。',
-              'カスタム配置エディター：枠内でタイルをドラッグ移動し、枠の四隅ハンドルからサイズ調整できます。「自動配列」をオンにすると重なりを自動で回避します。',
-              '実オーバーレイでは有効タイル以外の余白は常にクリック透過になるため、画面操作を邪魔しません。',
+              'クリック挙動：「固定」はゲームやデスクトップへ完全クリック透過。「解除」はタイルクリックで DPI・Hz・モード・プロファイルを切替でき、バッテリータイルにカーソルを合わせると残り時間・充電予想時間を確認できます。',
+              'カスタム配置エディター：枠内でタイルをドラッグ移動でき、枠の四隅ハンドルからサイズ調整可能。「自動配列（重なり防止）」の ON/OFF にも対応しています。',
+              '見た目カスタマイズ：不透明度・大きさ・文字色・枠線に加え、「背景色」の ON/OFF トグルで背景をオフにするとタイル背景が透明（背景なし）になります。',
+              '余白透過：解除モードでも反応するのはタイル本体のみで、周囲の余白は常にデスクトップへクリック透過します。',
             ],
           },
         ],
@@ -176,14 +182,14 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
         }
       : {
           id: 'device',
-          navLabel: 'LAMZU MAYA',
-          title: 'LAMZU MAYA 専用ガイド',
-          lead: '接続中の LAMZU MAYA / 8K レシーバーのハードウェア仕様に合わせた性能・センサー・底面ボタンガイドです。',
+          navLabel: '初代 LAMZU MAYA',
+          title: '初代 LAMZU MAYA 専用ガイド',
+          lead: '接続中の初代 LAMZU MAYA / 8K レシーバーのハードウェア仕様に合わせた性能・センサー・底面ボタンガイドです。',
           entries: [
             {
               heading: '2.4GHz 8K レシーバー ＆ 有線 1K モード',
               tag: '500–8,000 Hz / 125–1,000 Hz',
-              body: 'LAMZU MAYA 8K レシーバー接続時は 500〜8,000 Hz（最小 0.125 ms 間隔）の超低遅延ポーリングに対応します。USB 有線接続時は自動的に 125〜1,000 Hz モード（充電同時動作）へ切り替わります。',
+              body: '初代 LAMZU MAYA 8K レシーバー接続時は 500〜8,000 Hz（最小 0.125 ms 間隔）の超低遅延ポーリングに対応します。USB 有線接続時は自動的に 125〜1,000 Hz モード（充電同時動作）へ切り替わります。',
             },
             {
               heading: 'Hyper Mode ＆ 20K FPS 連動',
@@ -222,7 +228,7 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
 
   // English content
   const isX11 = deviceKind === 'attack-shark-x11';
-  const deviceLabel = isX11 ? 'ATTACK SHARK X11' : 'LAMZU MAYA';
+  const deviceLabel = isX11 ? 'ATTACK SHARK X11' : 'Original LAMZU MAYA';
 
   const commonSections: GuideSectionContent[] = [
     {
@@ -231,6 +237,11 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
       title: 'App Overview & Setup',
       lead: `MOUSE DECK is a lightweight desktop hub tailored for managing your connected ${deviceLabel} mouse.`,
       entries: [
+        {
+          heading: 'Automatic Mouse Detection',
+          tag: 'Original LAMZU MAYA / Attack Shark X11',
+          body: 'Automatically detects Original LAMZU MAYA (8K Receiver) and Attack Shark X11 (PAW3311), tailoring polling options, sensor controls, and this dedicated hardware guide to your connected mouse.',
+        },
         {
           heading: '5-Tab Layout & Unified Home',
           tag: 'Home | Buttons | Macros | Battery | Settings',
@@ -244,7 +255,7 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
         {
           heading: 'Language, Updates & Guides',
           tag: 'Settings → General & App',
-          body: 'Switch the interface between English and Japanese anytime under Settings → Language. You can also check for app updates, toggle update notifications, and reopen the Quick Guide or this User Guide from the same section.',
+          body: 'Switch the interface between English and Japanese anytime under Settings → Language. From the same section, check for Git tag-synced releases, install updates with one click, toggle startup update notifications, and reopen the Quick Guide or this User Guide.',
         },
       ],
     },
@@ -252,12 +263,12 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
       id: 'bms',
       navLabel: 'Virtual BMS',
       title: 'Virtual BMS & Battery Diagnostics',
-      lead: 'Monitor remaining runtime and precision battery level right at the top of Home, or open Battery for power draw, health, and usage telemetry.',
+      lead: 'Powered by a hardware-calibrated (V16) discharge model. Monitor remaining runtime and precision battery level right at the top of Home, or open Battery for power draw, health, and usage telemetry.',
       entries: [
         {
           heading: 'Precision Battery Level vs. Hardware %',
-          tag: 'Home & Battery',
-          body: 'Hardware battery reports jump in coarse 1% steps under load. Virtual BMS continuously integrates active, idle, and sleep current draw to estimate smooth 0.01% precision between hardware steps.',
+          tag: 'Calibrated V16 · Home & Battery',
+          body: 'Hardware battery reports jump in coarse 1% steps under load. Our hardware-calibrated (V16) Virtual BMS continuously integrates active, idle, and sleep current draw to estimate smooth 0.01% precision between hardware steps.',
         },
         {
           heading: 'Remaining Runtime Forecast',
@@ -295,16 +306,17 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
         {
           heading: 'Tray Resident, Taskbar Settings & OSD',
           tag: 'Settings → Tray, Taskbar & Alerts',
-          body: 'Keep battery tracking active in the system tray when closing the window, toggle the tray battery icon, expand Taskbar Settings to pick live taskbar items, and toggle In-Game OSD notifications.',
+          body: 'Keep battery tracking active in the system tray when closing the window, toggle the tray battery icon, expand the collapsible Taskbar Settings accordion to pick live taskbar items, and toggle In-Game OSD notifications.',
         },
         {
           heading: 'Desktop Overlay HUD',
           tag: 'Settings → Desktop Overlay',
-          body: 'Pin live Battery, DPI, Hz, Mode, Profile, and Connection tiles directly on any monitor.',
+          body: 'Pin live Battery, DPI, Hz, Mode, Profile, and Connection tiles directly on any monitor. Detailed controls stay neatly tucked inside a collapsible accordion until needed.',
           bullets: [
-            'Click Behavior: Locked passes all clicks through to games and desktop. Unlocked lets you click tiles to cycle settings and hover Battery for runtime & health details.',
-            'Custom Layout Editor: Drag tiles inside the frame and resize from all 4 corners. Enable Auto-Arrange to automatically prevent tile overlaps.',
-            'Tight Live Hit-Testing: Empty editor frame space stays completely click-through on the live overlay.',
+            'Click Behavior: Locked passes all clicks through to games and desktop. Unlocked lets you click tiles to cycle settings and hover Battery for runtime & charge ETA details.',
+            'Custom Layout Editor: Drag tiles inside the frame and resize from all 4 corners. Toggle Auto-Arrange ON/OFF to automatically prevent tile overlaps.',
+            'Appearance & Transparent Background: Adjust opacity, scale, text color, and borders, or switch Background OFF to render tiles with a transparent background.',
+            'Tight Live Hit-Testing: Even in Unlocked mode, only the tiles themselves capture clicks — all surrounding space stays click-through to the desktop.',
           ],
         },
       ],
@@ -342,14 +354,14 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
       }
     : {
         id: 'device',
-        navLabel: 'LAMZU MAYA',
-        title: 'LAMZU MAYA Hardware Guide',
-        lead: 'Dedicated reference for your connected LAMZU MAYA mouse and 8K Receiver.',
+        navLabel: 'Original LAMZU MAYA',
+        title: 'Original LAMZU MAYA Hardware Guide',
+        lead: 'Dedicated reference for your connected Original LAMZU MAYA mouse and 8K Receiver.',
         entries: [
           {
             heading: '2.4GHz 8K Receiver & Wired 1K Mode',
             tag: '500–8,000 Hz / 125–1,000 Hz',
-            body: 'Over 2.4GHz with the 8K Receiver, select polling rates from 500 Hz up to 8,000 Hz (0.125 ms interval). Over Wired USB, the mouse operates in 125–1,000 Hz mode with charging active.',
+            body: 'Over 2.4GHz with the Original LAMZU MAYA 8K Receiver, select polling rates from 500 Hz up to 8,000 Hz (0.125 ms interval). Over Wired USB, the mouse operates in 125–1,000 Hz mode with charging active.',
           },
           {
             heading: 'Hyper Mode & 20K FPS Interlock',

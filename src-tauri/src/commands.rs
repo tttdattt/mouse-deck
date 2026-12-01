@@ -783,16 +783,71 @@ pub async fn get_telemetry(
     state: State<'_, AppState>,
 ) -> Result<MouseTelemetry, String> {
     let tel = {
-        let mut guard = state.client.lock().map_err(|e| e.to_string())?;
-        let (dongle_connected, wired_connected) = MayaHidClient::detect_connected_hardware();
-        if !dongle_connected && !wired_connected {
-            *guard = None;
+        let (dev_kind, dongle_connected, wired_connected) = detect_any_connected_hardware();
+        if dev_kind == Some("attack-shark-x11") {
+            let x11_mode = if wired_connected {
+                ConnectionMode::Wired
+            } else {
+                ConnectionMode::Wireless24G
+            };
+            let mut is_charging = false;
+            let mut battery_percent = 80u8;
+            if let Ok(prev) = state.x11_last_battery.lock() {
+                if let Some((chg, pct)) = *prev {
+                    is_charging = chg;
+                    battery_percent = pct;
+                }
+            }
+            let mut hid_ok = false;
+            {
+                let mut x11_guard = state.x11_client.lock().map_err(|e| e.to_string())?;
+                let need_switch = match x11_guard.as_ref() {
+                    None => true,
+                    Some(c) => c.info.connection_mode != x11_mode,
+                };
+                if need_switch {
+                    *x11_guard = None;
+                    *x11_guard = X11HidClient::connect_with_mode(Some(x11_mode)).ok();
+                }
+                if let Some(client) = x11_guard.as_ref() {
+                    for ev in client.drain_events() {
+                        if let X11Event::Battery { state: st, percent } = ev {
+                            is_charging = st == BATTERY_CHARGING || st == BATTERY_FULL;
+                            battery_percent = percent;
+                            hid_ok = true;
+                            if let Ok(mut prev) = state.x11_last_battery.lock() {
+                                *prev = Some((is_charging, battery_percent));
+                            }
+                        }
+                    }
+                }
+            }
+            let tel = build_telemetry_ex(
+                x11_mode,
+                is_charging,
+                battery_percent,
+                false,
+                hid_ok,
+                hid_ok,
+            );
+            if let Ok(mut lt) = state.last_telemetry.lock() {
+                *lt = Some(tel.clone());
+            }
+            tel
+        } else if !dongle_connected && !wired_connected {
+            if let Ok(mut guard) = state.client.lock() {
+                *guard = None;
+            }
+            if let Ok(mut xg) = state.x11_client.lock() {
+                *xg = None;
+            }
             let tel = build_telemetry(ConnectionMode::Wireless24G, false, 0);
             if let Ok(mut lt) = state.last_telemetry.lock() {
                 *lt = Some(tel.clone());
             }
             tel
         } else {
+            let mut guard = state.client.lock().map_err(|e| e.to_string())?;
             let target_mode = if wired_connected {
                 ConnectionMode::Wired
             } else {
@@ -864,21 +919,22 @@ pub async fn sync_profile_to_device(
         .ok()
         .and_then(|a| *a);
 
-    let mut guard = state.client.lock().map_err(|e| e.to_string())?;
     let (kind, _, _) = detect_any_connected_hardware();
     if kind == Some("attack-shark-x11") {
-        let mut x11_guard = state.x11_client.lock().map_err(|e| e.to_string())?;
-        if x11_guard.is_none() {
-            *x11_guard = Some(X11HidClient::connect_with_mode(None)?);
-        }
-        let client = x11_guard
-            .as_ref()
-            .ok_or_else(|| "Attack Shark X11 not connected".to_string())?;
-        if let Err(e) = client.write_profile(&profile) {
-            *x11_guard = None;
-            return Err(e);
-        }
-        let conn_mode = client.info.connection_mode;
+        let conn_mode = {
+            let mut x11_guard = state.x11_client.lock().map_err(|e| e.to_string())?;
+            if x11_guard.is_none() {
+                *x11_guard = Some(X11HidClient::connect_with_mode(None)?);
+            }
+            let client = x11_guard
+                .as_ref()
+                .ok_or_else(|| "Attack Shark X11 not connected".to_string())?;
+            if let Err(e) = client.write_profile(&profile) {
+                *x11_guard = None;
+                return Err(e);
+            }
+            client.info.connection_mode
+        };
         let active_1based =
             ((profile.active_stage_index + 1) as u8).clamp(1, profile.stage_count.clamp(1, 5));
         if let Ok(mut s) = state.shared_active_stage.lock() {
@@ -891,17 +947,21 @@ pub async fn sync_profile_to_device(
             *synced_active = Some(pid);
         }
         crate::bms::sync_active_profile_to_bms(&profile, conn_mode);
+        state.mark_user_write();
+
+        let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+        if let Some(s) = settings_snap {
+            let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
+            crate::tray_ui::refresh_tray_appearance(&app, &s, tel_opt.as_ref());
+        }
+
         return Ok(SyncResult {
             ok: true,
-            synced_at: format!(
-                "{}",
-                std::time::SystemTime::now()
-                    .duration_since(std::time::UNIX_EPOCH)
-                    .map(|d| d.as_secs())
-                    .unwrap_or(0)
-            ),
+            synced_at: "OK".to_string(),
         });
     }
+
+    let mut guard = state.client.lock().map_err(|e| e.to_string())?;
 
     let write_res: Result<(ConnectionMode, u8), String> = (|| {
         let client = ensure_connected(&mut guard)?;
@@ -1318,16 +1378,11 @@ pub async fn check_app_update() -> Result<AppUpdateInfo, String> {
 }
 
 #[tauri::command]
-pub async fn check_for_updates() -> Result<AppUpdateInfo, String> {
-    check_app_update().await
-}
-
-#[tauri::command]
 pub async fn install_app_update(app: tauri::AppHandle) -> Result<bool, String> {
-    tauri::async_runtime::spawn_blocking(move || crate::updater::install_update(&app))
+    let msg = tauri::async_runtime::spawn_blocking(move || crate::updater::install_update(&app))
         .await
         .map_err(|e| format!("Update install task failed: {e}"))??;
-    Ok(true)
+    Ok(msg != "Already up to date")
 }
 
 #[tauri::command]
