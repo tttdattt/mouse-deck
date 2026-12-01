@@ -10,6 +10,7 @@ import {
   MainButtonId,
   MediaFuncType,
   MouseFuncType,
+  MouseTelemetry,
   ProfileConfig,
   ShortCutFuncType,
 } from '../types/mouse';
@@ -17,6 +18,7 @@ import { normalizeDpiValue, validateMainButtonAssignment } from '../services/mou
 import { Language, translations, useI18n } from '../i18n';
 
 interface ButtonsViewProps {
+  telemetry?: MouseTelemetry;
   profile: ProfileConfig;
   macros: MacroSlot[];
   onUpdateProfile: (updater: (prev: ProfileConfig) => ProfileConfig) => void;
@@ -124,11 +126,23 @@ export function formatAssignmentSummary(
 }
 
 export const ButtonsView: React.FC<ButtonsViewProps> = ({
+  telemetry,
   profile,
   macros,
   onUpdateProfile,
 }) => {
   const { lang, t } = useI18n();
+
+  const svgDeviceLabel = (() => {
+    const raw = telemetry?.deviceName || '';
+    if (/x11/i.test(raw) || telemetry?.deviceKind === 'attack-shark-x11') {
+      return 'ATTACK SHARK X11';
+    }
+    if (/maya/i.test(raw) || telemetry?.deviceKind === 'lamzu-maya') {
+      return 'LAMZU MAYA';
+    }
+    return 'MOUSE DECK';
+  })();
   const [selectedTarget, setSelectedTarget] = useState<MainButtonId | 'btnDPI'>('btnLeft');
   const [mouseViewSide, setMouseViewSide] = useState<'top' | 'bottom'>('top');
   const [hasConstraintError, setHasConstraintError] = useState<boolean>(false);
@@ -596,11 +610,12 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                     y="302"
                     textAnchor="middle"
                     fill="rgba(255,255,255,0.16)"
-                    fontSize="10"
-                    letterSpacing="3.5"
+                    fontSize={svgDeviceLabel.length > 12 ? '8.5' : '10'}
+                    letterSpacing={svgDeviceLabel.length > 12 ? '1.8' : '3.5'}
                     fontFamily="JetBrains Mono, monospace"
+                    data-testid="buttons-svg-device-label"
                   >
-                    LAMZU MAYA
+                    {svgDeviceLabel}
                   </text>
                 </motion.svg>
               ) : (

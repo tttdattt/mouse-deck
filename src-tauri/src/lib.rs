@@ -97,13 +97,26 @@ pub fn run() {
                 }
             }
 
-            let show_item = MenuItem::with_id(app, "show", "MOUSE DECK を開く", true, None::<&str>)?;
-            let battery_item = MenuItem::with_id(app, "battery", "バッテリー: 確認中...", false, None::<&str>)?;
+            let init_ja = initial_settings.language == "ja";
+            let show_item = MenuItem::with_id(
+                app,
+                "show",
+                if init_ja { "MOUSE DECK を開く" } else { "Open MOUSE DECK" },
+                true,
+                None::<&str>,
+            )?;
+            let battery_item = MenuItem::with_id(
+                app,
+                "battery",
+                if init_ja { "バッテリー: 確認中..." } else { "Battery: Checking..." },
+                false,
+                None::<&str>,
+            )?;
             let sep1 = PredefinedMenuItem::separator(app)?;
             let tray_battery_icon_item = CheckMenuItem::with_id(
                 app,
                 "toggle_tray_battery_icon",
-                "トレイアイコンに残量表示",
+                if init_ja { "トレイアイコンに残量表示" } else { "Show Battery in Tray Icon" },
                 true,
                 initial_settings.tray_battery_icon,
                 None::<&str>,
@@ -111,7 +124,7 @@ pub fn run() {
             let low_battery_notify_item = CheckMenuItem::with_id(
                 app,
                 "toggle_low_battery_notify",
-                "低バッテリー通知",
+                if init_ja { "低バッテリー通知" } else { "Low Battery Alert" },
                 true,
                 initial_settings.low_battery_notify,
                 None::<&str>,
@@ -119,7 +132,7 @@ pub fn run() {
             let full_battery_notify_item = CheckMenuItem::with_id(
                 app,
                 "toggle_full_battery_notify",
-                "充電完了通知",
+                if init_ja { "充電完了通知" } else { "Full Charge Alert" },
                 true,
                 initial_settings.full_battery_notify,
                 None::<&str>,
@@ -127,13 +140,19 @@ pub fn run() {
             let tray_resident_mode_item = CheckMenuItem::with_id(
                 app,
                 "toggle_tray_resident_mode",
-                "タスクトレイ常駐モード",
+                if init_ja { "タスクトレイ常駐モード" } else { "Keep Running in Tray" },
                 true,
                 initial_settings.tray_resident_mode,
                 None::<&str>,
             )?;
             let sep2 = PredefinedMenuItem::separator(app)?;
-            let quit_item = MenuItem::with_id(app, "quit", "終了", true, None::<&str>)?;
+            let quit_item = MenuItem::with_id(
+                app,
+                "quit",
+                if init_ja { "終了" } else { "Quit" },
+                true,
+                None::<&str>,
+            )?;
             let menu = Menu::with_items(
                 app,
                 &[
@@ -150,11 +169,13 @@ pub fn run() {
             )?;
 
             app.manage(TrayMenuHandles {
+                show_item,
                 battery_item: battery_item.clone(),
                 tray_battery_icon_item,
                 low_battery_notify_item,
                 full_battery_notify_item,
                 tray_resident_mode_item,
+                quit_item,
             });
 
             let mut tray_builder = TrayIconBuilder::with_id("main-tray")
@@ -258,11 +279,28 @@ pub fn run() {
                     if info.update_available {
                         let _ = upd_app.emit("app-update-available", &info);
                         if let Some(latest) = info.latest_version.as_deref() {
+                            let is_ja = upd_app
+                                .state::<AppState>()
+                                .settings
+                                .lock()
+                                .map(|s| s.language == "ja")
+                                .unwrap_or(false);
+                            let (title, body) = if is_ja {
+                                (
+                                    "MOUSE DECK — アップデートがあります",
+                                    format!("最新バージョン {latest} が公開されました（設定から更新可能）"),
+                                )
+                            } else {
+                                (
+                                    "MOUSE DECK — Update Available",
+                                    format!("Version {latest} is now available. Update from Settings."),
+                                )
+                            };
                             let _ = upd_app
                                 .notification()
                                 .builder()
-                                .title("MOUSE DECK — アップデートがあります")
-                                .body(&format!("最新バージョン {latest} が公開されました（Settings から更新可能）"))
+                                .title(title)
+                                .body(&body)
                                 .show();
                         }
                     }
@@ -336,11 +374,52 @@ pub fn run() {
                                         .and_then(|p| *p)
                                         .unwrap_or(1);
                                     let idx = stage_1based.saturating_sub(1) as usize;
+                                    let mut clamped_idx = idx;
+                                    let mut osd_info: Option<(u16, usize)> = None;
+                                    if let Ok(mut map) = state.last_synced_profiles.lock() {
+                                        if let Some(prof) = map.get_mut(&pid) {
+                                            clamped_idx = idx
+                                                .min(prof.stage_count.saturating_sub(1) as usize);
+                                            prof.active_stage_index = clamped_idx;
+                                            let dpi_val = prof
+                                                .stages
+                                                .get(clamped_idx)
+                                                .map(|s| s.x)
+                                                .unwrap_or(800);
+                                            bms::sync_active_dpi(dpi_val as u32);
+                                            osd_info = Some((dpi_val, clamped_idx + 1));
+                                        }
+                                    }
+                                    if let Ok(mut shared_stage) = state.shared_active_stage.lock() {
+                                        *shared_stage = Some((pid, (clamped_idx + 1) as u8));
+                                    }
+                                    let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+                                    if let Some(s) = settings_snap {
+                                        if let Some((dpi_val, stg_num)) = osd_info {
+                                            let stage_title = if s.language == "ja" {
+                                                format!("DPI ステージ 0{stg_num}")
+                                            } else {
+                                                format!("DPI Stage 0{stg_num}")
+                                            };
+                                            osd_overlay::show_osd(
+                                                s.osd_enabled,
+                                                &stage_title,
+                                                &format!("{dpi_val} DPI"),
+                                                [255, 85, 0],
+                                            );
+                                        }
+                                        let tel_opt = state
+                                            .last_telemetry
+                                            .lock()
+                                            .ok()
+                                            .and_then(|t| t.clone());
+                                        refresh_tray_appearance(&app_handle, &s, tel_opt.as_ref());
+                                    }
                                     let _ = app_handle.emit(
                                         "active-dpi-changed",
                                         &ActiveDpiChangedPayload {
                                             profile_id: pid,
-                                            active_stage_index: idx,
+                                            active_stage_index: clamped_idx,
                                         },
                                     );
                                 }
@@ -365,23 +444,33 @@ pub fn run() {
                             if let Ok(mut lt) = state.last_telemetry.lock() {
                                 *lt = Some(telemetry.clone());
                             }
+                            let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+                            let is_ja = settings_snap
+                                .as_ref()
+                                .map(|s| s.language == "ja")
+                                .unwrap_or(false);
                             let status_text = if telemetry.is_charging {
-                                format!("バッテリー: {}% (充電中)", telemetry.battery_percent)
-                            } else {
+                                if is_ja {
+                                    format!("バッテリー: {}% (充電中)", telemetry.battery_percent)
+                                } else {
+                                    format!("Battery: {}% (Charging)", telemetry.battery_percent)
+                                }
+                            } else if is_ja {
                                 format!("バッテリー: {}%", telemetry.battery_percent)
+                            } else {
+                                format!("Battery: {}%", telemetry.battery_percent)
                             };
                             let _ = battery_menu_item.set_text(&status_text);
                             if let Some(tray) = app_handle.tray_by_id("main-tray") {
                                 let _ = tray.set_tooltip(Some(&format!("MOUSE DECK — {status_text}")));
                             }
-                            let settings_snap = state.settings.lock().ok().map(|s| s.clone());
                             if let Some(s) = settings_snap {
                                 refresh_tray_appearance(&app_handle, &s, Some(&telemetry));
                             }
                             let _ = app_handle.emit("telemetry-updated", &telemetry);
 
                             if x11_bat_updated {
-                                let (low_enabled, threshold, full_enabled, target_enabled, target_pct) = {
+                                let (low_enabled, threshold, full_enabled, target_enabled, target_pct, toast_ja) = {
                                     let s = state.settings.lock().unwrap();
                                     (
                                         s.low_battery_notify,
@@ -389,6 +478,7 @@ pub fn run() {
                                         s.full_battery_notify,
                                         s.charge_target_enabled,
                                         s.charge_target_pct,
+                                        s.language == "ja",
                                     )
                                 };
 
@@ -403,14 +493,28 @@ pub fn run() {
                                         && !*notified
                                     {
                                         *notified = true;
+                                        let (title, body) = if toast_ja {
+                                            (
+                                                "MOUSE DECK — バッテリー低下",
+                                                format!(
+                                                    "マウスバッテリー残量が {}% になりました（設定しきい値: {}%）。充電してください。",
+                                                    telemetry.battery_percent, threshold
+                                                ),
+                                            )
+                                        } else {
+                                            (
+                                                "MOUSE DECK — Low Battery",
+                                                format!(
+                                                    "Mouse battery is at {}% (threshold: {}%). Please charge.",
+                                                    telemetry.battery_percent, threshold
+                                                ),
+                                            )
+                                        };
                                         let _ = app_handle
                                             .notification()
                                             .builder()
-                                            .title("MOUSE DECK — バッテリー低下")
-                                            .body(format!(
-                                                "マウスバッテリー残量が {}% になりました（設定しきい値: {}%）。充電してください。",
-                                                telemetry.battery_percent, threshold
-                                            ))
+                                            .title(title)
+                                            .body(body)
                                             .show();
                                     }
                                 }
@@ -426,14 +530,28 @@ pub fn run() {
                                         && !*target_notified
                                     {
                                         *target_notified = true;
+                                        let (title, body) = if toast_ja {
+                                            (
+                                                "MOUSE DECK — 目標充電量に到達",
+                                                format!(
+                                                    "マウスバッテリー残量が目標の {}% に到達しました（現在 {}%）。ケーブルを外せます。",
+                                                    target_pct, telemetry.battery_percent
+                                                ),
+                                            )
+                                        } else {
+                                            (
+                                                "MOUSE DECK — Charge Target Reached",
+                                                format!(
+                                                    "Mouse battery reached your {}% target (now {}%). You can unplug the cable.",
+                                                    target_pct, telemetry.battery_percent
+                                                ),
+                                            )
+                                        };
                                         let _ = app_handle
                                             .notification()
                                             .builder()
-                                            .title("MOUSE DECK — 目標充電量に到達")
-                                            .body(format!(
-                                                "マウスバッテリー残量が目標の {}% に到達しました（現在 {}%）。ケーブルを外せます。",
-                                                target_pct, telemetry.battery_percent
-                                            ))
+                                            .title(title)
+                                            .body(body)
                                             .show();
                                     }
                                 }
@@ -447,11 +565,22 @@ pub fn run() {
                                         && !*full_notified
                                     {
                                         *full_notified = true;
+                                        let (title, body) = if toast_ja {
+                                            (
+                                                "MOUSE DECK — 充電完了",
+                                                "マウスバッテリーが満充電（100%）になりました。",
+                                            )
+                                        } else {
+                                            (
+                                                "MOUSE DECK — Fully Charged",
+                                                "Mouse battery is fully charged (100%).",
+                                            )
+                                        };
                                         let _ = app_handle
                                             .notification()
                                             .builder()
-                                            .title("MOUSE DECK — 充電完了")
-                                            .body("マウスバッテリーが満充電（100%）になりました。")
+                                            .title(title)
+                                            .body(body)
                                             .show();
                                     }
                                 }
@@ -829,15 +958,26 @@ pub fn run() {
                     let connected = telemetry.dongle_connected || telemetry.wired_connected;
                     if connected {
                         if got_real_battery || prev_battery.is_some() {
+                            let is_ja = state
+                                .settings
+                                .lock()
+                                .map(|s| s.language == "ja")
+                                .unwrap_or(false);
                             let disp_pct = if telemetry.charge_status.as_deref() == Some("Finishing") {
                                 telemetry.battery_percent.min(99)
                             } else {
                                 telemetry.battery_percent
                             };
                             let status_text = if telemetry.is_charging {
-                                format!("バッテリー: {}% (充電中)", disp_pct)
-                            } else {
+                                if is_ja {
+                                    format!("バッテリー: {}% (充電中)", disp_pct)
+                                } else {
+                                    format!("Battery: {}% (Charging)", disp_pct)
+                                }
+                            } else if is_ja {
                                 format!("バッテリー: {}%", disp_pct)
+                            } else {
+                                format!("Battery: {}%", disp_pct)
                             };
                             let _ = battery_menu_item.set_text(&status_text);
                             if let Some(tray) = app_handle.tray_by_id("main-tray") {
@@ -868,7 +1008,7 @@ pub fn run() {
                         }
 
                         if got_real_battery {
-                            let (low_enabled, threshold, full_enabled, target_enabled, target_pct) = {
+                            let (low_enabled, threshold, full_enabled, target_enabled, target_pct, toast_ja) = {
                                 let s = state.settings.lock().unwrap();
                                 (
                                     s.low_battery_notify,
@@ -876,6 +1016,7 @@ pub fn run() {
                                     s.full_battery_notify,
                                     s.charge_target_enabled,
                                     s.charge_target_pct,
+                                    s.language == "ja",
                                 )
                             };
 
@@ -888,14 +1029,28 @@ pub fn run() {
                                     && !*notified
                                 {
                                     *notified = true;
+                                    let (title, body) = if toast_ja {
+                                        (
+                                            "MOUSE DECK — バッテリー低下",
+                                            format!(
+                                                "マウスバッテリー残量が {}% になりました（設定しきい値: {}%）。充電してください。",
+                                                telemetry.battery_percent, threshold
+                                            ),
+                                        )
+                                    } else {
+                                        (
+                                            "MOUSE DECK — Low Battery",
+                                            format!(
+                                                "Mouse battery is at {}% (threshold: {}%). Please charge.",
+                                                telemetry.battery_percent, threshold
+                                            ),
+                                        )
+                                    };
                                     let _ = app_handle
                                         .notification()
                                         .builder()
-                                        .title("MOUSE DECK — バッテリー低下")
-                                        .body(format!(
-                                            "マウスバッテリー残量が {}% になりました（設定しきい値: {}%）。充電してください。",
-                                            telemetry.battery_percent, threshold
-                                        ))
+                                        .title(title)
+                                        .body(body)
                                         .show();
                                 }
                             }
@@ -911,14 +1066,28 @@ pub fn run() {
                                     && !*target_notified
                                 {
                                     *target_notified = true;
+                                    let (title, body) = if toast_ja {
+                                        (
+                                            "MOUSE DECK — 目標充電量に到達",
+                                            format!(
+                                                "マウスバッテリー残量が目標の {}% に到達しました（現在 {}%）。ケーブルを外せます。",
+                                                target_pct, telemetry.battery_percent
+                                            ),
+                                        )
+                                    } else {
+                                        (
+                                            "MOUSE DECK — Charge Target Reached",
+                                            format!(
+                                                "Mouse battery reached your {}% target (now {}%). You can unplug the cable.",
+                                                target_pct, telemetry.battery_percent
+                                            ),
+                                        )
+                                    };
                                     let _ = app_handle
                                         .notification()
                                         .builder()
-                                        .title("MOUSE DECK — 目標充電量に到達")
-                                        .body(format!(
-                                            "マウスバッテリー残量が目標の {}% に到達しました（現在 {}%）。ケーブルを外せます。",
-                                            target_pct, telemetry.battery_percent
-                                        ))
+                                        .title(title)
+                                        .body(body)
                                         .show();
                                 }
                             }
@@ -932,11 +1101,22 @@ pub fn run() {
                                     && !*full_notified
                                 {
                                     *full_notified = true;
+                                    let (title, body) = if toast_ja {
+                                        (
+                                            "MOUSE DECK — 充電完了",
+                                            "マウスバッテリーが満充電（100%）になりました。",
+                                        )
+                                    } else {
+                                        (
+                                            "MOUSE DECK — Fully Charged",
+                                            "Mouse battery is fully charged (100%).",
+                                        )
+                                    };
                                     let _ = app_handle
                                         .notification()
                                         .builder()
-                                        .title("MOUSE DECK — 充電完了")
-                                        .body("マウスバッテリーが満充電（100%）になりました。")
+                                        .title(title)
+                                        .body(body)
                                         .show();
                                 }
                             }
@@ -948,9 +1128,22 @@ pub fn run() {
                         if let Ok(mut s) = state.shared_active_stage.lock() {
                             *s = None;
                         }
-                        let _ = battery_menu_item.set_text("バッテリー: 未接続");
+                        let is_ja = state
+                            .settings
+                            .lock()
+                            .map(|s| s.language == "ja")
+                            .unwrap_or(false);
+                        let _ = battery_menu_item.set_text(if is_ja {
+                            "バッテリー: 未接続"
+                        } else {
+                            "Battery: Disconnected"
+                        });
                         if let Some(tray) = app_handle.tray_by_id("main-tray") {
-                            let _ = tray.set_tooltip(Some("MOUSE DECK — 未接続"));
+                            let _ = tray.set_tooltip(Some(if is_ja {
+                                "MOUSE DECK — 未接続"
+                            } else {
+                                "MOUSE DECK — Disconnected"
+                            }));
                         }
                         if hw_changed {
                             if let Ok(mut lt) = state.last_telemetry.lock() {
@@ -1195,8 +1388,86 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
 
     state.mark_user_write();
     let mut osd_msg: Option<(String, String, [u8; 3])> = None;
+    let is_ja = state
+        .settings
+        .lock()
+        .map(|s| s.language == "ja")
+        .unwrap_or(false);
 
-    {
+    let (dev_kind, _, _) = commands::detect_any_connected_hardware();
+    if dev_kind == Some("attack-shark-x11") {
+        let Ok(mut xguard) = state.x11_client.lock() else {
+            return;
+        };
+        if xguard.is_none() {
+            *xguard = x11_protocol::X11HidClient::connect_with_mode(Some(conn_mode)).ok();
+        }
+        let Some(xclient) = xguard.as_ref() else {
+            return;
+        };
+
+        match action {
+            TaskbarClickAction::CycleMode => {
+                // Attack Shark X11 does not support Hyper / 20K FPS tracking modes
+                return;
+            }
+            TaskbarClickAction::CycleDpi => {
+                let cnt = updated_prof.stage_count.clamp(1, 5) as usize;
+                let next_idx = (updated_prof.active_stage_index + 1) % cnt;
+                let active_1based = (next_idx + 1) as u8;
+                updated_prof.active_stage_index = next_idx;
+                if xclient.set_dpi_profile(&updated_prof).is_err() {
+                    *xguard = None;
+                    return;
+                }
+                if let Ok(mut s) = state.shared_active_stage.lock() {
+                    *s = Some((pid, active_1based));
+                }
+                let dpi_val = updated_prof
+                    .stages
+                    .get(next_idx)
+                    .map(|s| s.x)
+                    .unwrap_or(800);
+                let dpi_title = if is_ja {
+                    format!("DPI ステージ 0{active_1based}")
+                } else {
+                    format!("DPI Stage 0{active_1based}")
+                };
+                osd_msg = Some((dpi_title, format!("{dpi_val} DPI"), [255, 85, 0]));
+                let _ = app.emit(
+                    "active-dpi-changed",
+                    &ActiveDpiChangedPayload {
+                        profile_id: pid,
+                        active_stage_index: next_idx,
+                    },
+                );
+            }
+            TaskbarClickAction::CyclePollingRate => {
+                let cur_hz = match conn_mode {
+                    ConnectionMode::Wireless24G => updated_prof.performance.polling_rate_wireless,
+                    ConnectionMode::Wired => updated_prof.performance.polling_rate_wired,
+                };
+                let next_hz = match cur_hz {
+                    125 => 250,
+                    250 => 500,
+                    500 => 1000,
+                    _ => 125,
+                };
+                if xclient.set_polling_rate_hz(pid, next_hz).is_err() {
+                    *xguard = None;
+                    return;
+                }
+                updated_prof.performance.polling_rate_wireless = next_hz;
+                updated_prof.performance.polling_rate_wired = next_hz;
+                if conn_mode == ConnectionMode::Wireless24G {
+                    state.remember_wireless_polling_rate(pid, next_hz);
+                }
+                let pr_title = if is_ja { "ポーリングレート" } else { "Polling Rate" };
+                osd_msg = Some((pr_title.to_string(), format!("{next_hz} Hz"), [255, 85, 0]));
+            }
+            TaskbarClickAction::ClickBattery => {}
+        }
+    } else {
         let Ok(mut guard) = state.client.lock() else {
             return;
         };
@@ -1206,12 +1477,6 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
         let Some(client) = guard.as_ref() else {
             return;
         };
-
-        let is_ja = state
-            .settings
-            .lock()
-            .map(|s| s.language == "ja")
-            .unwrap_or(false);
 
         match action {
             TaskbarClickAction::CycleMode => {

@@ -17,6 +17,7 @@ import {
   getPollingRatesForConnection,
   normalizeDpiValue,
   STAGE_COLOR_PRESETS,
+  WIRED_POLLING_RATES,
 } from '../services/mouseApi';
 import { formatChargeMinutes, formatRemainingHours } from '../utils/formatTime';
 import { useI18n } from '../i18n';
@@ -225,8 +226,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
   // --- 3. Performance & Sensor state & handlers ---
   const perf = profile.performance;
   const connectionMode = telemetry.connectionMode;
-  const { options: pollingOptions, active: activePollingRate } =
-    getPollingRatesForConnection(connectionMode, perf);
+  const isX11 =
+    /x11/i.test(telemetry.deviceName || '') || telemetry.deviceKind === 'attack-shark-x11';
+  const basePolling = getPollingRatesForConnection(connectionMode, perf);
+  const pollingOptions: PollingRate[] =
+    isX11 && connectionMode === '2.4GHz' ? WIRED_POLLING_RATES : basePolling.options;
+  const activePollingRate = basePolling.active;
 
   const updatePerformance = (patch: Partial<PerformanceConfig>) => {
     onUpdateProfile((prev) => ({
@@ -726,9 +731,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <h2 className="text-sm font-medium text-[#F4F4F6]">
               {t.home.performanceSectionTitle}
             </h2>
-            <span className="text-xs text-[#8E8E96] font-mono whitespace-nowrap">
+            <span
+              data-testid="home-connection-mode-label"
+              className="text-xs text-[#8E8E96] font-mono whitespace-nowrap"
+            >
               {connectionMode === '2.4GHz'
-                ? t.performance.wireless8kMode
+                ? isX11
+                  ? t.performance.wireless24gMode
+                  : t.performance.wireless8kMode
                 : t.performance.wired1kMode}
             </span>
           </div>

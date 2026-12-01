@@ -11,6 +11,8 @@ import {
   TabId,
 } from './types/mouse';
 import {
+  APP_VERSION,
+  AppUpdateInfo,
   isTauriRuntime,
   listenTauriEvent,
   mouseApi,
@@ -33,6 +35,62 @@ import { Language, useI18n } from './i18n';
 const PROFILE_SYNC_DEBOUNCE_MS = 180;
 const SETTINGS_SYNC_DEBOUNCE_MS = 150;
 const HYDRATION_RETRY_MS = 2500;
+
+function formatClockHHMM(): string {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
+function resolvePreviewDeviceName(
+  prevTelemetry: MouseTelemetry,
+  dongleConnected: boolean
+): string {
+  const currentName = prevTelemetry.deviceName?.trim() || '';
+  const kind = resolveDeviceKind(prevTelemetry);
+  if (kind === 'attack-shark-x11' || /x11/i.test(currentName)) {
+    return currentName || 'ATTACK SHARK X11';
+  }
+  if (kind === 'lamzu-maya' || /maya/i.test(currentName)) {
+    return dongleConnected ? 'LAMZU MAYA 8K RECEIVER' : 'LAMZU MAYA';
+  }
+  return dongleConnected ? 'MOUSE DECK 2.4GHz' : 'MOUSE DECK';
+}
+
+function normalizeAppUpdatePayload(raw: unknown): AppUpdateInfo | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const data = raw as Record<string, unknown>;
+  const latestRaw =
+    typeof data.latestVersion === 'string'
+      ? data.latestVersion
+      : typeof data.latest_version === 'string'
+      ? data.latest_version
+      : typeof data.version === 'string'
+      ? data.version
+      : null;
+  const currentRaw =
+    typeof data.currentVersion === 'string'
+      ? data.currentVersion
+      : typeof data.current_version === 'string'
+      ? data.current_version
+      : APP_VERSION;
+  const notesRaw =
+    typeof data.releaseNotes === 'string'
+      ? data.releaseNotes
+      : typeof data.release_notes === 'string'
+      ? data.release_notes
+      : typeof data.body === 'string'
+      ? data.body
+      : null;
+  const currentVersion = currentRaw || APP_VERSION;
+  const available =
+    typeof data.available === 'boolean' ? data.available : Boolean(latestRaw);
+  return {
+    available,
+    currentVersion,
+    latestVersion: latestRaw || currentVersion,
+    releaseNotes: notesRaw,
+  };
+}
 
 export default function App() {
   const { t } = useI18n();
@@ -70,7 +128,6 @@ export default function App() {
     lastCheckedAt: null,
     upToDateAnimKey: 0,
   });
-  const startupUpdateCheckedRef = useRef<boolean>(false);
 
   // Sync trigger states (incremented only by local user actions, never by Tauri events)
   const [profileSyncSignal, setProfileSyncSignal] = useState<{
@@ -298,12 +355,15 @@ export default function App() {
           }
         }),
         listenTauriEvent<ProfileConfig>('profile-updated', (profile) => {
-          if (cancelled || !mountedRef.current) return;
+          if (cancelled || !mountedRef.current || !profile || !profile.id) return;
+          activeProfileIdRef.current = profile.id;
           stateRevisionRef.current += 1;
+          sliceRevisionRef.current.activeProfileId += 1;
           sliceRevisionRef.current.profiles[profile.id] =
             (sliceRevisionRef.current.profiles[profile.id] ?? 0) + 1;
           setHubState((prev) => ({
             ...prev,
+            activeProfileId: profile.id,
             profiles: {
               ...prev.profiles,
               [profile.id]: profile,
@@ -349,6 +409,27 @@ export default function App() {
             ...prev,
             settings,
           }));
+        }),
+        listenTauriEvent<unknown>('app-update-available', (payload) => {
+          if (cancelled || !mountedRef.current) return;
+          const info = normalizeAppUpdatePayload(payload);
+          if (!info) return;
+          const checkedAt = formatClockHHMM();
+          if (info.available) {
+            setAppUpdate((prev) => ({
+              ...prev,
+              status: 'available',
+              info,
+              lastCheckedAt: checkedAt,
+            }));
+          } else {
+            setAppUpdate((prev) => ({
+              ...prev,
+              status: 'up-to-date',
+              info,
+              lastCheckedAt: checkedAt,
+            }));
+          }
         }),
       ]);
 
@@ -648,9 +729,10 @@ export default function App() {
           ...prev.telemetry,
           ...patch,
         };
-        nextTelemetry.deviceName = nextTelemetry.dongleConnected
-          ? 'LAMZU MAYA 8K RECEIVER'
-          : 'LAMZU MAYA';
+        nextTelemetry.deviceName = resolvePreviewDeviceName(
+          prev.telemetry,
+          nextTelemetry.dongleConnected
+        );
 
         // ハードウェア仕様に基づく自動接続モード判定（USBケーブル接続状態と8Kレシーバー状態から自動切替）
         if (patch.wiredConnected === true && !prev.telemetry.wiredConnected) {
@@ -704,7 +786,7 @@ export default function App() {
       const nextTelemetry: MouseTelemetry = {
         ...prev.telemetry,
         dongleConnected: nextDongle,
-        deviceName: nextDongle ? 'LAMZU MAYA 8K RECEIVER' : 'LAMZU MAYA',
+        deviceName: resolvePreviewDeviceName(prev.telemetry, nextDongle),
       };
 
       if (!nextDongle && prev.telemetry.connectionMode === '2.4GHz' && nextTelemetry.wiredConnected) {
@@ -866,45 +948,37 @@ export default function App() {
     setShowGuideModal(true);
   }, []);
 
-  const formatClockHHMM = useCallback(() => {
-    const now = new Date();
-    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  }, []);
-
-  const runAppUpdateCheck = useCallback(
-    async (options?: { manual?: boolean }) => {
-      const manual = Boolean(options?.manual);
+  const runAppUpdateCheck = useCallback(async (options?: { manual?: boolean }) => {
+    const manual = Boolean(options?.manual);
+    if (manual) {
+      setAppUpdate((prev) => ({ ...prev, status: 'checking' }));
+    }
+    try {
+      const info = await mouseApi.checkAppUpdate();
+      if (!mountedRef.current) return;
+      const checkedAt = formatClockHHMM();
+      if (info.available) {
+        setAppUpdate((prev) => ({
+          ...prev,
+          status: 'available',
+          info,
+          lastCheckedAt: checkedAt,
+        }));
+      } else {
+        setAppUpdate((prev) => ({
+          status: 'up-to-date',
+          info,
+          lastCheckedAt: checkedAt,
+          upToDateAnimKey: manual ? prev.upToDateAnimKey + 1 : prev.upToDateAnimKey,
+        }));
+      }
+    } catch {
+      if (!mountedRef.current) return;
       if (manual) {
-        setAppUpdate((prev) => ({ ...prev, status: 'checking' }));
+        setAppUpdate((prev) => ({ ...prev, status: 'error' }));
       }
-      try {
-        const info = await mouseApi.checkAppUpdate();
-        if (!mountedRef.current) return;
-        const checkedAt = formatClockHHMM();
-        if (info.available) {
-          setAppUpdate((prev) => ({
-            ...prev,
-            status: 'available',
-            info,
-            lastCheckedAt: checkedAt,
-          }));
-        } else {
-          setAppUpdate((prev) => ({
-            status: 'up-to-date',
-            info,
-            lastCheckedAt: checkedAt,
-            upToDateAnimKey: manual ? prev.upToDateAnimKey + 1 : prev.upToDateAnimKey,
-          }));
-        }
-      } catch {
-        if (!mountedRef.current) return;
-        if (manual) {
-          setAppUpdate((prev) => ({ ...prev, status: 'error' }));
-        }
-      }
-    },
-    [formatClockHHMM]
-  );
+    }
+  }, []);
 
   const handleCheckAppUpdate = useCallback(async () => {
     await runAppUpdateCheck({ manual: true });
@@ -924,15 +998,6 @@ export default function App() {
       setAppUpdate((prev) => ({ ...prev, status: 'error' }));
     }
   }, []);
-
-  // Silent startup update check when update notifications are enabled (only once per session)
-  useEffect(() => {
-    if (!isHydrated) return;
-    if (startupUpdateCheckedRef.current) return;
-    if (hubState.settings.updateNotify === false) return;
-    startupUpdateCheckedRef.current = true;
-    void runAppUpdateCheck({ manual: false });
-  }, [isHydrated, hubState.settings.updateNotify, runAppUpdateCheck]);
 
   const hasSettingsUpdateBadge =
     appUpdate.status === 'available' && hubState.settings.updateNotify !== false;
@@ -1040,6 +1105,7 @@ export default function App() {
                     <ButtonsView
                       profile={activeProfile}
                       macros={hubState.macros}
+                      telemetry={hubState.telemetry}
                       onUpdateProfile={handleUpdateProfile}
                     />
                   )}

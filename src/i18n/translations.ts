@@ -99,6 +99,7 @@ export interface Translations {
     pollingRate: string;
     pollingRateAria: string;
     wireless8kMode: string;
+    wireless24gMode: string;
     wired1kMode: string;
     lod: string;
     lodSub: string;
@@ -626,8 +627,7 @@ export const translations: Record<Language, Translations> = {
         listAriaLabel: 'プロファイル一覧',
       },
       langSwitchAriaLabel: '表示言語の切替',
-      simulateDongleTitle:
-        'クリックで 8K レシーバー接続状態（LAMZU MAYA 8K RECEIVER / LAMZU MAYA）のシミュレーションを切替',
+      simulateDongleTitle: 'クリックで 2.4GHz レシーバー接続状態のシミュレーションを切替',
     },
     home: {
       batteryOverview: 'バッテリー概要',
@@ -686,6 +686,7 @@ export const translations: Record<Language, Translations> = {
       pollingRate: 'ポーリングレート',
       pollingRateAria: 'ポーリングレート選択',
       wireless8kMode: 'ワイヤレス 8K モード',
+      wireless24gMode: 'ワイヤレス 2.4GHz',
       wired1kMode: '有線 / 1K モード',
       lod: 'LOD (リフトオフディスタンス)',
       lodSub: '検知高度',
@@ -1299,8 +1300,7 @@ export const translations: Record<Language, Translations> = {
         listAriaLabel: 'Profile list',
       },
       langSwitchAriaLabel: 'Switch display language',
-      simulateDongleTitle:
-        'Click to simulate 8K receiver connection (LAMZU MAYA 8K RECEIVER / LAMZU MAYA)',
+      simulateDongleTitle: 'Click to simulate 2.4GHz receiver connection',
     },
     home: {
       batteryOverview: 'Battery Overview',
@@ -1359,6 +1359,7 @@ export const translations: Record<Language, Translations> = {
       pollingRate: 'Polling Rate',
       pollingRateAria: 'Select polling rate',
       wireless8kMode: 'Wireless 8K Mode',
+      wireless24gMode: 'Wireless 2.4GHz',
       wired1kMode: 'Wired / 1K Mode',
       lod: 'LOD (Lift-Off Distance)',
       lodSub: 'Cutoff Height',

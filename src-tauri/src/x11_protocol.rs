@@ -681,6 +681,17 @@ impl X11HidClient {
         Ok(out)
     }
 
+    pub fn set_dpi_profile(&self, profile: &ProfileConfig) -> Result<(), String> {
+        let base_dpi = self.read_dpi_raw(profile.id).ok();
+        let dpi_frame = build_dpi_frame(profile, base_dpi.as_ref());
+        self.send_feature_with_fallback(&dpi_frame, Some(52))
+    }
+
+    pub fn set_polling_rate_hz(&self, profile_id: u8, hz: u16) -> Result<(), String> {
+        let poll_frame = build_poll_frame(profile_id, hz.min(1000));
+        self.send_feature_with_fallback(&poll_frame, None)
+    }
+
     pub fn write_profile(&self, profile: &ProfileConfig) -> Result<(), String> {
         let base_dpi = self.read_dpi_raw(profile.id).ok();
         let dpi_frame = build_dpi_frame(profile, base_dpi.as_ref());
@@ -774,7 +785,7 @@ impl X11HidClient {
 
         ProfileConfig {
             id: profile_id,
-            name: format!("プロファイル {profile_id}"),
+            name: format!("Profile {profile_id}"),
             active_stage_index,
             stage_count,
             xy_independent: false,

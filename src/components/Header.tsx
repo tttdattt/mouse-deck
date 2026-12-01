@@ -59,8 +59,9 @@ export const Header: React.FC<HeaderProps> = ({
     ...SAVE_STATUS_COLORS[saveStatus],
     label: t.header.saveStatus[saveStatus],
   };
+  const rawDeviceName = telemetry.deviceName?.trim();
   const displayDeviceName =
-    telemetry.deviceName || (telemetry.dongleConnected ? 'LAMZU MAYA 8K RECEIVER' : 'LAMZU MAYA');
+    rawDeviceName && rawDeviceName.length > 0 ? rawDeviceName : 'MOUSE DECK';
 
   const hasFiniteBattery =
     typeof telemetry.batteryPercent === 'number' && Number.isFinite(telemetry.batteryPercent);
