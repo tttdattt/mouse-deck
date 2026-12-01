@@ -1,10 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { DeviceSettings, MouseTelemetry, ProfileConfig, ProfileId } from '../types/mouse';
-import { APP_VERSION, isTauriRuntime, mouseApi } from '../services/mouseApi';
+import { APP_VERSION, AppUpdateInfo, isTauriRuntime, mouseApi } from '../services/mouseApi';
 import { useI18n } from '../i18n';
 import { HelpTooltip } from './HelpTooltip';
 import { OverlaySettingsSection } from './OverlaySettingsSection';
+
+export type AppUpdateUiStatus =
+  | 'idle'
+  | 'checking'
+  | 'up-to-date'
+  | 'available'
+  | 'installing'
+  | 'done'
+  | 'error';
+
+export interface AppUpdateViewState {
+  status: AppUpdateUiStatus;
+  info: AppUpdateInfo | null;
+  lastCheckedAt: string | null;
+  upToDateAnimKey: number;
+}
 
 interface SettingsViewProps {
   settings: DeviceSettings;
@@ -21,6 +37,9 @@ interface SettingsViewProps {
   onFactoryReset: () => Promise<void>;
   onOpenWelcome?: () => void;
   onOpenGuide?: () => void;
+  appUpdate?: AppUpdateViewState;
+  onCheckAppUpdate?: () => Promise<void>;
+  onInstallAppUpdate?: () => Promise<void>;
 }
 
 interface TaskbarSnapshot {
@@ -115,6 +134,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onFactoryReset,
   onOpenWelcome,
   onOpenGuide,
+  appUpdate,
+  onCheckAppUpdate,
+  onInstallAppUpdate,
 }) => {
   const { lang, setLang, t } = useI18n();
   const isTauri = isTauriRuntime();
@@ -124,6 +146,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [taskbarOpen, setTaskbarOpen] = useState<boolean>(false);
   const [batteryNotifyOpen, setBatteryNotifyOpen] = useState<boolean>(false);
   const [maintenanceOpen, setMaintenanceOpen] = useState<boolean>(false);
+  const [releaseNotesOpen, setReleaseNotesOpen] = useState<boolean>(false);
 
   // Taskbar Display Master switch remembers previous 4-item selection when toggled OFF -> ON
   const lastTaskbarSnapshotRef = useRef<TaskbarSnapshot>({
@@ -133,11 +156,21 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     taskbarShowPolling: settings.taskbarShowPolling,
   });
 
-  // App updater local UI state
-  const [updateState, setUpdateState] = useState<
-    'idle' | 'checking' | 'up-to-date' | 'available' | 'installing' | 'done' | 'error'
-  >('idle');
-  const [availableVersion, setAvailableVersion] = useState<string | null>(null);
+  // Fallback local updater state if SettingsView is rendered standalone
+  const [localUpdateState, setLocalUpdateState] = useState<AppUpdateViewState>({
+    status: 'idle',
+    info: null,
+    lastCheckedAt: null,
+    upToDateAnimKey: 0,
+  });
+
+  const effectiveUpdate = appUpdate ?? localUpdateState;
+  const updateState = effectiveUpdate.status;
+  const updateInfo = effectiveUpdate.info;
+  const lastCheckedAt = effectiveUpdate.lastCheckedAt;
+  const upToDateAnimKey = effectiveUpdate.upToDateAnimKey;
+  const initialUpToDateAnimKeyRef = useRef<number>(upToDateAnimKey);
+  const shouldAnimateUpToDate = upToDateAnimKey > initialUpToDateAnimKeyRef.current;
 
   // Maintenance modals & inline confirmation
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
@@ -229,31 +262,69 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     }
   };
 
+  const formatCheckClock = (): string => {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
+  };
+
   const handleCheckUpdates = async () => {
-    setUpdateState('checking');
+    if (onCheckAppUpdate) {
+      await onCheckAppUpdate();
+      return;
+    }
+    setLocalUpdateState((prev) => ({ ...prev, status: 'checking' }));
     try {
       const info = await mouseApi.checkAppUpdate();
+      const checkedAt = formatCheckClock();
       if (info.available) {
-        setAvailableVersion(info.latestVersion);
-        setUpdateState('available');
+        setLocalUpdateState((prev) => ({
+          ...prev,
+          status: 'available',
+          info,
+          lastCheckedAt: checkedAt,
+        }));
       } else {
-        setAvailableVersion(null);
-        setUpdateState('up-to-date');
+        setLocalUpdateState((prev) => ({
+          status: 'up-to-date',
+          info,
+          lastCheckedAt: checkedAt,
+          upToDateAnimKey: prev.upToDateAnimKey + 1,
+        }));
       }
     } catch {
-      setUpdateState('error');
+      setLocalUpdateState((prev) => ({ ...prev, status: 'error' }));
     }
   };
 
   const handleInstallUpdate = async () => {
-    setUpdateState('installing');
+    if (onInstallAppUpdate) {
+      await onInstallAppUpdate();
+      return;
+    }
+    setLocalUpdateState((prev) => ({ ...prev, status: 'installing' }));
     try {
       const res = await mouseApi.installAppUpdate();
-      setUpdateState(res.ok ? 'done' : 'error');
+      setLocalUpdateState((prev) => ({
+        ...prev,
+        status: res.ok ? 'done' : 'error',
+      }));
     } catch {
-      setUpdateState('error');
+      setLocalUpdateState((prev) => ({ ...prev, status: 'error' }));
     }
   };
+
+  const releaseNotesText =
+    typeof updateInfo?.releaseNotes === 'string' ? updateInfo.releaseNotes.trim() : '';
+  const currentUpdateVersion = updateInfo?.currentVersion || APP_VERSION;
+  const latestUpdateVersion = updateInfo?.latestVersion || APP_VERSION;
+
+  useEffect(() => {
+    if (updateState !== 'available' && releaseNotesOpen) {
+      setReleaseNotesOpen(false);
+    }
+  }, [updateState, releaseNotesOpen]);
 
   const handleConfirmReset = async () => {
     await onFactoryReset();
@@ -916,69 +987,239 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         <div className="lg:col-span-8 xl:col-span-9 divide-y divide-white/[0.08]">
-          {/* アプリ更新 */}
-          <div className="pt-1 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <span className="text-base font-medium text-[#F4F4F6]">
-                  {t.settings.appUpdateTitle}
-                </span>
-                <span className="font-mono tabular-nums text-xs text-[#8E8E96]">
-                  {t.settings.appUpdateVersion(APP_VERSION)}
-                </span>
+          {/* アプリ更新（囲いなしのフラット＆ミニマル表現） */}
+          <div data-testid="app-update-block" className="pt-1 pb-5 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-2 min-w-0">
+                <div className="flex items-baseline gap-3">
+                  <span className="text-base font-medium text-[#F4F4F6]">
+                    {t.settings.appUpdateTitle}
+                  </span>
+                  <span className="font-mono tabular-nums text-xs text-[#8E8E96]">
+                    {t.settings.appUpdateVersion(APP_VERSION)}
+                  </span>
+                </div>
+
+                <AnimatePresence mode="wait" initial={false}>
+                  {updateState === 'up-to-date' && (
+                    <motion.div
+                      key={`up-to-date-${upToDateAnimKey}`}
+                      data-testid="app-update-uptodate-status"
+                      initial={shouldAnimateUpToDate ? { opacity: 0, y: -2 } : false}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -2 }}
+                      transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                      className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"
+                    >
+                      <span className="inline-flex items-center gap-1.5 text-[#22C55E] font-medium">
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 14 14"
+                          fill="none"
+                          aria-hidden="true"
+                          className="shrink-0"
+                        >
+                          <motion.path
+                            d="M2.5 7.3L5.6 10.4L11.5 3.8"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            strokeLinecap="square"
+                            strokeLinejoin="miter"
+                            initial={
+                              shouldAnimateUpToDate
+                                ? { pathLength: 0, opacity: 0 }
+                                : false
+                            }
+                            animate={{ pathLength: 1, opacity: 1 }}
+                            transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                          />
+                        </svg>
+                        <motion.span
+                          initial={shouldAnimateUpToDate ? { opacity: 0, x: -3 } : false}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ duration: 0.2, delay: 0.04, ease: EASE_OUT_EXPO }}
+                        >
+                          {t.settings.appUpdateUpToDate}
+                        </motion.span>
+                      </span>
+                      {lastCheckedAt && (
+                        <span
+                          data-testid="app-update-checked-at"
+                          className="font-mono tabular-nums text-[#8E8E96]"
+                        >
+                          · {t.settings.appUpdateCheckedAt(lastCheckedAt)}
+                        </span>
+                      )}
+                    </motion.div>
+                  )}
+
+                  {updateState === 'available' && (
+                    <motion.div
+                      key={`available-${latestUpdateVersion}`}
+                      data-testid="app-update-available-status"
+                      initial={{ opacity: 0, y: -2 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -2 }}
+                      transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                      className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs"
+                    >
+                      <span className="relative inline-flex items-center justify-center w-2 h-2 shrink-0">
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-0 rounded-full bg-[#FF5500]/60 animate-bms-dot-ripple pointer-events-none"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="relative block w-1.5 h-1.5 rounded-full bg-[#FF5500]"
+                        />
+                      </span>
+                      <span
+                        data-testid="app-update-version-arrow"
+                        className="font-mono tabular-nums text-[#F4F4F6]"
+                      >
+                        <span className="text-[#8E8E96]">{currentUpdateVersion}</span>
+                        <span aria-hidden="true" className="mx-1.5 text-[#8E8E96]">
+                          →
+                        </span>
+                        <span className="text-[#FF5500] font-medium">{latestUpdateVersion}</span>
+                      </span>
+                      <span className="text-[#D4D4D8]">{t.settings.appUpdateNewAvailable}</span>
+                    </motion.div>
+                  )}
+
+                  {updateState === 'installing' && (
+                    <motion.p
+                      key="installing"
+                      initial={{ opacity: 0, y: -2 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -2 }}
+                      transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                      className="text-xs font-mono text-[#8E8E96]"
+                    >
+                      {t.settings.appUpdateInstalling}
+                    </motion.p>
+                  )}
+
+                  {updateState === 'done' && (
+                    <motion.p
+                      key="done"
+                      initial={{ opacity: 0, y: -2 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -2 }}
+                      transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#22C55E]"
+                    >
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 14 14"
+                        fill="none"
+                        aria-hidden="true"
+                        className="shrink-0"
+                      >
+                        <path
+                          d="M2.5 7.3L5.6 10.4L11.5 3.8"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="square"
+                        />
+                      </svg>
+                      <span>{t.settings.appUpdateDone}</span>
+                    </motion.p>
+                  )}
+
+                  {updateState === 'error' && (
+                    <motion.p
+                      key="error"
+                      initial={{ opacity: 0, y: -2 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -2 }}
+                      transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                      className="text-xs font-mono text-[#EF4444]"
+                    >
+                      {t.settings.appUpdateError}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
               </div>
-              <AnimatePresence initial={false}>
-                {updateState !== 'idle' && updateState !== 'checking' && (
-                  <motion.p
-                    key={updateState}
-                    initial={{ opacity: 0, y: -3 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -3 }}
-                    transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                    className={`text-xs font-mono ${
-                      updateState === 'available' || updateState === 'done'
-                        ? 'text-[#FF5500]'
-                        : updateState === 'error'
-                          ? 'text-[#EF4444]'
-                          : 'text-[#8E8E96]'
-                    }`}
+
+              <div className="flex items-center gap-4 shrink-0">
+                {updateState === 'available' ? (
+                  <button
+                    type="button"
+                    data-testid="app-update-install-btn"
+                    onClick={() => void handleInstallUpdate()}
+                    className="pb-0.5 border-b border-[#FF5500] hover:border-[#FF7A33] hover:shadow-[0_1px_0_0_#FF7A33] text-xs font-medium text-[#FF5500] hover:text-[#FF7A33] active:scale-[0.98] transition-[color,border-color,box-shadow,transform] duration-150 cursor-pointer focus-visible:outline-none"
                   >
-                    {updateState === 'up-to-date' && t.settings.appUpdateUpToDate}
-                    {updateState === 'available' &&
-                      availableVersion &&
-                      t.settings.appUpdateAvailable(availableVersion)}
-                    {updateState === 'installing' && t.settings.appUpdateInstalling}
-                    {updateState === 'done' && t.settings.appUpdateDone}
-                    {updateState === 'error' && t.settings.appUpdateError}
-                  </motion.p>
+                    {t.settings.appUpdateInstallButton}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    data-testid="app-update-check-btn"
+                    disabled={updateState === 'checking' || updateState === 'installing'}
+                    onClick={() => void handleCheckUpdates()}
+                    className="w-[144px] py-2 text-center border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-xs text-[#F4F4F6] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:border-[#FF5500]"
+                  >
+                    {updateState === 'checking'
+                      ? t.settings.appUpdateChecking
+                      : updateState === 'installing'
+                        ? t.settings.appUpdateInstalling
+                        : t.settings.appUpdateCheckButton}
+                  </button>
                 )}
-              </AnimatePresence>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0">
-              {updateState === 'available' ? (
-                <button
-                  type="button"
-                  onClick={() => void handleInstallUpdate()}
-                  className="w-[144px] py-2 text-center bg-[#FF5500] hover:bg-[#FF6B22] active:scale-[0.98] text-xs font-semibold text-[#111113] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none"
+            {/* リリースノートがある場合のみ、囲いなし・左縦線インデントで折りたたみ表示 */}
+            <AnimatePresence initial={false}>
+              {updateState === 'available' && releaseNotesText.length > 0 && (
+                <motion.div
+                  key="app-update-release-notes-container"
+                  initial={{ opacity: 0, height: 0, y: -4 }}
+                  animate={{ opacity: 1, height: 'auto', y: 0 }}
+                  exit={{ opacity: 0, height: 0, y: -4 }}
+                  transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                  className="overflow-hidden"
                 >
-                  {t.settings.appUpdateInstallButton}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={updateState === 'checking' || updateState === 'installing'}
-                  onClick={() => void handleCheckUpdates()}
-                  className="w-[144px] py-2 text-center border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-xs text-[#F4F4F6] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:border-[#FF5500]"
-                >
-                  {updateState === 'checking'
-                    ? t.settings.appUpdateChecking
-                    : updateState === 'installing'
-                      ? t.settings.appUpdateInstalling
-                      : t.settings.appUpdateCheckButton}
-                </button>
+                  <div className="pl-4 border-l border-white/[0.1] pt-1 space-y-2.5">
+                    <button
+                      type="button"
+                      data-testid="app-update-release-notes-toggle"
+                      aria-expanded={releaseNotesOpen}
+                      onClick={() => setReleaseNotesOpen((prev) => !prev)}
+                      className="inline-flex items-center gap-2 text-xs font-medium text-[#8E8E96] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                    >
+                      <span>
+                        {releaseNotesOpen
+                          ? t.settings.appUpdateReleaseNotesClose
+                          : t.settings.appUpdateReleaseNotesOpen}
+                      </span>
+                      <AccordionChevron open={releaseNotesOpen} />
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {releaseNotesOpen && (
+                        <motion.div
+                          key="app-update-release-notes-body"
+                          data-testid="app-update-release-notes-body"
+                          initial={{ opacity: 0, height: 0, y: -4 }}
+                          animate={{ opacity: 1, height: 'auto', y: 0 }}
+                          exit={{ opacity: 0, height: 0, y: -4 }}
+                          transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                          className="overflow-hidden"
+                        >
+                          <div className="pt-0.5 pb-1 text-xs text-[#A1A1AA] leading-relaxed whitespace-pre-line max-w-[65ch]">
+                            {releaseNotesText}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </motion.div>
               )}
-            </div>
+            </AnimatePresence>
           </div>
 
           {/* デバイス情報 */}

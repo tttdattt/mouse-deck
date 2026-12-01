@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Language, Translations, translations } from './translations';
+import { mouseApi } from '../services/mouseApi';
 
 export const LANG_STORAGE_KEY = 'maya_deck_lang';
 
@@ -64,6 +65,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (typeof document !== 'undefined') {
       document.documentElement.lang = lang;
     }
+    void mouseApi.setAppLanguage(lang);
   }, [lang]);
 
   const value = useMemo<I18nContextValue>(

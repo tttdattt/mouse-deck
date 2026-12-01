@@ -45,6 +45,7 @@ export interface AppUpdateInfo {
   available: boolean;
   currentVersion: string;
   latestVersion: string;
+  releaseNotes?: string | null;
 }
 
 export function resolveDeviceKind(
@@ -865,6 +866,16 @@ export const mouseApi = {
       { index: 0, name: 'Monitor 1', width: 2560, height: 1440, isPrimary: true },
       { index: 1, name: 'Monitor 2', width: 1920, height: 1080, isPrimary: false },
     ];
+  },
+
+  async setAppLanguage(lang: 'en' | 'ja'): Promise<void> {
+    if (isTauriRuntime()) {
+      try {
+        await invoke<void>('set_app_language', { lang });
+      } catch {
+        // Ignore if backend command is unavailable
+      }
+    }
   },
 
   async checkAppUpdate(): Promise<AppUpdateInfo> {

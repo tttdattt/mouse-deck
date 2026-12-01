@@ -21,7 +21,7 @@ import { HomeView } from './components/HomeView';
 import { BatteryView } from './components/BatteryView';
 import { ButtonsView } from './components/ButtonsView';
 import { MacroView } from './components/MacroView';
-import { SettingsView } from './components/SettingsView';
+import { AppUpdateViewState, SettingsView } from './components/SettingsView';
 import {
   WelcomeModal,
   hasCompletedOnboarding,
@@ -63,6 +63,14 @@ export default function App() {
   const [savePulseKey, setSavePulseKey] = useState<number>(1);
   const saveTimerRef = useRef<number | null>(null);
   const saveRequestIdRef = useRef<number>(0);
+
+  const [appUpdate, setAppUpdate] = useState<AppUpdateViewState>({
+    status: 'idle',
+    info: null,
+    lastCheckedAt: null,
+    upToDateAnimKey: 0,
+  });
+  const startupUpdateCheckedRef = useRef<boolean>(false);
 
   // Sync trigger states (incremented only by local user actions, never by Tauri events)
   const [profileSyncSignal, setProfileSyncSignal] = useState<{
@@ -858,6 +866,77 @@ export default function App() {
     setShowGuideModal(true);
   }, []);
 
+  const formatClockHHMM = useCallback(() => {
+    const now = new Date();
+    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  }, []);
+
+  const runAppUpdateCheck = useCallback(
+    async (options?: { manual?: boolean }) => {
+      const manual = Boolean(options?.manual);
+      if (manual) {
+        setAppUpdate((prev) => ({ ...prev, status: 'checking' }));
+      }
+      try {
+        const info = await mouseApi.checkAppUpdate();
+        if (!mountedRef.current) return;
+        const checkedAt = formatClockHHMM();
+        if (info.available) {
+          setAppUpdate((prev) => ({
+            ...prev,
+            status: 'available',
+            info,
+            lastCheckedAt: checkedAt,
+          }));
+        } else {
+          setAppUpdate((prev) => ({
+            status: 'up-to-date',
+            info,
+            lastCheckedAt: checkedAt,
+            upToDateAnimKey: manual ? prev.upToDateAnimKey + 1 : prev.upToDateAnimKey,
+          }));
+        }
+      } catch {
+        if (!mountedRef.current) return;
+        if (manual) {
+          setAppUpdate((prev) => ({ ...prev, status: 'error' }));
+        }
+      }
+    },
+    [formatClockHHMM]
+  );
+
+  const handleCheckAppUpdate = useCallback(async () => {
+    await runAppUpdateCheck({ manual: true });
+  }, [runAppUpdateCheck]);
+
+  const handleInstallAppUpdate = useCallback(async () => {
+    setAppUpdate((prev) => ({ ...prev, status: 'installing' }));
+    try {
+      const res = await mouseApi.installAppUpdate();
+      if (!mountedRef.current) return;
+      setAppUpdate((prev) => ({
+        ...prev,
+        status: res.ok ? 'done' : 'error',
+      }));
+    } catch {
+      if (!mountedRef.current) return;
+      setAppUpdate((prev) => ({ ...prev, status: 'error' }));
+    }
+  }, []);
+
+  // Silent startup update check when update notifications are enabled (only once per session)
+  useEffect(() => {
+    if (!isHydrated) return;
+    if (startupUpdateCheckedRef.current) return;
+    if (hubState.settings.updateNotify === false) return;
+    startupUpdateCheckedRef.current = true;
+    void runAppUpdateCheck({ manual: false });
+  }, [isHydrated, hubState.settings.updateNotify, runAppUpdateCheck]);
+
+  const hasSettingsUpdateBadge =
+    appUpdate.status === 'available' && hubState.settings.updateNotify !== false;
+
   const showInitialHydrationLoading = isTauri && !isHydrated && !(hasRealTelemetry && isCompletelyDisconnected);
 
   return (
@@ -927,6 +1006,7 @@ export default function App() {
               onSelectProfile={handleSelectProfile}
               onToggleDongleConnected={isTauri ? undefined : handleToggleDongleConnected}
               onCycleSaveStatusPreview={isTauri ? undefined : handleCycleSaveStatusPreview}
+              hasSettingsUpdateBadge={hasSettingsUpdateBadge}
             />
 
             <main className="flex-1 min-h-0 w-full px-8 xl:px-14 overflow-x-hidden overflow-y-auto subtle-scrollbar">
@@ -983,6 +1063,9 @@ export default function App() {
                         setGuideInitialLang(undefined);
                         setShowGuideModal(true);
                       }}
+                      appUpdate={appUpdate}
+                      onCheckAppUpdate={handleCheckAppUpdate}
+                      onInstallAppUpdate={handleInstallAppUpdate}
                     />
                   )}
                 </motion.div>
