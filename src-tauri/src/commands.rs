@@ -1297,6 +1297,20 @@ pub async fn list_monitors(app: tauri::AppHandle) -> Result<Vec<MonitorInfo>, St
 }
 
 #[tauri::command]
+pub async fn set_overlay_battery_hover(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    hovered: bool,
+) -> Result<(), String> {
+    if let Ok(guard) = state.settings.lock() {
+        if let Some(ov) = guard.overlay.as_ref() {
+            crate::overlay_window::sync_overlay_window_with_hover(&app, ov, hovered);
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
 pub async fn check_app_update() -> Result<AppUpdateInfo, String> {
     tauri::async_runtime::spawn_blocking(crate::updater::check_github_latest_release)
         .await

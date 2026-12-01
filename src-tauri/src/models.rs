@@ -78,6 +78,8 @@ pub struct OverlayConfig {
     pub scale: f64,
     #[serde(default = "default_overlay_bg_color")]
     pub bg_color: String,
+    #[serde(default = "default_true")]
+    pub show_background: bool,
     #[serde(default = "default_overlay_text_color")]
     pub text_color: String,
     #[serde(default = "default_true")]
@@ -103,6 +105,7 @@ impl Default for OverlayConfig {
             opacity: default_overlay_opacity(),
             scale: default_overlay_scale(),
             bg_color: default_overlay_bg_color(),
+            show_background: true,
             text_color: default_overlay_text_color(),
             show_border: true,
             frame_width: default_overlay_frame_width(),

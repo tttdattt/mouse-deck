@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   DeviceSettings,
@@ -9,7 +9,7 @@ import {
   ProfileConfig,
   ProfileId,
 } from '../types/mouse';
-import { getPollingRatesForConnection } from '../services/mouseApi';
+import { getPollingRatesForConnection, mouseApi } from '../services/mouseApi';
 import { formatChargeMinutes, formatRemainingHours } from '../utils/formatTime';
 import {
   getEnabledTilesBounds,
@@ -137,6 +137,16 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
 
   const isInteractive = !editorMode && !overlay.locked;
 
+  useEffect(() => {
+    if (!isInteractive) return;
+    void mouseApi.setOverlayBatteryHover(batteryHovered);
+    return () => {
+      if (batteryHovered) {
+        void mouseApi.setOverlayBatteryHover(false);
+      }
+    };
+  }, [isInteractive, batteryHovered]);
+
   const { direction: popoverDir, align: popoverAlign } = resolveOverlayPopoverDirection(
     overlay.anchor,
     overlay.posX,
@@ -237,6 +247,15 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
     ? `1px solid ${overlay.textColor}`
     : '1px solid transparent';
 
+  const showBackground = overlay.showBackground !== false;
+  const tileBgColor = showBackground ? overlay.bgColor : 'transparent';
+  const hoverCardBgColor = showBackground ? overlay.bgColor : 'rgba(14, 14, 17, 0.86)';
+  const hoverCardBorder = overlay.showBorder
+    ? borderStyleValue
+    : showBackground
+      ? '1px solid transparent'
+      : '1px solid rgba(255, 255, 255, 0.14)';
+
   return (
     <div
       data-testid="desktop-overlay-root"
@@ -273,7 +292,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
             top: `${tile.y - offsetY}px`,
             width: `${OVERLAY_TILE_WIDTH}px`,
             height: `${OVERLAY_TILE_HEIGHT}px`,
-            backgroundColor: overlay.bgColor,
+            backgroundColor: tileBgColor,
             color: overlay.textColor,
             border: borderStyleValue,
           };
@@ -384,9 +403,9 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
             transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
             style={{
               ...popoverPositionStyle,
-              backgroundColor: overlay.bgColor,
+              backgroundColor: hoverCardBgColor,
               color: overlay.textColor,
-              border: borderStyleValue,
+              border: hoverCardBorder,
             }}
             className="absolute z-30 min-w-[212px] px-3 py-2.5 pointer-events-auto space-y-2"
           >

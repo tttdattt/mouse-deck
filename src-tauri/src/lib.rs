@@ -897,6 +897,7 @@ pub fn run() {
             commands::reset_soh_learning_state,
             commands::select_bms_log_dir,
             commands::list_monitors,
+            commands::set_overlay_battery_hover,
             commands::check_app_update,
             commands::check_for_updates,
             commands::install_app_update,
