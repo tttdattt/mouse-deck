@@ -6,8 +6,11 @@ pub mod commands;
 pub mod hid_protocol;
 pub mod models;
 pub mod osd_overlay;
+pub mod overlay_window;
 pub mod taskbar_widget;
 pub mod tray_ui;
+pub mod updater;
+pub mod x11_protocol;
 
 use std::thread;
 use std::time::Duration;
@@ -94,7 +97,7 @@ pub fn run() {
                 }
             }
 
-            let show_item = MenuItem::with_id(app, "show", "MAYA DECK を開く", true, None::<&str>)?;
+            let show_item = MenuItem::with_id(app, "show", "MOUSE DECK を開く", true, None::<&str>)?;
             let battery_item = MenuItem::with_id(app, "battery", "バッテリー: 確認中...", false, None::<&str>)?;
             let sep1 = PredefinedMenuItem::separator(app)?;
             let tray_battery_icon_item = CheckMenuItem::with_id(
@@ -156,7 +159,7 @@ pub fn run() {
 
             let mut tray_builder = TrayIconBuilder::with_id("main-tray")
                 .menu(&menu)
-                .tooltip("MAYA DECK")
+                .tooltip("MOUSE DECK")
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => {
                         if let Some(win) = app.get_webview_window("main") {
@@ -239,6 +242,33 @@ pub fn run() {
             });
             taskbar_widget::start_taskbar_widget_thread();
 
+            // Initialize Desktop Overlay window if enabled in persisted settings
+            if let Some(ov) = initial_settings.overlay.as_ref() {
+                if ov.enabled {
+                    overlay_window::sync_overlay_window(app.handle(), ov);
+                }
+            }
+
+            // Background update check on startup if notifications are enabled
+            if initial_settings.update_notify_enabled {
+                let upd_app = app.handle().clone();
+                thread::spawn(move || {
+                    thread::sleep(Duration::from_secs(6));
+                    let info = updater::check_github_latest_release();
+                    if info.update_available {
+                        let _ = upd_app.emit("app-update-available", &info);
+                        if let Some(latest) = info.latest_version.as_deref() {
+                            let _ = upd_app
+                                .notification()
+                                .builder()
+                                .title("MOUSE DECK — アップデートがあります")
+                                .body(&format!("最新バージョン {latest} が公開されました（Settings から更新可能）"))
+                                .show();
+                        }
+                    }
+                });
+            }
+
             let app_handle = app.handle().clone();
             let battery_menu_item = battery_item.clone();
             thread::spawn(move || {
@@ -266,6 +296,83 @@ pub fn run() {
                     battery_retry_wait_ticks = battery_retry_wait_ticks.saturating_sub(1);
                     pr_restore_wait_ticks = pr_restore_wait_ticks.saturating_sub(1);
                     profile_sync_wait_ticks = profile_sync_wait_ticks.saturating_sub(1);
+
+                    let (dev_kind, any_dongle, any_wired) = commands::detect_any_connected_hardware();
+                    if dev_kind == Some("attack-shark-x11") {
+                        let state = app_handle.state::<AppState>();
+                        let x11_mode = if any_wired {
+                            hid_protocol::ConnectionMode::Wired
+                        } else {
+                            hid_protocol::ConnectionMode::Wireless24G
+                        };
+                        let mut x11_events = Vec::new();
+                        if let Ok(mut xg) = state.x11_client.lock() {
+                            if xg.is_none() {
+                                *xg = x11_protocol::X11HidClient::connect_with_mode(Some(x11_mode)).ok();
+                            }
+                            if let Some(xc) = xg.as_ref() {
+                                x11_events = xc.drain_events();
+                            }
+                        }
+                        let mut x11_bat_updated = false;
+                        let mut x11_chg = prev_charging.unwrap_or(false);
+                        let mut x11_pct = prev_battery.unwrap_or(80);
+                        for ev in x11_events {
+                            match ev {
+                                x11_protocol::X11Event::Battery { state: st, percent } => {
+                                    x11_chg = st == x11_protocol::BATTERY_CHARGING
+                                        || st == x11_protocol::BATTERY_FULL;
+                                    x11_pct = percent;
+                                    x11_bat_updated = true;
+                                    if let Ok(mut lb) = state.x11_last_battery.lock() {
+                                        *lb = Some((x11_chg, x11_pct));
+                                    }
+                                }
+                                x11_protocol::X11Event::DpiCycle { stage_1based } => {
+                                    let pid = state
+                                        .last_synced_active_profile
+                                        .lock()
+                                        .ok()
+                                        .and_then(|p| *p)
+                                        .unwrap_or(1);
+                                    let idx = stage_1based.saturating_sub(1) as usize;
+                                    let _ = app_handle.emit(
+                                        "active-dpi-changed",
+                                        &ActiveDpiChangedPayload {
+                                            profile_id: pid,
+                                            active_stage_index: idx,
+                                        },
+                                    );
+                                }
+                                _ => {}
+                            }
+                        }
+                        let x11_hw_changed = any_dongle != prev_dongle || any_wired != prev_wired;
+                        prev_dongle = any_dongle;
+                        prev_wired = any_wired;
+                        if x11_bat_updated || x11_hw_changed || tick % 10 == 0 {
+                            prev_charging = Some(x11_chg);
+                            prev_battery = Some(x11_pct);
+                            prev_mode = Some(x11_mode);
+                            let telemetry = build_telemetry_ex(
+                                x11_mode,
+                                x11_chg,
+                                x11_pct,
+                                false,
+                                x11_bat_updated,
+                                x11_bat_updated,
+                            );
+                            if let Ok(mut lt) = state.last_telemetry.lock() {
+                                *lt = Some(telemetry.clone());
+                            }
+                            let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+                            if let Some(s) = settings_snap {
+                                refresh_tray_appearance(&app_handle, &s, Some(&telemetry));
+                            }
+                            let _ = app_handle.emit("telemetry-updated", &telemetry);
+                        }
+                        continue;
+                    }
 
                     let (dongle_connected, wired_connected) = MayaHidClient::detect_connected_hardware();
                     let hw_changed = dongle_connected != prev_dongle || wired_connected != prev_wired;
@@ -637,7 +744,7 @@ pub fn run() {
                             };
                             let _ = battery_menu_item.set_text(&status_text);
                             if let Some(tray) = app_handle.tray_by_id("main-tray") {
-                                let _ = tray.set_tooltip(Some(&format!("MAYA DECK — {status_text}")));
+                                let _ = tray.set_tooltip(Some(&format!("MOUSE DECK — {status_text}")));
                             }
                         }
 
@@ -687,7 +794,7 @@ pub fn run() {
                                     let _ = app_handle
                                         .notification()
                                         .builder()
-                                        .title("MAYA DECK — バッテリー低下")
+                                        .title("MOUSE DECK — バッテリー低下")
                                         .body(format!(
                                             "マウスバッテリー残量が {}% になりました（設定しきい値: {}%）。充電してください。",
                                             telemetry.battery_percent, threshold
@@ -710,7 +817,7 @@ pub fn run() {
                                     let _ = app_handle
                                         .notification()
                                         .builder()
-                                        .title("MAYA DECK — 目標充電量に到達")
+                                        .title("MOUSE DECK — 目標充電量に到達")
                                         .body(format!(
                                             "マウスバッテリー残量が目標の {}% に到達しました（現在 {}%）。ケーブルを外せます。",
                                             target_pct, telemetry.battery_percent
@@ -731,7 +838,7 @@ pub fn run() {
                                     let _ = app_handle
                                         .notification()
                                         .builder()
-                                        .title("MAYA DECK — 充電完了")
+                                        .title("MOUSE DECK — 充電完了")
                                         .body("マウスバッテリーが満充電（100%）になりました。")
                                         .show();
                                 }
@@ -746,7 +853,7 @@ pub fn run() {
                         }
                         let _ = battery_menu_item.set_text("バッテリー: 未接続");
                         if let Some(tray) = app_handle.tray_by_id("main-tray") {
-                            let _ = tray.set_tooltip(Some("MAYA DECK — 未接続"));
+                            let _ = tray.set_tooltip(Some("MOUSE DECK — 未接続"));
                         }
                         if hw_changed {
                             if let Ok(mut lt) = state.last_telemetry.lock() {
@@ -789,6 +896,9 @@ pub fn run() {
             commands::log_user_label,
             commands::reset_soh_learning_state,
             commands::select_bms_log_dir,
+            commands::list_monitors,
+            commands::check_for_updates,
+            commands::install_app_update,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

@@ -11,6 +11,12 @@ import {
   listenTauriEvent,
   mouseApi,
 } from './mouseApi';
+import {
+  autoArrangeOverlayTiles,
+  getDefaultOverlayConfig,
+  normalizeOverlayConfig,
+  resolveOverlayPopoverDirection,
+} from '../utils/overlayLayout';
 
 test('normalizeDpiValue clamps between 50 and 30000 in 50-step increments', () => {
   assert.equal(normalizeDpiValue(20), 50);
@@ -216,5 +222,73 @@ test('Tauri runtime routes all mouseApi commands through window.__TAURI_INTERNAL
     }
   }
 });
+
+test('Desktop Overlay defaults, auto-arrange presets, popover directions, and listMonitors work reliably', async () => {
+  const initial = getInitialHubState();
+  const def = getDefaultOverlayConfig();
+  assert.deepEqual(initial.settings.overlay, def);
+  assert.equal(def.enabled, false);
+  assert.equal(def.locked, true);
+  assert.equal(def.anchor, 'top-right');
+  assert.equal(def.opacity, 0.88);
+  assert.equal(def.scale, 1.0);
+  assert.equal(def.bgColor, '#0E0E11');
+  assert.equal(def.textColor, '#F4F4F6');
+  assert.equal(def.showBorder, true);
+  assert.equal(def.frameWidth, 280);
+  assert.equal(def.frameHeight, 124);
+  assert.equal(def.tiles.length, 6);
+
+  // Auto-arrange row / column / grid-2 shrinks frame tightly to enabled tiles
+  const partialTiles = def.tiles.map((t, i) => ({ ...t, enabled: i < 3 }));
+  const rowLayout = autoArrangeOverlayTiles(partialTiles, 'row');
+  assert.equal(rowLayout.frameHeight, 48);
+  assert.ok(rowLayout.frameWidth > 350);
+
+  const colLayout = autoArrangeOverlayTiles(partialTiles, 'column');
+  assert.equal(colLayout.frameWidth, 144);
+  assert.equal(colLayout.frameHeight, 124);
+
+  const gridLayout = autoArrangeOverlayTiles(partialTiles, 'grid-2');
+  assert.equal(gridLayout.frameWidth, 280);
+  assert.equal(gridLayout.frameHeight, 86);
+
+  // Normalize clamps invalid/out-of-bounds values gracefully
+  const norm = normalizeOverlayConfig({
+    opacity: 0.01,
+    scale: 4.5,
+    bgColor: 'not-a-color',
+    textColor: '#abc',
+  });
+  assert.equal(norm.opacity, 0.1);
+  assert.equal(norm.scale, 2.0);
+  assert.equal(norm.bgColor, '#0E0E11');
+  assert.equal(norm.textColor, '#AABBCC');
+
+  // Edge-aware popover direction never clips screen edges
+  assert.deepEqual(resolveOverlayPopoverDirection('top-right', 100, 0), {
+    direction: 'bottom',
+    align: 'end',
+  });
+  assert.deepEqual(resolveOverlayPopoverDirection('bottom-left', 0, 100), {
+    direction: 'top',
+    align: 'start',
+  });
+  assert.deepEqual(resolveOverlayPopoverDirection('custom', 90, 50), {
+    direction: 'left',
+    align: 'end',
+  });
+  assert.deepEqual(resolveOverlayPopoverDirection('custom', 10, 45), {
+    direction: 'right',
+    align: 'start',
+  });
+
+  // Non-Tauri browser preview mock monitors
+  const monitors = await mouseApi.listMonitors();
+  assert.equal(monitors.length, 2);
+  assert.equal(monitors[0].isPrimary, true);
+  assert.equal(monitors[1].isPrimary, false);
+});
+
 
 

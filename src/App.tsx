@@ -968,6 +968,7 @@ export default function App() {
                       settings={hubState.settings}
                       telemetry={hubState.telemetry}
                       profile={activeProfile}
+                      activeProfileId={hubState.activeProfileId}
                       onUpdateProfile={handleUpdateProfile}
                       onUpdateSettings={handleUpdateSettings}
                       onUpdateTelemetryHardware={handleUpdateTelemetryHardware}
@@ -988,12 +989,14 @@ export default function App() {
 
       <WelcomeModal
         open={showWelcomeModal && !showInitialHydrationLoading}
+        deviceKind={hubState.telemetry.deviceKind}
         onClose={handleCloseWelcome}
         onOpenFullGuide={handleOpenFullGuideFromWelcome}
       />
 
       <UserGuideModal
         open={showGuideModal}
+        deviceKind={hubState.telemetry.deviceKind}
         initialLang={guideInitialLang}
         onClose={() => setShowGuideModal(false)}
       />
