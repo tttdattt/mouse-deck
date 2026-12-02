@@ -547,7 +547,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
       return (
         <div
           ref={innerFrameRef}
-          className="relative inline-flex items-center origin-top-left pointer-events-none"
+          className="relative flex w-max items-center origin-top-left pointer-events-none"
           style={{
             gap: `${showFrameBox ? OVERLAY_TILE_GAP_X : 10}px`,
             transform: `scale(${overlay.scale})`,
@@ -569,7 +569,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
       return (
         <div
           ref={innerFrameRef}
-          className={`relative inline-flex flex-col ${alignClass} origin-top-left pointer-events-none`}
+          className={`relative flex w-max flex-col ${alignClass} origin-top-left pointer-events-none`}
           style={{
             gap: `${showFrameBox ? OVERLAY_TILE_GAP_Y : 6}px`,
             transform: `scale(${overlay.scale})`,
@@ -590,7 +590,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
       return (
         <div
           ref={innerFrameRef}
-          className="relative inline-grid origin-top-left pointer-events-none"
+          className="relative grid w-max origin-top-left pointer-events-none"
           style={{
             gridTemplateColumns: `repeat(${liveLayout.cols}, max-content)`,
             columnGap: `${showFrameBox ? OVERLAY_TILE_GAP_X : 10}px`,
@@ -660,7 +660,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
       data-testid="desktop-overlay-root"
       data-popover-direction={popoverDir}
       data-tight-bounds={editorMode ? undefined : `${baseWidth}x${baseHeight}`}
-      className="relative select-none pointer-events-none"
+      className="relative flex items-start leading-none select-none pointer-events-none"
       style={rootSizeStyle}
     >
       {editorMode ? (

@@ -4,7 +4,7 @@
 
 Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant onboard settings sync, a customizable always-on-top Desktop Overlay, automatic GitHub Releases update notifications, and a real-hardware calibrated Virtual Battery Management System (BMS).
 
-> **日本語の説明はページ後半にあります** → [日本語 README](#mouse-deck-日本語)
+> **日本語の説明はページ後半にあります** → [日本語 README](#mouse-deck日本語)
 
 ---
 
@@ -35,6 +35,11 @@ Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant on
 - Freely arrange 6 toggleable tiles (`Battery`, `DPI`, `Hz`, `Mode`, `Profile`, `Connection`) inside a 4-corner resizable frame with toggleable **Auto-Arrange** overlap prevention, or snap with **Auto-Layout** (`1-Row`, `1-Column`, `2-Column Grid`).
 - Customize **Opacity**, **Scale**, **Tile Background ON/OFF (transparent mode)**, **Text Color**, and **Border ON/OFF** (border automatically matches text color).
 - **Locked (Click-Through)** mode passes clicks straight through to your game; **Unlocked** mode clips the Win32 hitbox strictly to enabled tiles (`SetWindowRgn`), letting you click `DPI / Hz / Mode / Profile` and hover `Battery` for runtime / charge ETA without blocking empty desktop space.
+
+### Taskbar Display & Click-Through (Lock Taskbar Widget)
+- Pin live `Battery %`, `DPI`, and `Polling Rate (Hz)` badges directly on your Windows taskbar (`Settings → System → Taskbar Display`).
+- Click the taskbar badges to quickly cycle DPI stages, switch polling rates, or hover Battery to inspect remaining runtime / charge ETA.
+- Enable **Lock Taskbar Widget (Click-Through)** to make the taskbar badges completely non-interactive (`WS_EX_TRANSPARENT`) so accidental clicks never interrupt your workflow or game.
 
 ### Real-Hardware Calibrated Virtual BMS (V16) & Per-Mouse Specs
 - Continuously adapts remaining runtime to your personal active/idle ratio and polling rate.
@@ -85,6 +90,7 @@ Released under the [MIT License](./LICENSE).
 ## 主な機能
 
 - **自由配置デスクトップオーバーレイ**: 好きなモニターの 4 隅またはミニマップ上の自由位置に配置可能。4 隅リサイズ・自動配列（重なり防止）・不透明度・サイズ・タイル背景 ON/OFF（透明背景）・文字色・枠線 ON/OFF に対応。固定（クリック透過）／解除（タイル本体のみクリック反応＆バッテリーホバーで残り時間/充電予想時間表示）を切り替え可能。
+- **タスクバー常駐表示 ＆ クリック透過（タスクバーウィジェット固定）**: Windows タスクバーにバッテリー残量・DPI・ポーリングレートを常駐表示（`設定 → システム`）。クリックで DPI/Hz 切り替えやホバーで残り時間・充電予想時間の確認ができ、誤クリックを防ぎたい場合は **タスクバー固定（クリック透過）** を ON にできます。
 - **自動学習つき仮想 BMS（V16）＆ 機種別スペック自動取得**: 残り稼働時間・充電完了予想時間（Charge ETA）・個体容量・SOH 劣化度を自動学習。接続中のマウス1機種分のバッテリー仕様（`specs/<device>.json`）のみを自動取得（オフライン時は内蔵スペック）し、学習データも機種別ファイルに分離されるため複数マウスを繋ぎ替えても混ざりません。
 - **アプリガイド ＆ マウス別ガイド**: 接続中のマウスに合わせた専用ガイドとアプリ共通ガイドを内蔵。
 - **最新バージョン確認 ＆ アップデート通知**: GitHub Releases の新バージョンを自動チェックして通知（ON/OFF 可能）。

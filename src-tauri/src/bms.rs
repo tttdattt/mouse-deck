@@ -791,6 +791,18 @@ pub(crate) fn bms_state_path_for_device(app_data_dir: &Path, device_kind: &str) 
     app_data_dir.join(format!("bms_state_{safe}.json"))
 }
 
+/// Per-mouse Charge ETA model path (`lamzu-maya` keeps legacy `charge_eta_model.json`; other mice use isolated files).
+pub(crate) fn charge_model_path_for_device(app_data_dir: &Path, device_kind: &str) -> PathBuf {
+    if device_kind == "lamzu-maya" || device_kind.is_empty() {
+        return app_data_dir.join("charge_eta_model.json");
+    }
+    let safe = device_kind
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+        .collect::<String>();
+    app_data_dir.join(format!("charge_eta_model_{safe}.json"))
+}
+
 /// Compute device-spec remaining-hours ceiling from `mouse_specs` (scaled by current SOC).
 #[cfg(test)]
 pub(crate) fn clamp_x11_remaining_hours(hours: f64, virtual_soc_pct: f64) -> f64 {
@@ -828,11 +840,6 @@ pub fn enrich_telemetry_with_bms_ex(
 
     let mono_ms = monotonic_ms();
     let epoch_ms = current_epoch_ms();
-    let dt_ms = rt
-        .state
-        .last_mono_ms
-        .map(|prev| mono_ms.saturating_sub(prev))
-        .unwrap_or(0);
 
     let (prof, _packed_wired) = unpack_profile_snapshot();
     let is_wired = tel.connection_mode == ConnectionMode::Wired;
@@ -840,7 +847,7 @@ pub fn enrich_telemetry_with_bms_ex(
     let is_connected = tel.dongle_connected || tel.wired_connected;
     let hw_pct = tel.battery_percent.min(100);
 
-    // Isolate BMS learning state per mouse model so swapping mice on the same PC never mixes data.
+    // Isolate BMS learning state & Charge ETA model per mouse model so swapping mice on the same PC never mixes data.
     let resolved_kind = tel
         .device_kind
         .as_deref()
@@ -861,20 +868,32 @@ pub fn enrich_telemetry_with_bms_ex(
                 pending_tk_drops,
             };
             save_bms_atomic(&rt.storage_path, &prev_file);
+            crate::charge_eta::save_charge_model_atomic(
+                &rt.charge_model_path,
+                &rt.state.charge_eta.to_persisted(),
+            );
 
             let next_path = bms_state_path_for_device(&rt.app_data_dir, resolved_kind);
+            let next_charge_path = charge_model_path_for_device(&rt.app_data_dir, resolved_kind);
             if let Ok(mut next_loaded) = load_bms_file(&next_path, prof, &rt.params) {
-                let charge_model = crate::charge_eta::load_charge_model(&rt.charge_model_path);
+                let charge_model = crate::charge_eta::load_charge_model(&next_charge_path);
                 next_loaded.state.charge_eta =
                     crate::charge_eta::ChargeEtaState::from_persisted(charge_model);
                 next_loaded.state.prev_enable_cc_cv_charge = false;
                 rt.state = next_loaded.state;
             }
             rt.storage_path = next_path;
+            rt.charge_model_path = next_charge_path;
             rt.active_device_kind = resolved_kind.to_string();
             rt.last_disk_save = Instant::now();
         }
     }
+
+    let dt_ms = rt
+        .state
+        .last_mono_ms
+        .map(|prev| mono_ms.saturating_sub(prev))
+        .unwrap_or(0);
 
     // Snapshot monotonic Raw Input cumulative counters
     let cum_pkts = CUM_PKTS.load(Ordering::Relaxed);
@@ -1307,9 +1326,12 @@ pub fn estimate_hours_to_threshold(threshold_pct: u8) -> Option<f64> {
         edge_boundary(threshold_pct.clamp(1, 99), rt.params.quant_mode),
         &rt.params,
     );
-    let hours = (q_eff * (rt.state.z_true - target_th).max(0.0) / 100.0)
+    let delta_soc = (rt.state.z_true - target_th).max(0.0);
+    let hours = (q_eff * delta_soc / 100.0)
         / i_mixed_pred.max(rt.params.display_i_min_ma);
-    Some(round_remaining_hours(hours))
+    let ceiling =
+        crate::mouse_specs::max_remaining_hours_for_soc(&rt.active_device_kind, delta_soc);
+    Some(round_remaining_hours(hours.min(ceiling)))
 }
 
 pub fn get_bms_usage_snapshot() -> Option<BmsUsageSnapshot> {
@@ -2063,6 +2085,18 @@ mod tests {
         assert_eq!(
             bms_state_path_for_device(base, "attack-shark-x11"),
             base.join("bms_state_attack-shark-x11.json")
+        );
+        assert_eq!(
+            charge_model_path_for_device(base, "lamzu-maya"),
+            base.join("charge_eta_model.json")
+        );
+        assert_eq!(
+            charge_model_path_for_device(base, ""),
+            base.join("charge_eta_model.json")
+        );
+        assert_eq!(
+            charge_model_path_for_device(base, "attack-shark-x11"),
+            base.join("charge_eta_model_attack-shark-x11.json")
         );
     }
 }

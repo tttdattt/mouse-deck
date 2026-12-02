@@ -144,6 +144,21 @@ pub fn check_github_latest_release() -> AppUpdateInfo {
     }
 }
 
+/// Verify that a downloaded update file exists, is at least 1 MB, and starts with the Windows PE `"MZ"` header.
+fn is_valid_pe_executable(path: &std::path::Path) -> bool {
+    let Ok(meta) = std::fs::metadata(path) else {
+        return false;
+    };
+    if meta.len() < 1_000_000 {
+        return false;
+    }
+    let Ok(mut file) = std::fs::File::open(path) else {
+        return false;
+    };
+    let mut magic = [0u8; 2];
+    std::io::Read::read_exact(&mut file, &mut magic).is_ok() && &magic == b"MZ"
+}
+
 /// Download the latest `.exe` and launch a detached self-replace script, or open the release page.
 pub fn install_update(app: &tauri::AppHandle) -> Result<String, String> {
     let info = check_github_latest_release();
@@ -162,12 +177,13 @@ pub fn install_update(app: &tauri::AppHandle) -> Result<String, String> {
         let staged_str = staged_exe.to_string_lossy().to_string();
 
         let dl = Command::new("curl.exe")
-            .args(["-sSL", "--max-time", "120", "-o", &staged_str, &url])
+            .args(["-sSL", "--fail", "--max-time", "120", "-o", &staged_str, &url])
             .creation_flags(CREATE_NO_WINDOW)
             .status()
             .map_err(|e| format!("Download failed: {e}"))?;
 
-        if !dl.success() || !staged_exe.exists() {
+        if !dl.success() || !is_valid_pe_executable(&staged_exe) {
+            let _ = std::fs::remove_file(&staged_exe);
             let _ = Command::new("cmd")
                 .args(["/C", "start", "", &format!("https://github.com/{GITHUB_REPO}/releases/latest")])
                 .creation_flags(CREATE_NO_WINDOW)
