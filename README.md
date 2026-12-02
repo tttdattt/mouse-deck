@@ -4,7 +4,7 @@
 
 Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant onboard settings sync, a customizable always-on-top Desktop Overlay, automatic GitHub Releases update notifications, and a real-hardware calibrated Virtual Battery Management System (BMS).
 
-> **日本語版はこちら（英語と完全同一内容です）** → [日本語 README](#mouse-deck日本語)
+> **日本語版はこちら** → [日本語 README](#mouse-deck日本語)
 
 ---
 
