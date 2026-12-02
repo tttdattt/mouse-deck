@@ -444,6 +444,7 @@ export interface Translations {
     appUpdateInstalling: string;
     appUpdateDone: string;
     appUpdateError: string;
+    telemetryOptInTitle: string;
     deviceInfoTitle: string;
     mouseFwTitle: string;
     wiredConnected: string;
@@ -475,6 +476,7 @@ export interface Translations {
       trayBatteryIcon: string;
       taskbarSettings: string;
       chargeTarget: string;
+      telemetryOptIn: string;
       sohReset: string;
       factoryReset: string;
     };
@@ -1111,6 +1113,7 @@ export const translations: Record<Language, Translations> = {
       appUpdateInstalling: '更新中...',
       appUpdateDone: '更新を適用しました',
       appUpdateError: '確認に失敗しました',
+      telemetryOptInTitle: '匿名バッテリーデータの提供',
       deviceInfoTitle: 'デバイス情報',
       mouseFwTitle: 'マウス本体ファームウェア',
       wiredConnected: '有線: 接続中',
@@ -1146,6 +1149,8 @@ export const translations: Record<Language, Translations> = {
           'トレイ残量アイコンおよびタスクバーに表示するステータス項目（バッテリー残量・DPI・ポーリングレート）を一括管理します。',
         chargeTarget:
           '有線充電中、満充電とは別に指定した目標残量（50〜99%）までの予測残り時間と到達通知を有効にします。',
+        telemetryOptIn:
+          '機種ごとのバッテリー予測精度を上げるため、匿名統計（機種ID・ポーリングレート・学習容量mAh・平均消費電流mA・残り時間・FW版）のみを送信します。PC名・ユーザー名・IP・キー入力などの個人情報は一切送信せず、いつでもオフにできます。',
         sohReset:
           'バッテリー寿命（SOH）の推定が大きくずれた場合のみ学習データを初期化します。設定やログは消えません。',
         factoryReset:
@@ -1786,6 +1791,7 @@ export const translations: Record<Language, Translations> = {
       appUpdateInstalling: 'Updating...',
       appUpdateDone: 'Update installed',
       appUpdateError: 'Check failed',
+      telemetryOptInTitle: 'Anonymous Battery Telemetry',
       deviceInfoTitle: 'Device Info',
       mouseFwTitle: 'Mouse Firmware',
       wiredConnected: 'Wired: Connected',
@@ -1821,6 +1827,8 @@ export const translations: Record<Language, Translations> = {
           'Manage the tray battery icon and live taskbar telemetry items (Battery Level, DPI, Polling Rate) together.',
         chargeTarget:
           'During wired charging, shows an extra ETA and alert for reaching a custom target charge level (50%–99%).',
+        telemetryOptIn:
+          'To improve battery prediction accuracy per mouse model, only anonymous statistics (model ID, polling rate, learned capacity in mAh, average current draw in mA, remaining runtime, and firmware version) are sent. No personal information such as PC name, username, IP address, or keystrokes is ever transmitted, and you can turn this off anytime.',
         sohReset:
           'Resets only Battery Health (SOH) learning data if estimates drift significantly. Settings and CSV logs are preserved.',
         factoryReset:

@@ -157,6 +157,7 @@ struct PersistedBmsFile {
 }
 
 struct BmsRuntime {
+    active_device_kind: String,
     state: BmsState,
     params: BmsParams,
     app_data_dir: PathBuf,
@@ -574,6 +575,7 @@ pub fn init_bms(app_data_dir: &Path) {
     let init_load_comp = params.flags.enable_charge_load_comp;
 
     let _ = BMS_RUNTIME.set(Mutex::new(BmsRuntime {
+        active_device_kind: "lamzu-maya".to_string(),
         state: loaded.state,
         params,
         app_data_dir: app_data_dir.to_path_buf(),
@@ -777,10 +779,22 @@ pub fn enrich_telemetry_with_bms(
 
 /// Preserves sub-minute precision below 1 hour so UI & taskbar minute formatting
 /// steps smoothly by 1 minute (and preserves `< 1 min`), while rounding to 0.1h at >= 1h.
-/// Compute Attack Shark X11 hardware-spec remaining-hours ceiling (300 mAh, official max 65h at 100%).
+/// Per-mouse BMS state path (`lamzu-maya` keeps legacy `bms_state.json`; other mice use isolated files).
+pub(crate) fn bms_state_path_for_device(app_data_dir: &Path, device_kind: &str) -> PathBuf {
+    if device_kind == "lamzu-maya" || device_kind.is_empty() {
+        return app_data_dir.join("bms_state.json");
+    }
+    let safe = device_kind
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+        .collect::<String>();
+    app_data_dir.join(format!("bms_state_{safe}.json"))
+}
+
+/// Compute device-spec remaining-hours ceiling from `mouse_specs` (scaled by current SOC).
+#[cfg(test)]
 pub(crate) fn clamp_x11_remaining_hours(hours: f64, virtual_soc_pct: f64) -> f64 {
-    const X11_MAX_HOURS_AT_100_PCT: f64 = 65.0;
-    let ceiling = X11_MAX_HOURS_AT_100_PCT * (virtual_soc_pct.clamp(0.0, 100.0) / 100.0);
+    let ceiling = crate::mouse_specs::max_remaining_hours_for_soc("attack-shark-x11", virtual_soc_pct);
     round_remaining_hours(hours.min(ceiling))
 }
 
@@ -825,6 +839,42 @@ pub fn enrich_telemetry_with_bms_ex(
     let is_charging = tel.is_charging;
     let is_connected = tel.dongle_connected || tel.wired_connected;
     let hw_pct = tel.battery_percent.min(100);
+
+    // Isolate BMS learning state per mouse model so swapping mice on the same PC never mixes data.
+    let resolved_kind = tel
+        .device_kind
+        .as_deref()
+        .unwrap_or_else(|| {
+            if tel.device_name.to_ascii_uppercase().contains("X11") {
+                "attack-shark-x11"
+            } else {
+                "lamzu-maya"
+            }
+        });
+    if is_connected {
+        crate::mouse_specs::ensure_spec_loaded_for_device(&rt.app_data_dir, resolved_kind);
+        if rt.active_device_kind != resolved_kind {
+            let (pending_ev_drops, pending_tk_drops) = rt.logger.pending_drops();
+            let prev_file = PersistedBmsFile {
+                state: rt.state.clone(),
+                pending_ev_drops,
+                pending_tk_drops,
+            };
+            save_bms_atomic(&rt.storage_path, &prev_file);
+
+            let next_path = bms_state_path_for_device(&rt.app_data_dir, resolved_kind);
+            if let Ok(mut next_loaded) = load_bms_file(&next_path, prof, &rt.params) {
+                let charge_model = crate::charge_eta::load_charge_model(&rt.charge_model_path);
+                next_loaded.state.charge_eta =
+                    crate::charge_eta::ChargeEtaState::from_persisted(charge_model);
+                next_loaded.state.prev_enable_cc_cv_charge = false;
+                rt.state = next_loaded.state;
+            }
+            rt.storage_path = next_path;
+            rt.active_device_kind = resolved_kind.to_string();
+            rt.last_disk_save = Instant::now();
+        }
+    }
 
     // Snapshot monotonic Raw Input cumulative counters
     let cum_pkts = CUM_PKTS.load(Ordering::Relaxed);
@@ -1181,15 +1231,23 @@ pub fn enrich_telemetry_with_bms_ex(
         Confidence::Low => "Low",
     };
 
-    let is_x11 = tel.device_kind.as_deref() == Some("attack-shark-x11")
-        || tel.device_name.to_ascii_uppercase().contains("X11");
+    let device_kind = tel
+        .device_kind
+        .as_deref()
+        .unwrap_or_else(|| {
+            if tel.device_name.to_ascii_uppercase().contains("X11") {
+                "attack-shark-x11"
+            } else {
+                "lamzu-maya"
+            }
+        });
+    if let Some(app_data_dir) = rt.storage_path.parent() {
+        crate::mouse_specs::ensure_spec_loaded_for_device(app_data_dir, device_kind);
+    }
 
     let clamp_for_device = |h: f64| -> f64 {
-        if is_x11 {
-            clamp_x11_remaining_hours(h, out.virtual_soc_pct)
-        } else {
-            round_remaining_hours(h)
-        }
+        let ceiling = crate::mouse_specs::max_remaining_hours_for_soc(device_kind, out.virtual_soc_pct);
+        round_remaining_hours(h.min(ceiling))
     };
 
     tel.virtual_battery_percent = Some(out.virtual_soc_pct);
@@ -1996,5 +2054,15 @@ mod tests {
         assert_eq!(clamp_x11_remaining_hours(140.0, 100.0), 65.0);
         assert_eq!(clamp_x11_remaining_hours(120.0, 50.0), 32.5);
         assert_eq!(clamp_x11_remaining_hours(18.4, 50.0), 18.4);
+
+        let base = Path::new("app_data");
+        assert_eq!(
+            bms_state_path_for_device(base, "lamzu-maya"),
+            base.join("bms_state.json")
+        );
+        assert_eq!(
+            bms_state_path_for_device(base, "attack-shark-x11"),
+            base.join("bms_state_attack-shark-x11.json")
+        );
     }
 }

@@ -215,6 +215,7 @@ export interface DeviceSettings {
   osdEnabled: boolean;
   mouseFwVersion: string;
   dongleFwVersion: string;
+  telemetryOptIn?: boolean; // default: true
   overlay?: OverlayConfig;
 }
 

@@ -5,9 +5,11 @@ pub mod charge_eta;
 pub mod commands;
 pub mod hid_protocol;
 pub mod models;
+pub mod mouse_specs;
 pub mod osd_overlay;
 pub mod overlay_window;
 pub mod taskbar_widget;
+pub mod telemetry_upload;
 pub mod tray_ui;
 pub mod updater;
 pub mod x11_protocol;
@@ -466,6 +468,40 @@ pub fn run() {
                             }
                             if let Some(s) = settings_snap {
                                 refresh_tray_appearance(&app_handle, &s, Some(&telemetry));
+                                let (active_hz, perf_mode) = state
+                                    .last_synced_active_profile
+                                    .lock()
+                                    .ok()
+                                    .and_then(|p| *p)
+                                    .and_then(|pid| {
+                                        state
+                                            .last_synced_profiles
+                                            .lock()
+                                            .ok()
+                                            .and_then(|m| m.get(&pid).map(|pr| {
+                                                let hz = match x11_mode {
+                                                    ConnectionMode::Wired => pr.performance.polling_rate_wired,
+                                                    ConnectionMode::Wireless24G => pr.performance.polling_rate_wireless,
+                                                };
+                                                let mode = if pr.performance.hyper_mode && pr.performance.fps20k {
+                                                    "20k"
+                                                } else if pr.performance.hyper_mode {
+                                                    "hyper"
+                                                } else {
+                                                    "standard"
+                                                };
+                                                (hz, mode)
+                                            }))
+                                    })
+                                    .unwrap_or((1000, "standard"));
+                                telemetry_upload::maybe_upload_telemetry(
+                                    s.telemetry_opt_in,
+                                    &telemetry,
+                                    active_hz,
+                                    perf_mode,
+                                    &s.language,
+                                    &s.mouse_fw_version,
+                                );
                             }
                             let _ = app_handle.emit("telemetry-updated", &telemetry);
 
@@ -1008,6 +1044,42 @@ pub fn run() {
                         }
 
                         if got_real_battery {
+                            if let Ok(s) = state.settings.lock() {
+                                let (active_hz, perf_mode) = state
+                                    .last_synced_active_profile
+                                    .lock()
+                                    .ok()
+                                    .and_then(|p| *p)
+                                    .and_then(|pid| {
+                                        state
+                                            .last_synced_profiles
+                                            .lock()
+                                            .ok()
+                                            .and_then(|m| m.get(&pid).map(|pr| {
+                                                let hz = match telemetry.connection_mode {
+                                                    ConnectionMode::Wired => pr.performance.polling_rate_wired,
+                                                    ConnectionMode::Wireless24G => pr.performance.polling_rate_wireless,
+                                                };
+                                                let mode = if pr.performance.hyper_mode && pr.performance.fps20k {
+                                                    "20k"
+                                                } else if pr.performance.hyper_mode {
+                                                    "hyper"
+                                                } else {
+                                                    "standard"
+                                                };
+                                                (hz, mode)
+                                            }))
+                                    })
+                                    .unwrap_or((1000, "standard"));
+                                telemetry_upload::maybe_upload_telemetry(
+                                    s.telemetry_opt_in,
+                                    &telemetry,
+                                    active_hz,
+                                    perf_mode,
+                                    &s.language,
+                                    &s.mouse_fw_version,
+                                );
+                            }
                             let (low_enabled, threshold, full_enabled, target_enabled, target_pct, toast_ja) = {
                                 let s = state.settings.lock().unwrap();
                                 (
