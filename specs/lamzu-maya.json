@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "deviceKind": "lamzu-maya",
   "displayName": "LAMZU MAYA",
   "vendorId": "0x37B0",
@@ -10,10 +10,18 @@
   "maxHoursAt100Pct": 85.0,
   "maxPollingHzWireless": 8000,
   "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [500, 1000, 2000, 4000, 8000],
+  "wiredPollingRates": [125, 250, 500, 1000],
   "maxDpi": 30000,
+  "dpiStep": 50,
   "supportsHyperMode": true,
   "supports20kFps": true,
+  "supportsLod": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
   "supportsOnboardMacros": true,
+  "supportsSoh": true,
   "calibrationSource": "EmpiricalCalibrated (V16 Real-Hardware Log)",
   "notes": "Original LAMZU MAYA (OG / V1) calibrated against real-hardware discharge & charge logs."
 }

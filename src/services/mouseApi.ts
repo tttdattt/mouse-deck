@@ -13,6 +13,7 @@ import {
   MainButtonId,
   MonitorInfo,
   MouseHubState,
+  MouseSpec,
   MouseTelemetry,
   PerformanceConfig,
   PollingRate,
@@ -39,7 +40,7 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.3.3';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.3.4';
 
 export interface AppUpdateInfo {
   available: boolean;
@@ -49,10 +50,47 @@ export interface AppUpdateInfo {
   error?: string | null;
 }
 
+export const DEFAULT_LAMZU_MAYA_SPEC: MouseSpec = {
+  id: 'lamzu-maya',
+  displayName: 'LAMZU MAYA',
+  minDpi: 50,
+  maxDpi: 30000,
+  dpiStep: 50,
+  wirelessPollingRates: [500, 1000, 2000, 4000, 8000],
+  wiredPollingRates: [125, 250, 500, 1000],
+  maxPollingHzWireless: 8000,
+  maxPollingHzWired: 1000,
+  supportsHyperMode: true,
+  supports20kFps: true,
+  supportsLod: true,
+  supportsAngleTune: true,
+  supportsMotionSync: true,
+  supportsBottomDpiSwitch: true,
+};
+
+export const DEFAULT_ATTACK_SHARK_X11_SPEC: MouseSpec = {
+  id: 'attack-shark-x11',
+  displayName: 'ATTACK SHARK X11',
+  minDpi: 50,
+  maxDpi: 22000,
+  dpiStep: 50,
+  wirelessPollingRates: [125, 250, 500, 1000],
+  wiredPollingRates: [125, 250, 500, 1000],
+  maxPollingHzWireless: 1000,
+  maxPollingHzWired: 1000,
+  supportsHyperMode: false,
+  supports20kFps: false,
+  supportsLod: false,
+  supportsAngleTune: false,
+  supportsMotionSync: false,
+  supportsBottomDpiSwitch: false,
+};
+
 export function resolveDeviceKind(
-  telemetry: Pick<MouseTelemetry, 'deviceKind' | 'deviceName'>
+  telemetry?: Pick<MouseTelemetry, 'deviceKind' | 'deviceName'> | null
 ): DeviceKind {
-  if (telemetry.deviceKind === 'attack-shark-x11' || telemetry.deviceKind === 'lamzu-maya') {
+  if (!telemetry) return 'lamzu-maya';
+  if (telemetry.deviceKind && telemetry.deviceKind.trim().length > 0) {
     return telemetry.deviceKind;
   }
   if (/attack\s*shark|\bx11\b/i.test(telemetry.deviceName || '')) {
@@ -61,15 +99,39 @@ export function resolveDeviceKind(
   return 'lamzu-maya';
 }
 
+export function resolveDeviceSpec(
+  telemetry?: Pick<MouseTelemetry, 'deviceKind' | 'deviceName'> | null,
+  deviceSpec?: MouseSpec | null
+): MouseSpec {
+  const kind = resolveDeviceKind(telemetry);
+  if (deviceSpec) {
+    const specId = deviceSpec.deviceKind ?? deviceSpec.id;
+    if (!specId || specId === kind) {
+      return { ...deviceSpec, id: specId ?? kind, deviceKind: specId ?? kind };
+    }
+  }
+  if (kind === 'attack-shark-x11') {
+    return DEFAULT_ATTACK_SHARK_X11_SPEC;
+  }
+  return DEFAULT_LAMZU_MAYA_SPEC;
+}
+
 /**
- * Clamps and snaps any numeric DPI input to valid device hardware bounds:
- * 50..maxDpi (default 30000; 22000 for Attack Shark X11) in 50 DPI increments.
+ * Clamps and snaps any numeric DPI input to valid hardware bounds:
+ * minDpi..maxDpi (default 50..30000) in dpiStep increments (default 50).
  */
-export function normalizeDpiValue(raw: number, maxDpi: number = 30000): number {
-  const safeMax = Number.isFinite(maxDpi) ? Math.max(50, Math.round(maxDpi / 50) * 50) : 30000;
+export function normalizeDpiValue(
+  raw: number,
+  maxDpi: number = 30000,
+  dpiStep: number = 50
+): number {
   if (!Number.isFinite(raw)) return 800;
-  const clamped = Math.min(safeMax, Math.max(50, raw));
-  return Math.round(clamped / 50) * 50;
+  const safeStep = Number.isFinite(dpiStep) && dpiStep >= 1 ? Math.round(dpiStep) : 50;
+  const minDpi = safeStep > 50 ? safeStep : 50;
+  const safeMax = Number.isFinite(maxDpi) && maxDpi >= minDpi ? maxDpi : 30000;
+  const clamped = Math.min(safeMax, Math.max(minDpi, raw));
+  const snapped = Math.round(clamped / safeStep) * safeStep;
+  return Math.min(safeMax, Math.max(minDpi, snapped));
 }
 
 /**
@@ -294,7 +356,7 @@ function createInitialMacros(): MacroSlot[] {
     if (slotId === 1) {
       return {
         slotId: 1,
-        name: 'Jump Throw Macro',
+        name: 'ジャンプ投げマクロ',
         created: true,
         delayMode: 'RecordDelay',
         customSubMode: 'Individual',
@@ -311,7 +373,7 @@ function createInitialMacros(): MacroSlot[] {
     if (slotId === 2) {
       return {
         slotId: 2,
-        name: 'Rapid Tap Burst',
+        name: '高速タップバースト',
         created: true,
         delayMode: 'CustomDelay',
         customSubMode: 'Fixed',
@@ -325,7 +387,7 @@ function createInitialMacros(): MacroSlot[] {
     }
     return {
       slotId,
-      name: `Macro ${slotId}`,
+      name: `マクロ ${slotId}`,
       created: false,
       delayMode: 'RecordDelay',
       customSubMode: 'Fixed',
@@ -363,16 +425,15 @@ export function getInitialHubState(): MouseHubState {
     },
     activeProfileId: 1,
     profiles: {
-      1: createDefaultProfile(1, 'Profile 1', 800, 1000),
-      2: createDefaultProfile(2, 'Profile 2', 1600, 4000),
-      3: createDefaultProfile(3, 'Profile 3', 3200, 8000),
+      1: createDefaultProfile(1, 'プロファイル 1', 800, 1000),
+      2: createDefaultProfile(2, 'プロファイル 2', 1600, 4000),
+      3: createDefaultProfile(3, 'プロファイル 3', 3200, 8000),
     },
     macros: createInitialMacros(),
     settings: {
       autoStart: true,
       autoStartMode: 'tray',
       updateNotify: true,
-      telemetryOptIn: true,
       lowBatteryNotify: true,
       lowBatteryThreshold: 20,
       fullBatteryNotify: true,
@@ -385,8 +446,9 @@ export function getInitialHubState(): MouseHubState {
       taskbarShowPolling: true,
       taskbarClickThrough: false,
       osdEnabled: true,
-      mouseFwVersion: 'v1.0.0',
-      dongleFwVersion: 'v1.0.0',
+      mouseFwVersion: 'v1.24.08 (Maya Aurora)',
+      dongleFwVersion: 'v1.19.02 (8K ドングル)',
+      telemetryOptIn: true,
       overlay: getDefaultOverlayConfig(),
     },
   };
@@ -626,10 +688,6 @@ export const mouseApi = {
               updateNotify: boolOrDefault(
                 parsed.settings?.updateNotify,
                 defaults.settings.updateNotify ?? true
-              ),
-              telemetryOptIn: boolOrDefault(
-                parsed.settings?.telemetryOptIn,
-                defaults.settings.telemetryOptIn ?? true
               ),
               lowBatteryThreshold,
               fullBatteryNotify: boolOrDefault(

@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { AnimatePresence, motion } from 'motion/react';
 import {
   DeviceSettings,
+  MouseSpec,
   MouseTelemetry,
   OverlayConfig,
   OverlayTileId,
@@ -12,7 +13,7 @@ import {
 import {
   getPollingRatesForConnection,
   mouseApi,
-  resolveDeviceKind,
+  resolveDeviceSpec,
 } from '../services/mouseApi';
 import { formatChargeMinutes, formatRemainingHours } from '../utils/formatTime';
 import {
@@ -30,6 +31,7 @@ import { useI18n } from '../i18n';
 export interface DesktopOverlayProps {
   overlay: OverlayConfig;
   telemetry: MouseTelemetry;
+  deviceSpec?: MouseSpec;
   settings: DeviceSettings;
   profile: ProfileConfig;
   activeProfileId: ProfileId;
@@ -48,6 +50,7 @@ const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
   overlay,
   telemetry,
+  deviceSpec,
   settings,
   profile,
   activeProfileId,
@@ -99,7 +102,8 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
     typeof telemetry.sensorPowerState === 'string' &&
     telemetry.sensorPowerState.trim().toUpperCase() === 'SLEEP';
 
-  const isX11 = resolveDeviceKind(telemetry) === 'attack-shark-x11';
+  const spec = resolveDeviceSpec(telemetry, deviceSpec);
+  const supportsModeTile = spec.supportsHyperMode;
   const safeStageIdx = Math.min(
     Math.max(0, profile.activeStageIndex),
     Math.max(0, profile.stageCount - 1)
@@ -109,10 +113,15 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
     telemetry.connectionMode,
     profile.performance
   );
-  const activePolling = isX11 ? Math.min(1000, baseActivePolling) : baseActivePolling;
+  const maxPollingForConn =
+    telemetry.connectionMode === '2.4GHz'
+      ? spec.maxPollingHzWireless
+      : (spec.maxPollingHzWired ?? 1000);
+  const activePolling =
+    maxPollingForConn > 0 ? Math.min(maxPollingForConn, baseActivePolling) : baseActivePolling;
 
   const currentModeText = profile.performance.hyperMode
-    ? profile.performance.fps20k
+    ? spec.supports20kFps && profile.performance.fps20k
       ? t.overlay.hud.mode20k
       : t.overlay.hud.modeHyper
     : t.overlay.hud.modeOff;
@@ -153,10 +162,10 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
 
   const effectiveTiles = useMemo(
     () =>
-      isX11
+      !supportsModeTile
         ? overlay.tiles.map((tile) => (tile.id === 'mode' ? { ...tile, enabled: false } : tile))
         : overlay.tiles,
-    [isX11, overlay.tiles]
+    [supportsModeTile, overlay.tiles]
   );
   const enabledTiles = effectiveTiles.filter((tile) => tile.enabled);
   const tightBounds = getEnabledTilesBounds(effectiveTiles);

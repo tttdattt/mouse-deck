@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   DeviceSettings,
   MonitorInfo,
+  MouseSpec,
   MouseTelemetry,
   OverlayAnchor,
   OverlayConfig,
@@ -11,7 +12,7 @@ import {
   ProfileConfig,
   ProfileId,
 } from '../types/mouse';
-import { mouseApi, resolveDeviceKind } from '../services/mouseApi';
+import { mouseApi, resolveDeviceSpec } from '../services/mouseApi';
 import {
   autoArrangeOverlayTiles,
   clampOverlayTilePos,
@@ -38,6 +39,7 @@ import { HelpTooltip } from './HelpTooltip';
 interface OverlaySettingsSectionProps {
   settings: DeviceSettings;
   telemetry: MouseTelemetry;
+  deviceSpec?: MouseSpec;
   profile: ProfileConfig;
   activeProfileId: ProfileId;
   onUpdateSettings: (patch: Partial<DeviceSettings>) => void;
@@ -58,28 +60,32 @@ const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
   settings,
   telemetry,
+  deviceSpec,
   profile,
   activeProfileId,
   onUpdateSettings,
   embedded = false,
 }) => {
   const { t } = useI18n();
-  const isX11 = resolveDeviceKind(telemetry) === 'attack-shark-x11';
-  const visibleTileIds = isX11
-    ? OVERLAY_TILE_IDS.filter((id) => id !== 'mode')
-    : OVERLAY_TILE_IDS;
+  const spec = resolveDeviceSpec(telemetry, deviceSpec);
+  const supportsModeTile = spec.supportsHyperMode;
+  const visibleTileIds = supportsModeTile
+    ? OVERLAY_TILE_IDS
+    : OVERLAY_TILE_IDS.filter((id) => id !== 'mode');
   const overlay = normalizeOverlayConfig(settings.overlay);
   const autoArrangeEnabled = overlay.autoArrange !== false;
   const showBackgroundEnabled = overlay.showBackground !== false;
 
   const maskTilesForDevice = (tiles: OverlayTileLayout[]): OverlayTileLayout[] =>
-    isX11 ? tiles.map((tile) => (tile.id === 'mode' ? { ...tile, enabled: false } : tile)) : tiles;
+    !supportsModeTile
+      ? tiles.map((tile) => (tile.id === 'mode' ? { ...tile, enabled: false } : tile))
+      : tiles;
 
   const restoreHiddenTileState = (
     nextTiles: OverlayTileLayout[],
     sourceTiles: OverlayTileLayout[]
   ): OverlayTileLayout[] => {
-    if (!isX11) return nextTiles;
+    if (supportsModeTile) return nextTiles;
     const origMode = sourceTiles.find((tile) => tile.id === 'mode');
     if (!origMode) return nextTiles;
     return nextTiles.map((tile) =>
@@ -570,7 +576,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
   const selectedMonitor =
     monitors.find((m) => m.index === overlay.monitorIndex) || monitors[0];
   const enabledCount = overlay.tiles.filter(
-    (tile) => tile.enabled && (!isX11 || tile.id !== 'mode')
+    (tile) => tile.enabled && (supportsModeTile || tile.id !== 'mode')
   ).length;
   const isExpanded = overlay.enabled && detailsOpen;
 
@@ -1019,6 +1025,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                         <DesktopOverlay
                           overlay={overlay}
                           telemetry={telemetry}
+                          deviceSpec={spec}
                           settings={settings}
                           profile={profile}
                           activeProfileId={activeProfileId}

@@ -379,6 +379,8 @@ pub struct MouseTelemetry {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MouseHubState {
+    #[serde(default)]
+    pub device_spec: Option<crate::mouse_specs::MouseSpec>,
     pub telemetry: MouseTelemetry,
     pub active_profile_id: u8,
     pub profiles: HashMap<u8, ProfileConfig>,

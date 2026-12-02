@@ -146,7 +146,28 @@ export interface MacroSlot {
 
 export type AutoStartMode = 'normal' | 'tray' | 'minimized';
 
-export type DeviceKind = 'lamzu-maya' | 'attack-shark-x11';
+export type DeviceKind = 'lamzu-maya' | 'attack-shark-x11' | (string & {});
+
+export interface MouseSpec {
+  id?: string;
+  deviceKind?: string;
+  displayName: string;
+  minDpi?: number;
+  maxDpi: number;
+  dpiStep: number;
+  wirelessPollingRates: PollingRate[];
+  wiredPollingRates: PollingRate[];
+  maxPollingHzWireless: number;
+  maxPollingHzWired?: number;
+  supportsHyperMode: boolean;
+  supports20kFps: boolean;
+  supportsLod: boolean;
+  supportsAngleTune: boolean;
+  supportsMotionSync: boolean;
+  supportsBottomDpiSwitch: boolean;
+  supportsOnboardMacros?: boolean;
+  supportsSoh?: boolean;
+}
 
 export type OverlayTileId =
   | 'battery'
@@ -281,6 +302,7 @@ export interface BmsUsageSnapshot {
 
 export interface MouseHubState {
   telemetry: MouseTelemetry;
+  deviceSpec?: MouseSpec | null;
   activeProfileId: ProfileId;
   profiles: Record<ProfileId, ProfileConfig>;
   macros: MacroSlot[]; // 30 slots

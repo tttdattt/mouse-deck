@@ -10,19 +10,21 @@ import {
   MainButtonId,
   MediaFuncType,
   MouseFuncType,
+  MouseSpec,
   MouseTelemetry,
   ProfileConfig,
   ShortCutFuncType,
 } from '../types/mouse';
 import {
   normalizeDpiValue,
-  resolveDeviceKind,
+  resolveDeviceSpec,
   validateMainButtonAssignment,
 } from '../services/mouseApi';
 import { Language, translations, useI18n } from '../i18n';
 
 interface ButtonsViewProps {
   telemetry?: MouseTelemetry;
+  deviceSpec?: MouseSpec;
   profile: ProfileConfig;
   macros: MacroSlot[];
   onUpdateProfile: (updater: (prev: ProfileConfig) => ProfileConfig) => void;
@@ -131,46 +133,49 @@ export function formatAssignmentSummary(
 
 export const ButtonsView: React.FC<ButtonsViewProps> = ({
   telemetry,
+  deviceSpec,
   profile,
   macros,
   onUpdateProfile,
 }) => {
   const { lang, t } = useI18n();
 
-  const isX11 = telemetry ? resolveDeviceKind(telemetry) === 'attack-shark-x11' : false;
-  const maxDpi = isX11 ? 22000 : 30000;
+  const spec = resolveDeviceSpec(telemetry, deviceSpec);
+  const maxDpi = spec.maxDpi;
+  const dpiStep = spec.dpiStep > 0 ? spec.dpiStep : 50;
+  const supportsBottomDpi = spec.supportsBottomDpiSwitch;
+  const availableBottomDpiValues = BOTTOM_DPI_VALUES.filter((val) => {
+    if (val === 'LOD') return spec.supportsLod;
+    if (val === 'GameMode') return spec.supportsHyperMode;
+    return true;
+  });
 
-  const svgDeviceLabel = (() => {
-    const raw = telemetry?.deviceName || '';
-    if (isX11) {
-      return 'ATTACK SHARK X11';
-    }
-    if (/maya/i.test(raw) || telemetry?.deviceKind === 'lamzu-maya') {
-      return 'LAMZU MAYA';
-    }
-    return 'MOUSE DECK';
-  })();
+  const svgDeviceLabel = (
+    deviceSpec?.displayName ||
+    (telemetry ? spec.displayName || telemetry.deviceName : '') ||
+    'MOUSE DECK'
+  ).toUpperCase();
   const [selectedTarget, setSelectedTarget] = useState<MainButtonId | 'btnDPI'>('btnLeft');
   const [mouseViewSide, setMouseViewSide] = useState<'top' | 'bottom'>('top');
   const [hasConstraintError, setHasConstraintError] = useState<boolean>(false);
 
   useEffect(() => {
-    if (isX11) {
+    if (!supportsBottomDpi) {
       setMouseViewSide('top');
       setSelectedTarget((prev) => (prev === 'btnDPI' ? 'btnLeft' : prev));
     }
-  }, [isX11]);
+  }, [supportsBottomDpi]);
 
   const effectiveTarget: MainButtonId | 'btnDPI' =
-    isX11 && selectedTarget === 'btnDPI' ? 'btnLeft' : selectedTarget;
-  const effectiveMouseViewSide: 'top' | 'bottom' = isX11 ? 'top' : mouseViewSide;
+    !supportsBottomDpi && selectedTarget === 'btnDPI' ? 'btnLeft' : selectedTarget;
+  const effectiveMouseViewSide: 'top' | 'bottom' = !supportsBottomDpi ? 'top' : mouseViewSide;
 
   const mainButtons = profile.buttons.main;
   const activeAssignment: ButtonAssignment | null =
     effectiveTarget === 'btnDPI' ? null : mainButtons[effectiveTarget];
 
   const handleSelectTargetButton = (target: MainButtonId | 'btnDPI') => {
-    if (isX11 && target === 'btnDPI') return;
+    if (!supportsBottomDpi && target === 'btnDPI') return;
     setSelectedTarget(target);
     setHasConstraintError(false);
     if (target === 'btnDPI') {
@@ -269,7 +274,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                   />
                 )}
               </button>
-              {!isX11 && (
+              {supportsBottomDpi && (
                 <button
                   type="button"
                   onClick={() => {
@@ -873,8 +878,8 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                 );
               })}
 
-              {/* 底面 DPI ボタン行（MAYA のみ） */}
-              {!isX11 && (
+              {/* 底面 DPI ボタン行 */}
+              {supportsBottomDpi && (
                 <button
                   type="button"
                   onClick={() => handleSelectTargetButton('btnDPI')}
@@ -930,8 +935,16 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                     </h3>
                     <span className="text-xs text-[#8E8E96]">{t.buttons.bottomDpiPanelSub}</span>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-white/[0.08]">
-                    {BOTTOM_DPI_VALUES.map((val) => {
+                  <div
+                    className={`grid border-t border-white/[0.08] ${
+                      availableBottomDpiValues.length <= 2
+                        ? 'grid-cols-2'
+                        : availableBottomDpiValues.length === 3
+                          ? 'grid-cols-3'
+                          : 'grid-cols-2 sm:grid-cols-4'
+                    }`}
+                  >
+                    {availableBottomDpiValues.map((val) => {
                       const opt = t.buttons.bottomDpiOptions[val];
                       const active = profile.buttons.btnDPI === val;
                       return (
@@ -1286,14 +1299,15 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                       type="range"
                                       min={50}
                                       max={maxDpi}
-                                      step={50}
+                                      step={dpiStep}
                                       value={Math.min(maxDpi, activeAssignment.dpiLockValue ?? 400)}
                                       onChange={(e) =>
                                         applyMainAssignment(effectiveTarget, {
                                           ...activeAssignment,
                                           dpiLockValue: normalizeDpiValue(
                                             Number(e.target.value),
-                                            maxDpi
+                                            maxDpi,
+                                            dpiStep
                                           ),
                                         })
                                       }

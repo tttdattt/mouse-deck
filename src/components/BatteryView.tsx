@@ -3,9 +3,10 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   BmsUsageSnapshot,
   DeviceSettings,
+  MouseSpec,
   MouseTelemetry,
 } from '../types/mouse';
-import { mouseApi, resolveDeviceKind } from '../services/mouseApi';
+import { mouseApi, resolveDeviceSpec } from '../services/mouseApi';
 import {
   formatChargeMinutes,
   formatDurationHms,
@@ -16,18 +17,22 @@ import { HelpTooltip } from './HelpTooltip';
 
 interface BatteryViewProps {
   telemetry: MouseTelemetry;
+  deviceSpec?: MouseSpec;
   settings: DeviceSettings;
   onUpdateSettings: (patch: Partial<DeviceSettings>) => void;
 }
 
 export const BatteryView: React.FC<BatteryViewProps> = ({
   telemetry,
+  deviceSpec,
   settings,
   onUpdateSettings,
 }) => {
   const { lang, t } = useI18n();
   const [snapshot, setSnapshot] = useState<BmsUsageSnapshot | null>(null);
-  const isX11 = resolveDeviceKind(telemetry) === 'attack-shark-x11';
+  const spec = resolveDeviceSpec(telemetry, deviceSpec);
+  const supportsHighPolling = spec.maxPollingHzWireless > 1000;
+  const supportsHyperMode = spec.supportsHyperMode;
 
   useEffect(() => {
     let mounted = true;
@@ -108,7 +113,7 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
       ? telemetry.sensorPowerState.trim()
       : '';
   const sensorPowerStateText = rawSensorPowerState
-    ? isX11
+    ? !supportsHighPolling && !supportsHyperMode
       ? rawSensorPowerState.replace(/\s*(8K|20K|HYPER|·)+/gi, '').trim() || '--'
       : rawSensorPowerState
     : '--';
@@ -192,15 +197,15 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
   const activeDpiText = isFiniteNum(snapshot?.activeDpi) ? String(snapshot!.activeDpi) : '--';
   const pollingRateSummaryText =
     snapshot && isFiniteNum(snapshot.cfgHz)
-      ? isX11
-        ? `${snapshot.cfgHz} Hz`
-        : `${snapshot.cfgHz} Hz · ${
-            snapshot.fps20k
+      ? supportsHyperMode
+        ? `${snapshot.cfgHz} Hz · ${
+            snapshot.fps20k && spec.supports20kFps
               ? t.battery.pollingModeTag.fps20k
               : snapshot.hyperMode
                 ? t.battery.pollingModeTag.hyper
                 : t.battery.pollingModeTag.normal
           }`
+        : `${snapshot.cfgHz} Hz`
       : '--';
 
   const currentLogFileText = snapshot?.currentDate
@@ -208,7 +213,12 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
     : '--';
   const logDirText = snapshot?.logDir || '--';
   const rawBands = snapshot?.bands ?? [];
-  const bands = isX11 ? rawBands.filter((b) => b.key === 'LowHzStd') : rawBands;
+  const bands = rawBands.filter((b) => {
+    if (b.key === 'LowHzComp') return supportsHyperMode;
+    if (b.key === 'HighHzStd') return supportsHighPolling;
+    if (b.key === 'HighHzComp') return supportsHighPolling && supportsHyperMode;
+    return true;
+  });
 
   return (
     <section className="py-10 xl:py-12 space-y-14 xl:space-y-16">
