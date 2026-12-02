@@ -29,7 +29,7 @@ function resolveAppVersion(): string {
   } catch {
     // ignore
   }
-  return 'v1.3.4';
+  return 'v1.3.5';
 }
 
 export default defineConfig(() => {
