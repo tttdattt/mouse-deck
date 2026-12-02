@@ -2020,7 +2020,7 @@ dependencies = [
 
 [[package]]
 name = "lamzu-maya-hub"
-version = "1.3.4"
+version = "1.3.5"
 dependencies = [
  "hidapi",
  "log",
@@ -2033,6 +2033,7 @@ dependencies = [
  "tauri-plugin-log",
  "tauri-plugin-notification",
  "tauri-plugin-single-instance",
+ "tauri-winrt-notification",
 ]
 
 [[package]]

@@ -30,6 +30,68 @@ use models::MouseTelemetry;
 use taskbar_widget::{TaskbarClickAction, TaskbarHoverEvent};
 use tray_ui::{refresh_tray_appearance, TrayMenuHandles};
 
+#[cfg(windows)]
+const APP_AUMID: &str = "com.lamzu.maya.hub";
+
+#[cfg(windows)]
+fn register_windows_toast_aumid(app_data_dir: &std::path::Path) {
+    use std::os::windows::ffi::OsStrExt;
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+    #[link(name = "shell32")]
+    unsafe extern "system" {
+        fn SetCurrentProcessExplicitAppUserModelID(app_id: *const u16) -> i32;
+    }
+
+    let wide_id: Vec<u16> = std::ffi::OsStr::new(APP_AUMID)
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect();
+    unsafe {
+        let _ = SetCurrentProcessExplicitAppUserModelID(wide_id.as_ptr());
+    }
+
+    let _ = std::fs::create_dir_all(app_data_dir);
+    let icon_path = app_data_dir.join("mouse-deck-toast-icon.png");
+    let icon_bytes: &[u8] = include_bytes!("../icons/128x128.png");
+    let need_write = std::fs::metadata(&icon_path)
+        .map(|m| m.len() != icon_bytes.len() as u64)
+        .unwrap_or(true);
+    if need_write {
+        let _ = std::fs::write(&icon_path, icon_bytes);
+    }
+
+    let key = format!("HKCU\\Software\\Classes\\AppUserModelId\\{APP_AUMID}");
+    let icon_str = icon_path.to_string_lossy().to_string();
+    let entries = [
+        ("DisplayName", "MOUSE DECK"),
+        ("IconUri", icon_str.as_str()),
+        ("IconBackgroundColor", "FF111113"),
+    ];
+    for (name, val) in entries {
+        let _ = std::process::Command::new("reg.exe")
+            .args(["add", &key, "/v", name, "/t", "REG_SZ", "/d", val, "/f"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output();
+    }
+}
+
+fn send_app_notification(app: &tauri::AppHandle, title: &str, body: &str) {
+    #[cfg(windows)]
+    {
+        if tauri_winrt_notification::Toast::new(APP_AUMID)
+            .title(title)
+            .text1(body)
+            .show()
+            .is_ok()
+        {
+            return;
+        }
+    }
+    let _ = app.notification().builder().title(title).body(body).show();
+}
+
 #[derive(serde::Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 struct ActiveDpiChangedPayload {
@@ -72,6 +134,8 @@ pub fn run() {
                     .app_data_dir()
                     .unwrap_or_else(|_| std::env::temp_dir().join("mouse-deck"))
             });
+            #[cfg(windows)]
+            register_windows_toast_aumid(&app_data_dir);
             let state = AppState::new(app_data_dir.clone());
             let initial_settings = state.settings.lock().map(|s| s.clone()).unwrap_or_default();
             commands::sync_windows_autostart(
@@ -289,21 +353,16 @@ pub fn run() {
                                 .unwrap_or(false);
                             let (title, body) = if is_ja {
                                 (
-                                    "MOUSE DECK — アップデートがあります",
+                                    "アップデートがあります",
                                     format!("最新バージョン {latest} が公開されました（設定から更新可能）"),
                                 )
                             } else {
                                 (
-                                    "MOUSE DECK — Update Available",
+                                    "Update Available",
                                     format!("Version {latest} is now available. Update from Settings."),
                                 )
                             };
-                            let _ = upd_app
-                                .notification()
-                                .builder()
-                                .title(title)
-                                .body(&body)
-                                .show();
+                            send_app_notification(&upd_app, title, &body);
                         }
                     }
                 });
@@ -569,7 +628,7 @@ pub fn run() {
                                         *notified = true;
                                         let (title, body) = if toast_ja {
                                             (
-                                                "MOUSE DECK — バッテリー低下",
+                                                "バッテリー低下",
                                                 format!(
                                                     "マウスバッテリー残量が {}% になりました（設定しきい値: {}%）。充電してください。",
                                                     telemetry.battery_percent, threshold
@@ -577,19 +636,14 @@ pub fn run() {
                                             )
                                         } else {
                                             (
-                                                "MOUSE DECK — Low Battery",
+                                                "Low Battery",
                                                 format!(
                                                     "Mouse battery is at {}% (threshold: {}%). Please charge.",
                                                     telemetry.battery_percent, threshold
                                                 ),
                                             )
                                         };
-                                        let _ = app_handle
-                                            .notification()
-                                            .builder()
-                                            .title(title)
-                                            .body(body)
-                                            .show();
+                                        send_app_notification(&app_handle, title, &body);
                                     }
                                 }
 
@@ -606,7 +660,7 @@ pub fn run() {
                                         *target_notified = true;
                                         let (title, body) = if toast_ja {
                                             (
-                                                "MOUSE DECK — 目標充電量に到達",
+                                                "目標充電量に到達",
                                                 format!(
                                                     "マウスバッテリー残量が目標の {}% に到達しました（現在 {}%）。ケーブルを外せます。",
                                                     target_pct, telemetry.battery_percent
@@ -614,19 +668,14 @@ pub fn run() {
                                             )
                                         } else {
                                             (
-                                                "MOUSE DECK — Charge Target Reached",
+                                                "Charge Target Reached",
                                                 format!(
                                                     "Mouse battery reached your {}% target (now {}%). You can unplug the cable.",
                                                     target_pct, telemetry.battery_percent
                                                 ),
                                             )
                                         };
-                                        let _ = app_handle
-                                            .notification()
-                                            .builder()
-                                            .title(title)
-                                            .body(body)
-                                            .show();
+                                        send_app_notification(&app_handle, title, &body);
                                     }
                                 }
 
@@ -641,21 +690,16 @@ pub fn run() {
                                         *full_notified = true;
                                         let (title, body) = if toast_ja {
                                             (
-                                                "MOUSE DECK — 充電完了",
+                                                "充電完了",
                                                 "マウスバッテリーが満充電（100%）になりました。",
                                             )
                                         } else {
                                             (
-                                                "MOUSE DECK — Fully Charged",
+                                                "Fully Charged",
                                                 "Mouse battery is fully charged (100%).",
                                             )
                                         };
-                                        let _ = app_handle
-                                            .notification()
-                                            .builder()
-                                            .title(title)
-                                            .body(body)
-                                            .show();
+                                        send_app_notification(&app_handle, title, body);
                                     }
                                 }
                             }
@@ -1141,7 +1185,7 @@ pub fn run() {
                                     *notified = true;
                                     let (title, body) = if toast_ja {
                                         (
-                                            "MOUSE DECK — バッテリー低下",
+                                            "バッテリー低下",
                                             format!(
                                                 "マウスバッテリー残量が {}% になりました（設定しきい値: {}%）。充電してください。",
                                                 telemetry.battery_percent, threshold
@@ -1149,19 +1193,14 @@ pub fn run() {
                                         )
                                     } else {
                                         (
-                                            "MOUSE DECK — Low Battery",
+                                            "Low Battery",
                                             format!(
                                                 "Mouse battery is at {}% (threshold: {}%). Please charge.",
                                                 telemetry.battery_percent, threshold
                                             ),
                                         )
                                     };
-                                    let _ = app_handle
-                                        .notification()
-                                        .builder()
-                                        .title(title)
-                                        .body(body)
-                                        .show();
+                                    send_app_notification(&app_handle, title, &body);
                                 }
                             }
 
@@ -1178,7 +1217,7 @@ pub fn run() {
                                     *target_notified = true;
                                     let (title, body) = if toast_ja {
                                         (
-                                            "MOUSE DECK — 目標充電量に到達",
+                                            "目標充電量に到達",
                                             format!(
                                                 "マウスバッテリー残量が目標の {}% に到達しました（現在 {}%）。ケーブルを外せます。",
                                                 target_pct, telemetry.battery_percent
@@ -1186,19 +1225,14 @@ pub fn run() {
                                         )
                                     } else {
                                         (
-                                            "MOUSE DECK — Charge Target Reached",
+                                            "Charge Target Reached",
                                             format!(
                                                 "Mouse battery reached your {}% target (now {}%). You can unplug the cable.",
                                                 target_pct, telemetry.battery_percent
                                             ),
                                         )
                                     };
-                                    let _ = app_handle
-                                        .notification()
-                                        .builder()
-                                        .title(title)
-                                        .body(body)
-                                        .show();
+                                    send_app_notification(&app_handle, title, &body);
                                 }
                             }
 
@@ -1213,21 +1247,16 @@ pub fn run() {
                                     *full_notified = true;
                                     let (title, body) = if toast_ja {
                                         (
-                                            "MOUSE DECK — 充電完了",
+                                            "充電完了",
                                             "マウスバッテリーが満充電（100%）になりました。",
                                         )
                                     } else {
                                         (
-                                            "MOUSE DECK — Fully Charged",
+                                            "Fully Charged",
                                             "Mouse battery is fully charged (100%).",
                                         )
                                     };
-                                    let _ = app_handle
-                                        .notification()
-                                        .builder()
-                                        .title(title)
-                                        .body(body)
-                                        .show();
+                                    send_app_notification(&app_handle, title, body);
                                 }
                             }
                         }
