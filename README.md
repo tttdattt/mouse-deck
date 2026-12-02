@@ -4,7 +4,14 @@
 
 Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant onboard settings sync, a customizable always-on-top Desktop Overlay, automatic GitHub Releases update notifications, and a real-hardware calibrated Virtual Battery Management System (BMS).
 
-> **日本語の説明はページ後半にあります** → [日本語 README](#mouse-deck日本語)
+> **日本語版はこちら（英語と完全同一内容です）** → [日本語 README](#mouse-deck日本語)
+
+---
+
+## About the Developer
+
+I am a hobbyist with no formal or specialist programming background, building tools like this for fun using AI.  
+Because this is a personal, non-professional project, there may be rough edges or unexpected bugs — feedback, bug reports, and ideas are always welcome!
 
 ---
 
@@ -12,6 +19,7 @@ Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant on
 
 1. Open the [**Latest Release**](https://github.com/tttdattt/mouse-deck/releases/latest) page.
 2. Download the latest `MOUSE-DECK-v*-win-x64.exe` asset and double-click to launch (no installation required).
+3. You can switch between **English** and **Japanese** anytime under `Settings → General → Language`.
 
 > **Note**: Because this is an unsigned indie open-source app, Windows Defender SmartScreen may show a warning on first launch. Click **More info → Run anyway** if you trust the build, or build from source below.
 
@@ -20,10 +28,10 @@ Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant on
 ## Supported Mice (Auto-Detected)
 
 - **Original LAMZU MAYA (OG / V1 · 8K Receiver & Wired USB)**:
-  - Full configuration (up to 30,000 DPI, 8,000 Hz wireless / 1,000 Hz wired, LOD, Motion Sync, Hyper Mode, 20K FPS, Angle Tuning, Debounce, Buttons, 30 Macros)
+  - Full configuration (`50–30,000 DPI`, `500–8,000 Hz` wireless / `125–1,000 Hz` wired, LOD, Motion Sync, Hyper Mode, 20K FPS, Angle Tuning, Debounce, Buttons, 30 Macros)
   - Real-hardware calibrated Virtual BMS (V16) with Kalman capacity learning, Charge ETA, and Battery Health (SOH) on `8000 Hz / Hyper / 20K`
 - **Attack Shark X11 (Standard · PAW3311 · 2.4GHz Receiver & Wired USB-C)**:
-  - PAW3311 DPI codec (`50–22,000 DPI`, per-stage RGB colors), `125–1,000 Hz` polling rate, Angle Snapping, Ripple Control, Debounce, Sleep Timer, main button remapping, and live Interrupt-IN (`0x03`) battery & DPI events
+  - PAW3311 DPI codec (`50–22,000 DPI`, per-stage RGB colors), `125–1,000 Hz` wireless/wired polling rate, Angle Snapping, Ripple Control, Debounce, Sleep Timer, main button remapping, and live Interrupt-IN (`0x03`) battery & DPI events
 - **Other Models** (e.g., **MAYA V2**, MAYA X, Atlantis): **Not supported (compatibility not verified)**.
 
 ---
@@ -46,21 +54,32 @@ Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant on
 - Learns real battery capacity (Kalman filter) and USB charging speed (Charge ETA) automatically, with **isolated per-mouse BMS state files** so swapping mice on the same PC never mixes learning data.
 - **Per-Mouse Spec Profiles (`specs/<device>.json`)**: Automatically fetches only the hardware & battery spec for your currently connected mouse (with built-in offline fallback).
 
-### App & Mouse Guides, Auto-Updates & Anonymous Battery Telemetry
+### Guides, Notifications, Auto-Updates & Anonymous Battery Telemetry
 - **Dual Built-in Guide**: Includes both an **App Guide** and a **Per-Mouse Hardware Guide** that automatically matches your connected mouse.
-- **Auto-Update Notifications**: Automatically checks GitHub Releases for new versions (toggleable ON/OFF in `Settings → App Updates`) with one-click check & update.
+- **Windows Notifications**: Native MOUSE DECK notifications for Low Battery, Custom Charge Target, Full Charge, and new App Updates (all configurable under `Settings → Notifications`).
+- **Auto-Updates**: Checks GitHub Releases for new versions with one-click update under `Settings → System`.
 - **Anonymous Battery Telemetry (Enabled by Default, Toggleable Anytime)**: Periodically sends strictly anonymous aggregate battery/BMS metrics (device model, polling rate, performance mode, language, app & firmware version, learned capacity mAh, average current mA, remaining hours) to improve community battery specs. **Zero personal data** (no IP storage, PC name, username, serial number, keystrokes, or cursor coordinates) is ever collected, and you can turn it **OFF** anytime in `Settings → System`.
-- **Bilingual UI**: Switch between **English** and **Japanese** anytime in `Settings → Language`.
+- **Bilingual UI**: Switch between **English** and **Japanese** anytime in `Settings → General → Language`.
 
 ---
 
-## Build from Source
+## For Developers: HID Protocol Notes & Build from Source
+
+### USB HID Quick Notes (LAMZU MAYA)
+- Full working Rust implementation: [`src-tauri/src/hid_protocol.rs`](./src-tauri/src/hid_protocol.rs) (and [`src-tauri/src/x11_protocol.rs`](./src-tauri/src/x11_protocol.rs) for Attack Shark X11).
+- **IDs (Original LAMZU MAYA)**: VID `0x37B0` — PID `0x0015` (8K Dongle), `0x0013` (1K Dongle), `0x0011` (Wired USB).
+- **Packet format**: 64-byte HID Feature Reports (65 bytes including leading Report ID `0x00` on Windows).
+- **Stability tip over 2.4GHz**: Adding a short `~35ms` delay between sending a Feature Report and reading the response — and validating `resp[0] == 0xA1` plus matching target/group/opcode bytes — prevents stale or dropped reads.
+
+### Build from Source
 
 ```bash
 npm install
 npx tauri dev               # Development mode
 npx tauri build --no-bundle # Standalone release .exe
 ```
+
+---
 
 ## Disclaimer & License
 
@@ -73,30 +92,84 @@ Released under the [MIT License](./LICENSE).
 
 **ゲーミングマウス向けの非公式・軽量 Windows デスクトップ管理アプリ＆カスタムオーバーレイ＆仮想バッテリー管理（BMS）ツールです。**
 
-**Tauri v2 + React + Rust** で動作し、USB HID 通信によるオンボード設定、自由配置デスクトップオーバーレイ、実測キャリブレーション済み仮想 BMS、最新バージョン自動通知機能を備えています。
+**Tauri v2 + React + Rust** で動作し、直接 USB HID 通信によるオンボード設定、自由配置デスクトップオーバーレイ、GitHub Releases 連動のアップデート通知、実測キャリブレーション済み仮想バッテリー管理システム（BMS）を備えています。
+
+---
+
+## 開発者について
+
+専門知識のない個人が、趣味で AI を使って楽しみながら開発しているアプリです。  
+プロの開発ではないため至らない点や不具合が出る可能性もありますが、感想・バグ報告・改善案などがあればいつでも歓迎です！
+
+---
+
+## ダウンロード・使い方（Windows 10 / 11 x64）
+
+1. [**最新リリース（Latest Release）**](https://github.com/tttdattt/mouse-deck/releases/latest) ページを開きます。
+2. 最新の `MOUSE-DECK-v*-win-x64.exe` をダウンロードしてダブルクリックで起動します（インストール不要）。
+3. 言語はアプリ内の **`設定 → 一般 → 言語（Settings → General → Language）`** からいつでも **日本語 / English** を切り替えられます。
+
+> **注意**: 個人開発の未署名オープンソースアプリのため、初回起動時に Windows Defender SmartScreen の警告が出る場合があります。信頼できる場合は **詳細情報 → 実行** をクリックするか、下記の手順でソースからビルドしてご利用ください。
+
+---
 
 ## 対応マウス（接続するだけで自動判別）
 
-- **初代 LAMZU MAYA（無印 / 8K レシーバー＆有線）**: フル設定（最大 30,000 DPI・8,000 Hz・Hyper / 20K FPS・LOD・Motion Sync・ボタン＆マクロ）＋ 実測キャリブレーション済み仮想 BMS（SOH 対応）
-- **Attack Shark X11（PAW3311 / 2.4GHz レシーバー＆有線 USB-C）**: PAW3311 DPI（50〜22,000 DPI）・ステージ別カラー・125〜1,000 Hz・アングルスナップ・リップル制御・デバウンス・ボタン設定・リアルタイムバッテリー＆DPI イベント受信
-- **その他のモデル（新型 MAYA V2・MAYA X など）**: **未対応（実機での互換性は未確認）**です。
+- **初代 LAMZU MAYA（無印 OG / V1 · 8K レシーバー＆有線 USB）**:
+  - フル設定（`50〜30,000 DPI`、無線 `500〜8,000 Hz` / 有線 `125〜1,000 Hz`、LOD、Motion Sync、Hyper Mode、20K FPS、Angle Tuning、デバウンス、ボタン割り当て、30 マクロ）
+  - 実測キャリブレーション済み仮想 BMS（V16）：カルマンフィルタによる個体容量学習、充電完了予想時間（Charge ETA）、`8000 Hz / Hyper / 20K` でのバッテリー健康度（SOH）に対応
+- **Attack Shark X11（無印 · PAW3311 · 2.4GHz レシーバー＆有線 USB-C）**:
+  - PAW3311 DPI コーデック（`50〜22,000 DPI`、ステージ別 RGB カラー）、無線/有線 `125〜1,000 Hz` ポーリングレート、アングルスナップ、リップル制御、デバウンス、スリープタイマー、主要ボタン割り当て、Interrupt-IN（`0x03`）によるリアルタイムバッテリー＆DPI イベント受信
+- **その他のモデル**（**新型 MAYA V2**・MAYA X・Atlantis など）: **未対応（実機での互換性は未確認）**です。
 
-## ダウンロード・使い方（Windows 10 / 11 64bit）
-
-1. [**Releases（最新リリース）**](https://github.com/tttdattt/mouse-deck/releases/latest) を開きます。
-2. 最新の `MOUSE-DECK-v*-win-x64.exe` をダウンロードしてダブルクリックで起動します（インストール不要）。
-3. 日本語表示はアプリ内の **`Settings → Language`** から **日本語** を選択してください。
+---
 
 ## 主な機能
 
-- **自由配置デスクトップオーバーレイ**: 好きなモニターの 4 隅またはミニマップ上の自由位置に配置可能。4 隅リサイズ・自動配列（重なり防止）・不透明度・サイズ・タイル背景 ON/OFF（透明背景）・文字色・枠線 ON/OFF に対応。固定（クリック透過）／解除（タイル本体のみクリック反応＆バッテリーホバーで残り時間/充電予想時間表示）を切り替え可能。
-- **タスクバー常駐表示 ＆ クリック透過（タスクバーウィジェット固定）**: Windows タスクバーにバッテリー残量・DPI・ポーリングレートを常駐表示（`設定 → システム`）。クリックで DPI/Hz 切り替えやホバーで残り時間・充電予想時間の確認ができ、誤クリックを防ぎたい場合は **タスクバー固定（クリック透過）** を ON にできます。
-- **自動学習つき仮想 BMS（V16）＆ 機種別スペック自動取得**: 残り稼働時間・充電完了予想時間（Charge ETA）・個体容量・SOH 劣化度を自動学習。接続中のマウス1機種分のバッテリー仕様（`specs/<device>.json`）のみを自動取得（オフライン時は内蔵スペック）し、学習データも機種別ファイルに分離されるため複数マウスを繋ぎ替えても混ざりません。
-- **アプリガイド ＆ マウス別ガイド**: 接続中のマウスに合わせた専用ガイドとアプリ共通ガイドを内蔵。
-- **最新バージョン確認 ＆ アップデート通知**: GitHub Releases の新バージョンを自動チェックして通知（ON/OFF 可能）。
-- **匿名バッテリー計測データの提供（初期値 ON・いつでも OFF 可能）**: 機種別のバッテリー予測精度を高めるため、匿名統計（機種ID・ポーリングレート・動作モード・言語・アプリ/FW バージョン・学習容量 mAh・平均消費電流 mA・残り時間）のみを送信します。PC名・ユーザー名・シリアル番号・キー入力・カーソル座標などの個人情報は一切送信せず、`設定 → システム` からいつでも OFF にできます。
+### 自由配置デスクトップオーバーレイ（最前面表示 HUD）
+- 接続している**どのモニターにも**、4 隅プリセットまたはミニマップ操作で HUD を配置できます（`設定 → デスクトップオーバーレイ`）。
+- 6 種類のタイル（`バッテリー` / `DPI` / `Hz` / `モード` / `プロファイル` / `接続状態`）を 4 隅リサイズ可能な枠内に自由配置でき、重なり防止の **自動配列（Auto-Arrange）** や **自動整列（1 列・1 行・2 列グリッド）** にも対応。
+- **不透明度**・**サイズ**・**タイル背景 ON/OFF（透明モード）**・**文字色**・**枠線 ON/OFF**（枠線は文字色に自動連動）をカスタマイズ可能。
+- **固定（クリック透過）** モードではクリックがそのままゲームへ透過し、**解除** モードでは有効なタイル本体のみに当たり判定を絞る（`SetWindowRgn`）ため、余白を邪魔せず `DPI / Hz / モード / プロファイル` のクリック操作や `バッテリー` ホバーでの残り時間・充電予想時間の確認ができます。
+
+### タスクバー常駐表示 ＆ クリック透過（タスクバーウィジェット固定）
+- Windows タスクバーに `バッテリー残量 %`・`DPI`・`ポーリングレート (Hz)` のバッジを直接常駐表示できます（`設定 → システム → タスクバー表示`）。
+- バッジをクリックして DPI ステージやポーリングレートを素早く切り替えたり、バッテリーにカーソルを合わせて残り時間・充電予想時間を確認可能。
+- **タスクバーウィジェット固定（クリック透過）** を ON にすると操作を完全に無効化（`WS_EX_TRANSPARENT`）でき、作業中やゲーム中の誤クリックを防げます。
+
+### 実測キャリブレーション済み仮想 BMS（V16）＆ 機種別スペック自動取得
+- 自分の操作・待機比率やポーリングレートに合わせて残り稼働時間を継続的に学習・補正します。
+- 実バッテリー容量（カルマンフィルタ）と USB 充電速度（Charge ETA）を自動学習し、**機種ごとに分離された学習ファイル**を使うため、同じ PC で複数マウスを繋ぎ替えてもデータが混ざりません。
+- **機種別スペック（`specs/<device>.json`）**: 現在接続中のマウス 1 機種分の仕様・バッテリーデータのみを自動取得します（オフライン時は内蔵スペックに自動フォールバック）。
+
+### ガイド・通知・自動アップデート・匿名バッテリー計測データ
+- **2 種類の内蔵ガイド**: アプリ共通の **アプリガイド** と、接続中のマウスに合わせた **マウス別ガイド** を内蔵。
+- **Windows 通知**: バッテリー低下・目標充電量到達・満充電・新バージョン通知を MOUSE DECK のアイコン＆タイトルで通知（`設定 → 通知` から個別に ON/OFF 可能）。
+- **自動アップデート**: GitHub Releases から最新バージョンを確認し、`設定 → システム` からワンクリックで更新可能。
+- **匿名バッテリー計測データの提供（初期値 ON・いつでも OFF 可能）**: 機種別のバッテリー予測精度を高めるため、匿名統計（機種 ID・ポーリングレート・動作モード・言語・アプリ/FW バージョン・学習容量 mAh・平均消費電流 mA・残り時間）のみを定期送信します。IP 保存・PC 名・ユーザー名・シリアル番号・キー入力・カーソル座標などの**個人情報は一切収集せず**、`設定 → システム` からいつでも **OFF** にできます。
+- **日英バイリンガル UI**: `設定 → 一般 → 言語` からいつでも **日本語 / English** を切り替え可能。
+
+---
+
+## 開発者向け：HID 通信メモ ＆ ソースからのビルド
+
+### USB HID 通信の要点（LAMZU MAYA）
+- 実際に動作する Rust 実装：[`src-tauri/src/hid_protocol.rs`](./src-tauri/src/hid_protocol.rs)（Attack Shark X11 用は [`src-tauri/src/x11_protocol.rs`](./src-tauri/src/x11_protocol.rs)）
+- **USB ID（初代 LAMZU MAYA）**: VID `0x37B0` — PID `0x0015`（8K ドングル）/ `0x0013`（1K ドングル）/ `0x0011`（有線 USB）
+- **パケット形式**: 64 バイトの HID Feature Report（Windows では先頭に Report ID `0x00` を付けた 65 バイト）
+- **2.4GHz 無線時の安定化のコツ**: Feature Report 送信からレスポンス読み取りの間に `約 35ms` のウェイトを入れ、`resp[0] == 0xA1` および target / group / opcode バイトの一致を検証することで、古いパケットや取りこぼしを防げます。
+
+### ソースからのビルド手順
+
+```bash
+npm install
+npx tauri dev               # 開発モード
+npx tauri build --no-bundle # 単体リリース用 .exe をビルド
+```
+
+---
 
 ## 免責事項・ライセンス
 
-本アプリは個人が作成した**非公式ツール**であり、各メーカーとは一切関係ありません。ご利用は自己責任でお願いいたします。  
-ライセンスは [MIT License](./LICENSE) です。
+本プロジェクトは個人が作成した**非公式のコミュニティツール**であり、LAMZU や Attack Shark などの各メーカーとは一切関係ありません。ご利用は自己責任でお願いいたします。  
+ライセンスは [MIT License](./LICENSE) のもとで公開されています。
