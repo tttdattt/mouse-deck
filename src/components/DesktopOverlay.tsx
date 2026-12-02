@@ -457,19 +457,63 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
     );
 
     if (editorMode) {
+      const editorTileInnerPadding = showFrameBox ? 'px-1.5 py-1' : 'px-1.5 py-0.5';
       return (
         <div
           key={tile.id}
-          data-overlay-tile={tile.id}
-          onPointerDown={(e) => onTilePointerDown?.(tile.id, e)}
-          style={tileBoxStyle}
-          className={`${positionClass} pointer-events-auto touch-none select-none transition-shadow duration-150 ${
-            isDragging
-              ? 'cursor-grabbing z-20 ring-1 ring-[#FF5500]'
-              : 'cursor-grab hover:ring-1 hover:ring-[#FF5500]/75 z-10'
+          style={{
+            ...layoutStyle,
+            height: `${OVERLAY_TILE_HEIGHT}px`,
+          }}
+          className={`${positionClass} flex items-center justify-center pointer-events-none ${
+            isDragging ? 'z-20' : 'z-10'
           }`}
         >
-          {tileContent}
+          <div
+            data-overlay-tile={tile.id}
+            onPointerDown={(e) => onTilePointerDown?.(tile.id, e)}
+            style={{
+              backgroundColor: tileBgColor,
+              color: overlay.textColor,
+              border: overlay.showBorder ? `1px solid ${overlay.textColor}` : 'none',
+            }}
+            className={`inline-flex items-center justify-center gap-1.5 ${editorTileInnerPadding} max-w-full pointer-events-auto touch-none select-none transition-shadow duration-150 ${
+              isDragging
+                ? 'cursor-grabbing ring-1 ring-[#FF5500]'
+                : 'cursor-grab hover:ring-1 hover:ring-[#FF5500]/75'
+            }`}
+          >
+            <div className="flex items-center gap-1.5 min-w-0 shrink-0">
+              {tile.id === 'dpi' && activeStage && (
+                <span
+                  aria-hidden="true"
+                  className="w-[3px] h-3.5 shrink-0"
+                  style={{ backgroundColor: activeStage.color }}
+                />
+              )}
+              <span className="text-[10px] font-mono tracking-wider opacity-65 whitespace-nowrap">
+                {label}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1 min-w-0 shrink-0">
+              {isBatteryTile && !isOffline && !isSleep && telemetry.isCharging && (
+                <svg
+                  width="10"
+                  height="10"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                  aria-hidden="true"
+                  className="shrink-0 opacity-90"
+                >
+                  <path d="M9.5 1L3 9h4.5L6.5 15 13 7H8.5L9.5 1z" />
+                </svg>
+              )}
+              <span className="font-mono tabular-nums text-xs font-medium tracking-tight whitespace-nowrap">
+                {value}
+              </span>
+            </div>
+          </div>
         </div>
       );
     }

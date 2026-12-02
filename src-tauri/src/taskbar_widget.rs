@@ -25,6 +25,7 @@ pub struct WidgetData {
     pub show_battery: bool,
     pub show_dpi: bool,
     pub show_polling: bool,
+    pub click_through: bool,
     pub battery_percent: u8,
     pub sub_percent_frac_x100: u8, // 0..100 for 1px sub-percent coulomb bar
     pub is_charging: bool,
@@ -42,6 +43,7 @@ impl Default for WidgetData {
             show_battery: true,
             show_dpi: true,
             show_polling: true,
+            click_through: false,
             battery_percent: 84,
             sub_percent_frac_x100: 50,
             is_charging: false,
@@ -67,6 +69,7 @@ static HIT_BOXES: OnceLock<Mutex<SegmentHitBoxes>> = OnceLock::new();
 static CLICK_HANDLER: OnceLock<Box<dyn Fn(TaskbarClickAction) + Send + Sync>> = OnceLock::new();
 static HOVER_HANDLER: OnceLock<Box<dyn Fn(TaskbarHoverEvent) + Send + Sync>> = OnceLock::new();
 static BATTERY_HOVERING: AtomicBool = AtomicBool::new(false);
+static CLICK_THROUGH: AtomicBool = AtomicBool::new(false);
 static WIDGET_STARTED: AtomicBool = AtomicBool::new(false);
 
 fn state() -> &'static Mutex<WidgetData> {
@@ -92,6 +95,10 @@ where
 }
 
 pub fn update_widget_full(data: WidgetData) {
+    CLICK_THROUGH.store(data.click_through, Ordering::Release);
+    if data.click_through {
+        clear_battery_hover();
+    }
     if let Ok(mut guard) = state().lock() {
         *guard = data;
     }
@@ -198,6 +205,7 @@ struct MSG {
 
 const WS_CHILD: u32 = 0x4000_0000;
 const WS_CLIPSIBLINGS: u32 = 0x0400_0000;
+const WS_EX_TRANSPARENT: u32 = 0x0000_0020;
 const WS_EX_LAYERED: u32 = 0x0008_0000;
 const WS_EX_NOACTIVATE: u32 = 0x0800_0000;
 
@@ -221,6 +229,8 @@ struct TRACKMOUSEEVENT {
     dw_hover_time: u32,
 }
 
+const WM_NCHITTEST: u32 = 0x0084;
+const HTTRANSPARENT: LRESULT = -1;
 const WM_MOUSEACTIVATE: u32 = 0x0021;
 const WM_MOUSEMOVE: u32 = 0x0200;
 const WM_LBUTTONUP: u32 = 0x0202;
@@ -350,8 +360,9 @@ const WM_DESTROY: u32 = 0x0002;
 
 extern "system" fn wnd_proc(hwnd: HWND, msg: u32, w_param: WPARAM, l_param: LPARAM) -> LRESULT {
     match msg {
+        WM_NCHITTEST if CLICK_THROUGH.load(Ordering::Acquire) => HTTRANSPARENT,
         WM_MOUSEACTIVATE => 3, // MA_NOACTIVATE
-        WM_MOUSEMOVE => {
+        WM_MOUSEMOVE if !CLICK_THROUGH.load(Ordering::Acquire) => {
             unsafe {
                 let mut tme = TRACKMOUSEEVENT {
                     cb_size: std::mem::size_of::<TRACKMOUSEEVENT>() as u32,
@@ -394,7 +405,7 @@ extern "system" fn wnd_proc(hwnd: HWND, msg: u32, w_param: WPARAM, l_param: LPAR
             clear_battery_hover();
             0
         }
-        WM_LBUTTONUP => {
+        WM_LBUTTONUP if !CLICK_THROUGH.load(Ordering::Acquire) => {
             let click_x = (l_param & 0xFFFF) as i16 as i32;
             let action = if let Ok(hb) = hit_boxes().lock() {
                 if click_x >= hb.icon_x.0 && click_x < hb.icon_x.1 {
@@ -755,12 +766,14 @@ fn paint_strip(hwnd: HWND, bar_h: i32, dpi: u32, data: &WidgetData) -> i32 {
         }
         let old_bmp = SelectObject(mem_dc, hbmp);
         let slice = std::slice::from_raw_parts_mut(bits, (w * h * 4) as usize);
-        // 0x01000000 per-pixel alpha so the entire strip receives WM_LBUTTONUP clicks
+        // 0x01000000 per-pixel alpha when clickable so the entire strip receives clicks;
+        // 0x00000000 when click-through so every pixel passes straight through to the taskbar behind it.
+        let bg_alpha: u8 = if data.click_through { 0 } else { 1 };
         for p in slice.chunks_exact_mut(4) {
             p[0] = 0;
             p[1] = 0;
             p[2] = 0;
-            p[3] = 1;
+            p[3] = bg_alpha;
         }
 
         let mut boxes = SegmentHitBoxes::default();
@@ -959,6 +972,7 @@ fn run_widget_loop() {
         let mut last_h = 0i32;
         let mut last_x = i32::MIN;
         let mut is_shown = false;
+        let mut last_click_through = false;
 
         loop {
             let mut msg: MSG = std::mem::zeroed();
@@ -975,7 +989,11 @@ fn run_widget_loop() {
                 0
             };
 
-            if hwnd != 0 && (hwnd_tray != attached_taskbar || IsWindow(hwnd) == 0) {
+            if hwnd != 0
+                && (hwnd_tray != attached_taskbar
+                    || IsWindow(hwnd) == 0
+                    || data.click_through != last_click_through)
+            {
                 clear_battery_hover();
                 DestroyWindow(hwnd);
                 hwnd = 0;
@@ -985,8 +1003,15 @@ fn run_widget_loop() {
             }
 
             if hwnd == 0 && hwnd_tray != 0 {
+                let ex_style = WS_EX_LAYERED
+                    | WS_EX_NOACTIVATE
+                    | if data.click_through {
+                        WS_EX_TRANSPARENT
+                    } else {
+                        0
+                    };
                 hwnd = CreateWindowExW(
-                    WS_EX_LAYERED | WS_EX_NOACTIVATE,
+                    ex_style,
                     class_name.as_ptr(),
                     to_wide("").as_ptr(),
                     WS_CHILD | WS_CLIPSIBLINGS,
@@ -1000,6 +1025,7 @@ fn run_widget_loop() {
                     0,
                 );
                 attached_taskbar = hwnd_tray;
+                last_click_through = data.click_through;
                 is_shown = false;
                 last_x = i32::MIN;
             }

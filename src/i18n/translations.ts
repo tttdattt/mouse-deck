@@ -415,6 +415,8 @@ export interface Translations {
       taskbarShowDpi: string;
       taskbarShowPolling: string;
     };
+    taskbarClickThroughTitle: string;
+    taskbarClickThroughDesc: string;
     batteryNotificationsTitle: string;
     batteryNotifySummaryOff: string;
     batteryNotifySummaryLow: (pct: number) => string;
@@ -1079,6 +1081,9 @@ export const translations: Record<Language, Translations> = {
         taskbarShowDpi: 'DPI',
         taskbarShowPolling: 'ポーリングレート',
       },
+      taskbarClickThroughTitle: 'クリック操作を無効化（裏へ貫通）',
+      taskbarClickThroughDesc:
+        'オンにすると完全固定され、クリックやホバーが裏のタスクバーへそのまま反応します。',
       batteryNotificationsTitle: 'バッテリー通知',
       batteryNotifySummaryOff: 'すべてオフ',
       batteryNotifySummaryLow: (pct) => `低下 ${pct}%`,
@@ -1751,6 +1756,9 @@ export const translations: Record<Language, Translations> = {
         taskbarShowDpi: 'DPI',
         taskbarShowPolling: 'Polling Rate',
       },
+      taskbarClickThroughTitle: 'Click-Through (Lock Taskbar Widget)',
+      taskbarClickThroughDesc:
+        'Locks the widget in place so clicks and hover pass directly through to the taskbar behind it.',
       batteryNotificationsTitle: 'Battery Notifications',
       batteryNotifySummaryOff: 'All off',
       batteryNotifySummaryLow: (pct) => `Low ${pct}%`,

@@ -280,6 +280,8 @@ pub struct DeviceSettings {
     pub taskbar_show_dpi: bool,
     #[serde(default = "default_true")]
     pub taskbar_show_polling: bool,
+    #[serde(default)]
+    pub taskbar_click_through: bool,
     #[serde(default = "default_true")]
     pub osd_enabled: bool,
     #[serde(default = "default_true")]
@@ -311,6 +313,7 @@ impl Default for DeviceSettings {
             taskbar_show_battery: true,
             taskbar_show_dpi: true,
             taskbar_show_polling: true,
+            taskbar_click_through: false,
             osd_enabled: true,
             auto_start: true,
             auto_start_mode: default_auto_start_mode(),

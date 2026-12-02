@@ -211,6 +211,7 @@ export interface DeviceSettings {
   taskbarShowBattery: boolean;
   taskbarShowDpi: boolean;
   taskbarShowPolling: boolean;
+  taskbarClickThrough?: boolean; // default: false (true = WS_EX_TRANSPARENT click-through)
   osdEnabled: boolean;
   mouseFwVersion: string;
   dongleFwVersion: string;
