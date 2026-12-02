@@ -17,6 +17,11 @@ mod win_rgn {
 
     const RGN_OR: i32 = 2;
     const GWL_STYLE: i32 = -16;
+    const GWL_EXSTYLE: i32 = -20;
+    const WS_EX_DLGMODALFRAME: u32 = 0x0000_0001;
+    const WS_EX_WINDOWEDGE: u32 = 0x0000_0100;
+    const WS_EX_CLIENTEDGE: u32 = 0x0000_0200;
+    const WS_EX_STATICEDGE: u32 = 0x0002_0000;
     const WS_POPUP: u32 = 0x8000_0000;
     const WS_VISIBLE: u32 = 0x1000_0000;
     const WS_CLIPSIBLINGS: u32 = 0x0400_0000;
@@ -67,9 +72,16 @@ mod win_rgn {
             let current = GetWindowLongW(hwnd, GWL_STYLE) as u32;
             let desired =
                 WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | (current & WS_VISIBLE);
+            let cur_ex = GetWindowLongW(hwnd, GWL_EXSTYLE) as u32;
+            let des_ex = cur_ex
+                & !(WS_EX_DLGMODALFRAME | WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE | WS_EX_STATICEDGE);
             let mut flags = SWP_NOACTIVATE;
             if current != desired {
                 SetWindowLongW(hwnd, GWL_STYLE, desired as i32);
+                flags |= SWP_FRAMECHANGED;
+            }
+            if cur_ex != des_ex {
+                SetWindowLongW(hwnd, GWL_EXSTYLE, des_ex as i32);
                 flags |= SWP_FRAMECHANGED;
             }
             SetWindowPos(
@@ -329,5 +341,16 @@ pub fn sync_overlay_window_with_hover(
     }
 
     let _ = win.show();
+    #[cfg(windows)]
+    if let Ok(hwnd) = win.hwnd() {
+        let raw_hwnd = hwnd.0 as *mut core::ffi::c_void;
+        win_rgn::enforce_pure_popup_bounds(
+            raw_hwnd,
+            phys_x,
+            phys_y,
+            phys_w as i32,
+            phys_h as i32,
+        );
+    }
     let _ = win.emit("overlay-config-synced", cfg);
 }
