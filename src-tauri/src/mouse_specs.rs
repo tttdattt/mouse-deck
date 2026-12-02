@@ -37,13 +37,29 @@ pub struct MouseSpec {
     pub max_hours_at_100_pct: f64,
     pub max_polling_hz_wireless: u16,
     pub max_polling_hz_wired: u16,
+    #[serde(default = "default_wireless_rates")]
+    pub wireless_polling_rates: Vec<u16>,
+    #[serde(default = "default_wired_rates")]
+    pub wired_polling_rates: Vec<u16>,
     pub max_dpi: u32,
+    #[serde(default = "default_dpi_step")]
+    pub dpi_step: u32,
     #[serde(default)]
     pub supports_hyper_mode: bool,
     #[serde(default)]
     pub supports_20k_fps: bool,
     #[serde(default)]
+    pub supports_lod: bool,
+    #[serde(default)]
+    pub supports_motion_sync: bool,
+    #[serde(default)]
+    pub supports_angle_tune: bool,
+    #[serde(default)]
+    pub supports_bottom_dpi_switch: bool,
+    #[serde(default)]
     pub supports_onboard_macros: bool,
+    #[serde(default)]
+    pub supports_soh: bool,
     #[serde(default)]
     pub calibration_source: String,
     #[serde(default)]
@@ -51,7 +67,19 @@ pub struct MouseSpec {
 }
 
 fn default_schema_version() -> u32 {
-    1
+    2
+}
+
+fn default_wireless_rates() -> Vec<u16> {
+    vec![125, 250, 500, 1000]
+}
+
+fn default_wired_rates() -> Vec<u16> {
+    vec![125, 250, 500, 1000]
+}
+
+fn default_dpi_step() -> u32 {
+    50
 }
 
 static SPEC_CACHE: OnceLock<Mutex<HashMap<String, MouseSpec>>> = OnceLock::new();
@@ -69,7 +97,7 @@ fn fetch_map() -> &'static Mutex<HashMap<String, bool>> {
 pub fn builtin_spec(device_kind: &str) -> MouseSpec {
     match device_kind {
         "attack-shark-x11" => MouseSpec {
-            schema_version: 1,
+            schema_version: 2,
             device_kind: "attack-shark-x11".to_string(),
             display_name: "Attack Shark X11".to_string(),
             vendor_id: "0x1D57".to_string(),
@@ -80,16 +108,24 @@ pub fn builtin_spec(device_kind: &str) -> MouseSpec {
             max_hours_at_100_pct: 65.0,
             max_polling_hz_wireless: 1000,
             max_polling_hz_wired: 1000,
+            wireless_polling_rates: vec![125, 250, 500, 1000],
+            wired_polling_rates: vec![125, 250, 500, 1000],
             max_dpi: 22000,
+            dpi_step: 50,
             supports_hyper_mode: false,
             supports_20k_fps: false,
+            supports_lod: false,
+            supports_motion_sync: false,
+            supports_angle_tune: false,
+            supports_bottom_dpi_switch: false,
             supports_onboard_macros: false,
+            supports_soh: false,
             calibration_source: "Official Spec (300 mAh / up to 65h) + Community Baseline"
                 .to_string(),
             notes: "Attack Shark X11 (PAW3311, 300 mAh, 125-1000Hz wireless/wired).".to_string(),
         },
         _ => MouseSpec {
-            schema_version: 1,
+            schema_version: 2,
             device_kind: "lamzu-maya".to_string(),
             display_name: "LAMZU MAYA".to_string(),
             vendor_id: "0x37B0".to_string(),
@@ -100,10 +136,18 @@ pub fn builtin_spec(device_kind: &str) -> MouseSpec {
             max_hours_at_100_pct: 85.0,
             max_polling_hz_wireless: 8000,
             max_polling_hz_wired: 1000,
+            wireless_polling_rates: vec![500, 1000, 2000, 4000, 8000],
+            wired_polling_rates: vec![125, 250, 500, 1000],
             max_dpi: 30000,
+            dpi_step: 50,
             supports_hyper_mode: true,
             supports_20k_fps: true,
+            supports_lod: true,
+            supports_motion_sync: true,
+            supports_angle_tune: true,
+            supports_bottom_dpi_switch: true,
             supports_onboard_macros: true,
+            supports_soh: true,
             calibration_source: "EmpiricalCalibrated (V16 Real-Hardware Log)".to_string(),
             notes: "Original LAMZU MAYA (OG / V1) calibrated against real-hardware logs."
                 .to_string(),

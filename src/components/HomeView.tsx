@@ -4,6 +4,7 @@ import {
   DeviceSettings,
   DpiStage,
   LodValue,
+  MouseSpec,
   MouseTelemetry,
   PerformanceConfig,
   PollingRate,
@@ -14,11 +15,9 @@ import {
 } from '../types/mouse';
 import {
   applyPerformanceInterlock,
-  getPollingRatesForConnection,
   normalizeDpiValue,
-  resolveDeviceKind,
+  resolveDeviceSpec,
   STAGE_COLOR_PRESETS,
-  WIRED_POLLING_RATES,
 } from '../services/mouseApi';
 import { formatChargeMinutes, formatRemainingHours } from '../utils/formatTime';
 import { useI18n } from '../i18n';
@@ -26,6 +25,7 @@ import { HelpTooltip } from './HelpTooltip';
 
 interface HomeViewProps {
   telemetry: MouseTelemetry;
+  deviceSpec?: MouseSpec;
   settings: DeviceSettings;
   profile: ProfileConfig;
   onUpdateProfile: (updater: (prev: ProfileConfig) => ProfileConfig) => void;
@@ -39,6 +39,7 @@ const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export const HomeView: React.FC<HomeViewProps> = ({
   telemetry,
+  deviceSpec,
   settings,
   profile,
   onUpdateProfile,
@@ -46,8 +47,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
 }) => {
   const { lang, t } = useI18n();
   const [showHyperConfirm, setShowHyperConfirm] = useState(false);
-  const isX11 = resolveDeviceKind(telemetry) === 'attack-shark-x11';
-  const maxDpi = isX11 ? 22000 : 30000;
+  const spec = resolveDeviceSpec(telemetry, deviceSpec);
+  const maxDpi = spec.maxDpi;
+  const dpiStep = spec.dpiStep > 0 ? spec.dpiStep : 50;
 
   const isFiniteNum = (v: number | null | undefined): v is number =>
     typeof v === 'number' && Number.isFinite(v);
@@ -161,7 +163,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   };
 
   const handleUpdateStageDpi = (index: number, axis: 'x' | 'y' | 'both', rawValue: number) => {
-    const normalized = normalizeDpiValue(rawValue, maxDpi);
+    const normalized = normalizeDpiValue(rawValue, maxDpi, dpiStep);
     onUpdateProfile((prev) => {
       const nextStages = prev.stages.map((s, idx) => {
         if (idx !== index) return s;
@@ -181,7 +183,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
     const rawStr = (axis === 'x' ? dpiXInput : dpiYInput).trim();
     const fallbackVal = axis === 'x' ? activeStage.x : activeStage.y;
     const parsed = rawStr === '' ? Number.NaN : Number(rawStr);
-    const normalized = Number.isFinite(parsed) ? normalizeDpiValue(parsed, maxDpi) : fallbackVal;
+    const normalized = Number.isFinite(parsed)
+      ? normalizeDpiValue(parsed, maxDpi, dpiStep)
+      : fallbackVal;
 
     if (axis === 'x') {
       setDpiXInput(String(normalized));
@@ -204,7 +208,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       const targetStage = prev.stages[index];
       if (!targetStage) return prev;
       const base = axis === 'y' ? targetStage.y : targetStage.x;
-      const normalized = normalizeDpiValue(base + delta, maxDpi);
+      const normalized = normalizeDpiValue(base + delta, maxDpi, dpiStep);
       const nextStages = prev.stages.map((s, idx) => {
         if (idx !== index) return s;
         if (axis === 'both' || !prev.xyIndependent) {
@@ -229,10 +233,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
   // --- 3. Performance & Sensor state & handlers ---
   const perf = profile.performance;
   const connectionMode = telemetry.connectionMode;
-  const basePolling = getPollingRatesForConnection(connectionMode, perf);
   const pollingOptions: PollingRate[] =
-    isX11 && connectionMode === '2.4GHz' ? WIRED_POLLING_RATES : basePolling.options;
-  const activePollingRate = basePolling.active;
+    connectionMode === '2.4GHz' ? spec.wirelessPollingRates : spec.wiredPollingRates;
+  const activePollingRate: PollingRate =
+    connectionMode === '2.4GHz' ? perf.pollingRateWireless : perf.pollingRateWired;
 
   const updatePerformance = (patch: Partial<PerformanceConfig>) => {
     onUpdateProfile((prev) => ({
@@ -460,7 +464,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     type="range"
                     min={50}
                     max={maxDpi}
-                    step={50}
+                    step={dpiStep}
                     value={Math.min(maxDpi, activeStage.x)}
                     aria-label={t.dpi.sliderAria(
                       safeActiveIdx + 1,
@@ -480,7 +484,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <button
                       type="button"
                       onClick={() =>
-                        handleStepDpi(safeActiveIdx, profile.xyIndependent ? 'x' : 'both', -50)
+                        handleStepDpi(safeActiveIdx, profile.xyIndependent ? 'x' : 'both', -dpiStep)
                       }
                       aria-label={t.dpi.stepDownAria(safeActiveIdx + 1)}
                       className="w-6 py-1 text-center text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
@@ -491,7 +495,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       type="number"
                       min={50}
                       max={maxDpi}
-                      step={50}
+                      step={dpiStep}
                       aria-label={t.dpi.inputAria(
                         safeActiveIdx + 1,
                         profile.xyIndependent ? 'x' : undefined
@@ -513,7 +517,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <button
                       type="button"
                       onClick={() =>
-                        handleStepDpi(safeActiveIdx, profile.xyIndependent ? 'x' : 'both', 50)
+                        handleStepDpi(safeActiveIdx, profile.xyIndependent ? 'x' : 'both', dpiStep)
                       }
                       aria-label={t.dpi.stepUpAria(safeActiveIdx + 1)}
                       className="w-6 py-1 text-center text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
@@ -542,7 +546,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           type="range"
                           min={50}
                           max={maxDpi}
-                          step={50}
+                          step={dpiStep}
                           value={Math.min(maxDpi, activeStage.y)}
                           aria-label={t.dpi.sliderAria(safeActiveIdx + 1, 'y')}
                           onChange={(e) =>
@@ -553,7 +557,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         <div className="flex items-center gap-1 font-mono tabular-nums shrink-0">
                           <button
                             type="button"
-                            onClick={() => handleStepDpi(safeActiveIdx, 'y', -50)}
+                            onClick={() => handleStepDpi(safeActiveIdx, 'y', -dpiStep)}
                             aria-label={t.dpi.stepDownAria(safeActiveIdx + 1, 'y')}
                             className="w-6 py-1 text-center text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                           >
@@ -563,7 +567,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                             type="number"
                             min={50}
                             max={maxDpi}
-                            step={50}
+                            step={dpiStep}
                             aria-label={t.dpi.inputAria(safeActiveIdx + 1, 'y')}
                             value={dpiYInput}
                             onChange={(e) => setDpiYInput(e.target.value)}
@@ -581,7 +585,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           />
                           <button
                             type="button"
-                            onClick={() => handleStepDpi(safeActiveIdx, 'y', 50)}
+                            onClick={() => handleStepDpi(safeActiveIdx, 'y', dpiStep)}
                             aria-label={t.dpi.stepUpAria(safeActiveIdx + 1, 'y')}
                             className="w-6 py-1 text-center text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                           >
@@ -737,9 +741,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
               className="text-xs text-[#8E8E96] font-mono whitespace-nowrap"
             >
               {connectionMode === '2.4GHz'
-                ? isX11
-                  ? t.performance.wireless24gMode
-                  : t.performance.wireless8kMode
+                ? spec.maxPollingHzWireless >= 2000
+                  ? t.performance.wireless8kMode
+                  : t.performance.wireless24gMode
                 : t.performance.wired1kMode}
             </span>
           </div>
@@ -794,121 +798,132 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           </div>
 
-          {/* Primary Control 2: Hyper Mode & 20K FPS (MAYA only) */}
-          {!isX11 && (
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 xl:gap-5">
+          {/* Primary Control 2: Hyper Mode & 20K FPS */}
+          {(spec.supportsHyperMode || spec.supports20kFps) && (
+            <div
+              className={`grid grid-cols-1 ${
+                spec.supportsHyperMode && spec.supports20kFps ? 'xl:grid-cols-2' : ''
+              } gap-4 xl:gap-5`}
+            >
               {/* Hyper Mode Card */}
-              <div className="bg-white/[0.02] border border-white/[0.08] px-5 py-4 xl:px-6 xl:py-5 flex flex-col justify-between gap-3.5">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-sm font-medium text-[#F4F4F6] truncate">
-                    {t.performance.hyperMode}
-                  </span>
-                  <HelpTooltip text={t.performance.help.hyperMode} label={t.performance.hyperMode} />
-                </div>
+              {spec.supportsHyperMode && (
+                <div className="bg-white/[0.02] border border-white/[0.08] px-5 py-4 xl:px-6 xl:py-5 flex flex-col justify-between gap-3.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-sm font-medium text-[#F4F4F6] truncate">
+                      {t.performance.hyperMode}
+                    </span>
+                    <HelpTooltip
+                      text={t.performance.help.hyperMode}
+                      label={t.performance.hyperMode}
+                    />
+                  </div>
 
-                <div className="flex items-center justify-between gap-3">
-                  <span
-                    className={`text-[11px] font-mono truncate transition-opacity duration-150 text-[#FF5500] ${
-                      perf.hyperMode ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'
-                    }`}
-                  >
-                    {t.performance.hyperModeActive}
-                  </span>
-
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-label={t.performance.hyperMode}
-                    aria-checked={perf.hyperMode}
-                    onClick={handleToggleHyperMode}
-                    className="shrink-0 flex items-center gap-2.5 font-mono text-xs cursor-pointer focus-visible:outline-none"
-                  >
+                  <div className="flex items-center justify-between gap-3">
                     <span
-                      className={`inline-block w-8 text-right ${
-                        perf.hyperMode ? 'text-[#FF5500]' : 'text-[#8E8E96]'
+                      className={`text-[11px] font-mono truncate transition-opacity duration-150 text-[#FF5500] ${
+                        perf.hyperMode ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'
                       }`}
                     >
-                      {perf.hyperMode ? t.common.on : t.common.off}
+                      {t.performance.hyperModeActive}
                     </span>
-                    <span
-                      className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
-                        perf.hyperMode
-                          ? 'border-[#FF5500] bg-[#FF5500]/15'
-                          : 'border-white/25 bg-transparent'
-                      }`}
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-label={t.performance.hyperMode}
+                      aria-checked={perf.hyperMode}
+                      onClick={handleToggleHyperMode}
+                      className="shrink-0 flex items-center gap-2.5 font-mono text-xs cursor-pointer focus-visible:outline-none"
                     >
                       <span
-                        className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          perf.hyperMode
-                            ? 'translate-x-[20px] bg-[#FF5500]'
-                            : 'translate-x-[3px] bg-[#8E8E96]'
+                        className={`inline-block w-8 text-right ${
+                          perf.hyperMode ? 'text-[#FF5500]' : 'text-[#8E8E96]'
                         }`}
-                      />
-                    </span>
-                  </button>
+                      >
+                        {perf.hyperMode ? t.common.on : t.common.off}
+                      </span>
+                      <span
+                        className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
+                          perf.hyperMode
+                            ? 'border-[#FF5500] bg-[#FF5500]/15'
+                            : 'border-white/25 bg-transparent'
+                        }`}
+                      >
+                        <span
+                          className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            perf.hyperMode
+                              ? 'translate-x-[20px] bg-[#FF5500]'
+                              : 'translate-x-[3px] bg-[#8E8E96]'
+                          }`}
+                        />
+                      </span>
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* 20K FPS Card (strictly interlocked with Hyper Mode) */}
-              <div
-                className={`bg-white/[0.02] border border-white/[0.08] px-5 py-4 xl:px-6 xl:py-5 flex flex-col justify-between gap-3.5 transition-opacity duration-200 ${
-                  perf.hyperMode ? 'opacity-100' : 'opacity-50'
-                }`}
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-sm font-medium text-[#F4F4F6] truncate">
-                    {t.performance.fps20k}
-                  </span>
-                  <HelpTooltip text={t.performance.help.fps20k} label={t.performance.fps20k} />
-                </div>
-
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-[11px] font-mono text-[#8E8E96] truncate">
-                    {perf.hyperMode
-                      ? t.performance.fps20kAvailable
-                      : t.performance.fps20kRequiresHyper}
-                  </span>
-
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-label={t.performance.fps20k}
-                    aria-checked={perf.fps20k}
-                    disabled={!perf.hyperMode}
-                    onClick={() => {
-                      if (perf.hyperMode) {
-                        updatePerformance({ fps20k: !perf.fps20k });
-                      }
-                    }}
-                    className={`shrink-0 flex items-center gap-2.5 font-mono text-xs focus-visible:outline-none ${
-                      perf.hyperMode ? 'cursor-pointer' : 'cursor-not-allowed'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block w-8 text-right ${
-                        perf.fps20k ? 'text-[#FF5500]' : 'text-[#8E8E96]'
-                      }`}
-                    >
-                      {perf.fps20k ? t.common.on : t.common.off}
+              {spec.supports20kFps && (
+                <div
+                  className={`bg-white/[0.02] border border-white/[0.08] px-5 py-4 xl:px-6 xl:py-5 flex flex-col justify-between gap-3.5 transition-opacity duration-200 ${
+                    perf.hyperMode ? 'opacity-100' : 'opacity-50'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-sm font-medium text-[#F4F4F6] truncate">
+                      {t.performance.fps20k}
                     </span>
-                    <span
-                      className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
-                        perf.fps20k
-                          ? 'border-[#FF5500] bg-[#FF5500]/15'
-                          : 'border-white/25 bg-transparent'
+                    <HelpTooltip text={t.performance.help.fps20k} label={t.performance.fps20k} />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[11px] font-mono text-[#8E8E96] truncate">
+                      {perf.hyperMode
+                        ? t.performance.fps20kAvailable
+                        : t.performance.fps20kRequiresHyper}
+                    </span>
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-label={t.performance.fps20k}
+                      aria-checked={perf.fps20k}
+                      disabled={!perf.hyperMode}
+                      onClick={() => {
+                        if (perf.hyperMode) {
+                          updatePerformance({ fps20k: !perf.fps20k });
+                        }
+                      }}
+                      className={`shrink-0 flex items-center gap-2.5 font-mono text-xs focus-visible:outline-none ${
+                        perf.hyperMode ? 'cursor-pointer' : 'cursor-not-allowed'
                       }`}
                     >
                       <span
-                        className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          perf.fps20k
-                            ? 'translate-x-[20px] bg-[#FF5500]'
-                            : 'translate-x-[3px] bg-[#8E8E96]'
+                        className={`inline-block w-8 text-right ${
+                          perf.fps20k ? 'text-[#FF5500]' : 'text-[#8E8E96]'
                         }`}
-                      />
-                    </span>
-                  </button>
+                      >
+                        {perf.fps20k ? t.common.on : t.common.off}
+                      </span>
+                      <span
+                        className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
+                          perf.fps20k
+                            ? 'border-[#FF5500] bg-[#FF5500]/15'
+                            : 'border-white/25 bg-transparent'
+                        }`}
+                      >
+                        <span
+                          className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            perf.fps20k
+                              ? 'translate-x-[20px] bg-[#FF5500]'
+                              : 'translate-x-[3px] bg-[#8E8E96]'
+                          }`}
+                        />
+                      </span>
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           )}
 
@@ -916,10 +931,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="space-y-6 xl:space-y-7 pt-1">
             <div className="text-xs font-mono text-[#8E8E96]">{t.home.fineSensorTuning}</div>
 
-            {/* Sliders / Selectors: 4 items on MAYA (LOD + Sleep / Debounce + Angle Tune), 2 items on X11 (Sleep + Debounce) */}
+            {/* Sliders / Selectors driven by deviceSpec capabilities */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 xl:gap-x-12 gap-y-7">
-              {/* LOD (MAYA only) */}
-              {!isX11 && (
+              {/* LOD */}
+              {spec.supportsLod && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-1.5 text-xs text-[#8E8E96]">
                     <span className="truncate">{t.performance.lod}</span>
@@ -1028,8 +1043,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </div>
               </div>
 
-              {/* Angle Tune (-30° to +30°, MAYA only) */}
-              {!isX11 && (
+              {/* Angle Tune (-30° to +30°) */}
+              {spec.supportsAngleTune && (
                 <div className="space-y-3">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-xs text-[#8E8E96]">{t.performance.angleTune}</span>
@@ -1090,7 +1105,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   },
                 ] as const
               )
-                .filter((toggle) => !isX11 || toggle.key !== 'motionSync')
+                .filter((toggle) => toggle.key !== 'motionSync' || spec.supportsMotionSync)
                 .map((toggle) => (
                   <div
                     key={toggle.key}
@@ -1140,7 +1155,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* HyperMode Activation Confirmation Dialog */}
       <AnimatePresence>
-        {!isX11 && showHyperConfirm && (
+        {spec.supportsHyperMode && showHyperConfirm && (
           <motion.div
             role="dialog"
             aria-modal="true"

@@ -307,7 +307,10 @@ fn write_text_atomic(path: &std::path::Path, content: &str) {
 }
 
 /// V16 P2-12 6-step deterministic ProfileConfig normalization.
-fn normalize_profile_config_for_device(mut profile: ProfileConfig, is_x11: bool) -> ProfileConfig {
+fn normalize_profile_config_for_spec(
+    mut profile: ProfileConfig,
+    spec: &crate::mouse_specs::MouseSpec,
+) -> ProfileConfig {
     // 1. Guarantee stages.len() == 5
     profile.stages.truncate(5);
     while profile.stages.len() < 5 {
@@ -319,11 +322,14 @@ fn normalize_profile_config_for_device(mut profile: ProfileConfig, is_x11: bool)
             color: "#FF5500".to_string(),
         });
     }
-    // 2. Clamp and snap all 5 stages (including unused ones) to 50..=max_dpi in 50 DPI steps
-    let max_dpi: u16 = if is_x11 { 22_000 } else { 30_000 };
+    // 2. Clamp and snap all 5 stages to 50..=spec.max_dpi in spec.dpi_step increments
+    let max_dpi: u16 = (spec.max_dpi as u16).clamp(100, 65_000);
+    let step: u16 = (spec.dpi_step as u16).max(1);
     for (idx, st) in profile.stages.iter_mut().enumerate() {
         st.id = (idx + 1) as u8;
-        let clamp_snap = |v: u16| -> u16 { ((v.clamp(50, max_dpi) + 25) / 50 * 50).clamp(50, max_dpi) };
+        let clamp_snap = |v: u16| -> u16 {
+            ((v.clamp(50, max_dpi) + step / 2) / step * step).clamp(50, max_dpi)
+        };
         st.x = clamp_snap(st.x);
         st.y = clamp_snap(st.y);
     }
@@ -333,31 +339,50 @@ fn normalize_profile_config_for_device(mut profile: ProfileConfig, is_x11: bool)
     profile.active_stage_index = profile
         .active_stage_index
         .min(profile.stage_count.saturating_sub(1) as usize);
-    // 5. Normalize polling rates, debounce, angle tune, and hyper/20K interlock
-    profile.performance.polling_rate_wireless = if is_x11 {
-        match profile.performance.polling_rate_wireless {
-            125 | 250 | 500 | 1000 => profile.performance.polling_rate_wireless,
-            _ => 1000,
-        }
-    } else {
-        match profile.performance.polling_rate_wireless {
-            500 | 1000 | 2000 | 4000 | 8000 => profile.performance.polling_rate_wireless,
-            _ => 1000,
-        }
-    };
-    profile.performance.polling_rate_wired = match profile.performance.polling_rate_wired {
-        125 | 250 | 500 | 1000 => profile.performance.polling_rate_wired,
-        _ => 1000,
-    };
+    // 5. Normalize polling rates against MouseSpec capabilities
+    if !spec
+        .wireless_polling_rates
+        .contains(&profile.performance.polling_rate_wireless)
+    {
+        profile.performance.polling_rate_wireless = spec
+            .wireless_polling_rates
+            .iter()
+            .copied()
+            .find(|&r| r == 1000)
+            .or_else(|| spec.wireless_polling_rates.last().copied())
+            .unwrap_or(1000);
+    }
+    if !spec
+        .wired_polling_rates
+        .contains(&profile.performance.polling_rate_wired)
+    {
+        profile.performance.polling_rate_wired = spec
+            .wired_polling_rates
+            .iter()
+            .copied()
+            .find(|&r| r == 1000)
+            .or_else(|| spec.wired_polling_rates.last().copied())
+            .unwrap_or(1000);
+    }
     profile.performance.debounce_ms = profile.performance.debounce_ms.min(15);
     profile.performance.angle_tune_deg = profile.performance.angle_tune_deg.clamp(-30, 30);
-    if is_x11 {
+    if !spec.supports_hyper_mode {
         profile.performance.hyper_mode = false;
         profile.performance.fps20k = false;
-    } else if !profile.performance.hyper_mode {
+    } else if !spec.supports_20k_fps || !profile.performance.hyper_mode {
         profile.performance.fps20k = false;
     }
     profile
+}
+
+#[cfg(test)]
+fn normalize_profile_config_for_device(profile: ProfileConfig, is_x11: bool) -> ProfileConfig {
+    let spec = crate::mouse_specs::builtin_spec(if is_x11 {
+        "attack-shark-x11"
+    } else {
+        "lamzu-maya"
+    });
+    normalize_profile_config_for_spec(profile, &spec)
 }
 
 #[cfg(test)]
@@ -680,6 +705,7 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
             *lt = Some(telemetry.clone());
         }
         return Ok(MouseHubState {
+            device_spec: Some(crate::mouse_specs::get_spec_for_device("attack-shark-x11")),
             telemetry,
             active_profile_id,
             profiles,
@@ -775,6 +801,7 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
     }
 
     Ok(MouseHubState {
+        device_spec: Some(crate::mouse_specs::get_spec_for_device("lamzu-maya")),
         telemetry,
         active_profile_id,
         profiles,
@@ -923,7 +950,9 @@ pub async fn sync_profile_to_device(
     state.mark_user_write();
     let (kind, _, _) = detect_any_connected_hardware();
     let is_x11 = kind == Some("attack-shark-x11");
-    let profile = normalize_profile_config_for_device(profile, is_x11);
+    let device_kind = if is_x11 { "attack-shark-x11" } else { "lamzu-maya" };
+    let spec = crate::mouse_specs::get_spec_for_device(device_kind);
+    let profile = normalize_profile_config_for_spec(profile, &spec);
 
     let pid = profile.id.clamp(1, 3);
     let prev_opt = state

@@ -17,6 +17,7 @@ import {
   listenTauriEvent,
   mouseApi,
   resolveDeviceKind,
+  resolveDeviceSpec,
 } from './services/mouseApi';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
@@ -177,6 +178,7 @@ export default function App() {
   const retryTimerRef = useRef<number | null>(null);
 
   const activeProfile = hubState.profiles[hubState.activeProfileId];
+  const deviceSpec = resolveDeviceSpec(hubState.telemetry, hubState.deviceSpec);
   const isCompletelyDisconnected =
     !hubState.telemetry.dongleConnected && !hubState.telemetry.wiredConnected;
 
@@ -249,6 +251,9 @@ export default function App() {
             }
             setHubState((prev) => ({
               telemetry: telemetryUnchanged ? freshState.telemetry : prev.telemetry,
+              deviceSpec: telemetryUnchanged
+                ? freshState.deviceSpec
+                : (prev.deviceSpec ?? freshState.deviceSpec),
               activeProfileId:
                 curRevs.activeProfileId === snapRevs.activeProfileId
                   ? freshState.activeProfileId
@@ -1086,6 +1091,7 @@ export default function App() {
                   {activeTab === 'Home' && (
                     <HomeView
                       telemetry={hubState.telemetry}
+                      deviceSpec={deviceSpec}
                       settings={hubState.settings}
                       profile={activeProfile}
                       onUpdateProfile={handleUpdateProfile}
@@ -1096,6 +1102,7 @@ export default function App() {
                   {activeTab === 'Battery' && (
                     <BatteryView
                       telemetry={hubState.telemetry}
+                      deviceSpec={deviceSpec}
                       settings={hubState.settings}
                       onUpdateSettings={handleUpdateSettings}
                     />
@@ -1106,6 +1113,7 @@ export default function App() {
                       profile={activeProfile}
                       macros={hubState.macros}
                       telemetry={hubState.telemetry}
+                      deviceSpec={deviceSpec}
                       onUpdateProfile={handleUpdateProfile}
                     />
                   )}
@@ -1118,6 +1126,7 @@ export default function App() {
                     <SettingsView
                       settings={hubState.settings}
                       telemetry={hubState.telemetry}
+                      deviceSpec={deviceSpec}
                       profile={activeProfile}
                       activeProfileId={hubState.activeProfileId}
                       onUpdateProfile={handleUpdateProfile}

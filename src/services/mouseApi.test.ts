@@ -113,7 +113,6 @@ test('getInitialHubState includes 8K receiver detection flags, Virtual BMS telem
   assert.equal(initial.settings.taskbarShowBattery, true);
   assert.equal(initial.settings.taskbarShowDpi, true);
   assert.equal(initial.settings.taskbarShowPolling, true);
-  assert.equal(initial.settings.taskbarClickThrough, false);
   assert.equal(initial.settings.osdEnabled, true);
   assert.equal(initial.profiles[1].stages.length, 5);
   assert.equal(initial.profiles[1].stages[4].x, 6400);
@@ -144,7 +143,7 @@ test('non-Tauri browser fallback supports fetchHubState, fetchTelemetry, and lis
   const unlisten = await listenTauriEvent('telemetry-updated', () => {});
   assert.equal(typeof unlisten, 'function');
   unlisten();
-  assert.equal(APP_VERSION, 'v1.3.3');
+  assert.equal(APP_VERSION, 'v1.3.4');
   await mouseApi.setOverlayBatteryHover(true);
   await mouseApi.setOverlayBatteryHover(false);
 });

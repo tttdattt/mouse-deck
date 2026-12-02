@@ -11,8 +11,7 @@ import {
   isTauriRuntime,
   listenTauriEvent,
   mouseApi,
-  WIRED_POLLING_RATES,
-  WIRELESS_POLLING_RATES,
+  resolveDeviceSpec,
 } from '../services/mouseApi';
 import { normalizeOverlayConfig } from '../utils/overlayLayout';
 import { DesktopOverlay } from './DesktopOverlay';
@@ -176,11 +175,10 @@ export const OverlayWindowRoot: React.FC = () => {
     setHubState((prev) => {
       const pid = prev.activeProfileId;
       const curr = prev.profiles[pid];
+      const spec = resolveDeviceSpec(prev.telemetry, prev.deviceSpec);
       const isWireless = prev.telemetry.connectionMode === '2.4GHz';
-      const isX11 =
-        /x11/i.test(prev.telemetry.deviceName || '') ||
-        prev.telemetry.deviceKind === 'attack-shark-x11';
-      const rates = isWireless && !isX11 ? WIRELESS_POLLING_RATES : WIRED_POLLING_RATES;
+      const rates = isWireless ? spec.wirelessPollingRates : spec.wiredPollingRates;
+      if (!rates || rates.length === 0) return prev;
       const currentRate = isWireless
         ? curr.performance.pollingRateWireless
         : curr.performance.pollingRateWired;
@@ -212,20 +210,39 @@ export const OverlayWindowRoot: React.FC = () => {
   }, [isTauri]);
 
   const handleCycleMode = useCallback(() => {
-    commitProfileUpdate((prev) => {
-      const isHyper = prev.performance.hyperMode;
-      const is20k = prev.performance.fps20k;
+    setHubState((prev) => {
+      const spec = resolveDeviceSpec(prev.telemetry, prev.deviceSpec);
+      if (!spec.supportsHyperMode) {
+        return prev;
+      }
+      const pid = prev.activeProfileId;
+      const curr = prev.profiles[pid];
+      const isHyper = curr.performance.hyperMode;
+      const is20k = curr.performance.fps20k;
       const nextPatch = !isHyper
         ? { hyperMode: true, fps20k: false }
-        : !is20k
+        : spec.supports20kFps && !is20k
           ? { hyperMode: true, fps20k: true }
           : { hyperMode: false, fps20k: false };
-      return {
-        ...prev,
-        performance: applyPerformanceInterlock(prev.performance, nextPatch),
+      const nextProfile: ProfileConfig = {
+        ...curr,
+        performance: applyPerformanceInterlock(curr.performance, nextPatch),
       };
+      const nextState: MouseHubState = {
+        ...prev,
+        profiles: {
+          ...prev.profiles,
+          [pid]: nextProfile,
+        },
+      };
+      if (isTauri) {
+        void mouseApi.syncProfileToDevice(nextProfile).catch(() => {});
+      } else {
+        mouseApi.saveState(nextState);
+      }
+      return nextState;
     });
-  }, [commitProfileUpdate]);
+  }, [isTauri]);
 
   const handleCycleProfile = useCallback(() => {
     setHubState((prev) => {
@@ -258,6 +275,7 @@ export const OverlayWindowRoot: React.FC = () => {
 
   const overlay = normalizeOverlayConfig(hubState.settings.overlay);
   const activeProfile = hubState.profiles[hubState.activeProfileId];
+  const deviceSpec = resolveDeviceSpec(hubState.telemetry, hubState.deviceSpec);
 
   const anchorPositionStyle: React.CSSProperties = (() => {
     switch (overlay.anchor) {
@@ -292,6 +310,7 @@ export const OverlayWindowRoot: React.FC = () => {
         <DesktopOverlay
           overlay={overlay}
           telemetry={hubState.telemetry}
+          deviceSpec={deviceSpec}
           settings={hubState.settings}
           profile={activeProfile}
           activeProfileId={hubState.activeProfileId}

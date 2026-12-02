@@ -1,6 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { DeviceSettings, MouseTelemetry, ProfileConfig, ProfileId } from '../types/mouse';
+import {
+  DeviceSettings,
+  MouseSpec,
+  MouseTelemetry,
+  ProfileConfig,
+  ProfileId,
+} from '../types/mouse';
 import { APP_VERSION, AppUpdateInfo, isTauriRuntime, mouseApi } from '../services/mouseApi';
 import { useI18n } from '../i18n';
 import { HelpTooltip } from './HelpTooltip';
@@ -25,6 +31,7 @@ export interface AppUpdateViewState {
 interface SettingsViewProps {
   settings: DeviceSettings;
   telemetry: MouseTelemetry;
+  deviceSpec?: MouseSpec;
   profile?: ProfileConfig;
   activeProfileId?: ProfileId;
   onUpdateProfile?: (updater: (prev: ProfileConfig) => ProfileConfig) => void;
@@ -127,6 +134,7 @@ const AccordionChevron: React.FC<AccordionChevronProps> = ({ open }) => (
 export const SettingsView: React.FC<SettingsViewProps> = ({
   settings,
   telemetry,
+  deviceSpec,
   profile,
   activeProfileId,
   onUpdateSettings,
@@ -745,6 +753,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               embedded
               settings={settings}
               telemetry={telemetry}
+              deviceSpec={deviceSpec}
               profile={profile}
               activeProfileId={activeProfileId ?? profile.id}
               onUpdateSettings={onUpdateSettings}
