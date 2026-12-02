@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   DeviceSettings,
   MouseHubState,
@@ -14,26 +14,17 @@ import {
   WIRED_POLLING_RATES,
   WIRELESS_POLLING_RATES,
 } from '../services/mouseApi';
-import { getEnabledTilesBounds, normalizeOverlayConfig } from '../utils/overlayLayout';
+import { normalizeOverlayConfig } from '../utils/overlayLayout';
 import { DesktopOverlay } from './DesktopOverlay';
 
-const OVERLAY_VIEWPORT_MARGIN = 16;
+const HYDRATION_RETRY_MS = 1500;
 
 export const OverlayWindowRoot: React.FC = () => {
   const isTauri = isTauriRuntime();
   const [hubState, setHubState] = useState<MouseHubState>(() => mouseApi.loadState());
-  const [viewport, setViewport] = useState<{ w: number; h: number }>(() => ({
-    w: typeof window !== 'undefined' ? window.innerWidth : 1280,
-    h: typeof window !== 'undefined' ? window.innerHeight : 720,
-  }));
-
-  useEffect(() => {
-    const handleResize = () => {
-      setViewport({ w: window.innerWidth, h: window.innerHeight });
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  const [hydrated, setHydrated] = useState<boolean>(() => !isTauri);
+  const hydratedRef = useRef<boolean>(!isTauri);
+  hydratedRef.current = hydrated;
 
   // Hydrate & listen to live state updates (Tauri IPC events or browser localStorage sync)
   useEffect(() => {
@@ -46,13 +37,42 @@ export const OverlayWindowRoot: React.FC = () => {
     }
 
     let cancelled = false;
+    let retryTimer: number | null = null;
     const unlisteners: Array<() => void> = [];
+
+    const hydrateOnce = async () => {
+      if (cancelled) return;
+      try {
+        const fresh = await mouseApi.fetchHubState();
+        if (cancelled) return;
+        if (retryTimer !== null) {
+          window.clearTimeout(retryTimer);
+          retryTimer = null;
+        }
+        setHubState(fresh);
+        hydratedRef.current = true;
+        setHydrated(true);
+      } catch {
+        if (!cancelled && !hydratedRef.current) {
+          if (retryTimer !== null) {
+            window.clearTimeout(retryTimer);
+          }
+          retryTimer = window.setTimeout(() => {
+            retryTimer = null;
+            void hydrateOnce();
+          }, HYDRATION_RETRY_MS);
+        }
+      }
+    };
 
     const setup = async () => {
       const results = await Promise.allSettled([
         listenTauriEvent<MouseTelemetry>('telemetry-updated', (telemetry) => {
           if (cancelled) return;
           setHubState((prev) => ({ ...prev, telemetry }));
+          if (!hydratedRef.current) {
+            void hydrateOnce();
+          }
         }),
         listenTauriEvent<ProfileConfig>('profile-updated', (profile) => {
           if (cancelled || !profile || !profile.id) return;
@@ -101,20 +121,17 @@ export const OverlayWindowRoot: React.FC = () => {
       }
 
       if (cancelled) return;
-      try {
-        const fresh = await mouseApi.fetchHubState();
-        if (!cancelled) {
-          setHubState(fresh);
-        }
-      } catch {
-        // Wait for live Tauri events
-      }
+      await hydrateOnce();
     };
 
     void setup();
 
     return () => {
       cancelled = true;
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+        retryTimer = null;
+      }
       for (const unlisten of unlisteners) {
         try {
           unlisten();
@@ -228,26 +245,30 @@ export const OverlayWindowRoot: React.FC = () => {
     });
   }, [isTauri]);
 
+  // Never render mock/default overlay before Tauri hydration completes or while mouse is disconnected
+  if (!hydrated) {
+    return null;
+  }
+
+  const isDisconnected =
+    !hubState.telemetry.dongleConnected && !hubState.telemetry.wiredConnected;
+  if (isDisconnected) {
+    return null;
+  }
+
   const overlay = normalizeOverlayConfig(hubState.settings.overlay);
   const activeProfile = hubState.profiles[hubState.activeProfileId];
-
-  const tightBounds = getEnabledTilesBounds(overlay.tiles);
-  const scaledW = Math.round(tightBounds.width * overlay.scale);
-  const scaledH = Math.round(tightBounds.height * overlay.scale);
-  // Use comfortable edge padding only when viewport is larger than a tight Tauri overlay window
-  const hasMarginRoom = viewport.w > scaledW + 64 && viewport.h > scaledH + 64;
-  const edgeOffset = hasMarginRoom ? OVERLAY_VIEWPORT_MARGIN : 0;
 
   const anchorPositionStyle: React.CSSProperties = (() => {
     switch (overlay.anchor) {
       case 'top-left':
-        return { top: `${edgeOffset}px`, left: `${edgeOffset}px` };
+        return { top: '0px', left: '0px' };
       case 'top-right':
-        return { top: `${edgeOffset}px`, right: `${edgeOffset}px` };
+        return { top: '0px', right: '0px' };
       case 'bottom-left':
-        return { bottom: `${edgeOffset}px`, left: `${edgeOffset}px` };
+        return { bottom: '0px', left: '0px' };
       case 'bottom-right':
-        return { bottom: `${edgeOffset}px`, right: `${edgeOffset}px` };
+        return { bottom: '0px', right: '0px' };
       case 'custom':
       default: {
         const px = Math.min(100, Math.max(0, overlay.posX));

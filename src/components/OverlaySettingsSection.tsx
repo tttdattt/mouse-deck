@@ -744,10 +744,8 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                             transform: `translate(${-effectiveCoords.x}%, ${-effectiveCoords.y}%)`,
                           }}
                         >
-                          <div className="p-1.5">
-                            <div className="w-7 h-4 border border-[#FF5500] bg-[#FF5500]/30 flex items-center justify-center">
-                              <span className="w-1.5 h-1.5 bg-[#FF5500]" />
-                            </div>
+                          <div className="w-7 h-4 border border-[#FF5500] bg-[#FF5500]/30 flex items-center justify-center">
+                            <span className="w-1.5 h-1.5 bg-[#FF5500]" />
                           </div>
                         </div>
                       </div>
