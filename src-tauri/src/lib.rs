@@ -92,6 +92,99 @@ fn send_app_notification(app: &tauri::AppHandle, title: &str, body: &str) {
     let _ = app.notification().builder().title(title).body(body).show();
 }
 
+/// Shared battery notification evaluator used by all mouse polling paths (MAYA, X11, and future devices).
+fn check_battery_notifications(
+    app: &tauri::AppHandle,
+    state: &AppState,
+    battery_percent: u8,
+    is_charging: bool,
+) {
+    let (low_enabled, threshold, full_enabled, target_enabled, target_pct, toast_ja) = {
+        let s = state.settings.lock().unwrap();
+        (
+            s.low_battery_notify,
+            s.low_battery_threshold,
+            s.full_battery_notify,
+            s.charge_target_enabled,
+            s.charge_target_pct,
+            s.language == "ja",
+        )
+    };
+
+    if let Ok(mut notified) = state.low_battery_notified.lock() {
+        if is_charging || battery_percent > threshold.saturating_add(5) {
+            *notified = false;
+        } else if low_enabled && !is_charging && battery_percent <= threshold && !*notified {
+            *notified = true;
+            let (title, body) = if toast_ja {
+                (
+                    "バッテリー低下",
+                    format!(
+                        "マウスバッテリー残量が {}% になりました（設定しきい値: {}%）。充電してください。",
+                        battery_percent, threshold
+                    ),
+                )
+            } else {
+                (
+                    "Low Battery",
+                    format!(
+                        "Mouse battery is at {}% (threshold: {}%). Please charge.",
+                        battery_percent, threshold
+                    ),
+                )
+            };
+            send_app_notification(app, title, &body);
+        }
+    }
+
+    if let Ok(mut target_notified) = state.charge_target_notified.lock() {
+        if !is_charging || battery_percent < target_pct.saturating_sub(3) {
+            *target_notified = false;
+        } else if target_enabled && is_charging && battery_percent >= target_pct && !*target_notified
+        {
+            *target_notified = true;
+            let (title, body) = if toast_ja {
+                (
+                    "目標充電量に到達",
+                    format!(
+                        "マウスバッテリー残量が目標の {}% に到達しました（現在 {}%）。ケーブルを外せます。",
+                        target_pct, battery_percent
+                    ),
+                )
+            } else {
+                (
+                    "Charge Target Reached",
+                    format!(
+                        "Mouse battery reached your {}% target (now {}%). You can unplug the cable.",
+                        target_pct, battery_percent
+                    ),
+                )
+            };
+            send_app_notification(app, title, &body);
+        }
+    }
+
+    if let Ok(mut full_notified) = state.full_battery_notified.lock() {
+        if !is_charging || battery_percent < 95 {
+            *full_notified = false;
+        } else if full_enabled && is_charging && battery_percent >= 100 && !*full_notified {
+            *full_notified = true;
+            let (title, body) = if toast_ja {
+                (
+                    "充電完了",
+                    "マウスバッテリーが満充電（100%）になりました。",
+                )
+            } else {
+                (
+                    "Fully Charged",
+                    "Mouse battery is fully charged (100%).",
+                )
+            };
+            send_app_notification(app, title, body);
+        }
+    }
+}
+
 #[derive(serde::Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 struct ActiveDpiChangedPayload {
@@ -603,105 +696,12 @@ pub fn run() {
                             let _ = app_handle.emit("telemetry-updated", &telemetry);
 
                             if x11_bat_updated {
-                                let (low_enabled, threshold, full_enabled, target_enabled, target_pct, toast_ja) = {
-                                    let s = state.settings.lock().unwrap();
-                                    (
-                                        s.low_battery_notify,
-                                        s.low_battery_threshold,
-                                        s.full_battery_notify,
-                                        s.charge_target_enabled,
-                                        s.charge_target_pct,
-                                        s.language == "ja",
-                                    )
-                                };
-
-                                if let Ok(mut notified) = state.low_battery_notified.lock() {
-                                    if telemetry.is_charging
-                                        || telemetry.battery_percent > threshold.saturating_add(5)
-                                    {
-                                        *notified = false;
-                                    } else if low_enabled
-                                        && !telemetry.is_charging
-                                        && telemetry.battery_percent <= threshold
-                                        && !*notified
-                                    {
-                                        *notified = true;
-                                        let (title, body) = if toast_ja {
-                                            (
-                                                "バッテリー低下",
-                                                format!(
-                                                    "マウスバッテリー残量が {}% になりました（設定しきい値: {}%）。充電してください。",
-                                                    telemetry.battery_percent, threshold
-                                                ),
-                                            )
-                                        } else {
-                                            (
-                                                "Low Battery",
-                                                format!(
-                                                    "Mouse battery is at {}% (threshold: {}%). Please charge.",
-                                                    telemetry.battery_percent, threshold
-                                                ),
-                                            )
-                                        };
-                                        send_app_notification(&app_handle, title, &body);
-                                    }
-                                }
-
-                                if let Ok(mut target_notified) = state.charge_target_notified.lock() {
-                                    if !telemetry.is_charging
-                                        || telemetry.battery_percent < target_pct.saturating_sub(3)
-                                    {
-                                        *target_notified = false;
-                                    } else if target_enabled
-                                        && telemetry.is_charging
-                                        && telemetry.battery_percent >= target_pct
-                                        && !*target_notified
-                                    {
-                                        *target_notified = true;
-                                        let (title, body) = if toast_ja {
-                                            (
-                                                "目標充電量に到達",
-                                                format!(
-                                                    "マウスバッテリー残量が目標の {}% に到達しました（現在 {}%）。ケーブルを外せます。",
-                                                    target_pct, telemetry.battery_percent
-                                                ),
-                                            )
-                                        } else {
-                                            (
-                                                "Charge Target Reached",
-                                                format!(
-                                                    "Mouse battery reached your {}% target (now {}%). You can unplug the cable.",
-                                                    target_pct, telemetry.battery_percent
-                                                ),
-                                            )
-                                        };
-                                        send_app_notification(&app_handle, title, &body);
-                                    }
-                                }
-
-                                if let Ok(mut full_notified) = state.full_battery_notified.lock() {
-                                    if !telemetry.is_charging || telemetry.battery_percent < 95 {
-                                        *full_notified = false;
-                                    } else if full_enabled
-                                        && telemetry.is_charging
-                                        && telemetry.battery_percent >= 100
-                                        && !*full_notified
-                                    {
-                                        *full_notified = true;
-                                        let (title, body) = if toast_ja {
-                                            (
-                                                "充電完了",
-                                                "マウスバッテリーが満充電（100%）になりました。",
-                                            )
-                                        } else {
-                                            (
-                                                "Fully Charged",
-                                                "Mouse battery is fully charged (100%).",
-                                            )
-                                        };
-                                        send_app_notification(&app_handle, title, body);
-                                    }
-                                }
+                                check_battery_notifications(
+                                    &app_handle,
+                                    &state,
+                                    telemetry.battery_percent,
+                                    telemetry.is_charging,
+                                );
                             }
                         }
                         continue;
@@ -1162,103 +1162,12 @@ pub fn run() {
                                     &s.mouse_fw_version,
                                 );
                             }
-                            let (low_enabled, threshold, full_enabled, target_enabled, target_pct, toast_ja) = {
-                                let s = state.settings.lock().unwrap();
-                                (
-                                    s.low_battery_notify,
-                                    s.low_battery_threshold,
-                                    s.full_battery_notify,
-                                    s.charge_target_enabled,
-                                    s.charge_target_pct,
-                                    s.language == "ja",
-                                )
-                            };
-
-                            if let Ok(mut notified) = state.low_battery_notified.lock() {
-                                if telemetry.is_charging || telemetry.battery_percent > threshold.saturating_add(5) {
-                                    *notified = false;
-                                } else if low_enabled
-                                    && !telemetry.is_charging
-                                    && telemetry.battery_percent <= threshold
-                                    && !*notified
-                                {
-                                    *notified = true;
-                                    let (title, body) = if toast_ja {
-                                        (
-                                            "バッテリー低下",
-                                            format!(
-                                                "マウスバッテリー残量が {}% になりました（設定しきい値: {}%）。充電してください。",
-                                                telemetry.battery_percent, threshold
-                                            ),
-                                        )
-                                    } else {
-                                        (
-                                            "Low Battery",
-                                            format!(
-                                                "Mouse battery is at {}% (threshold: {}%). Please charge.",
-                                                telemetry.battery_percent, threshold
-                                            ),
-                                        )
-                                    };
-                                    send_app_notification(&app_handle, title, &body);
-                                }
-                            }
-
-                            if let Ok(mut target_notified) = state.charge_target_notified.lock() {
-                                if !telemetry.is_charging
-                                    || telemetry.battery_percent < target_pct.saturating_sub(3)
-                                {
-                                    *target_notified = false;
-                                } else if target_enabled
-                                    && telemetry.is_charging
-                                    && telemetry.battery_percent >= target_pct
-                                    && !*target_notified
-                                {
-                                    *target_notified = true;
-                                    let (title, body) = if toast_ja {
-                                        (
-                                            "目標充電量に到達",
-                                            format!(
-                                                "マウスバッテリー残量が目標の {}% に到達しました（現在 {}%）。ケーブルを外せます。",
-                                                target_pct, telemetry.battery_percent
-                                            ),
-                                        )
-                                    } else {
-                                        (
-                                            "Charge Target Reached",
-                                            format!(
-                                                "Mouse battery reached your {}% target (now {}%). You can unplug the cable.",
-                                                target_pct, telemetry.battery_percent
-                                            ),
-                                        )
-                                    };
-                                    send_app_notification(&app_handle, title, &body);
-                                }
-                            }
-
-                            if let Ok(mut full_notified) = state.full_battery_notified.lock() {
-                                if !telemetry.is_charging || telemetry.battery_percent < 95 {
-                                    *full_notified = false;
-                                } else if full_enabled
-                                    && telemetry.is_charging
-                                    && telemetry.battery_percent >= 100
-                                    && !*full_notified
-                                {
-                                    *full_notified = true;
-                                    let (title, body) = if toast_ja {
-                                        (
-                                            "充電完了",
-                                            "マウスバッテリーが満充電（100%）になりました。",
-                                        )
-                                    } else {
-                                        (
-                                            "Fully Charged",
-                                            "Mouse battery is fully charged (100%).",
-                                        )
-                                    };
-                                    send_app_notification(&app_handle, title, body);
-                                }
-                            }
+                            check_battery_notifications(
+                                &app_handle,
+                                &state,
+                                telemetry.battery_percent,
+                                telemetry.is_charging,
+                            );
                         }
                     } else {
                         prev_charging = None;
