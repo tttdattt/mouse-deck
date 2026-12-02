@@ -687,13 +687,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     {/* バッテリー残量 / DPI / ポーリングレート */}
                     {(
                       ['taskbarShowBattery', 'taskbarShowDpi', 'taskbarShowPolling'] as const
-                    ).map((itemKey, idx, list) => {
+                    ).map((itemKey) => {
                       const active = settings[itemKey];
-                      const isLast = idx === list.length - 1;
                       return (
                         <div
                           key={itemKey}
-                          className={`${isLast ? 'pt-3 pb-1' : 'py-3'} flex items-center justify-between gap-8`}
+                          className="py-3 flex items-center justify-between gap-8"
                         >
                           <span className="text-sm font-medium text-[#F4F4F6]">
                             {t.settings.taskbarItems[itemKey]}
@@ -709,6 +708,30 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         </div>
                       );
                     })}
+
+                    {/* クリック操作を無効化（クリック透過・完全固定） */}
+                    <div className="pt-3 pb-1 flex items-center justify-between gap-8">
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium text-[#F4F4F6]">
+                          {t.settings.taskbarClickThroughTitle}
+                        </div>
+                        <p className="mt-0.5 text-xs text-[#8E8E96]">
+                          {t.settings.taskbarClickThroughDesc}
+                        </p>
+                      </div>
+                      <SwitchControl
+                        checked={Boolean(settings.taskbarClickThrough)}
+                        label={t.settings.taskbarClickThroughTitle}
+                        onLabel={t.common.on}
+                        offLabel={t.common.off}
+                        onToggle={() =>
+                          onUpdateSettings({
+                            taskbarClickThrough: !Boolean(settings.taskbarClickThrough),
+                          })
+                        }
+                        testId="taskbar-item-click-through"
+                      />
+                    </div>
                   </div>
                 </motion.div>
               )}

@@ -172,6 +172,7 @@ pub fn refresh_tray_appearance(
         show_battery: settings.taskbar_show_battery,
         show_dpi: settings.taskbar_show_dpi,
         show_polling: settings.taskbar_show_polling,
+        click_through: settings.taskbar_click_through,
         battery_percent: pct,
         sub_percent_frac_x100: sub_frac,
         is_charging: charging,
