@@ -220,7 +220,7 @@ export interface DeviceSettings {
 }
 
 export interface MouseTelemetry {
-  deviceKind?: DeviceKind;
+  deviceKind?: DeviceKind | null;
   deviceName: string;
   connectionMode: ConnectionMode;
   dongleConnected: boolean;

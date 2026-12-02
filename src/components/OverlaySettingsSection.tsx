@@ -802,10 +802,6 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                           aria-hidden="true"
                           className="absolute inset-x-0 top-1/2 h-px bg-white/[0.05] pointer-events-none"
                         />
-                        <div
-                          aria-hidden="true"
-                          className="absolute inset-x-0 bottom-0 h-1.5 bg-white/[0.07] pointer-events-none"
-                        />
                         {selectedMonitor && (
                           <div
                             aria-hidden="true"

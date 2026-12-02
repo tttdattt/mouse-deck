@@ -319,10 +319,11 @@ fn normalize_profile_config_for_device(mut profile: ProfileConfig, is_x11: bool)
             color: "#FF5500".to_string(),
         });
     }
-    // 2. Clamp and snap all 5 stages (including unused ones) to 50..=30000 in 50 DPI steps
+    // 2. Clamp and snap all 5 stages (including unused ones) to 50..=max_dpi in 50 DPI steps
+    let max_dpi: u16 = if is_x11 { 22_000 } else { 30_000 };
     for (idx, st) in profile.stages.iter_mut().enumerate() {
         st.id = (idx + 1) as u8;
-        let clamp_snap = |v: u16| -> u16 { ((v.clamp(50, 30000) + 25) / 50 * 50).clamp(50, 30000) };
+        let clamp_snap = |v: u16| -> u16 { ((v.clamp(50, max_dpi) + 25) / 50 * 50).clamp(50, max_dpi) };
         st.x = clamp_snap(st.x);
         st.y = clamp_snap(st.y);
     }
@@ -350,7 +351,10 @@ fn normalize_profile_config_for_device(mut profile: ProfileConfig, is_x11: bool)
     };
     profile.performance.debounce_ms = profile.performance.debounce_ms.min(15);
     profile.performance.angle_tune_deg = profile.performance.angle_tune_deg.clamp(-30, 30);
-    if !profile.performance.hyper_mode {
+    if is_x11 {
+        profile.performance.hyper_mode = false;
+        profile.performance.fps20k = false;
+    } else if !profile.performance.hyper_mode {
         profile.performance.fps20k = false;
     }
     profile
@@ -1324,12 +1328,14 @@ pub async fn update_device_settings(
         guard.taskbar_show_battery = settings.taskbar_show_battery;
         guard.taskbar_show_dpi = settings.taskbar_show_dpi;
         guard.taskbar_show_polling = settings.taskbar_show_polling;
+        guard.taskbar_click_through = settings.taskbar_click_through;
         guard.osd_enabled = true;
         guard.auto_start = settings.auto_start;
         guard.auto_start_mode = next_mode;
         guard.charge_target_enabled = settings.charge_target_enabled;
         guard.charge_target_pct = next_target_pct;
         guard.update_notify_enabled = settings.update_notify_enabled;
+        guard.telemetry_opt_in = settings.telemetry_opt_in;
         // Preserve guard.language (managed exclusively via set_app_language so omitting
         // `language` in frontend DeviceSettings never reverts "ja" back to serde's "en" default).
         if let Some(ov) = settings.overlay {
@@ -1644,11 +1650,19 @@ mod tests {
 
         let mut p4000 = base;
         p4000.performance.polling_rate_wireless = 4000;
-        assert_eq!(
-            normalize_profile_config_for_device(p4000, true)
-                .performance
-                .polling_rate_wireless,
-            1000
-        );
+        p4000.performance.hyper_mode = true;
+        p4000.performance.fps20k = true;
+        p4000.stages = vec![DpiStage {
+            id: 1,
+            x: 30_000,
+            y: 28_000,
+            color: "#FF5500".to_string(),
+        }];
+        let norm_x11 = normalize_profile_config_for_device(p4000, true);
+        assert_eq!(norm_x11.performance.polling_rate_wireless, 1000);
+        assert_eq!(norm_x11.stages[0].x, 22_000);
+        assert_eq!(norm_x11.stages[0].y, 22_000);
+        assert!(!norm_x11.performance.hyper_mode);
+        assert!(!norm_x11.performance.fps20k);
     }
 }

@@ -345,13 +345,51 @@ pub fn run() {
                         } else {
                             hid_protocol::ConnectionMode::Wireless24G
                         };
+                        let profiles_empty = state
+                            .last_synced_profiles
+                            .lock()
+                            .ok()
+                            .map(|m| m.is_empty())
+                            .unwrap_or(false);
+                        let mut hydrated_x11_profile: Option<(u8, models::ProfileConfig)> = None;
                         let mut x11_events = Vec::new();
                         if let Ok(mut xg) = state.x11_client.lock() {
-                            if xg.is_none() {
+                            let need_reconnect = xg
+                                .as_ref()
+                                .map(|c| c.info.connection_mode != x11_mode)
+                                .unwrap_or(true);
+                            if need_reconnect {
                                 *xg = x11_protocol::X11HidClient::connect_with_mode(Some(x11_mode)).ok();
                             }
                             if let Some(xc) = xg.as_ref() {
                                 x11_events = xc.drain_events();
+                                if profiles_empty {
+                                    let pid = state
+                                        .last_synced_active_profile
+                                        .lock()
+                                        .ok()
+                                        .and_then(|p| *p)
+                                        .unwrap_or(1)
+                                        .clamp(1, 3);
+                                    hydrated_x11_profile = Some((pid, xc.read_profile_config(pid)));
+                                }
+                            }
+                        }
+                        let x11_hydrated = hydrated_x11_profile.is_some();
+                        if let Some((pid, prof)) = hydrated_x11_profile {
+                            let active_1based = ((prof.active_stage_index + 1) as u8)
+                                .clamp(1, prof.stage_count.clamp(1, 5));
+                            if let Ok(mut s) = state.shared_active_stage.lock() {
+                                *s = Some((pid, active_1based));
+                            }
+                            bms::sync_active_profile_to_bms(&prof, x11_mode);
+                            if let Ok(mut map) = state.last_synced_profiles.lock() {
+                                map.insert(pid, prof);
+                            }
+                            if let Ok(mut active) = state.last_synced_active_profile.lock() {
+                                if active.is_none() {
+                                    *active = Some(pid);
+                                }
                             }
                         }
                         let mut x11_bat_updated = false;
@@ -431,7 +469,7 @@ pub fn run() {
                         let x11_hw_changed = any_dongle != prev_dongle || any_wired != prev_wired;
                         prev_dongle = any_dongle;
                         prev_wired = any_wired;
-                        if x11_bat_updated || x11_hw_changed || tick % 10 == 0 {
+                        if x11_bat_updated || x11_hw_changed || x11_hydrated || tick % 10 == 0 {
                             prev_charging = Some(x11_chg);
                             prev_battery = Some(x11_pct);
                             prev_mode = Some(x11_mode);

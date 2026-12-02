@@ -39,7 +39,7 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.3.1';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.3.2';
 
 export interface AppUpdateInfo {
   available: boolean;
@@ -293,7 +293,7 @@ function createInitialMacros(): MacroSlot[] {
     if (slotId === 1) {
       return {
         slotId: 1,
-        name: 'ジャンプ投げマクロ',
+        name: 'Jump Throw Macro',
         created: true,
         delayMode: 'RecordDelay',
         customSubMode: 'Individual',
@@ -310,7 +310,7 @@ function createInitialMacros(): MacroSlot[] {
     if (slotId === 2) {
       return {
         slotId: 2,
-        name: '高速タップバースト',
+        name: 'Rapid Tap Burst',
         created: true,
         delayMode: 'CustomDelay',
         customSubMode: 'Fixed',
@@ -324,7 +324,7 @@ function createInitialMacros(): MacroSlot[] {
     }
     return {
       slotId,
-      name: `マクロ ${slotId}`,
+      name: `Macro ${slotId}`,
       created: false,
       delayMode: 'RecordDelay',
       customSubMode: 'Fixed',
@@ -362,9 +362,9 @@ export function getInitialHubState(): MouseHubState {
     },
     activeProfileId: 1,
     profiles: {
-      1: createDefaultProfile(1, 'プロファイル 1', 800, 1000),
-      2: createDefaultProfile(2, 'プロファイル 2', 1600, 4000),
-      3: createDefaultProfile(3, 'プロファイル 3', 3200, 8000),
+      1: createDefaultProfile(1, 'Profile 1', 800, 1000),
+      2: createDefaultProfile(2, 'Profile 2', 1600, 4000),
+      3: createDefaultProfile(3, 'Profile 3', 3200, 8000),
     },
     macros: createInitialMacros(),
     settings: {
@@ -382,9 +382,10 @@ export function getInitialHubState(): MouseHubState {
       taskbarShowBattery: true,
       taskbarShowDpi: true,
       taskbarShowPolling: true,
+      taskbarClickThrough: false,
       osdEnabled: true,
-      mouseFwVersion: 'v1.24.08 (Maya Aurora)',
-      dongleFwVersion: 'v1.19.02 (8K ドングル)',
+      mouseFwVersion: 'v1.0.0',
+      dongleFwVersion: 'v1.0.0',
       overlay: getDefaultOverlayConfig(),
     },
   };
@@ -625,6 +626,10 @@ export const mouseApi = {
                 parsed.settings?.updateNotify,
                 defaults.settings.updateNotify ?? true
               ),
+              telemetryOptIn: boolOrDefault(
+                parsed.settings?.telemetryOptIn,
+                defaults.settings.telemetryOptIn ?? true
+              ),
               lowBatteryThreshold,
               fullBatteryNotify: boolOrDefault(
                 parsed.settings?.fullBatteryNotify,
@@ -650,6 +655,10 @@ export const mouseApi = {
               taskbarShowPolling: boolOrDefault(
                 parsed.settings?.taskbarShowPolling,
                 defaults.settings.taskbarShowPolling
+              ),
+              taskbarClickThrough: boolOrDefault(
+                parsed.settings?.taskbarClickThrough,
+                defaults.settings.taskbarClickThrough ?? false
               ),
               osdEnabled: boolOrDefault(
                 parsed.settings?.osdEnabled,
