@@ -5,7 +5,7 @@
 //! - Win32 `SetWindowRgn` clipped strictly to the union of enabled tile rectangles
 //!   when Unlocked so empty canvas space NEVER blocks desktop/game clicks!
 
-use tauri::{Emitter, LogicalPosition, LogicalSize, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::{Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindowBuilder};
 
 use crate::models::{MonitorInfo, OverlayConfig};
 
@@ -16,6 +16,16 @@ mod win_rgn {
     use core::ffi::c_void;
 
     const RGN_OR: i32 = 2;
+    const GWL_STYLE: i32 = -16;
+    const WS_POPUP: u32 = 0x8000_0000;
+    const WS_VISIBLE: u32 = 0x1000_0000;
+    const WS_CLIPSIBLINGS: u32 = 0x0400_0000;
+    const WS_CLIPCHILDREN: u32 = 0x0200_0000;
+    const SWP_NOSIZE: u32 = 0x0001;
+    const SWP_NOMOVE: u32 = 0x0002;
+    const SWP_NOZORDER: u32 = 0x0004;
+    const SWP_NOACTIVATE: u32 = 0x0010;
+    const SWP_FRAMECHANGED: u32 = 0x0020;
 
     #[link(name = "gdi32")]
     unsafe extern "system" {
@@ -32,6 +42,40 @@ mod win_rgn {
     #[link(name = "user32")]
     unsafe extern "system" {
         fn SetWindowRgn(hwnd: *mut c_void, hrgn: *mut c_void, b_redraw: i32) -> i32;
+        fn GetWindowLongW(hwnd: *mut c_void, n_index: i32) -> i32;
+        fn SetWindowLongW(hwnd: *mut c_void, n_index: i32, dw_new_long: i32) -> i32;
+        fn SetWindowPos(
+            hwnd: isize,
+            hwnd_insert_after: isize,
+            x: i32,
+            y: i32,
+            cx: i32,
+            cy: i32,
+            u_flags: u32,
+        ) -> i32;
+    }
+
+    /// Force pure `WS_POPUP` style (no `WS_CAPTION`, no `WS_THICKFRAME`, no `WS_BORDER`)
+    /// so Windows can NEVER render a classic Aero/Basic titlebar or window frame when
+    /// `SetWindowRgn` is applied or cleared.
+    pub fn enforce_pure_popup_style(hwnd: *mut c_void) {
+        unsafe {
+            let current = GetWindowLongW(hwnd, GWL_STYLE) as u32;
+            let desired =
+                WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | (current & WS_VISIBLE);
+            if current != desired {
+                SetWindowLongW(hwnd, GWL_STYLE, desired as i32);
+                SetWindowPos(
+                    hwnd as isize,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
+                );
+            }
+        }
     }
 
     pub fn clear_window_region(hwnd: *mut c_void) {
@@ -148,20 +192,25 @@ pub fn sync_overlay_window_with_hover(
         .get(cfg.monitor_index)
         .or_else(|| monitors.first());
 
-    let (mon_x, mon_y, mon_w, mon_h, dpi_scale) = if let Some(m) = target_mon {
-        let s = m.scale_factor().max(0.5);
-        let pos = m.position();
-        let size = m.size();
-        (
-            (pos.x as f64) / s,
-            (pos.y as f64) / s,
-            (size.width as f64) / s,
-            (size.height as f64) / s,
-            s,
-        )
-    } else {
-        (0.0, 0.0, 1920.0, 1080.0, 1.0)
-    };
+    let (phys_x, phys_y, phys_w, phys_h, mon_x, mon_y, mon_w, mon_h, dpi_scale) =
+        if let Some(m) = target_mon {
+            let s = m.scale_factor().max(0.5);
+            let pos = m.position();
+            let size = m.size();
+            (
+                pos.x,
+                pos.y,
+                size.width,
+                size.height,
+                (pos.x as f64) / s,
+                (pos.y as f64) / s,
+                (size.width as f64) / s,
+                (size.height as f64) / s,
+                s,
+            )
+        } else {
+            (0, 0, 1920, 1080, 0.0, 0.0, 1920.0, 1080.0, 1.0)
+        };
 
     let win = if let Some(existing) = app.get_webview_window(OVERLAY_WINDOW_LABEL) {
         existing
@@ -192,9 +241,15 @@ pub fn sync_overlay_window_with_hover(
         }
     };
 
+    #[cfg(windows)]
+    if let Ok(hwnd) = win.hwnd() {
+        let raw_hwnd = hwnd.0 as *mut core::ffi::c_void;
+        win_rgn::enforce_pure_popup_style(raw_hwnd);
+    }
+
     let _ = win.set_always_on_top(true);
-    let _ = win.set_size(LogicalSize::new(mon_w, mon_h));
-    let _ = win.set_position(LogicalPosition::new(mon_x, mon_y));
+    let _ = win.set_position(PhysicalPosition::new(phys_x, phys_y));
+    let _ = win.set_size(PhysicalSize::new(phys_w, phys_h));
     let _ = win.set_ignore_cursor_events(cfg.locked);
 
     #[cfg(windows)]
@@ -221,14 +276,12 @@ pub fn sync_overlay_window_with_hover(
             let tight_h = (max_y - min_y).max(TILE_H);
             let scaled_w = (tight_w * scale).round();
             let scaled_h = (tight_h * scale).round();
-            let has_margin = mon_w > scaled_w + 64.0 && mon_h > scaled_h + 64.0;
-            let edge = if has_margin { 16.0 } else { 0.0 };
 
             let (anchor_x, anchor_y) = match cfg.anchor.as_str() {
-                "top-left" => (edge, edge),
-                "top-right" => (mon_w - edge - scaled_w, edge),
-                "bottom-left" => (edge, mon_h - edge - scaled_h),
-                "bottom-right" => (mon_w - edge - scaled_w, mon_h - edge - scaled_h),
+                "top-left" => (0.0, 0.0),
+                "top-right" => (mon_w - scaled_w, 0.0),
+                "bottom-left" => (0.0, mon_h - scaled_h),
+                "bottom-right" => (mon_w - scaled_w, mon_h - scaled_h),
                 _ => {
                     let px = cfg.pos_x.clamp(0.0, 100.0) / 100.0;
                     let py = cfg.pos_y.clamp(0.0, 100.0) / 100.0;

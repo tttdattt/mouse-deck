@@ -613,3 +613,135 @@ export function resolveOverlayPopoverDirection(
     align: x >= 55 ? 'end' : 'start',
   };
 }
+
+export const OVERLAY_LIVE_COMPACT_TILE_WIDTH = 82;
+
+export type LiveOverlayLayoutResult =
+  | { kind: 'empty' }
+  | { kind: 'row'; tiles: OverlayTileLayout[] }
+  | { kind: 'column'; tiles: OverlayTileLayout[] }
+  | {
+      kind: 'grid';
+      cols: number;
+      rows: number;
+      cells: Array<{ tile: OverlayTileLayout; row: number; col: number }>;
+    }
+  | {
+      kind: 'freeform';
+      width: number;
+      height: number;
+      tiles: Array<{ tile: OverlayTileLayout; x: number; y: number }>;
+    };
+
+function clusterAxisValues(values: number[], threshold: number): number[] {
+  if (values.length === 0) return [];
+  const sorted = [...values].sort((a, b) => a - b);
+  const clusters: number[][] = [[sorted[0]]];
+  for (let i = 1; i < sorted.length; i++) {
+    const cur = clusters[clusters.length - 1];
+    if (sorted[i] - cur[cur.length - 1] <= threshold) {
+      cur.push(sorted[i]);
+    } else {
+      clusters.push([sorted[i]]);
+    }
+  }
+  return clusters.map((group) => group.reduce((sum, v) => sum + v, 0) / group.length);
+}
+
+function findNearestCenterIndex(value: number, centers: number[]): number {
+  let bestIdx = 0;
+  let bestDist = Infinity;
+  for (let i = 0; i < centers.length; i++) {
+    const dist = Math.abs(value - centers[i]);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestIdx = i;
+    }
+  }
+  return bestIdx;
+}
+
+/**
+ * Classifies enabled tiles for live desktop overlay rendering so tiles shrink
+ * tightly to their content without leaving dead transparent horizontal margins.
+ */
+export function classifyLiveOverlayLayout(tiles: OverlayTileLayout[]): LiveOverlayLayoutResult {
+  const enabled = tiles.filter((t) => t.enabled);
+  if (enabled.length === 0) {
+    return { kind: 'empty' };
+  }
+  if (enabled.length === 1) {
+    return { kind: 'row', tiles: enabled };
+  }
+
+  const rowCenters = clusterAxisValues(
+    enabled.map((t) => t.y),
+    OVERLAY_TILE_HEIGHT * 0.5
+  );
+  const colCenters = clusterAxisValues(
+    enabled.map((t) => t.x),
+    OVERLAY_TILE_WIDTH * 0.5
+  );
+
+  const cells = enabled.map((tile) => ({
+    tile,
+    row: findNearestCenterIndex(tile.y, rowCenters) + 1,
+    col: findNearestCenterIndex(tile.x, colCenters) + 1,
+  }));
+
+  const seenCells = new Set<string>();
+  let hasCellCollision = false;
+  for (const cell of cells) {
+    const key = `${cell.row},${cell.col}`;
+    if (seenCells.has(key)) {
+      hasCellCollision = true;
+      break;
+    }
+    seenCells.add(key);
+  }
+
+  if (!hasCellCollision) {
+    if (rowCenters.length === 1) {
+      return {
+        kind: 'row',
+        tiles: [...enabled].sort((a, b) => a.x - b.x),
+      };
+    }
+    if (colCenters.length === 1) {
+      return {
+        kind: 'column',
+        tiles: [...enabled].sort((a, b) => a.y - b.y),
+      };
+    }
+    return {
+      kind: 'grid',
+      cols: colCenters.length,
+      rows: rowCenters.length,
+      cells,
+    };
+  }
+
+  // Fallback for intentionally overlapping freeform layouts
+  const bounds = getEnabledTilesBounds(enabled);
+  const xRatio = OVERLAY_LIVE_COMPACT_TILE_WIDTH / OVERLAY_TILE_WIDTH;
+  const positioned = enabled.map((tile) => ({
+    tile,
+    x: Math.round((tile.x - bounds.minX) * xRatio),
+    y: Math.round(tile.y - bounds.minY),
+  }));
+  const maxRight = positioned.reduce(
+    (max, item) => Math.max(max, item.x + OVERLAY_LIVE_COMPACT_TILE_WIDTH),
+    OVERLAY_LIVE_COMPACT_TILE_WIDTH
+  );
+  const maxBottom = positioned.reduce(
+    (max, item) => Math.max(max, item.y + OVERLAY_TILE_HEIGHT),
+    OVERLAY_TILE_HEIGHT
+  );
+  return {
+    kind: 'freeform',
+    width: maxRight,
+    height: maxBottom,
+    tiles: positioned,
+  };
+}
+
