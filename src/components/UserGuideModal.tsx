@@ -91,12 +91,18 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
         id: 'bms',
         navLabel: 'バッテリー診断',
         title: 'Virtual BMS・バッテリー診断',
-        lead: '実機キャリブレーション済み（V16）の電力モデルを搭載。ホームタブ上部のバッテリー概要で残り時間と精密残量をすぐ確認でき、バッテリータブでは消費電流・寿命・使用状況ログまで詳しく確認できます。',
+        lead: isX11
+          ? '公式スペック＋コミュニティ基準の電力モデルを搭載。ホームタブ上部のバッテリー概要で残り時間と精密残量をすぐ確認でき、バッテリータブでは消費電流・寿命・使用状況ログまで詳しく確認できます。'
+          : '実機キャリブレーション済み（V16）の電力モデルを搭載。ホームタブ上部のバッテリー概要で残り時間と精密残量をすぐ確認でき、バッテリータブでは消費電流・寿命・使用状況ログまで詳しく確認できます。',
         entries: [
           {
             heading: '精密バッテリー残量と本体表示の違い',
-            tag: '実機校正 V16 · ホーム ＆ バッテリー',
-            body: 'マウス本体の残量報告は負荷による電圧変動が大きく粗い整数刻みです。実機キャリブレーション済み（V16）の Virtual BMS がアクティブ・アイドル・スリープ時の消費電流を連続積算し、本体％の合間を 0.01% 単位で滑らかに推定します。',
+            tag: isX11
+              ? '公式スペック＋コミュニティ基準 · ホーム ＆ バッテリー'
+              : '実機校正 V16 · ホーム ＆ バッテリー',
+            body: isX11
+              ? 'マウス本体の残量報告は負荷による電圧変動が大きく粗い整数刻みです。公式スペック＋コミュニティ基準をベースにした Virtual BMS がアクティブ・アイドル・スリープ時の消費電流を連続積算し、本体％の合間を 0.01% 単位で滑らかに推定します。'
+              : 'マウス本体の残量報告は負荷による電圧変動が大きく粗い整数刻みです。実機キャリブレーション済み（V16）の Virtual BMS がアクティブ・アイドル・スリープ時の消費電流を連続積算し、本体％の合間を 0.01% 単位で滑らかに推定します。',
           },
           {
             heading: '推定残り駆動時間の予測ロジック',
@@ -114,14 +120,14 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
             body: '有線充電中は満充電までの残り時間を予測します。「設定 → 通知 → バッテリー通知」を展開すると、低残量通知・満充電通知に加え、任意の目標残量（50〜99%）までの充電時間予測と通知を管理できます。',
           },
           {
-            heading: '接続マウスのスペック自動取得',
-            tag: 'オンライン同期 · オフライン対応',
-            body: '接続中のマウス 1 機種分のスペック定義を自動で取得し、バッテリー残量や残り駆動時間の予測モデルへ反映します。オフライン環境でもアプリ内蔵のスペック定義でそのまま動作します。',
+            heading: '接続マウスのスペック自動取得 ＆ 機種別学習分離',
+            tag: 'オンライン同期 · 機種別自動分離',
+            body: '接続中のマウス 1 機種分のスペック定義を自動で取得し、バッテリー残量や残り駆動時間の予測モデルへ反映します（オフライン環境でもアプリ内蔵スペックでそのまま動作）。複数のマウスを繋ぎ替えて使っても、BMS 学習データと充電学習データは機種ごとに自動分離して保存されるため、互いの学習が混ざることはありません。',
           },
           {
             heading: '匿名バッテリーデータの提供',
             tag: '設定 → システム · デフォルト オン',
-            body: '機種ごとのバッテリー予測精度を向上させるため、匿名化されたバッテリー統計（機種 ID・ポーリングレート・学習容量 mAh・平均消費電流 mA・残り時間・FW 版）のみを送信します（初期設定はオン）。PC 名・ユーザー名・IP・キー入力などの個人情報は一切送信せず、「設定 → システム」からいつでもオフにできます。',
+            body: '機種ごとのバッテリー予測精度を向上させるため、匿名化されたバッテリー統計（機種 ID・ポーリングレート・動作モード（通常 / Hyper / 20K）・学習容量 mAh・平均消費電流 mA・残り時間・FW 版・表示言語（EN / JA））のみを送信します（初期設定はオン）。PC 名・ユーザー名・IP・キー入力などの個人情報は一切送信せず、「設定 → システム」からいつでもオフにできます。',
           },
         ],
       },
@@ -142,9 +148,9 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
             body: '最大 30 スロットのオンボードマクロを録画または手動ステップ追加で作成できます。実測ディレイとカスタムディレイ（固定 ms・最小間隔・個別編集）を切り替え可能です。',
           },
           {
-            heading: 'トレイ常駐 ＆ タスクバー表示',
+            heading: 'トレイ常駐 ＆ タスクバー表示（クリック透過対応）',
             tag: '設定 → 一般 / 表示',
-            body: '「設定 → 一般」のトレイ常駐でウィンドウを閉じても裏で監視を継続でき、「設定 → 表示」のタスクバー表示（マスター ON/OFF ＋ 詳細アコーディオン）からトレイ残量アイコン・バッテリー残量・DPI・ポーリングレートの表示をまとめて管理できます。',
+            body: '「設定 → 一般」のトレイ常駐でウィンドウを閉じても裏で監視を継続でき、「設定 → 表示」のタスクバー表示（マスター ON/OFF ＋ 詳細アコーディオン）からトレイ残量アイコン・バッテリー残量・DPI・ポーリングレートの表示をまとめて管理できます。さらに「クリック操作を無効化（裏へ貫通）」をオンにするとウィジェットが完全固定され、クリックやホバーが裏のタスクバーへそのまま反応します。',
           },
           {
             heading: 'デスクトップオーバーレイ HUD',
@@ -152,7 +158,8 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
             body: '画面上にバッテリー・DPI・Hz・モード・プロファイル・接続状態を常時表示できます。詳細設定は折りたたみアコーディオン式で、必要なときだけ開いて編集できます。',
             bullets: [
               'クリック挙動：「固定」はゲームやデスクトップへ完全クリック透過。「解除」はタイルクリックで DPI・Hz・モード・プロファイルを切替でき、バッテリータイルにカーソルを合わせると残り時間・充電予想時間を確認できます。',
-              'カスタム配置エディター：枠内でタイルをドラッグ移動でき、枠の四隅ハンドルからサイズ調整可能。「自動配列（重なり防止）」の ON/OFF にも対応しています。',
+              '0px 画面端配置 ＆ ミニマップ位置調整：4 隅プリセット・16:9 ミニマップ上のドラッグ・X/Y スライダー（0%〜100%）で画面端 0px まで隙間なく自由に配置できます。',
+              'カスタム配置エディター：各タイルの実寸サイズで枠内の 0px 端まで自由にドラッグ移動でき、枠の四隅ハンドルからサイズ調整可能。「自動配列（重なり防止）」の ON/OFF にも対応しています。',
               '見た目カスタマイズ：不透明度・大きさ・文字色・枠線に加え、「背景色」の ON/OFF トグルで背景をオフにするとタイル背景が透明（背景なし）になります。',
               '余白透過：解除モードでも反応するのはタイル本体のみで、周囲の余白は常にデスクトップへクリック透過します。',
             ],
@@ -273,12 +280,18 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
       id: 'bms',
       navLabel: 'Virtual BMS',
       title: 'Virtual BMS & Battery Diagnostics',
-      lead: 'Powered by a hardware-calibrated (V16) discharge model. Monitor remaining runtime and precision battery level right at the top of Home, or open Battery for power draw, health, and usage telemetry.',
+      lead: isX11
+        ? 'Powered by an official specs + community baseline discharge model. Monitor remaining runtime and precision battery level right at the top of Home, or open Battery for power draw, health, and usage telemetry.'
+        : 'Powered by a hardware-calibrated (V16) discharge model. Monitor remaining runtime and precision battery level right at the top of Home, or open Battery for power draw, health, and usage telemetry.',
       entries: [
         {
           heading: 'Precision Battery Level vs. Hardware %',
-          tag: 'Calibrated V16 · Home & Battery',
-          body: 'Hardware battery reports jump in coarse 1% steps under load. Our hardware-calibrated (V16) Virtual BMS continuously integrates active, idle, and sleep current draw to estimate smooth 0.01% precision between hardware steps.',
+          tag: isX11
+            ? 'Official Spec + Community Baseline · Home & Battery'
+            : 'Calibrated V16 · Home & Battery',
+          body: isX11
+            ? 'Hardware battery reports jump in coarse 1% steps under load. Built on official specs and community baseline data, Virtual BMS continuously integrates active, idle, and sleep current draw to estimate smooth 0.01% precision between hardware steps.'
+            : 'Hardware battery reports jump in coarse 1% steps under load. Our hardware-calibrated (V16) Virtual BMS continuously integrates active, idle, and sleep current draw to estimate smooth 0.01% precision between hardware steps.',
         },
         {
           heading: 'Remaining Runtime Forecast',
@@ -296,14 +309,14 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
           body: 'While charging via USB, Virtual BMS forecasts remaining time to full charge. Expand Battery Notifications under Settings → Notifications to configure Low Battery, Full Charge, and custom Target Charge (50%–99%) alerts and ETA.',
         },
         {
-          heading: 'Automatic Mouse Spec Sync',
-          tag: 'Online Sync · Offline Ready',
-          body: 'Automatically retrieves the hardware spec definition for your currently connected mouse model and applies it to battery and runtime forecasts. When offline, the app seamlessly runs on its built-in spec definitions.',
+          heading: 'Automatic Mouse Spec Sync & Per-Model Learning Isolation',
+          tag: 'Online Sync · Isolated per Model',
+          body: 'Automatically retrieves the hardware spec definition for your currently connected mouse model and applies it to battery and runtime forecasts (seamlessly falling back to built-in specs when offline). Even when switching between multiple mice, both BMS discharge learning and charge learning data are stored separately per mouse model so calibration never mixes.',
         },
         {
           heading: 'Anonymous Battery Telemetry',
           tag: 'Settings → System · On by Default',
-          body: 'Enabled by default to improve per-model battery prediction accuracy by sharing only anonymous battery statistics (model ID, polling rate, learned capacity in mAh, average current draw in mA, remaining runtime, and firmware version). Zero personal data (no PC name, username, IP address, or keystrokes) is ever sent, and you can turn it off anytime under Settings → System.',
+          body: 'Enabled by default to improve per-model battery prediction accuracy by sharing only anonymous battery statistics (model ID, polling rate, operating mode (Standard / Hyper / 20K), learned capacity in mAh, average current draw in mA, remaining runtime, firmware version, and display language (EN / JA)). Zero personal data (no PC name, username, IP address, or keystrokes) is ever sent, and you can turn it off anytime under Settings → System.',
         },
       ],
     },
@@ -324,9 +337,9 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
           body: 'Build up to 30 macros with real-time recording or manual Delay, Mouse, and Keyboard steps. Switch between Recorded Delay and Custom Delay (Fixed, Minimum, or Individual per-step timing).',
         },
         {
-          heading: 'Tray Resident & Taskbar Display',
+          heading: 'Tray Resident & Taskbar Display (Click-Through Lock)',
           tag: 'Settings → General / Display',
-          body: 'Keep battery tracking active in the system tray under Settings → General. Under Settings → Display, toggle Taskbar Display and expand its accordion to manage the Tray Battery Icon alongside Battery Level, DPI, and Polling Rate items.',
+          body: 'Keep battery tracking active in the system tray under Settings → General. Under Settings → Display, toggle Taskbar Display and expand its accordion to manage the Tray Battery Icon alongside Battery Level, DPI, and Polling Rate items. Turn on Click-Through (Lock Taskbar Widget) to lock the widget in place so clicks and hover pass directly through to the taskbar behind it.',
         },
         {
           heading: 'Desktop Overlay HUD',
@@ -334,7 +347,8 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
           body: 'Pin live Battery, DPI, Hz, Mode, Profile, and Connection tiles directly on any monitor. Detailed controls stay neatly tucked inside a collapsible accordion until needed.',
           bullets: [
             'Click Behavior: Locked passes all clicks through to games and desktop. Unlocked lets you click tiles to cycle settings and hover Battery for runtime & charge ETA details.',
-            'Custom Layout Editor: Drag tiles inside the frame and resize from all 4 corners. Toggle Auto-Arrange ON/OFF to automatically prevent tile overlaps.',
+            'Flush 0px Edge Positioning & Minimap: Place the overlay right up to true 0px screen edges using 4-corner presets, interactive 16:9 minimap dragging, or 0%–100% X/Y sliders.',
+            'Custom Layout Editor: Drag compact, true-sized tiles freely right up to 0px frame edges and resize from all 4 corners. Toggle Auto-Arrange ON/OFF to automatically prevent tile overlaps.',
             'Appearance & Transparent Background: Adjust opacity, scale, text color, and borders, or switch Background OFF to render tiles with a transparent background.',
             'Tight Live Hit-Testing: Even in Unlocked mode, only the tiles themselves capture clicks — all surrounding space stays click-through to the desktop.',
           ],

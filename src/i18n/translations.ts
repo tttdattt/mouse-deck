@@ -293,7 +293,7 @@ export interface Translations {
     xClickInterval: string;
     modifiersLabel: string;
     assignedKeyLabel: string;
-    dpiLockValueLabel: string;
+    dpiLockValueLabel: (maxDpi: number) => string;
     macroSlotSelectLabel: string;
     macroSlotSelectAria: string;
     macroSlotOption: (paddedId: string, name: string, created: boolean, count: number) => string;
@@ -946,7 +946,8 @@ export const translations: Record<Language, Translations> = {
       xClickInterval: '連射間隔 (最小 10ms)',
       modifiersLabel: '修飾キー（複数組み合わせ可）',
       assignedKeyLabel: '割り当てキー（文字またはキー名を入力）',
-      dpiLockValueLabel: '固定するDPI値 (50 – 30,000 DPI)',
+      dpiLockValueLabel: (maxDpi) =>
+        `固定するDPI値 (50 – ${maxDpi.toLocaleString('en-US')} DPI)`,
       macroSlotSelectLabel: '割り当てるマクロスロット (1〜30)',
       macroSlotSelectAria: 'マクロスロット選択',
       macroSlotOption: (paddedId, name, created, count) =>
@@ -1146,11 +1147,11 @@ export const translations: Record<Language, Translations> = {
         trayBatteryIcon:
           '通知領域のアプリアイコンをバッテリー残量表示に切り替えます。',
         taskbarSettings:
-          'トレイ残量アイコンおよびタスクバーに表示するステータス項目（バッテリー残量・DPI・ポーリングレート）を一括管理します。',
+          'トレイ残量アイコンおよびタスクバーに表示するステータス項目（バッテリー残量・DPI・ポーリングレート）を一括管理します。「クリック操作を無効化（裏へ貫通）」をオンにするとウィジェットが完全固定され、クリックやホバーが裏のタスクバーへそのまま反応します。',
         chargeTarget:
           '有線充電中、満充電とは別に指定した目標残量（50〜99%）までの予測残り時間と到達通知を有効にします。',
         telemetryOptIn:
-          '機種ごとのバッテリー予測精度を上げるため、匿名統計（機種ID・ポーリングレート・学習容量mAh・平均消費電流mA・残り時間・FW版）のみを送信します。PC名・ユーザー名・IP・キー入力などの個人情報は一切送信せず、いつでもオフにできます。',
+          '機種ごとのバッテリー予測精度を上げるため、匿名統計（機種ID・ポーリングレート・動作モード（通常 / Hyper / 20K）・学習容量mAh・平均消費電流mA・残り時間・FW版・表示言語（EN / JA））のみを送信します。PC名・ユーザー名・IP・キー入力などの個人情報は一切送信せず、いつでもオフにできます。',
         sohReset:
           'バッテリー寿命（SOH）の推定が大きくずれた場合のみ学習データを初期化します。設定やログは消えません。',
         factoryReset:
@@ -1625,7 +1626,8 @@ export const translations: Record<Language, Translations> = {
       xClickInterval: 'Interval (Min 10ms)',
       modifiersLabel: 'Modifiers (combinable)',
       assignedKeyLabel: 'Assigned Key (character or key name)',
-      dpiLockValueLabel: 'Locked DPI Value (50 – 30,000 DPI)',
+      dpiLockValueLabel: (maxDpi) =>
+        `Locked DPI Value (50 – ${maxDpi.toLocaleString('en-US')} DPI)`,
       macroSlotSelectLabel: 'Macro Slot (1–30)',
       macroSlotSelectAria: 'Select macro slot',
       macroSlotOption: (paddedId, name, created, count) =>
@@ -1824,11 +1826,11 @@ export const translations: Record<Language, Translations> = {
         trayBatteryIcon:
           'Replaces the system tray icon with a live battery percentage indicator.',
         taskbarSettings:
-          'Manage the tray battery icon and live taskbar telemetry items (Battery Level, DPI, Polling Rate) together.',
+          'Manage the tray battery icon and live taskbar telemetry items (Battery Level, DPI, Polling Rate) together. Turn on Click-Through to lock the widget in place so clicks and hover pass directly through to the taskbar behind it.',
         chargeTarget:
           'During wired charging, shows an extra ETA and alert for reaching a custom target charge level (50%–99%).',
         telemetryOptIn:
-          'To improve battery prediction accuracy per mouse model, only anonymous statistics (model ID, polling rate, learned capacity in mAh, average current draw in mA, remaining runtime, and firmware version) are sent. No personal information such as PC name, username, IP address, or keystrokes is ever transmitted, and you can turn this off anytime.',
+          'To improve battery prediction accuracy per mouse model, only anonymous statistics (model ID, polling rate, operating mode (Standard / Hyper / 20K), learned capacity in mAh, average current draw in mA, remaining runtime, firmware version, and display language (EN / JA)) are sent. No personal information such as PC name, username, IP address, or keystrokes is ever transmitted, and you can turn this off anytime.',
         sohReset:
           'Resets only Battery Health (SOH) learning data if estimates drift significantly. Settings and CSV logs are preserved.',
         factoryReset:

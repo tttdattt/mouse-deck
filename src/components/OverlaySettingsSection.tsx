@@ -11,7 +11,7 @@ import {
   ProfileConfig,
   ProfileId,
 } from '../types/mouse';
-import { mouseApi } from '../services/mouseApi';
+import { mouseApi, resolveDeviceKind } from '../services/mouseApi';
 import {
   autoArrangeOverlayTiles,
   clampOverlayTilePos,
@@ -64,9 +64,28 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
   embedded = false,
 }) => {
   const { t } = useI18n();
+  const isX11 = resolveDeviceKind(telemetry) === 'attack-shark-x11';
+  const visibleTileIds = isX11
+    ? OVERLAY_TILE_IDS.filter((id) => id !== 'mode')
+    : OVERLAY_TILE_IDS;
   const overlay = normalizeOverlayConfig(settings.overlay);
   const autoArrangeEnabled = overlay.autoArrange !== false;
   const showBackgroundEnabled = overlay.showBackground !== false;
+
+  const maskTilesForDevice = (tiles: OverlayTileLayout[]): OverlayTileLayout[] =>
+    isX11 ? tiles.map((tile) => (tile.id === 'mode' ? { ...tile, enabled: false } : tile)) : tiles;
+
+  const restoreHiddenTileState = (
+    nextTiles: OverlayTileLayout[],
+    sourceTiles: OverlayTileLayout[]
+  ): OverlayTileLayout[] => {
+    if (!isX11) return nextTiles;
+    const origMode = sourceTiles.find((tile) => tile.id === 'mode');
+    if (!origMode) return nextTiles;
+    return nextTiles.map((tile) =>
+      tile.id === 'mode' ? { ...tile, enabled: origMode.enabled } : tile
+    );
+  };
 
   // Defaults to collapsed even when overlay.enabled is ON; forced closed when OFF
   const [detailsOpen, setDetailsOpen] = useState<boolean>(false);
@@ -270,7 +289,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
     const nowEnabled = toggledTiles.find((item) => item.id === tileId)?.enabled;
     if (autoArrangeEnabled && nowEnabled) {
       const resolved = resolveTileOverlaps(
-        toggledTiles,
+        maskTilesForDevice(toggledTiles),
         overlay.frameWidth,
         overlay.frameHeight,
         tileId,
@@ -278,7 +297,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
       );
       updateOverlay(
         {
-          tiles: resolved.tiles,
+          tiles: restoreHiddenTileState(resolved.tiles, toggledTiles),
           frameWidth: resolved.frameWidth,
           frameHeight: resolved.frameHeight,
         },
@@ -295,7 +314,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
     const nextAuto = !autoArrangeEnabled;
     if (nextAuto) {
       const resolved = resolveTileOverlaps(
-        overlay.tiles,
+        maskTilesForDevice(overlay.tiles),
         overlay.frameWidth,
         overlay.frameHeight,
         undefined,
@@ -304,7 +323,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
       updateOverlay(
         {
           autoArrange: true,
-          tiles: resolved.tiles,
+          tiles: restoreHiddenTileState(resolved.tiles, overlay.tiles),
           frameWidth: resolved.frameWidth,
           frameHeight: resolved.frameHeight,
         },
@@ -318,10 +337,10 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
   // --- Auto-Arrange Presets (1 Row / 1 Column / 2-Col Grid) ---
   const handleAutoArrange = (preset: OverlayAutoLayoutPreset) => {
     const tileSizes = measureEditorTileSizes();
-    const arranged = autoArrangeOverlayTiles(overlay.tiles, preset, tileSizes);
+    const arranged = autoArrangeOverlayTiles(maskTilesForDevice(overlay.tiles), preset, tileSizes);
     updateOverlay(
       {
-        tiles: arranged.tiles,
+        tiles: restoreHiddenTileState(arranged.tiles, overlay.tiles),
         frameWidth: arranged.frameWidth,
         frameHeight: arranged.frameHeight,
       },
@@ -388,7 +407,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
 
       if (latest.autoArrange !== false) {
         const resolved = resolveTileOverlaps(
-          movedTiles,
+          maskTilesForDevice(movedTiles),
           latest.frameWidth,
           latest.frameHeight,
           drag.tileId,
@@ -398,7 +417,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
           overlay: normalizeOverlayConfig(
             {
               ...latest,
-              tiles: resolved.tiles,
+              tiles: restoreHiddenTileState(resolved.tiles, movedTiles),
               frameWidth: resolved.frameWidth,
               frameHeight: resolved.frameHeight,
             },
@@ -497,7 +516,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
 
       if (latest.autoArrange !== false) {
         const resolved = resolveTileOverlaps(
-          shiftedTiles,
+          maskTilesForDevice(shiftedTiles),
           nextW,
           nextH,
           undefined,
@@ -509,7 +528,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
               ...latest,
               frameWidth: resolved.frameWidth,
               frameHeight: resolved.frameHeight,
-              tiles: resolved.tiles,
+              tiles: restoreHiddenTileState(resolved.tiles, shiftedTiles),
             },
             r.tileSizes
           ),
@@ -550,7 +569,9 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
   );
   const selectedMonitor =
     monitors.find((m) => m.index === overlay.monitorIndex) || monitors[0];
-  const enabledCount = overlay.tiles.filter((tile) => tile.enabled).length;
+  const enabledCount = overlay.tiles.filter(
+    (tile) => tile.enabled && (!isX11 || tile.id !== 'mode')
+  ).length;
   const isExpanded = overlay.enabled && detailsOpen;
 
   const overlayBody = (
@@ -1090,7 +1111,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                       {t.overlay.visibleTilesTitle}
                     </div>
                     <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                      {OVERLAY_TILE_IDS.map((tileId) => {
+                      {visibleTileIds.map((tileId) => {
                         const tile = overlay.tiles.find((item) => item.id === tileId);
                         const active = Boolean(tile?.enabled);
                         return (
