@@ -163,8 +163,23 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
     const measure = () => {
       const frameEl = innerFrameRef.current;
       if (frameEl) {
-        const nextW = Math.ceil(frameEl.offsetWidth);
-        const nextH = Math.ceil(frameEl.offsetHeight);
+        let nextW = Math.ceil(frameEl.offsetWidth);
+        let nextH = Math.ceil(frameEl.offsetHeight);
+
+        if (liveLayout?.kind === 'freeform') {
+          let maxR = 0;
+          let maxB = 0;
+          const tileNodes = frameEl.querySelectorAll<HTMLElement>('[data-overlay-tile]');
+          tileNodes.forEach((node) => {
+            const r = node.offsetLeft + node.offsetWidth;
+            const b = node.offsetTop + node.offsetHeight;
+            if (r > maxR) maxR = r;
+            if (b > maxB) maxB = b;
+          });
+          if (maxR > 0) nextW = Math.ceil(maxR);
+          if (maxB > 0) nextH = Math.ceil(maxB);
+        }
+
         if (nextW > 0 && nextH > 0) {
           setLiveFrameSize((prev) =>
             prev && prev.width === nextW && prev.height === nextH
@@ -299,8 +314,10 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
   };
 
   const batteryTile = enabledTiles.find((tile) => tile.id === 'battery');
-  const batBaseLeft = !editorMode && liveBatBox ? liveBatBox.left : batteryTile ? batteryTile.x - offsetX : 0;
-  const batBaseTop = !editorMode && liveBatBox ? liveBatBox.top : batteryTile ? batteryTile.y - offsetY : 0;
+  const batBaseLeft =
+    !editorMode && liveBatBox ? liveBatBox.left : batteryTile ? batteryTile.x - offsetX : 0;
+  const batBaseTop =
+    !editorMode && liveBatBox ? liveBatBox.top : batteryTile ? batteryTile.y - offsetY : 0;
   const batBaseWidth = !editorMode && liveBatBox ? liveBatBox.width : OVERLAY_TILE_WIDTH;
   const batBaseHeight = !editorMode && liveBatBox ? liveBatBox.height : OVERLAY_TILE_HEIGHT;
 
@@ -383,12 +400,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
           ? { x: 4, y: 0 }
           : { x: -4, y: 0 };
 
-  const borderStyleValue = overlay.showBorder
-    ? `1px solid ${overlay.textColor}`
-    : editorMode
-      ? '1px solid transparent'
-      : 'none';
-
+  const borderStyleValue = overlay.showBorder ? `1px solid ${overlay.textColor}` : 'none';
   const tileBgColor = showBackground ? overlay.bgColor : 'transparent';
   const hoverCardBgColor = showBackground ? overlay.bgColor : 'rgba(14, 14, 17, 0.86)';
   const hoverCardBorder = overlay.showBorder
@@ -397,7 +409,13 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
       ? '1px solid transparent'
       : '1px solid rgba(255, 255, 255, 0.14)';
 
-  const tilePaddingClass = editorMode ? 'px-2.5' : showFrameBox ? 'px-1.5' : 'px-0.5';
+  const liveTilePaddingClass = showFrameBox
+    ? 'px-1.5 py-1 leading-none'
+    : 'px-0 py-0 leading-none';
+
+  const editorTilePaddingClass = showFrameBox
+    ? 'px-1.5 py-1 leading-none'
+    : 'px-1 py-0.5 leading-none';
 
   const renderTileElement = (
     tile: OverlayTileLayout,
@@ -411,27 +429,17 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
     const isBatteryTile = tile.id === 'battery';
     const isDragging = editorMode && draggingTileId === tile.id;
 
-    const tileBoxStyle: React.CSSProperties = {
-      ...layoutStyle,
-      height: `${OVERLAY_TILE_HEIGHT}px`,
-      backgroundColor: tileBgColor,
-      color: overlay.textColor,
-      border: borderStyleValue,
-    };
-
-    const tileContent = (
-      <div
-        className={`w-full h-full ${tilePaddingClass} flex items-center justify-center gap-2 min-w-0`}
-      >
-        <div className="flex items-center gap-1.5 min-w-0 shrink-0">
+    const innerLabelAndValue = (
+      <>
+        <div className="flex items-center gap-1 min-w-0 shrink-0">
           {tile.id === 'dpi' && activeStage && (
             <span
               aria-hidden="true"
-              className="w-[3px] h-3.5 shrink-0"
+              className="w-[3px] h-2.5 shrink-0"
               style={{ backgroundColor: activeStage.color }}
             />
           )}
-          <span className="text-[10px] font-mono tracking-wider opacity-65 whitespace-nowrap">
+          <span className="text-[10px] font-mono leading-none tracking-wider opacity-65 whitespace-nowrap">
             {label}
           </span>
         </div>
@@ -449,74 +457,50 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
               <path d="M9.5 1L3 9h4.5L6.5 15 13 7H8.5L9.5 1z" />
             </svg>
           )}
-          <span className="font-mono tabular-nums text-xs font-medium tracking-tight whitespace-nowrap">
+          <span className="font-mono tabular-nums text-xs leading-none font-medium tracking-tight whitespace-nowrap">
             {value}
           </span>
         </div>
-      </div>
+      </>
     );
 
     if (editorMode) {
-      const editorTileInnerPadding = showFrameBox ? 'px-1.5 py-1' : 'px-1.5 py-0.5';
       return (
         <div
           key={tile.id}
+          data-overlay-tile={tile.id}
+          onPointerDown={(e) => onTilePointerDown?.(tile.id, e)}
           style={{
             ...layoutStyle,
-            height: `${OVERLAY_TILE_HEIGHT}px`,
+            backgroundColor: tileBgColor,
+            color: overlay.textColor,
+            border: borderStyleValue,
           }}
-          className={`${positionClass} flex items-center justify-center pointer-events-none ${
-            isDragging ? 'z-20' : 'z-10'
+          className={`${positionClass} w-max h-auto inline-flex items-center justify-center gap-1.5 ${editorTilePaddingClass} pointer-events-auto touch-none select-none transition-shadow duration-150 ${
+            isDragging
+              ? 'cursor-grabbing z-20 ring-1 ring-[#FF5500]'
+              : 'cursor-grab hover:ring-1 hover:ring-[#FF5500]/75 z-10'
           }`}
         >
-          <div
-            data-overlay-tile={tile.id}
-            onPointerDown={(e) => onTilePointerDown?.(tile.id, e)}
-            style={{
-              backgroundColor: tileBgColor,
-              color: overlay.textColor,
-              border: overlay.showBorder ? `1px solid ${overlay.textColor}` : 'none',
-            }}
-            className={`inline-flex items-center justify-center gap-1.5 ${editorTileInnerPadding} max-w-full pointer-events-auto touch-none select-none transition-shadow duration-150 ${
-              isDragging
-                ? 'cursor-grabbing ring-1 ring-[#FF5500]'
-                : 'cursor-grab hover:ring-1 hover:ring-[#FF5500]/75'
-            }`}
-          >
-            <div className="flex items-center gap-1.5 min-w-0 shrink-0">
-              {tile.id === 'dpi' && activeStage && (
-                <span
-                  aria-hidden="true"
-                  className="w-[3px] h-3.5 shrink-0"
-                  style={{ backgroundColor: activeStage.color }}
-                />
-              )}
-              <span className="text-[10px] font-mono tracking-wider opacity-65 whitespace-nowrap">
-                {label}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1 min-w-0 shrink-0">
-              {isBatteryTile && !isOffline && !isSleep && telemetry.isCharging && (
-                <svg
-                  width="10"
-                  height="10"
-                  viewBox="0 0 16 16"
-                  fill="currentColor"
-                  aria-hidden="true"
-                  className="shrink-0 opacity-90"
-                >
-                  <path d="M9.5 1L3 9h4.5L6.5 15 13 7H8.5L9.5 1z" />
-                </svg>
-              )}
-              <span className="font-mono tabular-nums text-xs font-medium tracking-tight whitespace-nowrap">
-                {value}
-              </span>
-            </div>
-          </div>
+          {innerLabelAndValue}
         </div>
       );
     }
+
+    const liveBoxStyle: React.CSSProperties = {
+      ...layoutStyle,
+      backgroundColor: tileBgColor,
+      color: overlay.textColor,
+      border: borderStyleValue,
+    };
+
+    const liveContent = (
+      <div
+        className={`w-full h-auto ${liveTilePaddingClass} flex items-center justify-center gap-2 min-w-0`}
+      >
+        {innerLabelAndValue}
+      </div>
+    );
 
     if (isClickable) {
       return (
@@ -526,10 +510,10 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
           data-overlay-tile={tile.id}
           onClick={action.onClick}
           title={action.title}
-          style={tileBoxStyle}
-          className={`${positionClass} pointer-events-auto text-left cursor-pointer transition-[transform,filter] duration-150 ease-out hover:brightness-115 active:scale-[0.97] focus-visible:outline-1 focus-visible:outline-[#FF5500]`}
+          style={liveBoxStyle}
+          className={`${positionClass} h-auto pointer-events-auto text-left cursor-pointer transition-[transform,filter] duration-150 ease-out hover:brightness-115 active:scale-[0.97] focus-visible:outline-1 focus-visible:outline-[#FF5500]`}
         >
-          {tileContent}
+          {liveContent}
         </button>
       );
     }
@@ -544,14 +528,14 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
         onMouseLeave={isInteractive && isBatteryTile ? () => setBatteryHovered(false) : undefined}
         onFocus={isInteractive && isBatteryTile ? () => setBatteryHovered(true) : undefined}
         onBlur={isInteractive && isBatteryTile ? () => setBatteryHovered(false) : undefined}
-        style={tileBoxStyle}
-        className={`${positionClass} ${
+        style={liveBoxStyle}
+        className={`${positionClass} h-auto ${
           isInteractive
             ? 'pointer-events-auto cursor-default focus-visible:outline-1 focus-visible:outline-[#FF5500]'
             : 'pointer-events-none'
         }`}
       >
-        {tileContent}
+        {liveContent}
       </div>
     );
   };
@@ -570,7 +554,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
           }}
         >
           {liveLayout.tiles.map((tile) =>
-            renderTileElement(tile, { width: 'max-content' }, 'relative shrink-0')
+            renderTileElement(tile, { width: 'max-content' }, 'relative shrink-0 w-max')
           )}
         </div>
       );
@@ -587,7 +571,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
           ref={innerFrameRef}
           className={`relative inline-flex flex-col ${alignClass} origin-top-left pointer-events-none`}
           style={{
-            gap: `${OVERLAY_TILE_GAP_Y}px`,
+            gap: `${showFrameBox ? OVERLAY_TILE_GAP_Y : 6}px`,
             transform: `scale(${overlay.scale})`,
           }}
         >
@@ -595,7 +579,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
             renderTileElement(
               tile,
               { width: showFrameBox ? '100%' : 'max-content' },
-              'relative shrink-0'
+              `relative shrink-0 ${showFrameBox ? '' : 'w-max'}`
             )
           )}
         </div>
@@ -610,7 +594,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
           style={{
             gridTemplateColumns: `repeat(${liveLayout.cols}, max-content)`,
             columnGap: `${showFrameBox ? OVERLAY_TILE_GAP_X : 10}px`,
-            rowGap: `${OVERLAY_TILE_GAP_Y}px`,
+            rowGap: `${showFrameBox ? OVERLAY_TILE_GAP_Y : 6}px`,
             justifyItems: showFrameBox
               ? 'stretch'
               : effectiveCoords.x >= 55
@@ -627,7 +611,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
                 gridRow: row,
                 width: showFrameBox ? '100%' : 'max-content',
               },
-              'relative shrink-0'
+              `relative shrink-0 ${showFrameBox ? '' : 'w-max'}`
             )
           )}
         </div>
@@ -640,8 +624,8 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
         ref={innerFrameRef}
         className="relative origin-top-left pointer-events-none"
         style={{
-          width: `${liveLayout.width}px`,
-          height: `${liveLayout.height}px`,
+          width: `${liveFrameSize?.width ?? liveLayout.width}px`,
+          height: `${liveFrameSize?.height ?? liveLayout.height}px`,
           transform: `scale(${overlay.scale})`,
         }}
       >
@@ -653,7 +637,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
               top: `${y}px`,
               width: 'max-content',
             },
-            'absolute'
+            'absolute w-max'
           )
         )}
       </div>
@@ -680,22 +664,25 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
       style={rootSizeStyle}
     >
       {editorMode ? (
-        /* Editor mode preserves exact frameWidth × frameHeight & fixed 128×32 drag tiles */
+        /* Editor mode positions each compact w-max h-auto tile directly at (tile.x, tile.y) */
         <div
-          className="relative origin-top-left pointer-events-none border border-dashed border-white/25"
+          className="relative origin-top-left pointer-events-none"
           style={{
             width: `${overlay.frameWidth}px`,
             height: `${overlay.frameHeight}px`,
             transform: `scale(${overlay.scale})`,
           }}
         >
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 border border-dashed border-white/25 pointer-events-none"
+          />
           {enabledTiles.map((tile: OverlayTileLayout) =>
             renderTileElement(
               tile,
               {
                 left: `${tile.x - offsetX}px`,
                 top: `${tile.y - offsetY}px`,
-                width: `${OVERLAY_TILE_WIDTH}px`,
               },
               'absolute'
             )

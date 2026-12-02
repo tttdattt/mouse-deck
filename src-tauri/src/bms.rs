@@ -777,6 +777,17 @@ pub fn enrich_telemetry_with_bms(
 
 /// Preserves sub-minute precision below 1 hour so UI & taskbar minute formatting
 /// steps smoothly by 1 minute (and preserves `< 1 min`), while rounding to 0.1h at >= 1h.
+/// Compute Attack Shark X11 hardware-spec remaining-hours ceiling (300 mAh, official max 65h at 100%).
+pub(crate) fn clamp_x11_remaining_hours(hours: f64, virtual_soc_pct: f64) -> f64 {
+    const X11_MAX_HOURS_AT_100_PCT: f64 = 65.0;
+    let ceiling = X11_MAX_HOURS_AT_100_PCT * (virtual_soc_pct.clamp(0.0, 100.0) / 100.0);
+    round_remaining_hours(hours.min(ceiling))
+}
+
+fn is_supported_raw_input_device_name(upper_name: &str) -> bool {
+    upper_name.contains("VID_37B0") || upper_name.contains("VID_1D57")
+}
+
 fn round_remaining_hours(h: f64) -> f64 {
     if !h.is_finite() || h <= 0.0 {
         return 0.0;
@@ -1170,9 +1181,20 @@ pub fn enrich_telemetry_with_bms_ex(
         Confidence::Low => "Low",
     };
 
+    let is_x11 = tel.device_kind.as_deref() == Some("attack-shark-x11")
+        || tel.device_name.to_ascii_uppercase().contains("X11");
+
+    let clamp_for_device = |h: f64| -> f64 {
+        if is_x11 {
+            clamp_x11_remaining_hours(h, out.virtual_soc_pct)
+        } else {
+            round_remaining_hours(h)
+        }
+    };
+
     tel.virtual_battery_percent = Some(out.virtual_soc_pct);
-    tel.remaining_hours = out.display_remaining_hours.map(round_remaining_hours);
-    tel.remaining_hours_active = out.raw_remaining_hours.map(round_remaining_hours);
+    tel.remaining_hours = out.display_remaining_hours.map(clamp_for_device);
+    tel.remaining_hours_active = out.raw_remaining_hours.map(clamp_for_device);
     tel.current_draw_ma = Some((out.avg_current_ma * 100.0).round() / 100.0);
     tel.sensor_power_state = Some(state_label.to_string());
     tel.battery_health_pct = out.battery_health_pct.map(|v| (v * 10.0).round() / 10.0);
@@ -1631,9 +1653,9 @@ fn is_lamzu_device(h_device: HANDLE, cache: &mut HashMap<HANDLE, bool>) -> bool 
             return true;
         }
         let name = String::from_utf16_lossy(&buf).to_ascii_uppercase();
-        let is_maya = name.contains("VID_37B0");
-        cache.insert(h_device, is_maya);
-        is_maya
+        let is_supported = is_supported_raw_input_device_name(&name);
+        cache.insert(h_device, is_supported);
+        is_supported
     }
 }
 
@@ -1964,5 +1986,15 @@ mod tests {
         // >= 1 hour -> 0.1h rounding
         assert_eq!(round_remaining_hours(1.0), 1.0);
         assert_eq!(round_remaining_hours(12.34), 12.3);
+    }
+
+    #[test]
+    fn x11_bms_ceiling_and_raw_input_vid_support() {
+        assert!(is_supported_raw_input_device_name("\\\\?\\HID#VID_37B0&PID_0001"));
+        assert!(is_supported_raw_input_device_name("\\\\?\\HID#VID_1D57&PID_FA60"));
+        assert!(!is_supported_raw_input_device_name("\\\\?\\HID#VID_046D&PID_C547"));
+        assert_eq!(clamp_x11_remaining_hours(140.0, 100.0), 65.0);
+        assert_eq!(clamp_x11_remaining_hours(120.0, 50.0), 32.5);
+        assert_eq!(clamp_x11_remaining_hours(18.4, 50.0), 18.4);
     }
 }
