@@ -177,8 +177,8 @@ pub fn sync_overlay_window_with_hover(
         return;
     }
 
-    const TILE_W: f64 = 128.0;
-    const TILE_H: f64 = 32.0;
+    const TILE_W: f64 = 76.0;
+    const TILE_H: f64 = 24.0;
     let enabled_tiles: Vec<_> = cfg.tiles.iter().filter(|t| t.enabled).collect();
     if enabled_tiles.is_empty() {
         if let Some(win) = app.get_webview_window(OVERLAY_WINDOW_LABEL) {

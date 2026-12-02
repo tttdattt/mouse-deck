@@ -16,6 +16,7 @@ import {
   autoArrangeOverlayTiles,
   clampOverlayTilePos,
   getEffectiveOverlayCoords,
+  getOverlayTileSize,
   normalizeHexColor,
   normalizeOverlayConfig,
   OVERLAY_BG_PRESETS,
@@ -26,6 +27,7 @@ import {
   OVERLAY_TEXT_PRESETS,
   OVERLAY_TILE_IDS,
   OverlayAutoLayoutPreset,
+  OverlayTileSizeMap,
   resolveTileOverlaps,
   snapToOverlayGrid,
 } from '../utils/overlayLayout';
@@ -77,6 +79,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
 
   const minimapRef = useRef<HTMLDivElement | null>(null);
   const minimapDraggingRef = useRef<boolean>(false);
+  const editorStageRef = useRef<HTMLDivElement | null>(null);
 
   const tileDragStateRef = useRef<{
     tileId: OverlayTileId;
@@ -87,6 +90,9 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
     scale: number;
     frameWidth: number;
     frameHeight: number;
+    tileWidth: number;
+    tileHeight: number;
+    tileSizes: OverlayTileSizeMap;
   } | null>(null);
 
   const frameResizeRef = useRef<{
@@ -97,6 +103,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
     origH: number;
     origTiles: OverlayTileLayout[];
     scale: number;
+    tileSizes: OverlayTileSizeMap;
   } | null>(null);
 
   const latestOverlayRef = useRef<OverlayConfig>(overlay);
@@ -136,11 +143,35 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
     };
   }, []);
 
-  const updateOverlay = (patch: Partial<OverlayConfig>) => {
-    const next: OverlayConfig = normalizeOverlayConfig({
-      ...overlay,
-      ...patch,
+  const measureEditorTileSizes = (): OverlayTileSizeMap => {
+    const map: OverlayTileSizeMap = {};
+    const stage = editorStageRef.current;
+    if (!stage) return map;
+    const nodes = stage.querySelectorAll<HTMLElement>('[data-overlay-tile]');
+    nodes.forEach((node) => {
+      const id = node.dataset.overlayTile as OverlayTileId | undefined;
+      if (!id) return;
+      const w = Math.ceil(node.offsetWidth);
+      const h = Math.ceil(node.offsetHeight);
+      if (w > 0 && h > 0) {
+        map[id] = { width: w, height: h };
+      }
     });
+    return map;
+  };
+
+  const updateOverlay = (
+    patch: Partial<OverlayConfig>,
+    explicitTileSizes?: OverlayTileSizeMap
+  ) => {
+    const tileSizes = explicitTileSizes ?? measureEditorTileSizes();
+    const next: OverlayConfig = normalizeOverlayConfig(
+      {
+        ...overlay,
+        ...patch,
+      },
+      tileSizes
+    );
     onUpdateSettings({ overlay: next });
   };
 
@@ -232,6 +263,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
 
   // --- Tile Enable / Disable Toggle ---
   const handleToggleTile = (tileId: OverlayTileId) => {
+    const tileSizes = measureEditorTileSizes();
     const toggledTiles = overlay.tiles.map((tile) =>
       tile.id === tileId ? { ...tile, enabled: !tile.enabled } : tile
     );
@@ -241,46 +273,60 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
         toggledTiles,
         overlay.frameWidth,
         overlay.frameHeight,
-        tileId
+        tileId,
+        tileSizes
       );
-      updateOverlay({
-        tiles: resolved.tiles,
-        frameWidth: resolved.frameWidth,
-        frameHeight: resolved.frameHeight,
-      });
+      updateOverlay(
+        {
+          tiles: resolved.tiles,
+          frameWidth: resolved.frameWidth,
+          frameHeight: resolved.frameHeight,
+        },
+        tileSizes
+      );
       return;
     }
-    updateOverlay({ tiles: toggledTiles });
+    updateOverlay({ tiles: toggledTiles }, tileSizes);
   };
 
   // --- Auto-Arrange Toggle (Overlap Prevention) ---
   const handleToggleAutoArrange = () => {
+    const tileSizes = measureEditorTileSizes();
     const nextAuto = !autoArrangeEnabled;
     if (nextAuto) {
       const resolved = resolveTileOverlaps(
         overlay.tiles,
         overlay.frameWidth,
-        overlay.frameHeight
+        overlay.frameHeight,
+        undefined,
+        tileSizes
       );
-      updateOverlay({
-        autoArrange: true,
-        tiles: resolved.tiles,
-        frameWidth: resolved.frameWidth,
-        frameHeight: resolved.frameHeight,
-      });
+      updateOverlay(
+        {
+          autoArrange: true,
+          tiles: resolved.tiles,
+          frameWidth: resolved.frameWidth,
+          frameHeight: resolved.frameHeight,
+        },
+        tileSizes
+      );
       return;
     }
-    updateOverlay({ autoArrange: false });
+    updateOverlay({ autoArrange: false }, tileSizes);
   };
 
   // --- Auto-Arrange Presets (1 Row / 1 Column / 2-Col Grid) ---
   const handleAutoArrange = (preset: OverlayAutoLayoutPreset) => {
-    const arranged = autoArrangeOverlayTiles(overlay.tiles, preset);
-    updateOverlay({
-      tiles: arranged.tiles,
-      frameWidth: arranged.frameWidth,
-      frameHeight: arranged.frameHeight,
-    });
+    const tileSizes = measureEditorTileSizes();
+    const arranged = autoArrangeOverlayTiles(overlay.tiles, preset, tileSizes);
+    updateOverlay(
+      {
+        tiles: arranged.tiles,
+        frameWidth: arranged.frameWidth,
+        frameHeight: arranged.frameHeight,
+      },
+      tileSizes
+    );
   };
 
   // --- Interactive Tile Dragging inside Custom Layout Frame ---
@@ -296,6 +342,14 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
 
     dragCleanupRef.current?.();
 
+    const fallbackSize = getOverlayTileSize(tileId);
+    const tileWidth = Math.ceil(e.currentTarget.offsetWidth) || fallbackSize.width;
+    const tileHeight = Math.ceil(e.currentTarget.offsetHeight) || fallbackSize.height;
+    const tileSizes: OverlayTileSizeMap = {
+      ...measureEditorTileSizes(),
+      [tileId]: { width: tileWidth, height: tileHeight },
+    };
+
     tileDragStateRef.current = {
       tileId,
       startClientX: e.clientX,
@@ -305,6 +359,9 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
       scale: curOverlay.scale,
       frameWidth: curOverlay.frameWidth,
       frameHeight: curOverlay.frameHeight,
+      tileWidth,
+      tileHeight,
+      tileSizes,
     };
     setDraggingTileId(tileId);
 
@@ -320,7 +377,9 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
         snappedX,
         snappedY,
         latest.frameWidth,
-        latest.frameHeight
+        latest.frameHeight,
+        drag.tileWidth,
+        drag.tileHeight
       );
 
       const movedTiles = latest.tiles.map((item) =>
@@ -332,22 +391,29 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
           movedTiles,
           latest.frameWidth,
           latest.frameHeight,
-          drag.tileId
+          drag.tileId,
+          drag.tileSizes
         );
         onUpdateSettings({
-          overlay: normalizeOverlayConfig({
-            ...latest,
-            tiles: resolved.tiles,
-            frameWidth: resolved.frameWidth,
-            frameHeight: resolved.frameHeight,
-          }),
+          overlay: normalizeOverlayConfig(
+            {
+              ...latest,
+              tiles: resolved.tiles,
+              frameWidth: resolved.frameWidth,
+              frameHeight: resolved.frameHeight,
+            },
+            drag.tileSizes
+          ),
         });
       } else {
         onUpdateSettings({
-          overlay: normalizeOverlayConfig({
-            ...latest,
-            tiles: movedTiles,
-          }),
+          overlay: normalizeOverlayConfig(
+            {
+              ...latest,
+              tiles: movedTiles,
+            },
+            drag.tileSizes
+          ),
         });
       }
     };
@@ -377,6 +443,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
 
     dragCleanupRef.current?.();
     const curOverlay = latestOverlayRef.current;
+    const tileSizes = measureEditorTileSizes();
 
     frameResizeRef.current = {
       corner,
@@ -386,6 +453,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
       origH: curOverlay.frameHeight,
       origTiles: curOverlay.tiles.map((item) => ({ ...item })),
       scale: curOverlay.scale,
+      tileSizes,
     };
 
     const handleMove = (moveEvent: PointerEvent) => {
@@ -415,33 +483,48 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
       const shiftY = isTop ? nextH - r.origH : 0;
 
       const shiftedTiles = r.origTiles.map((tile) => {
+        const sz = getOverlayTileSize(tile.id, r.tileSizes);
         const clamped = clampOverlayTilePos(
           snapToOverlayGrid(tile.x + shiftX),
           snapToOverlayGrid(tile.y + shiftY),
           nextW,
-          nextH
+          nextH,
+          sz.width,
+          sz.height
         );
         return { ...tile, x: clamped.x, y: clamped.y };
       });
 
       if (latest.autoArrange !== false) {
-        const resolved = resolveTileOverlaps(shiftedTiles, nextW, nextH);
+        const resolved = resolveTileOverlaps(
+          shiftedTiles,
+          nextW,
+          nextH,
+          undefined,
+          r.tileSizes
+        );
         onUpdateSettings({
-          overlay: normalizeOverlayConfig({
-            ...latest,
-            frameWidth: resolved.frameWidth,
-            frameHeight: resolved.frameHeight,
-            tiles: resolved.tiles,
-          }),
+          overlay: normalizeOverlayConfig(
+            {
+              ...latest,
+              frameWidth: resolved.frameWidth,
+              frameHeight: resolved.frameHeight,
+              tiles: resolved.tiles,
+            },
+            r.tileSizes
+          ),
         });
       } else {
         onUpdateSettings({
-          overlay: normalizeOverlayConfig({
-            ...latest,
-            frameWidth: nextW,
-            frameHeight: nextH,
-            tiles: shiftedTiles,
-          }),
+          overlay: normalizeOverlayConfig(
+            {
+              ...latest,
+              frameWidth: nextW,
+              frameHeight: nextH,
+              tiles: shiftedTiles,
+            },
+            r.tileSizes
+          ),
         });
       }
     };
@@ -915,7 +998,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                         {t.overlay.emptyTilesHint}
                       </p>
                     ) : (
-                      <div className="relative inline-block shrink-0">
+                      <div ref={editorStageRef} className="relative inline-block shrink-0">
                         <DesktopOverlay
                           overlay={overlay}
                           telemetry={telemetry}

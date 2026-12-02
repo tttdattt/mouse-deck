@@ -1198,6 +1198,11 @@ pub async fn sync_macro_slot(state: State<'_, AppState>, slot: MacroSlot) -> Res
         save_macros_to_disk(&state.app_data_dir, &macros);
     }
 
+    // On Attack Shark X11, macros are persisted locally (onboard macro write protocol is MAYA-only).
+    if detect_any_connected_hardware().0 == Some("attack-shark-x11") {
+        return Ok(true);
+    }
+
     let mut guard = state.client.lock().map_err(|e| e.to_string())?;
     let write_res: Result<(), String> = (|| {
         let client = ensure_connected(&mut guard)?;
@@ -1440,7 +1445,11 @@ pub async fn install_app_update(app: tauri::AppHandle) -> Result<bool, String> {
 #[tauri::command]
 pub async fn factory_reset_device(state: State<'_, AppState>) -> Result<MouseHubState, String> {
     state.mark_user_write();
-    {
+    if detect_any_connected_hardware().0 == Some("attack-shark-x11") {
+        if let Ok(mut xg) = state.x11_client.lock() {
+            *xg = None;
+        }
+    } else {
         let mut guard = state.client.lock().map_err(|e| e.to_string())?;
         let client = ensure_connected(&mut guard)?;
         client.factory_reset()?;

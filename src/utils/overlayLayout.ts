@@ -14,17 +14,26 @@ export const OVERLAY_TILE_IDS: OverlayTileId[] = [
   'connection',
 ];
 
-export const OVERLAY_TILE_WIDTH = 128;
-export const OVERLAY_TILE_HEIGHT = 32;
-export const OVERLAY_FRAME_PADDING = 8;
-export const OVERLAY_TILE_GAP_X = 8;
-export const OVERLAY_TILE_GAP_Y = 6;
-export const OVERLAY_GRID_SNAP = 4;
+export const OVERLAY_TILE_WIDTH = 76;
+export const OVERLAY_TILE_HEIGHT = 24;
+export const OVERLAY_TILE_MIN_WIDTH = 36;
+export const OVERLAY_TILE_MIN_HEIGHT = 16;
+export const OVERLAY_FRAME_PADDING = 2;
+export const OVERLAY_TILE_GAP_X = 6;
+export const OVERLAY_TILE_GAP_Y = 4;
+export const OVERLAY_GRID_SNAP = 2;
 
-export const OVERLAY_MIN_FRAME_WIDTH = OVERLAY_TILE_WIDTH + OVERLAY_FRAME_PADDING * 2;
-export const OVERLAY_MIN_FRAME_HEIGHT = OVERLAY_TILE_HEIGHT + OVERLAY_FRAME_PADDING * 2;
+export const OVERLAY_MIN_FRAME_WIDTH = 48;
+export const OVERLAY_MIN_FRAME_HEIGHT = 24;
 export const OVERLAY_MAX_FRAME_WIDTH = 960;
 export const OVERLAY_MAX_FRAME_HEIGHT = 480;
+
+export interface OverlayTileSize {
+  width: number;
+  height: number;
+}
+
+export type OverlayTileSizeMap = Partial<Record<OverlayTileId, OverlayTileSize>>;
 
 export const OVERLAY_BG_PRESETS = [
   '#0E0E11',
@@ -49,6 +58,29 @@ export type OverlayAutoLayoutPreset = 'row' | 'column' | 'grid-2';
 export type OverlayPopoverDirection = 'bottom' | 'top' | 'left' | 'right';
 export type OverlayPopoverAlign = 'start' | 'end';
 
+export function getOverlayTileSize(
+  id: OverlayTileId,
+  tileSizes?: OverlayTileSizeMap
+): OverlayTileSize {
+  const custom = tileSizes?.[id];
+  if (
+    custom &&
+    Number.isFinite(custom.width) &&
+    custom.width > 0 &&
+    Number.isFinite(custom.height) &&
+    custom.height > 0
+  ) {
+    return {
+      width: Math.ceil(custom.width),
+      height: Math.ceil(custom.height),
+    };
+  }
+  return {
+    width: OVERLAY_TILE_WIDTH,
+    height: OVERLAY_TILE_HEIGHT,
+  };
+}
+
 export function normalizeHexColor(raw: unknown, fallback: string): string {
   if (typeof raw !== 'string') return fallback;
   const trimmed = raw.trim().replace(/^#/, '');
@@ -69,10 +101,14 @@ export function clampOverlayTilePos(
   x: number,
   y: number,
   frameWidth: number,
-  frameHeight: number
+  frameHeight: number,
+  tileWidth: number = OVERLAY_TILE_MIN_WIDTH,
+  tileHeight: number = OVERLAY_TILE_MIN_HEIGHT
 ): { x: number; y: number } {
-  const maxX = Math.max(0, frameWidth - OVERLAY_TILE_WIDTH);
-  const maxY = Math.max(0, frameHeight - OVERLAY_TILE_HEIGHT);
+  const safeW = Number.isFinite(tileWidth) && tileWidth > 0 ? tileWidth : OVERLAY_TILE_MIN_WIDTH;
+  const safeH = Number.isFinite(tileHeight) && tileHeight > 0 ? tileHeight : OVERLAY_TILE_MIN_HEIGHT;
+  const maxX = Math.max(0, frameWidth - safeW);
+  const maxY = Math.max(0, frameHeight - safeH);
   return {
     x: Math.round(Math.min(maxX, Math.max(0, Number.isFinite(x) ? x : 0))),
     y: Math.round(Math.min(maxY, Math.max(0, Number.isFinite(y) ? y : 0))),
@@ -86,7 +122,8 @@ export function snapToOverlayGrid(value: number, step: number = OVERLAY_GRID_SNA
 
 export function autoArrangeOverlayTiles(
   tiles: OverlayTileLayout[],
-  preset: OverlayAutoLayoutPreset
+  preset: OverlayAutoLayoutPreset,
+  tileSizes?: OverlayTileSizeMap
 ): { tiles: OverlayTileLayout[]; frameWidth: number; frameHeight: number } {
   const ordered = OVERLAY_TILE_IDS.map((id) => {
     const existing = tiles.find((t) => t.id === id);
@@ -104,30 +141,87 @@ export function autoArrangeOverlayTiles(
     };
   }
 
-  const cols = preset === 'row' ? count : preset === 'column' ? 1 : Math.min(2, count);
-  const rows = Math.ceil(count / cols);
+  const posMap = new Map<OverlayTileId, { x: number; y: number }>();
+  let contentW = 0;
+  let contentH = 0;
 
-  const frameWidth =
-    OVERLAY_FRAME_PADDING * 2 +
-    cols * OVERLAY_TILE_WIDTH +
-    Math.max(0, cols - 1) * OVERLAY_TILE_GAP_X;
-  const frameHeight =
-    OVERLAY_FRAME_PADDING * 2 +
-    rows * OVERLAY_TILE_HEIGHT +
-    Math.max(0, rows - 1) * OVERLAY_TILE_GAP_Y;
-
-  let enabledIdx = 0;
-  const arranged = ordered.map((tile) => {
-    if (!tile.enabled) {
-      const clamped = clampOverlayTilePos(tile.x, tile.y, frameWidth, frameHeight);
-      return { ...tile, x: clamped.x, y: clamped.y };
+  if (preset === 'row') {
+    let curX = OVERLAY_FRAME_PADDING;
+    let maxH = 0;
+    for (const tile of enabledTiles) {
+      const sz = getOverlayTileSize(tile.id, tileSizes);
+      posMap.set(tile.id, { x: curX, y: OVERLAY_FRAME_PADDING });
+      curX += sz.width + OVERLAY_TILE_GAP_X;
+      if (sz.height > maxH) maxH = sz.height;
     }
-    const col = enabledIdx % cols;
-    const row = Math.floor(enabledIdx / cols);
-    enabledIdx += 1;
-    const x = OVERLAY_FRAME_PADDING + col * (OVERLAY_TILE_WIDTH + OVERLAY_TILE_GAP_X);
-    const y = OVERLAY_FRAME_PADDING + row * (OVERLAY_TILE_HEIGHT + OVERLAY_TILE_GAP_Y);
-    return { ...tile, x, y };
+    contentW = curX - OVERLAY_TILE_GAP_X - OVERLAY_FRAME_PADDING;
+    contentH = maxH;
+  } else if (preset === 'column') {
+    let curY = OVERLAY_FRAME_PADDING;
+    let maxW = 0;
+    for (const tile of enabledTiles) {
+      const sz = getOverlayTileSize(tile.id, tileSizes);
+      posMap.set(tile.id, { x: OVERLAY_FRAME_PADDING, y: curY });
+      curY += sz.height + OVERLAY_TILE_GAP_Y;
+      if (sz.width > maxW) maxW = sz.width;
+    }
+    contentW = maxW;
+    contentH = curY - OVERLAY_TILE_GAP_Y - OVERLAY_FRAME_PADDING;
+  } else {
+    const cols = Math.min(2, count);
+    const rows = Math.ceil(count / cols);
+    const colWidths = new Array<number>(cols).fill(0);
+    const rowHeights = new Array<number>(rows).fill(0);
+
+    enabledTiles.forEach((tile, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const sz = getOverlayTileSize(tile.id, tileSizes);
+      if (sz.width > colWidths[col]) colWidths[col] = sz.width;
+      if (sz.height > rowHeights[row]) rowHeights[row] = sz.height;
+    });
+
+    const colOffsets: number[] = [];
+    let accX = OVERLAY_FRAME_PADDING;
+    for (let c = 0; c < cols; c++) {
+      colOffsets.push(accX);
+      accX += colWidths[c] + OVERLAY_TILE_GAP_X;
+    }
+
+    const rowOffsets: number[] = [];
+    let accY = OVERLAY_FRAME_PADDING;
+    for (let r = 0; r < rows; r++) {
+      rowOffsets.push(accY);
+      accY += rowHeights[r] + OVERLAY_TILE_GAP_Y;
+    }
+
+    enabledTiles.forEach((tile, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      posMap.set(tile.id, { x: colOffsets[col], y: rowOffsets[row] });
+    });
+
+    contentW = accX - OVERLAY_TILE_GAP_X - OVERLAY_FRAME_PADDING;
+    contentH = accY - OVERLAY_TILE_GAP_Y - OVERLAY_FRAME_PADDING;
+  }
+
+  const frameWidth = Math.min(
+    OVERLAY_MAX_FRAME_WIDTH,
+    Math.max(OVERLAY_MIN_FRAME_WIDTH, Math.round(contentW + OVERLAY_FRAME_PADDING * 2))
+  );
+  const frameHeight = Math.min(
+    OVERLAY_MAX_FRAME_HEIGHT,
+    Math.max(OVERLAY_MIN_FRAME_HEIGHT, Math.round(contentH + OVERLAY_FRAME_PADDING * 2))
+  );
+
+  const arranged = ordered.map((tile) => {
+    const pos = posMap.get(tile.id);
+    if (pos) {
+      return { ...tile, x: pos.x, y: pos.y };
+    }
+    const sz = getOverlayTileSize(tile.id, tileSizes);
+    const clamped = clampOverlayTilePos(tile.x, tile.y, frameWidth, frameHeight, sz.width, sz.height);
+    return { ...tile, x: clamped.x, y: clamped.y };
   });
 
   return {
@@ -146,9 +240,11 @@ export interface OverlayBounds {
 
 /**
  * Computes the tight bounding rectangle wrapping only enabled tiles.
- * Used in live overlay rendering so empty editor frame space never blocks desktop clicks.
  */
-export function getEnabledTilesBounds(tiles: OverlayTileLayout[]): OverlayBounds {
+export function getEnabledTilesBounds(
+  tiles: OverlayTileLayout[],
+  tileSizes?: OverlayTileSizeMap
+): OverlayBounds {
   const enabled = tiles.filter((t) => t.enabled);
   if (enabled.length === 0) {
     return { minX: 0, minY: 0, width: 0, height: 0 };
@@ -158,10 +254,11 @@ export function getEnabledTilesBounds(tiles: OverlayTileLayout[]): OverlayBounds
   let maxX = -Infinity;
   let maxY = -Infinity;
   for (const t of enabled) {
+    const sz = getOverlayTileSize(t.id, tileSizes);
     if (t.x < minX) minX = t.x;
     if (t.y < minY) minY = t.y;
-    const right = t.x + OVERLAY_TILE_WIDTH;
-    const bottom = t.y + OVERLAY_TILE_HEIGHT;
+    const right = t.x + sz.width;
+    const bottom = t.y + sz.height;
     if (right > maxX) maxX = right;
     if (bottom > maxY) maxY = bottom;
   }
@@ -176,24 +273,46 @@ export function getEnabledTilesBounds(tiles: OverlayTileLayout[]): OverlayBounds
 function rectsOverlap(
   ax: number,
   ay: number,
+  aw: number,
+  ah: number,
   bx: number,
   by: number,
+  bw: number,
+  bh: number,
   padX: number = 0,
   padY: number = 0
 ): boolean {
   return (
-    ax < bx + OVERLAY_TILE_WIDTH + padX &&
-    ax + OVERLAY_TILE_WIDTH + padX > bx &&
-    ay < by + OVERLAY_TILE_HEIGHT + padY &&
-    ay + OVERLAY_TILE_HEIGHT + padY > by
+    ax < bx + bw + padX &&
+    ax + aw + padX > bx &&
+    ay < by + bh + padY &&
+    ay + ah + padY > by
   );
 }
 
-export function hasAnyEnabledTileOverlap(tiles: OverlayTileLayout[]): boolean {
+export function hasAnyEnabledTileOverlap(
+  tiles: OverlayTileLayout[],
+  tileSizes?: OverlayTileSizeMap
+): boolean {
   const enabled = tiles.filter((t) => t.enabled);
   for (let i = 0; i < enabled.length; i++) {
+    const szA = getOverlayTileSize(enabled[i].id, tileSizes);
     for (let j = i + 1; j < enabled.length; j++) {
-      if (rectsOverlap(enabled[i].x, enabled[i].y, enabled[j].x, enabled[j].y, 0, 0)) {
+      const szB = getOverlayTileSize(enabled[j].id, tileSizes);
+      if (
+        rectsOverlap(
+          enabled[i].x,
+          enabled[i].y,
+          szA.width,
+          szA.height,
+          enabled[j].x,
+          enabled[j].y,
+          szB.width,
+          szB.height,
+          0,
+          0
+        )
+      ) {
         return true;
       }
     }
@@ -202,16 +321,15 @@ export function hasAnyEnabledTileOverlap(tiles: OverlayTileLayout[]): boolean {
 }
 
 /**
- * Resolves overlaps among enabled tiles inside the editor frame.
- * Keeps `anchorTileId` (e.g., currently dragged or newly enabled tile) anchored where placed,
- * pushes colliding tiles to the nearest non-overlapping spot inside the frame, and expands
- * the frame minimally only if the frame cannot physically fit all enabled tiles without overlap.
+ * Resolves overlaps among enabled tiles inside the editor frame using each tile's
+ * real (or compact default) dimensions.
  */
 export function resolveTileOverlaps(
   tiles: OverlayTileLayout[],
   frameWidth: number,
   frameHeight: number,
-  anchorTileId?: OverlayTileId
+  anchorTileId?: OverlayTileId,
+  tileSizes?: OverlayTileSizeMap
 ): { tiles: OverlayTileLayout[]; frameWidth: number; frameHeight: number } {
   const ordered = OVERLAY_TILE_IDS.map((id) => {
     const existing = tiles.find((t) => t.id === id);
@@ -222,7 +340,8 @@ export function resolveTileOverlaps(
   if (enabled.length <= 1) {
     return {
       tiles: ordered.map((t) => {
-        const c = clampOverlayTilePos(t.x, t.y, frameWidth, frameHeight);
+        const sz = getOverlayTileSize(t.id, tileSizes);
+        const c = clampOverlayTilePos(t.x, t.y, frameWidth, frameHeight, sz.width, sz.height);
         return { ...t, x: c.x, y: c.y };
       }),
       frameWidth,
@@ -230,17 +349,31 @@ export function resolveTileOverlaps(
     };
   }
 
-  let nextW = Math.min(OVERLAY_MAX_FRAME_WIDTH, Math.max(OVERLAY_MIN_FRAME_WIDTH, Math.round(frameWidth)));
-  let nextH = Math.min(OVERLAY_MAX_FRAME_HEIGHT, Math.max(OVERLAY_MIN_FRAME_HEIGHT, Math.round(frameHeight)));
+  let maxTileW = 0;
+  let maxTileH = 0;
+  for (const t of enabled) {
+    const sz = getOverlayTileSize(t.id, tileSizes);
+    if (sz.width > maxTileW) maxTileW = sz.width;
+    if (sz.height > maxTileH) maxTileH = sz.height;
+  }
+
+  let nextW = Math.min(
+    OVERLAY_MAX_FRAME_WIDTH,
+    Math.max(OVERLAY_MIN_FRAME_WIDTH, maxTileW, Math.round(frameWidth))
+  );
+  let nextH = Math.min(
+    OVERLAY_MAX_FRAME_HEIGHT,
+    Math.max(OVERLAY_MIN_FRAME_HEIGHT, maxTileH, Math.round(frameHeight))
+  );
 
   const colsFit = Math.max(
     1,
-    Math.floor((nextW - OVERLAY_FRAME_PADDING * 2 + OVERLAY_TILE_GAP_X) / (OVERLAY_TILE_WIDTH + OVERLAY_TILE_GAP_X))
+    Math.floor((nextW - OVERLAY_FRAME_PADDING * 2 + OVERLAY_TILE_GAP_X) / (maxTileW + OVERLAY_TILE_GAP_X))
   );
   const rowsNeeded = Math.ceil(enabled.length / colsFit);
   const minRequiredH =
     OVERLAY_FRAME_PADDING * 2 +
-    rowsNeeded * OVERLAY_TILE_HEIGHT +
+    rowsNeeded * maxTileH +
     Math.max(0, rowsNeeded - 1) * OVERLAY_TILE_GAP_Y;
 
   if (minRequiredH > nextH) {
@@ -251,7 +384,7 @@ export function resolveTileOverlaps(
         1,
         Math.floor(
           (OVERLAY_MAX_FRAME_HEIGHT - OVERLAY_FRAME_PADDING * 2 + OVERLAY_TILE_GAP_Y) /
-            (OVERLAY_TILE_HEIGHT + OVERLAY_TILE_GAP_Y)
+            (maxTileH + OVERLAY_TILE_GAP_Y)
         )
       );
       const colsNeeded = Math.ceil(enabled.length / maxRows);
@@ -260,7 +393,7 @@ export function resolveTileOverlaps(
         Math.max(
           nextW,
           OVERLAY_FRAME_PADDING * 2 +
-            colsNeeded * OVERLAY_TILE_WIDTH +
+            colsNeeded * maxTileW +
             Math.max(0, colsNeeded - 1) * OVERLAY_TILE_GAP_X
         )
       );
@@ -268,7 +401,7 @@ export function resolveTileOverlaps(
     }
   }
 
-  const placed: OverlayTileLayout[] = [];
+  const placed: Array<{ tile: OverlayTileLayout; width: number; height: number }> = [];
   const placedMap = new Map<OverlayTileId, { x: number; y: number }>();
 
   const anchorTile = anchorTileId ? enabled.find((t) => t.id === anchorTileId) : undefined;
@@ -278,9 +411,16 @@ export function resolveTileOverlaps(
 
   const processingOrder = anchorTile ? [anchorTile, ...remaining] : remaining;
 
-  const isFree = (x: number, y: number, padX: number, padY: number): boolean => {
+  const isFree = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    padX: number,
+    padY: number
+  ): boolean => {
     for (const p of placed) {
-      if (rectsOverlap(x, y, p.x, p.y, padX, padY)) {
+      if (rectsOverlap(x, y, w, h, p.tile.x, p.tile.y, p.width, p.height, padX, padY)) {
         return false;
       }
     }
@@ -290,11 +430,13 @@ export function resolveTileOverlaps(
   const findNearestFreePos = (
     origX: number,
     origY: number,
+    tileW: number,
+    tileH: number,
     w: number,
     h: number
   ): { x: number; y: number } | null => {
-    const maxX = Math.max(0, w - OVERLAY_TILE_WIDTH);
-    const maxY = Math.max(0, h - OVERLAY_TILE_HEIGHT);
+    const maxX = Math.max(0, w - tileW);
+    const maxY = Math.max(0, h - tileH);
     const candidates: Array<{ x: number; y: number }> = [];
     const seen = new Set<string>();
 
@@ -303,7 +445,9 @@ export function resolveTileOverlaps(
         snapToOverlayGrid(cx),
         snapToOverlayGrid(cy),
         w,
-        h
+        h,
+        tileW,
+        tileH
       );
       const key = `${clamped.x},${clamped.y}`;
       if (!seen.has(key)) {
@@ -314,19 +458,19 @@ export function resolveTileOverlaps(
 
     // 1. Directional push candidates around each placed tile
     for (const p of placed) {
-      pushCandidate(p.x + OVERLAY_TILE_WIDTH + OVERLAY_TILE_GAP_X, origY);
-      pushCandidate(p.x - OVERLAY_TILE_WIDTH - OVERLAY_TILE_GAP_X, origY);
-      pushCandidate(origX, p.y + OVERLAY_TILE_HEIGHT + OVERLAY_TILE_GAP_Y);
-      pushCandidate(origX, p.y - OVERLAY_TILE_HEIGHT - OVERLAY_TILE_GAP_Y);
-      pushCandidate(p.x + OVERLAY_TILE_WIDTH + OVERLAY_TILE_GAP_X, p.y);
-      pushCandidate(p.x - OVERLAY_TILE_WIDTH - OVERLAY_TILE_GAP_X, p.y);
-      pushCandidate(p.x, p.y + OVERLAY_TILE_HEIGHT + OVERLAY_TILE_GAP_Y);
-      pushCandidate(p.x, p.y - OVERLAY_TILE_HEIGHT - OVERLAY_TILE_GAP_Y);
+      pushCandidate(p.tile.x + p.width + OVERLAY_TILE_GAP_X, origY);
+      pushCandidate(p.tile.x - tileW - OVERLAY_TILE_GAP_X, origY);
+      pushCandidate(origX, p.tile.y + p.height + OVERLAY_TILE_GAP_Y);
+      pushCandidate(origX, p.tile.y - tileH - OVERLAY_TILE_GAP_Y);
+      pushCandidate(p.tile.x + p.width + OVERLAY_TILE_GAP_X, p.tile.y);
+      pushCandidate(p.tile.x - tileW - OVERLAY_TILE_GAP_X, p.tile.y);
+      pushCandidate(p.tile.x, p.tile.y + p.height + OVERLAY_TILE_GAP_Y);
+      pushCandidate(p.tile.x, p.tile.y - tileH - OVERLAY_TILE_GAP_Y);
     }
 
     // 2. Standard grid slots inside the frame
-    const stepX = OVERLAY_TILE_WIDTH + OVERLAY_TILE_GAP_X;
-    const stepY = OVERLAY_TILE_HEIGHT + OVERLAY_TILE_GAP_Y;
+    const stepX = Math.max(12, maxTileW + OVERLAY_TILE_GAP_X);
+    const stepY = Math.max(10, maxTileH + OVERLAY_TILE_GAP_Y);
     for (let gy = OVERLAY_FRAME_PADDING; gy <= maxY; gy += stepY) {
       for (let gx = OVERLAY_FRAME_PADDING; gx <= maxX; gx += stepX) {
         pushCandidate(gx, gy);
@@ -334,20 +478,21 @@ export function resolveTileOverlaps(
     }
 
     // 3. Finer fallback scan if frame is tight
-    const fineStepX = 16;
-    const fineStepY = 8;
+    const fineStepX = 12;
+    const fineStepY = 6;
     for (let fy = 0; fy <= maxY; fy += fineStepY) {
       for (let fx = 0; fx <= maxX; fx += fineStepX) {
         pushCandidate(fx, fy);
       }
     }
+    pushCandidate(0, 0);
     pushCandidate(maxX, maxY);
 
     const pickBest = (padX: number, padY: number): { x: number; y: number } | null => {
       let best: { x: number; y: number } | null = null;
       let bestDistSq = Infinity;
       for (const c of candidates) {
-        if (!isFree(c.x, c.y, padX, padY)) continue;
+        if (!isFree(c.x, c.y, tileW, tileH, padX, padY)) continue;
         const dx = c.x - origX;
         const dy = c.y - origY;
         const distSq = dx * dx + dy * dy;
@@ -359,24 +504,24 @@ export function resolveTileOverlaps(
       return best;
     };
 
-    // Prefer keeping a small visual gap, fallback to strict non-overlap
-    return pickBest(OVERLAY_TILE_GAP_X - 2, OVERLAY_TILE_GAP_Y - 2) ?? pickBest(0, 0);
+    return pickBest(Math.max(0, OVERLAY_TILE_GAP_X - 2), Math.max(0, OVERLAY_TILE_GAP_Y - 1)) ?? pickBest(0, 0);
   };
 
   let needsCleanPack = false;
   for (const tile of processingOrder) {
-    const clamped = clampOverlayTilePos(tile.x, tile.y, nextW, nextH);
-    if (isFree(clamped.x, clamped.y, 0, 0)) {
+    const sz = getOverlayTileSize(tile.id, tileSizes);
+    const clamped = clampOverlayTilePos(tile.x, tile.y, nextW, nextH, sz.width, sz.height);
+    if (isFree(clamped.x, clamped.y, sz.width, sz.height, 0, 0)) {
       const placedTile = { ...tile, x: clamped.x, y: clamped.y };
-      placed.push(placedTile);
+      placed.push({ tile: placedTile, width: sz.width, height: sz.height });
       placedMap.set(tile.id, { x: clamped.x, y: clamped.y });
       continue;
     }
 
-    const freePos = findNearestFreePos(clamped.x, clamped.y, nextW, nextH);
+    const freePos = findNearestFreePos(clamped.x, clamped.y, sz.width, sz.height, nextW, nextH);
     if (freePos) {
       const placedTile = { ...tile, x: freePos.x, y: freePos.y };
-      placed.push(placedTile);
+      placed.push({ tile: placedTile, width: sz.width, height: sz.height });
       placedMap.set(tile.id, freePos);
     } else {
       needsCleanPack = true;
@@ -387,21 +532,22 @@ export function resolveTileOverlaps(
   if (needsCleanPack) {
     const cols = Math.max(
       1,
-      Math.floor((nextW - OVERLAY_FRAME_PADDING * 2 + OVERLAY_TILE_GAP_X) / (OVERLAY_TILE_WIDTH + OVERLAY_TILE_GAP_X))
+      Math.floor((nextW - OVERLAY_FRAME_PADDING * 2 + OVERLAY_TILE_GAP_X) / (maxTileW + OVERLAY_TILE_GAP_X))
     );
     const rows = Math.ceil(enabled.length / cols);
     const packedW = Math.max(
       nextW,
-      OVERLAY_FRAME_PADDING * 2 + cols * OVERLAY_TILE_WIDTH + Math.max(0, cols - 1) * OVERLAY_TILE_GAP_X
+      OVERLAY_FRAME_PADDING * 2 + cols * maxTileW + Math.max(0, cols - 1) * OVERLAY_TILE_GAP_X
     );
     const packedH = Math.max(
       nextH,
-      OVERLAY_FRAME_PADDING * 2 + rows * OVERLAY_TILE_HEIGHT + Math.max(0, rows - 1) * OVERLAY_TILE_GAP_Y
+      OVERLAY_FRAME_PADDING * 2 + rows * maxTileH + Math.max(0, rows - 1) * OVERLAY_TILE_GAP_Y
     );
     let idx = 0;
     const packedTiles = ordered.map((tile) => {
+      const sz = getOverlayTileSize(tile.id, tileSizes);
       if (!tile.enabled) {
-        const c = clampOverlayTilePos(tile.x, tile.y, packedW, packedH);
+        const c = clampOverlayTilePos(tile.x, tile.y, packedW, packedH, sz.width, sz.height);
         return { ...tile, x: c.x, y: c.y };
       }
       const col = idx % cols;
@@ -409,8 +555,8 @@ export function resolveTileOverlaps(
       idx += 1;
       return {
         ...tile,
-        x: OVERLAY_FRAME_PADDING + col * (OVERLAY_TILE_WIDTH + OVERLAY_TILE_GAP_X),
-        y: OVERLAY_FRAME_PADDING + row * (OVERLAY_TILE_HEIGHT + OVERLAY_TILE_GAP_Y),
+        x: OVERLAY_FRAME_PADDING + col * (maxTileW + OVERLAY_TILE_GAP_X),
+        y: OVERLAY_FRAME_PADDING + row * (maxTileH + OVERLAY_TILE_GAP_Y),
       };
     });
     return {
@@ -421,8 +567,9 @@ export function resolveTileOverlaps(
   }
 
   const finalTiles = ordered.map((tile) => {
+    const sz = getOverlayTileSize(tile.id, tileSizes);
     if (!tile.enabled) {
-      const c = clampOverlayTilePos(tile.x, tile.y, nextW, nextH);
+      const c = clampOverlayTilePos(tile.x, tile.y, nextW, nextH, sz.width, sz.height);
       return { ...tile, x: c.x, y: c.y };
     }
     const pos = placedMap.get(tile.id);
@@ -459,13 +606,16 @@ export function getDefaultOverlayConfig(): OverlayConfig {
     bgColor: '#0E0E11',
     textColor: '#F4F4F6',
     showBorder: true,
-    frameWidth: arranged.frameWidth,   // 280
-    frameHeight: arranged.frameHeight, // 124
+    frameWidth: arranged.frameWidth,
+    frameHeight: arranged.frameHeight,
     tiles: arranged.tiles,
   };
 }
 
-export function normalizeOverlayConfig(raw?: Partial<OverlayConfig> | null): OverlayConfig {
+export function normalizeOverlayConfig(
+  raw?: Partial<OverlayConfig> | null,
+  tileSizes?: OverlayTileSizeMap
+): OverlayConfig {
   const defaults = getDefaultOverlayConfig();
   if (!raw || typeof raw !== 'object') {
     return defaults;
@@ -507,15 +657,27 @@ export function normalizeOverlayConfig(raw?: Partial<OverlayConfig> | null): Ove
   const normalizedTiles: OverlayTileLayout[] = OVERLAY_TILE_IDS.map((id, idx) => {
     const found = rawTiles.find((item) => item && item.id === id);
     const fallbackTile = defaults.tiles[idx];
+    const measured = tileSizes?.[id];
+    const clampW = measured ? Math.ceil(measured.width) : OVERLAY_TILE_MIN_WIDTH;
+    const clampH = measured ? Math.ceil(measured.height) : OVERLAY_TILE_MIN_HEIGHT;
     if (!found) {
-      const clamped = clampOverlayTilePos(fallbackTile.x, fallbackTile.y, frameWidth, frameHeight);
+      const clamped = clampOverlayTilePos(
+        fallbackTile.x,
+        fallbackTile.y,
+        frameWidth,
+        frameHeight,
+        clampW,
+        clampH
+      );
       return { ...fallbackTile, x: clamped.x, y: clamped.y };
     }
     const clamped = clampOverlayTilePos(
       typeof found.x === 'number' ? found.x : fallbackTile.x,
       typeof found.y === 'number' ? found.y : fallbackTile.y,
       frameWidth,
-      frameHeight
+      frameHeight,
+      clampW,
+      clampH
     );
     return {
       id,
@@ -614,8 +776,6 @@ export function resolveOverlayPopoverDirection(
   };
 }
 
-export const OVERLAY_LIVE_COMPACT_TILE_WIDTH = 82;
-
 export type LiveOverlayLayoutResult =
   | { kind: 'empty' }
   | { kind: 'row'; tiles: OverlayTileLayout[] }
@@ -663,7 +823,7 @@ function findNearestCenterIndex(value: number, centers: number[]): number {
 
 /**
  * Classifies enabled tiles for live desktop overlay rendering so tiles shrink
- * tightly to their content without leaving dead transparent horizontal margins.
+ * tightly to their content without leaving dead transparent horizontal or vertical margins.
  */
 export function classifyLiveOverlayLayout(tiles: OverlayTileLayout[]): LiveOverlayLayoutResult {
   const enabled = tiles.filter((t) => t.enabled);
@@ -723,24 +883,15 @@ export function classifyLiveOverlayLayout(tiles: OverlayTileLayout[]): LiveOverl
 
   // Fallback for intentionally overlapping freeform layouts
   const bounds = getEnabledTilesBounds(enabled);
-  const xRatio = OVERLAY_LIVE_COMPACT_TILE_WIDTH / OVERLAY_TILE_WIDTH;
   const positioned = enabled.map((tile) => ({
     tile,
-    x: Math.round((tile.x - bounds.minX) * xRatio),
-    y: Math.round(tile.y - bounds.minY),
+    x: Math.max(0, Math.round(tile.x - bounds.minX)),
+    y: Math.max(0, Math.round(tile.y - bounds.minY)),
   }));
-  const maxRight = positioned.reduce(
-    (max, item) => Math.max(max, item.x + OVERLAY_LIVE_COMPACT_TILE_WIDTH),
-    OVERLAY_LIVE_COMPACT_TILE_WIDTH
-  );
-  const maxBottom = positioned.reduce(
-    (max, item) => Math.max(max, item.y + OVERLAY_TILE_HEIGHT),
-    OVERLAY_TILE_HEIGHT
-  );
   return {
     kind: 'freeform',
-    width: maxRight,
-    height: maxBottom,
+    width: Math.max(1, bounds.width),
+    height: Math.max(1, bounds.height),
     tiles: positioned,
   };
 }

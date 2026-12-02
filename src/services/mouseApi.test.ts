@@ -15,6 +15,7 @@ import {
 } from './mouseApi';
 import {
   autoArrangeOverlayTiles,
+  clampOverlayTilePos,
   getDefaultOverlayConfig,
   getEnabledTilesBounds,
   hasAnyEnabledTileOverlap,
@@ -142,7 +143,7 @@ test('non-Tauri browser fallback supports fetchHubState, fetchTelemetry, and lis
   const unlisten = await listenTauriEvent('telemetry-updated', () => {});
   assert.equal(typeof unlisten, 'function');
   unlisten();
-  assert.equal(APP_VERSION, 'v1.2.4');
+  assert.equal(APP_VERSION, 'v1.2.5');
   await mouseApi.setOverlayBatteryHover(true);
   await mouseApi.setOverlayBatteryHover(false);
 });
@@ -248,35 +249,43 @@ test('Desktop Overlay defaults, auto-arrange presets, popover directions, and li
   assert.equal(def.bgColor, '#0E0E11');
   assert.equal(def.textColor, '#F4F4F6');
   assert.equal(def.showBorder, true);
-  assert.equal(def.frameWidth, 280);
-  assert.equal(def.frameHeight, 124);
+  assert.equal(def.frameWidth, 162);
+  assert.equal(def.frameHeight, 84);
   assert.equal(def.tiles.length, 6);
 
   // Auto-arrange row / column / grid-2 shrinks frame tightly to enabled tiles
   const partialTiles = def.tiles.map((t, i) => ({ ...t, enabled: i < 3 }));
   const rowLayout = autoArrangeOverlayTiles(partialTiles, 'row');
-  assert.equal(rowLayout.frameHeight, 48);
-  assert.ok(rowLayout.frameWidth > 350);
+  assert.equal(rowLayout.frameHeight, 28);
+  assert.equal(rowLayout.frameWidth, 244);
 
   const colLayout = autoArrangeOverlayTiles(partialTiles, 'column');
-  assert.equal(colLayout.frameWidth, 144);
-  assert.equal(colLayout.frameHeight, 124);
+  assert.equal(colLayout.frameWidth, 80);
+  assert.equal(colLayout.frameHeight, 84);
 
   const gridLayout = autoArrangeOverlayTiles(partialTiles, 'grid-2');
-  assert.equal(gridLayout.frameWidth, 280);
-  assert.equal(gridLayout.frameHeight, 86);
+  assert.equal(gridLayout.frameWidth, 162);
+  assert.equal(gridLayout.frameHeight, 56);
 
-  // Normalize clamps invalid/out-of-bounds values gracefully
+  // Real-size clamping allows reaching exact 0px edges for compact tiles
+  assert.deepEqual(clampOverlayTilePos(-12, -8, 120, 40, 52, 18), { x: 0, y: 0 });
+  assert.deepEqual(clampOverlayTilePos(999, 999, 120, 40, 52, 18), { x: 68, y: 22 });
+
+  // Normalize clamps invalid/out-of-bounds values gracefully and honors 48x24 min frame
   const norm = normalizeOverlayConfig({
     opacity: 0.01,
     scale: 4.5,
     bgColor: 'not-a-color',
     textColor: '#abc',
+    frameWidth: 48,
+    frameHeight: 24,
   });
   assert.equal(norm.opacity, 0.1);
   assert.equal(norm.scale, 2.0);
   assert.equal(norm.bgColor, '#0E0E11');
   assert.equal(norm.textColor, '#AABBCC');
+  assert.equal(norm.frameWidth, 48);
+  assert.equal(norm.frameHeight, 24);
 
   // Edge-aware popover direction never clips screen edges
   assert.deepEqual(resolveOverlayPopoverDirection('top-right', 100, 0), {
@@ -333,8 +342,19 @@ test('Overlay autoArrange overlap prevention, tight bounds, deviceKind resolutio
   assert.deepEqual(bounds, {
     minX: 40,
     minY: 32,
-    width: 180 + 128 - 40, // 268
-    height: 32,
+    width: 180 + 76 - 40, // 216
+    height: 24,
+  });
+
+  const measuredBounds = getEnabledTilesBounds(twoTiles, {
+    battery: { width: 52, height: 18 },
+    dpi: { width: 64, height: 18 },
+  });
+  assert.deepEqual(measuredBounds, {
+    minX: 40,
+    minY: 32,
+    width: 180 + 64 - 40, // 204
+    height: 18,
   });
 
   // Device kind detection
