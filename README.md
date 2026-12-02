@@ -36,13 +36,15 @@ Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant on
 - Customize **Opacity**, **Scale**, **Tile Background ON/OFF (transparent mode)**, **Text Color**, and **Border ON/OFF** (border automatically matches text color).
 - **Locked (Click-Through)** mode passes clicks straight through to your game; **Unlocked** mode clips the Win32 hitbox strictly to enabled tiles (`SetWindowRgn`), letting you click `DPI / Hz / Mode / Profile` and hover `Battery` for runtime / charge ETA without blocking empty desktop space.
 
-### Real-Hardware Calibrated Virtual BMS (V16)
+### Real-Hardware Calibrated Virtual BMS (V16) & Per-Mouse Specs
 - Continuously adapts remaining runtime to your personal active/idle ratio and polling rate.
-- Learns real battery capacity (Kalman filter) and USB charging speed (Charge ETA) automatically.
+- Learns real battery capacity (Kalman filter) and USB charging speed (Charge ETA) automatically, with **isolated per-mouse BMS state files** so swapping mice on the same PC never mixes learning data.
+- **Per-Mouse Spec Profiles (`specs/<device>.json`)**: Automatically fetches only the hardware & battery spec for your currently connected mouse (with built-in offline fallback).
 
-### App & Mouse Guides + Auto-Updates
+### App & Mouse Guides, Auto-Updates & Anonymous Battery Telemetry
 - **Dual Built-in Guide**: Includes both an **App Guide** and a **Per-Mouse Hardware Guide** that automatically matches your connected mouse.
 - **Auto-Update Notifications**: Automatically checks GitHub Releases for new versions (toggleable ON/OFF in `Settings → App Updates`) with one-click check & update.
+- **Anonymous Battery Telemetry (Enabled by Default, Toggleable Anytime)**: Periodically sends strictly anonymous aggregate battery/BMS metrics (device model, polling rate, performance mode, language, app & firmware version, learned capacity mAh, average current mA, remaining hours) to improve community battery specs. **Zero personal data** (no IP storage, PC name, username, serial number, keystrokes, or cursor coordinates) is ever collected, and you can turn it **OFF** anytime in `Settings → System`.
 - **Bilingual UI**: Switch between **English** and **Japanese** anytime in `Settings → Language`.
 
 ---
@@ -83,9 +85,10 @@ Released under the [MIT License](./LICENSE).
 ## 主な機能
 
 - **自由配置デスクトップオーバーレイ**: 好きなモニターの 4 隅またはミニマップ上の自由位置に配置可能。4 隅リサイズ・自動配列（重なり防止）・不透明度・サイズ・タイル背景 ON/OFF（透明背景）・文字色・枠線 ON/OFF に対応。固定（クリック透過）／解除（タイル本体のみクリック反応＆バッテリーホバーで残り時間/充電予想時間表示）を切り替え可能。
-- **自動学習つき仮想 BMS（V16）**: 残り稼働時間・充電完了予想時間（Charge ETA）・個体容量・SOH 劣化度を自動学習。
+- **自動学習つき仮想 BMS（V16）＆ 機種別スペック自動取得**: 残り稼働時間・充電完了予想時間（Charge ETA）・個体容量・SOH 劣化度を自動学習。接続中のマウス1機種分のバッテリー仕様（`specs/<device>.json`）のみを自動取得（オフライン時は内蔵スペック）し、学習データも機種別ファイルに分離されるため複数マウスを繋ぎ替えても混ざりません。
 - **アプリガイド ＆ マウス別ガイド**: 接続中のマウスに合わせた専用ガイドとアプリ共通ガイドを内蔵。
 - **最新バージョン確認 ＆ アップデート通知**: GitHub Releases の新バージョンを自動チェックして通知（ON/OFF 可能）。
+- **匿名バッテリー計測データの提供（初期値 ON・いつでも OFF 可能）**: 機種別のバッテリー予測精度を高めるため、匿名統計（機種ID・ポーリングレート・動作モード・言語・アプリ/FW バージョン・学習容量 mAh・平均消費電流 mA・残り時間）のみを送信します。PC名・ユーザー名・シリアル番号・キー入力・カーソル座標などの個人情報は一切送信せず、`設定 → システム` からいつでも OFF にできます。
 
 ## 免責事項・ライセンス
 

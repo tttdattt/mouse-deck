@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "deviceKind": "lamzu-maya",
+  "displayName": "LAMZU MAYA",
+  "vendorId": "0x37B0",
+  "sensor": "PAW3395",
+  "batteryCapacityMah": 250,
+  "officialMaxHours1000Hz": 80.0,
+  "communityMaxHours1000Hz": 72.0,
+  "maxHoursAt100Pct": 85.0,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 1000,
+  "maxDpi": 30000,
+  "supportsHyperMode": true,
+  "supports20kFps": true,
+  "supportsOnboardMacros": true,
+  "calibrationSource": "EmpiricalCalibrated (V16 Real-Hardware Log)",
+  "notes": "Original LAMZU MAYA (OG / V1) calibrated against real-hardware discharge & charge logs."
+}

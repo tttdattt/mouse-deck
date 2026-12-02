@@ -113,6 +113,16 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
             tag: '設定 → 通知',
             body: '有線充電中は満充電までの残り時間を予測します。「設定 → 通知 → バッテリー通知」を展開すると、低残量通知・満充電通知に加え、任意の目標残量（50〜99%）までの充電時間予測と通知を管理できます。',
           },
+          {
+            heading: '接続マウスのスペック自動取得',
+            tag: 'オンライン同期 · オフライン対応',
+            body: '接続中のマウス 1 機種分のスペック定義を自動で取得し、バッテリー残量や残り駆動時間の予測モデルへ反映します。オフライン環境でもアプリ内蔵のスペック定義でそのまま動作します。',
+          },
+          {
+            heading: '匿名バッテリーデータの提供',
+            tag: '設定 → システム · デフォルト オン',
+            body: '機種ごとのバッテリー予測精度を向上させるため、匿名化されたバッテリー統計（機種 ID・ポーリングレート・学習容量 mAh・平均消費電流 mA・残り時間・FW 版）のみを送信します（初期設定はオン）。PC 名・ユーザー名・IP・キー入力などの個人情報は一切送信せず、「設定 → システム」からいつでもオフにできます。',
+          },
         ],
       },
       {
@@ -284,6 +294,16 @@ function buildGuideContent(lang: Language, deviceKind: DeviceKind): GuideLocaleC
           heading: 'Wired Charge ETA, Alerts & Target Charge',
           tag: 'Settings → Notifications',
           body: 'While charging via USB, Virtual BMS forecasts remaining time to full charge. Expand Battery Notifications under Settings → Notifications to configure Low Battery, Full Charge, and custom Target Charge (50%–99%) alerts and ETA.',
+        },
+        {
+          heading: 'Automatic Mouse Spec Sync',
+          tag: 'Online Sync · Offline Ready',
+          body: 'Automatically retrieves the hardware spec definition for your currently connected mouse model and applies it to battery and runtime forecasts. When offline, the app seamlessly runs on its built-in spec definitions.',
+        },
+        {
+          heading: 'Anonymous Battery Telemetry',
+          tag: 'Settings → System · On by Default',
+          body: 'Enabled by default to improve per-model battery prediction accuracy by sharing only anonymous battery statistics (model ID, polling rate, learned capacity in mAh, average current draw in mA, remaining runtime, and firmware version). Zero personal data (no PC name, username, IP address, or keystrokes) is ever sent, and you can turn it off anytime under Settings → System.',
         },
       ],
     },

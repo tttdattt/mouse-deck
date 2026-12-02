@@ -349,6 +349,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   const updateNotifyEnabled = settings.updateNotify !== false;
+  const telemetryOptInEnabled = settings.telemetryOptIn !== false;
   const clampedLowThreshold = Math.min(99, Math.max(1, Math.round(settings.lowBatteryThreshold)));
   const clampedChargeTarget = Math.min(99, Math.max(50, Math.round(settings.chargeTargetPct ?? 80)));
 
@@ -1243,6 +1244,29 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 </motion.div>
               )}
             </AnimatePresence>
+          </div>
+
+          {/* 匿名バッテリーデータの提供（デフォルト ON） */}
+          <div className="py-5 flex items-center justify-between gap-8">
+            <div className="flex items-center gap-2">
+              <span className="text-base font-medium text-[#F4F4F6]">
+                {t.settings.telemetryOptInTitle}
+              </span>
+              <HelpTooltip
+                text={t.settings.help.telemetryOptIn}
+                label={t.settings.telemetryOptInTitle}
+              />
+            </div>
+            <SwitchControl
+              checked={telemetryOptInEnabled}
+              label={t.settings.telemetryOptInTitle}
+              onLabel={t.common.on}
+              offLabel={t.common.off}
+              onToggle={() =>
+                onUpdateSettings({ telemetryOptIn: !telemetryOptInEnabled })
+              }
+              testId="telemetry-opt-in-switch"
+            />
           </div>
 
           {/* デバイス情報 */}

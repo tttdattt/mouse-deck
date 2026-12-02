@@ -21,9 +21,6 @@ mod win_rgn {
     const WS_VISIBLE: u32 = 0x1000_0000;
     const WS_CLIPSIBLINGS: u32 = 0x0400_0000;
     const WS_CLIPCHILDREN: u32 = 0x0200_0000;
-    const SWP_NOSIZE: u32 = 0x0001;
-    const SWP_NOMOVE: u32 = 0x0002;
-    const SWP_NOZORDER: u32 = 0x0004;
     const SWP_NOACTIVATE: u32 = 0x0010;
     const SWP_FRAMECHANGED: u32 = 0x0020;
 
@@ -56,25 +53,34 @@ mod win_rgn {
     }
 
     /// Force pure `WS_POPUP` style (no `WS_CAPTION`, no `WS_THICKFRAME`, no `WS_BORDER`)
-    /// so Windows can NEVER render a classic Aero/Basic titlebar or window frame when
-    /// `SetWindowRgn` is applied or cleared.
-    pub fn enforce_pure_popup_style(hwnd: *mut c_void) {
+    /// and apply exact physical monitor bounds in one atomic `SetWindowPos` call so
+    /// Windows DWM can never draw a classic titlebar and WebView2 never drifts past the monitor edge.
+    pub fn enforce_pure_popup_bounds(
+        hwnd: *mut c_void,
+        phys_x: i32,
+        phys_y: i32,
+        phys_w: i32,
+        phys_h: i32,
+    ) {
+        const HWND_TOPMOST: isize = -1;
         unsafe {
             let current = GetWindowLongW(hwnd, GWL_STYLE) as u32;
             let desired =
                 WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | (current & WS_VISIBLE);
+            let mut flags = SWP_NOACTIVATE;
             if current != desired {
                 SetWindowLongW(hwnd, GWL_STYLE, desired as i32);
-                SetWindowPos(
-                    hwnd as isize,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
-                );
+                flags |= SWP_FRAMECHANGED;
             }
+            SetWindowPos(
+                hwnd as isize,
+                HWND_TOPMOST,
+                phys_x,
+                phys_y,
+                phys_w,
+                phys_h,
+                flags,
+            );
         }
     }
 
@@ -244,7 +250,13 @@ pub fn sync_overlay_window_with_hover(
     #[cfg(windows)]
     if let Ok(hwnd) = win.hwnd() {
         let raw_hwnd = hwnd.0 as *mut core::ffi::c_void;
-        win_rgn::enforce_pure_popup_style(raw_hwnd);
+        win_rgn::enforce_pure_popup_bounds(
+            raw_hwnd,
+            phys_x,
+            phys_y,
+            phys_w as i32,
+            phys_h as i32,
+        );
     }
 
     let _ = win.set_always_on_top(true);

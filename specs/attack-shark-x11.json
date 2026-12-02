@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "deviceKind": "attack-shark-x11",
+  "displayName": "Attack Shark X11",
+  "vendorId": "0x1D57",
+  "sensor": "PAW3311",
+  "batteryCapacityMah": 300,
+  "officialMaxHours1000Hz": 65.0,
+  "communityMaxHours1000Hz": 55.0,
+  "maxHoursAt100Pct": 65.0,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "maxDpi": 22000,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsOnboardMacros": false,
+  "calibrationSource": "Official Spec (300 mAh / up to 65h) + Community Baseline",
+  "notes": "Attack Shark X11 (PAW3311, 300 mAh, 125-1000Hz wireless/wired)."
+}

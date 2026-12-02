@@ -39,7 +39,7 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.2.5';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.3.0';
 
 export interface AppUpdateInfo {
   available: boolean;
@@ -371,6 +371,7 @@ export function getInitialHubState(): MouseHubState {
       autoStart: true,
       autoStartMode: 'tray',
       updateNotify: true,
+      telemetryOptIn: true,
       lowBatteryNotify: true,
       lowBatteryThreshold: 20,
       fullBatteryNotify: true,

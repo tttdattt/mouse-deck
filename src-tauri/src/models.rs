@@ -294,6 +294,8 @@ pub struct DeviceSettings {
     pub charge_target_pct: u8,
     #[serde(default = "default_true", rename = "updateNotify", alias = "updateNotifyEnabled")]
     pub update_notify_enabled: bool,
+    #[serde(default = "default_true")]
+    pub telemetry_opt_in: bool,
     #[serde(default = "default_language")]
     pub language: String,
     #[serde(default)]
@@ -320,6 +322,7 @@ impl Default for DeviceSettings {
             charge_target_enabled: false,
             charge_target_pct: default_charge_target_pct(),
             update_notify_enabled: true,
+            telemetry_opt_in: true,
             language: default_language(),
             overlay: Some(OverlayConfig::default()),
             mouse_fw_version: "0.0.0.0".to_string(),
