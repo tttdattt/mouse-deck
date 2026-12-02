@@ -5,7 +5,7 @@ import {
   DeviceSettings,
   MouseTelemetry,
 } from '../types/mouse';
-import { mouseApi } from '../services/mouseApi';
+import { mouseApi, resolveDeviceKind } from '../services/mouseApi';
 import {
   formatChargeMinutes,
   formatDurationHms,
@@ -27,6 +27,7 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
 }) => {
   const { lang, t } = useI18n();
   const [snapshot, setSnapshot] = useState<BmsUsageSnapshot | null>(null);
+  const isX11 = resolveDeviceKind(telemetry) === 'attack-shark-x11';
 
   useEffect(() => {
     let mounted = true;
@@ -102,10 +103,15 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
   const currentDrawMaText = isFiniteNum(telemetry.currentDrawMa)
     ? `${telemetry.currentDrawMa.toFixed(2)} mA`
     : '--';
-  const sensorPowerStateText =
+  const rawSensorPowerState =
     typeof telemetry.sensorPowerState === 'string' && telemetry.sensorPowerState.trim().length > 0
-      ? telemetry.sensorPowerState
-      : '--';
+      ? telemetry.sensorPowerState.trim()
+      : '';
+  const sensorPowerStateText = rawSensorPowerState
+    ? isX11
+      ? rawSensorPowerState.replace(/\s*(8K|20K|HYPER|·)+/gi, '').trim() || '--'
+      : rawSensorPowerState
+    : '--';
   const batteryHealthPct = telemetry.batteryHealthPct;
   const batteryHealthStatus = telemetry.batteryHealthStatus ?? 'Uncalibrated';
   const hasValidSoh =
@@ -186,20 +192,23 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
   const activeDpiText = isFiniteNum(snapshot?.activeDpi) ? String(snapshot!.activeDpi) : '--';
   const pollingRateSummaryText =
     snapshot && isFiniteNum(snapshot.cfgHz)
-      ? `${snapshot.cfgHz} Hz · ${
-          snapshot.fps20k
-            ? t.battery.pollingModeTag.fps20k
-            : snapshot.hyperMode
-              ? t.battery.pollingModeTag.hyper
-              : t.battery.pollingModeTag.normal
-        }`
+      ? isX11
+        ? `${snapshot.cfgHz} Hz`
+        : `${snapshot.cfgHz} Hz · ${
+            snapshot.fps20k
+              ? t.battery.pollingModeTag.fps20k
+              : snapshot.hyperMode
+                ? t.battery.pollingModeTag.hyper
+                : t.battery.pollingModeTag.normal
+          }`
       : '--';
 
   const currentLogFileText = snapshot?.currentDate
     ? `bms_ticks_${snapshot.currentDate}.csv`
     : '--';
   const logDirText = snapshot?.logDir || '--';
-  const bands = snapshot?.bands ?? [];
+  const rawBands = snapshot?.bands ?? [];
+  const bands = isX11 ? rawBands.filter((b) => b.key === 'LowHzStd') : rawBands;
 
   return (
     <section className="py-10 xl:py-12 space-y-14 xl:space-y-16">

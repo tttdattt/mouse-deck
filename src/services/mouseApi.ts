@@ -39,7 +39,7 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.3.2';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.3.3';
 
 export interface AppUpdateInfo {
   available: boolean;
@@ -62,12 +62,13 @@ export function resolveDeviceKind(
 }
 
 /**
- * Clamps and snaps any numeric DPI input to valid LAMZU Maya Aurora hardware bounds:
- * 50..30000 DPI in 50 DPI increments.
+ * Clamps and snaps any numeric DPI input to valid device hardware bounds:
+ * 50..maxDpi (default 30000; 22000 for Attack Shark X11) in 50 DPI increments.
  */
-export function normalizeDpiValue(raw: number): number {
+export function normalizeDpiValue(raw: number, maxDpi: number = 30000): number {
+  const safeMax = Number.isFinite(maxDpi) ? Math.max(50, Math.round(maxDpi / 50) * 50) : 30000;
   if (!Number.isFinite(raw)) return 800;
-  const clamped = Math.min(30000, Math.max(50, raw));
+  const clamped = Math.min(safeMax, Math.max(50, raw));
   return Math.round(clamped / 50) * 50;
 }
 

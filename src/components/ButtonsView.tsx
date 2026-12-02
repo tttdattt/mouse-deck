@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BottomDpiBtnFunc,
@@ -14,7 +14,11 @@ import {
   ProfileConfig,
   ShortCutFuncType,
 } from '../types/mouse';
-import { normalizeDpiValue, validateMainButtonAssignment } from '../services/mouseApi';
+import {
+  normalizeDpiValue,
+  resolveDeviceKind,
+  validateMainButtonAssignment,
+} from '../services/mouseApi';
 import { Language, translations, useI18n } from '../i18n';
 
 interface ButtonsViewProps {
@@ -133,9 +137,12 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
 }) => {
   const { lang, t } = useI18n();
 
+  const isX11 = telemetry ? resolveDeviceKind(telemetry) === 'attack-shark-x11' : false;
+  const maxDpi = isX11 ? 22000 : 30000;
+
   const svgDeviceLabel = (() => {
     const raw = telemetry?.deviceName || '';
-    if (/x11/i.test(raw) || telemetry?.deviceKind === 'attack-shark-x11') {
+    if (isX11) {
       return 'ATTACK SHARK X11';
     }
     if (/maya/i.test(raw) || telemetry?.deviceKind === 'lamzu-maya') {
@@ -147,11 +154,23 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
   const [mouseViewSide, setMouseViewSide] = useState<'top' | 'bottom'>('top');
   const [hasConstraintError, setHasConstraintError] = useState<boolean>(false);
 
+  useEffect(() => {
+    if (isX11) {
+      setMouseViewSide('top');
+      setSelectedTarget((prev) => (prev === 'btnDPI' ? 'btnLeft' : prev));
+    }
+  }, [isX11]);
+
+  const effectiveTarget: MainButtonId | 'btnDPI' =
+    isX11 && selectedTarget === 'btnDPI' ? 'btnLeft' : selectedTarget;
+  const effectiveMouseViewSide: 'top' | 'bottom' = isX11 ? 'top' : mouseViewSide;
+
   const mainButtons = profile.buttons.main;
   const activeAssignment: ButtonAssignment | null =
-    selectedTarget === 'btnDPI' ? null : mainButtons[selectedTarget];
+    effectiveTarget === 'btnDPI' ? null : mainButtons[effectiveTarget];
 
   const handleSelectTargetButton = (target: MainButtonId | 'btnDPI') => {
+    if (isX11 && target === 'btnDPI') return;
     setSelectedTarget(target);
     setHasConstraintError(false);
     if (target === 'btnDPI') {
@@ -181,7 +200,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
   };
 
   const handleSelectCategory = (cat: ButtonCategory) => {
-    if (selectedTarget === 'btnDPI' || !activeAssignment) return;
+    if (effectiveTarget === 'btnDPI' || !activeAssignment) return;
     const base: ButtonAssignment = {
       ...activeAssignment,
       category: cat,
@@ -203,7 +222,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
       macroExecMode: activeAssignment.macroExecMode || 'Count',
       macroRepeatCount: activeAssignment.macroRepeatCount ?? 1,
     };
-    applyMainAssignment(selectedTarget, base);
+    applyMainAssignment(effectiveTarget, base);
   };
 
   const handleUpdateBottomDpi = (func: BottomDpiBtnFunc) => {
@@ -233,16 +252,16 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                 type="button"
                 onClick={() => {
                   setMouseViewSide('top');
-                  if (selectedTarget === 'btnDPI') setSelectedTarget('btnLeft');
+                  if (effectiveTarget === 'btnDPI') setSelectedTarget('btnLeft');
                 }}
                 className={`relative py-2 font-medium cursor-pointer transition-colors ${
-                  mouseViewSide === 'top'
+                  effectiveMouseViewSide === 'top'
                     ? 'text-[#FF5500]'
                     : 'text-[#8E8E96] hover:text-[#F4F4F6]'
                 }`}
               >
                 {t.buttons.topSideTab}
-                {mouseViewSide === 'top' && (
+                {effectiveMouseViewSide === 'top' && (
                   <motion.span
                     layoutId="mouse-view-side-indicator"
                     transition={{ type: 'spring', stiffness: 440, damping: 36 }}
@@ -250,33 +269,35 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                   />
                 )}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMouseViewSide('bottom');
-                  setSelectedTarget('btnDPI');
-                }}
-                className={`relative py-2 font-medium cursor-pointer transition-colors ${
-                  mouseViewSide === 'bottom'
-                    ? 'text-[#FF5500]'
-                    : 'text-[#8E8E96] hover:text-[#F4F4F6]'
-                }`}
-              >
-                {t.buttons.bottomSideTab}
-                {mouseViewSide === 'bottom' && (
-                  <motion.span
-                    layoutId="mouse-view-side-indicator"
-                    transition={{ type: 'spring', stiffness: 440, damping: 36 }}
-                    className="absolute -bottom-[1px] left-0 right-0 h-[1.5px] bg-[#FF5500] pointer-events-none"
-                  />
-                )}
-              </button>
+              {!isX11 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMouseViewSide('bottom');
+                    setSelectedTarget('btnDPI');
+                  }}
+                  className={`relative py-2 font-medium cursor-pointer transition-colors ${
+                    effectiveMouseViewSide === 'bottom'
+                      ? 'text-[#FF5500]'
+                      : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                  }`}
+                >
+                  {t.buttons.bottomSideTab}
+                  {effectiveMouseViewSide === 'bottom' && (
+                    <motion.span
+                      layoutId="mouse-view-side-indicator"
+                      transition={{ type: 'spring', stiffness: 440, damping: 36 }}
+                      className="absolute -bottom-[1px] left-0 right-0 h-[1.5px] bg-[#FF5500] pointer-events-none"
+                    />
+                  )}
+                </button>
+              )}
             </div>
           </div>
 
           <div className="py-2 flex flex-col items-center">
             <AnimatePresence mode="wait" initial={false}>
-              {mouseViewSide === 'top' ? (
+              {effectiveMouseViewSide === 'top' ? (
                 <motion.svg
                   key="mouse-top-svg"
                   initial={{ opacity: 0, y: 6 }}
@@ -411,16 +432,16 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                          L 178 75
                          C 178 69.5, 182.5 66.5, 188.5 66
                          Z"
-                      fill={selectedTarget === 'btnLeft' ? 'rgba(255,85,0,0.16)' : 'transparent'}
-                      stroke={selectedTarget === 'btnLeft' ? '#FF5500' : 'transparent'}
+                      fill={effectiveTarget === 'btnLeft' ? 'rgba(255,85,0,0.16)' : 'transparent'}
+                      stroke={effectiveTarget === 'btnLeft' ? '#FF5500' : 'transparent'}
                       strokeWidth="1.3"
                     />
                     <circle
                       cx="146"
                       cy="106"
                       r="4.5"
-                      fill={selectedTarget === 'btnLeft' ? '#FF5500' : '#111113'}
-                      stroke={selectedTarget === 'btnLeft' ? '#FF5500' : 'rgba(255,255,255,0.65)'}
+                      fill={effectiveTarget === 'btnLeft' ? '#FF5500' : '#111113'}
+                      stroke={effectiveTarget === 'btnLeft' ? '#FF5500' : 'rgba(255,255,255,0.65)'}
                       strokeWidth="1.4"
                     />
                     <line
@@ -428,13 +449,13 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                       y1="106"
                       x2="82"
                       y2="106"
-                      stroke={selectedTarget === 'btnLeft' ? '#FF5500' : 'rgba(255,255,255,0.22)'}
+                      stroke={effectiveTarget === 'btnLeft' ? '#FF5500' : 'rgba(255,255,255,0.22)'}
                       strokeWidth="1"
                     />
                     <text
                       x="12"
                       y="110"
-                      fill={selectedTarget === 'btnLeft' ? '#FF5500' : '#A1A1AA'}
+                      fill={effectiveTarget === 'btnLeft' ? '#FF5500' : '#A1A1AA'}
                       fontSize="11"
                     >
                       {t.buttons.svgLabels.btnLeft}
@@ -466,16 +487,16 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                          L 202 75
                          C 202 69.5, 197.5 66.5, 191.5 66
                          Z"
-                      fill={selectedTarget === 'btnRight' ? 'rgba(255,85,0,0.16)' : 'transparent'}
-                      stroke={selectedTarget === 'btnRight' ? '#FF5500' : 'transparent'}
+                      fill={effectiveTarget === 'btnRight' ? 'rgba(255,85,0,0.16)' : 'transparent'}
+                      stroke={effectiveTarget === 'btnRight' ? '#FF5500' : 'transparent'}
                       strokeWidth="1.3"
                     />
                     <circle
                       cx="234"
                       cy="106"
                       r="4.5"
-                      fill={selectedTarget === 'btnRight' ? '#FF5500' : '#111113'}
-                      stroke={selectedTarget === 'btnRight' ? '#FF5500' : 'rgba(255,255,255,0.65)'}
+                      fill={effectiveTarget === 'btnRight' ? '#FF5500' : '#111113'}
+                      stroke={effectiveTarget === 'btnRight' ? '#FF5500' : 'rgba(255,255,255,0.65)'}
                       strokeWidth="1.4"
                     />
                     <line
@@ -483,13 +504,13 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                       y1="106"
                       x2="294"
                       y2="106"
-                      stroke={selectedTarget === 'btnRight' ? '#FF5500' : 'rgba(255,255,255,0.22)'}
+                      stroke={effectiveTarget === 'btnRight' ? '#FF5500' : 'rgba(255,255,255,0.22)'}
                       strokeWidth="1"
                     />
                     <text
                       x="300"
                       y="110"
-                      fill={selectedTarget === 'btnRight' ? '#FF5500' : '#A1A1AA'}
+                      fill={effectiveTarget === 'btnRight' ? '#FF5500' : '#A1A1AA'}
                       fontSize="11"
                     >
                       {t.buttons.svgLabels.btnRight}
@@ -507,8 +528,8 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                       width="19"
                       height="57"
                       rx="6.5"
-                      fill={selectedTarget === 'btnMiddle' ? 'rgba(255,85,0,0.24)' : '#202026'}
-                      stroke={selectedTarget === 'btnMiddle' ? '#FF5500' : 'rgba(255,255,255,0.72)'}
+                      fill={effectiveTarget === 'btnMiddle' ? 'rgba(255,85,0,0.24)' : '#202026'}
+                      stroke={effectiveTarget === 'btnMiddle' ? '#FF5500' : 'rgba(255,255,255,0.72)'}
                       strokeWidth="1.35"
                     />
                     {/* 実機ラバーホイールの緩やかなトレッドパターン */}
@@ -522,13 +543,13 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                       y1="82"
                       x2="294"
                       y2="60"
-                      stroke={selectedTarget === 'btnMiddle' ? '#FF5500' : 'rgba(255,255,255,0.22)'}
+                      stroke={effectiveTarget === 'btnMiddle' ? '#FF5500' : 'rgba(255,255,255,0.22)'}
                       strokeWidth="1"
                     />
                     <text
                       x="300"
                       y="64"
-                      fill={selectedTarget === 'btnMiddle' ? '#FF5500' : '#A1A1AA'}
+                      fill={effectiveTarget === 'btnMiddle' ? '#FF5500' : '#A1A1AA'}
                       fontSize="11"
                     >
                       {t.buttons.svgLabels.btnMiddle}
@@ -547,8 +568,8 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                          C 110.0 168, 110.4 172, 111.3 173.4
                          L 113.5 174.5
                          Z"
-                      fill={selectedTarget === 'btnForward' ? '#FF5500' : '#A1A1AA'}
-                      stroke={selectedTarget === 'btnForward' ? '#FF5500' : 'rgba(255,255,255,0.6)'}
+                      fill={effectiveTarget === 'btnForward' ? '#FF5500' : '#A1A1AA'}
+                      stroke={effectiveTarget === 'btnForward' ? '#FF5500' : 'rgba(255,255,255,0.6)'}
                       strokeWidth="1"
                       strokeLinejoin="round"
                     />
@@ -557,13 +578,13 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                       y1="153"
                       x2="82"
                       y2="168"
-                      stroke={selectedTarget === 'btnForward' ? '#FF5500' : 'rgba(255,255,255,0.22)'}
+                      stroke={effectiveTarget === 'btnForward' ? '#FF5500' : 'rgba(255,255,255,0.22)'}
                       strokeWidth="1"
                     />
                     <text
                       x="12"
                       y="172"
-                      fill={selectedTarget === 'btnForward' ? '#FF5500' : '#A1A1AA'}
+                      fill={effectiveTarget === 'btnForward' ? '#FF5500' : '#A1A1AA'}
                       fontSize="11"
                     >
                       {t.buttons.svgLabels.btnForward}
@@ -582,8 +603,8 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                          C 111.2 212, 111.5 214.5, 112.1 215.6
                          L 113.1 216.8
                          Z"
-                      fill={selectedTarget === 'btnBack' ? '#FF5500' : '#A1A1AA'}
-                      stroke={selectedTarget === 'btnBack' ? '#FF5500' : 'rgba(255,255,255,0.6)'}
+                      fill={effectiveTarget === 'btnBack' ? '#FF5500' : '#A1A1AA'}
+                      stroke={effectiveTarget === 'btnBack' ? '#FF5500' : 'rgba(255,255,255,0.6)'}
                       strokeWidth="1"
                       strokeLinejoin="round"
                     />
@@ -592,13 +613,13 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                       y1="198"
                       x2="82"
                       y2="212"
-                      stroke={selectedTarget === 'btnBack' ? '#FF5500' : 'rgba(255,255,255,0.22)'}
+                      stroke={effectiveTarget === 'btnBack' ? '#FF5500' : 'rgba(255,255,255,0.22)'}
                       strokeWidth="1"
                     />
                     <text
                       x="12"
                       y="216"
-                      fill={selectedTarget === 'btnBack' ? '#FF5500' : '#A1A1AA'}
+                      fill={effectiveTarget === 'btnBack' ? '#FF5500' : '#A1A1AA'}
                       fontSize="11"
                     >
                       {t.buttons.svgLabels.btnBack}
@@ -742,15 +763,15 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                       cx="190"
                       cy="132"
                       r="9.5"
-                      fill={selectedTarget === 'btnDPI' ? 'rgba(255,85,0,0.24)' : '#202026'}
-                      stroke={selectedTarget === 'btnDPI' ? '#FF5500' : 'rgba(255,255,255,0.7)'}
+                      fill={effectiveTarget === 'btnDPI' ? 'rgba(255,85,0,0.24)' : '#202026'}
+                      stroke={effectiveTarget === 'btnDPI' ? '#FF5500' : 'rgba(255,255,255,0.7)'}
                       strokeWidth="1.6"
                     />
                     <circle
                       cx="190"
                       cy="132"
                       r="3.2"
-                      fill={selectedTarget === 'btnDPI' ? '#FF5500' : '#A1A1AA'}
+                      fill={effectiveTarget === 'btnDPI' ? '#FF5500' : '#A1A1AA'}
                     />
                     <line
                       x1="200"
@@ -812,7 +833,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
             </div>
             <div className="divide-y divide-white/[0.08]">
               {MAIN_BUTTON_IDS.map((item) => {
-                const isSelected = selectedTarget === item.id;
+                const isSelected = effectiveTarget === item.id;
                 const currentAssign = mainButtons[item.id];
                 const meta = t.buttons.mainButtons[item.id];
                 return (
@@ -852,47 +873,49 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                 );
               })}
 
-              {/* 底面 DPI ボタン行 */}
-              <button
-                type="button"
-                onClick={() => handleSelectTargetButton('btnDPI')}
-                className="w-full py-4 flex items-center justify-between gap-4 text-left group cursor-pointer focus-visible:outline-none active:scale-[0.995] transition-transform"
-              >
-                <div className="flex items-center gap-4">
-                  <span
-                    className={`w-1.5 h-4 transition-colors duration-150 ${
-                      selectedTarget === 'btnDPI' ? 'bg-[#FF5500]' : 'bg-white/10 group-hover:bg-white/30'
-                    }`}
-                  />
-                  <span className="font-mono text-xs text-[#8E8E96]">{t.buttons.bottomBadge}</span>
-                  <div>
-                    <div
-                      className={`text-sm font-medium transition-colors ${
-                        selectedTarget === 'btnDPI' ? 'text-[#F4F4F6]' : 'text-[#F4F4F6]/85'
+              {/* 底面 DPI ボタン行（MAYA のみ） */}
+              {!isX11 && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectTargetButton('btnDPI')}
+                  className="w-full py-4 flex items-center justify-between gap-4 text-left group cursor-pointer focus-visible:outline-none active:scale-[0.995] transition-transform"
+                >
+                  <div className="flex items-center gap-4">
+                    <span
+                      className={`w-1.5 h-4 transition-colors duration-150 ${
+                        effectiveTarget === 'btnDPI' ? 'bg-[#FF5500]' : 'bg-white/10 group-hover:bg-white/30'
                       }`}
-                    >
-                      {t.buttons.bottomDpiName}
+                    />
+                    <span className="font-mono text-xs text-[#8E8E96]">{t.buttons.bottomBadge}</span>
+                    <div>
+                      <div
+                        className={`text-sm font-medium transition-colors ${
+                          effectiveTarget === 'btnDPI' ? 'text-[#F4F4F6]' : 'text-[#F4F4F6]/85'
+                        }`}
+                      >
+                        {t.buttons.bottomDpiName}
+                      </div>
+                      <div className="text-xs text-[#8E8E96]">{t.buttons.bottomDpiSub}</div>
                     </div>
-                    <div className="text-xs text-[#8E8E96]">{t.buttons.bottomDpiSub}</div>
                   </div>
-                </div>
 
-                <div className="font-mono tabular-nums text-xs text-right">
-                  <span
-                    className={`transition-colors ${selectedTarget === 'btnDPI' ? 'text-[#FF5500]' : 'text-[#F4F4F6]'}`}
-                  >
-                    {t.buttons.bottomDpiOptions[profile.buttons.btnDPI]?.label ||
-                      profile.buttons.btnDPI}
-                  </span>
-                </div>
-              </button>
+                  <div className="font-mono tabular-nums text-xs text-right">
+                    <span
+                      className={`transition-colors ${effectiveTarget === 'btnDPI' ? 'text-[#FF5500]' : 'text-[#F4F4F6]'}`}
+                    >
+                      {t.buttons.bottomDpiOptions[profile.buttons.btnDPI]?.label ||
+                        profile.buttons.btnDPI}
+                    </span>
+                  </div>
+                </button>
+              )}
             </div>
           </div>
 
           {/* 選択中ボタンの詳細設定パネル（連続アニメーションで切替・展開） */}
           <div className="pt-2">
             <AnimatePresence mode="wait" initial={false}>
-              {selectedTarget === 'btnDPI' ? (
+              {effectiveTarget === 'btnDPI' ? (
                 <motion.div
                   key="bottom-dpi-panel"
                   initial={{ opacity: 0, y: 6 }}
@@ -948,7 +971,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                   >
                     <div className="flex items-baseline justify-between gap-4">
                       <h3 className="text-sm font-medium text-[#F4F4F6]">
-                        {t.buttons.assignPanelTitle(t.buttons.mainButtons[selectedTarget].name)}
+                        {t.buttons.assignPanelTitle(t.buttons.mainButtons[effectiveTarget].name)}
                       </h3>
                       <span className="inline-block min-w-[140px] text-right text-xs text-[#8E8E96]">
                         {t.buttons.categoryPrefix}: {currentCategoryLabel}
@@ -1002,7 +1025,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                   key={mfVal}
                                   type="button"
                                   onClick={() =>
-                                    applyMainAssignment(selectedTarget, {
+                                    applyMainAssignment(effectiveTarget, {
                                       ...activeAssignment,
                                       category: 'Mouse',
                                       mouseFunc: mfVal,
@@ -1042,7 +1065,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                 aria-label={t.buttons.xClickCount}
                                 value={activeAssignment.xClickCount ?? 3}
                                 onChange={(e) =>
-                                  applyMainAssignment(selectedTarget, {
+                                  applyMainAssignment(effectiveTarget, {
                                     ...activeAssignment,
                                     xClickCount: Number(e.target.value),
                                   })
@@ -1066,7 +1089,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                 aria-label={t.buttons.xClickInterval}
                                 value={Math.max(10, activeAssignment.xClickIntervalMs ?? 10)}
                                 onChange={(e) =>
-                                  applyMainAssignment(selectedTarget, {
+                                  applyMainAssignment(effectiveTarget, {
                                     ...activeAssignment,
                                     xClickIntervalMs: Math.max(10, Number(e.target.value)),
                                   })
@@ -1097,7 +1120,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                       key={modKey}
                                       type="button"
                                       onClick={() =>
-                                        applyMainAssignment(selectedTarget, {
+                                        applyMainAssignment(effectiveTarget, {
                                           ...activeAssignment,
                                           keyboardModifiers: {
                                             ...currentMods,
@@ -1135,7 +1158,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                   maxLength={12}
                                   value={activeAssignment.keyboardKey || 'E'}
                                   onChange={(e) =>
-                                    applyMainAssignment(selectedTarget, {
+                                    applyMainAssignment(effectiveTarget, {
                                       ...activeAssignment,
                                       keyboardKey: e.target.value.toUpperCase() || 'E',
                                     })
@@ -1157,7 +1180,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                   key={medVal}
                                   type="button"
                                   onClick={() =>
-                                    applyMainAssignment(selectedTarget, {
+                                    applyMainAssignment(effectiveTarget, {
                                       ...activeAssignment,
                                       mediaFunc: medVal,
                                     })
@@ -1188,7 +1211,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                   key={scVal}
                                   type="button"
                                   onClick={() =>
-                                    applyMainAssignment(selectedTarget, {
+                                    applyMainAssignment(effectiveTarget, {
                                       ...activeAssignment,
                                       shortCutFunc: scVal,
                                     })
@@ -1219,7 +1242,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                     key={opVal}
                                     type="button"
                                     onClick={() =>
-                                      applyMainAssignment(selectedTarget, {
+                                      applyMainAssignment(effectiveTarget, {
                                         ...activeAssignment,
                                         dpiOp: opVal,
                                       })
@@ -1253,22 +1276,25 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                   <div className="space-y-3 pt-3">
                                     <div className="flex justify-between text-xs font-mono tabular-nums">
                                       <span className="text-[#8E8E96]">
-                                        {t.buttons.dpiLockValueLabel}
+                                        {t.buttons.dpiLockValueLabel(maxDpi)}
                                       </span>
                                       <span className="inline-block min-w-[92px] text-right text-[#FF5500]">
-                                        {activeAssignment.dpiLockValue ?? 400} DPI
+                                        {Math.min(maxDpi, activeAssignment.dpiLockValue ?? 400)} DPI
                                       </span>
                                     </div>
                                     <input
                                       type="range"
                                       min={50}
-                                      max={30000}
+                                      max={maxDpi}
                                       step={50}
-                                      value={activeAssignment.dpiLockValue ?? 400}
+                                      value={Math.min(maxDpi, activeAssignment.dpiLockValue ?? 400)}
                                       onChange={(e) =>
-                                        applyMainAssignment(selectedTarget, {
+                                        applyMainAssignment(effectiveTarget, {
                                           ...activeAssignment,
-                                          dpiLockValue: normalizeDpiValue(Number(e.target.value)),
+                                          dpiLockValue: normalizeDpiValue(
+                                            Number(e.target.value),
+                                            maxDpi
+                                          ),
                                         })
                                       }
                                       className="industrial-slider w-full"
@@ -1290,7 +1316,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                 aria-label={t.buttons.macroSlotSelectAria}
                                 value={activeAssignment.macroSlotId ?? 1}
                                 onChange={(e) =>
-                                  applyMainAssignment(selectedTarget, {
+                                  applyMainAssignment(effectiveTarget, {
                                     ...activeAssignment,
                                     macroSlotId: Number(e.target.value),
                                   })
@@ -1323,7 +1349,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                       key={mode}
                                       type="button"
                                       onClick={() =>
-                                        applyMainAssignment(selectedTarget, {
+                                        applyMainAssignment(effectiveTarget, {
                                           ...activeAssignment,
                                           macroExecMode: mode,
                                         })
@@ -1366,7 +1392,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                         max={99}
                                         value={activeAssignment.macroRepeatCount ?? 1}
                                         onChange={(e) =>
-                                          applyMainAssignment(selectedTarget, {
+                                          applyMainAssignment(effectiveTarget, {
                                             ...activeAssignment,
                                             macroRepeatCount: Math.min(
                                               99,

@@ -9,7 +9,11 @@ import {
   ProfileConfig,
   ProfileId,
 } from '../types/mouse';
-import { getPollingRatesForConnection, mouseApi } from '../services/mouseApi';
+import {
+  getPollingRatesForConnection,
+  mouseApi,
+  resolveDeviceKind,
+} from '../services/mouseApi';
 import { formatChargeMinutes, formatRemainingHours } from '../utils/formatTime';
 import {
   classifyLiveOverlayLayout,
@@ -95,15 +99,17 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
     typeof telemetry.sensorPowerState === 'string' &&
     telemetry.sensorPowerState.trim().toUpperCase() === 'SLEEP';
 
+  const isX11 = resolveDeviceKind(telemetry) === 'attack-shark-x11';
   const safeStageIdx = Math.min(
     Math.max(0, profile.activeStageIndex),
     Math.max(0, profile.stageCount - 1)
   );
   const activeStage = profile.stages[safeStageIdx] || profile.stages[0];
-  const { active: activePolling } = getPollingRatesForConnection(
+  const { active: baseActivePolling } = getPollingRatesForConnection(
     telemetry.connectionMode,
     profile.performance
   );
+  const activePolling = isX11 ? Math.min(1000, baseActivePolling) : baseActivePolling;
 
   const currentModeText = profile.performance.hyperMode
     ? profile.performance.fps20k
@@ -145,11 +151,18 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
     }
   }
 
-  const enabledTiles = overlay.tiles.filter((tile) => tile.enabled);
-  const tightBounds = getEnabledTilesBounds(overlay.tiles);
+  const effectiveTiles = useMemo(
+    () =>
+      isX11
+        ? overlay.tiles.map((tile) => (tile.id === 'mode' ? { ...tile, enabled: false } : tile))
+        : overlay.tiles,
+    [isX11, overlay.tiles]
+  );
+  const enabledTiles = effectiveTiles.filter((tile) => tile.enabled);
+  const tightBounds = getEnabledTilesBounds(effectiveTiles);
   const liveLayout = useMemo(
-    () => (editorMode ? null : classifyLiveOverlayLayout(overlay.tiles)),
-    [editorMode, overlay.tiles]
+    () => (editorMode ? null : classifyLiveOverlayLayout(effectiveTiles)),
+    [editorMode, effectiveTiles]
   );
 
   const showBackground = overlay.showBackground !== false;

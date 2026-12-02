@@ -89,7 +89,7 @@ function buildWelcomeCopy(
         },
       ],
       footerNote:
-        'アプリ本体の言語は「設定 → 表示言語」からいつでも変更できます。この案内は「設定 → ガイド」から再表示できます。',
+        'アプリ本体の言語変更やこの案内の再表示は、いつでも「設定 → 一般」から行えます。',
       openFullGuide: '詳しいガイドを見る',
       cta: 'はじめる',
     };
@@ -130,7 +130,7 @@ function buildWelcomeCopy(
       },
     ],
     footerNote:
-      'You can change the app language anytime in Settings → Language. Reopen this guide from Settings → Guides.',
+      'You can change the app language or reopen this guide anytime under Settings → General.',
     openFullGuide: 'Open Full Guide',
     cta: 'Get Started',
   };
