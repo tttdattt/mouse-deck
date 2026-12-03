@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { DeviceKind } from '../types/mouse';
-import { Language, useI18n } from '../i18n';
+import { DeviceKind, MouseSpec } from '../types/mouse';
+import { resolveDeviceSpec } from '../services/mouseApi';
+import { Language, translations, useI18n } from '../i18n';
 
 export const ONBOARDED_STORAGE_KEY = 'maya_deck_onboarded';
 
@@ -28,6 +29,7 @@ interface WelcomeModalProps {
   onClose: () => void;
   onOpenFullGuide?: (lang: Language) => void;
   deviceKind?: DeviceKind;
+  deviceSpec?: MouseSpec;
   isDisconnected?: boolean;
 }
 
@@ -48,91 +50,70 @@ interface WelcomeCopy {
 
 function buildWelcomeCopy(
   lang: Language,
-  deviceKind?: DeviceKind,
+  spec: MouseSpec | null,
   isDisconnected?: boolean
 ): WelcomeCopy {
-  const isUnconnected = Boolean(isDisconnected || !deviceKind);
-
-  if (lang === 'ja') {
-    const deviceHighlight = isUnconnected
-      ? {
-          key: 'device' as const,
-          title: '対応マウス（自動判別）',
-          body: '初代 LAMZU MAYA（8K）と Attack Shark X11（PAW3311）を自動判別し、接続したマウスに合わせて設定と専用ガイドを最適化します。',
-        }
-      : deviceKind === 'attack-shark-x11'
-        ? {
-            key: 'device' as const,
-            title: '対応マウス：ATTACK SHARK X11',
-            body: 'PAW3311 センサーおよび 2.4GHz 無線・USB 有線接続に対応。接続中の ATTACK SHARK X11 に最適化した設定を利用できます。',
-          }
-        : {
-            key: 'device' as const,
-            title: '対応マウス：初代 LAMZU MAYA',
-            body: '初代 LAMZU MAYA（8K レシーバー）と実測校正済み（V16）の Virtual BMS に対応。接続中の本体に最適化した設定を利用できます。',
-          };
-
-    return {
-      title: 'MOUSE DECK へようこそ',
-      langSwitchAria: 'ガイドの表示言語',
-      highlights: [
-        deviceHighlight,
-        {
-          key: 'bms-tooltips',
-          title: 'バッテリー診断 ＆ デスクトップオーバーレイ',
-          body: '普段使いで残り時間や充電時間を自動学習し、画面上の好きな位置へ自由配置できるカスタムオーバーレイも搭載しています。',
-        },
-        {
-          key: 'tray-taskbar',
-          title: 'トレイ常駐・タスクバー・自動更新',
-          body: 'ウィンドウを閉じてもトレイ常駐でき、タスクバー表示や最新バージョンの更新通知にも対応しています。',
-        },
-      ],
-      footerNote:
-        'アプリ本体の言語変更やこの案内の再表示は、いつでも「設定 → 一般」から行えます。',
-      openFullGuide: '詳しいガイドを見る',
-      cta: 'はじめる',
-    };
-  }
+  const g = translations[lang].guide;
+  const w = g.welcome;
+  const isUnconnected = Boolean(isDisconnected || !spec);
 
   const deviceHighlight = isUnconnected
     ? {
         key: 'device' as const,
-        title: 'Supported Mice (Auto-Detect)',
-        body: 'Automatically detects Original LAMZU MAYA (8K) and Attack Shark X11 (PAW3311), tailoring controls and hardware guides to your connected mouse.',
+        title: w.unconnectedTitle,
+        body: w.unconnectedBody,
       }
-    : deviceKind === 'attack-shark-x11'
-      ? {
-          key: 'device' as const,
-          title: 'Connected: ATTACK SHARK X11',
-          body: 'Built for PAW3311 sensor tuning and 2.4GHz Wireless / USB Wired operation, tailored specifically for your connected ATTACK SHARK X11.',
+    : (() => {
+        const deviceName = spec!.displayName || 'MOUSE DECK';
+        const minDpi = spec!.minDpi ?? 50;
+        const summaryParts: string[] = [];
+        if (spec!.sensor) summaryParts.push(spec!.sensor);
+        summaryParts.push(
+          `${minDpi.toLocaleString('en-US')}–${spec!.maxDpi.toLocaleString('en-US')} DPI`
+        );
+        summaryParts.push(
+          lang === 'ja'
+            ? `無線最大 ${spec!.maxPollingHzWireless.toLocaleString('en-US')} Hz`
+            : `Up to ${spec!.maxPollingHzWireless.toLocaleString('en-US')} Hz`
+        );
+        if (typeof spec!.batteryCapacityMah === 'number' && spec!.batteryCapacityMah > 0) {
+          summaryParts.push(`${spec!.batteryCapacityMah} mAh`);
         }
-      : {
+        const bmsTier =
+          spec!.bmsCalibrationTier === 'empirical'
+            ? g.bmsTier.empirical
+            : g.bmsTier.specBaseline;
+
+        return {
           key: 'device' as const,
-          title: 'Connected: Original LAMZU MAYA',
-          body: 'Built for Original LAMZU MAYA (8K Receiver) with hardware-calibrated (V16) Virtual BMS tailored to your connected mouse.',
+          title: w.connectedTitle(deviceName),
+          body: w.connectedBody({
+            deviceName,
+            specSummary: summaryParts.join(' · '),
+            bmsTier,
+          }),
         };
+      })();
 
   return {
-    title: 'Welcome to MOUSE DECK',
-    langSwitchAria: 'Guide display language',
+    title: w.title,
+    langSwitchAria: w.langSwitchAria,
     highlights: [
       deviceHighlight,
       {
         key: 'bms-tooltips',
-        title: 'Battery Diagnostics & Desktop Overlay',
-        body: 'Automatically learns remaining runtime and charge ETA through daily use, paired with a customizable desktop overlay you can place anywhere.',
+        title: w.bmsHighlightTitle,
+        body: w.bmsHighlightBody,
       },
       {
         key: 'tray-taskbar',
-        title: 'Tray Resident, Taskbar & Updates',
-        body: 'Stay resident in the system tray when closed, show live telemetry on your taskbar, and receive notifications when new versions release.',
+        title: w.trayHighlightTitle,
+        body: w.trayHighlightBody,
       },
     ],
-    footerNote:
-      'You can change the app language or reopen this guide anytime under Settings → General.',
-    openFullGuide: 'Open Full Guide',
-    cta: 'Get Started',
+    footerNote: w.footerNote,
+    openFullGuide: w.openFullGuide,
+    cta: w.cta,
   };
 }
 
@@ -251,6 +232,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
   onClose,
   onOpenFullGuide,
   deviceKind,
+  deviceSpec,
   isDisconnected = false,
 }) => {
   const { lang: appLang } = useI18n();
@@ -272,7 +254,15 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose]);
 
-  const copy = buildWelcomeCopy(modalLang, deviceKind, isDisconnected);
+  const resolvedSpec =
+    deviceSpec || deviceKind
+      ? resolveDeviceSpec(
+          deviceKind ? { deviceKind, deviceName: '' } : undefined,
+          deviceSpec
+        )
+      : null;
+
+  const copy = buildWelcomeCopy(modalLang, resolvedSpec, isDisconnected);
 
   return (
     <AnimatePresence>

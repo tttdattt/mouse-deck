@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { MouseTelemetry, ProfileId, SaveStatus, TabId } from '../types/mouse';
-import { isTauriRuntime } from '../services/mouseApi';
+import { MouseSpec, MouseTelemetry, ProfileId, SaveStatus, TabId } from '../types/mouse';
+import { isTauriRuntime, resolveDeviceSpec } from '../services/mouseApi';
 import { formatRemainingHours } from '../utils/formatTime';
 import { useI18n } from '../i18n';
 
 interface HeaderProps {
   telemetry: MouseTelemetry;
+  deviceSpec?: MouseSpec;
   lowBatteryThreshold: number;
   activeTab: TabId;
   activeProfileId: ProfileId;
@@ -40,6 +41,7 @@ const SAVE_STATUS_COLORS: Record<SaveStatus, { dotColor: string; ringColor: stri
 
 export const Header: React.FC<HeaderProps> = ({
   telemetry,
+  deviceSpec,
   lowBatteryThreshold,
   activeTab,
   activeProfileId,
@@ -55,13 +57,49 @@ export const Header: React.FC<HeaderProps> = ({
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
+  const isTauri = isTauriRuntime();
+  const spec = resolveDeviceSpec(telemetry, deviceSpec);
+  const profileCount = Math.min(3, Math.max(1, spec.profileCount ?? 3));
+  const availableProfiles = PROFILES.slice(0, profileCount);
+
   const statusMeta = {
     ...SAVE_STATUS_COLORS[saveStatus],
     label: t.header.saveStatus[saveStatus],
   };
-  const rawDeviceName = telemetry.deviceName?.trim();
-  const displayDeviceName =
-    rawDeviceName && rawDeviceName.length > 0 ? rawDeviceName : 'MOUSE DECK';
+
+  const rawDeviceName = telemetry.deviceName?.trim() || '';
+  const isDisconnected = !telemetry.dongleConnected && !telemetry.wiredConnected;
+  const specFormattedName = (() => {
+    const baseName = (spec.displayName || 'MOUSE DECK').trim();
+    if (telemetry.connectionMode === '2.4GHz') {
+      const receiverSuffix =
+        spec.wirelessReceiverLabel ??
+        (spec.maxPollingHzWireless >= 8000
+          ? '8K RECEIVER'
+          : spec.maxPollingHzWireless >= 4000
+            ? '4K RECEIVER'
+            : '2.4GHz RECEIVER');
+      return `${baseName} ${receiverSuffix}`.trim().toUpperCase();
+    }
+    if (telemetry.connectionMode === 'Wired') {
+      return `${baseName}${spec.wiredLabel ? ` ${spec.wiredLabel}` : ' WIRED'}`
+        .trim()
+        .toUpperCase();
+    }
+    return baseName.toUpperCase();
+  })();
+
+  const hasMismatchedConnectionSuffix =
+    (telemetry.connectionMode === 'Wired' && /\breceiver\b/i.test(rawDeviceName)) ||
+    (telemetry.connectionMode === '2.4GHz' && /\bwired\b/i.test(rawDeviceName));
+
+  const displayDeviceName = isDisconnected
+    ? rawDeviceName.length > 0
+      ? rawDeviceName.toUpperCase()
+      : 'NO DEVICE CONNECTED'
+    : isTauri && rawDeviceName.length > 0 && !hasMismatchedConnectionSuffix
+      ? rawDeviceName.toUpperCase()
+      : specFormattedName;
 
   const hasFiniteBattery =
     typeof telemetry.batteryPercent === 'number' && Number.isFinite(telemetry.batteryPercent);
@@ -119,9 +157,14 @@ export const Header: React.FC<HeaderProps> = ({
     healthTooltipText
   );
 
-  const isTauri = isTauriRuntime();
   const canToggleDongle = !isTauri && typeof onToggleDongleConnected === 'function';
   const canCycleSaveStatus = !isTauri && typeof onCycleSaveStatusPreview === 'function';
+
+  useEffect(() => {
+    if (profileCount <= 1 && isProfileMenuOpen) {
+      setIsProfileMenuOpen(false);
+    }
+  }, [profileCount, isProfileMenuOpen]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -146,16 +189,16 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm sticky top-0 z-30">
       {/* 非全画面ウィンドウ（960px〜1200px）でも要素同士が絶対に重ならない flex justify-between レイアウト */}
       <div className="w-full px-6 h-16 flex items-center justify-between gap-4">
-        {/* Zone 1 (左グループ): デバイス名（8Kレシーバー接続判定）・表示専用接続状態・表示専用バッテリータンク＆残量 */}
-        <div className="flex items-center gap-3 whitespace-nowrap shrink-0">
+        {/* Zone 1 (左グループ): デバイス名・表示専用接続状態・表示専用バッテリータンク＆残量 */}
+        <div className="flex items-center gap-3 whitespace-nowrap min-w-0 shrink-0">
           {canToggleDongle ? (
             <motion.button
               layout="position"
               transition={{ type: 'spring', stiffness: 420, damping: 34 }}
               type="button"
               onClick={onToggleDongleConnected}
-              title={t.header.simulateDongleTitle}
-              className="text-left text-base lg:text-lg font-bold tracking-tight text-[#F4F4F6] hover:text-white transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+              title={`${displayDeviceName} — ${t.header.simulateDongleTitle}`}
+              className="text-left text-base lg:text-lg font-bold tracking-tight text-[#F4F4F6] hover:text-white transition-colors duration-150 shrink-0 truncate max-w-[260px] xl:max-w-[340px] cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
               {displayDeviceName}
             </motion.button>
@@ -163,7 +206,8 @@ export const Header: React.FC<HeaderProps> = ({
             <motion.span
               layout="position"
               transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-              className="text-left text-base lg:text-lg font-bold tracking-tight text-[#F4F4F6] shrink-0 select-none cursor-default"
+              title={displayDeviceName}
+              className="text-left text-base lg:text-lg font-bold tracking-tight text-[#F4F4F6] shrink-0 truncate max-w-[260px] xl:max-w-[340px] select-none cursor-default"
             >
               {displayDeviceName}
             </motion.span>
@@ -393,79 +437,85 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           )}
 
-          {/* プロファイル切替プルダウン（固定幅で横ズレ防止） */}
-          <div className="relative">
-            <button
-              type="button"
-              aria-haspopup="listbox"
-              aria-expanded={isProfileMenuOpen}
-              aria-label={t.header.profile.menuAriaLabel}
-              onClick={() => setIsProfileMenuOpen((prev) => !prev)}
-              className="w-[116px] flex items-center justify-between gap-2 py-1.5 px-2 text-xs font-medium text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer focus-visible:outline-none"
-            >
+          {/* プロファイル切替プルダウン（単一プロファイル機種は静的ラベル表示） */}
+          {profileCount <= 1 ? (
+            <div className="w-[116px] flex items-center justify-end py-1.5 px-2 text-xs font-medium text-[#8E8E96] select-none cursor-default">
               <span className="tabular-nums">{t.header.profile.label(activeProfileId)}</span>
-              <motion.svg
-                animate={{ rotate: isProfileMenuOpen ? 180 : 0 }}
-                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                width="10"
-                height="10"
-                viewBox="0 0 10 10"
-                fill="none"
-                aria-hidden="true"
-                className="text-[#8E8E96] shrink-0"
+            </div>
+          ) : (
+            <div className="relative">
+              <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={isProfileMenuOpen}
+                aria-label={t.header.profile.menuAriaLabel}
+                onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+                className="w-[116px] flex items-center justify-between gap-2 py-1.5 px-2 text-xs font-medium text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer focus-visible:outline-none"
               >
-                <path
-                  d="M2 3.5L5 6.5L8 3.5"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                  strokeLinecap="square"
-                />
-              </motion.svg>
-            </button>
-
-            <AnimatePresence>
-              {isProfileMenuOpen && (
-                <motion.div
-                  role="listbox"
-                  aria-label={t.header.profile.listAriaLabel}
-                  initial={{ opacity: 0, scale: 0.96, y: -6, height: 0 }}
-                  animate={{ opacity: 1, scale: 1, y: 0, height: 'auto' }}
-                  exit={{ opacity: 0, scale: 0.96, y: -6, height: 0 }}
+                <span className="tabular-nums">{t.header.profile.label(activeProfileId)}</span>
+                <motion.svg
+                  animate={{ rotate: isProfileMenuOpen ? 180 : 0 }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ transformOrigin: 'top right' }}
-                  className="absolute right-0 mt-2 w-40 overflow-hidden bg-[#161619] border border-white/15 shadow-2xl z-50 divide-y divide-white/[0.06]"
+                  width="10"
+                  height="10"
+                  viewBox="0 0 10 10"
+                  fill="none"
+                  aria-hidden="true"
+                  className="text-[#8E8E96] shrink-0"
                 >
-                  {PROFILES.map((pid) => {
-                    const isSelected = activeProfileId === pid;
-                    return (
-                      <button
-                        key={pid}
-                        type="button"
-                        role="option"
-                        aria-selected={isSelected}
-                        onClick={() => {
-                          onSelectProfile(pid);
-                          setIsProfileMenuOpen(false);
-                        }}
-                        className={`w-full px-4 py-2.5 flex items-center justify-between text-left text-xs font-medium transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'text-[#FF5500] bg-white/[0.03]'
-                            : 'text-[#8E8E96] hover:text-[#F4F4F6] hover:bg-white/[0.03]'
-                        }`}
-                      >
-                        <span className="tabular-nums">{t.header.profile.label(pid)}</span>
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full transition-opacity ${
-                            isSelected ? 'bg-[#FF5500] opacity-100' : 'opacity-0'
+                  <path
+                    d="M2 3.5L5 6.5L8 3.5"
+                    stroke="currentColor"
+                    strokeWidth="1.3"
+                    strokeLinecap="square"
+                  />
+                </motion.svg>
+              </button>
+
+              <AnimatePresence>
+                {isProfileMenuOpen && (
+                  <motion.div
+                    role="listbox"
+                    aria-label={t.header.profile.listAriaLabel}
+                    initial={{ opacity: 0, scale: 0.96, y: -6, height: 0 }}
+                    animate={{ opacity: 1, scale: 1, y: 0, height: 'auto' }}
+                    exit={{ opacity: 0, scale: 0.96, y: -6, height: 0 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ transformOrigin: 'top right' }}
+                    className="absolute right-0 mt-2 w-40 overflow-hidden bg-[#161619] border border-white/15 shadow-2xl z-50 divide-y divide-white/[0.06]"
+                  >
+                    {availableProfiles.map((pid) => {
+                      const isSelected = activeProfileId === pid;
+                      return (
+                        <button
+                          key={pid}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          onClick={() => {
+                            onSelectProfile(pid);
+                            setIsProfileMenuOpen(false);
+                          }}
+                          className={`w-full px-4 py-2.5 flex items-center justify-between text-left text-xs font-medium transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'text-[#FF5500] bg-white/[0.03]'
+                              : 'text-[#8E8E96] hover:text-[#F4F4F6] hover:bg-white/[0.03]'
                           }`}
-                        />
-                      </button>
-                    );
-                  })}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+                        >
+                          <span className="tabular-nums">{t.header.profile.label(pid)}</span>
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full transition-opacity ${
+                              isSelected ? 'bg-[#FF5500] opacity-100' : 'opacity-0'
+                            }`}
+                          />
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
         </div>
       </div>
     </header>

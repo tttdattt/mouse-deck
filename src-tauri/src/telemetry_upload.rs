@@ -72,13 +72,7 @@ pub fn build_anonymous_sample(
     let device_kind = tel
         .device_kind
         .clone()
-        .unwrap_or_else(|| {
-            if tel.device_name.to_ascii_uppercase().contains("X11") {
-                "attack-shark-x11".to_string()
-            } else {
-                "lamzu-maya".to_string()
-            }
-        });
+        .unwrap_or_else(|| "lamzu-maya".to_string());
     let connection_mode = match tel.connection_mode {
         crate::hid_protocol::ConnectionMode::Wired => "Wired",
         crate::hid_protocol::ConnectionMode::Wireless24G => "2.4GHz",

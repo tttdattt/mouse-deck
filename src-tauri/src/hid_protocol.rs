@@ -1,12 +1,99 @@
 use hidapi::{HidApi, HidDevice};
 use serde::{Deserialize, Serialize};
+use std::sync::{Mutex, OnceLock};
 use std::thread;
 use std::time::Duration;
 
 pub const LAMZU_VID: u16 = 0x37B0;
+pub const LAMZU_MAYA_X_VID: u16 = 0x373E;
 pub const MAYA_8K_DONGLE_PID: u16 = 0x0015;
 pub const MAYA_WIRED_PID: u16 = 0x0011;
 pub const MAYA_1K_DONGLE_PID: u16 = 0x0013;
+
+#[derive(Debug, Clone, Copy)]
+struct AuroraPidEntry {
+    vid: u16,
+    pid: u16,
+    is_wired: bool,
+    is_shared_dongle: bool,
+    device_kind: &'static str,
+}
+
+/// Official LAMZU Aurora Web Driver VID/PID table (`https://www.lamzu.net/Config/env-models.json` v1.0.40).
+/// All entries use the 64-byte Aurora HID Feature Report protocol (`IsNewProtocol = 1, IsCompx = 0`).
+const AURORA_PID_TABLE: &[AuroraPidEntry] = &[
+    // Original LAMZU MAYA (OG / 8K / Champion)
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0011, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0015, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-maya" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0013, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-maya" },
+    // LAMZU MAYA X (+ Fnatic MAYA X 8K)
+    AuroraPidEntry { vid: 0x373E, pid: 0x001C, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya-x" },
+    AuroraPidEntry { vid: 0x373E, pid: 0x001E, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-maya-x" },
+    AuroraPidEntry { vid: 0x373E, pid: 0x001D, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-maya-x" },
+    // LAMZU PARO AURORA (+ SE / REJECT PARO 8K)
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0007, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-paro-aurora" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x000E, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-paro-aurora" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x000D, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-paro-aurora" },
+    // LAMZU INCA
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0009, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-inca" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0010, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-inca" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x000F, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-inca" },
+    // LAMZU TACHI & Tachi Lite
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0005, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-tachi" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x000C, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-tachi" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x000B, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-tachi" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x001C, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-tachi" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x001E, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-tachi" },
+    // LAMZU THORN Aurora
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0017, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-thorn-aurora" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x001B, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-thorn-aurora" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0019, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-thorn-aurora" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0021, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-thorn-aurora" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0023, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-thorn-aurora" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0003, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-thorn-aurora" },
+    // LAMZU Atlantis OG Champion & Atlantis Mini Aurora
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0025, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-atlantis-og-champion" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0027, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-atlantis-og-champion" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0028, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-atlantis-mini-aurora" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x002A, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-atlantis-mini-aurora" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x002B, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-atlantis-mini-aurora" },
+    // LAMZU MAYA X V2 (LM20 / 54H20 / V2)
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0044, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya-x-v2" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x003A, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya-x-v2" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x003B, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-maya-x-v2" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x001F, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya-x-v2" },
+    AuroraPidEntry { vid: 0x373E, pid: 0x0016, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-maya-x-v2" },
+    // LAMZU MAYA S V2 / MAYA M V2
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0050, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya-s-v2" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0052, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya-s-v2" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x003C, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya-s-v2" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x002C, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya-s-v2" },
+    // LAMZU THORN V2 (54H20)
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0030, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-thorn-v2" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0032, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-thorn-v2" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0040, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-thorn-v2" },
+    // LAMZU ORCUS & Orcus V2
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0042, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-orcus" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0056, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-orcus" },
+    // LAMZU INCA V2 & Atlantis Mini V2 (LM20)
+    AuroraPidEntry { vid: 0x37B0, pid: 0x005A, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-inca-v2" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0046, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-mini-v2" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0054, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-mini-v2" },
+    // Shared Orbiter / 8K V2 dongles (disambiguated via GetDevicePID command 0x8B)
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0048, is_wired: false, is_shared_dongle: true,  device_kind: "lamzu-maya-x-v2" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x002E, is_wired: false, is_shared_dongle: true,  device_kind: "lamzu-thorn-v2" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0036, is_wired: false, is_shared_dongle: true,  device_kind: "lamzu-orcus" },
+];
+
+static LAST_RESOLVED_AURORA_KIND: OnceLock<Mutex<Option<&'static str>>> = OnceLock::new();
+
+fn last_aurora_kind_lock() -> &'static Mutex<Option<&'static str>> {
+    LAST_RESOLVED_AURORA_KIND.get_or_init(|| Mutex::new(None))
+}
+
+fn lookup_aurora_entry(vid: u16, pid: u16) -> Option<&'static AuroraPidEntry> {
+    AURORA_PID_TABLE.iter().find(|e| e.vid == vid && e.pid == pid)
+}
 
 const COMMON_DELAY_MS: u64 = 15;
 const WIRELESS_MIN_DELAY_MS: u64 = 35;
@@ -73,6 +160,7 @@ pub struct DeviceConnectionInfo {
     pub pid: u16,
     pub connection_mode: ConnectionMode,
     pub product_name: String,
+    pub device_kind: String,
 }
 
 pub struct MayaHidClient {
@@ -81,23 +169,50 @@ pub struct MayaHidClient {
 }
 
 impl MayaHidClient {
-    /// Detects whether the 8K/1K wireless receiver and/or wired mouse are physically connected.
-    pub fn detect_connected_hardware() -> (bool, bool) {
+    /// Detects any connected LAMZU Aurora mouse (wired and/or wireless receiver) and its resolved `device_kind`.
+    pub fn detect_connected_aurora_device() -> (Option<&'static str>, bool, bool) {
         let Ok(api) = HidApi::new() else {
-            return (false, false);
+            return (None, false, false);
         };
         let mut dongle_connected = false;
         let mut wired_connected = false;
+        let mut exact_kind: Option<&'static str> = None;
+        let mut shared_fallback_kind: Option<&'static str> = None;
+
         for d in api.device_list() {
-            if d.vendor_id() == LAMZU_VID {
-                match d.product_id() {
-                    MAYA_8K_DONGLE_PID | MAYA_1K_DONGLE_PID => dongle_connected = true,
-                    MAYA_WIRED_PID => wired_connected = true,
-                    _ => {}
+            if let Some(entry) = lookup_aurora_entry(d.vendor_id(), d.product_id()) {
+                if entry.is_wired {
+                    wired_connected = true;
+                    exact_kind = Some(entry.device_kind);
+                } else {
+                    dongle_connected = true;
+                    if entry.is_shared_dongle {
+                        shared_fallback_kind.get_or_insert(entry.device_kind);
+                    } else {
+                        exact_kind.get_or_insert(entry.device_kind);
+                    }
                 }
             }
         }
-        (dongle_connected, wired_connected)
+
+        if !dongle_connected && !wired_connected {
+            return (None, false, false);
+        }
+
+        let resolved = exact_kind.or_else(|| {
+            last_aurora_kind_lock()
+                .lock()
+                .ok()
+                .and_then(|g| *g)
+                .or(shared_fallback_kind)
+        });
+        (resolved, dongle_connected, wired_connected)
+    }
+
+    /// Detects whether any LAMZU Aurora wireless receiver and/or wired mouse are physically connected.
+    pub fn detect_connected_hardware() -> (bool, bool) {
+        let (_, dongle, wired) = Self::detect_connected_aurora_device();
+        (dongle, wired)
     }
 
     pub fn connect() -> Result<Self, String> {
@@ -107,16 +222,27 @@ impl MayaHidClient {
     pub fn connect_with_mode(preferred: Option<ConnectionMode>) -> Result<Self, String> {
         let api = HidApi::new().map_err(|e| format!("HidApi init failed: {e}"))?;
 
-        let target_pids: Vec<u16> = match preferred {
-            Some(ConnectionMode::Wired) => vec![MAYA_WIRED_PID],
-            Some(ConnectionMode::Wireless24G) => vec![MAYA_8K_DONGLE_PID, MAYA_1K_DONGLE_PID],
-            None => vec![MAYA_WIRED_PID, MAYA_8K_DONGLE_PID, MAYA_1K_DONGLE_PID],
+        // Build ordered candidate entries honoring preferred mode (Wired first when None)
+        let mut entries: Vec<&'static AuroraPidEntry> = match preferred {
+            Some(ConnectionMode::Wired) => {
+                AURORA_PID_TABLE.iter().filter(|e| e.is_wired).collect()
+            }
+            Some(ConnectionMode::Wireless24G) => {
+                AURORA_PID_TABLE.iter().filter(|e| !e.is_wired).collect()
+            }
+            None => {
+                let mut v: Vec<&'static AuroraPidEntry> =
+                    AURORA_PID_TABLE.iter().filter(|e| e.is_wired).collect();
+                v.extend(AURORA_PID_TABLE.iter().filter(|e| !e.is_wired));
+                v
+            }
         };
+        entries.dedup_by_key(|e| (e.vid, e.pid));
 
-        for pid in target_pids {
+        for entry in entries {
             let candidates: Vec<_> = api
                 .device_list()
-                .filter(|d| d.vendor_id() == LAMZU_VID && d.product_id() == pid)
+                .filter(|d| d.vendor_id() == entry.vid && d.product_id() == entry.pid)
                 .collect();
 
             if candidates.is_empty() {
@@ -129,7 +255,7 @@ impl MayaHidClient {
             for dev_info in sorted {
                 if let Ok(dev) = dev_info.open_device(&api) {
                     let mut req = [0u8; REPORT_LEN];
-                    req[3] = if pid == MAYA_WIRED_PID { 2 } else { 0 };
+                    req[3] = if entry.is_wired { 2 } else { 0 };
                     req[4] = 16;
                     req[6] = 129;
 
@@ -138,25 +264,44 @@ impl MayaHidClient {
                         let mut resp = [0u8; REPORT_LEN];
                         resp[0] = 0x00;
                         if let Ok(n) = dev.get_feature_report(&mut resp) {
-                            if n >= 11 && (resp[1] == 0xA1 || resp[2] == 0xA1 || resp[6] == 129 || resp[7] == 129) {
-                                let mode = if pid == MAYA_WIRED_PID {
+                            if n >= 11
+                                && (resp[1] == 0xA1
+                                    || resp[2] == 0xA1
+                                    || resp[6] == 129
+                                    || resp[7] == 129)
+                            {
+                                let mode = if entry.is_wired {
                                     ConnectionMode::Wired
                                 } else {
                                     ConnectionMode::Wireless24G
                                 };
                                 let product_name = dev_info
                                     .product_string()
-                                    .unwrap_or("LAMZU MAYA")
+                                    .unwrap_or("LAMZU MOUSE")
                                     .to_string();
-                                return Ok(Self {
+                                let mut client = Self {
                                     device: dev,
                                     info: DeviceConnectionInfo {
-                                        vid: LAMZU_VID,
-                                        pid,
+                                        vid: entry.vid,
+                                        pid: entry.pid,
                                         connection_mode: mode,
                                         product_name,
+                                        device_kind: entry.device_kind.to_string(),
                                     },
-                                });
+                                };
+                                let mut resolved_kind: &'static str = entry.device_kind;
+                                if entry.is_shared_dongle {
+                                    if let Some((p_vid, p_pid)) = client.get_paired_device_vid_pid() {
+                                        if let Some(paired) = lookup_aurora_entry(p_vid, p_pid) {
+                                            resolved_kind = paired.device_kind;
+                                            client.info.device_kind = resolved_kind.to_string();
+                                        }
+                                    }
+                                }
+                                if let Ok(mut guard) = last_aurora_kind_lock().lock() {
+                                    *guard = Some(resolved_kind);
+                                }
+                                return Ok(client);
                             }
                         }
                     }
@@ -164,7 +309,32 @@ impl MayaHidClient {
             }
         }
 
-        Err("LAMZU MAYA (VID: 0x37B0) not found. Please check the connection.".to_string())
+        Err("No supported LAMZU Aurora mouse (VID: 0x37B0 / 0x373E) found. Please check the connection.".to_string())
+    }
+
+    /// Queries the Aurora receiver for the paired mouse's wired VID/PID (`GetDevicePID`, opcode `0x8B`),
+    /// used to disambiguate shared 8K / Orbiter dongles (`0x0048`, `0x0036`, `0x002E`).
+    pub fn get_paired_device_vid_pid(&self) -> Option<(u16, u16)> {
+        let mut req = [0u8; 64];
+        req[2] = 1;
+        req[3] = 6;
+        req[5] = 139;
+        req[6] = 2;
+        let resp = self.send_and_receive(&req, COMMON_DELAY_MS).ok()?;
+        if resp[0] != 0xA1 {
+            return None;
+        }
+        let mut vid = ((resp[8] as u16) << 8) | (resp[9] as u16);
+        let pid = ((resp[10] as u16) << 8) | (resp[11] as u16);
+        // Official Aurora quirk: MAYA X reports paired VID 0x37B0 with PID 0x001C -> normalize to 0x373E.
+        if vid == 0x37B0 && pid == 0x001C {
+            vid = 0x373E;
+        }
+        if pid == 0 {
+            None
+        } else {
+            Some((vid, pid))
+        }
     }
 
     fn set_report(&self, payload: &[u8; 64]) -> Result<(), String> {
