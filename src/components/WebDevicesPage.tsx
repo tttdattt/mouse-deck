@@ -660,11 +660,11 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 aria-busy="true"
                 aria-label={t.webDevices.loadingText}
               >
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-px bg-white/[0.08] border border-white/[0.08]">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                   {Array.from({ length: 6 }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="bg-[#111113] p-5 space-y-5 animate-pulse"
+                      className="bg-[#111113] border border-white/[0.08] p-5 space-y-5 animate-pulse"
                     >
                       <div className="space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
@@ -783,7 +783,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-px bg-white/[0.08] border border-white/[0.08]"
+                className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"
               >
                 {filteredDevices.map((dev, index) => {
                   const isEmpirical = dev.bmsCalibrationTier === 'empirical';
@@ -802,7 +802,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                         delay: Math.min(index * 0.02, 0.24),
                         ease: EASE_OUT_EXPO,
                       }}
-                      className="bg-[#111113] hover:bg-[#151518] transition-colors duration-150 p-5 flex flex-col justify-between gap-4"
+                      className="bg-[#111113] hover:bg-[#151518] border border-white/[0.08] hover:border-white/[0.16] transition-colors duration-150 p-5 flex flex-col justify-between gap-4"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
