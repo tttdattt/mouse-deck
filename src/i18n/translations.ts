@@ -769,6 +769,7 @@ export interface Translations {
   };
   webLanding: {
     navTryDemo: string;
+    navDevices: string;
     langSwitchAria: string;
     heroKicker: string;
     heroTitle: string;
@@ -783,6 +784,7 @@ export interface Translations {
     screenshotFallbackBtn: string;
     featuresSectionTitle: string;
     featuresSectionKicker: string;
+    viewSupportedDevicesLink: string;
     features: Array<{
       id: string;
       title: string;
@@ -799,6 +801,40 @@ export interface Translations {
     copyBtn: string;
     copiedBtn: string;
     copyDiscordAria: string;
+  };
+  webDevices: {
+    backToHome: string;
+    kicker: string;
+    title: string;
+    subtitle: string;
+    updatedAtPrefix: string;
+    searchPlaceholder: string;
+    searchClearAria: string;
+    brandFilterLabel: string;
+    brandAll: string;
+    featureFilterLabel: string;
+    filter8k: string;
+    filterDual8k: string;
+    filterEmpirical: string;
+    showingCount: (shown: number, total: number) => string;
+    resetFilters: string;
+    loadingText: string;
+    errorTitle: string;
+    errorDescription: string;
+    retryBtn: string;
+    emptyTitle: string;
+    emptyDescription: string;
+    emptyDatasetTitle: string;
+    emptyDatasetDescription: string;
+    tierEmpirical: string;
+    tierSpecBaseline: string;
+    specSensor: string;
+    specMaxDpi: string;
+    specPolling: string;
+    specBattery: string;
+    requestHeading: string;
+    requestBody: string;
+    downloadWindowsBtn: string;
   };
   webDemoLock: {
     badgeLabel: string;
@@ -1726,11 +1762,12 @@ export const translations: Record<Language, Translations> = {
     },
     webLanding: {
       navTryDemo: 'ブラウザで試す',
+      navDevices: '対応デバイス',
       langSwitchAria: '表示言語の切替',
       heroKicker: 'WINDOWS DESKTOP HUB · DIRECT USB HID',
-      heroTitle: 'ゲーミングマウスのための、軽量デスクトップハブ ＆ 仮想バッテリー管理',
+      heroTitle: 'MOUSE DECK',
       heroSub:
-        'LAMZU 全ラインナップ（Aurora / NORDIC 4K / CRYSTAL WIRELESS / BK）および Attack Shark X11 に対応。ドライバやブラウザ常駐なしで USB HID へ直接通信する、インストール不要の単体 .exe アプリです。',
+        'ゲーミングマウス向けの軽量デスクトップハブ ＆ 仮想バッテリー管理。ドライバ常駐不要・単体 .exe で USB HID へ直接接続します。',
       downloadPrimary: 'Windows 版をダウンロード',
       tryDemoSecondary: 'デモを試す',
       metaOs: 'Windows 10/11 (x64)',
@@ -1742,12 +1779,13 @@ export const translations: Record<Language, Translations> = {
       screenshotFallbackBtn: 'ライブデモを開く',
       featuresSectionKicker: 'CAPABILITIES',
       featuresSectionTitle: '実機制御からバッテリー予測まで、必要な機能だけを軽量に統合',
+      viewSupportedDevicesLink: '対応デバイス一覧を見る',
       features: [
         {
           id: 'multi-mouse',
           tag: 'AUTO-DETECT HID',
-          title: 'LAMZU 全 4 系統 ＋ Attack Shark X11 自動判別',
-          body: 'Aurora / V2 Dual-8K / NORDIC 4K / CRYSTAL WIRELESS / BK および Attack Shark X11 を USB HID で自動判別し、対応 DPI・ポーリングレート・センサー設定へ UI を自動最適化します。',
+          title: 'USB HID 自動判別 ＆ 機種別最適化',
+          body: '対応マウスを接続するだけで自動判別し、DPI・ポーリングレート・センサー設定へ UI を自動最適化します。',
         },
         {
           id: 'overlay',
@@ -1785,6 +1823,43 @@ export const translations: Record<Language, Translations> = {
       copyBtn: 'コピー',
       copiedBtn: 'コピーしました',
       copyDiscordAria: 'Discord ID をコピー',
+    },
+    webDevices: {
+      backToHome: 'トップへ戻る',
+      kicker: 'SUPPORTED HARDWARE',
+      title: '対応デバイス一覧',
+      subtitle:
+        'MOUSE DECK が USB HID 経由で自動判別・設定できるゲーミングマウスの一覧です。最新の対応状況が自動的に反映されます。',
+      updatedAtPrefix: '最終更新',
+      searchPlaceholder: 'モデル名・メーカー・センサー名で検索...',
+      searchClearAria: '検索キーワードをクリア',
+      brandFilterLabel: 'メーカー',
+      brandAll: 'すべて',
+      featureFilterLabel: '特徴',
+      filter8k: '8K 対応',
+      filterDual8k: 'Dual-8K',
+      filterEmpirical: '実機検証済み',
+      showingCount: (shown, total) =>
+        shown === total ? `${total} 機種を表示中` : `${shown} / ${total} 機種を表示中`,
+      resetFilters: 'フィルタをリセット',
+      loadingText: '最新の対応デバイス一覧を読み込んでいます...',
+      errorTitle: '対応デバイス一覧を取得できませんでした',
+      errorDescription: '通信環境をご確認のうえ、しばらくしてから再度お試しください。',
+      retryBtn: '再試行',
+      emptyTitle: '条件に一致するデバイスがありません',
+      emptyDescription: '検索キーワードや絞り込み条件を変更するか、フィルタをリセットしてください。',
+      emptyDatasetTitle: '対応デバイス情報がまだ公開されていません',
+      emptyDatasetDescription: 'しばらくしてから再度ご確認ください。',
+      tierEmpirical: '実機検証済み',
+      tierSpecBaseline: '公式ドライバ準拠',
+      specSensor: 'センサー',
+      specMaxDpi: '最大 DPI',
+      specPolling: '無線 / 有線 Hz',
+      specBattery: 'バッテリー',
+      requestHeading: 'お探しのマウスが一覧にない場合',
+      requestBody:
+        '未対応の機種でも、X または Discord からご連絡いただければ対応リクエストを受け付けています。',
+      downloadWindowsBtn: 'Windows 版をダウンロード',
     },
     webDemoLock: {
       badgeLabel: 'Windows',
@@ -2711,11 +2786,12 @@ export const translations: Record<Language, Translations> = {
     },
     webLanding: {
       navTryDemo: 'Try in Browser',
+      navDevices: 'Devices',
       langSwitchAria: 'Switch display language',
       heroKicker: 'WINDOWS DESKTOP HUB · DIRECT USB HID',
-      heroTitle: 'Lightweight Desktop Hub, Overlay & Virtual BMS for Gaming Mice',
+      heroTitle: 'MOUSE DECK',
       heroSub:
-        'Supports the full LAMZU lineup (Aurora / NORDIC 4K / CRYSTAL WIRELESS / BK) and Attack Shark X11. Direct USB HID control packed into a zero-install, portable single .exe.',
+        'Lightweight desktop hub, overlay & Virtual BMS for gaming mice. Direct USB HID, portable single .exe with no install.',
       downloadPrimary: 'Download for Windows',
       tryDemoSecondary: 'Try Demo',
       metaOs: 'Windows 10/11 (x64)',
@@ -2727,12 +2803,13 @@ export const translations: Record<Language, Translations> = {
       screenshotFallbackBtn: 'Launch Live Demo',
       featuresSectionKicker: 'CAPABILITIES',
       featuresSectionTitle: 'Direct hardware control and calibrated telemetry, built lean',
+      viewSupportedDevicesLink: 'View Supported Devices',
       features: [
         {
           id: 'multi-mouse',
           tag: 'AUTO-DETECT HID',
-          title: 'Auto-Detects All 4 LAMZU Lines + Attack Shark X11',
-          body: 'Automatically identifies Aurora, V2 Dual-8K, NORDIC 4K, CRYSTAL WIRELESS, BK, and Attack Shark X11 over USB HID, tailoring DPI limits, polling rates, and sensor options automatically.',
+          title: 'Auto-Detect USB HID & Per-Mouse Tuning',
+          body: 'Automatically identifies supported gaming mice over USB HID and adapts DPI, polling rate, and sensor controls.',
         },
         {
           id: 'overlay',
@@ -2770,6 +2847,43 @@ export const translations: Record<Language, Translations> = {
       copyBtn: 'Copy',
       copiedBtn: 'Copied',
       copyDiscordAria: 'Copy Discord ID',
+    },
+    webDevices: {
+      backToHome: 'Back',
+      kicker: 'SUPPORTED HARDWARE',
+      title: 'Supported Devices',
+      subtitle:
+        'Gaming mice supported natively over USB HID in MOUSE DECK. This directory updates automatically as new hardware is added.',
+      updatedAtPrefix: 'Updated',
+      searchPlaceholder: 'Search by model, brand, or sensor...',
+      searchClearAria: 'Clear search query',
+      brandFilterLabel: 'Brand',
+      brandAll: 'All',
+      featureFilterLabel: 'Features',
+      filter8k: '8K Capable',
+      filterDual8k: 'Dual-8K',
+      filterEmpirical: 'Verified on Hardware',
+      showingCount: (shown, total) =>
+        shown === total ? `Showing ${total} devices` : `Showing ${shown} of ${total} devices`,
+      resetFilters: 'Reset filters',
+      loadingText: 'Loading supported devices...',
+      errorTitle: 'Unable to load supported devices',
+      errorDescription: 'Please check your connection and try again.',
+      retryBtn: 'Retry',
+      emptyTitle: 'No matching devices found',
+      emptyDescription: 'Try adjusting your search or filter selections, or reset all filters.',
+      emptyDatasetTitle: 'No devices published yet',
+      emptyDatasetDescription: 'Please check back shortly.',
+      tierEmpirical: 'Verified on Hardware',
+      tierSpecBaseline: 'Spec & Driver Based',
+      specSensor: 'Sensor',
+      specMaxDpi: 'Max DPI',
+      specPolling: '2.4G / Wired Hz',
+      specBattery: 'Battery',
+      requestHeading: "Don't see your mouse listed?",
+      requestBody:
+        'You can request support for additional mice anytime via X or Discord.',
+      downloadWindowsBtn: 'Download for Windows',
     },
     webDemoLock: {
       badgeLabel: 'Windows',

@@ -5,6 +5,7 @@ import { Language, useI18n } from '../i18n';
 
 export interface WebLandingPageProps {
   onEnterDemo: () => void;
+  onOpenDevices: () => void;
   onSelectLang?: (nextLang: Language) => void;
 }
 
@@ -187,9 +188,19 @@ const FeatureIcon: React.FC<{ id: string }> = ({ id }) => {
 
 export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   onEnterDemo,
+  onOpenDevices,
   onSelectLang,
 }) => {
   const { lang, setLang, t } = useI18n();
+  const devicesHref = lang === 'ja' ? '/jp/devices' : '/en/devices';
+  const handleDevicesClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenDevices();
+    },
+    [onOpenDevices]
+  );
   const handleChangeLang = useCallback(
     (nextLang: Language) => {
       if (onSelectLang) {
@@ -277,7 +288,16 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center">
+          <div className="flex items-center gap-5 sm:gap-6 shrink-0">
+            <a
+              href={devicesHref}
+              data-testid="landing-nav-devices"
+              onClick={handleDevicesClick}
+              className="text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+            >
+              {t.webLanding.navDevices}
+            </a>
+
             <div
               role="group"
               aria-label={t.webLanding.langSwitchAria}
@@ -325,11 +345,11 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               {t.webLanding.heroKicker}
             </div>
 
-            <h1 className="mt-4 text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-[-0.025em] leading-[1.15] text-[#F4F4F6]">
+            <h1 className="mt-4 text-4xl sm:text-6xl font-bold tracking-[-0.03em] leading-[1.04] text-[#F4F4F6]">
               {t.webLanding.heroTitle}
             </h1>
 
-            <p className="mt-5 text-sm sm:text-base text-[#A1A1AA] max-w-[64ch] leading-relaxed">
+            <p className="mt-5 text-sm sm:text-base text-[#A1A1AA] max-w-[62ch] leading-relaxed">
               {t.webLanding.heroSub}
             </p>
 
@@ -485,6 +505,34 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                         {feat.body}
                       </p>
                     </div>
+
+                    {feat.id === 'multi-mouse' && (
+                      <div className="pt-1">
+                        <a
+                          href={devicesHref}
+                          data-testid="landing-feature-devices-link"
+                          onClick={handleDevicesClick}
+                          className="group inline-flex items-center gap-1.5 text-xs font-medium text-[#D4D4D8] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                        >
+                          <span>{t.webLanding.viewSupportedDevicesLink}</span>
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 14 14"
+                            fill="none"
+                            aria-hidden="true"
+                            className="shrink-0 text-[#8E8E96] group-hover:text-[#FF5500] group-hover:translate-x-0.5 transition-[color,transform] duration-150"
+                          >
+                            <path
+                              d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5"
+                              stroke="currentColor"
+                              strokeWidth="1.4"
+                              strokeLinecap="square"
+                            />
+                          </svg>
+                        </a>
+                      </div>
+                    )}
                   </div>
                 );
               })}

@@ -1,0 +1,269 @@
+{
+  "devices": [
+    {
+      "id": "lamzu-maya",
+      "displayName": "LAMZU MAYA",
+      "brand": "LAMZU",
+      "sensor": "PAW3395",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "bmsCalibrationTier": "empirical"
+    },
+    {
+      "id": "attack-shark-x11",
+      "displayName": "Attack Shark X11",
+      "brand": "Attack Shark",
+      "sensor": "PAW3311",
+      "maxDpi": 22000,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-atlantis-mini-aurora",
+      "displayName": "LAMZU ATLANTIS MINI",
+      "brand": "LAMZU",
+      "sensor": "PAW3950",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-atlantis-mini-bk",
+      "displayName": "LAMZU ATLANTIS MINI",
+      "brand": "LAMZU",
+      "sensor": "PAW3395",
+      "maxDpi": 26000,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-atlantis-mini-champion",
+      "displayName": "LAMZU ATLANTIS MINI CHAMPION",
+      "brand": "LAMZU",
+      "sensor": "PAW3950",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-atlantis-mini-pro",
+      "displayName": "LAMZU ATLANTIS MINI PRO",
+      "brand": "LAMZU",
+      "sensor": "PAW3395",
+      "maxDpi": 26000,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-mini-v2",
+      "displayName": "LAMZU ATLANTIS MINI V2",
+      "brand": "LAMZU",
+      "sensor": "PAW NEXT I",
+      "maxDpi": 50000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-atlantis-og-bk",
+      "displayName": "LAMZU ATLANTIS OG",
+      "brand": "LAMZU",
+      "sensor": "PAW3395",
+      "maxDpi": 26000,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-atlantis-og-champion",
+      "displayName": "LAMZU ATLANTIS OG CHAMPION",
+      "brand": "LAMZU",
+      "sensor": "PAW3950",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-atlantis-og-v2-pro",
+      "displayName": "LAMZU ATLANTIS OG V2 PRO",
+      "brand": "LAMZU",
+      "sensor": "PAW3395",
+      "maxDpi": 26000,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-inca",
+      "displayName": "LAMZU INCA",
+      "brand": "LAMZU",
+      "sensor": "PAW3950",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-inca-v2",
+      "displayName": "LAMZU INCA V2",
+      "brand": "LAMZU",
+      "sensor": "PAW NEXT I",
+      "maxDpi": 50000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-maya-4k",
+      "displayName": "LAMZU MAYA 4K",
+      "brand": "LAMZU",
+      "sensor": "PAW3395",
+      "maxDpi": 26000,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-maya-crystal",
+      "displayName": "LAMZU MAYA 8K (CRYSTAL)",
+      "brand": "LAMZU",
+      "sensor": "PAW3950",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-maya-s-v2",
+      "displayName": "LAMZU MAYA S V2",
+      "brand": "LAMZU",
+      "sensor": "PAW NEXT I",
+      "maxDpi": 50000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-maya-x",
+      "displayName": "LAMZU MAYA X",
+      "brand": "LAMZU",
+      "sensor": "PAW3950",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-maya-x-v2",
+      "displayName": "LAMZU MAYA X V2",
+      "brand": "LAMZU",
+      "sensor": "PAW NEXT I",
+      "maxDpi": 50000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-orcus",
+      "displayName": "LAMZU ORCUS",
+      "brand": "LAMZU",
+      "sensor": "PAW NEXT I",
+      "maxDpi": 50000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 250,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-paro-crystal",
+      "displayName": "LAMZU PARO",
+      "brand": "LAMZU",
+      "sensor": "PAW3395",
+      "maxDpi": 26000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-paro-aurora",
+      "displayName": "LAMZU PARO AURORA",
+      "brand": "LAMZU",
+      "sensor": "PAW3950",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-tachi",
+      "displayName": "LAMZU TACHI",
+      "brand": "LAMZU",
+      "sensor": "PAW3950",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-thorn-aurora",
+      "displayName": "LAMZU THORN",
+      "brand": "LAMZU",
+      "sensor": "PAW3950",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-thorn-4k",
+      "displayName": "LAMZU THORN 4K",
+      "brand": "LAMZU",
+      "sensor": "PAW3395",
+      "maxDpi": 26000,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "lamzu-thorn-v2",
+      "displayName": "LAMZU THORN V2",
+      "brand": "LAMZU",
+      "sensor": "PAW NEXT I",
+      "maxDpi": 50000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    }
+  ],
+  "updatedAt": "2026-12-03T04:02:03.339Z"
+}
