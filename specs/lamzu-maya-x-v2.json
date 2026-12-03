@@ -9,21 +9,33 @@
   "sensor": "PAW NEXT I",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
-  "officialMaxHours1000Hz": 180.0,
-  "communityMaxHours1000Hz": 180.0,
-  "maxHoursAt100Pct": 180.0,
+  "officialMaxHours1000Hz": 180,
+  "communityMaxHours1000Hz": 180,
+  "maxHoursAt100Pct": 180,
   "hoursByHz": {
-    "500": 180.0,
-    "1000": 180.0,
-    "2000": 110.0,
-    "4000": 90.0,
-    "8000": 40.0
+    "500": 180,
+    "1000": 180,
+    "2000": 110,
+    "4000": 90,
+    "8000": 40
   },
   "typicalFullChargeMinutes": 75,
   "maxPollingHzWireless": 8000,
   "maxPollingHzWired": 8000,
-  "wirelessPollingRates": [500, 1000, 2000, 4000, 8000],
-  "wiredPollingRates": [500, 1000, 2000, 4000, 8000],
+  "wirelessPollingRates": [
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
   "minDpi": 50,
   "maxDpi": 50000,
   "dpiStep": 50,
@@ -32,23 +44,49 @@
   "supportsHyperMode": true,
   "supports20kFps": true,
   "supportsLod": true,
-  "lodOptions": ["0.7mm", "1mm", "2mm"],
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
   "debounceMinMs": 0,
   "debounceMaxMs": 15,
   "debounceStepMs": 1,
-  "sleepTimeOptions": ["10s", "30s", "1min", "5min", "10min", "30min"],
+  "sleepTimeOptions": [
+    "10s",
+    "30s",
+    "1min",
+    "5min",
+    "10min",
+    "30min"
+  ],
   "supportsRippleControl": true,
   "supportsAngleSnap": true,
   "supportsMotionSync": true,
   "supportsAngleTune": true,
   "supportsBottomDpiSwitch": true,
-  "bottomDpiOptions": ["DPILoop", "LOD", "PollingRate", "GameMode"],
-  "assignableCategories": ["Mouse", "XClick", "Keyboard", "Media", "ShortCut", "DPI", "Macro", "Disable"],
+  "bottomDpiOptions": [
+    "DPILoop",
+    "LOD",
+    "PollingRate",
+    "GameMode"
+  ],
+  "assignableCategories": [
+    "Mouse",
+    "XClick",
+    "Keyboard",
+    "Media",
+    "ShortCut",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
   "supportsOnboardMacros": true,
   "onboardMacroSlots": 30,
   "profileCount": 3,
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "Aurora Official Config + Official Comparison Spec + Community Review (180h 1K / 40h 8K)",
-  "notes": "LAMZU MAYA X V2 / EDG MAYA X V2 (37B0:0044/0048 LM20, 37B0:003A/003B 54H20, PAW NEXT I, Dual 8K)."
+  "notes": "LAMZU MAYA X V2 / EDG MAYA X V2 (37B0:0044/0048 LM20, 37B0:003A/003B 54H20, PAW NEXT I, Dual 8K).",
+  "bottomDpiMode": "hardware"
 }

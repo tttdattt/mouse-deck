@@ -9,20 +9,30 @@
   "sensor": "PAW3395",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
-  "officialMaxHours1000Hz": 70.0,
-  "communityMaxHours1000Hz": 65.0,
-  "maxHoursAt100Pct": 70.0,
+  "officialMaxHours1000Hz": 70,
+  "communityMaxHours1000Hz": 65,
+  "maxHoursAt100Pct": 70,
   "hoursByHz": {
-    "125": 70.0,
-    "250": 70.0,
-    "500": 70.0,
-    "1000": 70.0
+    "125": 70,
+    "250": 70,
+    "500": 70,
+    "1000": 70
   },
   "typicalFullChargeMinutes": 75,
   "maxPollingHzWireless": 1000,
   "maxPollingHzWired": 1000,
-  "wirelessPollingRates": [125, 250, 500, 1000],
-  "wiredPollingRates": [125, 250, 500, 1000],
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
   "minDpi": 50,
   "maxDpi": 26000,
   "dpiStep": 50,
@@ -31,23 +41,45 @@
   "supportsHyperMode": false,
   "supports20kFps": false,
   "supportsLod": true,
-  "lodOptions": ["1mm", "2mm"],
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
   "debounceMinMs": 0,
   "debounceMaxMs": 15,
   "debounceStepMs": 1,
-  "sleepTimeOptions": ["30s", "1min", "5min", "10min", "30min"],
+  "sleepTimeOptions": [
+    "30s",
+    "1min",
+    "5min",
+    "10min",
+    "30min"
+  ],
   "supportsRippleControl": true,
   "supportsAngleSnap": true,
   "supportsMotionSync": true,
   "supportsAngleTune": false,
-  "supportsBottomDpiSwitch": false,
-  "bottomDpiOptions": [],
-  "assignableCategories": ["Mouse", "XClick", "Keyboard", "Media", "ShortCut", "DPI", "Disable"],
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiOptions": [
+    "DPILoop",
+    "PollingRate",
+    "LOD"
+  ],
+  "assignableCategories": [
+    "Mouse",
+    "XClick",
+    "Keyboard",
+    "Media",
+    "ShortCut",
+    "DPI",
+    "Disable"
+  ],
   "supportsOnboardMacros": false,
   "onboardMacroSlots": 0,
   "profileCount": 1,
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "BK Official Config (VID 0x25A7, CID 0x27, MID 0x01) + Official Spec (70h)",
-  "notes": "LAMZU Atlantis OG V1/V2 BK Version (25A7:FA7B/FA7C, PAW3395, 1K)."
+  "notes": "LAMZU Atlantis OG V1/V2 BK Version (25A7:FA7B/FA7C, PAW3395, 1K).",
+  "bottomDpiMode": "software"
 }

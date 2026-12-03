@@ -9,21 +9,33 @@
   "sensor": "PAW NEXT I",
   "batteryCapacityMah": 250,
   "bmsCalibrationTier": "spec_baseline",
-  "officialMaxHours1000Hz": 150.0,
-  "communityMaxHours1000Hz": 140.0,
-  "maxHoursAt100Pct": 150.0,
+  "officialMaxHours1000Hz": 150,
+  "communityMaxHours1000Hz": 140,
+  "maxHoursAt100Pct": 150,
   "hoursByHz": {
-    "500": 150.0,
-    "1000": 150.0,
-    "2000": 90.0,
-    "4000": 70.0,
-    "8000": 32.0
+    "500": 150,
+    "1000": 150,
+    "2000": 90,
+    "4000": 70,
+    "8000": 32
   },
   "typicalFullChargeMinutes": 65,
   "maxPollingHzWireless": 8000,
   "maxPollingHzWired": 8000,
-  "wirelessPollingRates": [500, 1000, 2000, 4000, 8000],
-  "wiredPollingRates": [500, 1000, 2000, 4000, 8000],
+  "wirelessPollingRates": [
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
   "minDpi": 50,
   "maxDpi": 50000,
   "dpiStep": 50,
@@ -32,23 +44,49 @@
   "supportsHyperMode": true,
   "supports20kFps": true,
   "supportsLod": true,
-  "lodOptions": ["0.7mm", "1mm", "2mm"],
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
   "debounceMinMs": 0,
   "debounceMaxMs": 15,
   "debounceStepMs": 1,
-  "sleepTimeOptions": ["10s", "30s", "1min", "5min", "10min", "30min"],
+  "sleepTimeOptions": [
+    "10s",
+    "30s",
+    "1min",
+    "5min",
+    "10min",
+    "30min"
+  ],
   "supportsRippleControl": true,
   "supportsAngleSnap": true,
   "supportsMotionSync": true,
   "supportsAngleTune": true,
   "supportsBottomDpiSwitch": true,
-  "bottomDpiOptions": ["DPILoop", "LOD", "PollingRate", "GameMode"],
-  "assignableCategories": ["Mouse", "XClick", "Keyboard", "Media", "ShortCut", "DPI", "Macro", "Disable"],
+  "bottomDpiOptions": [
+    "DPILoop",
+    "LOD",
+    "PollingRate",
+    "GameMode"
+  ],
+  "assignableCategories": [
+    "Mouse",
+    "XClick",
+    "Keyboard",
+    "Media",
+    "ShortCut",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
   "supportsOnboardMacros": true,
   "onboardMacroSlots": 30,
   "profileCount": 3,
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "Aurora Official Config + nRF54 V2 Baseline",
-  "notes": "LAMZU ORCUS & Orcus V2 (37B0:0042/0036 & 37B0:0056/0048, PAW NEXT I, nRF54, Dual 8K)."
+  "notes": "LAMZU ORCUS & Orcus V2 (37B0:0042/0036 & 37B0:0056/0048, PAW NEXT I, nRF54, Dual 8K).",
+  "bottomDpiMode": "hardware"
 }

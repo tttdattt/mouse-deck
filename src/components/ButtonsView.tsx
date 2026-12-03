@@ -1015,6 +1015,13 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                       );
                     })}
                   </div>
+                  {spec.bottomDpiMode === 'software' && (
+                    <p className="text-[11px] text-[#8E8E96] leading-relaxed">
+                      {lang === 'ja'
+                        ? '※ アプリ常駐中かつ DPI ステージ 2 以上のとき動作します（終了中は通常の DPI 切替になります）。'
+                        : 'Active while MOUSE DECK is running with 2+ DPI stages (reverts to normal DPI cycling when closed).'}
+                    </p>
+                  )}
                 </motion.div>
               ) : (
                 activeAssignment && (

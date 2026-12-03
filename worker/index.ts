@@ -328,6 +328,26 @@ async function fetchLatestRelease(ctx: WorkerExecutionContext): Promise<LatestRe
   return info;
 }
 
+const SECURITY_HEADERS: Record<string, string> = {
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+};
+
+function withSecurityHeaders(res: Response): Response {
+  const headers = new Headers(res.headers);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
+    if (!headers.has(k)) headers.set(k, v);
+  }
+  return new Response(res.body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: WorkerExecutionContext): Promise<Response> {
     const url = new URL(request.url);
@@ -335,56 +355,67 @@ export default {
     if (url.pathname === '/api/devices') {
       const payload = await fetchSupportedDevices(env, ctx);
       if (!payload) {
-        return new Response(JSON.stringify({ error: 'Unable to fetch supported devices' }), {
-          status: 502,
+        return withSecurityHeaders(
+          new Response(JSON.stringify({ error: 'Unable to fetch supported devices' }), {
+            status: 502,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store',
+            },
+          })
+        );
+      }
+      return withSecurityHeaders(
+        new Response(JSON.stringify(payload), {
+          status: 200,
           headers: {
             'Content-Type': 'application/json; charset=utf-8',
-            'Cache-Control': 'no-store',
+            'Cache-Control': `public, max-age=${DEVICES_CACHE_TTL_SECONDS}`,
           },
-        });
-      }
-      return new Response(JSON.stringify(payload), {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Cache-Control': `public, max-age=${DEVICES_CACHE_TTL_SECONDS}`,
-        },
-      });
+        })
+      );
     }
 
     if (url.pathname === '/api/latest-release') {
       const info = await fetchLatestRelease(ctx);
       if (!info) {
-        return new Response(JSON.stringify({ error: 'Unable to fetch latest release' }), {
-          status: 502,
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'Cache-Control': 'no-store',
-          },
-        });
+        return withSecurityHeaders(
+          new Response(JSON.stringify({ error: 'Unable to fetch latest release' }), {
+            status: 502,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store',
+            },
+          })
+        );
       }
       const { directAssetUrl: _hidden, ...publicInfo } = info;
-      return new Response(JSON.stringify(publicInfo), {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}`,
-        },
-      });
+      return withSecurityHeaders(
+        new Response(JSON.stringify(publicInfo), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}`,
+          },
+        })
+      );
     }
 
     if (url.pathname === '/api/download/latest') {
       const info = await fetchLatestRelease(ctx);
       const target = info?.directAssetUrl ?? GITHUB_RELEASES_FALLBACK;
-      return new Response(null, {
-        status: 302,
-        headers: {
-          Location: target,
-          'Cache-Control': 'no-store',
-        },
-      });
+      return withSecurityHeaders(
+        new Response(null, {
+          status: 302,
+          headers: {
+            Location: target,
+            'Cache-Control': 'no-store',
+          },
+        })
+      );
     }
 
-    return env.ASSETS.fetch(request);
+    const assetRes = await env.ASSETS.fetch(request);
+    return withSecurityHeaders(assetRes);
   },
 };
