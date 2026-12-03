@@ -42,6 +42,7 @@ interface SettingsViewProps {
     >
   ) => void;
   onFactoryReset: () => Promise<void>;
+  onDisconnectToGate?: () => void;
   onOpenWelcome?: () => void;
   onOpenGuide?: () => void;
   appUpdate?: AppUpdateViewState;
@@ -140,6 +141,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onUpdateSettings,
   onUpdateTelemetryHardware,
   onFactoryReset,
+  onDisconnectToGate,
   onOpenWelcome,
   onOpenGuide,
   appUpdate,
@@ -1366,6 +1368,28 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
             </div>
           </div>
+
+          {/* マウス接続の解除（接続待機画面へ戻る） */}
+          {typeof onDisconnectToGate === 'function' && (
+            <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="text-base font-medium text-[#F4F4F6]">
+                  {t.settings.disconnectMouseTitle}
+                </div>
+                <p className="mt-1 text-xs text-[#8E8E96] max-w-[56ch] leading-relaxed">
+                  {t.settings.disconnectMouseDesc}
+                </p>
+              </div>
+              <button
+                type="button"
+                data-testid="settings-disconnect-to-gate-btn"
+                onClick={onDisconnectToGate}
+                className="w-[144px] py-2 text-center border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-xs text-[#F4F4F6] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+              >
+                {t.settings.disconnectMouseButton}
+              </button>
+            </div>
+          )}
 
           {/* メンテナンス（展開式アコーディオン・初期折りたたみ） */}
           <div className="py-5">

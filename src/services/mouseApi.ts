@@ -40,7 +40,7 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.5.0';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.6.0';
 
 export interface AppUpdateInfo {
   available: boolean;
@@ -1064,6 +1064,16 @@ export const mouseApi = {
       return;
     }
     void hovered;
+  },
+
+  async disconnectDevice(): Promise<void> {
+    if (isTauriRuntime()) {
+      try {
+        await invoke<void>('disconnect_device');
+      } catch {
+        // Ignore when command is not registered
+      }
+    }
   },
 };
 

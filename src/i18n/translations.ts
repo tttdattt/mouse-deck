@@ -59,6 +59,43 @@ export interface Translations {
     };
     langSwitchAriaLabel: string;
     simulateDongleTitle: string;
+    updateAvailable: string;
+    exitDemo: string;
+  };
+  connectionGate: {
+    brand: string;
+    langSwitchAria: string;
+    waitingTitle: string;
+    waitingSub: string;
+    connectBtn: string;
+    connectingBtn: string;
+    tryDemoBtn: string;
+    notFoundNotice: string;
+    confirm: {
+      title: string;
+      subtitle: string;
+      fieldModel: string;
+      fieldConnection: string;
+      fieldSensor: string;
+      fieldSpecs: string;
+      modeWireless: string;
+      modeWired: string;
+      yesBtn: string;
+      noBtn: string;
+    };
+    misdetect: {
+      title: string;
+      message: string;
+      copyDiagnostics: string;
+      copied: string;
+      contactTitle: string;
+      xLabel: string;
+      discordLabel: string;
+      copyDiscordAria: string;
+      retryBtn: string;
+      retryingBtn: string;
+      backBtn: string;
+    };
   };
   home: {
     batteryOverview: string;
@@ -463,6 +500,9 @@ export interface Translations {
     sohResetConfirmPrompt: string;
     sohResetButton: string;
     sohResetting: string;
+    disconnectMouseTitle: string;
+    disconnectMouseDesc: string;
+    disconnectMouseButton: string;
     factoryResetTitle: string;
     factoryResetButton: string;
     accordionOpen: string;
@@ -774,6 +814,45 @@ export const translations: Record<Language, Translations> = {
       },
       langSwitchAriaLabel: '表示言語の切替',
       simulateDongleTitle: 'クリックで 2.4GHz レシーバー接続状態のシミュレーションを切替',
+      updateAvailable: 'アプリの更新があります',
+      exitDemo: 'デモ終了・接続へ',
+    },
+    connectionGate: {
+      brand: 'MOUSE DECK',
+      langSwitchAria: '表示言語の切替',
+      waitingTitle: 'マウスが接続されていません',
+      waitingSub: '接続して最高のマウス管理体験を始めましょう',
+      connectBtn: '接続する',
+      connectingBtn: '接続確認中...',
+      tryDemoBtn: 'デモを見る',
+      notFoundNotice:
+        'マウスが見つかりませんでした。USB またはレシーバーの接続を確認してください',
+      confirm: {
+        title: '接続が確認できました',
+        subtitle: 'あなたのマウスはこれですか？',
+        fieldModel: '検出モデル',
+        fieldConnection: '接続方式',
+        fieldSensor: 'センサー',
+        fieldSpecs: '最大仕様',
+        modeWireless: '2.4GHz 無線',
+        modeWired: '有線接続',
+        yesBtn: 'はい、このマウスです',
+        noBtn: '違うマウスです',
+      },
+      misdetect: {
+        title: '検出サポート',
+        message:
+          'マウスが正しく検出されていない可能性があります。再試行するか、開発者までお問い合わせください。',
+        copyDiagnostics: '診断情報をコピー',
+        copied: 'コピーしました',
+        contactTitle: '開発者への連絡先',
+        xLabel: 'X (Twitter)',
+        discordLabel: 'Discord ID',
+        copyDiscordAria: 'Discord ID をコピー',
+        retryBtn: '再試行',
+        retryingBtn: '再確認中...',
+        backBtn: '戻る',
+      },
     },
     home: {
       batteryOverview: 'バッテリー概要',
@@ -1277,6 +1356,9 @@ export const translations: Record<Language, Translations> = {
       sohResetConfirmPrompt: 'リセットしますか？',
       sohResetButton: '学習をリセット',
       sohResetting: 'リセット中...',
+      disconnectMouseTitle: 'マウス接続の解除',
+      disconnectMouseDesc: '現在のマウスとの接続を切り、最初の接続待機画面へ戻ります。',
+      disconnectMouseButton: '接続を切る',
       factoryResetTitle: '工場出荷時リセット',
       factoryResetButton: '初期化を実行',
       accordionOpen: '詳細設定を開く',
@@ -1631,6 +1713,45 @@ export const translations: Record<Language, Translations> = {
       },
       langSwitchAriaLabel: 'Switch display language',
       simulateDongleTitle: 'Click to simulate 2.4GHz receiver connection',
+      updateAvailable: 'Update Available',
+      exitDemo: 'Exit Demo',
+    },
+    connectionGate: {
+      brand: 'MOUSE DECK',
+      langSwitchAria: 'Switch display language',
+      waitingTitle: 'No Mouse Connected',
+      waitingSub: 'Connect your mouse to start the ultimate mouse management experience',
+      connectBtn: 'Connect',
+      connectingBtn: 'Checking...',
+      tryDemoBtn: 'Try Demo',
+      notFoundNotice:
+        'No mouse found. Please check your USB cable or wireless receiver connection.',
+      confirm: {
+        title: 'Connection Confirmed',
+        subtitle: 'Is this your mouse?',
+        fieldModel: 'Model',
+        fieldConnection: 'Connection',
+        fieldSensor: 'Sensor',
+        fieldSpecs: 'Max Spec',
+        modeWireless: '2.4GHz Wireless',
+        modeWired: 'Wired',
+        yesBtn: 'Yes, this is my mouse',
+        noBtn: "No, that's not right",
+      },
+      misdetect: {
+        title: 'Detection Support',
+        message:
+          'Your mouse may not have been detected correctly. Please retry or contact the developer.',
+        copyDiagnostics: 'Copy Diagnostics',
+        copied: 'Copied',
+        contactTitle: 'Contact Developer',
+        xLabel: 'X (Twitter)',
+        discordLabel: 'Discord ID',
+        copyDiscordAria: 'Copy Discord ID',
+        retryBtn: 'Retry',
+        retryingBtn: 'Retrying...',
+        backBtn: 'Back',
+      },
     },
     home: {
       batteryOverview: 'Battery Overview',
@@ -2133,6 +2254,9 @@ export const translations: Record<Language, Translations> = {
       sohResetConfirmPrompt: 'Reset SOH data?',
       sohResetButton: 'Reset Learning',
       sohResetting: 'Resetting...',
+      disconnectMouseTitle: 'Disconnect Mouse',
+      disconnectMouseDesc: 'Disconnect the current mouse session and return to the connection screen.',
+      disconnectMouseButton: 'Disconnect',
       factoryResetTitle: 'Factory Reset',
       factoryResetButton: 'Factory Reset',
       accordionOpen: 'Open Details',

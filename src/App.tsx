@@ -33,6 +33,11 @@ import {
   markOnboardingCompleted,
 } from './components/WelcomeModal';
 import { UserGuideModal } from './components/UserGuideModal';
+import {
+  ConnectionGate,
+  addConfirmedDeviceKind,
+  getConfirmedDeviceKinds,
+} from './components/ConnectionGate';
 import { Language, useI18n } from './i18n';
 
 const PROFILE_SYNC_DEBOUNCE_MS = 180;
@@ -124,6 +129,15 @@ export default function App() {
   }, []);
 
   const [activeTab, setActiveTab] = useState<TabId>('Home');
+  const [confirmedDevices, setConfirmedDevices] = useState<string[]>(() =>
+    getConfirmedDeviceKinds()
+  );
+  const [hasEnteredMain, setHasEnteredMain] = useState<boolean>(false);
+  const [manualDisconnected, setManualDisconnected] = useState<boolean>(false);
+  const [isDemoMode, setIsDemoMode] = useState<boolean>(false);
+  const isDemoModeRef = useRef<boolean>(false);
+  isDemoModeRef.current = isDemoMode;
+
   const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(() => !hasCompletedOnboarding());
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
   const [guideInitialLang, setGuideInitialLang] = useState<Language | undefined>(undefined);
@@ -699,7 +713,7 @@ export default function App() {
 
   const handleUpdateProfile = useCallback(
     (updater: (prev: ProfileConfig) => ProfileConfig) => {
-      if (isTauri && !isHydratedRef.current) return;
+      if (isTauri && !isHydratedRef.current && !isDemoModeRef.current) return;
       const targetPid = activeProfileIdRef.current;
       stateRevisionRef.current += 1;
       sliceRevisionRef.current.profiles[targetPid] =
@@ -715,17 +729,19 @@ export default function App() {
           },
         };
       });
-      setProfileSyncSignal((prev) => ({
-        seq: prev.seq + 1,
-        immediate: false,
-      }));
+      if (!isDemoModeRef.current) {
+        setProfileSyncSignal((prev) => ({
+          seq: prev.seq + 1,
+          immediate: false,
+        }));
+      }
     },
     [isTauri]
   );
 
   const handleSelectProfile = useCallback(
     (profileId: ProfileId) => {
-      if (isTauri && !isHydratedRef.current) return;
+      if (isTauri && !isHydratedRef.current && !isDemoModeRef.current) return;
       activeProfileIdRef.current = profileId;
       stateRevisionRef.current += 1;
       sliceRevisionRef.current.activeProfileId += 1;
@@ -733,11 +749,13 @@ export default function App() {
         ...prev,
         activeProfileId: profileId,
       }));
-      setProfileSyncSignal((prev) => ({
-        seq: prev.seq + 1,
-        immediate: true,
-        profileId,
-      }));
+      if (!isDemoModeRef.current) {
+        setProfileSyncSignal((prev) => ({
+          seq: prev.seq + 1,
+          immediate: true,
+          profileId,
+        }));
+      }
     },
     [isTauri]
   );
@@ -851,24 +869,26 @@ export default function App() {
 
   const handleUpdateMacro = useCallback(
     (slotId: number, updater: (prev: MacroSlot) => MacroSlot) => {
-      if (isTauri && !isHydratedRef.current) return;
+      if (isTauri && !isHydratedRef.current && !isDemoModeRef.current) return;
       stateRevisionRef.current += 1;
       sliceRevisionRef.current.macros += 1;
       setHubState((prev) => ({
         ...prev,
         macros: prev.macros.map((m) => (m.slotId === slotId ? updater(m) : m)),
       }));
-      setMacroSyncSignal((prev) => ({
-        seq: prev.seq + 1,
-        slotId,
-      }));
+      if (!isDemoModeRef.current) {
+        setMacroSyncSignal((prev) => ({
+          seq: prev.seq + 1,
+          slotId,
+        }));
+      }
     },
     [isTauri]
   );
 
   const handleUpdateSettings = useCallback(
     (patch: Partial<DeviceSettings>) => {
-      if (isTauri && !isHydratedRef.current) return;
+      if (isTauri && !isHydratedRef.current && !isDemoModeRef.current) return;
       stateRevisionRef.current += 1;
       sliceRevisionRef.current.settings += 1;
       setHubState((prev) => {
@@ -908,7 +928,9 @@ export default function App() {
           settings: nextSettings,
         };
       });
-      setSettingsSyncSeq((s) => s + 1);
+      if (!isDemoModeRef.current) {
+        setSettingsSyncSeq((s) => s + 1);
+      }
     },
     [isTauri]
   );
@@ -1035,7 +1057,140 @@ export default function App() {
   const hasSettingsUpdateBadge =
     appUpdate.status === 'available' && hubState.settings.updateNotify !== false;
 
-  const showInitialHydrationLoading = isTauri && !isHydrated && !(hasRealTelemetry && isCompletelyDisconnected);
+  const showInitialHydrationLoading =
+    isTauri && !isHydrated && !(hasRealTelemetry && isCompletelyDisconnected);
+
+  const activeDeviceKind = resolveDeviceKind(hubState.telemetry);
+  const isCurrentDeviceConfirmed =
+    !isCompletelyDisconnected && confirmedDevices.includes(activeDeviceKind);
+
+  // Auto-enter main app on startup (or when a confirmed mouse reconnects on the gate)
+  useEffect(() => {
+    if (
+      !showInitialHydrationLoading &&
+      !isDemoMode &&
+      !manualDisconnected &&
+      !hasEnteredMain &&
+      !isCompletelyDisconnected &&
+      isCurrentDeviceConfirmed
+    ) {
+      setHasEnteredMain(true);
+    }
+  }, [
+    showInitialHydrationLoading,
+    isDemoMode,
+    manualDisconnected,
+    hasEnteredMain,
+    isCompletelyDisconnected,
+    isCurrentDeviceConfirmed,
+  ]);
+
+  const handleGateConnect = useCallback(async (): Promise<boolean> => {
+    if (!isTauri) {
+      const connected = Boolean(
+        hubState.telemetry.dongleConnected || hubState.telemetry.wiredConnected
+      );
+      if (connected) {
+        setManualDisconnected(false);
+      }
+      return connected;
+    }
+    try {
+      const freshState = await mouseApi.fetchHubState();
+      if (!mountedRef.current) return false;
+      const connected = Boolean(
+        freshState.telemetry.dongleConnected || freshState.telemetry.wiredConnected
+      );
+      isHydratedRef.current = true;
+      setHasRealTelemetry(true);
+      setIsHydrated(true);
+      prevConnectedRef.current = connected;
+      stateRevisionRef.current += 1;
+      sliceRevisionRef.current.telemetry += 1;
+      setHubState(freshState);
+      if (connected) {
+        setManualDisconnected(false);
+      }
+      return connected;
+    } catch {
+      try {
+        const telemetry = await mouseApi.fetchTelemetry();
+        if (!mountedRef.current || !telemetry) return false;
+        const connected = Boolean(telemetry.dongleConnected || telemetry.wiredConnected);
+        prevConnectedRef.current = connected;
+        setHasRealTelemetry(true);
+        stateRevisionRef.current += 1;
+        sliceRevisionRef.current.telemetry += 1;
+        setHubState((prev) => ({
+          ...prev,
+          telemetry,
+        }));
+        if (connected) {
+          setManualDisconnected(false);
+        }
+        return connected;
+      } catch {
+        return false;
+      }
+    }
+  }, [isTauri, hubState.telemetry.dongleConnected, hubState.telemetry.wiredConnected]);
+
+  const handleConfirmDevice = useCallback(() => {
+    const nextConfirmed = addConfirmedDeviceKind(activeDeviceKind);
+    setConfirmedDevices(nextConfirmed);
+    setManualDisconnected(false);
+    setHasEnteredMain(true);
+  }, [activeDeviceKind]);
+
+  const handleEnterDemo = useCallback(() => {
+    setIsDemoMode(true);
+  }, []);
+
+  const handleExitDemo = useCallback(() => {
+    setIsDemoMode(false);
+    setHasEnteredMain(false);
+    if (isTauri) {
+      void hydrateFromDevice({ scheduleRetryOnError: false });
+    }
+  }, [isTauri, hydrateFromDevice]);
+
+  const handleDisconnectToGate = useCallback(() => {
+    setManualDisconnected(true);
+    setIsDemoMode(false);
+    setHasEnteredMain(false);
+    if (isTauri) {
+      void mouseApi.disconnectDevice();
+    }
+  }, [isTauri]);
+
+  const needsDeviceConfirmation =
+    !showInitialHydrationLoading &&
+    !isDemoMode &&
+    !manualDisconnected &&
+    !isCompletelyDisconnected &&
+    !isCurrentDeviceConfirmed;
+
+  const showWaitingGate =
+    !showInitialHydrationLoading &&
+    !isDemoMode &&
+    (manualDisconnected || (!hasEnteredMain && isCompletelyDisconnected));
+
+  const showConnectionGate = showWaitingGate || needsDeviceConfirmation;
+
+  // Provide realistic display telemetry when browsing Demo mode with no physical mouse attached
+  const viewTelemetry: MouseTelemetry =
+    isDemoMode && isCompletelyDisconnected
+      ? {
+          ...hubState.telemetry,
+          dongleConnected: true,
+          connectionMode: '2.4GHz',
+          batteryPercent:
+            hubState.telemetry.batteryPercent > 0 ? hubState.telemetry.batteryPercent : 82,
+          deviceName:
+            hubState.telemetry.deviceName?.trim() ||
+            resolvePreviewDeviceName(hubState.telemetry, hubState.deviceSpec, '2.4GHz'),
+        }
+      : hubState.telemetry;
 
   return (
     <div className="min-h-screen bg-[#111113] text-[#F4F4F6] flex flex-col">
@@ -1056,7 +1211,25 @@ export default function App() {
               {t.app.loadingSub}
             </p>
           </motion.div>
-        ) : isCompletelyDisconnected ? (
+        ) : showConnectionGate ? (
+          <motion.div
+            key="connection-gate-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <ConnectionGate
+              mode={needsDeviceConfirmation ? 'confirm' : 'waiting'}
+              telemetry={hubState.telemetry}
+              deviceSpec={deviceSpec}
+              onConnect={handleGateConnect}
+              onConfirmDevice={handleConfirmDevice}
+              onEnterDemo={handleEnterDemo}
+            />
+          </motion.div>
+        ) : !isDemoMode && isCompletelyDisconnected ? (
           <motion.div
             key="device-disconnected-screen"
             initial={{ opacity: 0, y: 8 }}
@@ -1094,7 +1267,7 @@ export default function App() {
             className="h-screen flex flex-col overflow-hidden"
           >
             <Header
-              telemetry={hubState.telemetry}
+              telemetry={viewTelemetry}
               deviceSpec={deviceSpec}
               lowBatteryThreshold={hubState.settings.lowBatteryThreshold}
               activeTab={activeTab}
@@ -1106,6 +1279,8 @@ export default function App() {
               onToggleDongleConnected={isTauri ? undefined : handleToggleDongleConnected}
               onCycleSaveStatusPreview={isTauri ? undefined : handleCycleSaveStatusPreview}
               hasSettingsUpdateBadge={hasSettingsUpdateBadge}
+              isDemoMode={isDemoMode}
+              onExitDemo={handleExitDemo}
             />
 
             <main className="flex-1 min-h-0 w-full px-8 xl:px-14 overflow-x-hidden overflow-y-auto subtle-scrollbar">
@@ -1119,7 +1294,7 @@ export default function App() {
                 >
                   {activeTab === 'Home' && (
                     <HomeView
-                      telemetry={hubState.telemetry}
+                      telemetry={viewTelemetry}
                       deviceSpec={deviceSpec}
                       settings={hubState.settings}
                       profile={activeProfile}
@@ -1130,7 +1305,7 @@ export default function App() {
 
                   {activeTab === 'Battery' && (
                     <BatteryView
-                      telemetry={hubState.telemetry}
+                      telemetry={viewTelemetry}
                       deviceSpec={deviceSpec}
                       settings={hubState.settings}
                       onUpdateSettings={handleUpdateSettings}
@@ -1141,7 +1316,7 @@ export default function App() {
                     <ButtonsView
                       profile={activeProfile}
                       macros={hubState.macros}
-                      telemetry={hubState.telemetry}
+                      telemetry={viewTelemetry}
                       deviceSpec={deviceSpec}
                       onUpdateProfile={handleUpdateProfile}
                     />
@@ -1154,7 +1329,7 @@ export default function App() {
                   {activeTab === 'Settings' && (
                     <SettingsView
                       settings={hubState.settings}
-                      telemetry={hubState.telemetry}
+                      telemetry={viewTelemetry}
                       deviceSpec={deviceSpec}
                       profile={activeProfile}
                       activeProfileId={hubState.activeProfileId}
@@ -1162,6 +1337,7 @@ export default function App() {
                       onUpdateSettings={handleUpdateSettings}
                       onUpdateTelemetryHardware={handleUpdateTelemetryHardware}
                       onFactoryReset={handleFactoryReset}
+                      onDisconnectToGate={handleDisconnectToGate}
                       onOpenWelcome={() => setShowWelcomeModal(true)}
                       onOpenGuide={() => {
                         setGuideInitialLang(undefined);
@@ -1180,10 +1356,10 @@ export default function App() {
       </AnimatePresence>
 
       <WelcomeModal
-        open={showWelcomeModal && !showInitialHydrationLoading}
-        deviceKind={resolveDeviceKind(hubState.telemetry)}
+        open={showWelcomeModal && !showInitialHydrationLoading && !showConnectionGate}
+        deviceKind={activeDeviceKind}
         deviceSpec={deviceSpec}
-        isDisconnected={isCompletelyDisconnected}
+        isDisconnected={!isDemoMode && isCompletelyDisconnected}
         onClose={handleCloseWelcome}
         onOpenFullGuide={handleOpenFullGuideFromWelcome}
       />
@@ -1191,7 +1367,7 @@ export default function App() {
       <UserGuideModal
         open={showGuideModal}
         initialLang={guideInitialLang}
-        deviceKind={resolveDeviceKind(hubState.telemetry)}
+        deviceKind={activeDeviceKind}
         deviceSpec={deviceSpec}
         onClose={() => setShowGuideModal(false)}
       />

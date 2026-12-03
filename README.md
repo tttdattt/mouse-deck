@@ -58,9 +58,10 @@ Because this is a personal, non-professional project, there may be rough edges o
 - **Per-Mouse Spec Profiles (`specs/<device>.json`)**: Automatically fetches only the hardware & battery spec for your currently connected mouse (with built-in offline fallback).
 
 ### Guides, Notifications, Auto-Updates & Anonymous Battery Telemetry
+- **Startup Connection Gate & Demo Mode**: On launch, wait cleanly to connect your mouse or click **Try Demo** to explore the UI without hardware. First-time devices show an **"Is this your mouse?"** confirmation modal with one-click **Copy Diagnostics** (including USB `VID`/`PID`) and developer contact links if misdetected; confirmed mice enter straight into the app on subsequent launches. You can also disconnect and return to the connection gate anytime under `Settings → System → Disconnect Mouse`.
 - **Dual Built-in Guide**: Includes both an **App Guide** and a **Per-Mouse Hardware Guide** that automatically matches your connected mouse.
 - **Windows Notifications**: Native MOUSE DECK notifications for Low Battery, Custom Charge Target, Full Charge, and new App Updates (all configurable under `Settings → Notifications`).
-- **Auto-Updates**: Checks GitHub Releases for new versions with one-click update under `Settings → System`.
+- **Auto-Updates**: Checks GitHub Releases for new versions, shows an **"Update Available"** pill in the top header left of Profile when a new release is ready, and installs with one click under `Settings → System`.
 - **Anonymous Battery Telemetry (Enabled by Default, Toggleable Anytime)**: Periodically sends strictly anonymous aggregate battery/BMS metrics (device model, polling rate, performance mode, language, app & firmware version, learned capacity mAh, average current mA, remaining hours) to improve community battery specs. **Zero personal data** (no IP storage, PC name, username, serial number, keystrokes, or cursor coordinates) is ever collected, and you can turn it **OFF** anytime in `Settings → System`.
 - **Bilingual UI**: Switch between **English** and **Japanese** anytime in `Settings → General → Language`.
 
@@ -149,9 +150,10 @@ Released under the [MIT License](./LICENSE).
 - **機種別スペック（`specs/<device>.json`）**: 現在接続中のマウス 1 機種分の仕様・バッテリーデータのみを自動取得します（オフライン時は内蔵スペックに自動フォールバック）。
 
 ### ガイド・通知・自動アップデート・匿名バッテリー計測データ
+- **起動時接続待機画面 ＆ デモモード**: 起動時にマウス接続を待機するか、実機なしで操作感を試せる **デモを試す** モードに入れます。初回接続時は **「このマウスでお間違いありませんか？」** 確認モーダルを表示し、誤認識時は USB `VID`/`PID` を含む **診断情報をコピー** して開発者へ報告可能。一度確認済みの機種は次回からそのままメイン画面へ進み、`設定 → システム → マウス接続の解除` からいつでも初期接続画面へ戻れます。
 - **2 種類の内蔵ガイド**: アプリ共通の **アプリガイド** と、接続中のマウスに合わせた **マウス別ガイド** を内蔵。
 - **Windows 通知**: バッテリー低下・目標充電量到達・満充電・新バージョン通知を MOUSE DECK のアイコン＆タイトルで通知（`設定 → 通知` から個別に ON/OFF 可能）。
-- **自動アップデート**: GitHub Releases から最新バージョンを確認し、`設定 → システム` からワンクリックで更新可能。
+- **自動アップデート**: GitHub Releases から最新バージョンを確認し、更新があるときはヘッダーのプロファイル左横に **「アプリの更新があります」** ピルを表示。`設定 → システム` からワンクリックで更新可能。
 - **匿名バッテリー計測データの提供（初期値 ON・いつでも OFF 可能）**: 機種別のバッテリー予測精度を高めるため、匿名統計（機種 ID・ポーリングレート・動作モード・言語・アプリ/FW バージョン・学習容量 mAh・平均消費電流 mA・残り時間）のみを定期送信します。IP 保存・PC 名・ユーザー名・シリアル番号・キー入力・カーソル座標などの**個人情報は一切収集せず**、`設定 → システム` からいつでも **OFF** にできます。
 - **日英バイリンガル UI**: `設定 → 一般 → 言語` からいつでも **日本語 / English** を切り替え可能。
 
