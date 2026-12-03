@@ -1336,6 +1336,7 @@ pub fn run() {
             commands::update_device_settings,
             commands::factory_reset_device,
             commands::disconnect_device,
+            commands::open_external_url,
             commands::get_bms_usage_snapshot,
             commands::log_user_label,
             commands::reset_soh_learning_state,

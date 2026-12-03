@@ -503,6 +503,14 @@ export interface Translations {
     disconnectMouseTitle: string;
     disconnectMouseDesc: string;
     disconnectMouseButton: string;
+    supportTitle: string;
+    supportDesc: string;
+    supportCopyDiagnostics: string;
+    supportCopyBtn: string;
+    supportCopied: string;
+    supportXLabel: string;
+    supportDiscordLabel: string;
+    supportCopyDiscordAria: string;
     factoryResetTitle: string;
     factoryResetButton: string;
     accordionOpen: string;
@@ -511,6 +519,12 @@ export interface Translations {
       kicker: string;
       title: string;
       body: string;
+      confirm: string;
+    };
+    disconnectDialog: {
+      title: string;
+      body: string;
+      cancel: string;
       confirm: string;
     };
     help: {
@@ -1359,6 +1373,14 @@ export const translations: Record<Language, Translations> = {
       disconnectMouseTitle: 'マウス接続の解除',
       disconnectMouseDesc: '現在のマウスとの接続を切り、最初の接続待機画面へ戻ります。',
       disconnectMouseButton: '接続を切る',
+      supportTitle: 'サポート・お問い合わせ',
+      supportDesc: '不具合や誤認識、ご要望がある場合は診断情報を添えてご連絡ください。',
+      supportCopyDiagnostics: '診断情報をコピー',
+      supportCopyBtn: 'コピー',
+      supportCopied: 'コピーしました',
+      supportXLabel: 'X (Twitter)',
+      supportDiscordLabel: 'Discord',
+      supportCopyDiscordAria: 'Discord ID をコピー',
       factoryResetTitle: '工場出荷時リセット',
       factoryResetButton: '初期化を実行',
       accordionOpen: '詳細設定を開く',
@@ -1368,6 +1390,12 @@ export const translations: Record<Language, Translations> = {
         title: 'すべての設定を工場出荷時状態に戻しますか？',
         body: 'プロファイル 1〜3 の DPI、ポーリングレート、ボタン割り当て、および 30 スロットのマクロデータがすべて初期状態にリセットされます。この操作は元に戻せません。',
         confirm: '初期化する',
+      },
+      disconnectDialog: {
+        title: 'マウスの接続を解除しますか？',
+        body: '現在のマウスとの接続を解除し、最初の接続待機画面に戻ります。マウス本体の設定は消えません。',
+        cancel: 'キャンセル',
+        confirm: '接続を解除',
       },
       help: {
         trayResident:
@@ -2257,6 +2285,14 @@ export const translations: Record<Language, Translations> = {
       disconnectMouseTitle: 'Disconnect Mouse',
       disconnectMouseDesc: 'Disconnect the current mouse session and return to the connection screen.',
       disconnectMouseButton: 'Disconnect',
+      supportTitle: 'Support & Feedback',
+      supportDesc: 'Report bugs, misdetections, or share feedback with diagnostics attached.',
+      supportCopyDiagnostics: 'Copy Diagnostics',
+      supportCopyBtn: 'Copy',
+      supportCopied: 'Copied',
+      supportXLabel: 'X (Twitter)',
+      supportDiscordLabel: 'Discord',
+      supportCopyDiscordAria: 'Copy Discord ID',
       factoryResetTitle: 'Factory Reset',
       factoryResetButton: 'Factory Reset',
       accordionOpen: 'Open Details',
@@ -2266,6 +2302,12 @@ export const translations: Record<Language, Translations> = {
         title: 'Restore all factory defaults?',
         body: 'Resets DPI stages, polling rates, button assignments across Profiles 1–3, and all 30 macro slots back to factory defaults. This cannot be undone.',
         confirm: 'Reset Now',
+      },
+      disconnectDialog: {
+        title: 'Disconnect mouse?',
+        body: 'Disconnect from the current mouse and return to the startup connection screen. Your onboard mouse settings will not be erased.',
+        cancel: 'Cancel',
+        confirm: 'Disconnect',
       },
       help: {
         trayResident:

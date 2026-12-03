@@ -1815,6 +1815,27 @@ pub async fn disconnect_device(state: State<'_, AppState>) -> Result<(), String>
 }
 
 #[tauri::command]
+pub async fn open_external_url(url: String) -> Result<(), String> {
+    let trimmed = url.trim();
+    if !trimmed.starts_with("https://") || trimmed.chars().any(|c| c.is_control() || c.is_whitespace()) {
+        return Err("Only valid https:// URLs are allowed".to_string());
+    }
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("explorer")
+            .arg(trimmed)
+            .spawn()
+            .map_err(|e| format!("Failed to open browser: {e}"))?;
+        Ok(())
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = trimmed;
+        Err("Unsupported platform".to_string())
+    }
+}
+
+#[tauri::command]
 pub async fn get_bms_usage_snapshot() -> Result<Option<crate::bms::BmsUsageSnapshot>, String> {
     Ok(crate::bms::get_bms_usage_snapshot())
 }
