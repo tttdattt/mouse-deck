@@ -4,6 +4,8 @@
 
 Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant onboard settings sync, a customizable always-on-top Desktop Overlay, automatic GitHub Releases update notifications, and a real-hardware calibrated Virtual Battery Management System (BMS).
 
+![MOUSE DECK Home (English)](./docs/screenshots/home-en.png)
+
 > **日本語版はこちら** → [日本語 README](#mouse-deck日本語)
 
 ---
@@ -97,6 +99,8 @@ Released under the [MIT License](./LICENSE).
 **ゲーミングマウス向けの非公式・軽量 Windows デスクトップ管理アプリ＆カスタムオーバーレイ＆仮想バッテリー管理（BMS）ツールです。**
 
 **Tauri v2 + React + Rust** で動作し、直接 USB HID 通信によるオンボード設定、自由配置デスクトップオーバーレイ、GitHub Releases 連動のアップデート通知、実測キャリブレーション済み仮想バッテリー管理システム（BMS）を備えています。
+
+![MOUSE DECK ホーム画面（日本語）](./docs/screenshots/home-ja.png)
 
 ---
 
