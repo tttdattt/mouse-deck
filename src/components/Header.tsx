@@ -20,6 +20,8 @@ interface HeaderProps {
   hasSettingsUpdateBadge?: boolean;
   isDemoMode?: boolean;
   onExitDemo?: () => void;
+  isWebDemo?: boolean;
+  onNavigateDownload?: () => void;
 }
 
 const TAB_IDS: TabId[] = ['Home', 'Buttons', 'Macro', 'Battery', 'Settings'];
@@ -56,6 +58,8 @@ export const Header: React.FC<HeaderProps> = ({
   hasSettingsUpdateBadge = false,
   isDemoMode = false,
   onExitDemo,
+  isWebDemo = false,
+  onNavigateDownload,
 }) => {
   const { lang, t } = useI18n();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -377,9 +381,43 @@ export const Header: React.FC<HeaderProps> = ({
           ref={dropdownRef}
           className="relative flex items-center gap-2 text-xs font-mono tabular-nums whitespace-nowrap shrink-0"
         >
-          {/* デモモード時のみ表示する接続画面復帰ボタン */}
+          {/* Web ライブデモ時のみ表示するサイトホーム復帰ボタン（現在の言語に合わせて /jp または /en へ SPA 遷移） */}
           <AnimatePresence initial={false}>
-            {isDemoMode && typeof onExitDemo === 'function' && (
+            {isWebDemo && !isTauri && typeof onNavigateDownload === 'function' && (
+              <motion.button
+                key="header-web-back-to-site-btn"
+                data-testid="header-web-back-to-site-btn"
+                type="button"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                onClick={onNavigateDownload}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-sans font-medium text-[#D4D4D8] hover:text-[#F4F4F6] border border-white/[0.14] hover:border-white/30 bg-white/[0.03] hover:bg-white/[0.06] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:border-[#FF5500]"
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <path
+                    d="M13 8H3.5M3.5 8L7.5 4M3.5 8L7.5 12"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="square"
+                  />
+                </svg>
+                <span>{t.header.backToSite}</span>
+              </motion.button>
+            )}
+          </AnimatePresence>
+
+          {/* Tauri デモモード時のみ表示する接続画面復帰ボタン */}
+          <AnimatePresence initial={false}>
+            {!isWebDemo && isDemoMode && typeof onExitDemo === 'function' && (
               <motion.button
                 key="header-exit-demo-btn"
                 data-testid="header-exit-demo-btn"
