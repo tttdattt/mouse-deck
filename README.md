@@ -27,14 +27,15 @@ Because this is a personal, non-professional project, there may be rough edges o
 
 ## Supported Mice (Auto-Detected)
 
-- **LAMZU Aurora Series (64-Byte HID · Auto-Detected by VID/PID & Shared 8K Dongle Pairing)**:
+- **All LAMZU Lineups (Aurora · NORDIC 4K · CRYSTAL WIRELESS · BK)**:
   - **Original LAMZU MAYA (OG / V1 · 8K Receiver & Wired USB)** *(Real-hardware calibrated Virtual BMS V16 + SOH)*
-  - **PAW3950 / 8K Generation**: **MAYA X** (& Fnatic MAYA X 8K), **PARO AURORA** (& SE / REJECT PARO 8K), **INCA**, **TACHI** (& Tachi Lite), **THORN Aurora**, **Atlantis OG Champion**, **Atlantis Mini Aurora**
-  - **V2 Dual-8K / 50,000 DPI Generation**: **MAYA X V2** (& EDG MAYA X V2), **MAYA S V2**, **THORN V2**, **ORCUS** (& Orcus V2), **INCA V2**, **Atlantis Mini V2**
-  - *Note: Models other than Original LAMZU MAYA are built against LAMZU Aurora's official device config & community specs (hardware testing in progress — please report any connection quirks via GitHub Issues or DM).*
+  - **Aurora PAW3950 / 8K Generation (`0x37B0` / `0x373E`)**: **MAYA X** (& Fnatic MAYA X 8K), **PARO AURORA** (& SE / REJECT PARO 8K), **INCA**, **TACHI** (& Tachi Lite), **THORN Aurora**, **Atlantis OG Champion**, **Atlantis Mini Aurora**
+  - **Aurora V2 Dual-8K / 50,000 DPI Generation (`0x37B0`)**: **MAYA X V2** (& EDG MAYA X V2), **MAYA S V2**, **THORN V2**, **ORCUS** (& Orcus V2), **INCA V2**, **Atlantis Mini V2**
+  - **NORDIC 4K & CRYSTAL WIRELESS Generation (`0x3554` · CompX Report-8)**: **Atlantis OG V2 PRO / 4K**, **Atlantis MINI PRO / 4K**, **THORN / THORN 4K / Fnatic THORN 4K**, **MAYA 4K**, **PARO (Crystal)**, **Atlantis MINI Champion Edition**, **MAYA Doodle / Fnatic MAYA 8K**
+  - **BK Generation (`0x25A7`)**: **Atlantis OG (V1 / V2)**, **Atlantis MINI**
+  - *Note: Models beyond Original LAMZU MAYA are built directly against LAMZU's official drivers (Aurora, NORDIC, CRYSTAL WIRELESS, BK) and community specs — please report any hardware quirks via GitHub Issues or DM.*
 - **Attack Shark X11 (Standard · PAW3311 · 2.4GHz Receiver & Wired USB-C)**:
   - PAW3311 DPI codec (`50–22,000 DPI`, per-stage RGB colors), `125–1,000 Hz` wireless/wired polling rate, Angle Snapping, Ripple Control, `4–50 ms` Debounce, Sleep Timer, main button remapping, and live Interrupt-IN (`0x03`) battery & DPI events
-- **Older Legacy Models** (BK / NORDIC 4K / CRYSTAL WIRELESS): **Not yet supported**.
 
 ---
 
@@ -117,14 +118,15 @@ Released under the [MIT License](./LICENSE).
 
 ## 対応マウス（接続するだけで自動判別）
 
-- **LAMZU Aurora 対応シリーズ（64B HID · VID/PID ＆ 共有 8K ドングル自動判別）**:
+- **LAMZU 全ラインナップ（Aurora・NORDIC 4K・CRYSTAL WIRELESS・BK 全 4 系統）**:
   - **初代 LAMZU MAYA（無印 OG / V1 · 8K レシーバー＆有線 USB）** *（実機キャリブレーション済み仮想 BMS V16 ＋ SOH 対応）*
-  - **PAW3950 / 8K 世代**: **MAYA X**（Fnatic 版含む）、**PARO AURORA**（SE / REJECT 版含む）、**INCA**、**TACHI**（Lite 含む）、**THORN Aurora**、**Atlantis OG Champion**、**Atlantis Mini Aurora**
-  - **V2 Dual-8K / 50,000 DPI 世代**: **MAYA X V2**（EDG 版含む）、**MAYA S V2**、**THORN V2**、**ORCUS**（Orcus V2 含む）、**INCA V2**、**Atlantis Mini V2**
-  - *※ 初代 LAMZU MAYA 以外のモデルは LAMZU Aurora 公式設定およびコミュニティ調査をもとに組み込んでいます（実機検証進行中のため、接続や動作に違和感があればお気軽にご報告ください）。*
+  - **Aurora PAW3950 / 8K 世代（`0x37B0` / `0x373E`）**: **MAYA X**（Fnatic 版含む）、**PARO AURORA**（SE / REJECT 版含む）、**INCA**、**TACHI**（Lite 含む）、**THORN Aurora**、**Atlantis OG Champion**、**Atlantis Mini Aurora**
+  - **Aurora V2 Dual-8K / 50,000 DPI 世代（`0x37B0`）**: **MAYA X V2**（EDG 版含む）、**MAYA S V2**、**THORN V2**、**ORCUS**（Orcus V2 含む）、**INCA V2**、**Atlantis Mini V2**
+  - **NORDIC 4K ＆ CRYSTAL WIRELESS 世代（`0x3554` · CompX Report-8）**: **Atlantis OG V2 PRO / 4K**、**Atlantis MINI PRO / 4K**、**THORN / THORN 4K / Fnatic THORN 4K**、**MAYA 4K**、**PARO（初期 Crystal）**、**Atlantis MINI Champion Edition**、**MAYA Doodle / Fnatic MAYA 8K**
+  - **BK 世代（`0x25A7`）**: **Atlantis OG（V1 / V2）**、**Atlantis MINI**
+  - *※ 初代 LAMZU MAYA 以外のモデルは LAMZU 公式ソフト（Aurora / NORDIC / CRYSTAL WIRELESS / BK）の一次情報およびコミュニティ調査をもとに組み込んでいます。実機での違和感や不具合があればお気軽にご報告ください。*
 - **Attack Shark X11（無印 · PAW3311 · 2.4GHz レシーバー＆有線 USB-C）**:
   - PAW3311 DPI コーデック（`50〜22,000 DPI`、ステージ別 RGB カラー）、無線/有線 `125〜1,000 Hz` ポーリングレート、アングルスナップ、リップル制御、`4〜50 ms` デバウンス、スリープタイマー、主要ボタン割り当て、Interrupt-IN（`0x03`）によるリアルタイムバッテリー＆DPI イベント受信
-- **旧世代モデル**（BK / NORDIC 4K / CRYSTAL WIRELESS 系統）: **未対応**です。
 
 ---
 

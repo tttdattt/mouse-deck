@@ -3,6 +3,7 @@ pub mod bms_core;
 pub mod bms_logger;
 pub mod charge_eta;
 pub mod commands;
+pub mod compx_protocol;
 pub mod hid_protocol;
 pub mod models;
 pub mod mouse_specs;
@@ -734,6 +735,68 @@ pub fn run() {
                     if let Ok(mut xg) = app_handle.state::<AppState>().x11_client.lock() {
                         if xg.is_some() {
                             *xg = None;
+                        }
+                    }
+
+                    // CompX / BK LAMZU polling path (NORDIC 4K, CRYSTAL WIRELESS 8K, BK Atlantis)
+                    if let (Some(_compx_kind), compx_dongle, compx_wired) =
+                        crate::compx_protocol::CompxHidClient::detect_connected_compx_device()
+                    {
+                        if compx_dongle || compx_wired {
+                            let state = app_handle.state::<AppState>();
+                            let target_mode = if compx_wired {
+                                crate::hid_protocol::ConnectionMode::Wired
+                            } else {
+                                crate::hid_protocol::ConnectionMode::Wireless24G
+                            };
+                            let bat_res = if let Ok(mut cg) = state.compx_client.lock() {
+                                let need = match cg.as_ref() {
+                                    None => true,
+                                    Some(c) => c.info.connection_mode != target_mode,
+                                };
+                                if need {
+                                    *cg = crate::compx_protocol::CompxHidClient::connect_with_mode(
+                                        Some(target_mode),
+                                    )
+                                    .ok();
+                                }
+                                cg.as_ref().and_then(|c| c.get_battery())
+                            } else {
+                                None
+                            };
+                            let (is_charging, battery_percent, hid_ok) = match bat_res {
+                                Some((chg, pct)) => (chg, pct, true),
+                                None => (false, prev_battery.unwrap_or(80), false),
+                            };
+                            if hid_ok {
+                                prev_battery = Some(battery_percent);
+                            }
+                            let telemetry = commands::build_telemetry_ex(
+                                target_mode,
+                                is_charging,
+                                battery_percent,
+                                false,
+                                hid_ok,
+                                hid_ok,
+                            );
+                            if let Ok(mut lt) = state.last_telemetry.lock() {
+                                *lt = Some(telemetry.clone());
+                            }
+                            let _ = app_handle.emit("telemetry-updated", &telemetry);
+                            if hid_ok {
+                                check_battery_notifications(
+                                    &app_handle,
+                                    &state,
+                                    telemetry.battery_percent,
+                                    telemetry.is_charging,
+                                );
+                            }
+                            continue;
+                        }
+                    }
+                    if let Ok(mut cg) = app_handle.state::<AppState>().compx_client.lock() {
+                        if cg.is_some() {
+                            *cg = None;
                         }
                     }
 

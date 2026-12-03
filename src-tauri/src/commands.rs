@@ -7,6 +7,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 use tauri::{Emitter, State};
 
+use crate::compx_protocol::{is_compx_or_bk_device_kind, CompxHidClient};
 use crate::hid_protocol::{ConnectionMode, MayaHidClient};
 use crate::models::{
     button_key_to_hw_id, decode_bottom_dpi_btn, decode_button_assignment, encode_bottom_dpi_btn,
@@ -18,6 +19,7 @@ use crate::x11_protocol::{X11Event, X11HidClient, BATTERY_CHARGING, BATTERY_FULL
 
 pub struct AppState {
     pub client: Mutex<Option<MayaHidClient>>,
+    pub compx_client: Mutex<Option<CompxHidClient>>,
     pub x11_client: Mutex<Option<X11HidClient>>,
     pub x11_last_battery: Mutex<Option<(bool, u8)>>,
     pub settings: Mutex<DeviceSettings>,
@@ -41,6 +43,7 @@ impl AppState {
         let wireless_polling_rates = load_wireless_polling_rates_from_disk(&app_data_dir);
         Self {
             client: Mutex::new(None),
+            compx_client: Mutex::new(None),
             x11_client: Mutex::new(None),
             x11_last_battery: Mutex::new(None),
             settings: Mutex::new(settings),
@@ -135,6 +138,14 @@ pub fn detect_any_connected_hardware() -> (Option<&'static str>, bool, bool) {
             Some(aurora_kind.unwrap_or("lamzu-maya")),
             aurora_dongle,
             aurora_wired,
+        );
+    }
+    let (compx_kind, compx_dongle, compx_wired) = CompxHidClient::detect_connected_compx_device();
+    if compx_dongle || compx_wired {
+        return (
+            Some(compx_kind.unwrap_or("lamzu-atlantis-og-v2-pro")),
+            compx_dongle,
+            compx_wired,
         );
     }
     let (x11_dongle, x11_wired) = X11HidClient::detect_connected_hardware();
@@ -711,6 +722,72 @@ pub(crate) fn sync_active_profile_from_client(
 
 pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
     let (kind, _, _) = detect_any_connected_hardware();
+    if let Some(k) = kind.filter(|k| is_compx_or_bk_device_kind(k)) {
+        let mut compx_guard = state.compx_client.lock().map_err(|e| e.to_string())?;
+        if compx_guard.is_none() {
+            *compx_guard = Some(CompxHidClient::connect_with_mode(None)?);
+        }
+        let client = compx_guard
+            .as_ref()
+            .ok_or_else(|| "LAMZU CompX/BK device not connected".to_string())?;
+        let resolved_kind = client.info.device_kind.as_str();
+        let spec = crate::mouse_specs::get_spec_for_device(if resolved_kind.is_empty() {
+            k
+        } else {
+            resolved_kind
+        });
+        let mouse_fw = client
+            .get_firmware_version()
+            .unwrap_or_else(|_| "1.00".to_string());
+        let (is_charging, battery_percent, hid_ok) = match client.get_battery() {
+            Some((chg, pct)) => (chg, pct, true),
+            None => (false, 80, false),
+        };
+        let p1 = normalize_profile_config_for_spec(client.read_profile_config(&spec), &spec);
+        let active_pid = p1.id.clamp(1, 3);
+        let mut profiles = HashMap::new();
+        for pid in 1..=3u8 {
+            let mut p = p1.clone();
+            p.id = pid;
+            p.name = format!("Profile {pid}");
+            profiles.insert(pid, p);
+        }
+        crate::bms::sync_active_profile_to_bms(&p1, client.info.connection_mode);
+        let settings_snapshot = {
+            let mut s = state.settings.lock().map_err(|e| e.to_string())?;
+            s.mouse_fw_version = mouse_fw;
+            s.dongle_fw_version = if client.info.connection_mode == ConnectionMode::Wired {
+                "Wired".to_string()
+            } else {
+                "CompX/BK".to_string()
+            };
+            save_settings_to_disk(&state.app_data_dir, &s);
+            s.clone()
+        };
+        let macros = {
+            let _mlock = state.macros_lock.lock();
+            load_macros_from_disk(&state.app_data_dir)
+        };
+        let telemetry = build_telemetry_ex(
+            client.info.connection_mode,
+            is_charging,
+            battery_percent,
+            false,
+            hid_ok,
+            hid_ok,
+        );
+        if let Ok(mut lt) = state.last_telemetry.lock() {
+            *lt = Some(telemetry.clone());
+        }
+        return Ok(MouseHubState {
+            device_spec: Some(spec),
+            telemetry,
+            active_profile_id: active_pid,
+            profiles,
+            macros,
+            settings: settings_snapshot,
+        });
+    }
     if kind == Some("attack-shark-x11") {
         let mut x11_guard = state.x11_client.lock().map_err(|e| e.to_string())?;
         if x11_guard.is_none() {
@@ -962,9 +1039,44 @@ pub async fn get_telemetry(
                 *lt = Some(tel.clone());
             }
             tel
+        } else if dev_kind.is_some_and(is_compx_or_bk_device_kind) {
+            let target_mode = if wired_connected {
+                ConnectionMode::Wired
+            } else {
+                ConnectionMode::Wireless24G
+            };
+            let mut compx_guard = state.compx_client.lock().map_err(|e| e.to_string())?;
+            let need_switch = match compx_guard.as_ref() {
+                None => true,
+                Some(c) => c.info.connection_mode != target_mode,
+            };
+            if need_switch {
+                *compx_guard = None;
+                *compx_guard = CompxHidClient::connect_with_mode(Some(target_mode)).ok();
+            }
+            let (is_charging, battery_percent, hid_ok) = compx_guard
+                .as_ref()
+                .and_then(|c| c.get_battery())
+                .map(|(chg, pct)| (chg, pct, true))
+                .unwrap_or((false, 80, false));
+            let tel = build_telemetry_ex(
+                target_mode,
+                is_charging,
+                battery_percent,
+                false,
+                hid_ok,
+                hid_ok,
+            );
+            if let Ok(mut lt) = state.last_telemetry.lock() {
+                *lt = Some(tel.clone());
+            }
+            tel
         } else if !dongle_connected && !wired_connected {
             if let Ok(mut guard) = state.client.lock() {
                 *guard = None;
+            }
+            if let Ok(mut cg) = state.compx_client.lock() {
+                *cg = None;
             }
             if let Ok(mut xg) = state.x11_client.lock() {
                 *xg = None;
@@ -1056,6 +1168,26 @@ pub async fn sync_profile_to_device(
         .lock()
         .ok()
         .and_then(|a| *a);
+
+    if is_compx_or_bk_device_kind(device_kind) {
+        let conn_mode = {
+            let mut cg = state.compx_client.lock().map_err(|e| e.to_string())?;
+            if cg.is_none() {
+                *cg = Some(CompxHidClient::connect_with_mode(None)?);
+            }
+            let client = cg
+                .as_ref()
+                .ok_or_else(|| "LAMZU CompX/BK device not connected".to_string())?;
+            client.sync_profile_config(&profile)?;
+            client.info.connection_mode
+        };
+        crate::bms::sync_active_profile_to_bms(&profile, conn_mode);
+        let _ = app.emit("profile-updated", &profile);
+        return Ok(SyncResult {
+            ok: true,
+            synced_at: "OK".to_string(),
+        });
+    }
 
     if is_x11 {
         let conn_mode = {

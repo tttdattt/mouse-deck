@@ -211,6 +211,17 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "lamzu-orcus" => include_str!("../../specs/lamzu-orcus.json"),
         "lamzu-inca-v2" => include_str!("../../specs/lamzu-inca-v2.json"),
         "lamzu-mini-v2" => include_str!("../../specs/lamzu-mini-v2.json"),
+        "lamzu-atlantis-og-v2-pro" => include_str!("../../specs/lamzu-atlantis-og-v2-pro.json"),
+        "lamzu-atlantis-mini-pro" => include_str!("../../specs/lamzu-atlantis-mini-pro.json"),
+        "lamzu-thorn-4k" => include_str!("../../specs/lamzu-thorn-4k.json"),
+        "lamzu-maya-4k" => include_str!("../../specs/lamzu-maya-4k.json"),
+        "lamzu-paro-crystal" => include_str!("../../specs/lamzu-paro-crystal.json"),
+        "lamzu-atlantis-mini-champion" => {
+            include_str!("../../specs/lamzu-atlantis-mini-champion.json")
+        }
+        "lamzu-maya-crystal" => include_str!("../../specs/lamzu-maya-crystal.json"),
+        "lamzu-atlantis-og-bk" => include_str!("../../specs/lamzu-atlantis-og-bk.json"),
+        "lamzu-atlantis-mini-bk" => include_str!("../../specs/lamzu-atlantis-mini-bk.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -364,6 +375,15 @@ mod tests {
             "lamzu-orcus",
             "lamzu-inca-v2",
             "lamzu-mini-v2",
+            "lamzu-atlantis-og-v2-pro",
+            "lamzu-atlantis-mini-pro",
+            "lamzu-thorn-4k",
+            "lamzu-maya-4k",
+            "lamzu-paro-crystal",
+            "lamzu-atlantis-mini-champion",
+            "lamzu-maya-crystal",
+            "lamzu-atlantis-og-bk",
+            "lamzu-atlantis-mini-bk",
         ];
         for kind in all_kinds {
             let spec = builtin_spec(kind);
