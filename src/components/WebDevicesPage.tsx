@@ -51,21 +51,6 @@ function formatPollingPair(wireless: number, wired?: number | null): string {
   return `${wStr} / ${cStr}`;
 }
 
-function formatUpdatedAt(isoString: string | null, lang: Language): string | null {
-  if (!isoString) return null;
-  const parsed = new Date(isoString);
-  if (Number.isNaN(parsed.getTime())) return isoString;
-  try {
-    return new Intl.DateTimeFormat(lang === 'ja' ? 'ja-JP' : 'en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    }).format(parsed);
-  } catch {
-    return isoString.slice(0, 10);
-  }
-}
-
 function normalizeDeviceItem(raw: unknown): SupportedDeviceItem | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
@@ -108,10 +93,7 @@ function normalizeDeviceItem(raw: unknown): SupportedDeviceItem | null {
   };
 }
 
-function parseDevicesPayload(raw: unknown): {
-  devices: SupportedDeviceItem[];
-  updatedAt: string | null;
-} {
+function parseDevicesPayload(raw: unknown): SupportedDeviceItem[] {
   if (!raw || typeof raw !== 'object') {
     throw new Error('Invalid devices response');
   }
@@ -119,14 +101,9 @@ function parseDevicesPayload(raw: unknown): {
   if (!Array.isArray(obj.devices)) {
     throw new Error('Missing devices array');
   }
-  const devices = obj.devices
+  return obj.devices
     .map(normalizeDeviceItem)
     .filter((item): item is SupportedDeviceItem => item !== null);
-  const updatedAt =
-    typeof obj.updatedAt === 'string' && obj.updatedAt.trim().length > 0
-      ? obj.updatedAt.trim()
-      : null;
-  return { devices, updatedAt };
 }
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
@@ -162,7 +139,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 }) => {
   const { lang, setLang, t } = useI18n();
   const [devices, setDevices] = useState<SupportedDeviceItem[]>([]);
-  const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [fetchNonce, setFetchNonce] = useState<number>(0);
 
@@ -207,8 +183,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
         const json: unknown = await res.json();
         const parsed = parseDevicesPayload(json);
         if (!mountedRef.current) return;
-        setDevices(parsed.devices);
-        setUpdatedAt(parsed.updatedAt);
+        setDevices(parsed);
         setStatus('ready');
       } catch (err) {
         if ((err as { name?: string })?.name === 'AbortError') return;
@@ -345,11 +320,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     [t.webDevices.filter8k, t.webDevices.filterDual8k, t.webDevices.filterEmpirical]
   );
 
-  const formattedUpdatedAt = useMemo(
-    () => formatUpdatedAt(updatedAt, lang),
-    [updatedAt, lang]
-  );
-
   return (
     <div
       data-testid="web-devices-page"
@@ -436,26 +406,17 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-            className="flex flex-col lg:flex-row lg:items-end justify-between gap-4"
+            className="max-w-[780px]"
           >
-            <div className="max-w-[780px]">
-              <div className="font-mono text-[11px] tracking-[0.2em] text-[#FF5500] uppercase">
-                {t.webDevices.kicker}
-              </div>
-              <h1 className="mt-3 text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.12] text-[#F4F4F6]">
-                {t.webDevices.title}
-              </h1>
-              <p className="mt-3 text-sm text-[#A1A1AA] max-w-[64ch] leading-relaxed">
-                {t.webDevices.subtitle}
-              </p>
+            <div className="font-mono text-[11px] tracking-[0.2em] text-[#FF5500] uppercase">
+              {t.webDevices.kicker}
             </div>
-
-            {formattedUpdatedAt && (
-              <div className="font-mono text-xs tabular-nums text-[#8E8E96] whitespace-nowrap shrink-0">
-                <span>{t.webDevices.updatedAtPrefix}: </span>
-                <span className="text-[#D4D4D8]">{formattedUpdatedAt}</span>
-              </div>
-            )}
+            <h1 className="mt-3 text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.12] text-[#F4F4F6]">
+              {t.webDevices.title}
+            </h1>
+            <p className="mt-3 text-sm text-[#A1A1AA] max-w-[64ch] leading-relaxed">
+              {t.webDevices.subtitle}
+            </p>
           </motion.div>
         </section>
 
@@ -802,7 +763,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                         delay: Math.min(index * 0.02, 0.24),
                         ease: EASE_OUT_EXPO,
                       }}
-                      className="bg-[#111113] hover:bg-[#151518] border border-white/[0.08] hover:border-white/[0.16] transition-colors duration-150 p-5 flex flex-col justify-between gap-4"
+                      className="bg-[#111113] hover:bg-[#151518] border border-white/[0.08] hover:border-white/[0.16] transition-[background-color,border-color] duration-150 p-5 flex flex-col justify-between gap-4"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
