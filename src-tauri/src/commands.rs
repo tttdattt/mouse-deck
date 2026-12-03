@@ -190,6 +190,61 @@ fn format_connected_device_name(
     base
 }
 
+/// Best-effort lookup of the connected mouse's USB VID/PID for diagnostics & support.
+pub fn detect_connected_vid_pid(
+    device_kind: Option<&str>,
+    connection_mode: ConnectionMode,
+) -> (Option<u16>, Option<u16>) {
+    let Some(kind) = device_kind else {
+        return (None, None);
+    };
+    let Ok(api) = hidapi::HidApi::new() else {
+        return (None, None);
+    };
+    let prefer_wired = connection_mode == ConnectionMode::Wired;
+    let mut fallback: Option<(u16, u16)> = None;
+
+    for dev in api.device_list() {
+        let vid = dev.vendor_id();
+        let pid = dev.product_id();
+        if kind == "attack-shark-x11" {
+            if vid == crate::x11_protocol::X11_VENDOR_ID
+                && (pid == crate::x11_protocol::X11_PID_DONGLE
+                    || pid == crate::x11_protocol::X11_PID_WIRED)
+            {
+                let is_wired = pid == crate::x11_protocol::X11_PID_WIRED;
+                if is_wired == prefer_wired {
+                    return (Some(vid), Some(pid));
+                }
+                fallback.get_or_insert((vid, pid));
+            }
+        } else if crate::compx_protocol::is_compx_or_bk_device_kind(kind) {
+            if vid == crate::compx_protocol::COMPX_VID || vid == crate::compx_protocol::BK_VID {
+                let is_wired = pid == crate::compx_protocol::COMPX_WIRED_PID
+                    || pid == crate::compx_protocol::BK_WIRED_PID;
+                if is_wired == prefer_wired {
+                    return (Some(vid), Some(pid));
+                }
+                fallback.get_or_insert((vid, pid));
+            }
+        } else if vid == crate::hid_protocol::LAMZU_VID
+            || vid == crate::hid_protocol::LAMZU_MAYA_X_VID
+        {
+            if let Some(is_wired) = crate::hid_protocol::is_aurora_wired_pid(vid, pid) {
+                if is_wired == prefer_wired {
+                    return (Some(vid), Some(pid));
+                }
+            }
+            fallback.get_or_insert((vid, pid));
+        }
+    }
+
+    match fallback {
+        Some((v, p)) => (Some(v), Some(p)),
+        None => (None, None),
+    }
+}
+
 pub fn build_telemetry_ex(
     connection_mode: ConnectionMode,
     is_charging: bool,
@@ -199,6 +254,7 @@ pub fn build_telemetry_ex(
     hid_ok: bool,
 ) -> MouseTelemetry {
     let (device_kind, dongle_connected, wired_connected) = detect_any_connected_hardware();
+    let (vid, pid) = detect_connected_vid_pid(device_kind, connection_mode);
     let device_name = match device_kind {
         Some(kind) => {
             let spec = crate::mouse_specs::get_spec_for_device(kind);
@@ -209,6 +265,8 @@ pub fn build_telemetry_ex(
     let base = MouseTelemetry {
         device_name,
         device_kind: device_kind.map(|s| s.to_string()),
+        vid,
+        pid,
         connection_mode,
         dongle_connected,
         wired_connected,
@@ -1734,6 +1792,26 @@ pub async fn factory_reset_device(state: State<'_, AppState>) -> Result<MouseHub
     }
     thread::sleep(Duration::from_millis(800));
     get_hub_state_sync(&state)
+}
+
+#[tauri::command]
+pub async fn disconnect_device(state: State<'_, AppState>) -> Result<(), String> {
+    if let Ok(mut guard) = state.client.lock() {
+        *guard = None;
+    }
+    if let Ok(mut guard) = state.compx_client.lock() {
+        *guard = None;
+    }
+    if let Ok(mut guard) = state.x11_client.lock() {
+        *guard = None;
+    }
+    if let Ok(mut synced) = state.last_synced_profiles.lock() {
+        synced.clear();
+    }
+    if let Ok(mut synced_active) = state.last_synced_active_profile.lock() {
+        *synced_active = None;
+    }
+    Ok(())
 }
 
 #[tauri::command]

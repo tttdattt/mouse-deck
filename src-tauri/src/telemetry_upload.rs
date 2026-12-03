@@ -182,6 +182,8 @@ mod tests {
         let tel = MouseTelemetry {
             device_kind: Some("attack-shark-x11".to_string()),
             device_name: "ATTACK SHARK X11".to_string(),
+            vid: None,
+            pid: None,
             connection_mode: ConnectionMode::Wireless24G,
             wired_connected: false,
             dongle_connected: true,

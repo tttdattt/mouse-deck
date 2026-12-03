@@ -1335,6 +1335,7 @@ pub fn run() {
             commands::sync_macro_slot,
             commands::update_device_settings,
             commands::factory_reset_device,
+            commands::disconnect_device,
             commands::get_bms_usage_snapshot,
             commands::log_user_label,
             commands::reset_soh_learning_state,
@@ -1607,6 +1608,105 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
                 updated_prof.performance.polling_rate_wired = next_hz;
                 if conn_mode == ConnectionMode::Wireless24G {
                     state.remember_wireless_polling_rate(pid, next_hz);
+                }
+                let pr_title = if is_ja { "ポーリングレート" } else { "Polling Rate" };
+                osd_msg = Some((pr_title.to_string(), format!("{next_hz} Hz"), [255, 85, 0]));
+            }
+            TaskbarClickAction::ClickBattery => {}
+        }
+    } else if dev_kind
+        .map(compx_protocol::is_compx_or_bk_device_kind)
+        .unwrap_or(false)
+    {
+        let Ok(mut cguard) = state.compx_client.lock() else {
+            return;
+        };
+        if cguard.is_none() {
+            *cguard = compx_protocol::CompxHidClient::connect_with_mode(Some(conn_mode)).ok();
+        }
+        let Some(cclient) = cguard.as_ref() else {
+            return;
+        };
+        let spec = crate::mouse_specs::get_spec_for_device(&cclient.info.device_kind);
+
+        match action {
+            TaskbarClickAction::CycleMode => {
+                // CompX/BK mice do not expose Hyper / 20K FPS tracking mode switching
+                return;
+            }
+            TaskbarClickAction::CycleDpi => {
+                let cnt = updated_prof.stage_count.clamp(1, 5) as usize;
+                let next_idx = (updated_prof.active_stage_index + 1) % cnt;
+                let active_1based = (next_idx + 1) as u8;
+                if cclient.set_active_dpi_stage(next_idx).is_err() {
+                    *cguard = None;
+                    return;
+                }
+                updated_prof.active_stage_index = next_idx;
+                if let Ok(mut s) = state.shared_active_stage.lock() {
+                    *s = Some((pid, active_1based));
+                }
+                let dpi_val = updated_prof
+                    .stages
+                    .get(next_idx)
+                    .map(|s| s.x)
+                    .unwrap_or(800);
+                let dpi_title = if is_ja {
+                    format!("DPI ステージ 0{active_1based}")
+                } else {
+                    format!("DPI Stage 0{active_1based}")
+                };
+                osd_msg = Some((dpi_title, format!("{dpi_val} DPI"), [255, 85, 0]));
+                let _ = app.emit(
+                    "active-dpi-changed",
+                    &ActiveDpiChangedPayload {
+                        profile_id: pid,
+                        active_stage_index: next_idx,
+                    },
+                );
+            }
+            TaskbarClickAction::CyclePollingRate => {
+                let (rates, current_hz): (&[u16], u16) = match conn_mode {
+                    ConnectionMode::Wireless24G => (
+                        if spec.wireless_polling_rates.is_empty() {
+                            &[125, 250, 500, 1000]
+                        } else {
+                            spec.wireless_polling_rates.as_slice()
+                        },
+                        updated_prof.performance.polling_rate_wireless,
+                    ),
+                    ConnectionMode::Wired => (
+                        if spec.wired_polling_rates.is_empty() {
+                            &[125, 250, 500, 1000]
+                        } else {
+                            spec.wired_polling_rates.as_slice()
+                        },
+                        updated_prof.performance.polling_rate_wired,
+                    ),
+                };
+                let next_hz = rates
+                    .iter()
+                    .position(|&r| r == current_hz)
+                    .map(|idx| rates[(idx + 1) % rates.len()])
+                    .unwrap_or_else(|| {
+                        rates
+                            .iter()
+                            .copied()
+                            .find(|&r| r > current_hz)
+                            .unwrap_or(rates[0])
+                    });
+                if cclient.set_polling_rate_hz(next_hz).is_err() {
+                    *cguard = None;
+                    return;
+                }
+                match conn_mode {
+                    ConnectionMode::Wireless24G => {
+                        updated_prof.performance.polling_rate_wireless = next_hz;
+                        state.remember_wireless_polling_rate(pid, next_hz);
+                    }
+                    ConnectionMode::Wired => {
+                        updated_prof.performance.polling_rate_wired = next_hz;
+                    }
                 }
                 let pr_title = if is_ja { "ポーリングレート" } else { "Polling Rate" };
                 osd_msg = Some((pr_title.to_string(), format!("{next_hz} Hz"), [255, 85, 0]));

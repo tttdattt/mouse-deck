@@ -266,6 +266,8 @@ export interface DeviceSettings {
 export interface MouseTelemetry {
   deviceKind?: DeviceKind;
   deviceName: string;
+  vid?: number;
+  pid?: number;
   connectionMode: ConnectionMode;
   dongleConnected: boolean;
   wiredConnected: boolean;

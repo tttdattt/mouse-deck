@@ -6,7 +6,10 @@
 //! Verified against LAMZU official `Config.ini` / `Cfg.ini` and open-source CompX Report-8 specs.
 
 use crate::hid_protocol::ConnectionMode;
-use crate::models::{ButtonsConfig, DpiStage, PerformanceConfig, ProfileConfig};
+use crate::models::{
+    sleep_label_to_sec, sleep_sec_to_label, ButtonAssignment, ButtonsConfig, DpiStage,
+    KeyModifiers, PerformanceConfig, ProfileConfig,
+};
 use hidapi::{HidApi, HidDevice};
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
@@ -203,6 +206,213 @@ pub fn decode_compx_dpi_stage(rec: &[u8]) -> Option<(u16, u16)> {
     let x = ((x_low as u16) + 1 + 256 * x_page).saturating_mul(50).clamp(50, 30_000);
     let y = ((y_low as u16) + 1 + 256 * y_page).saturating_mul(50).clamp(50, 30_000);
     Some((x, y))
+}
+
+/// CompX sleep timer EEPROM unit: 10 seconds per unit (0x00AD + mirror 0x00B7).
+pub fn encode_compx_sleep_units(label: &str) -> u8 {
+    let sec = sleep_label_to_sec(label);
+    (sec / 10).clamp(1, 255) as u8
+}
+
+pub fn decode_compx_sleep_units(units: u8) -> String {
+    let sec = (units.max(1) as u16).saturating_mul(10);
+    sleep_sec_to_label(sec)
+}
+
+const COMPX_MAIN_BUTTONS: [(&str, u16, &str); 5] = [
+    ("btnLeft", 0x0060, "LeftClick"),
+    ("btnRight", 0x0064, "RightClick"),
+    ("btnMiddle", 0x0068, "MiddleClick"),
+    ("btnBack", 0x006C, "Back"),
+    ("btnForward", 0x0070, "Forward"),
+];
+
+fn compx_key_name_to_hid_usage(name: &str) -> u8 {
+    let up = name.trim().to_uppercase();
+    if up.len() == 1 {
+        let b = up.as_bytes()[0];
+        if (b'A'..=b'Z').contains(&b) {
+            return 0x04 + (b - b'A');
+        }
+        if (b'1'..=b'9').contains(&b) {
+            return 0x1E + (b - b'1');
+        }
+        if b == b'0' {
+            return 0x27;
+        }
+    }
+    match up.as_str() {
+        "ENTER" | "RETURN" => 0x28,
+        "ESC" | "ESCAPE" => 0x29,
+        "BACKSPACE" => 0x2A,
+        "TAB" => 0x2B,
+        "SPACE" => 0x2C,
+        "F1" => 0x3A,
+        "F2" => 0x3B,
+        "F3" => 0x3C,
+        "F4" => 0x3D,
+        "F5" => 0x3E,
+        "F6" => 0x3F,
+        "F7" => 0x40,
+        "F8" => 0x41,
+        "F9" => 0x42,
+        "F10" => 0x43,
+        "F11" => 0x44,
+        "F12" => 0x45,
+        _ => 0x04,
+    }
+}
+
+fn compx_hid_usage_to_key_name(usage: u8) -> String {
+    match usage {
+        0x04..=0x1D => ((b'A' + (usage - 0x04)) as char).to_string(),
+        0x1E..=0x26 => ((b'1' + (usage - 0x1E)) as char).to_string(),
+        0x27 => "0".to_string(),
+        0x28 => "Enter".to_string(),
+        0x29 => "Esc".to_string(),
+        0x2A => "Backspace".to_string(),
+        0x2B => "Tab".to_string(),
+        0x2C => "Space".to_string(),
+        0x3A..=0x45 => format!("F{}", usage - 0x3A + 1),
+        _ => "A".to_string(),
+    }
+}
+
+fn default_mouse_button(func: &str) -> ButtonAssignment {
+    ButtonAssignment {
+        category: "Mouse".to_string(),
+        mouse_func: Some(func.to_string()),
+        x_click_count: None,
+        x_click_interval_ms: None,
+        keyboard_modifiers: None,
+        keyboard_key: None,
+        media_func: None,
+        short_cut_func: None,
+        dpi_op: None,
+        dpi_lock_value: None,
+        macro_slot_id: None,
+        macro_exec_mode: None,
+        macro_repeat_count: None,
+    }
+}
+
+/// Encode a `ButtonAssignment` into a 4-byte CompX EEPROM record `[type, code, mod, checksum]`.
+/// Checksum satisfies `(type + code + mod + checksum) & 0xFF == 0x55`.
+pub fn encode_compx_button(btn: &ButtonAssignment) -> [u8; 4] {
+    let (ty, code, modifier) = match btn.category.as_str() {
+        "Mouse" => {
+            let c = match btn.mouse_func.as_deref() {
+                Some("LeftClick") => 0x01,
+                Some("RightClick") => 0x02,
+                Some("MiddleClick") => 0x04,
+                Some("Back") => 0x08,
+                Some("Forward") => 0x10,
+                _ => 0x01,
+            };
+            (0x01u8, c, 0x00u8)
+        }
+        "DPI" => {
+            let c = match btn.dpi_op.as_deref() {
+                Some("DPIUp") => 0x02,
+                Some("DPIDown") => 0x03,
+                _ => 0x01,
+            };
+            (0x02u8, c, 0x00u8)
+        }
+        "Keyboard" => {
+            let mut mods = 0u8;
+            if let Some(m) = &btn.keyboard_modifiers {
+                if m.ctrl {
+                    mods |= 0x01;
+                }
+                if m.shift {
+                    mods |= 0x02;
+                }
+                if m.alt {
+                    mods |= 0x04;
+                }
+                if m.win {
+                    mods |= 0x08;
+                }
+            }
+            let usage = compx_key_name_to_hid_usage(btn.keyboard_key.as_deref().unwrap_or("A"));
+            (0x05u8, usage, mods)
+        }
+        "Disable" => (0x07u8, 0x00u8, 0x00u8),
+        _ => (0x07u8, 0x00u8, 0x00u8),
+    };
+    let cksum = 0x55u8.wrapping_sub(ty.wrapping_add(code).wrapping_add(modifier));
+    [ty, code, modifier, cksum]
+}
+
+/// Decode a 4-byte CompX EEPROM button record `[type, code, mod, checksum]`.
+pub fn decode_compx_button(rec: &[u8]) -> Option<ButtonAssignment> {
+    if rec.len() < 4 {
+        return None;
+    }
+    let sum = rec[0]
+        .wrapping_add(rec[1])
+        .wrapping_add(rec[2])
+        .wrapping_add(rec[3]);
+    if sum != 0x55 {
+        return None;
+    }
+    let mut base = ButtonAssignment {
+        category: "Disable".to_string(),
+        mouse_func: None,
+        x_click_count: None,
+        x_click_interval_ms: None,
+        keyboard_modifiers: None,
+        keyboard_key: None,
+        media_func: None,
+        short_cut_func: None,
+        dpi_op: None,
+        dpi_lock_value: None,
+        macro_slot_id: None,
+        macro_exec_mode: None,
+        macro_repeat_count: None,
+    };
+    match rec[0] {
+        0x01 => {
+            let func = match rec[1] {
+                0x01 => "LeftClick",
+                0x02 => "RightClick",
+                0x04 => "MiddleClick",
+                0x08 => "Back",
+                0x10 => "Forward",
+                _ => return None,
+            };
+            base.category = "Mouse".to_string();
+            base.mouse_func = Some(func.to_string());
+            Some(base)
+        }
+        0x02 => {
+            let op = match rec[1] {
+                0x02 => "DPIUp",
+                0x03 => "DPIDown",
+                _ => "DPILoop",
+            };
+            base.category = "DPI".to_string();
+            base.dpi_op = Some(op.to_string());
+            Some(base)
+        }
+        0x05 => {
+            base.category = "Keyboard".to_string();
+            base.keyboard_key = Some(compx_hid_usage_to_key_name(rec[1]));
+            base.keyboard_modifiers = Some(KeyModifiers {
+                ctrl: (rec[2] & 0x01) != 0,
+                shift: (rec[2] & 0x02) != 0,
+                alt: (rec[2] & 0x04) != 0,
+                win: (rec[2] & 0x08) != 0,
+            });
+            Some(base)
+        }
+        0x07 => {
+            base.category = "Disable".to_string();
+            Some(base)
+        }
+        _ => None,
+    }
 }
 
 impl CompxHidClient {
@@ -498,8 +708,22 @@ impl CompxHidClient {
         .to_string();
         let debounce_ms = self.read_eeprom_byte(0xA9).unwrap_or(4).min(15);
         let motion_sync = self.read_eeprom_byte(0xAB).unwrap_or(1) != 0;
+        let sleep_time = self
+            .read_eeprom_byte(0xAD)
+            .map(decode_compx_sleep_units)
+            .unwrap_or_else(|| "1min".to_string());
         let angle_snap = self.read_eeprom_byte(0xAF).unwrap_or(0) != 0;
         let ripple_control = self.read_eeprom_byte(0xB1).unwrap_or(0) != 0;
+
+        let mut main_buttons = HashMap::with_capacity(COMPX_MAIN_BUTTONS.len());
+        for &(btn_id, addr, default_func) in &COMPX_MAIN_BUTTONS {
+            let pkt = build_read_frame(addr, 4);
+            let assigned = self
+                .send_and_query(&pkt, 0x08, 120)
+                .and_then(|r| decode_compx_button(&r[6..10]))
+                .unwrap_or_else(|| default_mouse_button(default_func));
+            main_buttons.insert(btn_id.to_string(), assigned);
+        }
 
         let (wireless_hz, wired_hz) = match self.info.connection_mode {
             ConnectionMode::Wired => (1000, rate_hz.min(1000)),
@@ -520,14 +744,14 @@ impl CompxHidClient {
                 hyper_mode: false,
                 fps20k: false,
                 debounce_ms,
-                sleep_time: "1min".to_string(),
+                sleep_time,
                 angle_tune_deg: 0,
                 motion_sync,
                 angle_snap,
                 ripple_control,
             },
             buttons: ButtonsConfig {
-                main: HashMap::new(),
+                main: main_buttons,
                 btn_dpi: "DPILoop".to_string(),
             },
         }
@@ -557,8 +781,20 @@ impl CompxHidClient {
         self.write_eeprom_pair(0x0A, lod_code)?;
         self.write_eeprom_pair(0xA9, profile.performance.debounce_ms.min(15))?;
         self.write_eeprom_pair(0xAB, u8::from(profile.performance.motion_sync))?;
+        let sleep_units = encode_compx_sleep_units(&profile.performance.sleep_time);
+        self.write_eeprom_pair(0xAD, sleep_units)?;
+        self.write_eeprom_pair(0xB7, sleep_units)?;
         self.write_eeprom_pair(0xAF, u8::from(profile.performance.angle_snap))?;
         self.write_eeprom_pair(0xB1, u8::from(profile.performance.ripple_control))?;
+
+        for &(btn_id, addr, _) in &COMPX_MAIN_BUTTONS {
+            if let Some(btn) = profile.buttons.main.get(btn_id) {
+                let rec = encode_compx_button(btn);
+                let pkt = build_write_bytes_frame(addr, &rec);
+                let _ = self.send_and_query(&pkt, 0x07, 150);
+                thread::sleep(Duration::from_millis(12));
+            }
+        }
         Ok(())
     }
 }
@@ -603,5 +839,92 @@ mod tests {
         assert_eq!(device_kind_from_mid(COMPX_VID, 7), "lamzu-maya-crystal");
         assert_eq!(device_kind_from_mid(BK_VID, 1), "lamzu-atlantis-og-bk");
         assert_eq!(device_kind_from_mid(BK_VID, 2), "lamzu-atlantis-mini-bk");
+    }
+
+    #[test]
+    fn compx_sleep_units_roundtrip_all_options() {
+        for &(label, expected_units) in &[
+            ("10s", 1u8),
+            ("30s", 3u8),
+            ("1min", 6u8),
+            ("5min", 30u8),
+            ("10min", 60u8),
+            ("30min", 180u8),
+        ] {
+            let u = encode_compx_sleep_units(label);
+            assert_eq!(u, expected_units, "label={label}");
+            assert_eq!(decode_compx_sleep_units(u), label);
+        }
+    }
+
+    #[test]
+    fn compx_button_codec_roundtrips_mouse_dpi_keyboard_and_disable() {
+        let left = default_mouse_button("LeftClick");
+        assert_eq!(encode_compx_button(&left), [0x01, 0x01, 0x00, 0x53]);
+        assert_eq!(
+            decode_compx_button(&[0x01, 0x01, 0x00, 0x53])
+                .unwrap()
+                .mouse_func
+                .as_deref(),
+            Some("LeftClick")
+        );
+
+        let fwd = default_mouse_button("Forward");
+        assert_eq!(encode_compx_button(&fwd), [0x01, 0x10, 0x00, 0x44]);
+        assert_eq!(
+            decode_compx_button(&[0x01, 0x10, 0x00, 0x44])
+                .unwrap()
+                .mouse_func
+                .as_deref(),
+            Some("Forward")
+        );
+
+        let dpi_up = ButtonAssignment {
+            category: "DPI".to_string(),
+            dpi_op: Some("DPIUp".to_string()),
+            ..default_mouse_button("LeftClick")
+        };
+        let dpi_rec = encode_compx_button(&dpi_up);
+        assert_eq!(dpi_rec, [0x02, 0x02, 0x00, 0x51]);
+        let dec_dpi = decode_compx_button(&dpi_rec).unwrap();
+        assert_eq!(dec_dpi.category, "DPI");
+        assert_eq!(dec_dpi.dpi_op.as_deref(), Some("DPIUp"));
+
+        let kb = ButtonAssignment {
+            category: "Keyboard".to_string(),
+            mouse_func: None,
+            keyboard_key: Some("C".to_string()),
+            keyboard_modifiers: Some(KeyModifiers {
+                ctrl: true,
+                shift: true,
+                alt: false,
+                win: false,
+            }),
+            ..default_mouse_button("LeftClick")
+        };
+        let kb_rec = encode_compx_button(&kb);
+        assert_eq!(kb_rec[0], 0x05);
+        assert_eq!(kb_rec[1], 0x06);
+        assert_eq!(kb_rec[2], 0x03);
+        assert_eq!(kb_rec.iter().fold(0u8, |a, &b| a.wrapping_add(b)), 0x55);
+        let dec_kb = decode_compx_button(&kb_rec).unwrap();
+        assert_eq!(dec_kb.category, "Keyboard");
+        assert_eq!(dec_kb.keyboard_key.as_deref(), Some("C"));
+        assert!(dec_kb.keyboard_modifiers.as_ref().unwrap().ctrl);
+        assert!(dec_kb.keyboard_modifiers.as_ref().unwrap().shift);
+
+        let dis = ButtonAssignment {
+            category: "Disable".to_string(),
+            mouse_func: None,
+            ..default_mouse_button("LeftClick")
+        };
+        assert_eq!(encode_compx_button(&dis), [0x07, 0x00, 0x00, 0x4E]);
+        assert_eq!(
+            decode_compx_button(&[0x07, 0x00, 0x00, 0x4E])
+                .unwrap()
+                .category,
+            "Disable"
+        );
+        assert!(decode_compx_button(&[0x07, 0x00, 0x00, 0x00]).is_none());
     }
 }

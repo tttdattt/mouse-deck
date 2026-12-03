@@ -337,6 +337,10 @@ pub struct MouseTelemetry {
     pub device_name: String,
     #[serde(default)]
     pub device_kind: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vid: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pid: Option<u16>,
     pub connection_mode: ConnectionMode,
     pub dongle_connected: bool,
     pub wired_connected: bool,

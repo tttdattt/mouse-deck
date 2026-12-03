@@ -96,6 +96,10 @@ fn lookup_aurora_entry(vid: u16, pid: u16) -> Option<&'static AuroraPidEntry> {
     AURORA_PID_TABLE.iter().find(|e| e.vid == vid && e.pid == pid)
 }
 
+pub fn is_aurora_wired_pid(vid: u16, pid: u16) -> Option<bool> {
+    lookup_aurora_entry(vid, pid).map(|e| e.is_wired)
+}
+
 const COMMON_DELAY_MS: u64 = 15;
 const WIRELESS_MIN_DELAY_MS: u64 = 35;
 const REPORT_LEN: usize = 65;

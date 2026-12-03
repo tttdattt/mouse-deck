@@ -18,6 +18,8 @@ interface HeaderProps {
   onToggleDongleConnected?: () => void;
   onCycleSaveStatusPreview?: () => void;
   hasSettingsUpdateBadge?: boolean;
+  isDemoMode?: boolean;
+  onExitDemo?: () => void;
 }
 
 const TAB_IDS: TabId[] = ['Home', 'Buttons', 'Macro', 'Battery', 'Settings'];
@@ -52,6 +54,8 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleDongleConnected,
   onCycleSaveStatusPreview,
   hasSettingsUpdateBadge = false,
+  isDemoMode = false,
+  onExitDemo,
 }) => {
   const { lang, t } = useI18n();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -368,11 +372,53 @@ export const Header: React.FC<HeaderProps> = ({
           })}
         </nav>
 
-        {/* Zone 3 (右グループ): 保存ステータスドット ＋ プロファイルプルダウン */}
+        {/* Zone 3 (右グループ): デモ終了 / 更新通知ピル ＋ 保存ステータスドット ＋ プロファイルプルダウン */}
         <div
           ref={dropdownRef}
           className="relative flex items-center gap-2 text-xs font-mono tabular-nums whitespace-nowrap shrink-0"
         >
+          {/* デモモード時のみ表示する接続画面復帰ボタン */}
+          <AnimatePresence initial={false}>
+            {isDemoMode && typeof onExitDemo === 'function' && (
+              <motion.button
+                key="header-exit-demo-btn"
+                data-testid="header-exit-demo-btn"
+                type="button"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                onClick={onExitDemo}
+                className="inline-flex items-center px-2.5 py-1 text-[11px] font-sans font-medium text-[#D4D4D8] hover:text-[#F4F4F6] border border-white/[0.14] hover:border-white/30 bg-white/[0.03] hover:bg-white/[0.06] transition-colors duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:border-[#FF5500]"
+              >
+                {t.header.exitDemo}
+              </motion.button>
+            )}
+          </AnimatePresence>
+
+          {/* アプリ更新あり時のみ表示する控えめなオレンジピルボタン */}
+          <AnimatePresence initial={false}>
+            {hasSettingsUpdateBadge && (
+              <motion.button
+                key="header-update-available-pill"
+                data-testid="header-update-available-pill"
+                type="button"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                onClick={() => onSelectTab('Settings')}
+                className="inline-flex items-center gap-1.5 bg-[#FF5500]/15 border border-[#FF5500]/40 text-[#FF5500] hover:bg-[#FF5500]/25 text-[11px] font-sans font-medium px-2.5 py-1 rounded-full transition-colors duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+              >
+                <span
+                  className="w-1.5 h-1.5 rounded-full bg-[#FF5500] shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{t.header.updateAvailable}</span>
+              </motion.button>
+            )}
+          </AnimatePresence>
+
           {/* 保存ステータスドット単体（ツールチップのみ・波紋は absolute & pointer-events-none でサイズ不変） */}
           {canCycleSaveStatus ? (
             <button
