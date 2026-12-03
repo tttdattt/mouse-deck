@@ -837,6 +837,8 @@ pub(crate) fn clamp_x11_remaining_hours(hours: f64, virtual_soc_pct: f64) -> f64
 fn is_supported_raw_input_device_name(upper_name: &str) -> bool {
     upper_name.contains("VID_37B0")
         || upper_name.contains("VID_373E")
+        || upper_name.contains("VID_3554")
+        || upper_name.contains("VID_25A7")
         || upper_name.contains("VID_1D57")
 }
 
