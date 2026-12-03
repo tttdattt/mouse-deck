@@ -926,6 +926,7 @@ pub fn run() {
 
                     let mut dpi_changed_payload: Option<ActiveDpiChangedPayload> = None;
                     let mut restored_profile_payload: Option<models::ProfileConfig> = None;
+                    let mut bottom_btn_osd: Option<(String, String, [u8; 3])> = None;
                     let mut got_real_battery = false;
 
                     let telemetry: MouseTelemetry = {
@@ -1064,17 +1065,208 @@ pub fn run() {
                                             }
                                         }
                                     }
-                                    if let Ok(stage_1based) = client.get_active_dpi_stage_fast(cached_profile) {
-                                        let pair = (cached_profile, stage_1based);
-                                        if let Ok(mut shared_stage) = state.shared_active_stage.lock() {
-                                            if *shared_stage != Some(pair) {
-                                                let should_emit = shared_stage.is_some();
-                                                *shared_stage = Some(pair);
-                                                if should_emit {
-                                                    dpi_changed_payload = Some(ActiveDpiChangedPayload {
-                                                        profile_id: cached_profile,
-                                                        active_stage_index: stage_1based.saturating_sub(1) as usize,
+                                    let assigned_bottom = state
+                                        .last_synced_profiles
+                                        .lock()
+                                        .ok()
+                                        .and_then(|m| {
+                                            m.get(&cached_profile).map(|p| p.buttons.btn_dpi.clone())
+                                        })
+                                        .unwrap_or_else(|| "DPILoop".to_string());
+
+                                    match assigned_bottom.as_str() {
+                                        "LOD" => {
+                                            if let Ok(hw_lod) = client.get_lod(cached_profile) {
+                                                let changed_prof = state
+                                                    .last_synced_profiles
+                                                    .lock()
+                                                    .ok()
+                                                    .and_then(|mut map| {
+                                                        let prof = map.get_mut(&cached_profile)?;
+                                                        if prof.performance.lod != hw_lod {
+                                                            prof.performance.lod = hw_lod.clone();
+                                                            Some(prof.clone())
+                                                        } else {
+                                                            None
+                                                        }
                                                     });
+                                                if let Some(prof) = changed_prof {
+                                                    let is_ja = state
+                                                        .settings
+                                                        .lock()
+                                                        .map(|s| s.language == "ja")
+                                                        .unwrap_or(false);
+                                                    let title = if is_ja {
+                                                        "リフトオフ距離 (LOD)"
+                                                    } else {
+                                                        "Lift-Off Distance"
+                                                    };
+                                                    bottom_btn_osd = Some((
+                                                        title.to_string(),
+                                                        hw_lod,
+                                                        [255, 85, 0],
+                                                    ));
+                                                    restored_profile_payload = Some(prof);
+                                                }
+                                            }
+                                        }
+                                        "PollingRate" => {
+                                            if let Ok(hw_hz) = client.get_polling_rate_hz(cached_profile) {
+                                                let conn_mode = client.info.connection_mode;
+                                                let changed_prof = state
+                                                    .last_synced_profiles
+                                                    .lock()
+                                                    .ok()
+                                                    .and_then(|mut map| {
+                                                        let prof = map.get_mut(&cached_profile)?;
+                                                        let prev_hz = match conn_mode {
+                                                            hid_protocol::ConnectionMode::Wireless24G => {
+                                                                prof.performance.polling_rate_wireless
+                                                            }
+                                                            hid_protocol::ConnectionMode::Wired => {
+                                                                prof.performance.polling_rate_wired
+                                                            }
+                                                        };
+                                                        if prev_hz != hw_hz {
+                                                            match conn_mode {
+                                                                hid_protocol::ConnectionMode::Wireless24G => {
+                                                                    prof.performance.polling_rate_wireless = hw_hz;
+                                                                }
+                                                                hid_protocol::ConnectionMode::Wired => {
+                                                                    prof.performance.polling_rate_wired = hw_hz;
+                                                                }
+                                                            }
+                                                            bms::sync_active_profile_to_bms(prof, conn_mode);
+                                                            Some(prof.clone())
+                                                        } else {
+                                                            None
+                                                        }
+                                                    });
+                                                if let Some(prof) = changed_prof {
+                                                    if conn_mode == hid_protocol::ConnectionMode::Wireless24G {
+                                                        state.remember_wireless_polling_rate(
+                                                            cached_profile,
+                                                            hw_hz,
+                                                        );
+                                                    }
+                                                    let is_ja = state
+                                                        .settings
+                                                        .lock()
+                                                        .map(|s| s.language == "ja")
+                                                        .unwrap_or(false);
+                                                    let title = if is_ja {
+                                                        "ポーリングレート"
+                                                    } else {
+                                                        "Polling Rate"
+                                                    };
+                                                    bottom_btn_osd = Some((
+                                                        title.to_string(),
+                                                        format!("{hw_hz} Hz"),
+                                                        [255, 85, 0],
+                                                    ));
+                                                    restored_profile_payload = Some(prof);
+                                                }
+                                            }
+                                        }
+                                        "GameMode" => {
+                                            if let Ok(hw_hyper) = client.get_hyper_mode(cached_profile) {
+                                                let spec = crate::mouse_specs::get_spec_for_device(
+                                                    &client.info.device_kind,
+                                                );
+                                                let hw_20k = if spec.supports_20k_fps {
+                                                    client
+                                                        .get_tracking_mode_20k(cached_profile)
+                                                        .unwrap_or(false)
+                                                } else {
+                                                    false
+                                                };
+                                                let conn_mode = client.info.connection_mode;
+                                                let changed_prof = state
+                                                    .last_synced_profiles
+                                                    .lock()
+                                                    .ok()
+                                                    .and_then(|mut map| {
+                                                        let prof = map.get_mut(&cached_profile)?;
+                                                        if prof.performance.hyper_mode != hw_hyper
+                                                            || prof.performance.fps20k != hw_20k
+                                                        {
+                                                            prof.performance.hyper_mode = hw_hyper;
+                                                            prof.performance.fps20k = hw_20k;
+                                                            bms::sync_active_profile_to_bms(prof, conn_mode);
+                                                            Some(prof.clone())
+                                                        } else {
+                                                            None
+                                                        }
+                                                    });
+                                                if let Some(prof) = changed_prof {
+                                                    let is_ja = state
+                                                        .settings
+                                                        .lock()
+                                                        .map(|s| s.language == "ja")
+                                                        .unwrap_or(false);
+                                                    let title = if is_ja {
+                                                        "トラッキングモード"
+                                                    } else {
+                                                        "Tracking Mode"
+                                                    };
+                                                    let (label, rgb) = if hw_hyper && hw_20k {
+                                                        (
+                                                            if is_ja {
+                                                                "20K FPS モード"
+                                                            } else {
+                                                                "20K FPS Mode"
+                                                            },
+                                                            [255, 85, 0],
+                                                        )
+                                                    } else if hw_hyper {
+                                                        (
+                                                            if is_ja {
+                                                                "競技モード"
+                                                            } else {
+                                                                "Hyper Mode"
+                                                            },
+                                                            [235, 235, 242],
+                                                        )
+                                                    } else {
+                                                        (
+                                                            if is_ja {
+                                                                "通常モード (オフ)"
+                                                            } else {
+                                                                "Standard (Off)"
+                                                            },
+                                                            [160, 160, 170],
+                                                        )
+                                                    };
+                                                    bottom_btn_osd = Some((
+                                                        title.to_string(),
+                                                        label.to_string(),
+                                                        rgb,
+                                                    ));
+                                                    restored_profile_payload = Some(prof);
+                                                }
+                                            }
+                                        }
+                                        _ => {
+                                            if let Ok(stage_1based) =
+                                                client.get_active_dpi_stage_fast(cached_profile)
+                                            {
+                                                let pair = (cached_profile, stage_1based);
+                                                if let Ok(mut shared_stage) =
+                                                    state.shared_active_stage.lock()
+                                                {
+                                                    if *shared_stage != Some(pair) {
+                                                        let should_emit = shared_stage.is_some();
+                                                        *shared_stage = Some(pair);
+                                                        if should_emit {
+                                                            dpi_changed_payload =
+                                                                Some(ActiveDpiChangedPayload {
+                                                                    profile_id: cached_profile,
+                                                                    active_stage_index: stage_1based
+                                                                        .saturating_sub(1)
+                                                                        as usize,
+                                                                });
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
@@ -1130,6 +1322,9 @@ pub fn run() {
                     if let Some(restored_prof) = restored_profile_payload {
                         let settings_snap = state.settings.lock().ok().map(|s| s.clone());
                         if let Some(s) = settings_snap {
+                            if let Some((title, val, rgb)) = bottom_btn_osd {
+                                osd_overlay::show_osd(s.osd_enabled, &title, &val, rgb);
+                            }
                             let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
                             refresh_tray_appearance(&app_handle, &s, tel_opt.as_ref());
                         }
