@@ -40,7 +40,7 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.6.0';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.6.1';
 
 export interface AppUpdateInfo {
   available: boolean;
@@ -1074,6 +1074,18 @@ export const mouseApi = {
         // Ignore when command is not registered
       }
     }
+  },
+
+  async openExternalUrl(url: string): Promise<void> {
+    if (isTauriRuntime()) {
+      try {
+        await invoke<void>('open_external_url', { url });
+        return;
+      } catch {
+        // Fall back to window.open below
+      }
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
   },
 };
 

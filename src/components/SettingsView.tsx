@@ -58,6 +58,43 @@ interface TaskbarSnapshot {
 }
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const DEVELOPER_X_URL = 'https://x.com/3koN0u9a';
+const DEVELOPER_X_HANDLE = '@3koN0u9a';
+const DEVELOPER_DISCORD_ID = 'dr.3ko_';
+
+function formatHexId(value: number | undefined): string {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+    return 'N/A';
+  }
+  return `0x${value.toString(16).toUpperCase().padStart(4, '0')}`;
+}
+
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall back to execCommand below
+  }
+
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    textarea.style.pointerEvents = 'none';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 interface SwitchControlProps {
   checked: boolean;
@@ -184,9 +221,62 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   // Maintenance modals & inline confirmation
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
+  const [showDisconnectModal, setShowDisconnectModal] = useState<boolean>(false);
   const [sohResetStep, setSohResetStep] = useState<
     'idle' | 'confirm' | 'resetting' | 'done' | 'error'
   >('idle');
+
+  useEffect(() => {
+    if (!showDisconnectModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowDisconnectModal(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showDisconnectModal]);
+
+  // Support diagnostics & Discord ID copy feedback
+  const [copiedDiagnostics, setCopiedDiagnostics] = useState<boolean>(false);
+  const [copiedDiscord, setCopiedDiscord] = useState<boolean>(false);
+  const diagCopyTimerRef = useRef<number | null>(null);
+  const discordCopyTimerRef = useRef<number | null>(null);
+  const supportMountedRef = useRef<boolean>(true);
+
+  useEffect(() => {
+    supportMountedRef.current = true;
+    return () => {
+      supportMountedRef.current = false;
+      if (diagCopyTimerRef.current !== null) window.clearTimeout(diagCopyTimerRef.current);
+      if (discordCopyTimerRef.current !== null) window.clearTimeout(discordCopyTimerRef.current);
+    };
+  }, []);
+
+  const handleCopyDiagnostics = async () => {
+    const diagnostics = `MOUSE DECK Diagnostics | App: ${APP_VERSION} | Device: ${telemetry.deviceName} | Kind: ${telemetry.deviceKind ?? 'unknown'} | Mode: ${telemetry.connectionMode} | VID: ${formatHexId(telemetry.vid)} | PID: ${formatHexId(telemetry.pid)}`;
+    const ok = await copyTextToClipboard(diagnostics);
+    if (!ok || !supportMountedRef.current) return;
+    setCopiedDiagnostics(true);
+    if (diagCopyTimerRef.current !== null) window.clearTimeout(diagCopyTimerRef.current);
+    diagCopyTimerRef.current = window.setTimeout(() => {
+      diagCopyTimerRef.current = null;
+      if (supportMountedRef.current) setCopiedDiagnostics(false);
+    }, 2200);
+  };
+
+  const handleCopyDiscord = async () => {
+    const ok = await copyTextToClipboard(DEVELOPER_DISCORD_ID);
+    if (!ok || !supportMountedRef.current) return;
+    setCopiedDiscord(true);
+    if (discordCopyTimerRef.current !== null) window.clearTimeout(discordCopyTimerRef.current);
+    discordCopyTimerRef.current = window.setTimeout(() => {
+      discordCopyTimerRef.current = null;
+      if (supportMountedRef.current) setCopiedDiscord(false);
+    }, 2200);
+  };
 
   const taskbarItemsState: TaskbarSnapshot = {
     trayBatteryIcon: Boolean(settings.trayBatteryIcon),
@@ -1383,13 +1473,139 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <button
                 type="button"
                 data-testid="settings-disconnect-to-gate-btn"
-                onClick={onDisconnectToGate}
+                onClick={() => setShowDisconnectModal(true)}
                 className="w-[144px] py-2 text-center border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-xs text-[#F4F4F6] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
               >
                 {t.settings.disconnectMouseButton}
               </button>
             </div>
           )}
+
+          {/* サポート・お問い合わせ */}
+          <div className="py-5 space-y-3.5" data-testid="settings-support-section">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="text-base font-medium text-[#F4F4F6]">
+                  {t.settings.supportTitle}
+                </div>
+                <p className="mt-1 text-xs text-[#8E8E96] max-w-[56ch] leading-relaxed">
+                  {t.settings.supportDesc}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                data-testid="settings-copy-diagnostics-btn"
+                onClick={() => void handleCopyDiagnostics()}
+                className={`min-w-[144px] px-3 py-2 border text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] shrink-0 cursor-pointer focus-visible:outline-none ${
+                  copiedDiagnostics
+                    ? 'border-[#22C55E]/50 bg-[#22C55E]/10 text-[#4ADE80]'
+                    : 'border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] text-[#F4F4F6]'
+                }`}
+              >
+                {copiedDiagnostics ? (
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 14 14"
+                    fill="none"
+                    aria-hidden="true"
+                    className="shrink-0"
+                  >
+                    <path
+                      d="M2.5 7.2L5.6 10.3L11.5 3.8"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="square"
+                    />
+                  </svg>
+                ) : (
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                    className="shrink-0 opacity-75"
+                  >
+                    <rect
+                      x="5.5"
+                      y="5.5"
+                      width="8"
+                      height="8"
+                      stroke="currentColor"
+                      strokeWidth="1.3"
+                    />
+                    <path
+                      d="M10.5 5.5V2.5H2.5V10.5H5.5"
+                      stroke="currentColor"
+                      strokeWidth="1.3"
+                    />
+                  </svg>
+                )}
+                <span>
+                  {copiedDiagnostics
+                    ? t.settings.supportCopied
+                    : t.settings.supportCopyDiagnostics}
+                </span>
+              </button>
+            </div>
+
+            <div className="pl-4 border-l border-white/[0.1] divide-y divide-white/[0.06]">
+              {/* X (Twitter) */}
+              <div className="py-2.5 flex items-center justify-between gap-4">
+                <span className="text-sm text-[#8E8E96]">{t.settings.supportXLabel}</span>
+                <a
+                  href={DEVELOPER_X_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    void mouseApi.openExternalUrl(DEVELOPER_X_URL);
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-mono text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                >
+                  <span>{DEVELOPER_X_HANDLE}</span>
+                  <svg
+                    width="11"
+                    height="11"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    aria-hidden="true"
+                    className="shrink-0 opacity-75"
+                  >
+                    <path
+                      d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
+                      stroke="currentColor"
+                      strokeWidth="1.3"
+                      strokeLinecap="square"
+                    />
+                  </svg>
+                </a>
+              </div>
+
+              {/* Discord */}
+              <div className="pt-2.5 pb-1 flex items-center justify-between gap-4">
+                <span className="text-sm text-[#8E8E96]">{t.settings.supportDiscordLabel}</span>
+                <div className="inline-flex items-center gap-2.5">
+                  <span className="text-xs font-mono text-[#F4F4F6]">{DEVELOPER_DISCORD_ID}</span>
+                  <button
+                    type="button"
+                    data-testid="settings-copy-discord-btn"
+                    aria-label={t.settings.supportCopyDiscordAria}
+                    onClick={() => void handleCopyDiscord()}
+                    className={`px-2 py-0.5 border text-[11px] font-mono transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none ${
+                      copiedDiscord
+                        ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
+                        : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
+                    }`}
+                  >
+                    {copiedDiscord ? t.settings.supportCopied : t.settings.supportCopyBtn}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
 
           {/* メンテナンス（展開式アコーディオン・初期折りたたみ） */}
           <div className="py-5">
@@ -1554,6 +1770,71 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 >
                   {t.settings.resetDialog.confirm}
                 </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* マウス接続解除 確認モーダル */}
+      <AnimatePresence>
+        {showDisconnectModal && (
+          <motion.div
+            key="disconnect-confirm-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="disconnect-dialog-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+            onClick={() => setShowDisconnectModal(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6"
+          >
+            <motion.div
+              data-testid="settings-disconnect-confirm-modal"
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 6 }}
+              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[440px] bg-[#18181B] border border-white/[0.1] shadow-2xl overflow-hidden"
+            >
+              <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
+              <div className="p-6 space-y-5">
+                <div className="space-y-2">
+                  <h3
+                    id="disconnect-dialog-title"
+                    className="text-base font-bold tracking-[-0.015em] text-[#F4F4F6]"
+                  >
+                    {t.settings.disconnectDialog.title}
+                  </h3>
+                  <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                    {t.settings.disconnectDialog.body}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-white/[0.08]">
+                  <button
+                    type="button"
+                    data-testid="settings-disconnect-cancel-btn"
+                    onClick={() => setShowDisconnectModal(false)}
+                    className="px-4 py-2 border border-white/[0.12] hover:border-white/25 hover:bg-white/[0.04] text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+                  >
+                    {t.settings.disconnectDialog.cancel}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="settings-disconnect-confirm-btn"
+                    onClick={() => {
+                      setShowDisconnectModal(false);
+                      onDisconnectToGate?.();
+                    }}
+                    className="px-4 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-xs font-medium text-white active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+                  >
+                    {t.settings.disconnectDialog.confirm}
+                  </button>
+                </div>
               </div>
             </motion.div>
           </motion.div>

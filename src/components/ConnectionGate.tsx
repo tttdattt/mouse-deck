@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { MouseSpec, MouseTelemetry } from '../types/mouse';
-import { APP_VERSION } from '../services/mouseApi';
+import { APP_VERSION, mouseApi } from '../services/mouseApi';
 import { Language, useI18n } from '../i18n';
 
 export const CONFIRMED_DEVICES_STORAGE_KEY = 'mouse_deck_confirmed_devices_v1';
@@ -525,6 +525,10 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                             href={DEVELOPER_X_URL}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              void mouseApi.openExternalUrl(DEVELOPER_X_URL);
+                            }}
                             className="inline-flex items-center gap-1.5 text-xs font-mono text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150"
                           >
                             <span>{DEVELOPER_X_HANDLE}</span>
