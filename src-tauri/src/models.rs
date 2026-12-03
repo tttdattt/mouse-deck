@@ -496,7 +496,7 @@ pub fn encode_button_assignment(b: &ButtonAssignment) -> (u8, Vec<u8>) {
             Some("DPIUp") => (7, vec![1]),
             Some("DPIDown") => (7, vec![2]),
             Some("DPILock") => {
-                let dpi = b.dpi_lock_value.unwrap_or(800).clamp(50, 30000);
+                let dpi = b.dpi_lock_value.unwrap_or(800).clamp(50, 50000);
                 let hi = (dpi >> 8) as u8;
                 let lo = (dpi & 0xFF) as u8;
                 (7, vec![5, hi, lo, hi, lo])
@@ -631,7 +631,7 @@ pub fn decode_button_assignment(func_type: u8, data: &[u8]) -> ButtonAssignment 
                     } else {
                         800
                     };
-                    base.dpi_lock_value = Some(dpi.clamp(50, 30000));
+                    base.dpi_lock_value = Some(dpi.clamp(50, 50000));
                 }
                 _ => base.dpi_op = Some("DPILoop".to_string()),
             }

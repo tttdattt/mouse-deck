@@ -109,7 +109,7 @@ export const DEFAULT_ATTACK_SHARK_X11_SPEC: MouseSpec = {
   maxDpi: 22000,
   dpiStep: 50,
   maxDpiStages: 5,
-  supportsXyIndependent: true,
+  supportsXyIndependent: false,
   wirelessPollingRates: [125, 250, 500, 1000],
   wiredPollingRates: [125, 250, 500, 1000],
   maxPollingHzWireless: 1000,
@@ -121,7 +121,7 @@ export const DEFAULT_ATTACK_SHARK_X11_SPEC: MouseSpec = {
   debounceMinMs: 4,
   debounceMaxMs: 50,
   debounceStepMs: 2,
-  sleepTimeOptions: ['10s', '30s', '1min', '5min', '10min', '30min'],
+  sleepTimeOptions: ['30s', '1min', '5min', '10min', '30min'],
   supportsRippleControl: true,
   supportsAngleSnap: true,
   supportsAngleTune: false,
@@ -215,16 +215,23 @@ export function applyPerformanceInterlock(
  */
 export function getPollingRatesForConnection(
   mode: ConnectionMode,
-  perf: PerformanceConfig
+  perf: PerformanceConfig,
+  spec?: Pick<MouseSpec, 'wirelessPollingRates' | 'wiredPollingRates'>
 ): { options: PollingRate[]; active: PollingRate } {
   if (mode === '2.4GHz') {
     return {
-      options: WIRELESS_POLLING_RATES,
+      options:
+        spec?.wirelessPollingRates && spec.wirelessPollingRates.length > 0
+          ? spec.wirelessPollingRates
+          : WIRELESS_POLLING_RATES,
       active: perf.pollingRateWireless,
     };
   }
   return {
-    options: WIRED_POLLING_RATES,
+    options:
+      spec?.wiredPollingRates && spec.wiredPollingRates.length > 0
+        ? spec.wiredPollingRates
+        : WIRED_POLLING_RATES,
     active: perf.pollingRateWired,
   };
 }

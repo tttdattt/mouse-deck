@@ -10,8 +10,6 @@ import {
   PollingRate,
   ProfileConfig,
   SleepTimeValue,
-  WiredPollingRate,
-  WirelessPollingRate,
 } from '../types/mouse';
 import {
   applyPerformanceInterlock,
@@ -264,15 +262,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const updatePerformance = (patch: Partial<PerformanceConfig>) => {
     onUpdateProfile((prev) => ({
       ...prev,
-      performance: applyPerformanceInterlock(prev.performance, patch),
+      performance: applyPerformanceInterlock(prev.performance, patch, spec),
     }));
   };
 
   const handleSelectPollingRate = (rate: PollingRate) => {
     if (connectionMode === '2.4GHz') {
-      updatePerformance({ pollingRateWireless: rate as WirelessPollingRate });
+      updatePerformance({ pollingRateWireless: rate });
     } else {
-      updatePerformance({ pollingRateWired: rate as WiredPollingRate });
+      updatePerformance({ pollingRateWired: rate });
     }
   };
 
@@ -539,7 +537,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           e.currentTarget.blur();
                         }
                       }}
-                      className="w-16 bg-transparent border-b border-white/20 focus:border-[#FF5500] py-1 text-right font-mono tabular-nums text-base text-[#F4F4F6] transition-colors focus:outline-none"
+                      className="w-20 bg-transparent border-b border-white/20 focus:border-[#FF5500] py-1 text-right font-mono tabular-nums text-base text-[#F4F4F6] transition-colors focus:outline-none"
                     />
                     <button
                       type="button"
@@ -612,7 +610,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                                 e.currentTarget.blur();
                               }
                             }}
-                            className="w-16 bg-transparent border-b border-white/20 focus:border-[#FF5500] py-1 text-right font-mono tabular-nums text-base text-[#F4F4F6] transition-colors focus:outline-none"
+                            className="w-20 bg-transparent border-b border-white/20 focus:border-[#FF5500] py-1 text-right font-mono tabular-nums text-base text-[#F4F4F6] transition-colors focus:outline-none"
                           />
                           <button
                             type="button"
@@ -773,11 +771,38 @@ export const HomeView: React.FC<HomeViewProps> = ({
               data-testid="home-connection-mode-label"
               className="text-xs text-[#8E8E96] font-mono whitespace-nowrap"
             >
-              {connectionMode === '2.4GHz'
-                ? spec.maxPollingHzWireless >= 2000
-                  ? t.performance.wireless8kMode
-                  : t.performance.wireless24gMode
-                : t.performance.wired1kMode}
+              {(() => {
+                if (connectionMode === '2.4GHz') {
+                  const maxWirelessHz =
+                    spec.maxPollingHzWireless ||
+                    (spec.wirelessPollingRates.length > 0
+                      ? Math.max(...spec.wirelessPollingRates)
+                      : 1000);
+                  if (maxWirelessHz >= 8000) return t.performance.wireless8kMode;
+                  if (maxWirelessHz >= 4000) {
+                    return lang === 'ja' ? 'ワイヤレス 4K モード' : 'Wireless 4K Mode';
+                  }
+                  if (maxWirelessHz >= 2000) {
+                    return lang === 'ja' ? 'ワイヤレス 2K モード' : 'Wireless 2K Mode';
+                  }
+                  return t.performance.wireless24gMode;
+                }
+                const maxWiredHz =
+                  spec.maxPollingHzWired ??
+                  (spec.wiredPollingRates.length > 0
+                    ? Math.max(...spec.wiredPollingRates)
+                    : 1000);
+                if (maxWiredHz >= 8000) {
+                  return lang === 'ja' ? '有線 / 8K モード' : 'Wired / 8K Mode';
+                }
+                if (maxWiredHz >= 4000) {
+                  return lang === 'ja' ? '有線 / 4K モード' : 'Wired / 4K Mode';
+                }
+                if (maxWiredHz >= 2000) {
+                  return lang === 'ja' ? '有線 / 2K モード' : 'Wired / 2K Mode';
+                }
+                return t.performance.wired1kMode;
+              })()}
             </span>
           </div>
 

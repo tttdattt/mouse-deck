@@ -254,7 +254,8 @@ pub fn ensure_spec_loaded_for_device(app_data_dir: &Path, device_kind: &str) {
     if !already_in_mem {
         if let Ok(raw) = std::fs::read_to_string(&path) {
             if let Ok(parsed) = serde_json::from_str::<MouseSpec>(&raw) {
-                if parsed.device_kind == kind
+                if parsed.schema_version >= 3
+                    && parsed.device_kind == kind
                     && parsed.max_hours_at_100_pct.is_finite()
                     && parsed.max_hours_at_100_pct > 0.0
                 {
@@ -301,7 +302,8 @@ pub fn ensure_spec_loaded_for_device(app_data_dir: &Path, device_kind: &str) {
             if output.status.success() {
                 if let Ok(text) = String::from_utf8(output.stdout) {
                     if let Ok(parsed) = serde_json::from_str::<MouseSpec>(&text) {
-                        if parsed.device_kind == kind
+                        if parsed.schema_version >= 3
+                            && parsed.device_kind == kind
                             && parsed.max_hours_at_100_pct.is_finite()
                             && parsed.max_hours_at_100_pct > 0.0
                         {

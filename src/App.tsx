@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  DeviceKind,
   DeviceSettings,
   MacroSlot,
   MouseHubState,
@@ -183,6 +184,7 @@ export default function App() {
   // Hydration dedupe + reconnect detection refs
   const hydrateInFlightRef = useRef<Promise<boolean> | null>(null);
   const prevConnectedRef = useRef<boolean | null>(null);
+  const prevDeviceKindRef = useRef<DeviceKind | null>(null);
   const retryTimerRef = useRef<number | null>(null);
 
   const activeProfile = hubState.profiles[hubState.activeProfileId];
@@ -247,6 +249,7 @@ export default function App() {
             prevConnectedRef.current = Boolean(
               freshState.telemetry.dongleConnected || freshState.telemetry.wiredConnected
             );
+            prevDeviceKindRef.current = resolveDeviceKind(freshState.telemetry);
             setHubState(freshState);
           } else {
             // Merge only slices that have not received newer events or local edits while fetchHubState() was in flight
@@ -256,12 +259,17 @@ export default function App() {
               prevConnectedRef.current = Boolean(
                 freshState.telemetry.dongleConnected || freshState.telemetry.wiredConnected
               );
+              prevDeviceKindRef.current = resolveDeviceKind(freshState.telemetry);
             }
             setHubState((prev) => ({
               telemetry: telemetryUnchanged ? freshState.telemetry : prev.telemetry,
               deviceSpec: telemetryUnchanged
                 ? freshState.deviceSpec
-                : (prev.deviceSpec ?? freshState.deviceSpec),
+                : freshState.deviceSpec &&
+                    (freshState.deviceSpec.deviceKind ?? freshState.deviceSpec.id) ===
+                      resolveDeviceKind(prev.telemetry)
+                  ? freshState.deviceSpec
+                  : (prev.deviceSpec ?? freshState.deviceSpec),
               activeProfileId:
                 curRevs.activeProfileId === snapRevs.activeProfileId
                   ? freshState.activeProfileId
@@ -298,6 +306,7 @@ export default function App() {
               prevConnectedRef.current = Boolean(
                 telemetry.dongleConnected || telemetry.wiredConnected
               );
+              prevDeviceKindRef.current = resolveDeviceKind(telemetry);
               setHasRealTelemetry(true);
               setHubState((prev) => ({
                 ...prev,
@@ -354,6 +363,10 @@ export default function App() {
           );
           const wasConnected = prevConnectedRef.current;
           prevConnectedRef.current = nowConnected;
+          const nowKind = resolveDeviceKind(telemetry);
+          const prevKind = prevDeviceKindRef.current;
+          prevDeviceKindRef.current = nowKind;
+          const deviceKindChanged = prevKind !== null && prevKind !== nowKind;
           setHasRealTelemetry(true);
           setHubState((prev) => ({
             ...prev,
@@ -362,7 +375,8 @@ export default function App() {
 
           if (
             (wasConnected === false && nowConnected) ||
-            (!isHydratedRef.current && nowConnected)
+            (!isHydratedRef.current && nowConnected) ||
+            (nowConnected && deviceKindChanged)
           ) {
             void hydrateFromDevice({ scheduleRetryOnError: true });
           }

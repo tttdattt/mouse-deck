@@ -85,9 +85,10 @@ const AURORA_PID_TABLE: &[AuroraPidEntry] = &[
     AuroraPidEntry { vid: 0x37B0, pid: 0x0036, is_wired: false, is_shared_dongle: true,  device_kind: "lamzu-orcus" },
 ];
 
-static LAST_RESOLVED_AURORA_KIND: OnceLock<Mutex<Option<&'static str>>> = OnceLock::new();
+static LAST_RESOLVED_AURORA_KIND: OnceLock<Mutex<Option<(u16, u16, &'static str)>>> =
+    OnceLock::new();
 
-fn last_aurora_kind_lock() -> &'static Mutex<Option<&'static str>> {
+fn last_aurora_kind_lock() -> &'static Mutex<Option<(u16, u16, &'static str)>> {
     LAST_RESOLVED_AURORA_KIND.get_or_init(|| Mutex::new(None))
 }
 
@@ -112,7 +113,7 @@ fn parse_feature_report(buf: &[u8; REPORT_LEN], n: usize) -> Result<[u8; 64], St
 }
 
 /// Validates that a 64-byte HID response matches the request's target/group/opcode
-/// (and profile byte for profile-scoped reads), rejecting stale or `0x02` packets.
+/// (and profile/button byte where echoed), rejecting stale or `0x02` packets.
 fn resp_matches_request(req: &[u8; 64], resp: &[u8; 64]) -> bool {
     if resp[0] != 0xA1 {
         return false;
@@ -120,9 +121,15 @@ fn resp_matches_request(req: &[u8; 64], resp: &[u8; 64]) -> bool {
     if resp[2] != req[2] || resp[4] != req[4] || resp[5] != req[5] {
         return false;
     }
+    // Skip profile-echo check for GetDevicePID (req[2]=1, req[5]=139) where req[6]=2 is not a profile ID.
+    let is_get_device_pid = req[2] == 1 && req[5] == 139;
     // Profile-scoped read commands (opcodes >= 128 with non-zero profile byte in req[6])
     // echo the profile ID in resp[6].
-    if req[5] >= 128 && req[6] != 0 && resp[6] != req[6] {
+    if !is_get_device_pid && req[5] >= 128 && req[6] != 0 && resp[6] != req[6] {
+        return false;
+    }
+    // get_button (group 3, opcode 128) echoes button_id in resp[7].
+    if req[4] == 3 && req[5] == 128 && resp[7] != req[7] {
         return false;
     }
     true
@@ -177,7 +184,7 @@ impl MayaHidClient {
         let mut dongle_connected = false;
         let mut wired_connected = false;
         let mut exact_kind: Option<&'static str> = None;
-        let mut shared_fallback_kind: Option<&'static str> = None;
+        let mut shared_dongle: Option<(u16, u16, &'static str)> = None;
 
         for d in api.device_list() {
             if let Some(entry) = lookup_aurora_entry(d.vendor_id(), d.product_id()) {
@@ -187,7 +194,7 @@ impl MayaHidClient {
                 } else {
                     dongle_connected = true;
                     if entry.is_shared_dongle {
-                        shared_fallback_kind.get_or_insert(entry.device_kind);
+                        shared_dongle.get_or_insert((entry.vid, entry.pid, entry.device_kind));
                     } else {
                         exact_kind.get_or_insert(entry.device_kind);
                     }
@@ -196,15 +203,27 @@ impl MayaHidClient {
         }
 
         if !dongle_connected && !wired_connected {
+            if let Ok(mut guard) = last_aurora_kind_lock().lock() {
+                *guard = None;
+            }
             return (None, false, false);
         }
 
         let resolved = exact_kind.or_else(|| {
-            last_aurora_kind_lock()
-                .lock()
-                .ok()
-                .and_then(|g| *g)
-                .or(shared_fallback_kind)
+            let cached = shared_dongle.and_then(|(d_vid, d_pid, _)| {
+                last_aurora_kind_lock()
+                    .lock()
+                    .ok()
+                    .and_then(|g| *g)
+                    .and_then(|(c_vid, c_pid, kind)| {
+                        if c_vid == d_vid && c_pid == d_pid {
+                            Some(kind)
+                        } else {
+                            None
+                        }
+                    })
+            });
+            cached.or_else(|| shared_dongle.map(|(_, _, fallback)| fallback))
         });
         (resolved, dongle_connected, wired_connected)
     }
@@ -296,10 +315,24 @@ impl MayaHidClient {
                                             resolved_kind = paired.device_kind;
                                             client.info.device_kind = resolved_kind.to_string();
                                         }
+                                        if let Ok(mut guard) = last_aurora_kind_lock().lock() {
+                                            *guard = Some((entry.vid, entry.pid, resolved_kind));
+                                        }
+                                    } else if let Ok(mut guard) = last_aurora_kind_lock().lock() {
+                                        // Mouse may be asleep/off while shared dongle is plugged in:
+                                        // preserve any cached kind for this same (vid, pid) instead of clobbering it.
+                                        if let Some((c_vid, c_pid, cached_kind)) = *guard {
+                                            if c_vid == entry.vid && c_pid == entry.pid {
+                                                client.info.device_kind = cached_kind.to_string();
+                                            } else {
+                                                *guard = Some((entry.vid, entry.pid, resolved_kind));
+                                            }
+                                        } else {
+                                            *guard = Some((entry.vid, entry.pid, resolved_kind));
+                                        }
                                     }
-                                }
-                                if let Ok(mut guard) = last_aurora_kind_lock().lock() {
-                                    *guard = Some(resolved_kind);
+                                } else if let Ok(mut guard) = last_aurora_kind_lock().lock() {
+                                    *guard = Some((entry.vid, entry.pid, resolved_kind));
                                 }
                                 return Ok(client);
                             }
@@ -327,7 +360,8 @@ impl MayaHidClient {
         let mut vid = ((resp[8] as u16) << 8) | (resp[9] as u16);
         let pid = ((resp[10] as u16) << 8) | (resp[11] as u16);
         // Official Aurora quirk: MAYA X reports paired VID 0x37B0 with PID 0x001C -> normalize to 0x373E.
-        if vid == 0x37B0 && pid == 0x001C {
+        // Only rewrite when connected via MAYA X VID (0x373E) so Tachi Lite (0x37B0:0x001C) is not misidentified.
+        if self.info.vid == LAMZU_MAYA_X_VID && vid == 0x37B0 && pid == 0x001C {
             vid = 0x373E;
         }
         if pid == 0 {
@@ -744,8 +778,12 @@ impl MayaHidClient {
         req[5] = 2;
         req[6] = profile;
         req[7] = stage_1based;
+        let wait_ms = match self.info.connection_mode {
+            ConnectionMode::Wireless24G => WIRELESS_MIN_DELAY_MS,
+            ConnectionMode::Wired => COMMON_DELAY_MS,
+        };
         self.set_report(&req)?;
-        thread::sleep(Duration::from_millis(COMMON_DELAY_MS));
+        thread::sleep(Duration::from_millis(wait_ms));
         let _ = self.get_report();
         thread::sleep(Duration::from_millis(COMMON_DELAY_MS));
         Ok(())
@@ -1101,6 +1139,37 @@ mod tests {
         let mut resp_wrong_prof = resp;
         resp_wrong_prof[6] = 1;
         assert!(!resp_matches_request(&req, &resp_wrong_prof));
+
+        // 3b) get_button (group 3, op 128) validates echoed button_id in resp[7]
+        let mut btn_req = [0u8; 64];
+        btn_req[2] = 2;
+        btn_req[4] = 3;
+        btn_req[5] = 128;
+        btn_req[6] = 1;
+        btn_req[7] = 4;
+        let mut btn_resp = [0u8; 64];
+        btn_resp[0] = 0xA1;
+        btn_resp[2] = 2;
+        btn_resp[4] = 3;
+        btn_resp[5] = 128;
+        btn_resp[6] = 1;
+        btn_resp[7] = 4;
+        assert!(resp_matches_request(&btn_req, &btn_resp));
+        let mut btn_resp_stale = btn_resp;
+        btn_resp_stale[7] = 3;
+        assert!(!resp_matches_request(&btn_req, &btn_resp_stale));
+
+        // 3c) GetDevicePID (target 1, op 139) skips profile-echo check on resp[6]
+        let mut pid_req = [0u8; 64];
+        pid_req[2] = 1;
+        pid_req[5] = 139;
+        pid_req[6] = 2;
+        let mut pid_resp = [0u8; 64];
+        pid_resp[0] = 0xA1;
+        pid_resp[2] = 1;
+        pid_resp[5] = 139;
+        pid_resp[6] = 0; // non-echoed byte must still match
+        assert!(resp_matches_request(&pid_req, &pid_resp));
 
         // 4) parse_battery_response rejects corrupt 0xFF (never clamps to 100%) and invalid charging flag
         let mut bat = [0u8; 64];

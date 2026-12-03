@@ -127,7 +127,7 @@ pub fn sync_active_profile_to_bms(profile: &ProfileConfig, mode: ConnectionMode)
     PACKED_PROFILE_CFG.store(packed, Ordering::Relaxed);
 
     if let Some(stage) = profile.stages.get(profile.active_stage_index) {
-        ACTIVE_DPI.store(stage.x as u32, Ordering::Relaxed);
+        ACTIVE_DPI.store((stage.x as u32).clamp(50, 50000), Ordering::Relaxed);
     }
 }
 
@@ -499,13 +499,16 @@ pub fn init_bms(app_data_dir: &Path) {
     let _ = MONO_ORIGIN.set(Instant::now());
     start_raw_input_coulomb_thread();
 
-    let storage_path = app_data_dir.join("bms_state.json");
-    let charge_model_path = app_data_dir.join("charge_eta_model.json");
+    let initial_kind = crate::commands::detect_any_connected_hardware()
+        .0
+        .unwrap_or("lamzu-maya");
+    crate::mouse_specs::ensure_spec_loaded_for_device(app_data_dir, initial_kind);
+    let initial_spec = crate::mouse_specs::get_spec_for_device(initial_kind);
+    let storage_path = bms_state_path_for_device(app_data_dir, initial_kind);
+    let charge_model_path = charge_model_path_for_device(app_data_dir, initial_kind);
     let log_dir = resolve_bms_log_dir(app_data_dir);
     ensure_log_subdirs(&log_dir);
-    let mut params = BmsParams::default();
-    params.flags.enable_cc_cv_charge = true;
-    let params = params.with_recomputed_hash();
+    let params = bms_params_for_spec(&initial_spec);
     let (init_prof, _) = unpack_profile_snapshot();
     let mut loaded = match load_bms_file(&storage_path, init_prof, &params) {
         Ok(f) => f,
@@ -514,7 +517,10 @@ pub fn init_bms(app_data_dir: &Path) {
             return;
         }
     };
-    let charge_model = crate::charge_eta::load_charge_model(&charge_model_path);
+    let charge_model = crate::charge_eta::load_charge_model_for_spec(
+        &charge_model_path,
+        initial_spec.typical_full_charge_minutes,
+    );
     loaded.state.charge_eta = crate::charge_eta::ChargeEtaState::from_persisted(charge_model);
     loaded.state.prev_enable_cc_cv_charge = false;
 
@@ -575,7 +581,7 @@ pub fn init_bms(app_data_dir: &Path) {
     let init_load_comp = params.flags.enable_charge_load_comp;
 
     let _ = BMS_RUNTIME.set(Mutex::new(BmsRuntime {
-        active_device_kind: "lamzu-maya".to_string(),
+        active_device_kind: initial_kind.to_string(),
         state: loaded.state,
         params,
         app_data_dir: app_data_dir.to_path_buf(),
@@ -897,12 +903,12 @@ pub fn enrich_telemetry_with_bms_ex(
                     crate::charge_eta::ChargeEtaState::from_persisted(charge_model);
                 next_loaded.state.prev_enable_cc_cv_charge = false;
                 rt.state = next_loaded.state;
+                rt.params = next_params;
+                rt.storage_path = next_path;
+                rt.charge_model_path = next_charge_path;
+                rt.active_device_kind = resolved_kind.to_string();
+                rt.last_disk_save = Instant::now();
             }
-            rt.params = next_params;
-            rt.storage_path = next_path;
-            rt.charge_model_path = next_charge_path;
-            rt.active_device_kind = resolved_kind.to_string();
-            rt.last_disk_save = Instant::now();
         }
     }
 
@@ -1267,7 +1273,10 @@ pub fn enrich_telemetry_with_bms_ex(
         Confidence::Low => "Low",
     };
 
-    let device_kind = tel.device_kind.as_deref().unwrap_or("lamzu-maya");
+    let device_kind = tel
+        .device_kind
+        .as_deref()
+        .unwrap_or(&rt.active_device_kind);
     if let Some(app_data_dir) = rt.storage_path.parent() {
         crate::mouse_specs::ensure_spec_loaded_for_device(app_data_dir, device_kind);
     }

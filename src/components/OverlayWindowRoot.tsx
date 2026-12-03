@@ -182,15 +182,16 @@ export const OverlayWindowRoot: React.FC = () => {
       const currentRate = isWireless
         ? curr.performance.pollingRateWireless
         : curr.performance.pollingRateWired;
-      const idx = rates.indexOf(currentRate as never);
+      const idx = rates.indexOf(currentRate);
       const nextRate = rates[(idx + 1) % rates.length];
       const nextProfile: ProfileConfig = {
         ...curr,
         performance: applyPerformanceInterlock(
           curr.performance,
           isWireless
-            ? { pollingRateWireless: nextRate as ProfileConfig['performance']['pollingRateWireless'] }
-            : { pollingRateWired: nextRate as ProfileConfig['performance']['pollingRateWired'] }
+            ? { pollingRateWireless: nextRate }
+            : { pollingRateWired: nextRate },
+          spec
         ),
       };
       const nextState: MouseHubState = {
@@ -226,7 +227,7 @@ export const OverlayWindowRoot: React.FC = () => {
           : { hyperMode: false, fps20k: false };
       const nextProfile: ProfileConfig = {
         ...curr,
-        performance: applyPerformanceInterlock(curr.performance, nextPatch),
+        performance: applyPerformanceInterlock(curr.performance, nextPatch, spec),
       };
       const nextState: MouseHubState = {
         ...prev,
@@ -246,8 +247,12 @@ export const OverlayWindowRoot: React.FC = () => {
 
   const handleCycleProfile = useCallback(() => {
     setHubState((prev) => {
-      const nextPid: ProfileId =
-        prev.activeProfileId === 1 ? 2 : prev.activeProfileId === 2 ? 3 : 1;
+      const spec = resolveDeviceSpec(prev.telemetry, prev.deviceSpec);
+      const maxProfiles = Math.min(3, Math.max(1, spec.profileCount ?? 3));
+      if (maxProfiles <= 1) return prev;
+      const nextPid = (
+        prev.activeProfileId >= maxProfiles ? 1 : prev.activeProfileId + 1
+      ) as ProfileId;
       const nextState: MouseHubState = {
         ...prev,
         activeProfileId: nextPid,
