@@ -466,6 +466,7 @@ pub fn run() {
             thread::spawn(move || {
                 let mut prev_dongle = false;
                 let mut prev_wired = false;
+                let mut prev_device_kind: Option<String> = None;
                 let mut prev_charging: Option<bool> = None;
                 let mut prev_battery: Option<u8> = None;
                 let mut prev_mode: Option<hid_protocol::ConnectionMode> = None;
@@ -490,8 +491,31 @@ pub fn run() {
                     profile_sync_wait_ticks = profile_sync_wait_ticks.saturating_sub(1);
 
                     let (dev_kind, any_dongle, any_wired) = commands::detect_any_connected_hardware();
+                    let curr_device_kind = dev_kind.map(|s| s.to_string());
+                    let device_swapped = curr_device_kind != prev_device_kind
+                        && (curr_device_kind.is_some() || prev_device_kind.is_some());
+                    if device_swapped {
+                        let state = app_handle.state::<AppState>();
+                        if let Ok(mut map) = state.last_synced_profiles.lock() {
+                            map.clear();
+                        }
+                        if let Ok(mut active) = state.last_synced_active_profile.lock() {
+                            *active = None;
+                        }
+                        if let Ok(mut stage) = state.shared_active_stage.lock() {
+                            *stage = None;
+                        }
+                        prev_device_kind = curr_device_kind;
+                    }
                     if dev_kind == Some("attack-shark-x11") {
                         let state = app_handle.state::<AppState>();
+                        if let Ok(mut ag) = state.client.lock() {
+                            if ag.is_some() {
+                                *ag = None;
+                            }
+                        }
+                        prev_dongle = false;
+                        prev_wired = false;
                         let x11_mode = if any_wired {
                             hid_protocol::ConnectionMode::Wired
                         } else {
@@ -713,8 +737,11 @@ pub fn run() {
                         }
                     }
 
-                    let (dongle_connected, wired_connected) = MayaHidClient::detect_connected_hardware();
-                    let hw_changed = dongle_connected != prev_dongle || wired_connected != prev_wired;
+                    let (aurora_kind, dongle_connected, wired_connected) =
+                        MayaHidClient::detect_connected_aurora_device();
+                    let hw_changed = dongle_connected != prev_dongle
+                        || wired_connected != prev_wired
+                        || device_swapped;
                     let unplugged_to_wireless = prev_wired && !wired_connected && dongle_connected;
                     let became_connected =
                         (!prev_dongle && !prev_wired) && (dongle_connected || wired_connected);
@@ -740,7 +767,7 @@ pub fn run() {
                         need_battery_sync = true;
                         battery_fail_streak = 0;
                         battery_retry_wait_ticks = 0;
-                        if became_connected || wired_connected || unplugged_to_wireless {
+                        if became_connected || wired_connected || unplugged_to_wireless || device_swapped {
                             need_profile_sync = true;
                             profile_sync_wait_ticks = 0;
                         }
@@ -858,7 +885,10 @@ pub fn run() {
 
                             let need_reconnect = match guard.as_ref() {
                                 None => true,
-                                Some(c) => c.info.connection_mode != target_mode,
+                                Some(c) => {
+                                    c.info.connection_mode != target_mode
+                                        || aurora_kind.is_some_and(|k| c.info.device_kind != k)
+                                }
                             };
 
                             if need_reconnect {
@@ -898,7 +928,12 @@ pub fn run() {
                                                 })
                                         });
 
-                                    if let Some(hz) = target_hz {
+                                    let restore_spec =
+                                        crate::mouse_specs::get_spec_for_device(&client.info.device_kind);
+                                    if let Some(hz) = target_hz.filter(|hz| {
+                                        restore_spec.wireless_polling_rates.is_empty()
+                                            || restore_spec.wireless_polling_rates.contains(hz)
+                                    }) {
                                         if client.set_polling_rate_hz(active_pid, hz).is_ok() {
                                             pending_wireless_pr_restore = false;
                                             was_ever_wired = false;
@@ -1525,19 +1560,23 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
         let Some(client) = guard.as_ref() else {
             return;
         };
+        let spec = crate::mouse_specs::get_spec_for_device(&client.info.device_kind);
 
         match action {
             TaskbarClickAction::CycleMode => {
+                if !spec.supports_hyper_mode {
+                    return;
+                }
                 let (next_hyper, next_20k, label, rgb) = if !updated_prof.performance.hyper_mode {
                     (true, false, if is_ja { "競技モード" } else { "Hyper Mode" }, [235, 235, 242])
-                } else if !updated_prof.performance.fps20k {
+                } else if spec.supports_20k_fps && !updated_prof.performance.fps20k {
                     (true, true, if is_ja { "20K FPS モード" } else { "20K FPS Mode" }, [255, 85, 0])
                 } else {
                     (false, false, if is_ja { "通常モード (オフ)" } else { "Standard (Off)" }, [160, 160, 170])
                 };
-                if client.set_hyper_mode(pid, next_hyper).is_err()
-                    || client.set_tracking_mode_20k(pid, next_20k).is_err()
-                {
+                let ok = client.set_hyper_mode(pid, next_hyper).is_ok()
+                    && (!spec.supports_20k_fps || client.set_tracking_mode_20k(pid, next_20k).is_ok());
+                if !ok {
                     *guard = None;
                     return;
                 }
@@ -1578,25 +1617,35 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
                 );
             }
             TaskbarClickAction::CyclePollingRate => {
-                let next_hz = match conn_mode {
-                    ConnectionMode::Wireless24G => {
-                        match updated_prof.performance.polling_rate_wireless {
-                            125 => 250,
-                            250 => 500,
-                            500 => 1000,
-                            1000 => 2000,
-                            2000 => 4000,
-                            4000 => 8000,
-                            _ => 1000,
-                        }
-                    }
-                    ConnectionMode::Wired => match updated_prof.performance.polling_rate_wired {
-                        125 => 250,
-                        250 => 500,
-                        500 => 1000,
-                        _ => 125,
-                    },
+                let (rates, current_hz): (&[u16], u16) = match conn_mode {
+                    ConnectionMode::Wireless24G => (
+                        if spec.wireless_polling_rates.is_empty() {
+                            &[125, 250, 500, 1000, 2000, 4000, 8000]
+                        } else {
+                            spec.wireless_polling_rates.as_slice()
+                        },
+                        updated_prof.performance.polling_rate_wireless,
+                    ),
+                    ConnectionMode::Wired => (
+                        if spec.wired_polling_rates.is_empty() {
+                            &[125, 250, 500, 1000]
+                        } else {
+                            spec.wired_polling_rates.as_slice()
+                        },
+                        updated_prof.performance.polling_rate_wired,
+                    ),
                 };
+                let next_hz = rates
+                    .iter()
+                    .position(|&r| r == current_hz)
+                    .map(|idx| rates[(idx + 1) % rates.len()])
+                    .unwrap_or_else(|| {
+                        rates
+                            .iter()
+                            .copied()
+                            .find(|&r| r > current_hz)
+                            .unwrap_or(rates[0])
+                    });
                 if client.set_polling_rate_hz(pid, next_hz).is_err() {
                     *guard = None;
                     return;

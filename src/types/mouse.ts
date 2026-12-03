@@ -13,9 +13,9 @@ export interface DpiStage {
   color: string; // Hex color
 }
 
-export type WirelessPollingRate = 500 | 1000 | 2000 | 4000 | 8000;
-export type WiredPollingRate = 125 | 250 | 500 | 1000;
-export type PollingRate = WirelessPollingRate | WiredPollingRate;
+export type PollingRate = 125 | 250 | 500 | 1000 | 2000 | 4000 | 8000;
+export type WirelessPollingRate = PollingRate;
+export type WiredPollingRate = PollingRate;
 
 export type LodValue = '0.7mm' | '1mm' | '2mm';
 

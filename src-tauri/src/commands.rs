@@ -464,8 +464,12 @@ fn default_macros() -> Vec<MacroSlot> {
         .collect()
 }
 
-fn ensure_connected<'a>(guard: &'a mut Option<MayaHidClient>) -> Result<&'a MayaHidClient, String> {
-    let (dongle_connected, wired_connected) = MayaHidClient::detect_connected_hardware();
+fn ensure_connected<'a>(
+    guard: &'a mut Option<MayaHidClient>,
+    last_synced_profiles: Option<&Mutex<HashMap<u8, ProfileConfig>>>,
+) -> Result<&'a MayaHidClient, String> {
+    let (expected_kind, dongle_connected, wired_connected) =
+        MayaHidClient::detect_connected_aurora_device();
     if !dongle_connected && !wired_connected {
         *guard = None;
         return Err("Device not connected".to_string());
@@ -475,13 +479,26 @@ fn ensure_connected<'a>(guard: &'a mut Option<MayaHidClient>) -> Result<&'a Maya
     } else {
         ConnectionMode::Wireless24G
     };
+    let prev_kind = guard.as_ref().map(|c| c.info.device_kind.clone());
     let need_switch = match guard.as_ref() {
         None => true,
-        Some(c) => c.info.connection_mode != target_mode,
+        Some(c) => {
+            c.info.connection_mode != target_mode
+                || expected_kind.is_some_and(|k| c.info.device_kind != k)
+        }
     };
     if need_switch {
         *guard = None;
         *guard = Some(MayaHidClient::connect_with_mode(Some(target_mode))?);
+        if let (Some(prev), Some(curr)) = (prev_kind.as_deref(), guard.as_ref()) {
+            if prev != curr.info.device_kind {
+                if let Some(profiles) = last_synced_profiles {
+                    if let Ok(mut map) = profiles.lock() {
+                        map.clear();
+                    }
+                }
+            }
+        }
     }
     guard
         .as_ref()
@@ -493,6 +510,7 @@ fn read_profile_from_device(
     profile_id: u8,
     saved_wireless_pr: Option<u16>,
 ) -> Result<ProfileConfig, String> {
+    let spec = crate::mouse_specs::get_spec_for_device(&client.info.device_kind);
     let (stage_count, stage_tuples) = client.get_dpi_stage_info(profile_id)?;
     let active_stage_1based = client.get_active_dpi_stage(profile_id).unwrap_or(1);
     let xy_independent = client.get_dpi_xy_on_off(profile_id).unwrap_or(false);
@@ -508,6 +526,8 @@ fn read_profile_from_device(
             ]
         });
 
+    let min_dpi = spec.min_dpi.clamp(50, u16::MAX as u32) as u16;
+    let max_dpi = spec.max_dpi.clamp(min_dpi as u32, u16::MAX as u32) as u16;
     let stages: Vec<DpiStage> = (0..5)
         .map(|i| {
             let (x, y) = stage_tuples.get(i).copied().unwrap_or((800, 800));
@@ -517,8 +537,8 @@ fn read_profile_from_device(
                 .unwrap_or_else(|| "#FF5500".to_string());
             DpiStage {
                 id: (i + 1) as u8,
-                x: x.clamp(50, 30000),
-                y: y.clamp(50, 30000),
+                x: x.clamp(min_dpi, max_dpi),
+                y: y.clamp(min_dpi, max_dpi),
                 color,
             }
         })
@@ -532,8 +552,8 @@ fn read_profile_from_device(
     let angle_tune_deg = client.get_angle_tune(profile_id).unwrap_or(0);
     let sleep_sec = client.get_sleep_time_sec(profile_id)?;
     let hyper_mode = client.get_hyper_mode(profile_id)?;
-    let fps20k = if hyper_mode {
-        client.get_tracking_mode_20k(profile_id)?
+    let fps20k = if spec.supports_20k_fps && hyper_mode {
+        client.get_tracking_mode_20k(profile_id).unwrap_or(false)
     } else {
         false
     };
@@ -541,11 +561,39 @@ fn read_profile_from_device(
     let angle_snap = client.get_angle_snap(profile_id).unwrap_or(false);
     let ripple_control = client.get_ripple_control(profile_id).unwrap_or(false);
 
+    let default_wired_pr = if spec.wired_polling_rates.contains(&1000) {
+        1000
+    } else {
+        spec.wired_polling_rates.first().copied().unwrap_or(1000)
+    };
+    let default_wireless_pr = if spec.wireless_polling_rates.contains(&1000) {
+        1000
+    } else {
+        spec.wireless_polling_rates.first().copied().unwrap_or(1000)
+    };
+    let valid_wireless_pr = |hz: u16| -> u16 {
+        if !spec.wireless_polling_rates.is_empty() && spec.wireless_polling_rates.contains(&hz) {
+            hz
+        } else if spec.wireless_polling_rates.is_empty() && hz > 0 {
+            hz
+        } else {
+            default_wireless_pr
+        }
+    };
+    let valid_wired_pr = |hz: u16| -> u16 {
+        if !spec.wired_polling_rates.is_empty() && spec.wired_polling_rates.contains(&hz) {
+            hz
+        } else if spec.wired_polling_rates.is_empty() && hz > 0 && hz <= spec.max_polling_hz_wired {
+            hz
+        } else {
+            default_wired_pr
+        }
+    };
     let (pr_wireless, pr_wired) = match client.info.connection_mode {
-        ConnectionMode::Wireless24G => (if pr == 0 { 1000 } else { pr }, 1000),
+        ConnectionMode::Wireless24G => (valid_wireless_pr(pr), default_wired_pr),
         ConnectionMode::Wired => (
-            saved_wireless_pr.unwrap_or(1000),
-            if pr == 0 || pr > 1000 { 1000 } else { pr },
+            valid_wireless_pr(saved_wireless_pr.unwrap_or(default_wireless_pr)),
+            valid_wired_pr(pr),
         ),
     };
 
@@ -752,7 +800,7 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
     }
 
     let mut guard = state.client.lock().map_err(|e| e.to_string())?;
-    let client = ensure_connected(&mut guard)?;
+    let client = ensure_connected(&mut guard, Some(&state.last_synced_profiles))?;
 
     let mouse_fw = client
         .get_firmware_version()
@@ -933,13 +981,24 @@ pub async fn get_telemetry(
             } else {
                 ConnectionMode::Wireless24G
             };
+            let prev_kind = guard.as_ref().map(|c| c.info.device_kind.clone());
             let need_switch = match guard.as_ref() {
                 None => true,
-                Some(c) => c.info.connection_mode != target_mode,
+                Some(c) => {
+                    c.info.connection_mode != target_mode
+                        || dev_kind.is_some_and(|k| c.info.device_kind != k)
+                }
             };
             if need_switch {
                 *guard = None;
                 *guard = Some(MayaHidClient::connect_with_mode(Some(target_mode))?);
+                if let (Some(prev), Some(curr)) = (prev_kind.as_deref(), guard.as_ref()) {
+                    if prev != curr.info.device_kind {
+                        if let Ok(mut map) = state.last_synced_profiles.lock() {
+                            map.clear();
+                        }
+                    }
+                }
             }
 
             let client = guard
@@ -992,11 +1051,6 @@ pub async fn sync_profile_to_device(
     let profile = normalize_profile_config_for_spec(profile, &spec);
 
     let pid = profile.id.clamp(1, 3);
-    let prev_opt = state
-        .last_synced_profiles
-        .lock()
-        .ok()
-        .and_then(|m| m.get(&pid).cloned());
     let prev_active_pid = state
         .last_synced_active_profile
         .lock()
@@ -1048,7 +1102,12 @@ pub async fn sync_profile_to_device(
     let mut guard = state.client.lock().map_err(|e| e.to_string())?;
 
     let write_res: Result<(ConnectionMode, u8), String> = (|| {
-        let client = ensure_connected(&mut guard)?;
+        let client = ensure_connected(&mut guard, Some(&state.last_synced_profiles))?;
+        let prev_opt = state
+            .last_synced_profiles
+            .lock()
+            .ok()
+            .and_then(|m| m.get(&pid).cloned());
 
         // 1. Profile ID switch
         if prev_active_pid != Some(pid) {
@@ -1162,18 +1221,18 @@ pub async fn sync_profile_to_device(
             client.set_sleep_time_sec(pid, sleep_label_to_sec(&profile.performance.sleep_time))?;
         }
 
-        let hyper = profile.performance.hyper_mode;
-        let target_20k = hyper && profile.performance.fps20k;
+        let hyper = spec.supports_hyper_mode && profile.performance.hyper_mode;
+        let target_20k = spec.supports_20k_fps && hyper && profile.performance.fps20k;
         let hyper_changed = prev_opt
             .as_ref()
             .map_or(true, |p| p.performance.hyper_mode != hyper);
         let fps20k_changed = prev_opt.as_ref().map_or(true, |p| {
             (p.performance.hyper_mode && p.performance.fps20k) != target_20k
         });
-        if hyper_changed {
+        if spec.supports_hyper_mode && hyper_changed {
             client.set_hyper_mode(pid, hyper)?;
         }
-        if fps20k_changed || hyper_changed {
+        if spec.supports_20k_fps && (fps20k_changed || hyper_changed) {
             client.set_tracking_mode_20k(pid, target_20k)?;
         }
 
@@ -1275,7 +1334,7 @@ pub async fn sync_macro_slot(state: State<'_, AppState>, slot: MacroSlot) -> Res
 
     let mut guard = state.client.lock().map_err(|e| e.to_string())?;
     let write_res: Result<(), String> = (|| {
-        let client = ensure_connected(&mut guard)?;
+        let client = ensure_connected(&mut guard, Some(&state.last_synced_profiles))?;
 
         let bytes = encode_macro_events(&slot.events);
         if !slot.created || bytes.is_empty() {
@@ -1523,7 +1582,7 @@ pub async fn factory_reset_device(state: State<'_, AppState>) -> Result<MouseHub
         }
     } else {
         let mut guard = state.client.lock().map_err(|e| e.to_string())?;
-        let client = ensure_connected(&mut guard)?;
+        let client = ensure_connected(&mut guard, Some(&state.last_synced_profiles))?;
         client.factory_reset()?;
         *guard = None;
     }
