@@ -66,7 +66,7 @@ static PACKED_PROFILE_CFG: AtomicU64 =
 
 fn unpack_profile_snapshot() -> (ProfileSnapshot, bool) {
     let packed = PACKED_PROFILE_CFG.load(Ordering::Relaxed);
-    let active_dpi = ACTIVE_DPI.load(Ordering::Relaxed).clamp(50, 30000) as u16;
+    let active_dpi = ACTIVE_DPI.load(Ordering::Relaxed).clamp(50, 50000) as u16;
     let prof = ProfileSnapshot {
         cfg_hz: ((packed & 0xFFFF) as u16).clamp(125, 8000),
         sleep_sec: (((packed >> 16) & 0xFFFF) as u16).clamp(10, 1800),
@@ -90,7 +90,7 @@ pub fn sync_notify_threshold(threshold_pct: u8) {
 }
 
 pub fn sync_active_dpi(dpi: u32) {
-    ACTIVE_DPI.store(dpi.clamp(50, 30000), Ordering::Relaxed);
+    ACTIVE_DPI.store(dpi.clamp(50, 50000), Ordering::Relaxed);
 }
 
 pub fn sync_charge_target(enabled: bool, pct: u8) {
@@ -803,15 +803,35 @@ pub(crate) fn charge_model_path_for_device(app_data_dir: &Path, device_kind: &st
     app_data_dir.join(format!("charge_eta_model_{safe}.json"))
 }
 
+/// Builds per-device `BmsParams` without altering `BmsParams::default()` or its frozen 571-byte
+/// `compute_param_hash` layout. Empirical MAYA (`lamzu-maya`) stays bit-for-bit identical to V16.
+pub(crate) fn bms_params_for_spec(spec: &crate::mouse_specs::MouseSpec) -> BmsParams {
+    let mut params = BmsParams::default();
+    params.flags.enable_cc_cv_charge = true;
+    if spec.device_kind == "lamzu-maya" || spec.bms_calibration_tier == "empirical" {
+        return params.with_recomputed_hash();
+    }
+    let q_init = (spec.battery_capacity_mah as f64).clamp(100.0, 1500.0);
+    params.q_eff_init_mah = q_init;
+    params.q_eff_min_mah = (q_init * 0.45).max(50.0);
+    params.q_eff_max_mah = (q_init * 1.40).max(q_init + 50.0);
+    params.flags.enable_lipo_knots = false;
+    params.soh_enabled_profile_mask = if spec.supports_soh { 1 << 11 } else { 0 };
+    params.with_recomputed_hash()
+}
+
 /// Compute device-spec remaining-hours ceiling from `mouse_specs` (scaled by current SOC).
 #[cfg(test)]
 pub(crate) fn clamp_x11_remaining_hours(hours: f64, virtual_soc_pct: f64) -> f64 {
-    let ceiling = crate::mouse_specs::max_remaining_hours_for_soc("attack-shark-x11", virtual_soc_pct);
+    let ceiling =
+        crate::mouse_specs::max_remaining_hours_for_soc("attack-shark-x11", 1000, virtual_soc_pct);
     round_remaining_hours(hours.min(ceiling))
 }
 
 fn is_supported_raw_input_device_name(upper_name: &str) -> bool {
-    upper_name.contains("VID_37B0") || upper_name.contains("VID_1D57")
+    upper_name.contains("VID_37B0")
+        || upper_name.contains("VID_373E")
+        || upper_name.contains("VID_1D57")
 }
 
 fn round_remaining_hours(h: f64) -> f64 {
@@ -848,16 +868,7 @@ pub fn enrich_telemetry_with_bms_ex(
     let hw_pct = tel.battery_percent.min(100);
 
     // Isolate BMS learning state & Charge ETA model per mouse model so swapping mice on the same PC never mixes data.
-    let resolved_kind = tel
-        .device_kind
-        .as_deref()
-        .unwrap_or_else(|| {
-            if tel.device_name.to_ascii_uppercase().contains("X11") {
-                "attack-shark-x11"
-            } else {
-                "lamzu-maya"
-            }
-        });
+    let resolved_kind = tel.device_kind.as_deref().unwrap_or("lamzu-maya");
     if is_connected {
         crate::mouse_specs::ensure_spec_loaded_for_device(&rt.app_data_dir, resolved_kind);
         if rt.active_device_kind != resolved_kind {
@@ -873,15 +884,21 @@ pub fn enrich_telemetry_with_bms_ex(
                 &rt.state.charge_eta.to_persisted(),
             );
 
+            let next_spec = crate::mouse_specs::get_spec_for_device(resolved_kind);
+            let next_params = bms_params_for_spec(&next_spec);
             let next_path = bms_state_path_for_device(&rt.app_data_dir, resolved_kind);
             let next_charge_path = charge_model_path_for_device(&rt.app_data_dir, resolved_kind);
-            if let Ok(mut next_loaded) = load_bms_file(&next_path, prof, &rt.params) {
-                let charge_model = crate::charge_eta::load_charge_model(&next_charge_path);
+            if let Ok(mut next_loaded) = load_bms_file(&next_path, prof, &next_params) {
+                let charge_model = crate::charge_eta::load_charge_model_for_spec(
+                    &next_charge_path,
+                    next_spec.typical_full_charge_minutes,
+                );
                 next_loaded.state.charge_eta =
                     crate::charge_eta::ChargeEtaState::from_persisted(charge_model);
                 next_loaded.state.prev_enable_cc_cv_charge = false;
                 rt.state = next_loaded.state;
             }
+            rt.params = next_params;
             rt.storage_path = next_path;
             rt.charge_model_path = next_charge_path;
             rt.active_device_kind = resolved_kind.to_string();
@@ -1250,22 +1267,18 @@ pub fn enrich_telemetry_with_bms_ex(
         Confidence::Low => "Low",
     };
 
-    let device_kind = tel
-        .device_kind
-        .as_deref()
-        .unwrap_or_else(|| {
-            if tel.device_name.to_ascii_uppercase().contains("X11") {
-                "attack-shark-x11"
-            } else {
-                "lamzu-maya"
-            }
-        });
+    let device_kind = tel.device_kind.as_deref().unwrap_or("lamzu-maya");
     if let Some(app_data_dir) = rt.storage_path.parent() {
         crate::mouse_specs::ensure_spec_loaded_for_device(app_data_dir, device_kind);
     }
 
+    let eff_hz_for_ceiling = prof.cfg_hz.clamp(125, 8000);
     let clamp_for_device = |h: f64| -> f64 {
-        let ceiling = crate::mouse_specs::max_remaining_hours_for_soc(device_kind, out.virtual_soc_pct);
+        let ceiling = crate::mouse_specs::max_remaining_hours_for_soc(
+            device_kind,
+            eff_hz_for_ceiling,
+            out.virtual_soc_pct,
+        );
         round_remaining_hours(h.min(ceiling))
     };
 
@@ -1329,8 +1342,11 @@ pub fn estimate_hours_to_threshold(threshold_pct: u8) -> Option<f64> {
     let delta_soc = (rt.state.z_true - target_th).max(0.0);
     let hours = (q_eff * delta_soc / 100.0)
         / i_mixed_pred.max(rt.params.display_i_min_ma);
-    let ceiling =
-        crate::mouse_specs::max_remaining_hours_for_soc(&rt.active_device_kind, delta_soc);
+    let ceiling = crate::mouse_specs::max_remaining_hours_for_soc(
+        &rt.active_device_kind,
+        eff_hz,
+        delta_soc,
+    );
     Some(round_remaining_hours(hours.min(ceiling)))
 }
 
@@ -2071,6 +2087,7 @@ mod tests {
     #[test]
     fn x11_bms_ceiling_and_raw_input_vid_support() {
         assert!(is_supported_raw_input_device_name("\\\\?\\HID#VID_37B0&PID_0001"));
+        assert!(is_supported_raw_input_device_name("\\\\?\\HID#VID_373E&PID_001E"));
         assert!(is_supported_raw_input_device_name("\\\\?\\HID#VID_1D57&PID_FA60"));
         assert!(!is_supported_raw_input_device_name("\\\\?\\HID#VID_046D&PID_C547"));
         assert_eq!(clamp_x11_remaining_hours(140.0, 100.0), 65.0);
@@ -2098,5 +2115,23 @@ mod tests {
             charge_model_path_for_device(base, "attack-shark-x11"),
             base.join("charge_eta_model_attack-shark-x11.json")
         );
+    }
+
+    #[test]
+    fn bms_params_for_spec_preserves_maya_v16_and_seeds_non_maya() {
+        let maya_spec = crate::mouse_specs::builtin_spec("lamzu-maya");
+        let mut expected_maya = BmsParams::default();
+        expected_maya.flags.enable_cc_cv_charge = true;
+        let expected_maya = expected_maya.with_recomputed_hash();
+        let actual_maya = bms_params_for_spec(&maya_spec);
+        assert_eq!(actual_maya.param_hash, expected_maya.param_hash);
+        assert_eq!(actual_maya.q_eff_init_mah, expected_maya.q_eff_init_mah);
+        assert!(actual_maya.flags.enable_lipo_knots);
+
+        let x11_spec = crate::mouse_specs::builtin_spec("attack-shark-x11");
+        let actual_x11 = bms_params_for_spec(&x11_spec);
+        assert_eq!(actual_x11.q_eff_init_mah, 300.0);
+        assert!(!actual_x11.flags.enable_lipo_knots);
+        assert_eq!(actual_x11.soh_enabled_profile_mask, 0);
     }
 }

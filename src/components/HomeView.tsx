@@ -15,7 +15,6 @@ import {
 } from '../types/mouse';
 import {
   applyPerformanceInterlock,
-  normalizeDpiValue,
   resolveDeviceSpec,
   STAGE_COLOR_PRESETS,
 } from '../services/mouseApi';
@@ -48,8 +47,30 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const { lang, t } = useI18n();
   const [showHyperConfirm, setShowHyperConfirm] = useState(false);
   const spec = resolveDeviceSpec(telemetry, deviceSpec);
-  const maxDpi = spec.maxDpi;
   const dpiStep = spec.dpiStep > 0 ? spec.dpiStep : 50;
+  const minDpi = Math.max(1, spec.minDpi ?? 50);
+  const maxDpi = Math.max(minDpi, spec.maxDpi);
+  const maxDpiStages = Math.min(5, Math.max(1, spec.maxDpiStages ?? 5));
+  const availableStageCounts = STAGE_COUNTS.filter((cnt) => cnt <= maxDpiStages);
+  const supportsXyIndependent = spec.supportsXyIndependent ?? true;
+  const lodOptions: LodValue[] =
+    spec.lodOptions && spec.lodOptions.length > 0 ? spec.lodOptions : LOD_OPTIONS;
+  const debounceMinMs = spec.debounceMinMs ?? 0;
+  const debounceMaxMs = Math.max(debounceMinMs, spec.debounceMaxMs ?? 15);
+  const debounceStepMs = spec.debounceStepMs && spec.debounceStepMs > 0 ? spec.debounceStepMs : 1;
+  const sleepOptions: SleepTimeValue[] =
+    spec.sleepTimeOptions && spec.sleepTimeOptions.length > 0
+      ? spec.sleepTimeOptions
+      : SLEEP_VALUES;
+  const supportsRippleControl = spec.supportsRippleControl ?? true;
+  const supportsAngleSnap = spec.supportsAngleSnap ?? true;
+
+  const clampDpi = (raw: number): number => {
+    const safeVal = Number.isFinite(raw) ? raw : 800;
+    const clamped = Math.min(maxDpi, Math.max(minDpi, safeVal));
+    const snapped = Math.round(clamped / dpiStep) * dpiStep;
+    return Math.min(maxDpi, Math.max(minDpi, snapped));
+  };
 
   const isFiniteNum = (v: number | null | undefined): v is number =>
     typeof v === 'number' && Number.isFinite(v);
@@ -118,8 +139,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
     : '--%';
 
   // --- 2. DPI state & handlers ---
-  const visibleStages = profile.stages.slice(0, profile.stageCount);
-  const safeActiveIdx = Math.min(profile.activeStageIndex, profile.stageCount - 1);
+  const effectiveStageCount = Math.min(profile.stageCount, maxDpiStages);
+  const effectiveXyIndependent = supportsXyIndependent && profile.xyIndependent;
+  const visibleStages = profile.stages.slice(0, effectiveStageCount);
+  const safeActiveIdx = Math.min(profile.activeStageIndex, Math.max(0, effectiveStageCount - 1));
   const activeStage = visibleStages[safeActiveIdx] || visibleStages[0];
 
   const [dpiXInput, setDpiXInput] = useState<string>(() => String(activeStage.x));
@@ -134,14 +157,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
   }, [profile.id, safeActiveIdx, activeStage.y]);
 
   const handleStageCountChange = (count: 1 | 2 | 3 | 4 | 5) => {
+    const clampedCount = Math.min(maxDpiStages, count) as 1 | 2 | 3 | 4 | 5;
     onUpdateProfile((prev) => ({
       ...prev,
-      stageCount: count,
-      activeStageIndex: Math.min(prev.activeStageIndex, count - 1),
+      stageCount: clampedCount,
+      activeStageIndex: Math.min(prev.activeStageIndex, clampedCount - 1),
     }));
   };
 
   const handleToggleXyIndependent = () => {
+    if (!supportsXyIndependent) return;
     onUpdateProfile((prev) => {
       const nextXy = !prev.xyIndependent;
       const syncedStages = nextXy
@@ -163,11 +188,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
   };
 
   const handleUpdateStageDpi = (index: number, axis: 'x' | 'y' | 'both', rawValue: number) => {
-    const normalized = normalizeDpiValue(rawValue, maxDpi, dpiStep);
+    const normalized = clampDpi(rawValue);
     onUpdateProfile((prev) => {
       const nextStages = prev.stages.map((s, idx) => {
         if (idx !== index) return s;
-        if (axis === 'both' || !prev.xyIndependent) {
+        if (axis === 'both' || !effectiveXyIndependent) {
           return { ...s, x: normalized, y: normalized };
         }
         return { ...s, [axis]: normalized };
@@ -183,17 +208,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
     const rawStr = (axis === 'x' ? dpiXInput : dpiYInput).trim();
     const fallbackVal = axis === 'x' ? activeStage.x : activeStage.y;
     const parsed = rawStr === '' ? Number.NaN : Number(rawStr);
-    const normalized = Number.isFinite(parsed)
-      ? normalizeDpiValue(parsed, maxDpi, dpiStep)
-      : fallbackVal;
+    const normalized = Number.isFinite(parsed) ? clampDpi(parsed) : fallbackVal;
 
     if (axis === 'x') {
       setDpiXInput(String(normalized));
-      const isUnchanged = profile.xyIndependent
+      const isUnchanged = effectiveXyIndependent
         ? normalized === activeStage.x
         : normalized === activeStage.x && normalized === activeStage.y;
       if (!isUnchanged) {
-        handleUpdateStageDpi(safeActiveIdx, profile.xyIndependent ? 'x' : 'both', normalized);
+        handleUpdateStageDpi(safeActiveIdx, effectiveXyIndependent ? 'x' : 'both', normalized);
       }
     } else {
       setDpiYInput(String(normalized));
@@ -208,10 +231,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
       const targetStage = prev.stages[index];
       if (!targetStage) return prev;
       const base = axis === 'y' ? targetStage.y : targetStage.x;
-      const normalized = normalizeDpiValue(base + delta, maxDpi, dpiStep);
+      const normalized = clampDpi(base + delta);
       const nextStages = prev.stages.map((s, idx) => {
         if (idx !== index) return s;
-        if (axis === 'both' || !prev.xyIndependent) {
+        if (axis === 'both' || !effectiveXyIndependent) {
           return { ...s, x: normalized, y: normalized };
         }
         return { ...s, [axis]: normalized };
@@ -346,7 +369,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {/* Active DPI Hero Readout */}
             <div className="flex items-baseline font-mono tabular-nums min-h-[56px]">
               <AnimatePresence initial={false}>
-                {profile.xyIndependent && (
+                {effectiveXyIndependent && (
                   <motion.span
                     key="home-x-label"
                     initial={{ width: 0, opacity: 0, marginRight: 0 }}
@@ -368,7 +391,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </span>
 
               <AnimatePresence initial={false}>
-                {profile.xyIndependent && (
+                {effectiveXyIndependent && (
                   <motion.div
                     key="home-y-split"
                     initial={{ width: 0, opacity: 0, x: -12 }}
@@ -431,7 +454,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         isCurrent ? 'text-[#F4F4F6]' : 'text-[#8E8E96]'
                       }`}
                     >
-                      {profile.xyIndependent && stage.x !== stage.y
+                      {effectiveXyIndependent && stage.x !== stage.y
                         ? `${stage.x}/${stage.y}`
                         : stage.x}
                     </div>
@@ -446,7 +469,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="space-y-2.5">
                 <div className="flex items-center gap-3">
                   <AnimatePresence initial={false}>
-                    {profile.xyIndependent && (
+                    {effectiveXyIndependent && (
                       <motion.span
                         key="active-x-axis-label"
                         initial={{ width: 0, opacity: 0 }}
@@ -462,18 +485,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
                   <input
                     type="range"
-                    min={50}
+                    min={minDpi}
                     max={maxDpi}
                     step={dpiStep}
-                    value={Math.min(maxDpi, activeStage.x)}
+                    value={Math.min(maxDpi, Math.max(minDpi, activeStage.x))}
                     aria-label={t.dpi.sliderAria(
                       safeActiveIdx + 1,
-                      profile.xyIndependent ? 'x' : undefined
+                      effectiveXyIndependent ? 'x' : undefined
                     )}
                     onChange={(e) =>
                       handleUpdateStageDpi(
                         safeActiveIdx,
-                        profile.xyIndependent ? 'x' : 'both',
+                        effectiveXyIndependent ? 'x' : 'both',
                         Number(e.target.value)
                       )
                     }
@@ -484,7 +507,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <button
                       type="button"
                       onClick={() =>
-                        handleStepDpi(safeActiveIdx, profile.xyIndependent ? 'x' : 'both', -dpiStep)
+                        handleStepDpi(
+                          safeActiveIdx,
+                          effectiveXyIndependent ? 'x' : 'both',
+                          -dpiStep
+                        )
                       }
                       aria-label={t.dpi.stepDownAria(safeActiveIdx + 1)}
                       className="w-6 py-1 text-center text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
@@ -493,12 +520,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     </button>
                     <input
                       type="number"
-                      min={50}
+                      min={minDpi}
                       max={maxDpi}
                       step={dpiStep}
                       aria-label={t.dpi.inputAria(
                         safeActiveIdx + 1,
-                        profile.xyIndependent ? 'x' : undefined
+                        effectiveXyIndependent ? 'x' : undefined
                       )}
                       value={dpiXInput}
                       onChange={(e) => setDpiXInput(e.target.value)}
@@ -517,7 +544,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <button
                       type="button"
                       onClick={() =>
-                        handleStepDpi(safeActiveIdx, profile.xyIndependent ? 'x' : 'both', dpiStep)
+                        handleStepDpi(
+                          safeActiveIdx,
+                          effectiveXyIndependent ? 'x' : 'both',
+                          dpiStep
+                        )
                       }
                       aria-label={t.dpi.stepUpAria(safeActiveIdx + 1)}
                       className="w-6 py-1 text-center text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
@@ -527,9 +558,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   </div>
                 </div>
 
-                {/* Y Axis Slider (only when xyIndependent is ON) */}
+                {/* Y Axis Slider (only when xyIndependent is ON and supported) */}
                 <AnimatePresence initial={false}>
-                  {profile.xyIndependent && (
+                  {effectiveXyIndependent && (
                     <motion.div
                       key="active-y-axis-row"
                       initial={{ height: 0, opacity: 0, y: -8 }}
@@ -544,10 +575,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         </span>
                         <input
                           type="range"
-                          min={50}
+                          min={minDpi}
                           max={maxDpi}
                           step={dpiStep}
-                          value={Math.min(maxDpi, activeStage.y)}
+                          value={Math.min(maxDpi, Math.max(minDpi, activeStage.y))}
                           aria-label={t.dpi.sliderAria(safeActiveIdx + 1, 'y')}
                           onChange={(e) =>
                             handleUpdateStageDpi(safeActiveIdx, 'y', Number(e.target.value))
@@ -565,7 +596,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           </button>
                           <input
                             type="number"
-                            min={50}
+                            min={minDpi}
                             max={maxDpi}
                             step={dpiStep}
                             aria-label={t.dpi.inputAria(safeActiveIdx + 1, 'y')}
@@ -598,7 +629,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </AnimatePresence>
 
                 <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#8E8E96]">
-                  <span>50 DPI</span>
+                  <span>{minDpi.toLocaleString('en-US')} DPI</span>
                   <span>{maxDpi.toLocaleString('en-US')} DPI</span>
                 </div>
               </div>
@@ -652,7 +683,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </div>
               </div>
 
-              {/* Stage Count (1–5) & X/Y Independent Toggle */}
+              {/* Stage Count & X/Y Independent Toggle */}
               <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-5">
                 <div>
                   <div className="text-xs text-[#8E8E96] mb-2">{t.dpi.stageCountTitle}</div>
@@ -661,8 +692,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     aria-label={t.dpi.stageCountAria}
                     className="flex items-center gap-4 font-mono tabular-nums text-xs"
                   >
-                    {STAGE_COUNTS.map((cnt) => {
-                      const selected = profile.stageCount === cnt;
+                    {availableStageCounts.map((cnt) => {
+                      const selected = effectiveStageCount === cnt;
                       return (
                         <button
                           key={cnt}
@@ -689,39 +720,41 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   </div>
                 </div>
 
-                <div>
-                  <div className="text-xs text-[#8E8E96] mb-2">{t.dpi.xyIndependentTitle}</div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={profile.xyIndependent}
-                    onClick={handleToggleXyIndependent}
-                    className="group flex items-center gap-2.5 py-1 text-xs font-mono tabular-nums cursor-pointer focus-visible:outline-none"
-                  >
-                    <span
-                      className={`block w-8 h-4 relative transition-colors duration-200 border shrink-0 ${
-                        profile.xyIndependent
-                          ? 'border-[#FF5500] bg-[#FF5500]/15'
-                          : 'border-white/25 bg-transparent'
-                      }`}
+                {supportsXyIndependent && (
+                  <div>
+                    <div className="text-xs text-[#8E8E96] mb-2">{t.dpi.xyIndependentTitle}</div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={effectiveXyIndependent}
+                      onClick={handleToggleXyIndependent}
+                      className="group flex items-center gap-2.5 py-1 text-xs font-mono tabular-nums cursor-pointer focus-visible:outline-none"
                     >
                       <span
-                        className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          profile.xyIndependent
-                            ? 'translate-x-[16px] bg-[#FF5500]'
-                            : 'translate-x-[2px] bg-[#8E8E96]'
+                        className={`block w-8 h-4 relative transition-colors duration-200 border shrink-0 ${
+                          effectiveXyIndependent
+                            ? 'border-[#FF5500] bg-[#FF5500]/15'
+                            : 'border-white/25 bg-transparent'
                         }`}
-                      />
-                    </span>
-                    <span
-                      className={`font-medium transition-colors whitespace-nowrap ${
-                        profile.xyIndependent ? 'text-[#F4F4F6]' : 'text-[#8E8E96]'
-                      }`}
-                    >
-                      {profile.xyIndependent ? t.dpi.xyIndependentOn : t.dpi.xyIndependentOff}
-                    </span>
-                  </button>
-                </div>
+                      >
+                        <span
+                          className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            effectiveXyIndependent
+                              ? 'translate-x-[16px] bg-[#FF5500]'
+                              : 'translate-x-[2px] bg-[#8E8E96]'
+                          }`}
+                        />
+                      </span>
+                      <span
+                        className={`font-medium transition-colors whitespace-nowrap ${
+                          effectiveXyIndependent ? 'text-[#F4F4F6]' : 'text-[#8E8E96]'
+                        }`}
+                      >
+                        {effectiveXyIndependent ? t.dpi.xyIndependentOn : t.dpi.xyIndependentOff}
+                      </span>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -934,7 +967,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {/* Sliders / Selectors driven by deviceSpec capabilities */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 xl:gap-x-12 gap-y-7">
               {/* LOD */}
-              {spec.supportsLod && (
+              {spec.supportsLod && lodOptions.length > 0 && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-1.5 text-xs text-[#8E8E96]">
                     <span className="truncate">{t.performance.lod}</span>
@@ -943,9 +976,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <div
                     role="radiogroup"
                     aria-label={t.performance.lodAria}
-                    className="grid grid-cols-3 border-t border-white/[0.08]"
+                    className="grid border-t border-white/[0.08]"
+                    style={{
+                      gridTemplateColumns: `repeat(${lodOptions.length}, minmax(0, 1fr))`,
+                    }}
                   >
-                    {LOD_OPTIONS.map((lodVal) => {
+                    {lodOptions.map((lodVal) => {
                       const isSelected = perf.lod === lodVal;
                       return (
                         <button
@@ -987,9 +1023,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <div
                   role="radiogroup"
                   aria-label={t.performance.sleepTimeAria}
-                  className="grid grid-cols-6 border-t border-white/[0.08] pt-2.5 font-mono tabular-nums text-xs"
+                  className="grid border-t border-white/[0.08] pt-2.5 font-mono tabular-nums text-xs"
+                  style={{
+                    gridTemplateColumns: `repeat(${Math.min(6, sleepOptions.length)}, minmax(0, 1fr))`,
+                  }}
                 >
-                  {SLEEP_VALUES.map((sleepVal) => {
+                  {sleepOptions.map((sleepVal) => {
                     const selected = perf.sleepTime === sleepVal;
                     return (
                       <button
@@ -1018,28 +1057,36 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </div>
               </div>
 
-              {/* Debounce (0–15 ms) */}
+              {/* Debounce (dynamic min–max ms) */}
               <div className="space-y-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-xs text-[#8E8E96]">{t.performance.debounce}</span>
                   <span className="font-mono tabular-nums text-base text-[#F4F4F6]">
-                    {perf.debounceMs}
+                    {Math.min(debounceMaxMs, Math.max(debounceMinMs, perf.debounceMs))}
                     <span className="text-[11px] text-[#8E8E96] ml-0.5">ms</span>
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">0</span>
+                  <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">
+                    {debounceMinMs}
+                  </span>
                   <input
                     type="range"
-                    min={0}
-                    max={15}
-                    step={1}
+                    min={debounceMinMs}
+                    max={debounceMaxMs}
+                    step={debounceStepMs}
                     aria-label={t.performance.debounceAria}
-                    value={perf.debounceMs}
-                    onChange={(e) => updatePerformance({ debounceMs: Number(e.target.value) })}
+                    value={Math.min(debounceMaxMs, Math.max(debounceMinMs, perf.debounceMs))}
+                    onChange={(e) => {
+                      const raw = Number(e.target.value);
+                      const clamped = Math.min(debounceMaxMs, Math.max(debounceMinMs, raw));
+                      updatePerformance({ debounceMs: clamped });
+                    }}
                     className="industrial-slider flex-1"
                   />
-                  <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">15</span>
+                  <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">
+                    {debounceMaxMs}
+                  </span>
                 </div>
               </div>
 
@@ -1081,74 +1128,83 @@ export const HomeView: React.FC<HomeViewProps> = ({
               )}
             </div>
 
-            {/* Row 3: Motion Sync (MAYA only) / Ripple Control / Angle Snapping */}
-            <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
-              {(
+            {/* Row 3: Motion Sync / Ripple Control / Angle Snapping (spec-driven) */}
+            {(() => {
+              const visibleSensorToggles = (
                 [
                   {
                     key: 'motionSync',
                     label: t.performance.motionSync,
                     help: t.performance.help.motionSync,
                     checked: perf.motionSync,
+                    supported: spec.supportsMotionSync,
                   },
                   {
                     key: 'rippleControl',
                     label: t.performance.rippleControl,
                     help: t.performance.help.rippleControl,
                     checked: perf.rippleControl,
+                    supported: supportsRippleControl,
                   },
                   {
                     key: 'angleSnap',
                     label: t.performance.angleSnap,
                     help: t.performance.help.angleSnap,
                     checked: perf.angleSnap,
+                    supported: supportsAngleSnap,
                   },
                 ] as const
-              )
-                .filter((toggle) => toggle.key !== 'motionSync' || spec.supportsMotionSync)
-                .map((toggle) => (
-                  <div
-                    key={toggle.key}
-                    className="py-3.5 xl:py-4 flex items-center justify-between gap-4"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-[#F4F4F6]">{toggle.label}</span>
-                      <HelpTooltip text={toggle.help} label={toggle.label} />
-                    </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-label={toggle.label}
-                      aria-checked={toggle.checked}
-                      onClick={() => updatePerformance({ [toggle.key]: !toggle.checked })}
-                      className="shrink-0 flex items-center gap-2.5 font-mono text-xs cursor-pointer focus-visible:outline-none"
+              ).filter((toggle) => toggle.supported);
+
+              if (visibleSensorToggles.length === 0) return null;
+
+              return (
+                <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+                  {visibleSensorToggles.map((toggle) => (
+                    <div
+                      key={toggle.key}
+                      className="py-3.5 xl:py-4 flex items-center justify-between gap-4"
                     >
-                      <span
-                        className={`inline-block w-8 text-right ${
-                          toggle.checked ? 'text-[#FF5500]' : 'text-[#8E8E96]'
-                        }`}
-                      >
-                        {toggle.checked ? t.common.on : t.common.off}
-                      </span>
-                      <span
-                        className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
-                          toggle.checked
-                            ? 'border-[#FF5500] bg-[#FF5500]/15'
-                            : 'border-white/25 bg-transparent'
-                        }`}
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-[#F4F4F6]">{toggle.label}</span>
+                        <HelpTooltip text={toggle.help} label={toggle.label} />
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-label={toggle.label}
+                        aria-checked={toggle.checked}
+                        onClick={() => updatePerformance({ [toggle.key]: !toggle.checked })}
+                        className="shrink-0 flex items-center gap-2.5 font-mono text-xs cursor-pointer focus-visible:outline-none"
                       >
                         <span
-                          className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                            toggle.checked
-                              ? 'translate-x-[20px] bg-[#FF5500]'
-                              : 'translate-x-[3px] bg-[#8E8E96]'
+                          className={`inline-block w-8 text-right ${
+                            toggle.checked ? 'text-[#FF5500]' : 'text-[#8E8E96]'
                           }`}
-                        />
-                      </span>
-                    </button>
-                  </div>
-                ))}
-            </div>
+                        >
+                          {toggle.checked ? t.common.on : t.common.off}
+                        </span>
+                        <span
+                          className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
+                            toggle.checked
+                              ? 'border-[#FF5500] bg-[#FF5500]/15'
+                              : 'border-white/25 bg-transparent'
+                          }`}
+                        >
+                          <span
+                            className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                              toggle.checked
+                                ? 'translate-x-[20px] bg-[#FF5500]'
+                                : 'translate-x-[3px] bg-[#8E8E96]'
+                            }`}
+                          />
+                        </span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
           </div>
         </div>
       </div>

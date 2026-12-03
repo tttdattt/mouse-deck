@@ -175,6 +175,24 @@ impl Default for PersistedChargeModel {
 }
 
 impl PersistedChargeModel {
+    /// Scales the baseline MAYA (~48.25 min) charge shape for a new device's typical full-charge
+    /// duration when no persisted `charge_eta_model_<kind>.json` exists on disk yet.
+    pub fn from_typical_charge_minutes(typical_minutes: Option<u16>) -> Self {
+        let Some(mins) = typical_minutes.filter(|&m| m >= 15 && m <= 600) else {
+            return Self::default();
+        };
+        let scale = (mins as f64 / 48.25).clamp(0.5, 2.8);
+        let mut model = Self::default();
+        for b in 0..20 {
+            let (lo, hi) = bucket_clamp_bounds(b);
+            let scaled = ((INITIAL_SHAPE_MS[b] as f64) * scale).round() as u32;
+            model.shape_ms_per_pct[b] = scaled.clamp(lo, hi);
+        }
+        let scaled_tail = ((INITIAL_TAIL_MS as f64) * scale).round() as u32;
+        model.tail_ms = scaled_tail.clamp(30_000, 3_600_000);
+        model
+    }
+
     pub fn is_valid(&self) -> bool {
         if self.model_version != MODEL_VERSION || self.calibration_version != CALIBRATION_VERSION {
             return false;
@@ -1423,6 +1441,15 @@ pub fn save_charge_model_atomic(path: &Path, model: &PersistedChargeModel) {
 
 /// Loads persisted charge model with strict full-fallback on corruption/mismatch (§10.4).
 pub fn load_charge_model(path: &Path) -> PersistedChargeModel {
+    load_charge_model_for_spec(path, None)
+}
+
+/// Loads persisted charge model from disk, or initializes a cold-start baseline scaled to
+/// `typical_full_charge_minutes` when no valid persisted file exists yet.
+pub fn load_charge_model_for_spec(
+    path: &Path,
+    typical_full_charge_minutes: Option<u16>,
+) -> PersistedChargeModel {
     if let Ok(text) = std::fs::read_to_string(path) {
         if let Ok(parsed) = serde_json::from_str::<PersistedChargeModel>(&text) {
             if parsed.is_valid() {
@@ -1430,7 +1457,7 @@ pub fn load_charge_model(path: &Path) -> PersistedChargeModel {
             }
         }
     }
-    PersistedChargeModel::default()
+    PersistedChargeModel::from_typical_charge_minutes(typical_full_charge_minutes)
 }
 
 #[cfg(test)]
@@ -1729,5 +1756,14 @@ mod tests {
         s_fo.accepted_hw_pct = 97;
         charge_eta_step(&mut s_fo, &mk_in(5_000, true, true, false, 97));
         assert!(!s_fo.full_observed);
+    }
+
+    #[test]
+    fn cold_start_charge_model_scales_within_valid_bounds() {
+        let m120 = PersistedChargeModel::from_typical_charge_minutes(Some(120));
+        assert!(m120.is_valid());
+        assert!(m120.tail_ms > INITIAL_TAIL_MS);
+        let m_none = PersistedChargeModel::from_typical_charge_minutes(None);
+        assert_eq!(m_none, PersistedChargeModel::default());
     }
 }

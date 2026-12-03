@@ -4,6 +4,7 @@ import {
   DeviceSettings,
   MacroSlot,
   MouseHubState,
+  MouseSpec,
   MouseTelemetry,
   ProfileConfig,
   ProfileId,
@@ -44,17 +45,24 @@ function formatClockHHMM(): string {
 
 function resolvePreviewDeviceName(
   prevTelemetry: MouseTelemetry,
-  dongleConnected: boolean
+  prevSpec: MouseSpec | null | undefined,
+  connectionMode: MouseTelemetry['connectionMode']
 ): string {
-  const currentName = prevTelemetry.deviceName?.trim() || '';
-  const kind = resolveDeviceKind(prevTelemetry);
-  if (kind === 'attack-shark-x11' || /x11/i.test(currentName)) {
-    return currentName || 'ATTACK SHARK X11';
+  const spec = resolveDeviceSpec(prevTelemetry, prevSpec);
+  const baseName = (spec.displayName || 'MOUSE DECK').trim();
+  if (connectionMode === '2.4GHz') {
+    const receiverSuffix =
+      spec.wirelessReceiverLabel ??
+      (spec.maxPollingHzWireless >= 8000
+        ? '8K RECEIVER'
+        : spec.maxPollingHzWireless >= 4000
+          ? '4K RECEIVER'
+          : '2.4GHz RECEIVER');
+    return `${baseName} ${receiverSuffix}`.trim().toUpperCase();
   }
-  if (kind === 'lamzu-maya' || /maya/i.test(currentName)) {
-    return dongleConnected ? 'LAMZU MAYA 8K RECEIVER' : 'LAMZU MAYA';
-  }
-  return dongleConnected ? 'MOUSE DECK 2.4GHz' : 'MOUSE DECK';
+  return `${baseName}${spec.wiredLabel ? ` ${spec.wiredLabel}` : ' WIRED'}`
+    .trim()
+    .toUpperCase();
 }
 
 function normalizeAppUpdatePayload(raw: unknown): AppUpdateInfo | null {
@@ -734,12 +742,7 @@ export default function App() {
           ...prev.telemetry,
           ...patch,
         };
-        nextTelemetry.deviceName = resolvePreviewDeviceName(
-          prev.telemetry,
-          nextTelemetry.dongleConnected
-        );
-
-        // ハードウェア仕様に基づく自動接続モード判定（USBケーブル接続状態と8Kレシーバー状態から自動切替）
+        // ハードウェア仕様に基づく自動接続モード判定（USBケーブル接続状態とレシーバー状態から自動切替）
         if (patch.wiredConnected === true && !prev.telemetry.wiredConnected) {
           nextTelemetry.connectionMode = 'Wired';
           nextTelemetry.isCharging = true;
@@ -760,6 +763,12 @@ export default function App() {
           nextTelemetry.connectionMode = '2.4GHz';
           nextTelemetry.isCharging = false;
         }
+
+        nextTelemetry.deviceName = resolvePreviewDeviceName(
+          prev.telemetry,
+          prev.deviceSpec,
+          nextTelemetry.connectionMode
+        );
 
         if (nextTelemetry.isCharging) {
           const currentPct = nextTelemetry.virtualBatteryPercent ?? nextTelemetry.batteryPercent;
@@ -791,7 +800,6 @@ export default function App() {
       const nextTelemetry: MouseTelemetry = {
         ...prev.telemetry,
         dongleConnected: nextDongle,
-        deviceName: resolvePreviewDeviceName(prev.telemetry, nextDongle),
       };
 
       if (!nextDongle && prev.telemetry.connectionMode === '2.4GHz' && nextTelemetry.wiredConnected) {
@@ -801,6 +809,12 @@ export default function App() {
         nextTelemetry.connectionMode = '2.4GHz';
         nextTelemetry.isCharging = false;
       }
+
+      nextTelemetry.deviceName = resolvePreviewDeviceName(
+        prev.telemetry,
+        prev.deviceSpec,
+        nextTelemetry.connectionMode
+      );
 
       if (nextTelemetry.isCharging) {
         const currentPct = nextTelemetry.virtualBatteryPercent ?? nextTelemetry.batteryPercent;
@@ -1067,6 +1081,7 @@ export default function App() {
           >
             <Header
               telemetry={hubState.telemetry}
+              deviceSpec={deviceSpec}
               lowBatteryThreshold={hubState.settings.lowBatteryThreshold}
               activeTab={activeTab}
               activeProfileId={hubState.activeProfileId}
@@ -1153,6 +1168,7 @@ export default function App() {
       <WelcomeModal
         open={showWelcomeModal && !showInitialHydrationLoading}
         deviceKind={resolveDeviceKind(hubState.telemetry)}
+        deviceSpec={deviceSpec}
         isDisconnected={isCompletelyDisconnected}
         onClose={handleCloseWelcome}
         onOpenFullGuide={handleOpenFullGuideFromWelcome}
@@ -1162,6 +1178,7 @@ export default function App() {
         open={showGuideModal}
         initialLang={guideInitialLang}
         deviceKind={resolveDeviceKind(hubState.telemetry)}
+        deviceSpec={deviceSpec}
         onClose={() => setShowGuideModal(false)}
       />
     </div>

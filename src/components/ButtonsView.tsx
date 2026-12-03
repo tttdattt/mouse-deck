@@ -16,11 +16,11 @@ import {
   ShortCutFuncType,
 } from '../types/mouse';
 import {
-  normalizeDpiValue,
   resolveDeviceSpec,
   validateMainButtonAssignment,
 } from '../services/mouseApi';
 import { Language, translations, useI18n } from '../i18n';
+import { HelpTooltip } from './HelpTooltip';
 
 interface ButtonsViewProps {
   telemetry?: MouseTelemetry;
@@ -141,20 +141,56 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
   const { lang, t } = useI18n();
 
   const spec = resolveDeviceSpec(telemetry, deviceSpec);
-  const maxDpi = spec.maxDpi;
   const dpiStep = spec.dpiStep > 0 ? spec.dpiStep : 50;
+  const minDpi = Math.max(1, spec.minDpi ?? 50);
+  const maxDpi = Math.max(minDpi, spec.maxDpi);
+  const clampDpi = (raw: number): number => {
+    const safeVal = Number.isFinite(raw) ? raw : 400;
+    const clamped = Math.min(maxDpi, Math.max(minDpi, safeVal));
+    const snapped = Math.round(clamped / dpiStep) * dpiStep;
+    return Math.min(maxDpi, Math.max(minDpi, snapped));
+  };
   const supportsBottomDpi = spec.supportsBottomDpiSwitch;
-  const availableBottomDpiValues = BOTTOM_DPI_VALUES.filter((val) => {
-    if (val === 'LOD') return spec.supportsLod;
-    if (val === 'GameMode') return spec.supportsHyperMode;
-    return true;
-  });
+  const availableCategories: ButtonCategory[] =
+    spec.assignableCategories && spec.assignableCategories.length > 0
+      ? CATEGORY_VALUES.filter((cat) => spec.assignableCategories!.includes(cat))
+      : CATEGORY_VALUES;
+  const availableBottomDpiValues: BottomDpiBtnFunc[] =
+    spec.bottomDpiOptions && spec.bottomDpiOptions.length > 0
+      ? spec.bottomDpiOptions.filter((val): val is BottomDpiBtnFunc =>
+          BOTTOM_DPI_VALUES.includes(val)
+        )
+      : BOTTOM_DPI_VALUES.filter((val) => {
+          if (val === 'LOD') return spec.supportsLod;
+          if (val === 'GameMode') return spec.supportsHyperMode;
+          return true;
+        });
 
   const svgDeviceLabel = (
+    deviceSpec?.shortDisplayName ||
     deviceSpec?.displayName ||
-    (telemetry ? spec.displayName || telemetry.deviceName : '') ||
+    (telemetry ? spec.shortDisplayName || spec.displayName || telemetry.deviceName : '') ||
     'MOUSE DECK'
-  ).toUpperCase();
+  )
+    .trim()
+    .toUpperCase();
+  const svgLabelFontSize =
+    svgDeviceLabel.length > 24
+      ? '6.6'
+      : svgDeviceLabel.length > 18
+        ? '7.4'
+        : svgDeviceLabel.length > 12
+          ? '8.5'
+          : '10';
+  const svgLabelLetterSpacing =
+    svgDeviceLabel.length > 24
+      ? '0.5'
+      : svgDeviceLabel.length > 18
+        ? '1.0'
+        : svgDeviceLabel.length > 12
+          ? '1.8'
+          : '3.2';
+  const svgLabelMaxWidth = svgDeviceLabel.length > 18 ? 124 : undefined;
   const [selectedTarget, setSelectedTarget] = useState<MainButtonId | 'btnDPI'>('btnLeft');
   const [mouseViewSide, setMouseViewSide] = useState<'top' | 'bottom'>('top');
   const [hasConstraintError, setHasConstraintError] = useState<boolean>(false);
@@ -251,7 +287,13 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
         {/* 左カラム：自然な比率のゲーミングマウス SVG イラスト */}
         <div className="lg:col-span-5 lg:pr-10 xl:pr-14 space-y-6 lg:sticky lg:top-10">
           <div className="space-y-2">
-            <div className="text-xs font-mono text-[#8E8E96]">{t.buttons.mouseViewSwitch}</div>
+            <div className="flex items-center gap-1.5 text-xs font-mono text-[#8E8E96]">
+              <span>{t.buttons.mouseViewSwitch}</span>
+              <HelpTooltip
+                label={t.buttons.mouseViewSwitch}
+                text={t.buttons.universalShapeHelp}
+              />
+            </div>
             <div className="inline-flex items-center gap-6 border-b border-white/[0.08] text-xs">
               <button
                 type="button"
@@ -636,8 +678,10 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                     y="302"
                     textAnchor="middle"
                     fill="rgba(255,255,255,0.16)"
-                    fontSize={svgDeviceLabel.length > 12 ? '8.5' : '10'}
-                    letterSpacing={svgDeviceLabel.length > 12 ? '1.8' : '3.5'}
+                    fontSize={svgLabelFontSize}
+                    letterSpacing={svgLabelLetterSpacing}
+                    textLength={svgLabelMaxWidth}
+                    lengthAdjust={svgLabelMaxWidth ? 'spacingAndGlyphs' : undefined}
                     fontFamily="JetBrains Mono, monospace"
                     data-testid="buttons-svg-device-label"
                   >
@@ -993,7 +1037,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
 
                     {/* 割り当て種別タブ（タブ全体の文字幅に合わせた下線レール） */}
                     <div className="inline-flex flex-wrap items-center gap-6 border-b border-white/[0.08] text-xs">
-                      {CATEGORY_VALUES.map((cat) => {
+                      {availableCategories.map((cat) => {
                         const isCat = activeAssignment.category === cat;
                         return (
                           <button
@@ -1291,28 +1335,31 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                       <span className="text-[#8E8E96]">
                                         {t.buttons.dpiLockValueLabel(maxDpi)}
                                       </span>
-                                      <span className="inline-block min-w-[92px] text-right text-[#FF5500]">
-                                        {Math.min(maxDpi, activeAssignment.dpiLockValue ?? 400)} DPI
-                                      </span>
-                                    </div>
-                                    <input
-                                      type="range"
-                                      min={50}
-                                      max={maxDpi}
-                                      step={dpiStep}
-                                      value={Math.min(maxDpi, activeAssignment.dpiLockValue ?? 400)}
-                                      onChange={(e) =>
-                                        applyMainAssignment(effectiveTarget, {
-                                          ...activeAssignment,
-                                          dpiLockValue: normalizeDpiValue(
-                                            Number(e.target.value),
+                                        <span className="inline-block min-w-[92px] text-right text-[#FF5500]">
+                                          {Math.min(
                                             maxDpi,
-                                            dpiStep
-                                          ),
-                                        })
-                                      }
-                                      className="industrial-slider w-full"
-                                    />
+                                            Math.max(minDpi, activeAssignment.dpiLockValue ?? 400)
+                                          )}{' '}
+                                          DPI
+                                        </span>
+                                      </div>
+                                      <input
+                                        type="range"
+                                        min={minDpi}
+                                        max={maxDpi}
+                                        step={dpiStep}
+                                        value={Math.min(
+                                          maxDpi,
+                                          Math.max(minDpi, activeAssignment.dpiLockValue ?? 400)
+                                        )}
+                                        onChange={(e) =>
+                                          applyMainAssignment(effectiveTarget, {
+                                            ...activeAssignment,
+                                            dpiLockValue: clampDpi(Number(e.target.value)),
+                                          })
+                                        }
+                                        className="industrial-slider w-full"
+                                      />
                                   </div>
                                 </motion.div>
                               )}

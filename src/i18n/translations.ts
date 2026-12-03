@@ -231,6 +231,8 @@ export interface Translations {
   };
   buttons: {
     mouseViewSwitch: string;
+    mouseViewShapeHelp: string;
+    universalShapeHelp: string;
     topSideTab: string;
     bottomSideTab: string;
     topSvgAria: string;
@@ -569,6 +571,146 @@ export interface Translations {
       hoverDetailCharge: string;
     };
   };
+  guide: {
+    bmsTier: {
+      empirical: string;
+      specBaseline: string;
+    };
+    welcome: {
+      title: string;
+      langSwitchAria: string;
+      unconnectedTitle: string;
+      unconnectedBody: string;
+      connectedTitle: (deviceName: string) => string;
+      connectedBody: (params: {
+        deviceName: string;
+        specSummary: string;
+        bmsTier: string;
+      }) => string;
+      bmsHighlightTitle: string;
+      bmsHighlightBody: string;
+      trayHighlightTitle: string;
+      trayHighlightBody: string;
+      footerNote: string;
+      openFullGuide: string;
+      cta: string;
+    };
+    userGuide: {
+      modalTitle: string;
+      modalSubtitle: (deviceName: string) => string;
+      langSwitchAria: string;
+      closeAria: string;
+      closeButton: string;
+      prevButton: string;
+      nextButton: string;
+      overviewNav: string;
+      overviewTitle: string;
+      overviewLead: (deviceName: string) => string;
+      overviewAutoDetectHeading: string;
+      overviewAutoDetectTag: string;
+      overviewAutoDetectBody: string;
+      overviewTabsHeading: string;
+      overviewTabsTag: string;
+      overviewTabsBody: string;
+      overviewSyncHeading: string;
+      overviewSyncTag: string;
+      overviewSyncBody: (profileCount: number) => string;
+      overviewLangHeading: string;
+      overviewLangTag: string;
+      overviewLangBody: string;
+      bmsNav: string;
+      bmsTitle: string;
+      bmsLead: (bmsTier: string) => string;
+      bmsPrecisionHeading: string;
+      bmsPrecisionTag: (bmsTier: string) => string;
+      bmsPrecisionBody: (bmsTier: string) => string;
+      bmsRuntimeHeading: string;
+      bmsRuntimeTag: string;
+      bmsRuntimeBody: string;
+      bmsHealthHeading: string;
+      bmsHealthTag: string;
+      bmsHealthBody: string;
+      bmsChargeHeading: string;
+      bmsChargeTag: string;
+      bmsChargeBody: string;
+      bmsSpecSyncHeading: string;
+      bmsSpecSyncTag: string;
+      bmsSpecSyncBody: string;
+      bmsTelemetryHeading: string;
+      bmsTelemetryTag: string;
+      bmsTelemetryBody: string;
+      controlsNav: string;
+      controlsTitle: string;
+      controlsLead: string;
+      controlsButtonsHeading: string;
+      controlsButtonsTag: string;
+      controlsButtonsBody: string;
+      controlsMacroHeading: string;
+      controlsMacroTag: (slots: number) => string;
+      controlsMacroBody: (slots: number) => string;
+      controlsTrayHeading: string;
+      controlsTrayTag: string;
+      controlsTrayBody: string;
+      controlsOverlayHeading: string;
+      controlsOverlayTag: string;
+      controlsOverlayBody: string;
+      controlsOverlayBullets: string[];
+      deviceTitle: (deviceName: string) => string;
+      deviceLead: (deviceName: string) => string;
+      deviceSpecsHeading: string;
+      deviceSpecsBody: (params: {
+        deviceName: string;
+        sensor?: string;
+        batteryCapacityMah?: number;
+        maxWirelessHz: number;
+        minDpi: number;
+        maxDpi: number;
+        dpiStep: number;
+        bmsTier: string;
+      }) => string;
+      deviceSpecsBullets: {
+        sensor: (sensor: string) => string;
+        battery: (mah: number) => string;
+        polling: (wirelessRange: string, wiredRange: string) => string;
+        dpi: (minDpi: number, maxDpi: number, dpiStep: number, stages: number) => string;
+        bms: (tier: string) => string;
+      };
+      devicePollingHeading: string;
+      devicePollingTag: (wirelessRange: string, wiredRange: string) => string;
+      devicePollingBody: (params: {
+        deviceName: string;
+        wirelessRange: string;
+        wiredRange: string;
+        maxWirelessHz: number;
+      }) => string;
+      deviceHyperHeading: string;
+      deviceHyperTag: (has20k: boolean) => string;
+      deviceHyperBody: (has20k: boolean) => string;
+      deviceFeaturesHeading: string;
+      deviceFeaturesTag: (count: number) => string;
+      deviceFeaturesBody: (debounceMin: number, debounceMax: number) => string;
+      deviceBottomDpiHeading: string;
+      deviceBottomDpiTag: (profileCount: number) => string;
+      deviceBottomDpiBody: (profileCount: number, optionsText: string) => string;
+      deviceDockHeading: string;
+      deviceDockTag: string;
+      deviceDockBody: string;
+      featureLabels: {
+        lod: (options: string) => string;
+        motionSync: string;
+        angleTune: string;
+        rippleControl: string;
+        angleSnap: string;
+        hyperMode: string;
+        fps20k: string;
+        xyIndependent: string;
+        soh: string;
+        bottomDpi: string;
+        onboardMacros: (slots: number) => string;
+        profiles: (count: number) => string;
+      };
+    };
+  };
 }
 
 export const translations: Record<Language, Translations> = {
@@ -853,6 +995,10 @@ export const translations: Record<Language, Translations> = {
     },
     buttons: {
       mouseViewSwitch: 'マウスビュー切替',
+      mouseViewShapeHelp:
+        'ボタン配置の確認・選択用として全機種共通のマウスイラストを表示しています。実際の本体形状や底面レイアウトとは異なる場合があります。',
+      universalShapeHelp:
+        '本アプリでは、すべての対応機種で共通の標準マウス図（6ボタン基準）を使用しています。ボタン番号と割り当て位置の目安としてご利用ください。',
       topSideTab: '表面 (5ボタン)',
       bottomSideTab: '底面 (DPIボタン)',
       topSvgAria: 'マウス表面のボタン配置図',
@@ -1250,6 +1396,179 @@ export const translations: Record<Language, Translations> = {
         hoverDetailCharge: '満充電まで',
       },
     },
+    guide: {
+      bmsTier: {
+        empirical: '実機キャリブレーション済み（V16）',
+        specBaseline: '公式スペック基準＋自動学習モデル',
+      },
+      welcome: {
+        title: 'MOUSE DECK へようこそ',
+        langSwitchAria: 'ガイドの表示言語',
+        unconnectedTitle: '対応マウス（自動判別）',
+        unconnectedBody:
+          '接続した対応マウスのハードウェア仕様を自動判別し、DPI・ポーリングレート・センサー設定・バッテリー診断およびガイド内容を最適化します。',
+        connectedTitle: (deviceName) => `接続中：${deviceName}`,
+        connectedBody: ({ deviceName, specSummary, bmsTier }) =>
+          `${deviceName}（${specSummary}）を検出しました。${bmsTier} による Virtual BMS と機種仕様に合わせた設定項目を利用できます。`,
+        bmsHighlightTitle: 'バッテリー診断 ＆ デスクトップオーバーレイ',
+        bmsHighlightBody:
+          '普段使いで残り時間や充電時間を自動学習し、画面上の好きな位置へ自由配置できるカスタムオーバーレイも搭載しています。',
+        trayHighlightTitle: 'トレイ常駐・タスクバー・自動更新',
+        trayHighlightBody:
+          'ウィンドウを閉じてもトレイ常駐でき、タスクバー表示や最新バージョンの更新通知にも対応しています。',
+        footerNote:
+          'アプリ本体の言語変更やこの案内の再表示は、いつでも「設定 → 一般」から行えます。',
+        openFullGuide: '詳しいガイドを見る',
+        cta: 'はじめる',
+      },
+      userGuide: {
+        modalTitle: 'MOUSE DECK ユーザーガイド',
+        modalSubtitle: (deviceName) => `アプリ共通ガイド ＆ ${deviceName} リファレンス`,
+        langSwitchAria: 'ガイドの表示言語',
+        closeAria: 'ユーザーガイドを閉じる',
+        closeButton: '閉じる',
+        prevButton: '前の項目',
+        nextButton: '次の項目',
+        overviewNav: 'アプリ概要',
+        overviewTitle: 'アプリ概要・基本操作',
+        overviewLead: (deviceName) =>
+          `MOUSE DECK は、接続中の ${deviceName} を軽量かつ快適に管理できるデスクトップハブです。`,
+        overviewAutoDetectHeading: '対応マウスの自動判別 ＆ スペック駆動 UI',
+        overviewAutoDetectTag: '自動判別 · マルチマウス対応',
+        overviewAutoDetectBody:
+          '接続されたマウスのスペック定義を自動で読み込み、DPI 範囲・ポーリングレート選択肢・対応センサー機能・専用ハードウェアガイドを自動的に最適化します。',
+        overviewTabsHeading: '5 タブ構成と統合ホーム画面',
+        overviewTabsTag: 'ホーム | ボタン | マクロ | バッテリー | 設定',
+        overviewTabsBody:
+          '画面は全 5 タブで構成されています。起動直後の「ホーム」タブにバッテリー概要・DPI・ポーリングレート・各種センサー調整を集約し、詳細なバッテリー診断は「バッテリー」、割り当てやマクロは「ボタン」「マクロ」タブで行えます。',
+        overviewSyncHeading: 'オンボード同期と自動保存',
+        overviewSyncTag: 'リアルタイム同期',
+        overviewSyncBody: (profileCount) =>
+          profileCount > 1
+            ? `変更した設定は接続中のマウスへ自動で同期され、ヘッダー右上の保存ステータスから同期状態を確認できます。最大 ${profileCount} つのオンボードプロファイルを切り替えて用途ごとに使い分けられます。`
+            : '変更した設定は接続中のマウスへ自動で同期され、ヘッダー右上の保存ステータスから同期状態を確認できます。',
+        overviewLangHeading: '表示言語・ガイド・アップデート',
+        overviewLangTag: '設定 → 一般 / システム',
+        overviewLangBody:
+          'アプリ全体の表示言語とガイド再表示は「設定 → 一般」から操作できます。Git タグ連動のバージョン確認・ワンクリック更新は「設定 → システム」、起動時のアップデート通知は「設定 → 通知」から管理できます。',
+        bmsNav: 'バッテリー診断',
+        bmsTitle: 'Virtual BMS・バッテリー診断',
+        bmsLead: (bmsTier) =>
+          `${bmsTier} を搭載。ホームタブ上部のバッテリー概要で残り時間と精密残量をすぐ確認でき、バッテリータブでは消費電流・寿命・使用状況ログまで詳しく確認できます。`,
+        bmsPrecisionHeading: '精密バッテリー残量と本体表示の違い',
+        bmsPrecisionTag: (bmsTier) => `${bmsTier} · ホーム ＆ バッテリー`,
+        bmsPrecisionBody: (bmsTier) =>
+          `マウス本体の残量報告は負荷による電圧変動が大きく粗い整数刻みです。${bmsTier} を採用した Virtual BMS がアクティブ・アイドル・スリープ時の消費電流を連続積算し、本体％の合間を 0.01% 単位で滑らかに推定します。`,
+        bmsRuntimeHeading: '推定残り駆動時間の予測ロジック',
+        bmsRuntimeTag: '短期・長期の稼働率',
+        bmsRuntimeBody:
+          '直近の短期稼働率と普段の長期稼働率にモード別の消費電力モデルを組み合わせ、「普段使いペースの残り時間」と「連続操作ベース予測」を算出します。残り 1 時間未満になると自動的に分表示へ切り替わります。',
+        bmsHealthHeading: 'バッテリー寿命と学習リセット',
+        bmsHealthTag: '計測中 → 確定',
+        bmsHealthBody:
+          '充放電サイクルを通じて実効容量と内部抵抗を自動学習します。初期状態は「計測中」、学習が進むと「暫定値」、十分なデータが揃うと「校正済み」へ移行します。推定が大きくずれた場合のみ、「設定 → システム → メンテナンス」から学習データを初期化できます。',
+        bmsChargeHeading: '充電時間予測・通知・目標充電',
+        bmsChargeTag: '設定 → 通知',
+        bmsChargeBody:
+          '有線充電中は満充電までの残り時間を予測します。「設定 → 通知 → バッテリー通知」を展開すると、低残量通知・満充電通知に加え、任意の目標残量（50〜99%）までの充電時間予測と通知を管理できます。',
+        bmsSpecSyncHeading: '接続マウスのスペック自動取得 ＆ 機種別学習分離',
+        bmsSpecSyncTag: 'オンライン同期 · 機種別自動分離',
+        bmsSpecSyncBody:
+          '接続中のマウス 1 機種分のスペック定義を自動で取得し、バッテリー残量や残り駆動時間の予測モデルへ反映します（オフライン環境でもアプリ内蔵スペックでそのまま動作）。複数のマウスを繋ぎ替えて使っても、BMS 学習データと充電学習データは機種ごとに自動分離して保存されるため、互いの学習が混ざることはありません。',
+        bmsTelemetryHeading: '匿名バッテリーデータの提供',
+        bmsTelemetryTag: '設定 → システム · デフォルト オン',
+        bmsTelemetryBody:
+          '機種ごとのバッテリー予測精度を向上させるため、匿名化されたバッテリー統計（機種 ID・ポーリングレート・動作モード（通常 / Hyper / 20K）・学習容量 mAh・平均消費電流 mA・残り時間・FW 版・表示言語（EN / JA））のみを送信します（初期設定はオン）。PC 名・ユーザー名・IP・キー入力などの個人情報は一切送信せず、「設定 → システム」からいつでもオフにできます。',
+        controlsNav: 'ボタン・マクロ・オーバーレイ',
+        controlsTitle: 'ボタン・マクロ・トレイ・オーバーレイ',
+        controlsLead:
+          'ボタン割り当て・マクロ編集・タスクバー常駐・デスクトップオーバーレイを一元管理できます。',
+        controlsButtonsHeading: 'ボタン割り当てと左クリック保護',
+        controlsButtonsTag: 'ボタンタブ',
+        controlsButtonsBody:
+          'マウス各ボタンへ対応カテゴリの機能を自由に割り当てられます。ボタンタブでは全機種共通の標準マウス図（6 ボタン基準）を位置の目安として表示し、誤って操作不能にならないよう主要ボタンのうち最低 1 つは常に左クリックを維持する安全保護が働きます。',
+        controlsMacroHeading: 'マクロ記録とディレイ制御',
+        controlsMacroTag: (slots) =>
+          slots > 0 ? `オンボード ${slots} スロット` : 'マクロ非対応機種',
+        controlsMacroBody: (slots) =>
+          slots > 0
+            ? `最大 ${slots} スロットのオンボードマクロを録画または手動ステップ追加で作成できます。実測ディレイとカスタムディレイ（固定 ms・最小間隔・個別編集）を切り替え可能です。`
+            : '現在接続中の機種はオンボードマクロの保存に対応していません。対応機種を接続するとマクロ編集・割り当てを利用できます。',
+        controlsTrayHeading: 'トレイ常駐 ＆ タスクバー表示（クリック透過対応）',
+        controlsTrayTag: '設定 → 一般 / 表示',
+        controlsTrayBody:
+          '「設定 → 一般」のトレイ常駐でウィンドウを閉じても裏で監視を継続でき、「設定 → 表示」のタスクバー表示（マスター ON/OFF ＋ 詳細アコーディオン）からトレイ残量アイコン・バッテリー残量・DPI・ポーリングレートの表示をまとめて管理できます。さらに「クリック操作を無効化（裏へ貫通）」をオンにするとウィジェットが完全固定され、クリックやホバーが裏のタスクバーへそのまま反応します。',
+        controlsOverlayHeading: 'デスクトップオーバーレイ HUD',
+        controlsOverlayTag: '設定 → 表示',
+        controlsOverlayBody:
+          '画面上にバッテリー・DPI・Hz・モード・プロファイル・接続状態を常時表示できます。詳細設定は折りたたみアコーディオン式で、必要なときだけ開いて編集できます。',
+        controlsOverlayBullets: [
+          'クリック挙動：「固定」はゲームやデスクトップへ完全クリック透過。「解除」はタイルクリックで DPI・Hz・モード・プロファイルを切替でき、バッテリータイルにカーソルを合わせると残り時間・充電予想時間を確認できます。',
+          '0px 画面端配置 ＆ ミニマップ位置調整：4 隅プリセット・16:9 ミニマップ上のドラッグ・X/Y スライダー（0%〜100%）で画面端 0px まで隙間なく自由に配置できます。',
+          'カスタム配置エディター：各タイルの実寸サイズで枠内の 0px 端まで自由にドラッグ移動でき、枠の四隅ハンドルからサイズ調整可能。「自動配列（重なり防止）」の ON/OFF にも対応しています。',
+          '見た目カスタマイズ：不透明度・大きさ・文字色・枠線に加え、「背景色」の ON/OFF トグルで背景をオフにするとタイル背景が透明（背景なし）になります。',
+          '余白透過：解除モードでも反応するのはタイル本体のみで、周囲の余白は常にデスクトップへクリック透過します。',
+        ],
+        deviceTitle: (deviceName) => `${deviceName} ハードウェアガイド`,
+        deviceLead: (deviceName) =>
+          `接続中の ${deviceName} のハードウェア仕様と対応機能に合わせて自動生成されたリファレンスです。`,
+        deviceSpecsHeading: 'ハードウェア仕様サマリー',
+        deviceSpecsBody: ({ deviceName, maxWirelessHz, minDpi, maxDpi, dpiStep, bmsTier }) =>
+          `${deviceName} は無線最大 ${maxWirelessHz.toLocaleString('en-US')} Hz、${minDpi.toLocaleString('en-US')}〜${maxDpi.toLocaleString('en-US')} DPI（${dpiStep} DPI 刻み）に対応しています。バッテリー推定には「${bmsTier}」を使用します。`,
+        deviceSpecsBullets: {
+          sensor: (sensor) => `搭載センサー：${sensor}`,
+          battery: (mah) => `公称バッテリー容量：${mah} mAh`,
+          polling: (wirelessRange, wiredRange) =>
+            `ポーリングレート：無線 ${wirelessRange} / 有線 ${wiredRange}`,
+          dpi: (minDpi, maxDpi, dpiStep, stages) =>
+            `DPI 設定：${minDpi.toLocaleString('en-US')}〜${maxDpi.toLocaleString('en-US')} DPI（${dpiStep} 刻み · 最大 ${stages} ステージ）`,
+          bms: (tier) => `Virtual BMS 校正ティア：${tier}`,
+        },
+        devicePollingHeading: '2.4GHz 無線 ＆ USB 有線接続',
+        devicePollingTag: (wirelessRange, wiredRange) => `${wirelessRange} / ${wiredRange}`,
+        devicePollingBody: ({ deviceName, wirelessRange, wiredRange, maxWirelessHz }) =>
+          `${deviceName} は 2.4GHz 無線接続で ${wirelessRange}（最大 ${maxWirelessHz.toLocaleString('en-US')} Hz）に対応し、USB 有線接続時は自動的に有線モード（${wiredRange}・充電同時動作）へ切り替わります。応答性重視では高レート、バッテリー持ち重視では低レートと短めのスリープ時間設定が効果的です。`,
+        deviceHyperHeading: 'Hyper Mode ＆ 競技パフォーマンス設定',
+        deviceHyperTag: (has20k) => (has20k ? 'Hyper Mode · 20K FPS 連動' : 'Hyper Mode 対応'),
+        deviceHyperBody: (has20k) =>
+          has20k
+            ? 'Hyper Mode はセンサーと無線 MCU を常時最高クロックで駆動して遅延を最小化します。20K FPS トラッキングモードはセンサーのスキャンレートを 20,000 FPS に固定する拡張設定で、Hyper Mode がオンのときのみ有効化できます（Hyper Mode オフ時は自動連動でオフになります）。'
+            : 'Hyper Mode を有効にするとセンサーと無線 MCU を高クロックで維持し、競技用途での応答遅延を最小化します（バッテリー消費は増加します）。',
+        deviceFeaturesHeading: '対応センサー・チューニング機能',
+        deviceFeaturesTag: (count) => `${count} 機能に対応`,
+        deviceFeaturesBody: (debounceMin, debounceMax) =>
+          `ホームタブからデバウンスタイム（${debounceMin}〜${debounceMax} ms）やスリープ時間に加え、この機種でサポートされている以下の調整機能を利用できます。`,
+        deviceBottomDpiHeading: '底面 DPI スイッチ ＆ オンボードプロファイル',
+        deviceBottomDpiTag: (profileCount) =>
+          profileCount > 1
+            ? `底面スイッチ対応 · ${profileCount} プロファイル`
+            : '底面スイッチ対応',
+        deviceBottomDpiBody: (profileCount, optionsText) =>
+          `ボタンタブの「底面」ビューから、底面物理スイッチへ「${optionsText}」を割り当てられます。${
+            profileCount > 1
+              ? `すべての設定は本体オンボードの ${profileCount} プロファイルへ保存されます。`
+              : '変更した設定は本体オンボードメモリへ保存されます。'
+          }`,
+        deviceDockHeading: 'マグネット充電ドック ＆ バッテリー同期',
+        deviceDockTag: '充電ドック対応',
+        deviceDockBody:
+          '使用後に専用充電ドックへ置くだけで手軽に充電できます。外付けドック充電後でも Virtual BMS が残量変化を検知して自動で仮想残量を再同期します。',
+        featureLabels: {
+          lod: (options) => `LOD 調整（${options}）：マウス持ち上げ時のトラッキング切断高度`,
+          motionSync: 'Motion Sync：センサー読み取りを USB ポーリング周期へ同期',
+          angleTune: 'Angle Tune（角度調整 -30°〜+30°）：持ち方の傾き補正',
+          rippleControl: 'Ripple Control：高 DPI 時の微細なジッターを抑制',
+          angleSnap: 'Angle Snapping：直線移動の補正',
+          hyperMode: 'Hyper Mode：センサー ＆ MCU 最高クロック維持',
+          fps20k: '20K FPS スキャン：センサー読取レート 20,000 FPS 固定',
+          xyIndependent: 'X / Y 軸独立 DPI：横方向・縦方向を個別に感度設定',
+          soh: 'バッテリー寿命（SoH）学習：実効容量・内部抵抗の自動推定',
+          bottomDpi: '底面 DPI スイッチ割り当て：底面物理ボタンの機能変更',
+          onboardMacros: (slots) => `オンボードマクロ：最大 ${slots} スロット保存対応`,
+          profiles: (count) => `オンボードプロファイル：${count} プロファイル切替対応`,
+        },
+      },
+    },
   },
 
   en: {
@@ -1533,6 +1852,10 @@ export const translations: Record<Language, Translations> = {
     },
     buttons: {
       mouseViewSwitch: 'Mouse View',
+      mouseViewShapeHelp:
+        'A universal mouse diagram is used for button mapping across all supported models. The actual physical shape and bottom layout of your mouse may differ.',
+      universalShapeHelp:
+        'This app uses a universal standard 6-button mouse diagram across all supported models. Use it as a visual reference for button numbers and assignment positions.',
       topSideTab: 'Top (5 Buttons)',
       bottomSideTab: 'Bottom (DPI Button)',
       topSvgAria: 'Top mouse button layout diagram',
@@ -1927,6 +2250,180 @@ export const translations: Record<Language, Translations> = {
         cycleProfileTitle: 'Click to cycle profile',
         hoverDetailRuntime: 'Est. Runtime',
         hoverDetailCharge: 'Est. Full Charge',
+      },
+    },
+    guide: {
+      bmsTier: {
+        empirical: 'Hardware-Calibrated (V16)',
+        specBaseline: 'Official Spec Baseline + Auto-Learning Model',
+      },
+      welcome: {
+        title: 'Welcome to MOUSE DECK',
+        langSwitchAria: 'Guide display language',
+        unconnectedTitle: 'Supported Mice (Auto-Detect)',
+        unconnectedBody:
+          'Automatically detects your connected mouse specification and tailors DPI, polling rates, sensor controls, battery diagnostics, and hardware guides accordingly.',
+        connectedTitle: (deviceName) => `Connected: ${deviceName}`,
+        connectedBody: ({ deviceName, specSummary, bmsTier }) =>
+          `Detected ${deviceName} (${specSummary}). Controls and Virtual BMS (${bmsTier}) are automatically tailored to your mouse.`,
+        bmsHighlightTitle: 'Battery Diagnostics & Desktop Overlay',
+        bmsHighlightBody:
+          'Automatically learns remaining runtime and charge ETA through daily use, paired with a customizable desktop overlay you can place anywhere.',
+        trayHighlightTitle: 'Tray Resident, Taskbar & Updates',
+        trayHighlightBody:
+          'Stay resident in the system tray when closed, show live telemetry on your taskbar, and receive notifications when new versions release.',
+        footerNote:
+          'You can change the app language or reopen this guide anytime under Settings → General.',
+        openFullGuide: 'Open Full Guide',
+        cta: 'Get Started',
+      },
+      userGuide: {
+        modalTitle: 'MOUSE DECK User Guide',
+        modalSubtitle: (deviceName) => `App Guide & ${deviceName} Reference`,
+        langSwitchAria: 'Guide display language',
+        closeAria: 'Close user guide',
+        closeButton: 'Close',
+        prevButton: 'Previous',
+        nextButton: 'Next',
+        overviewNav: 'App Overview',
+        overviewTitle: 'App Overview & Setup',
+        overviewLead: (deviceName) =>
+          `MOUSE DECK is a lightweight desktop hub tailored for managing your connected ${deviceName} mouse.`,
+        overviewAutoDetectHeading: 'Automatic Mouse Detection & Spec-Driven UI',
+        overviewAutoDetectTag: 'Auto-Detect · Multi-Mouse Ready',
+        overviewAutoDetectBody:
+          'Automatically loads the hardware spec definition for your connected mouse, adapting DPI ranges, polling options, supported sensor controls, and this hardware guide.',
+        overviewTabsHeading: '5-Tab Layout & Unified Home',
+        overviewTabsTag: 'Home | Buttons | Macros | Battery | Settings',
+        overviewTabsBody:
+          'Controls are organized across 5 focused tabs. Home combines your Battery Overview, DPI stages, Polling Rate, and sensor tuning in one view, while deep battery analytics live in Battery and remapping/macros live in Buttons & Macros.',
+        overviewSyncHeading: 'Automatic Onboard Sync',
+        overviewSyncTag: 'Live Sync',
+        overviewSyncBody: (profileCount) =>
+          profileCount > 1
+            ? `Changes synchronize automatically to your mouse onboard memory. Verify live sync status from the top-right header indicator and switch across up to ${profileCount} onboard profiles anytime.`
+            : 'Changes synchronize automatically to your mouse onboard memory. You can verify live sync status from the top-right header indicator anytime.',
+        overviewLangHeading: 'Language, Guides & Updates',
+        overviewLangTag: 'Settings → General / System',
+        overviewLangBody:
+          'Switch between English and Japanese or reopen Guides under Settings → General. Check for Git tag-synced releases and install one-click updates under Settings → System, and manage update notifications under Settings → Notifications.',
+        bmsNav: 'Virtual BMS',
+        bmsTitle: 'Virtual BMS & Battery Diagnostics',
+        bmsLead: (bmsTier) =>
+          `Powered by ${bmsTier}. Monitor remaining runtime and precision battery level right at the top of Home, or open Battery for power draw, health, and usage telemetry.`,
+        bmsPrecisionHeading: 'Precision Battery Level vs. Hardware %',
+        bmsPrecisionTag: (bmsTier) => `${bmsTier} · Home & Battery`,
+        bmsPrecisionBody: (bmsTier) =>
+          `Hardware battery reports jump in coarse 1% steps under load. Using ${bmsTier}, Virtual BMS continuously integrates active, idle, and sleep current draw to estimate smooth 0.01% precision between hardware steps.`,
+        bmsRuntimeHeading: 'Remaining Runtime Forecast',
+        bmsRuntimeTag: 'Short & Long-Term Duty',
+        bmsRuntimeBody:
+          'Combines your short-term and long-term activity rates with per-mode power models to forecast both typical mixed-use runtime and continuous active runtime. Durations under 1 hour display in minutes.',
+        bmsHealthHeading: 'Battery Health & Learning Reset',
+        bmsHealthTag: 'Measuring → Calibrated',
+        bmsHealthBody:
+          'Tracks effective capacity and internal resistance across charge cycles, progressing from Measuring to Provisional and Calibrated. If estimates ever drift, reset only the learning data under Settings → System → Maintenance.',
+        bmsChargeHeading: 'Wired Charge ETA, Alerts & Target Charge',
+        bmsChargeTag: 'Settings → Notifications',
+        bmsChargeBody:
+          'While charging via USB, Virtual BMS forecasts remaining time to full charge. Expand Battery Notifications under Settings → Notifications to configure Low Battery, Full Charge, and custom Target Charge (50%–99%) alerts and ETA.',
+        bmsSpecSyncHeading: 'Automatic Mouse Spec Sync & Per-Model Learning Isolation',
+        bmsSpecSyncTag: 'Online Sync · Isolated per Model',
+        bmsSpecSyncBody:
+          'Automatically retrieves the hardware spec definition for your currently connected mouse model and applies it to battery and runtime forecasts (seamlessly falling back to built-in specs when offline). Even when switching between multiple mice, both BMS discharge learning and charge learning data are stored separately per mouse model so calibration never mixes.',
+        bmsTelemetryHeading: 'Anonymous Battery Telemetry',
+        bmsTelemetryTag: 'Settings → System · On by Default',
+        bmsTelemetryBody:
+          'Enabled by default to improve per-model battery prediction accuracy by sharing only anonymous battery statistics (model ID, polling rate, operating mode (Standard / Hyper / 20K), learned capacity in mAh, average current draw in mA, remaining runtime, firmware version, and display language (EN / JA)). Zero personal data (no PC name, username, IP address, or keystrokes) is ever sent, and you can turn it off anytime under Settings → System.',
+        controlsNav: 'Controls & Overlay',
+        controlsTitle: 'Buttons, Macros, Tray & Overlay',
+        controlsLead:
+          'Customize hardware switches, record onboard macros, and display live telemetry via the Windows taskbar or Desktop Overlay.',
+        controlsButtonsHeading: 'Button Remapping & Left-Click Guard',
+        controlsButtonsTag: 'Buttons Tab',
+        controlsButtonsBody:
+          'Remap buttons across all categories supported by your mouse. A universal 6-button mouse diagram is displayed as a visual reference for button positions, and at least one main button always stays assigned to Left Click to prevent lockout.',
+        controlsMacroHeading: 'Macro Editor & Delay Modes',
+        controlsMacroTag: (slots) =>
+          slots > 0 ? `${slots} Onboard Slots` : 'No Onboard Macros',
+        controlsMacroBody: (slots) =>
+          slots > 0
+            ? `Build up to ${slots} onboard macros with real-time recording or manual Delay, Mouse, and Keyboard steps. Switch between Recorded Delay and Custom Delay (Fixed, Minimum, or Individual per-step timing).`
+            : 'Your currently connected mouse does not support onboard macro storage. Connect a macro-capable mouse to edit and assign onboard macros.',
+        controlsTrayHeading: 'Tray Resident & Taskbar Display (Click-Through Lock)',
+        controlsTrayTag: 'Settings → General / Display',
+        controlsTrayBody:
+          'Keep battery tracking active in the system tray under Settings → General. Under Settings → Display, toggle Taskbar Display and expand its accordion to manage the Tray Battery Icon alongside Battery Level, DPI, and Polling Rate items. Turn on Click-Through (Lock Taskbar Widget) to lock the widget in place so clicks and hover pass directly through to the taskbar behind it.',
+        controlsOverlayHeading: 'Desktop Overlay HUD',
+        controlsOverlayTag: 'Settings → Display',
+        controlsOverlayBody:
+          'Pin live Battery, DPI, Hz, Mode, Profile, and Connection tiles directly on any monitor. Detailed controls stay neatly tucked inside a collapsible accordion until needed.',
+        controlsOverlayBullets: [
+          'Click Behavior: Locked passes all clicks through to games and desktop. Unlocked lets you click tiles to cycle settings and hover Battery for runtime & charge ETA details.',
+          'Flush 0px Edge Positioning & Minimap: Place the overlay right up to true 0px screen edges using 4-corner presets, interactive 16:9 minimap dragging, or 0%–100% X/Y sliders.',
+          'Custom Layout Editor: Drag compact, true-sized tiles freely right up to 0px frame edges and resize from all 4 corners. Toggle Auto-Arrange ON/OFF to automatically prevent tile overlaps.',
+          'Appearance & Transparent Background: Adjust opacity, scale, text color, and borders, or switch Background OFF to render tiles with a transparent background.',
+          'Tight Live Hit-Testing: Even in Unlocked mode, only the tiles themselves capture clicks — all surrounding space stays click-through to the desktop.',
+        ],
+        deviceTitle: (deviceName) => `${deviceName} Hardware Guide`,
+        deviceLead: (deviceName) =>
+          `Automatically generated hardware reference tailored to your connected ${deviceName} specification.`,
+        deviceSpecsHeading: 'Hardware Spec Summary',
+        deviceSpecsBody: ({ deviceName, maxWirelessHz, minDpi, maxDpi, dpiStep, bmsTier }) =>
+          `${deviceName} supports up to ${maxWirelessHz.toLocaleString('en-US')} Hz wireless polling and ${minDpi.toLocaleString('en-US')}–${maxDpi.toLocaleString('en-US')} DPI (${dpiStep} DPI steps), paired with ${bmsTier} battery estimation.`,
+        deviceSpecsBullets: {
+          sensor: (sensor) => `Optical Sensor: ${sensor}`,
+          battery: (mah) => `Rated Battery Capacity: ${mah} mAh`,
+          polling: (wirelessRange, wiredRange) =>
+            `Polling Rate: Wireless ${wirelessRange} / Wired ${wiredRange}`,
+          dpi: (minDpi, maxDpi, dpiStep, stages) =>
+            `DPI Range: ${minDpi.toLocaleString('en-US')}–${maxDpi.toLocaleString('en-US')} DPI (${dpiStep}-DPI step · up to ${stages} stages)`,
+          bms: (tier) => `Virtual BMS Calibration Tier: ${tier}`,
+        },
+        devicePollingHeading: '2.4GHz Wireless & Wired USB Connection',
+        devicePollingTag: (wirelessRange, wiredRange) => `${wirelessRange} / ${wiredRange}`,
+        devicePollingBody: ({ deviceName, wirelessRange, wiredRange, maxWirelessHz }) =>
+          `${deviceName} supports ${wirelessRange} over 2.4GHz wireless (up to ${maxWirelessHz.toLocaleString('en-US')} Hz) and switches automatically to Wired USB (${wiredRange}) with charging active when plugged in. Use higher polling for competitive responsiveness or lower polling with a shorter sleep timer to extend battery life.`,
+        deviceHyperHeading: 'Hyper Mode & Competitive Performance',
+        deviceHyperTag: (has20k) =>
+          has20k ? 'Hyper Mode · 20K FPS Interlock' : 'Hyper Mode Supported',
+        deviceHyperBody: (has20k) =>
+          has20k
+            ? 'Hyper Mode locks the sensor and wireless MCU at peak clock for minimal latency at higher battery draw. 20K FPS locks sensor scanning at 20,000 FPS and requires Hyper Mode ON — disabling Hyper Mode turns 20K FPS off automatically.'
+            : 'Hyper Mode keeps the sensor and wireless MCU running at peak clock to minimize competitive click and tracking latency (increases battery draw).',
+        deviceFeaturesHeading: 'Supported Sensor & Tuning Features',
+        deviceFeaturesTag: (count) => `${count} Features Supported`,
+        deviceFeaturesBody: (debounceMin, debounceMax) =>
+          `Configure debounce (${debounceMin}–${debounceMax} ms), sleep timeout, and the following hardware-supported features directly on the Home tab:`,
+        deviceBottomDpiHeading: 'Bottom DPI Switch & Onboard Profiles',
+        deviceBottomDpiTag: (profileCount) =>
+          profileCount > 1
+            ? `Underside Switch · ${profileCount} Profiles`
+            : 'Underside Switch Supported',
+        deviceBottomDpiBody: (profileCount, optionsText) =>
+          `Switch to the Bottom view in the Buttons tab to assign the physical underside switch to ${optionsText}. ${
+            profileCount > 1
+              ? `All settings persist across ${profileCount} onboard hardware profiles.`
+              : 'Changes persist directly to onboard mouse memory.'
+          }`,
+        deviceDockHeading: 'Magnetic Charging Dock & Battery Sync',
+        deviceDockTag: 'Dock Charging',
+        deviceDockBody:
+          'Set the mouse on its dedicated charging dock between sessions to top up effortlessly. When lifted off the dock, Virtual BMS detects the state jump and resynchronizes virtual battery level automatically.',
+        featureLabels: {
+          lod: (options) => `Lift-Off Distance (${options}): Tracking cut-off height when lifted`,
+          motionSync: 'Motion Sync: Aligns optical sensor reads to USB polling intervals',
+          angleTune: 'Angle Tuning (-30° to +30°): Compensates for natural grip rotation',
+          rippleControl: 'Ripple Control: Reduces high-DPI micro-jitter',
+          angleSnap: 'Angle Snapping: Smooths straight-line cursor movement',
+          hyperMode: 'Hyper Mode: Peak sensor & wireless MCU clock for minimal latency',
+          fps20k: '20K FPS Scan: Locks optical sensor scan rate to 20,000 FPS',
+          xyIndependent: 'Independent X / Y DPI: Separate horizontal and vertical sensitivity',
+          soh: 'Battery Health (SoH): Automatic effective capacity & internal resistance learning',
+          bottomDpi: 'Bottom DPI Switch: Remappable underside hardware button',
+          onboardMacros: (slots) => `Onboard Macros: Up to ${slots} hardware slots`,
+          profiles: (count) => `Onboard Profiles: Switch across ${count} stored profiles`,
+        },
       },
     },
   },

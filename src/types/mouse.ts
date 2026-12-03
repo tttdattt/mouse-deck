@@ -149,7 +149,7 @@ export type AutoStartMode = 'normal' | 'tray' | 'minimized';
 export type DeviceKind = 'lamzu-maya' | 'attack-shark-x11' | (string & {});
 
 export interface MouseSpec {
-  id?: string;
+  id: string;
   deviceKind?: string;
   displayName: string;
   minDpi?: number;
@@ -165,8 +165,31 @@ export interface MouseSpec {
   supportsAngleTune: boolean;
   supportsMotionSync: boolean;
   supportsBottomDpiSwitch: boolean;
+  // MouseSpec v3 optional metadata & capability fields
+  sensor?: string;
+  batteryCapacityMah?: number;
+  shortDisplayName?: string;
+  wirelessReceiverLabel?: string;
+  wiredLabel?: string;
+  bmsCalibrationTier?: 'empirical' | 'spec_baseline';
+  hoursByHz?: Record<string, number>;
+  typicalFullChargeMinutes?: number;
+  onboardMacroSlots?: number;
   supportsOnboardMacros?: boolean;
   supportsSoh?: boolean;
+  hasChargingDock?: boolean;
+  maxDpiStages?: number;
+  supportsXyIndependent?: boolean;
+  lodOptions?: LodValue[];
+  debounceMinMs?: number;
+  debounceMaxMs?: number;
+  debounceStepMs?: number;
+  sleepTimeOptions?: SleepTimeValue[];
+  supportsRippleControl?: boolean;
+  supportsAngleSnap?: boolean;
+  assignableCategories?: ButtonCategory[];
+  bottomDpiOptions?: BottomDpiBtnFunc[];
+  profileCount?: number;
 }
 
 export type OverlayTileId =
@@ -241,7 +264,7 @@ export interface DeviceSettings {
 }
 
 export interface MouseTelemetry {
-  deviceKind?: DeviceKind | null;
+  deviceKind?: DeviceKind;
   deviceName: string;
   connectionMode: ConnectionMode;
   dongleConnected: boolean;

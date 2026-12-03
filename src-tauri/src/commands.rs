@@ -129,15 +129,54 @@ pub fn build_telemetry_with_anchor(
 }
 
 pub fn detect_any_connected_hardware() -> (Option<&'static str>, bool, bool) {
-    let (maya_dongle, maya_wired) = MayaHidClient::detect_connected_hardware();
-    if maya_dongle || maya_wired {
-        return (Some("lamzu-maya"), maya_dongle, maya_wired);
+    let (aurora_kind, aurora_dongle, aurora_wired) = MayaHidClient::detect_connected_aurora_device();
+    if aurora_dongle || aurora_wired {
+        return (
+            Some(aurora_kind.unwrap_or("lamzu-maya")),
+            aurora_dongle,
+            aurora_wired,
+        );
     }
     let (x11_dongle, x11_wired) = X11HidClient::detect_connected_hardware();
     if x11_dongle || x11_wired {
         return (Some("attack-shark-x11"), x11_dongle, x11_wired);
     }
     (None, false, false)
+}
+
+/// Formats the header device display name from `MouseSpec` and the active connection mode.
+fn format_connected_device_name(
+    spec: &crate::mouse_specs::MouseSpec,
+    connection_mode: ConnectionMode,
+    dongle_connected: bool,
+    wired_connected: bool,
+) -> String {
+    let base = spec.display_name.trim().to_ascii_uppercase();
+    if connection_mode == ConnectionMode::Wired || (wired_connected && !dongle_connected) {
+        let suffix = spec
+            .wired_label
+            .as_deref()
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty())
+            .unwrap_or("WIRED");
+        return format!("{base} {}", suffix.to_ascii_uppercase());
+    }
+    if dongle_connected && connection_mode == ConnectionMode::Wireless24G {
+        let suffix = spec
+            .wireless_receiver_label
+            .as_deref()
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty())
+            .unwrap_or(if spec.max_polling_hz_wireless >= 8000 {
+                "8K RECEIVER"
+            } else if spec.max_polling_hz_wireless >= 4000 {
+                "4K RECEIVER"
+            } else {
+                "2.4GHz RECEIVER"
+            });
+        return format!("{base} {}", suffix.to_ascii_uppercase());
+    }
+    base
 }
 
 pub fn build_telemetry_ex(
@@ -150,21 +189,11 @@ pub fn build_telemetry_ex(
 ) -> MouseTelemetry {
     let (device_kind, dongle_connected, wired_connected) = detect_any_connected_hardware();
     let device_name = match device_kind {
-        Some("attack-shark-x11") => {
-            if dongle_connected && connection_mode == ConnectionMode::Wireless24G {
-                "ATTACK SHARK X11 2.4GHz".to_string()
-            } else {
-                "ATTACK SHARK X11".to_string()
-            }
+        Some(kind) => {
+            let spec = crate::mouse_specs::get_spec_for_device(kind);
+            format_connected_device_name(&spec, connection_mode, dongle_connected, wired_connected)
         }
-        Some("lamzu-maya") => {
-            if dongle_connected {
-                "LAMZU MAYA 8K RECEIVER".to_string()
-            } else {
-                "LAMZU MAYA".to_string()
-            }
-        }
-        _ => "NO DEVICE CONNECTED".to_string(),
+        None => "NO DEVICE CONNECTED".to_string(),
     };
     let base = MouseTelemetry {
         device_name,
@@ -322,19 +351,21 @@ fn normalize_profile_config_for_spec(
             color: "#FF5500".to_string(),
         });
     }
-    // 2. Clamp and snap all 5 stages to 50..=spec.max_dpi in spec.dpi_step increments
-    let max_dpi: u16 = (spec.max_dpi as u16).clamp(100, 65_000);
+    // 2. Clamp and snap all 5 stages to spec.min_dpi..=spec.max_dpi in spec.dpi_step increments
+    let min_dpi: u16 = (spec.min_dpi as u16).clamp(50, 10_000);
+    let max_dpi: u16 = (spec.max_dpi as u16).clamp(min_dpi.max(100), 65_000);
     let step: u16 = (spec.dpi_step as u16).max(1);
     for (idx, st) in profile.stages.iter_mut().enumerate() {
         st.id = (idx + 1) as u8;
         let clamp_snap = |v: u16| -> u16 {
-            ((v.clamp(50, max_dpi) + step / 2) / step * step).clamp(50, max_dpi)
+            ((v.clamp(min_dpi, max_dpi) + step / 2) / step * step).clamp(min_dpi, max_dpi)
         };
         st.x = clamp_snap(st.x);
         st.y = clamp_snap(st.y);
     }
-    // 3. Clamp stage_count to 1..=5
-    profile.stage_count = profile.stage_count.clamp(1, 5);
+    // 3. Clamp stage_count to 1..=spec.max_dpi_stages (capped at 5 for current firmware layout)
+    let max_stages = spec.max_dpi_stages.clamp(1, 5);
+    profile.stage_count = profile.stage_count.clamp(1, max_stages);
     // 4. Clamp active_stage_index < stage_count
     profile.active_stage_index = profile
         .active_stage_index
@@ -364,7 +395,13 @@ fn normalize_profile_config_for_spec(
             .or_else(|| spec.wired_polling_rates.last().copied())
             .unwrap_or(1000);
     }
-    profile.performance.debounce_ms = profile.performance.debounce_ms.min(15);
+    let db_min = spec.debounce_min_ms;
+    let db_max = spec.debounce_max_ms.max(db_min);
+    let db_step = spec.debounce_step_ms.max(1);
+    let db_clamped = profile.performance.debounce_ms.clamp(db_min, db_max);
+    let db_offset = db_clamped.saturating_sub(db_min);
+    let db_snapped = db_min.saturating_add(((db_offset + db_step / 2) / db_step) * db_step);
+    profile.performance.debounce_ms = db_snapped.clamp(db_min, db_max);
     profile.performance.angle_tune_deg = profile.performance.angle_tune_deg.clamp(-30, 30);
     if !spec.supports_hyper_mode {
         profile.performance.hyper_mode = false;
@@ -801,7 +838,7 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
     }
 
     Ok(MouseHubState {
-        device_spec: Some(crate::mouse_specs::get_spec_for_device("lamzu-maya")),
+        device_spec: Some(crate::mouse_specs::get_spec_for_device(&client.info.device_kind)),
         telemetry,
         active_profile_id,
         profiles,
@@ -950,7 +987,7 @@ pub async fn sync_profile_to_device(
     state.mark_user_write();
     let (kind, _, _) = detect_any_connected_hardware();
     let is_x11 = kind == Some("attack-shark-x11");
-    let device_kind = if is_x11 { "attack-shark-x11" } else { "lamzu-maya" };
+    let device_kind = kind.unwrap_or("lamzu-maya");
     let spec = crate::mouse_specs::get_spec_for_device(device_kind);
     let profile = normalize_profile_config_for_spec(profile, &spec);
 
@@ -1693,5 +1730,33 @@ mod tests {
         assert_eq!(norm_x11.stages[0].y, 22_000);
         assert!(!norm_x11.performance.hyper_mode);
         assert!(!norm_x11.performance.fps20k);
+
+        // Verify X11 debounce 4..50ms step-2 clamping and v3 device display names
+        let mut p_db = norm_x11.clone();
+        p_db.performance.debounce_ms = 24;
+        assert_eq!(normalize_profile_config_for_device(p_db.clone(), true).performance.debounce_ms, 24);
+        p_db.performance.debounce_ms = 50;
+        assert_eq!(normalize_profile_config_for_device(p_db.clone(), true).performance.debounce_ms, 50);
+        p_db.performance.debounce_ms = 5;
+        assert_eq!(normalize_profile_config_for_device(p_db, true).performance.debounce_ms, 6);
+
+        let maya_spec = crate::mouse_specs::builtin_spec("lamzu-maya");
+        assert_eq!(
+            format_connected_device_name(&maya_spec, ConnectionMode::Wireless24G, true, false),
+            "LAMZU MAYA 8K RECEIVER"
+        );
+        assert_eq!(
+            format_connected_device_name(&maya_spec, ConnectionMode::Wired, true, true),
+            "LAMZU MAYA WIRED"
+        );
+        let maya_x_v2 = crate::mouse_specs::builtin_spec("lamzu-maya-x-v2");
+        assert_eq!(
+            format_connected_device_name(&maya_x_v2, ConnectionMode::Wireless24G, true, false),
+            "LAMZU MAYA X V2 ORBITER 8K RECEIVER"
+        );
+        assert_eq!(
+            format_connected_device_name(&maya_x_v2, ConnectionMode::Wired, false, true),
+            "LAMZU MAYA X V2 WIRED 8K"
+        );
     }
 }

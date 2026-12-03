@@ -40,7 +40,7 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.3.5';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.4.0';
 
 export interface AppUpdateInfo {
   available: boolean;
@@ -52,10 +52,21 @@ export interface AppUpdateInfo {
 
 export const DEFAULT_LAMZU_MAYA_SPEC: MouseSpec = {
   id: 'lamzu-maya',
+  deviceKind: 'lamzu-maya',
   displayName: 'LAMZU MAYA',
+  shortDisplayName: 'LAMZU MAYA',
+  wirelessReceiverLabel: '8K RECEIVER',
+  wiredLabel: 'WIRED',
+  sensor: 'PAW3395',
+  batteryCapacityMah: 250,
+  bmsCalibrationTier: 'empirical',
+  hoursByHz: { '500': 85, '1000': 80, '2000': 48, '4000': 26, '8000': 17 },
+  typicalFullChargeMinutes: 48,
   minDpi: 50,
   maxDpi: 30000,
   dpiStep: 50,
+  maxDpiStages: 5,
+  supportsXyIndependent: true,
   wirelessPollingRates: [500, 1000, 2000, 4000, 8000],
   wiredPollingRates: [125, 250, 500, 1000],
   maxPollingHzWireless: 8000,
@@ -63,17 +74,42 @@ export const DEFAULT_LAMZU_MAYA_SPEC: MouseSpec = {
   supportsHyperMode: true,
   supports20kFps: true,
   supportsLod: true,
+  lodOptions: ['0.7mm', '1mm', '2mm'],
+  debounceMinMs: 0,
+  debounceMaxMs: 15,
+  debounceStepMs: 1,
+  sleepTimeOptions: ['10s', '30s', '1min', '5min', '10min', '30min'],
+  supportsRippleControl: true,
+  supportsAngleSnap: true,
   supportsAngleTune: true,
   supportsMotionSync: true,
   supportsBottomDpiSwitch: true,
+  bottomDpiOptions: ['DPILoop', 'LOD', 'PollingRate', 'GameMode'],
+  assignableCategories: ['Mouse', 'XClick', 'Keyboard', 'Media', 'ShortCut', 'DPI', 'Macro', 'Disable'],
+  supportsOnboardMacros: true,
+  onboardMacroSlots: 30,
+  profileCount: 3,
+  supportsSoh: true,
+  hasChargingDock: false,
 };
 
 export const DEFAULT_ATTACK_SHARK_X11_SPEC: MouseSpec = {
   id: 'attack-shark-x11',
+  deviceKind: 'attack-shark-x11',
   displayName: 'ATTACK SHARK X11',
+  shortDisplayName: 'ATTACK SHARK X11',
+  wirelessReceiverLabel: '2.4GHz RECEIVER',
+  wiredLabel: 'WIRED',
+  sensor: 'PAW3311',
+  batteryCapacityMah: 300,
+  bmsCalibrationTier: 'spec_baseline',
+  hoursByHz: { '125': 65, '250': 65, '500': 65, '1000': 65 },
+  typicalFullChargeMinutes: 120,
   minDpi: 50,
   maxDpi: 22000,
   dpiStep: 50,
+  maxDpiStages: 5,
+  supportsXyIndependent: true,
   wirelessPollingRates: [125, 250, 500, 1000],
   wiredPollingRates: [125, 250, 500, 1000],
   maxPollingHzWireless: 1000,
@@ -81,9 +117,23 @@ export const DEFAULT_ATTACK_SHARK_X11_SPEC: MouseSpec = {
   supportsHyperMode: false,
   supports20kFps: false,
   supportsLod: false,
+  lodOptions: [],
+  debounceMinMs: 4,
+  debounceMaxMs: 50,
+  debounceStepMs: 2,
+  sleepTimeOptions: ['10s', '30s', '1min', '5min', '10min', '30min'],
+  supportsRippleControl: true,
+  supportsAngleSnap: true,
   supportsAngleTune: false,
   supportsMotionSync: false,
   supportsBottomDpiSwitch: false,
+  bottomDpiOptions: [],
+  assignableCategories: ['Mouse', 'XClick', 'Keyboard', 'Media', 'ShortCut', 'DPI', 'Disable'],
+  supportsOnboardMacros: false,
+  onboardMacroSlots: 0,
+  profileCount: 3,
+  supportsSoh: false,
+  hasChargingDock: true,
 };
 
 export function resolveDeviceKind(
@@ -123,11 +173,13 @@ export function resolveDeviceSpec(
 export function normalizeDpiValue(
   raw: number,
   maxDpi: number = 30000,
-  dpiStep: number = 50
+  dpiStep: number = 50,
+  minDpiInput: number = 50
 ): number {
   if (!Number.isFinite(raw)) return 800;
   const safeStep = Number.isFinite(dpiStep) && dpiStep >= 1 ? Math.round(dpiStep) : 50;
-  const minDpi = safeStep > 50 ? safeStep : 50;
+  const baseMin = Number.isFinite(minDpiInput) && minDpiInput >= 1 ? Math.round(minDpiInput) : 50;
+  const minDpi = Math.max(baseMin, safeStep > baseMin ? safeStep : baseMin);
   const safeMax = Number.isFinite(maxDpi) && maxDpi >= minDpi ? maxDpi : 30000;
   const clamped = Math.min(safeMax, Math.max(minDpi, raw));
   const snapped = Math.round(clamped / safeStep) * safeStep;
@@ -141,13 +193,19 @@ export function normalizeDpiValue(
  */
 export function applyPerformanceInterlock(
   prev: PerformanceConfig,
-  patch: Partial<PerformanceConfig>
+  patch: Partial<PerformanceConfig>,
+  spec?: Pick<MouseSpec, 'debounceMinMs' | 'debounceMaxMs' | 'debounceStepMs'>
 ): PerformanceConfig {
   const next: PerformanceConfig = { ...prev, ...patch };
   if (!next.hyperMode) {
     next.fps20k = false;
   }
-  next.debounceMs = Math.min(15, Math.max(0, Math.round(next.debounceMs)));
+  const minDb = spec?.debounceMinMs ?? 0;
+  const maxDb = spec?.debounceMaxMs ?? 15;
+  const stepDb = Math.max(1, spec?.debounceStepMs ?? 1);
+  const clampedDb = Math.min(maxDb, Math.max(minDb, Math.round(next.debounceMs)));
+  const snappedDb = minDb + Math.round((clampedDb - minDb) / stepDb) * stepDb;
+  next.debounceMs = Math.min(maxDb, Math.max(minDb, snappedDb));
   next.angleTuneDeg = Math.min(30, Math.max(-30, Math.round(next.angleTuneDeg)));
   return next;
 }

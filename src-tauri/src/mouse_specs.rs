@@ -1,9 +1,9 @@
-//! Per-mouse hardware & battery specification registry (`MouseSpec`).
+//! Per-mouse hardware & battery specification registry (`MouseSpec` v3).
 //!
 //! Each supported mouse has a standalone spec JSON in the GitHub repository (`specs/<device_kind>.json`).
 //! At runtime, MOUSE DECK fetches ONLY the spec for the currently connected mouse in the background,
 //! caches it under `<app_data_dir>/specs/<device_kind>.json`, and falls back seamlessly to the
-//! built-in baseline when offline.
+//! built-in baseline embedded from `specs/<device_kind>.json` when offline.
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -27,29 +27,61 @@ pub struct MouseSpec {
     pub schema_version: u32,
     pub device_kind: String,
     pub display_name: String,
+    #[serde(default)]
+    pub short_display_name: Option<String>,
+    #[serde(default)]
+    pub wireless_receiver_label: Option<String>,
+    #[serde(default)]
+    pub wired_label: Option<String>,
     pub vendor_id: String,
     pub sensor: String,
     pub battery_capacity_mah: u32,
+    #[serde(default = "default_bms_calibration_tier")]
+    pub bms_calibration_tier: String,
     #[serde(rename = "officialMaxHours1000Hz")]
     pub official_max_hours_1000hz: f64,
     #[serde(rename = "communityMaxHours1000Hz")]
     pub community_max_hours_1000hz: f64,
     pub max_hours_at_100_pct: f64,
+    #[serde(default)]
+    pub hours_by_hz: HashMap<String, f64>,
+    #[serde(default)]
+    pub typical_full_charge_minutes: Option<u16>,
     pub max_polling_hz_wireless: u16,
     pub max_polling_hz_wired: u16,
     #[serde(default = "default_wireless_rates")]
     pub wireless_polling_rates: Vec<u16>,
     #[serde(default = "default_wired_rates")]
     pub wired_polling_rates: Vec<u16>,
+    #[serde(default = "default_min_dpi")]
+    pub min_dpi: u32,
     pub max_dpi: u32,
     #[serde(default = "default_dpi_step")]
     pub dpi_step: u32,
+    #[serde(default = "default_max_dpi_stages")]
+    pub max_dpi_stages: u8,
+    #[serde(default = "default_true")]
+    pub supports_xy_independent: bool,
     #[serde(default)]
     pub supports_hyper_mode: bool,
     #[serde(default)]
     pub supports_20k_fps: bool,
     #[serde(default)]
     pub supports_lod: bool,
+    #[serde(default = "default_lod_options")]
+    pub lod_options: Vec<String>,
+    #[serde(default = "default_debounce_min_ms")]
+    pub debounce_min_ms: u8,
+    #[serde(default = "default_debounce_max_ms")]
+    pub debounce_max_ms: u8,
+    #[serde(default = "default_debounce_step_ms")]
+    pub debounce_step_ms: u8,
+    #[serde(default = "default_sleep_time_options")]
+    pub sleep_time_options: Vec<String>,
+    #[serde(default = "default_true")]
+    pub supports_ripple_control: bool,
+    #[serde(default = "default_true")]
+    pub supports_angle_snap: bool,
     #[serde(default)]
     pub supports_motion_sync: bool,
     #[serde(default)]
@@ -57,9 +89,19 @@ pub struct MouseSpec {
     #[serde(default)]
     pub supports_bottom_dpi_switch: bool,
     #[serde(default)]
+    pub bottom_dpi_options: Vec<String>,
+    #[serde(default = "default_assignable_categories")]
+    pub assignable_categories: Vec<String>,
+    #[serde(default)]
     pub supports_onboard_macros: bool,
     #[serde(default)]
+    pub onboard_macro_slots: u8,
+    #[serde(default = "default_profile_count")]
+    pub profile_count: u8,
+    #[serde(default)]
     pub supports_soh: bool,
+    #[serde(default)]
+    pub has_charging_dock: bool,
     #[serde(default)]
     pub calibration_source: String,
     #[serde(default)]
@@ -67,7 +109,11 @@ pub struct MouseSpec {
 }
 
 fn default_schema_version() -> u32 {
-    2
+    3
+}
+
+fn default_bms_calibration_tier() -> String {
+    "spec_baseline".to_string()
 }
 
 fn default_wireless_rates() -> Vec<u16> {
@@ -78,8 +124,64 @@ fn default_wired_rates() -> Vec<u16> {
     vec![125, 250, 500, 1000]
 }
 
+fn default_min_dpi() -> u32 {
+    50
+}
+
 fn default_dpi_step() -> u32 {
     50
+}
+
+fn default_max_dpi_stages() -> u8 {
+    5
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_lod_options() -> Vec<String> {
+    vec!["0.7mm".to_string(), "1mm".to_string(), "2mm".to_string()]
+}
+
+fn default_debounce_min_ms() -> u8 {
+    0
+}
+
+fn default_debounce_max_ms() -> u8 {
+    15
+}
+
+fn default_debounce_step_ms() -> u8 {
+    1
+}
+
+fn default_sleep_time_options() -> Vec<String> {
+    vec![
+        "10s".to_string(),
+        "30s".to_string(),
+        "1min".to_string(),
+        "5min".to_string(),
+        "10min".to_string(),
+        "30min".to_string(),
+    ]
+}
+
+fn default_assignable_categories() -> Vec<String> {
+    vec![
+        "Mouse".to_string(),
+        "XClick".to_string(),
+        "Keyboard".to_string(),
+        "Media".to_string(),
+        "ShortCut".to_string(),
+        "DPI".to_string(),
+        "Macro".to_string(),
+        "Disable".to_string(),
+    ]
+}
+
+fn default_profile_count() -> u8 {
+    3
 }
 
 static SPEC_CACHE: OnceLock<Mutex<HashMap<String, MouseSpec>>> = OnceLock::new();
@@ -93,66 +195,30 @@ fn fetch_map() -> &'static Mutex<HashMap<String, bool>> {
     FETCH_ATTEMPTED.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-/// Built-in offline fallback spec for each supported mouse kind.
-pub fn builtin_spec(device_kind: &str) -> MouseSpec {
+fn embedded_spec_json(device_kind: &str) -> &'static str {
     match device_kind {
-        "attack-shark-x11" => MouseSpec {
-            schema_version: 2,
-            device_kind: "attack-shark-x11".to_string(),
-            display_name: "Attack Shark X11".to_string(),
-            vendor_id: "0x1D57".to_string(),
-            sensor: "PAW3311".to_string(),
-            battery_capacity_mah: 300,
-            official_max_hours_1000hz: 65.0,
-            community_max_hours_1000hz: 55.0,
-            max_hours_at_100_pct: 65.0,
-            max_polling_hz_wireless: 1000,
-            max_polling_hz_wired: 1000,
-            wireless_polling_rates: vec![125, 250, 500, 1000],
-            wired_polling_rates: vec![125, 250, 500, 1000],
-            max_dpi: 22000,
-            dpi_step: 50,
-            supports_hyper_mode: false,
-            supports_20k_fps: false,
-            supports_lod: false,
-            supports_motion_sync: false,
-            supports_angle_tune: false,
-            supports_bottom_dpi_switch: false,
-            supports_onboard_macros: false,
-            supports_soh: false,
-            calibration_source: "Official Spec (300 mAh / up to 65h) + Community Baseline"
-                .to_string(),
-            notes: "Attack Shark X11 (PAW3311, 300 mAh, 125-1000Hz wireless/wired).".to_string(),
-        },
-        _ => MouseSpec {
-            schema_version: 2,
-            device_kind: "lamzu-maya".to_string(),
-            display_name: "LAMZU MAYA".to_string(),
-            vendor_id: "0x37B0".to_string(),
-            sensor: "PAW3395".to_string(),
-            battery_capacity_mah: 250,
-            official_max_hours_1000hz: 80.0,
-            community_max_hours_1000hz: 72.0,
-            max_hours_at_100_pct: 85.0,
-            max_polling_hz_wireless: 8000,
-            max_polling_hz_wired: 1000,
-            wireless_polling_rates: vec![500, 1000, 2000, 4000, 8000],
-            wired_polling_rates: vec![125, 250, 500, 1000],
-            max_dpi: 30000,
-            dpi_step: 50,
-            supports_hyper_mode: true,
-            supports_20k_fps: true,
-            supports_lod: true,
-            supports_motion_sync: true,
-            supports_angle_tune: true,
-            supports_bottom_dpi_switch: true,
-            supports_onboard_macros: true,
-            supports_soh: true,
-            calibration_source: "EmpiricalCalibrated (V16 Real-Hardware Log)".to_string(),
-            notes: "Original LAMZU MAYA (OG / V1) calibrated against real-hardware logs."
-                .to_string(),
-        },
+        "attack-shark-x11" => include_str!("../../specs/attack-shark-x11.json"),
+        "lamzu-maya-x" => include_str!("../../specs/lamzu-maya-x.json"),
+        "lamzu-paro-aurora" => include_str!("../../specs/lamzu-paro-aurora.json"),
+        "lamzu-inca" => include_str!("../../specs/lamzu-inca.json"),
+        "lamzu-tachi" => include_str!("../../specs/lamzu-tachi.json"),
+        "lamzu-thorn-aurora" => include_str!("../../specs/lamzu-thorn-aurora.json"),
+        "lamzu-atlantis-og-champion" => include_str!("../../specs/lamzu-atlantis-og-champion.json"),
+        "lamzu-atlantis-mini-aurora" => include_str!("../../specs/lamzu-atlantis-mini-aurora.json"),
+        "lamzu-maya-x-v2" => include_str!("../../specs/lamzu-maya-x-v2.json"),
+        "lamzu-maya-s-v2" => include_str!("../../specs/lamzu-maya-s-v2.json"),
+        "lamzu-thorn-v2" => include_str!("../../specs/lamzu-thorn-v2.json"),
+        "lamzu-orcus" => include_str!("../../specs/lamzu-orcus.json"),
+        "lamzu-inca-v2" => include_str!("../../specs/lamzu-inca-v2.json"),
+        "lamzu-mini-v2" => include_str!("../../specs/lamzu-mini-v2.json"),
+        _ => include_str!("../../specs/lamzu-maya.json"),
     }
+}
+
+/// Built-in offline fallback spec for each supported mouse kind (Single Source of Truth from `specs/*.json`).
+pub fn builtin_spec(device_kind: &str) -> MouseSpec {
+    serde_json::from_str(embedded_spec_json(device_kind))
+        .expect("embedded specs/*.json must be valid MouseSpec JSON")
 }
 
 fn spec_cache_path(app_data_dir: &Path, device_kind: &str) -> PathBuf {
@@ -188,7 +254,10 @@ pub fn ensure_spec_loaded_for_device(app_data_dir: &Path, device_kind: &str) {
     if !already_in_mem {
         if let Ok(raw) = std::fs::read_to_string(&path) {
             if let Ok(parsed) = serde_json::from_str::<MouseSpec>(&raw) {
-                if parsed.device_kind == kind && parsed.max_hours_at_100_pct.is_finite() && parsed.max_hours_at_100_pct > 0.0 {
+                if parsed.device_kind == kind
+                    && parsed.max_hours_at_100_pct.is_finite()
+                    && parsed.max_hours_at_100_pct > 0.0
+                {
                     if let Ok(mut guard) = cache_map().lock() {
                         guard.insert(kind.clone(), parsed);
                     }
@@ -252,14 +321,22 @@ pub fn ensure_spec_loaded_for_device(app_data_dir: &Path, device_kind: &str) {
 }
 
 /// Hardware-spec physical ceiling for remaining hours scaled by current SOC.
-/// Only applies ceiling clamp for non-empirically-calibrated mice or extreme upper bounds.
-pub fn max_remaining_hours_for_soc(device_kind: &str, virtual_soc_pct: f64) -> f64 {
+/// Prefers per-Hz `hoursByHz[eff_hz]` when available, falling back to `maxHoursAt100Pct`.
+pub fn max_remaining_hours_for_soc(device_kind: &str, eff_hz: u16, virtual_soc_pct: f64) -> f64 {
     let spec = get_spec_for_device(device_kind);
-    let max_h = if spec.max_hours_at_100_pct.is_finite() && spec.max_hours_at_100_pct > 0.0 {
-        spec.max_hours_at_100_pct
-    } else {
-        spec.official_max_hours_1000hz.max(20.0)
-    };
+    let hz_key = eff_hz.to_string();
+    let max_h = spec
+        .hours_by_hz
+        .get(&hz_key)
+        .copied()
+        .filter(|h| h.is_finite() && *h > 0.0)
+        .unwrap_or_else(|| {
+            if spec.max_hours_at_100_pct.is_finite() && spec.max_hours_at_100_pct > 0.0 {
+                spec.max_hours_at_100_pct
+            } else {
+                spec.official_max_hours_1000hz.max(20.0)
+            }
+        });
     max_h * (virtual_soc_pct.clamp(0.0, 100.0) / 100.0)
 }
 
@@ -269,25 +346,85 @@ mod tests {
 
     #[test]
     fn builtin_specs_match_repo_json_files() {
-        let maya_raw = include_str!("../../specs/lamzu-maya.json");
-        let x11_raw = include_str!("../../specs/attack-shark-x11.json");
-        let maya: MouseSpec = serde_json::from_str(maya_raw).expect("parse lamzu-maya.json");
-        let x11: MouseSpec = serde_json::from_str(x11_raw).expect("parse attack-shark-x11.json");
+        let all_kinds = [
+            "lamzu-maya",
+            "attack-shark-x11",
+            "lamzu-maya-x",
+            "lamzu-paro-aurora",
+            "lamzu-inca",
+            "lamzu-tachi",
+            "lamzu-thorn-aurora",
+            "lamzu-atlantis-og-champion",
+            "lamzu-atlantis-mini-aurora",
+            "lamzu-maya-x-v2",
+            "lamzu-maya-s-v2",
+            "lamzu-thorn-v2",
+            "lamzu-orcus",
+            "lamzu-inca-v2",
+            "lamzu-mini-v2",
+        ];
+        for kind in all_kinds {
+            let spec = builtin_spec(kind);
+            assert_eq!(spec.device_kind, kind, "mismatch for {kind}");
+            assert_eq!(spec.schema_version, 3);
+            assert!(spec.battery_capacity_mah >= 100);
+            assert!(spec.max_hours_at_100_pct > 0.0);
+        }
 
-        assert_eq!(maya.device_kind, "lamzu-maya");
+        let maya = builtin_spec("lamzu-maya");
+        assert_eq!(maya.bms_calibration_tier, "empirical");
         assert_eq!(maya.battery_capacity_mah, 250);
-        assert_eq!(maya.max_polling_hz_wireless, 8000);
 
-        assert_eq!(x11.device_kind, "attack-shark-x11");
-        assert_eq!(x11.battery_capacity_mah, 300);
-        assert_eq!(x11.max_hours_at_100_pct, 65.0);
-        assert_eq!(x11.max_polling_hz_wireless, 1000);
+        let x11 = builtin_spec("attack-shark-x11");
+        assert_eq!(x11.debounce_min_ms, 4);
+        assert_eq!(x11.debounce_max_ms, 50);
+        assert_eq!(x11.debounce_step_ms, 2);
+        assert!(x11.has_charging_dock);
+
+        let maya_x_v2 = builtin_spec("lamzu-maya-x-v2");
+        assert_eq!(maya_x_v2.max_dpi, 50000);
+        assert_eq!(maya_x_v2.max_polling_hz_wired, 8000);
+        assert_eq!(maya_x_v2.max_hours_at_100_pct, 180.0);
     }
 
     #[test]
-    fn max_remaining_hours_scales_with_soc() {
-        assert!((max_remaining_hours_for_soc("attack-shark-x11", 100.0) - 65.0).abs() < 1e-6);
-        assert!((max_remaining_hours_for_soc("attack-shark-x11", 50.0) - 32.5).abs() < 1e-6);
-        assert!((max_remaining_hours_for_soc("lamzu-maya", 100.0) - 85.0).abs() < 1e-6);
+    fn v2_json_deserializes_with_compatible_defaults() {
+        let v2_json = r#"{
+          "schemaVersion": 2,
+          "deviceKind": "legacy-mouse",
+          "displayName": "Legacy Mouse",
+          "vendorId": "0x37B0",
+          "sensor": "PAW3395",
+          "batteryCapacityMah": 300,
+          "officialMaxHours1000Hz": 70.0,
+          "communityMaxHours1000Hz": 60.0,
+          "maxHoursAt100Pct": 70.0,
+          "maxPollingHzWireless": 1000,
+          "maxPollingHzWired": 1000,
+          "maxDpi": 26000
+        }"#;
+        let parsed: MouseSpec = serde_json::from_str(v2_json).expect("v2 json must parse");
+        assert_eq!(parsed.min_dpi, 50);
+        assert_eq!(parsed.max_dpi_stages, 5);
+        assert_eq!(parsed.debounce_min_ms, 0);
+        assert_eq!(parsed.debounce_max_ms, 15);
+        assert_eq!(parsed.debounce_step_ms, 1);
+        assert_eq!(parsed.profile_count, 3);
+        assert_eq!(parsed.bms_calibration_tier, "spec_baseline");
+        assert!(parsed.hours_by_hz.is_empty());
+    }
+
+    #[test]
+    fn max_remaining_hours_scales_with_soc_and_hz() {
+        assert!(
+            (max_remaining_hours_for_soc("attack-shark-x11", 1000, 100.0) - 65.0).abs() < 1e-6
+        );
+        assert!((max_remaining_hours_for_soc("attack-shark-x11", 1000, 50.0) - 32.5).abs() < 1e-6);
+        assert!((max_remaining_hours_for_soc("lamzu-maya", 500, 100.0) - 85.0).abs() < 1e-6);
+        assert!((max_remaining_hours_for_soc("lamzu-maya", 8000, 100.0) - 17.0).abs() < 1e-6);
+        assert!((max_remaining_hours_for_soc("lamzu-maya-x-v2", 8000, 100.0) - 40.0).abs() < 1e-6);
+        assert!(
+            (max_remaining_hours_for_soc("lamzu-maya-x-v2", 1000, 100.0) - 180.0).abs() < 1e-6
+        );
     }
 }
