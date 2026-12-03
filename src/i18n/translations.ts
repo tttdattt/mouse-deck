@@ -807,7 +807,6 @@ export interface Translations {
     kicker: string;
     title: string;
     subtitle: string;
-    updatedAtPrefix: string;
     searchPlaceholder: string;
     searchClearAria: string;
     brandFilterLabel: string;
@@ -1829,8 +1828,7 @@ export const translations: Record<Language, Translations> = {
       kicker: 'SUPPORTED HARDWARE',
       title: '対応デバイス一覧',
       subtitle:
-        'MOUSE DECK が USB HID 経由で自動判別・設定できるゲーミングマウスの一覧です。最新の対応状況が自動的に反映されます。',
-      updatedAtPrefix: '最終更新',
+        'MOUSE DECK に対応しているゲーミングマウスの一覧です。モデル名やメーカーから検索できます。',
       searchPlaceholder: 'モデル名・メーカー・センサー名で検索...',
       searchClearAria: '検索キーワードをクリア',
       brandFilterLabel: 'メーカー',
@@ -2852,9 +2850,7 @@ export const translations: Record<Language, Translations> = {
       backToHome: 'Back',
       kicker: 'SUPPORTED HARDWARE',
       title: 'Supported Devices',
-      subtitle:
-        'Gaming mice supported natively over USB HID in MOUSE DECK. This directory updates automatically as new hardware is added.',
-      updatedAtPrefix: 'Updated',
+      subtitle: 'Browse gaming mice supported by MOUSE DECK by brand, model, or sensor.',
       searchPlaceholder: 'Search by model, brand, or sensor...',
       searchClearAria: 'Clear search query',
       brandFilterLabel: 'Brand',
