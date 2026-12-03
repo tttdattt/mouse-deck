@@ -6,7 +6,23 @@ interface CloudflareCacheStorage {
   default: Cache;
 }
 
+interface D1PreparedStatement {
+  bind(...values: unknown[]): D1PreparedStatement;
+  run(): Promise<unknown>;
+}
+
+interface D1DatabaseBinding {
+  prepare(query: string): D1PreparedStatement;
+}
+
+interface CloudflareRequestCf {
+  country?: string;
+  region?: string;
+  colo?: string;
+}
+
 interface Env {
+  DB?: D1DatabaseBinding;
   ASSETS: {
     fetch(request: Request): Promise<Response>;
   };
@@ -401,8 +417,97 @@ export default {
       );
     }
 
+function parseBrowser(ua: string): string {
+  if (/Edg\//i.test(ua)) return 'Edge';
+  if (/OPR\/|Opera/i.test(ua)) return 'Opera';
+  if (/Firefox\//i.test(ua)) return 'Firefox';
+  if (/Brave/i.test(ua)) return 'Brave';
+  if (/Chrome\//i.test(ua)) return 'Chrome';
+  if (/Safari\//i.test(ua)) return 'Safari';
+  return 'Other';
+}
+
+function parseOs(ua: string): string {
+  if (/Windows NT/i.test(ua)) return 'Windows';
+  if (/Android/i.test(ua)) return 'Android';
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS';
+  if (/Mac OS X|Macintosh/i.test(ua)) return 'macOS';
+  if (/Linux/i.test(ua)) return 'Linux';
+  return 'Other';
+}
+
+function parseLanguage(request: Request, url: URL, referer: string): string {
+  const qLang = url.searchParams.get('lang')?.trim().toLowerCase();
+  if (qLang === 'ja' || qLang === 'jp') return 'ja';
+  if (qLang === 'en') return 'en';
+  if (/\/jp(\/|$|\?)/i.test(referer)) return 'ja';
+  if (/\/en(\/|$|\?)/i.test(referer)) return 'en';
+  const accept = request.headers.get('accept-language') ?? '';
+  const primary = accept.split(',')[0]?.split(';')[0]?.trim().toLowerCase() ?? '';
+  if (!primary) return 'unknown';
+  return primary.split('-')[0]?.slice(0, 12) || 'unknown';
+}
+
+function parseRefererHost(referer: string): string {
+  if (!referer) return 'direct';
+  try {
+    const host = new URL(referer).hostname.toLowerCase().replace(/^www\./, '');
+    if (!host || host === 'mouse-deck.dr3ko.workers.dev') return 'site';
+    return host.slice(0, 80);
+  } catch {
+    return 'direct';
+  }
+}
+
+async function recordDownloadEvent(
+  env: Env,
+  request: Request,
+  url: URL,
+  info: LatestReleaseInfo | null
+): Promise<void> {
+  if (!env.DB) return;
+  try {
+    const cf = (request as Request & { cf?: CloudflareRequestCf }).cf;
+    const country = (cf?.country ?? 'unknown').slice(0, 16);
+    const region = (cf?.region ?? '').slice(0, 64);
+    const colo = (cf?.colo ?? '').slice(0, 16);
+    const referer = request.headers.get('referer') ?? '';
+    const ua = request.headers.get('user-agent') ?? '';
+    const lang = parseLanguage(request, url, referer);
+    const refererHost = parseRefererHost(referer);
+    const browser = parseBrowser(ua);
+    const os = parseOs(ua);
+    const version = (info?.version ?? 'unknown').slice(0, 32);
+    const assetName = (info?.assetName ?? 'MOUSE-DECK-latest-win-x64.exe').slice(0, 128);
+
+    await env.DB.prepare(
+      `INSERT INTO downloads (
+        received_at, version, asset_name, lang, country, region, colo, referer_host, browser, os
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        new Date().toISOString(),
+        version,
+        assetName,
+        lang,
+        country,
+        region,
+        colo,
+        refererHost,
+        browser,
+        os
+      )
+      .run();
+  } catch {
+    // Never fail user download if analytics insert fails
+  }
+}
+
     if (url.pathname === '/api/download/latest') {
       const info = await fetchLatestRelease(ctx);
+      if (request.method === 'GET') {
+        ctx.waitUntil(recordDownloadEvent(env, request, url, info));
+      }
       const target = info?.directAssetUrl ?? GITHUB_RELEASES_FALLBACK;
       return withSecurityHeaders(
         new Response(null, {
