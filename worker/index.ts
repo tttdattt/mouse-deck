@@ -246,28 +246,77 @@ async function fetchLatestRelease(ctx: WorkerExecutionContext): Promise<LatestRe
     }
   }
 
-  const res = await fetch(GITHUB_LATEST_API, {
-    headers: {
-      'User-Agent': 'MOUSE-DECK-Web/1.0',
-      Accept: 'application/vnd.github+json',
-    },
-  });
-  if (!res.ok) return null;
+  let info: LatestReleaseInfo | null = null;
 
-  const data = (await res.json()) as GitHubRelease;
-  const exe = (data.assets ?? []).find((a) => /\.exe$/i.test(a.name));
-  if (!data.tag_name || !exe?.browser_download_url) return null;
+  // Tier 1: GitHub Releases API (returns tag, exact asset name, size, direct download URL)
+  try {
+    const res = await fetch(GITHUB_LATEST_API, {
+      headers: {
+        'User-Agent': 'MOUSE-DECK-Web/1.0',
+        Accept: 'application/vnd.github+json',
+      },
+    });
+    if (res.ok) {
+      const data = (await res.json()) as GitHubRelease;
+      const exe = (data.assets ?? []).find((a) => /\.exe$/i.test(a.name));
+      if (data.tag_name && exe?.browser_download_url) {
+        info = {
+          version: data.tag_name,
+          tagName: data.tag_name,
+          assetName: exe.name,
+          size: exe.size,
+          sizeBytes: exe.size,
+          publishedAt: data.published_at ?? null,
+          downloadUrl: '/api/download/latest',
+          directAssetUrl: exe.browser_download_url,
+        };
+      }
+    }
+  } catch {
+    // Fall through to Tier 2
+  }
 
-  const info: LatestReleaseInfo = {
-    version: data.tag_name,
-    tagName: data.tag_name,
-    assetName: exe.name,
-    size: exe.size,
-    sizeBytes: exe.size,
-    publishedAt: data.published_at ?? null,
-    downloadUrl: '/api/download/latest',
-    directAssetUrl: exe.browser_download_url,
-  };
+  // Tier 2: GitHub web redirect (immune to GitHub REST API 60 req/hr unauthenticated rate limit)
+  if (!info) {
+    try {
+      const redir = await fetch(GITHUB_RELEASES_FALLBACK, {
+        redirect: 'manual',
+        headers: { 'User-Agent': 'MOUSE-DECK-Web/1.0' },
+      });
+      const loc = redir.headers.get('location') ?? '';
+      const match = loc.match(/\/releases\/tag\/(v?[^/?#]+)/i);
+      if (match?.[1]) {
+        const tag = match[1];
+        const assetName = `MOUSE-DECK-${tag}-win-x64.exe`;
+        const directAssetUrl = `https://github.com/tttdattt/mouse-deck/releases/download/${encodeURIComponent(tag)}/${assetName}`;
+        let size = 0;
+        try {
+          const head = await fetch(directAssetUrl, {
+            method: 'HEAD',
+            headers: { 'User-Agent': 'MOUSE-DECK-Web/1.0' },
+          });
+          const len = Number(head.headers.get('content-length') ?? '0');
+          if (Number.isFinite(len) && len > 0) size = len;
+        } catch {
+          // Size is optional
+        }
+        info = {
+          version: tag,
+          tagName: tag,
+          assetName,
+          size,
+          sizeBytes: size,
+          publishedAt: null,
+          downloadUrl: '/api/download/latest',
+          directAssetUrl,
+        };
+      }
+    } catch {
+      // Fall through
+    }
+  }
+
+  if (!info) return null;
 
   const toCache = new Response(JSON.stringify(info), {
     headers: {

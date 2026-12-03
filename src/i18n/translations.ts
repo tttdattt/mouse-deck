@@ -783,6 +783,12 @@ export interface Translations {
     carouselPrevAria: string;
     carouselNextAria: string;
     carouselDotAria: (index: number, total: number, label: string) => string;
+    carouselFullscreenOpen: string;
+    carouselFullscreenExit: string;
+    carouselFullscreenDialogAria: string;
+    carouselZoomInAria: string;
+    carouselZoomOutAria: string;
+    carouselZoomResetAria: string;
     screenshotFallbackTitle: string;
     screenshotFallbackSub: string;
     screenshotFallbackBtn: string;
@@ -1780,6 +1786,12 @@ export const translations: Record<Language, Translations> = {
       carouselPrevAria: '前の画面へ',
       carouselNextAria: '次の画面へ',
       carouselDotAria: (index, total, label) => `${label}（${index} / ${total}）を表示`,
+      carouselFullscreenOpen: '全画面で見る',
+      carouselFullscreenExit: '全画面を終了',
+      carouselFullscreenDialogAria: 'スクリーンショット全画面表示',
+      carouselZoomInAria: '拡大',
+      carouselZoomOutAria: '縮小',
+      carouselZoomResetAria: '倍率を 100% にリセット',
       screenshotFallbackTitle: 'ライブ UI デモをブラウザですぐ体験',
       screenshotFallbackSub:
         'DPI・ポーリングレート・ボタン割り当て・仮想 BMS ダッシュボードの操作感をそのまま確認できます。',
@@ -2807,6 +2819,12 @@ export const translations: Record<Language, Translations> = {
       carouselPrevAria: 'Previous screenshot',
       carouselNextAria: 'Next screenshot',
       carouselDotAria: (index, total, label) => `Show ${label} (${index} of ${total})`,
+      carouselFullscreenOpen: 'View fullscreen',
+      carouselFullscreenExit: 'Exit Fullscreen',
+      carouselFullscreenDialogAria: 'Fullscreen screenshot viewer',
+      carouselZoomInAria: 'Zoom in',
+      carouselZoomOutAria: 'Zoom out',
+      carouselZoomResetAria: 'Reset zoom to 100%',
       screenshotFallbackTitle: 'Explore the Live Interactive UI in Your Browser',
       screenshotFallbackSub:
         'Test DPI stages, polling rates, button remapping, and the Virtual BMS dashboard directly in the web demo.',

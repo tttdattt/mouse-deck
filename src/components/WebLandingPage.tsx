@@ -37,6 +37,30 @@ const SCREENSHOT_SLIDES = [
 
 const WHEEL_COOLDOWN_MS = 360;
 const WHEEL_DELTA_THRESHOLD = 18;
+const ZOOM_MIN = 1;
+const ZOOM_MAX = 3;
+const ZOOM_STEP = 0.25;
+
+function clampZoom(value: number): number {
+  const clamped = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, value));
+  return Math.round(clamped * 100) / 100;
+}
+
+function clampPanOffset(
+  x: number,
+  y: number,
+  zoom: number,
+  viewportW: number,
+  viewportH: number
+): { x: number; y: number } {
+  if (zoom <= 1) return { x: 0, y: 0 };
+  const maxX = Math.max(0, ((zoom - 1) * viewportW) / 2);
+  const maxY = Math.max(0, ((zoom - 1) * viewportH) / 2);
+  return {
+    x: Math.max(-maxX, Math.min(maxX, x)),
+    y: Math.max(-maxY, Math.min(maxY, y)),
+  };
+}
 
 function formatVersionLabel(raw: string): string {
   const trimmed = raw.trim();
@@ -230,10 +254,22 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   const [failedSlides, setFailedSlides] = useState<Record<string, boolean>>({});
   const [dragOffsetPx, setDragOffsetPx] = useState<number>(0);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false);
+  const [lightboxDragOffsetPx, setLightboxDragOffsetPx] = useState<number>(0);
+  const [isLightboxDragging, setIsLightboxDragging] = useState<boolean>(false);
+  const [lightboxZoom, setLightboxZoom] = useState<number>(1);
+  const [lightboxPan, setLightboxPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [isLightboxPanning, setIsLightboxPanning] = useState<boolean>(false);
   const [copiedDiscord, setCopiedDiscord] = useState<boolean>(false);
   const discordTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
   const carouselViewportRef = useRef<HTMLDivElement | null>(null);
+  const lightboxViewportRef = useRef<HTMLDivElement | null>(null);
+  const enteredNativeFullscreenRef = useRef<boolean>(false);
+  const lightboxZoomRef = useRef<number>(1);
+  lightboxZoomRef.current = lightboxZoom;
+  const lightboxPanRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  lightboxPanRef.current = lightboxPan;
   const dragStateRef = useRef<{
     active: boolean;
     pointerId: number | null;
@@ -251,6 +287,29 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     lastDx: 0,
     axisLocked: 'none',
   });
+  const lightboxDragRef = useRef<{
+    active: boolean;
+    mode: 'swipe' | 'pan';
+    pointerId: number | null;
+    startX: number;
+    startY: number;
+    startPanX: number;
+    startPanY: number;
+    startTime: number;
+    lastDx: number;
+    axisLocked: 'none' | 'x' | 'y';
+  }>({
+    active: false,
+    mode: 'swipe',
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    startPanX: 0,
+    startPanY: 0,
+    startTime: 0,
+    lastDx: 0,
+    axisLocked: 'none',
+  });
   const wheelStateRef = useRef<{
     lastNavAt: number;
     accum: number;
@@ -262,6 +321,14 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   });
 
   const slideCount = SCREENSHOT_SLIDES.length;
+
+  const resetLightboxTransform = useCallback(() => {
+    setLightboxZoom(1);
+    setLightboxPan({ x: 0, y: 0 });
+    setIsLightboxPanning(false);
+    setIsLightboxDragging(false);
+    setLightboxDragOffsetPx(0);
+  }, []);
 
   const goToSlide = useCallback(
     (index: number) => {
@@ -284,6 +351,17 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
       mountedRef.current = false;
       if (discordTimerRef.current !== null) {
         window.clearTimeout(discordTimerRef.current);
+      }
+      if (enteredNativeFullscreenRef.current && document.fullscreenElement) {
+        enteredNativeFullscreenRef.current = false;
+        try {
+          const result = document.exitFullscreen?.();
+          if (result && typeof result.catch === 'function') {
+            result.catch(() => {});
+          }
+        } catch {
+          // Ignore unmount exit errors
+        }
       }
     };
   }, []);
@@ -444,6 +522,366 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
       }
     },
     [goNextSlide, goPrevSlide, goToSlide, slideCount]
+  );
+
+  const applyLightboxZoom = useCallback(
+    (nextZoomRaw: number, focalOffset?: { x: number; y: number }) => {
+      const nextZoom = clampZoom(nextZoomRaw);
+      const vw = lightboxViewportRef.current?.clientWidth || window.innerWidth || 1280;
+      const vh = lightboxViewportRef.current?.clientHeight || window.innerHeight || 720;
+
+      setLightboxZoom(nextZoom);
+      if (nextZoom <= 1) {
+        setLightboxPan({ x: 0, y: 0 });
+        return;
+      }
+
+      setLightboxPan((prev) => {
+        if (focalOffset) {
+          return clampPanOffset(focalOffset.x, focalOffset.y, nextZoom, vw, vh);
+        }
+        return clampPanOffset(prev.x, prev.y, nextZoom, vw, vh);
+      });
+    },
+    []
+  );
+
+  const handleZoomStep = useCallback(
+    (direction: 1 | -1) => {
+      const current = lightboxZoomRef.current;
+      const snapped =
+        direction > 0
+          ? Math.floor((current + 0.001) / ZOOM_STEP) * ZOOM_STEP + ZOOM_STEP
+          : Math.ceil((current - 0.001) / ZOOM_STEP) * ZOOM_STEP - ZOOM_STEP;
+      applyLightboxZoom(snapped);
+    },
+    [applyLightboxZoom]
+  );
+
+  const openLightbox = useCallback(() => {
+    resetLightboxTransform();
+    setIsLightboxOpen(true);
+
+    try {
+      const el = document.documentElement;
+      if (el && typeof el.requestFullscreen === 'function' && !document.fullscreenElement) {
+        const result = el.requestFullscreen();
+        if (result && typeof result.then === 'function') {
+          result
+            .then(() => {
+              if (mountedRef.current) {
+                enteredNativeFullscreenRef.current = true;
+              }
+            })
+            .catch(() => {
+              enteredNativeFullscreenRef.current = false;
+            });
+        }
+      }
+    } catch {
+      enteredNativeFullscreenRef.current = false;
+    }
+  }, [resetLightboxTransform]);
+
+  const closeLightbox = useCallback(() => {
+    setIsLightboxOpen(false);
+    resetLightboxTransform();
+    enteredNativeFullscreenRef.current = false;
+
+    try {
+      if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+        const result = document.exitFullscreen();
+        if (result && typeof result.catch === 'function') {
+          result.catch(() => {});
+        }
+      }
+    } catch {
+      // Ignore fullscreen exit errors
+    }
+  }, [resetLightboxTransform]);
+
+  // Reset zoom and pan whenever active slide changes
+  useEffect(() => {
+    resetLightboxTransform();
+  }, [activeSlide, resetLightboxTransform]);
+
+  // Close lightbox automatically if user exits native browser fullscreen via Escape
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+
+    const handleFullscreenChange = () => {
+      if (enteredNativeFullscreenRef.current && !document.fullscreenElement) {
+        enteredNativeFullscreenRef.current = false;
+        setIsLightboxOpen(false);
+        resetLightboxTransform();
+      }
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, [isLightboxOpen, resetLightboxTransform]);
+
+  // Lock background page scroll & handle keyboard controls while fullscreen lightbox is open
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeLightbox();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goPrevSlide();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goNextSlide();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goToSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goToSlide(slideCount - 1);
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        handleZoomStep(1);
+      } else if (e.key === '-') {
+        e.preventDefault();
+        handleZoomStep(-1);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        resetLightboxTransform();
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleGlobalKeyDown);
+    };
+  }, [
+    isLightboxOpen,
+    closeLightbox,
+    goNextSlide,
+    goPrevSlide,
+    goToSlide,
+    slideCount,
+    handleZoomStep,
+    resetLightboxTransform,
+  ]);
+
+  // Mouse wheel zoom (vertical) & horizontal swipe slide change (when zoom === 1) inside fullscreen lightbox
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+    const el = lightboxViewportRef.current;
+    if (!el) return;
+
+    const handleLightboxWheel = (e: WheelEvent) => {
+      e.preventDefault();
+
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+      const currentZoom = lightboxZoomRef.current;
+
+      // Shift+wheel or dominant horizontal gesture
+      if (e.shiftKey || (absX > absY && absX > 4)) {
+        const horizontalDelta = e.shiftKey ? e.deltaY : e.deltaX;
+        if (currentZoom > 1) {
+          const vw = el.clientWidth || window.innerWidth || 1280;
+          const vh = el.clientHeight || window.innerHeight || 720;
+          setLightboxPan((prev) =>
+            clampPanOffset(prev.x - horizontalDelta, prev.y, currentZoom, vw, vh)
+          );
+          return;
+        }
+
+        const now = performance.now();
+        const wheelState = wheelStateRef.current;
+        if (now - wheelState.lastEventAt > 240) {
+          wheelState.accum = 0;
+        }
+        wheelState.lastEventAt = now;
+
+        if (now - wheelState.lastNavAt < WHEEL_COOLDOWN_MS) {
+          return;
+        }
+
+        wheelState.accum += horizontalDelta;
+        if (Math.abs(wheelState.accum) >= WHEEL_DELTA_THRESHOLD) {
+          const direction = wheelState.accum > 0 ? 1 : -1;
+          wheelState.accum = 0;
+          wheelState.lastNavAt = now;
+          if (direction > 0) {
+            goNextSlide();
+          } else {
+            goPrevSlide();
+          }
+        }
+        return;
+      }
+
+      // Vertical wheel smoothly zooms in / out
+      if (absY > 0) {
+        const deltaZoom =
+          absY >= 50
+            ? e.deltaY < 0
+              ? ZOOM_STEP
+              : -ZOOM_STEP
+            : Math.max(-ZOOM_STEP, Math.min(ZOOM_STEP, -e.deltaY * 0.004));
+        applyLightboxZoom(currentZoom + deltaZoom);
+      }
+    };
+
+    el.addEventListener('wheel', handleLightboxWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleLightboxWheel);
+  }, [isLightboxOpen, goNextSlide, goPrevSlide, applyLightboxZoom]);
+
+  const handleLightboxPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if ((e.target as HTMLElement | null)?.closest('button')) return;
+
+    const isZoomed = lightboxZoomRef.current > 1;
+    lightboxDragRef.current = {
+      active: true,
+      mode: isZoomed ? 'pan' : 'swipe',
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startPanX: lightboxPanRef.current.x,
+      startPanY: lightboxPanRef.current.y,
+      startTime: performance.now(),
+      lastDx: 0,
+      axisLocked: 'none',
+    };
+
+    if (isZoomed) {
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore capture errors
+      }
+      setIsLightboxPanning(true);
+    }
+  }, []);
+
+  const handleLightboxPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = lightboxDragRef.current;
+    if (!drag.active || drag.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+
+    if (drag.mode === 'pan') {
+      const vw = lightboxViewportRef.current?.clientWidth || window.innerWidth || 1280;
+      const vh = lightboxViewportRef.current?.clientHeight || window.innerHeight || 720;
+      setLightboxPan(
+        clampPanOffset(drag.startPanX + dx, drag.startPanY + dy, lightboxZoomRef.current, vw, vh)
+      );
+      return;
+    }
+
+    if (drag.axisLocked === 'none') {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        drag.axisLocked = 'x';
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore capture errors
+        }
+        setIsLightboxDragging(true);
+      } else {
+        drag.axisLocked = 'y';
+        drag.active = false;
+        return;
+      }
+    }
+
+    if (drag.axisLocked === 'x') {
+      drag.lastDx = dx;
+      setLightboxDragOffsetPx(dx);
+    }
+  }, []);
+
+  const finishLightboxDrag = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const drag = lightboxDragRef.current;
+      if (!drag.active || drag.pointerId !== e.pointerId) return;
+
+      const mode = drag.mode;
+      const wasHorizontal = drag.axisLocked === 'x';
+      const dx = drag.lastDx;
+      const elapsed = performance.now() - drag.startTime;
+
+      lightboxDragRef.current = {
+        active: false,
+        mode: 'swipe',
+        pointerId: null,
+        startX: 0,
+        startY: 0,
+        startPanX: 0,
+        startPanY: 0,
+        startTime: 0,
+        lastDx: 0,
+        axisLocked: 'none',
+      };
+
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
+
+      if (mode === 'pan') {
+        setIsLightboxPanning(false);
+        return;
+      }
+
+      if (wasHorizontal) {
+        setIsLightboxDragging(false);
+        setLightboxDragOffsetPx(0);
+
+        const viewportWidth = lightboxViewportRef.current?.clientWidth || window.innerWidth || 960;
+        const distanceThreshold = Math.min(72, viewportWidth * 0.12);
+        const isQuickFlick = Math.abs(dx) >= 28 && elapsed < 220;
+
+        if (Math.abs(dx) >= distanceThreshold || isQuickFlick) {
+          if (dx < 0) {
+            goNextSlide();
+          } else {
+            goPrevSlide();
+          }
+        }
+      }
+    },
+    [goNextSlide, goPrevSlide]
+  );
+
+  const handleLightboxDoubleClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if ((e.target as HTMLElement | null)?.closest('button')) return;
+
+      if (lightboxZoomRef.current > 1) {
+        applyLightboxZoom(1);
+        return;
+      }
+
+      const rect = lightboxViewportRef.current?.getBoundingClientRect();
+      if (rect) {
+        const offsetX = rect.width / 2 - (e.clientX - rect.left);
+        const offsetY = rect.height / 2 - (e.clientY - rect.top);
+        applyLightboxZoom(2, { x: offsetX, y: offsetY });
+      } else {
+        applyLightboxZoom(2);
+      }
+    },
+    [applyLightboxZoom]
   );
 
   // Fetch latest release version & file size from /api/latest-release with graceful fallback
@@ -676,12 +1114,41 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                 </AnimatePresence>
               </div>
 
-              <div
-                data-testid="landing-carousel-counter"
-                className="font-mono text-[11px] tabular-nums text-[#71717A] whitespace-nowrap shrink-0"
-              >
-                <span className="text-[#F4F4F6]">{activeSlide + 1}</span>
-                <span> / {slideCount}</span>
+              <div className="flex items-center gap-2.5 shrink-0">
+                <div
+                  data-testid="landing-carousel-counter"
+                  className="font-mono text-[11px] tabular-nums text-[#71717A] whitespace-nowrap shrink-0"
+                >
+                  <span className="text-[#F4F4F6]">{activeSlide + 1}</span>
+                  <span> / {slideCount}</span>
+                </div>
+
+                <span className="w-px h-3.5 bg-white/[0.1] shrink-0" aria-hidden="true" />
+
+                <button
+                  type="button"
+                  data-testid="landing-carousel-fullscreen-btn"
+                  title={t.webLanding.carouselFullscreenOpen}
+                  aria-label={t.webLanding.carouselFullscreenOpen}
+                  onClick={openLightbox}
+                  className="w-6 h-6 flex items-center justify-center text-[#A1A1AA] hover:text-[#FF5500] transition-[color,transform] duration-150 active:scale-[0.94] cursor-pointer shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                    className="shrink-0"
+                  >
+                    <path
+                      d="M10 2.5H13.5V6M13.5 2.5L9.5 6.5M6 13.5H2.5V10M2.5 13.5L6.5 9.5"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="square"
+                    />
+                  </svg>
+                </button>
               </div>
             </div>
 
@@ -1033,6 +1500,314 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
           </div>
         </div>
       </footer>
+
+      {/* True Fullscreen Screenshot Lightbox Overlay */}
+      <AnimatePresence>
+        {isLightboxOpen && (
+          <motion.div
+            key="landing-screenshot-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.webLanding.carouselFullscreenDialogAria}
+            data-testid="landing-screenshot-lightbox"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+            className="fixed inset-0 z-50 w-screen h-screen bg-[#09090B] overflow-hidden select-none"
+          >
+            {/* Edge-to-Edge Fullscreen Image Viewport */}
+            <motion.div
+              ref={lightboxViewportRef}
+              data-testid="landing-lightbox-viewport"
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+              onPointerDown={handleLightboxPointerDown}
+              onPointerMove={handleLightboxPointerMove}
+              onPointerUp={finishLightboxDrag}
+              onPointerCancel={finishLightboxDrag}
+              onDoubleClick={handleLightboxDoubleClick}
+              className="fixed inset-0 w-screen h-screen overflow-hidden touch-none cursor-grab active:cursor-grabbing"
+            >
+              <div
+                style={{
+                  transform: `translate3d(${lightboxDragOffsetPx}px, 0, 0)`,
+                  transition: isLightboxDragging
+                    ? 'none'
+                    : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+                className="w-full h-full will-change-transform"
+              >
+                <motion.div
+                  className="flex w-full h-full will-change-transform"
+                  animate={{ x: `${-activeSlide * 100}%` }}
+                  transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                >
+                  {SCREENSHOT_SLIDES.map((slide, idx) => {
+                    const slideKey = `${lang}:${slide.id}`;
+                    const slideLabel = t.header.tabs[slide.tabKey];
+                    const slideSrc = `/screenshots/${lang}/${slide.id}.png`;
+                    const isFailed = Boolean(failedSlides[slideKey]);
+                    const isCurrent = idx === activeSlide;
+
+                    return (
+                      <div
+                        key={`lb-slide-${slide.id}`}
+                        className="w-screen h-screen shrink-0 flex items-center justify-center overflow-hidden"
+                      >
+                        <div
+                          style={
+                            isCurrent
+                              ? {
+                                  transform: `translate3d(${lightboxPan.x}px, ${lightboxPan.y}px, 0) scale(${lightboxZoom})`,
+                                  transition: isLightboxPanning
+                                    ? 'none'
+                                    : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+                                }
+                              : undefined
+                          }
+                          className="w-full h-full flex items-center justify-center will-change-transform"
+                        >
+                          {!isFailed ? (
+                            <img
+                              key={`lb-img-${slideSrc}`}
+                              src={slideSrc}
+                              alt={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                              draggable={false}
+                              onError={() =>
+                                setFailedSlides((prev) =>
+                                  prev[slideKey] ? prev : { ...prev, [slideKey]: true }
+                                )
+                              }
+                              className="w-full h-full object-contain block pointer-events-none select-none"
+                            />
+                          ) : (
+                            <div
+                              data-testid={`landing-lightbox-fallback-${slide.id}`}
+                              className="w-[88vw] max-w-[1120px] aspect-[16/10] max-h-[82vh] border border-white/[0.1] bg-[#111113] flex flex-col items-center justify-center gap-2.5 px-6 text-center select-none pointer-events-none"
+                            >
+                              <span className="font-mono text-xs tracking-[0.2em] text-[#71717A] uppercase">
+                                MOUSE DECK · {releaseMeta.version}
+                              </span>
+                              <span className="text-base font-medium text-[#A1A1AA]">
+                                {slideLabel}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </motion.div>
+              </div>
+            </motion.div>
+
+            {/* Floating Top-Left Brand & Screen Label */}
+            <div className="fixed top-4 left-4 sm:top-5 sm:left-5 z-20 h-9 px-3.5 bg-[#111113]/85 backdrop-blur-sm border border-white/[0.12] flex items-center gap-2 font-mono text-xs text-[#8E8E96] pointer-events-none">
+              <span className="w-1.5 h-1.5 bg-[#FF5500] shrink-0" aria-hidden="true" />
+              <span className="shrink-0">MOUSE DECK</span>
+              <span className="text-white/20 shrink-0">/</span>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={`lb-${lang}-${currentSlide.id}`}
+                  data-testid="landing-lightbox-slide-label"
+                  initial={{ opacity: 0, y: 2 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -2 }}
+                  transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
+                  className="font-sans text-xs font-medium text-[#F4F4F6] whitespace-nowrap"
+                >
+                  {currentSlideLabel}
+                </motion.span>
+              </AnimatePresence>
+            </div>
+
+            {/* Floating Top-Right Slide Counter */}
+            <div
+              data-testid="landing-lightbox-counter"
+              className="fixed top-4 right-4 sm:top-5 sm:right-5 z-20 h-9 px-3.5 bg-[#111113]/85 backdrop-blur-sm border border-white/[0.12] flex items-center font-mono text-xs tabular-nums text-[#71717A] whitespace-nowrap pointer-events-none"
+            >
+              <span className="text-[#F4F4F6]">{activeSlide + 1}</span>
+              <span> / {slideCount}</span>
+            </div>
+
+            {/* Floating Left Edge Arrow */}
+            <button
+              type="button"
+              data-testid="landing-lightbox-prev"
+              aria-label={t.webLanding.carouselPrevAria}
+              onClick={goPrevSlide}
+              className="fixed left-4 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-[#111113]/85 backdrop-blur-sm border border-white/[0.14] text-[#E4E4E7] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0"
+              >
+                <path
+                  d="M10 3.5L5.5 8L10 12.5"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="square"
+                />
+              </svg>
+            </button>
+
+            {/* Floating Right Edge Arrow */}
+            <button
+              type="button"
+              data-testid="landing-lightbox-next"
+              aria-label={t.webLanding.carouselNextAria}
+              onClick={goNextSlide}
+              className="fixed right-4 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-[#111113]/85 backdrop-blur-sm border border-white/[0.14] text-[#E4E4E7] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0"
+              >
+                <path
+                  d="M6 3.5L10.5 8L6 12.5"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="square"
+                />
+              </svg>
+            </button>
+
+            {/* Floating Bottom Center Dot Indicators */}
+            <div className="fixed bottom-16 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 h-9 px-3 bg-[#111113]/85 backdrop-blur-sm border border-white/[0.12] flex items-center justify-center gap-1.5">
+              {SCREENSHOT_SLIDES.map((slide, idx) => {
+                const isActive = idx === activeSlide;
+                const slideLabel = t.header.tabs[slide.tabKey];
+                return (
+                  <button
+                    key={`lb-dot-${slide.id}`}
+                    type="button"
+                    data-testid={`landing-lightbox-dot-${idx}`}
+                    aria-label={t.webLanding.carouselDotAria(idx + 1, slideCount, slideLabel)}
+                    aria-current={isActive ? 'true' : undefined}
+                    onClick={() => goToSlide(idx)}
+                    className="group py-2 px-1 flex items-center justify-center cursor-pointer focus-visible:outline-none"
+                  >
+                    <span
+                      className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 ${
+                        isActive
+                          ? 'w-6 bg-[#FF5500]'
+                          : 'w-1.5 bg-white/25 group-hover:bg-white/50 group-focus-visible:bg-white/75'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Floating Bottom-Right Control Bar (Zoom Out / % Reset / Zoom In | Exit Fullscreen Icon Only) */}
+            <div
+              data-testid="landing-lightbox-controls"
+              className="fixed bottom-5 right-5 z-20 h-9 bg-[#111113]/90 backdrop-blur-sm border border-white/[0.14] flex items-center shadow-2xl"
+            >
+              <button
+                type="button"
+                data-testid="landing-lightbox-zoom-out"
+                title={t.webLanding.carouselZoomOutAria}
+                aria-label={t.webLanding.carouselZoomOutAria}
+                disabled={lightboxZoom <= ZOOM_MIN}
+                onClick={() => handleZoomStep(-1)}
+                className="w-9 h-9 flex items-center justify-center text-[#D4D4D8] hover:text-[#FF5500] hover:bg-white/[0.04] disabled:text-[#52525B] disabled:hover:text-[#52525B] disabled:hover:bg-transparent disabled:cursor-not-allowed transition-[color,background-color,transform] duration-150 active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <path
+                    d="M3.5 8H12.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="square"
+                  />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                data-testid="landing-lightbox-zoom-reset"
+                title={t.webLanding.carouselZoomResetAria}
+                aria-label={t.webLanding.carouselZoomResetAria}
+                onClick={resetLightboxTransform}
+                className="h-9 min-w-[50px] px-2 flex items-center justify-center font-mono text-[11px] tabular-nums text-[#E4E4E7] hover:text-[#FF5500] hover:bg-white/[0.04] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                {Math.round(lightboxZoom * 100)}%
+              </button>
+
+              <button
+                type="button"
+                data-testid="landing-lightbox-zoom-in"
+                title={t.webLanding.carouselZoomInAria}
+                aria-label={t.webLanding.carouselZoomInAria}
+                disabled={lightboxZoom >= ZOOM_MAX}
+                onClick={() => handleZoomStep(1)}
+                className="w-9 h-9 flex items-center justify-center text-[#D4D4D8] hover:text-[#FF5500] hover:bg-white/[0.04] disabled:text-[#52525B] disabled:hover:text-[#52525B] disabled:hover:bg-transparent disabled:cursor-not-allowed transition-[color,background-color,transform] duration-150 active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <path
+                    d="M8 3.5V12.5M3.5 8H12.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="square"
+                  />
+                </svg>
+              </button>
+
+              <span className="w-px h-5 bg-white/[0.12] shrink-0" aria-hidden="true" />
+
+              <button
+                type="button"
+                data-testid="landing-lightbox-exit-btn"
+                title={t.webLanding.carouselFullscreenExit}
+                aria-label={t.webLanding.carouselFullscreenExit}
+                onClick={closeLightbox}
+                className="w-9 h-9 flex items-center justify-center text-[#E4E4E7] hover:text-[#FF5500] hover:bg-white/[0.04] transition-[color,background-color,transform] duration-150 active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <path
+                    d="M6 2.5V6H2.5M6 6L2.2 2.2M10 13.5V10H13.5M10 10L13.8 13.8"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="square"
+                  />
+                </svg>
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
