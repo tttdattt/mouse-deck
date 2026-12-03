@@ -36,6 +36,12 @@ fn last_compx_kind_lock() -> &'static Mutex<Option<(u16, u16, &'static str)>> {
     LAST_RESOLVED_COMPX_KIND.get_or_init(|| Mutex::new(None))
 }
 
+pub fn clear_cached_compx_kind() {
+    if let Ok(mut g) = last_compx_kind_lock().lock() {
+        *g = None;
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct CompxDeviceInfo {
     pub vid: u16,
@@ -674,6 +680,15 @@ impl CompxHidClient {
 
     pub fn set_active_dpi_stage(&self, idx: usize) -> Result<(), String> {
         self.write_eeprom_pair(0x04, (idx.min(4)) as u8)
+    }
+
+    pub fn set_lod(&self, lod: &str) -> Result<(), String> {
+        let lod_code = match lod {
+            "0.7mm" => 3,
+            "2mm" => 2,
+            _ => 1,
+        };
+        self.write_eeprom_pair(0x0A, lod_code)
     }
 
     pub fn read_profile_config(&self, spec: &crate::mouse_specs::MouseSpec) -> ProfileConfig {

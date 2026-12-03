@@ -9,22 +9,34 @@
   "sensor": "PAW3395",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
-  "officialMaxHours1000Hz": 80.0,
-  "communityMaxHours1000Hz": 80.0,
-  "maxHoursAt100Pct": 90.0,
+  "officialMaxHours1000Hz": 80,
+  "communityMaxHours1000Hz": 80,
+  "maxHoursAt100Pct": 90,
   "hoursByHz": {
-    "125": 90.0,
-    "250": 90.0,
-    "500": 85.0,
-    "1000": 80.0,
-    "2000": 45.0,
-    "4000": 24.0
+    "125": 90,
+    "250": 90,
+    "500": 85,
+    "1000": 80,
+    "2000": 45,
+    "4000": 24
   },
   "typicalFullChargeMinutes": 70,
   "maxPollingHzWireless": 4000,
   "maxPollingHzWired": 1000,
-  "wirelessPollingRates": [125, 250, 500, 1000, 2000, 4000],
-  "wiredPollingRates": [125, 250, 500, 1000],
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
   "minDpi": 50,
   "maxDpi": 26000,
   "dpiStep": 50,
@@ -33,23 +45,46 @@
   "supportsHyperMode": false,
   "supports20kFps": false,
   "supportsLod": true,
-  "lodOptions": ["1mm", "2mm"],
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
   "debounceMinMs": 0,
   "debounceMaxMs": 15,
   "debounceStepMs": 1,
-  "sleepTimeOptions": ["10s", "30s", "1min", "5min", "10min", "30min"],
+  "sleepTimeOptions": [
+    "10s",
+    "30s",
+    "1min",
+    "5min",
+    "10min",
+    "30min"
+  ],
   "supportsRippleControl": true,
   "supportsAngleSnap": true,
   "supportsMotionSync": true,
   "supportsAngleTune": false,
-  "supportsBottomDpiSwitch": false,
-  "bottomDpiOptions": [],
-  "assignableCategories": ["Mouse", "XClick", "Keyboard", "Media", "ShortCut", "DPI", "Disable"],
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiOptions": [
+    "DPILoop",
+    "PollingRate",
+    "LOD"
+  ],
+  "assignableCategories": [
+    "Mouse",
+    "XClick",
+    "Keyboard",
+    "Media",
+    "ShortCut",
+    "DPI",
+    "Disable"
+  ],
   "supportsOnboardMacros": false,
   "onboardMacroSlots": 0,
   "profileCount": 3,
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "NORDIC Official Config (MID=1/9) + TechPowerUp Teardown (300 mAh)",
-  "notes": "LAMZU Atlantis OG V2 PRO / 4K / Nordic-R'lyeh (3554:F50F/F50D/F510, MID=1/9, CompX Report-8)."
+  "notes": "LAMZU Atlantis OG V2 PRO / 4K / Nordic-R'lyeh (3554:F50F/F50D/F510, MID=1/9, CompX Report-8).",
+  "bottomDpiMode": "software"
 }

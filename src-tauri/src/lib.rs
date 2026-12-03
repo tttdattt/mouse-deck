@@ -491,6 +491,11 @@ pub fn run() {
                     pr_restore_wait_ticks = pr_restore_wait_ticks.saturating_sub(1);
                     profile_sync_wait_ticks = profile_sync_wait_ticks.saturating_sub(1);
 
+                    // Respect explicit user disconnect latch until the user clicks Connect (get_hub_state).
+                    if app_handle.state::<AppState>().is_user_disconnected() {
+                        continue;
+                    }
+
                     let (dev_kind, any_dongle, any_wired) = commands::detect_any_connected_hardware();
                     let curr_device_kind = dev_kind.map(|s| s.to_string());
                     let device_swapped = curr_device_kind != prev_device_kind
@@ -591,6 +596,81 @@ pub fn run() {
                                         .and_then(|p| *p)
                                         .unwrap_or(1);
                                     let idx = stage_1based.saturating_sub(1) as usize;
+                                    let x11_spec = crate::mouse_specs::get_spec_for_device("attack-shark-x11");
+                                    let prev_stage_idx = state
+                                        .shared_active_stage
+                                        .lock()
+                                        .ok()
+                                        .and_then(|s| *s)
+                                        .filter(|(p, _)| *p == pid)
+                                        .map(|(_, st)| st.saturating_sub(1) as usize);
+                                    let soft_action = if x11_spec.effective_bottom_dpi_mode() == Some("software")
+                                        && !state.is_in_write_cooldown(Duration::from_millis(600))
+                                    {
+                                        state
+                                            .last_synced_profiles
+                                            .lock()
+                                            .ok()
+                                            .and_then(|m| m.get(&pid).cloned())
+                                            .filter(|p| {
+                                                p.stage_count >= 2
+                                                    && p.buttons.btn_dpi != "DPILoop"
+                                                    && prev_stage_idx.map(|pi| pi != idx).unwrap_or(false)
+                                            })
+                                    } else {
+                                        None
+                                    };
+
+                                    if let Some(mut prof) = soft_action {
+                                        let revert_idx = prev_stage_idx.unwrap_or(0).min(prof.stage_count.saturating_sub(1) as usize);
+                                        prof.active_stage_index = revert_idx;
+                                        let mut handled = false;
+                                        let mut osd_msg: Option<(String, String, [u8; 3])> = None;
+                                        let is_ja = state.settings.lock().map(|s| s.language == "ja").unwrap_or(false);
+                                        if let Ok(xg) = state.x11_client.lock() {
+                                            if let Some(xc) = xg.as_ref() {
+                                                let _ = xc.set_dpi_profile(&prof);
+                                                if prof.buttons.btn_dpi == "PollingRate" {
+                                                    let rates: &[u16] = match x11_mode {
+                                                        ConnectionMode::Wireless24G => &x11_spec.wireless_polling_rates,
+                                                        ConnectionMode::Wired => &x11_spec.wired_polling_rates,
+                                                    };
+                                                    let cur_hz = match x11_mode {
+                                                        ConnectionMode::Wireless24G => prof.performance.polling_rate_wireless,
+                                                        ConnectionMode::Wired => prof.performance.polling_rate_wired,
+                                                    };
+                                                    let next_hz = next_cycle_u16(rates, cur_hz, 1000);
+                                                    if xc.set_polling_rate_hz(pid, next_hz).is_ok() {
+                                                        prof.performance.polling_rate_wireless = next_hz;
+                                                        prof.performance.polling_rate_wired = next_hz;
+                                                        if x11_mode == ConnectionMode::Wireless24G {
+                                                            state.remember_wireless_polling_rate(pid, next_hz);
+                                                        }
+                                                        let title = if is_ja { "ポーリングレート" } else { "Polling Rate" };
+                                                        osd_msg = Some((title.to_string(), format!("{next_hz} Hz"), [255, 85, 0]));
+                                                        handled = true;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if handled {
+                                            state.mark_user_write();
+                                            bms::sync_active_profile_to_bms(&prof, x11_mode);
+                                            if let Ok(mut map) = state.last_synced_profiles.lock() {
+                                                map.insert(pid, prof.clone());
+                                            }
+                                            if let Some(s) = state.settings.lock().ok().map(|s| s.clone()) {
+                                                if let Some((t, v, rgb)) = osd_msg {
+                                                    osd_overlay::show_osd(s.osd_enabled, &t, &v, rgb);
+                                                }
+                                                let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
+                                                refresh_tray_appearance(&app_handle, &s, tel_opt.as_ref());
+                                            }
+                                            let _ = app_handle.emit("profile-updated", &prof);
+                                            continue;
+                                        }
+                                    }
+
                                     let mut clamped_idx = idx;
                                     let mut osd_info: Option<(u16, usize)> = None;
                                     if let Ok(mut map) = state.last_synced_profiles.lock() {
@@ -739,7 +819,7 @@ pub fn run() {
                     }
 
                     // CompX / BK LAMZU polling path (NORDIC 4K, CRYSTAL WIRELESS 8K, BK Atlantis)
-                    if let (Some(_compx_kind), compx_dongle, compx_wired) =
+                    if let (Some(compx_kind), compx_dongle, compx_wired) =
                         crate::compx_protocol::CompxHidClient::detect_connected_compx_device()
                     {
                         if compx_dongle || compx_wired {
@@ -749,6 +829,8 @@ pub fn run() {
                             } else {
                                 crate::hid_protocol::ConnectionMode::Wireless24G
                             };
+                            let mut compx_stage_now: Option<usize> = None;
+                            let mut compx_resolved_kind = compx_kind.to_string();
                             let bat_res = if let Ok(mut cg) = state.compx_client.lock() {
                                 let need = match cg.as_ref() {
                                     None => true,
@@ -760,10 +842,143 @@ pub fn run() {
                                     )
                                     .ok();
                                 }
-                                cg.as_ref().and_then(|c| c.get_battery())
+                                if let Some(c) = cg.as_ref() {
+                                    if !c.info.device_kind.is_empty() {
+                                        compx_resolved_kind = c.info.device_kind.clone();
+                                    }
+                                    if !state.is_in_write_cooldown(Duration::from_millis(600)) {
+                                        compx_stage_now = Some(c.get_active_dpi_stage());
+                                    }
+                                    c.get_battery()
+                                } else {
+                                    None
+                                }
                             } else {
                                 None
                             };
+
+                            // Software bottom-DPI emulation & live DPI sync for CompX/BK
+                            if let Some(hw_idx) = compx_stage_now {
+                                let pid = state
+                                    .last_synced_active_profile
+                                    .lock()
+                                    .ok()
+                                    .and_then(|p| *p)
+                                    .unwrap_or(1);
+                                let prev_idx = state
+                                    .shared_active_stage
+                                    .lock()
+                                    .ok()
+                                    .and_then(|s| *s)
+                                    .filter(|(p, _)| *p == pid)
+                                    .map(|(_, st)| st.saturating_sub(1) as usize);
+                                if let Some(pi) = prev_idx {
+                                    if pi != hw_idx {
+                                        let cspec = crate::mouse_specs::get_spec_for_device(&compx_resolved_kind);
+                                        let cached_prof = state
+                                            .last_synced_profiles
+                                            .lock()
+                                            .ok()
+                                            .and_then(|m| m.get(&pid).cloned());
+                                        if let Some(mut prof) = cached_prof {
+                                            let is_ja = state.settings.lock().map(|s| s.language == "ja").unwrap_or(false);
+                                            if cspec.effective_bottom_dpi_mode() == Some("software")
+                                                && prof.stage_count >= 2
+                                                && prof.buttons.btn_dpi != "DPILoop"
+                                            {
+                                                let mut handled = false;
+                                                let mut osd_msg: Option<(String, String, [u8; 3])> = None;
+                                                if let Ok(cg) = state.compx_client.lock() {
+                                                    if let Some(cc) = cg.as_ref() {
+                                                        let _ = cc.set_active_dpi_stage(pi);
+                                                        match prof.buttons.btn_dpi.as_str() {
+                                                            "PollingRate" => {
+                                                                let rates: &[u16] = match target_mode {
+                                                                    ConnectionMode::Wireless24G => &cspec.wireless_polling_rates,
+                                                                    ConnectionMode::Wired => &cspec.wired_polling_rates,
+                                                                };
+                                                                let cur_hz = match target_mode {
+                                                                    ConnectionMode::Wireless24G => prof.performance.polling_rate_wireless,
+                                                                    ConnectionMode::Wired => prof.performance.polling_rate_wired,
+                                                                };
+                                                                let next_hz = next_cycle_u16(rates, cur_hz, 1000);
+                                                                if cc.set_polling_rate_hz(next_hz).is_ok() {
+                                                                    match target_mode {
+                                                                        ConnectionMode::Wireless24G => {
+                                                                            prof.performance.polling_rate_wireless = next_hz;
+                                                                            state.remember_wireless_polling_rate(pid, next_hz);
+                                                                        }
+                                                                        ConnectionMode::Wired => {
+                                                                            prof.performance.polling_rate_wired = next_hz;
+                                                                        }
+                                                                    }
+                                                                    let title = if is_ja { "ポーリングレート" } else { "Polling Rate" };
+                                                                    osd_msg = Some((title.to_string(), format!("{next_hz} Hz"), [255, 85, 0]));
+                                                                    handled = true;
+                                                                }
+                                                            }
+                                                            "LOD" if cspec.supports_lod => {
+                                                                let next_lod = next_cycle_str(&cspec.lod_options, &prof.performance.lod, "1mm");
+                                                                if cc.set_lod(&next_lod).is_ok() {
+                                                                    prof.performance.lod = next_lod.clone();
+                                                                    let title = if is_ja { "リフトオフ距離 (LOD)" } else { "Lift-Off Distance" };
+                                                                    osd_msg = Some((title.to_string(), next_lod, [255, 85, 0]));
+                                                                    handled = true;
+                                                                }
+                                                            }
+                                                            _ => {}
+                                                        }
+                                                    }
+                                                }
+                                                if handled {
+                                                    state.mark_user_write();
+                                                    bms::sync_active_profile_to_bms(&prof, target_mode);
+                                                    if let Ok(mut map) = state.last_synced_profiles.lock() {
+                                                        map.insert(pid, prof.clone());
+                                                    }
+                                                    if let Some(s) = state.settings.lock().ok().map(|s| s.clone()) {
+                                                        if let Some((t, v, rgb)) = osd_msg {
+                                                            osd_overlay::show_osd(s.osd_enabled, &t, &v, rgb);
+                                                        }
+                                                        let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
+                                                        refresh_tray_appearance(&app_handle, &s, tel_opt.as_ref());
+                                                    }
+                                                    let _ = app_handle.emit("profile-updated", &prof);
+                                                }
+                                            } else {
+                                                // Normal DPILoop mode: sync stage to UI + OSD
+                                                let clamped = hw_idx.min(prof.stage_count.saturating_sub(1) as usize);
+                                                prof.active_stage_index = clamped;
+                                                let dpi_val = prof.stages.get(clamped).map(|s| s.x).unwrap_or(800);
+                                                bms::sync_active_dpi(dpi_val as u32);
+                                                if let Ok(mut shared_stage) = state.shared_active_stage.lock() {
+                                                    *shared_stage = Some((pid, (clamped + 1) as u8));
+                                                }
+                                                if let Ok(mut map) = state.last_synced_profiles.lock() {
+                                                    map.insert(pid, prof);
+                                                }
+                                                if let Some(s) = state.settings.lock().ok().map(|s| s.clone()) {
+                                                    let title = if is_ja {
+                                                        format!("DPI ステージ 0{}", clamped + 1)
+                                                    } else {
+                                                        format!("DPI Stage 0{}", clamped + 1)
+                                                    };
+                                                    osd_overlay::show_osd(s.osd_enabled, &title, &format!("{dpi_val} DPI"), [255, 85, 0]);
+                                                    let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
+                                                    refresh_tray_appearance(&app_handle, &s, tel_opt.as_ref());
+                                                }
+                                                let _ = app_handle.emit(
+                                                    "active-dpi-changed",
+                                                    &ActiveDpiChangedPayload {
+                                                        profile_id: pid,
+                                                        active_stage_index: clamped,
+                                                    },
+                                                );
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                             let (is_charging, battery_percent, hid_ok) = match bat_res {
                                 Some((chg, pct)) => (chg, pct, true),
                                 None => (false, prev_battery.unwrap_or(80), false),
@@ -1549,6 +1764,28 @@ pub fn run() {
                 bms::shutdown_bms();
             }
         });
+}
+
+fn next_cycle_u16(options: &[u16], current: u16, fallback: u16) -> u16 {
+    if options.is_empty() {
+        return fallback;
+    }
+    options
+        .iter()
+        .position(|&r| r == current)
+        .map(|idx| options[(idx + 1) % options.len()])
+        .unwrap_or_else(|| options.iter().copied().find(|&r| r > current).unwrap_or(options[0]))
+}
+
+fn next_cycle_str(options: &[String], current: &str, fallback: &str) -> String {
+    if options.is_empty() {
+        return fallback.to_string();
+    }
+    options
+        .iter()
+        .position(|s| s == current)
+        .map(|idx| options[(idx + 1) % options.len()].clone())
+        .unwrap_or_else(|| options[0].clone())
 }
 
 fn format_remaining_hours_jp(hours: f64) -> String {

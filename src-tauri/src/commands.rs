@@ -2,6 +2,7 @@ use serde::Serialize;
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -28,6 +29,8 @@ pub struct AppState {
     pub charge_target_notified: Mutex<bool>,
     pub macros_lock: Mutex<()>,
     pub wireless_polling_rates: Mutex<HashMap<u8, u16>>,
+    pub bottom_dpi_overrides: Mutex<HashMap<String, String>>,
+    pub user_disconnected: AtomicBool,
     pub last_synced_profiles: Mutex<HashMap<u8, ProfileConfig>>,
     pub last_synced_active_profile: Mutex<Option<u8>>,
     pub last_user_write: Mutex<Option<Instant>>,
@@ -41,6 +44,7 @@ impl AppState {
         let _ = fs::create_dir_all(&app_data_dir);
         let settings = load_settings_from_disk(&app_data_dir).unwrap_or_default();
         let wireless_polling_rates = load_wireless_polling_rates_from_disk(&app_data_dir);
+        let bottom_dpi_overrides = load_bottom_dpi_overrides_from_disk(&app_data_dir);
         Self {
             client: Mutex::new(None),
             compx_client: Mutex::new(None),
@@ -52,6 +56,8 @@ impl AppState {
             charge_target_notified: Mutex::new(false),
             macros_lock: Mutex::new(()),
             wireless_polling_rates: Mutex::new(wireless_polling_rates),
+            bottom_dpi_overrides: Mutex::new(bottom_dpi_overrides),
+            user_disconnected: AtomicBool::new(false),
             last_synced_profiles: Mutex::new(HashMap::new()),
             last_synced_active_profile: Mutex::new(None),
             last_user_write: Mutex::new(None),
@@ -89,6 +95,41 @@ impl AppState {
             .lock()
             .ok()
             .and_then(|m| m.get(&profile_id).copied())
+    }
+
+    pub fn is_user_disconnected(&self) -> bool {
+        self.user_disconnected.load(Ordering::Relaxed)
+    }
+
+    pub fn set_user_disconnected(&self, disconnected: bool) {
+        self.user_disconnected.store(disconnected, Ordering::Relaxed);
+    }
+
+    pub fn get_bottom_dpi_override(&self, device_kind: &str) -> Option<String> {
+        self.bottom_dpi_overrides
+            .lock()
+            .ok()
+            .and_then(|m| m.get(device_kind).cloned())
+    }
+
+    pub fn set_bottom_dpi_override(&self, device_kind: &str, func: &str) {
+        let normalized = match func {
+            "PollingRate" | "LOD" | "GameMode" => func,
+            _ => "DPILoop",
+        };
+        let snapshot = if let Ok(mut map) = self.bottom_dpi_overrides.lock() {
+            if map.get(device_kind).map(|s| s.as_str()) == Some(normalized) {
+                None
+            } else {
+                map.insert(device_kind.to_string(), normalized.to_string());
+                Some(map.clone())
+            }
+        } else {
+            None
+        };
+        if let Some(map) = snapshot {
+            save_bottom_dpi_overrides_to_disk(&self.app_data_dir, &map);
+        }
     }
 
     pub fn mark_user_write(&self) {
@@ -321,6 +362,25 @@ fn load_wireless_polling_rates_from_disk(dir: &PathBuf) -> HashMap<u8, u16> {
 fn save_wireless_polling_rates_to_disk(dir: &PathBuf, map: &HashMap<u8, u16>) {
     if let Ok(json) = serde_json::to_string_pretty(map) {
         write_text_atomic(&wireless_polling_rates_path(dir), &json);
+    }
+}
+
+fn bottom_dpi_overrides_path(dir: &PathBuf) -> PathBuf {
+    dir.join("bottom_dpi_overrides.json")
+}
+
+fn load_bottom_dpi_overrides_from_disk(dir: &PathBuf) -> HashMap<String, String> {
+    if let Ok(raw) = fs::read_to_string(bottom_dpi_overrides_path(dir)) {
+        if let Ok(map) = serde_json::from_str::<HashMap<String, String>>(&raw) {
+            return map;
+        }
+    }
+    HashMap::new()
+}
+
+fn save_bottom_dpi_overrides_to_disk(dir: &PathBuf, map: &HashMap<String, String>) {
+    if let Ok(json) = serde_json::to_string_pretty(map) {
+        write_text_atomic(&bottom_dpi_overrides_path(dir), &json);
     }
 }
 
@@ -779,6 +839,7 @@ pub(crate) fn sync_active_profile_from_client(
 }
 
 pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
+    state.set_user_disconnected(false);
     let (kind, _, _) = detect_any_connected_hardware();
     if let Some(k) = kind.filter(|k| is_compx_or_bk_device_kind(k)) {
         let mut compx_guard = state.compx_client.lock().map_err(|e| e.to_string())?;
@@ -789,11 +850,12 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
             .as_ref()
             .ok_or_else(|| "LAMZU CompX/BK device not connected".to_string())?;
         let resolved_kind = client.info.device_kind.as_str();
-        let spec = crate::mouse_specs::get_spec_for_device(if resolved_kind.is_empty() {
+        let spec_kind = if resolved_kind.is_empty() {
             k
         } else {
             resolved_kind
-        });
+        };
+        let spec = crate::mouse_specs::get_spec_for_device(spec_kind);
         let mouse_fw = client
             .get_firmware_version()
             .unwrap_or_else(|_| "1.00".to_string());
@@ -801,7 +863,12 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
             Some((chg, pct)) => (chg, pct, true),
             None => (false, 80, false),
         };
-        let p1 = normalize_profile_config_for_spec(client.read_profile_config(&spec), &spec);
+        let mut p1 = normalize_profile_config_for_spec(client.read_profile_config(&spec), &spec);
+        if spec.effective_bottom_dpi_mode() == Some("software") {
+            if let Some(ov) = state.get_bottom_dpi_override(&spec.device_kind) {
+                p1.buttons.btn_dpi = ov;
+            }
+        }
         let active_pid = p1.id.clamp(1, 3);
         let mut profiles = HashMap::new();
         for pid in 1..=3u8 {
@@ -809,6 +876,16 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
             p.id = pid;
             p.name = format!("Profile {pid}");
             profiles.insert(pid, p);
+        }
+        let active_1based = ((p1.active_stage_index + 1) as u8).clamp(1, p1.stage_count.clamp(1, 5));
+        if let Ok(mut s) = state.shared_active_stage.lock() {
+            *s = Some((active_pid, active_1based));
+        }
+        if let Ok(mut synced_map) = state.last_synced_profiles.lock() {
+            *synced_map = profiles.clone();
+        }
+        if let Ok(mut synced_active) = state.last_synced_active_profile.lock() {
+            *synced_active = Some(active_pid);
         }
         crate::bms::sync_active_profile_to_bms(&p1, client.info.connection_mode);
         let settings_snapshot = {
@@ -877,9 +954,19 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
             }
         }
 
+        let x11_spec = crate::mouse_specs::get_spec_for_device("attack-shark-x11");
+        let x11_btn_dpi_ov = if x11_spec.effective_bottom_dpi_mode() == Some("software") {
+            state.get_bottom_dpi_override("attack-shark-x11")
+        } else {
+            None
+        };
         let mut profiles = HashMap::new();
         for pid in 1..=3 {
-            profiles.insert(pid, client.read_profile_config(pid));
+            let mut p = client.read_profile_config(pid);
+            if let Some(ref ov) = x11_btn_dpi_ov {
+                p.buttons.btn_dpi = ov.clone();
+            }
+            profiles.insert(pid, p);
         }
         let active_profile_id = state
             .last_synced_active_profile
@@ -1239,7 +1326,22 @@ pub async fn sync_profile_to_device(
             client.sync_profile_config(&profile)?;
             client.info.connection_mode
         };
+        if spec.effective_bottom_dpi_mode() == Some("software") {
+            state.set_bottom_dpi_override(&spec.device_kind, &profile.buttons.btn_dpi);
+        }
+        let active_1based =
+            ((profile.active_stage_index + 1) as u8).clamp(1, profile.stage_count.clamp(1, 5));
+        if let Ok(mut s) = state.shared_active_stage.lock() {
+            *s = Some((pid, active_1based));
+        }
+        if let Ok(mut synced_map) = state.last_synced_profiles.lock() {
+            synced_map.insert(pid, profile.clone());
+        }
+        if let Ok(mut synced_active) = state.last_synced_active_profile.lock() {
+            *synced_active = Some(pid);
+        }
         crate::bms::sync_active_profile_to_bms(&profile, conn_mode);
+        state.mark_user_write();
         let _ = app.emit("profile-updated", &profile);
         return Ok(SyncResult {
             ok: true,
@@ -1262,6 +1364,9 @@ pub async fn sync_profile_to_device(
             }
             client.info.connection_mode
         };
+        if spec.effective_bottom_dpi_mode() == Some("software") {
+            state.set_bottom_dpi_override(&spec.device_kind, &profile.buttons.btn_dpi);
+        }
         let active_1based =
             ((profile.active_stage_index + 1) as u8).clamp(1, profile.stage_count.clamp(1, 5));
         if let Ok(mut s) = state.shared_active_stage.lock() {
@@ -1796,6 +1901,7 @@ pub async fn factory_reset_device(state: State<'_, AppState>) -> Result<MouseHub
 
 #[tauri::command]
 pub async fn disconnect_device(state: State<'_, AppState>) -> Result<(), String> {
+    state.set_user_disconnected(true);
     if let Ok(mut guard) = state.client.lock() {
         *guard = None;
     }
@@ -1811,6 +1917,11 @@ pub async fn disconnect_device(state: State<'_, AppState>) -> Result<(), String>
     if let Ok(mut synced_active) = state.last_synced_active_profile.lock() {
         *synced_active = None;
     }
+    if let Ok(mut stage) = state.shared_active_stage.lock() {
+        *stage = None;
+    }
+    crate::hid_protocol::clear_cached_aurora_kind();
+    crate::compx_protocol::clear_cached_compx_kind();
     Ok(())
 }
 

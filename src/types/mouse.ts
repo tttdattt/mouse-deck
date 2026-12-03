@@ -165,6 +165,7 @@ export interface MouseSpec {
   supportsAngleTune: boolean;
   supportsMotionSync: boolean;
   supportsBottomDpiSwitch: boolean;
+  bottomDpiMode?: 'hardware' | 'software';
   // MouseSpec v3 optional metadata & capability fields
   sensor?: string;
   batteryCapacityMah?: number;

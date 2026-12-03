@@ -92,6 +92,12 @@ fn last_aurora_kind_lock() -> &'static Mutex<Option<(u16, u16, &'static str)>> {
     LAST_RESOLVED_AURORA_KIND.get_or_init(|| Mutex::new(None))
 }
 
+pub fn clear_cached_aurora_kind() {
+    if let Ok(mut g) = last_aurora_kind_lock().lock() {
+        *g = None;
+    }
+}
+
 fn lookup_aurora_entry(vid: u16, pid: u16) -> Option<&'static AuroraPidEntry> {
     AURORA_PID_TABLE.iter().find(|e| e.vid == vid && e.pid == pid)
 }

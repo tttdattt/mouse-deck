@@ -40,7 +40,7 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.6.2';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.7.0';
 
 export interface AppUpdateInfo {
   available: boolean;
@@ -84,6 +84,7 @@ export const DEFAULT_LAMZU_MAYA_SPEC: MouseSpec = {
   supportsAngleTune: true,
   supportsMotionSync: true,
   supportsBottomDpiSwitch: true,
+  bottomDpiMode: 'hardware',
   bottomDpiOptions: ['DPILoop', 'LOD', 'PollingRate', 'GameMode'],
   assignableCategories: ['Mouse', 'XClick', 'Keyboard', 'Media', 'ShortCut', 'DPI', 'Macro', 'Disable'],
   supportsOnboardMacros: true,
@@ -126,8 +127,9 @@ export const DEFAULT_ATTACK_SHARK_X11_SPEC: MouseSpec = {
   supportsAngleSnap: true,
   supportsAngleTune: false,
   supportsMotionSync: false,
-  supportsBottomDpiSwitch: false,
-  bottomDpiOptions: [],
+  supportsBottomDpiSwitch: true,
+  bottomDpiMode: 'software',
+  bottomDpiOptions: ['DPILoop', 'PollingRate'],
   assignableCategories: ['Mouse', 'XClick', 'Keyboard', 'Media', 'ShortCut', 'DPI', 'Disable'],
   supportsOnboardMacros: false,
   onboardMacroSlots: 0,

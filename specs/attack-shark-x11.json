@@ -9,20 +9,30 @@
   "sensor": "PAW3311",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
-  "officialMaxHours1000Hz": 65.0,
-  "communityMaxHours1000Hz": 55.0,
-  "maxHoursAt100Pct": 65.0,
+  "officialMaxHours1000Hz": 65,
+  "communityMaxHours1000Hz": 55,
+  "maxHoursAt100Pct": 65,
   "hoursByHz": {
-    "125": 65.0,
-    "250": 65.0,
-    "500": 65.0,
-    "1000": 65.0
+    "125": 65,
+    "250": 65,
+    "500": 65,
+    "1000": 65
   },
   "typicalFullChargeMinutes": 120,
   "maxPollingHzWireless": 1000,
   "maxPollingHzWired": 1000,
-  "wirelessPollingRates": [125, 250, 500, 1000],
-  "wiredPollingRates": [125, 250, 500, 1000],
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
   "minDpi": 50,
   "maxDpi": 22000,
   "dpiStep": 50,
@@ -35,19 +45,37 @@
   "debounceMinMs": 4,
   "debounceMaxMs": 50,
   "debounceStepMs": 2,
-  "sleepTimeOptions": ["30s", "1min", "5min", "10min", "30min"],
+  "sleepTimeOptions": [
+    "30s",
+    "1min",
+    "5min",
+    "10min",
+    "30min"
+  ],
   "supportsRippleControl": true,
   "supportsAngleSnap": true,
   "supportsMotionSync": false,
   "supportsAngleTune": false,
-  "supportsBottomDpiSwitch": false,
-  "bottomDpiOptions": [],
-  "assignableCategories": ["Mouse", "XClick", "Keyboard", "Media", "ShortCut", "DPI", "Disable"],
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiOptions": [
+    "DPILoop",
+    "PollingRate"
+  ],
+  "assignableCategories": [
+    "Mouse",
+    "XClick",
+    "Keyboard",
+    "Media",
+    "ShortCut",
+    "DPI",
+    "Disable"
+  ],
   "supportsOnboardMacros": false,
   "onboardMacroSlots": 0,
   "profileCount": 3,
   "supportsSoh": false,
   "hasChargingDock": true,
   "calibrationSource": "Official Spec (300 mAh / up to 65h) + Community Baseline",
-  "notes": "Attack Shark X11 (PAW3311, 300 mAh, 125-1000Hz wireless/wired, 4-50ms step-2 debounce, magnetic charging dock)."
+  "notes": "Attack Shark X11 (PAW3311, 300 mAh, 125-1000Hz wireless/wired, 4-50ms step-2 debounce, magnetic charging dock).",
+  "bottomDpiMode": "software"
 }

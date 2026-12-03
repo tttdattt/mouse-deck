@@ -89,6 +89,8 @@ pub struct MouseSpec {
     #[serde(default)]
     pub supports_bottom_dpi_switch: bool,
     #[serde(default)]
+    pub bottom_dpi_mode: Option<String>,
+    #[serde(default)]
     pub bottom_dpi_options: Vec<String>,
     #[serde(default = "default_assignable_categories")]
     pub assignable_categories: Vec<String>,
@@ -250,6 +252,62 @@ pub fn get_spec_for_device(device_kind: &str) -> MouseSpec {
     builtin_spec(device_kind)
 }
 
+impl MouseSpec {
+    /// Returns `"hardware"`, `"software"`, or `None` when bottom DPI switch is unsupported.
+    pub fn effective_bottom_dpi_mode(&self) -> Option<&str> {
+        if !self.supports_bottom_dpi_switch {
+            return None;
+        }
+        match self.bottom_dpi_mode.as_deref() {
+            Some("software") => Some("software"),
+            _ => Some("hardware"),
+        }
+    }
+}
+
+/// Strict sanity/bounds validation for cached or remotely fetched `MouseSpec` JSON.
+/// Rejects corrupted or out-of-range specs so they can never poison HID writes or BMS.
+pub fn validate_remote_spec(spec: &MouseSpec, expected_kind: &str) -> bool {
+    const ALLOWED_RATES: [u16; 7] = [125, 250, 500, 1000, 2000, 4000, 8000];
+    if spec.schema_version < 3 || spec.device_kind != expected_kind {
+        return false;
+    }
+    if !(50..=50_000).contains(&spec.min_dpi)
+        || !(50..=50_000).contains(&spec.max_dpi)
+        || spec.min_dpi > spec.max_dpi
+        || !(1..=1000).contains(&spec.dpi_step)
+    {
+        return false;
+    }
+    if !(1..=5).contains(&spec.max_dpi_stages) || !(1..=3).contains(&spec.profile_count) {
+        return false;
+    }
+    if spec.debounce_min_ms > spec.debounce_max_ms
+        || spec.debounce_max_ms > 50
+        || spec.debounce_step_ms == 0
+    {
+        return false;
+    }
+    if !(50..=2000).contains(&spec.battery_capacity_mah)
+        || !spec.max_hours_at_100_pct.is_finite()
+        || spec.max_hours_at_100_pct <= 0.0
+        || spec.max_hours_at_100_pct > 1000.0
+    {
+        return false;
+    }
+    if !spec.wireless_polling_rates.iter().all(|r| ALLOWED_RATES.contains(r))
+        || !spec.wired_polling_rates.iter().all(|r| ALLOWED_RATES.contains(r))
+    {
+        return false;
+    }
+    if let Some(ref mode) = spec.bottom_dpi_mode {
+        if mode != "hardware" && mode != "software" {
+            return false;
+        }
+    }
+    true
+}
+
 /// Load cached disk spec (if any) immediately and trigger a one-time non-blocking remote fetch
 /// for ONLY the connected `device_kind`.
 pub fn ensure_spec_loaded_for_device(app_data_dir: &Path, device_kind: &str) {
@@ -265,11 +323,7 @@ pub fn ensure_spec_loaded_for_device(app_data_dir: &Path, device_kind: &str) {
     if !already_in_mem {
         if let Ok(raw) = std::fs::read_to_string(&path) {
             if let Ok(parsed) = serde_json::from_str::<MouseSpec>(&raw) {
-                if parsed.schema_version >= 3
-                    && parsed.device_kind == kind
-                    && parsed.max_hours_at_100_pct.is_finite()
-                    && parsed.max_hours_at_100_pct > 0.0
-                {
+                if validate_remote_spec(&parsed, &kind) {
                     if let Ok(mut guard) = cache_map().lock() {
                         guard.insert(kind.clone(), parsed);
                     }
@@ -296,9 +350,18 @@ pub fn ensure_spec_loaded_for_device(app_data_dir: &Path, device_kind: &str) {
 
     std::thread::spawn(move || {
         let url = format!("{GITHUB_SPEC_BASE_URL}/{kind}.json");
-        let mut cmd = Command::new("curl.exe");
+        let curl = if Path::new(r"C:\Windows\System32\curl.exe").exists() {
+            r"C:\Windows\System32\curl.exe"
+        } else {
+            "curl.exe"
+        };
+        let mut cmd = Command::new(curl);
         cmd.args([
             "-sSL",
+            "--proto",
+            "=https",
+            "--proto-redir",
+            "=https",
             "--fail",
             "--max-time",
             "8",
@@ -313,15 +376,14 @@ pub fn ensure_spec_loaded_for_device(app_data_dir: &Path, device_kind: &str) {
             if output.status.success() {
                 if let Ok(text) = String::from_utf8(output.stdout) {
                     if let Ok(parsed) = serde_json::from_str::<MouseSpec>(&text) {
-                        if parsed.schema_version >= 3
-                            && parsed.device_kind == kind
-                            && parsed.max_hours_at_100_pct.is_finite()
-                            && parsed.max_hours_at_100_pct > 0.0
-                        {
+                        if validate_remote_spec(&parsed, &kind) {
                             if let Some(parent) = path.parent() {
                                 let _ = std::fs::create_dir_all(parent);
                             }
-                            let _ = std::fs::write(&path, &text);
+                            let tmp = path.with_extension("json.tmp");
+                            if std::fs::write(&tmp, &text).is_ok() {
+                                let _ = std::fs::rename(&tmp, &path);
+                            }
                             if let Ok(mut guard) = cache_map().lock() {
                                 guard.insert(kind, parsed);
                             }
@@ -448,5 +510,43 @@ mod tests {
         assert!(
             (max_remaining_hours_for_soc("lamzu-maya-x-v2", 1000, 100.0) - 180.0).abs() < 1e-6
         );
+    }
+
+    #[test]
+    fn remote_spec_validation_rejects_corrupted_or_out_of_bounds_specs() {
+        let valid = builtin_spec("lamzu-maya");
+        assert!(validate_remote_spec(&valid, "lamzu-maya"));
+        assert_eq!(valid.effective_bottom_dpi_mode(), Some("hardware"));
+
+        let x11 = builtin_spec("attack-shark-x11");
+        assert!(validate_remote_spec(&x11, "attack-shark-x11"));
+        assert_eq!(x11.effective_bottom_dpi_mode(), Some("software"));
+
+        let compx = builtin_spec("lamzu-atlantis-og-v2-pro");
+        assert!(validate_remote_spec(&compx, "lamzu-atlantis-og-v2-pro"));
+        assert_eq!(compx.effective_bottom_dpi_mode(), Some("software"));
+
+        // Wrong device kind
+        assert!(!validate_remote_spec(&valid, "attack-shark-x11"));
+
+        // Out-of-bounds DPI
+        let mut bad_dpi = valid.clone();
+        bad_dpi.max_dpi = 999_999;
+        assert!(!validate_remote_spec(&bad_dpi, "lamzu-maya"));
+
+        // Out-of-bounds debounce
+        let mut bad_db = valid.clone();
+        bad_db.debounce_max_ms = 200;
+        assert!(!validate_remote_spec(&bad_db, "lamzu-maya"));
+
+        // Invalid polling rate
+        let mut bad_rate = valid.clone();
+        bad_rate.wireless_polling_rates.push(16000);
+        assert!(!validate_remote_spec(&bad_rate, "lamzu-maya"));
+
+        // Invalid bottom_dpi_mode
+        let mut bad_mode = valid.clone();
+        bad_mode.bottom_dpi_mode = Some("invalid".to_string());
+        assert!(!validate_remote_spec(&bad_mode, "lamzu-maya"));
     }
 }
