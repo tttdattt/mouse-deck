@@ -779,6 +779,10 @@ export interface Translations {
     metaOs: string;
     metaPortable: string;
     screenshotAlt: string;
+    carouselAria: string;
+    carouselPrevAria: string;
+    carouselNextAria: string;
+    carouselDotAria: (index: number, total: number, label: string) => string;
     screenshotFallbackTitle: string;
     screenshotFallbackSub: string;
     screenshotFallbackBtn: string;
@@ -1772,6 +1776,10 @@ export const translations: Record<Language, Translations> = {
       metaOs: 'Windows 10/11 (x64)',
       metaPortable: 'インストール不要',
       screenshotAlt: 'MOUSE DECK メイン画面のスクリーンショット',
+      carouselAria: 'アプリ画面スクリーンショット',
+      carouselPrevAria: '前の画面へ',
+      carouselNextAria: '次の画面へ',
+      carouselDotAria: (index, total, label) => `${label}（${index} / ${total}）を表示`,
       screenshotFallbackTitle: 'ライブ UI デモをブラウザですぐ体験',
       screenshotFallbackSub:
         'DPI・ポーリングレート・ボタン割り当て・仮想 BMS ダッシュボードの操作感をそのまま確認できます。',
@@ -2795,6 +2803,10 @@ export const translations: Record<Language, Translations> = {
       metaOs: 'Windows 10/11 (x64)',
       metaPortable: 'No Install Required',
       screenshotAlt: 'MOUSE DECK desktop interface screenshot',
+      carouselAria: 'Application screenshots',
+      carouselPrevAria: 'Previous screenshot',
+      carouselNextAria: 'Next screenshot',
+      carouselDotAria: (index, total, label) => `Show ${label} (${index} of ${total})`,
       screenshotFallbackTitle: 'Explore the Live Interactive UI in Your Browser',
       screenshotFallbackSub:
         'Test DPI stages, polling rates, button remapping, and the Virtual BMS dashboard directly in the web demo.',

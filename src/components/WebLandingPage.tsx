@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { APP_VERSION } from '../services/mouseApi';
 import { Language, useI18n } from '../i18n';
 
@@ -26,6 +26,17 @@ const LANG_OPTIONS: Array<{ value: Language; label: string }> = [
   { value: 'ja', label: '日本語' },
   { value: 'en', label: 'EN' },
 ];
+
+const SCREENSHOT_SLIDES = [
+  { id: 'home', tabKey: 'Home' },
+  { id: 'buttons', tabKey: 'Buttons' },
+  { id: 'macros', tabKey: 'Macro' },
+  { id: 'battery', tabKey: 'Battery' },
+  { id: 'settings', tabKey: 'Settings' },
+] as const;
+
+const WHEEL_COOLDOWN_MS = 360;
+const WHEEL_DELTA_THRESHOLD = 18;
 
 function formatVersionLabel(raw: string): string {
   const trimmed = raw.trim();
@@ -215,10 +226,57 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     version: formatVersionLabel(APP_VERSION),
     sizeText: null,
   });
-  const [screenshotFailed, setScreenshotFailed] = useState<boolean>(false);
+  const [activeSlide, setActiveSlide] = useState<number>(0);
+  const [failedSlides, setFailedSlides] = useState<Record<string, boolean>>({});
+  const [dragOffsetPx, setDragOffsetPx] = useState<number>(0);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
   const [copiedDiscord, setCopiedDiscord] = useState<boolean>(false);
   const discordTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
+  const carouselViewportRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{
+    active: boolean;
+    pointerId: number | null;
+    startX: number;
+    startY: number;
+    startTime: number;
+    lastDx: number;
+    axisLocked: 'none' | 'x' | 'y';
+  }>({
+    active: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    startTime: 0,
+    lastDx: 0,
+    axisLocked: 'none',
+  });
+  const wheelStateRef = useRef<{
+    lastNavAt: number;
+    accum: number;
+    lastEventAt: number;
+  }>({
+    lastNavAt: 0,
+    accum: 0,
+    lastEventAt: 0,
+  });
+
+  const slideCount = SCREENSHOT_SLIDES.length;
+
+  const goToSlide = useCallback(
+    (index: number) => {
+      setActiveSlide(((index % slideCount) + slideCount) % slideCount);
+    },
+    [slideCount]
+  );
+
+  const goNextSlide = useCallback(() => {
+    setActiveSlide((prev) => (prev + 1) % slideCount);
+  }, [slideCount]);
+
+  const goPrevSlide = useCallback(() => {
+    setActiveSlide((prev) => (prev - 1 + slideCount) % slideCount);
+  }, [slideCount]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -230,10 +288,163 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     };
   }, []);
 
-  // Retry screenshot whenever language changes
+  // Horizontal wheel / trackpad swipe support (never blocks normal vertical scrolling)
   useEffect(() => {
-    setScreenshotFailed(false);
-  }, [lang]);
+    const el = carouselViewportRef.current;
+    if (!el) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+      let horizontalDelta = 0;
+
+      if (e.shiftKey && absY > 0) {
+        horizontalDelta = e.deltaY;
+      } else if (absX > absY && absX > 4) {
+        horizontalDelta = e.deltaX;
+      } else {
+        return;
+      }
+
+      e.preventDefault();
+
+      const now = performance.now();
+      const wheelState = wheelStateRef.current;
+      if (now - wheelState.lastEventAt > 240) {
+        wheelState.accum = 0;
+      }
+      wheelState.lastEventAt = now;
+
+      if (now - wheelState.lastNavAt < WHEEL_COOLDOWN_MS) {
+        return;
+      }
+
+      wheelState.accum += horizontalDelta;
+      if (Math.abs(wheelState.accum) >= WHEEL_DELTA_THRESHOLD) {
+        const direction = wheelState.accum > 0 ? 1 : -1;
+        wheelState.accum = 0;
+        wheelState.lastNavAt = now;
+        if (direction > 0) {
+          goNextSlide();
+        } else {
+          goPrevSlide();
+        }
+      }
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, [goNextSlide, goPrevSlide]);
+
+  const handleCarouselPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if ((e.target as HTMLElement | null)?.closest('button')) return;
+
+    dragStateRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: performance.now(),
+      lastDx: 0,
+      axisLocked: 'none',
+    };
+  }, []);
+
+  const handleCarouselPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag.active || drag.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+
+    if (drag.axisLocked === 'none') {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        drag.axisLocked = 'x';
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore capture errors on synthetic events
+        }
+        setIsDragging(true);
+      } else {
+        drag.axisLocked = 'y';
+        drag.active = false;
+        return;
+      }
+    }
+
+    if (drag.axisLocked === 'x') {
+      drag.lastDx = dx;
+      setDragOffsetPx(dx);
+    }
+  }, []);
+
+  const finishCarouselDrag = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const drag = dragStateRef.current;
+      if (!drag.active || drag.pointerId !== e.pointerId) return;
+
+      const wasHorizontal = drag.axisLocked === 'x';
+      const dx = drag.lastDx;
+      const elapsed = performance.now() - drag.startTime;
+
+      dragStateRef.current = {
+        active: false,
+        pointerId: null,
+        startX: 0,
+        startY: 0,
+        startTime: 0,
+        lastDx: 0,
+        axisLocked: 'none',
+      };
+
+      if (wasHorizontal) {
+        try {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
+        } catch {
+          // Ignore release errors
+        }
+        setIsDragging(false);
+        setDragOffsetPx(0);
+
+        const viewportWidth = carouselViewportRef.current?.clientWidth || 640;
+        const distanceThreshold = Math.min(64, viewportWidth * 0.14);
+        const isQuickFlick = Math.abs(dx) >= 28 && elapsed < 220;
+
+        if (Math.abs(dx) >= distanceThreshold || isQuickFlick) {
+          if (dx < 0) {
+            goNextSlide();
+          } else {
+            goPrevSlide();
+          }
+        }
+      }
+    },
+    [goNextSlide, goPrevSlide]
+  );
+
+  const handleCarouselKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goPrevSlide();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goNextSlide();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goToSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goToSlide(slideCount - 1);
+      }
+    },
+    [goNextSlide, goPrevSlide, goToSlide, slideCount]
+  );
 
   // Fetch latest release version & file size from /api/latest-release with graceful fallback
   useEffect(() => {
@@ -271,7 +482,8 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     }, 2200);
   }, []);
 
-  const screenshotSrc = lang === 'ja' ? '/screenshots/home-ja.png' : '/screenshots/home-en.png';
+  const currentSlide = SCREENSHOT_SLIDES[activeSlide];
+  const currentSlideLabel = t.header.tabs[currentSlide.tabKey];
 
   return (
     <div
@@ -428,43 +640,198 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
             </div>
           </motion.div>
 
-          {/* Pure App Screenshot Showcase Frame (non-interactive) */}
+          {/* Language-Synced 5-Slide App Screenshot Carousel */}
           <motion.div
+            role="region"
+            aria-roledescription="carousel"
+            aria-label={t.webLanding.carouselAria}
+            tabIndex={0}
+            data-testid="landing-screenshot-carousel"
+            onKeyDown={handleCarouselKeyDown}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, delay: 0.06, ease: EASE_OUT_EXPO }}
-            className="mt-12 border border-white/[0.1] bg-[#18181B]"
+            className="mt-12 border border-white/[0.1] bg-[#18181B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
           >
-            <div className="h-9 px-4 border-b border-white/[0.08] bg-[#141417] flex items-center select-none">
-              <div className="flex items-center gap-2 font-mono text-[11px] text-[#8E8E96]">
-                <span className="w-1.5 h-1.5 bg-[#FF5500]" aria-hidden="true" />
-                <span>MOUSE DECK</span>
-                <span className="text-white/20">/</span>
-                <span className="tabular-nums">{releaseMeta.version}</span>
+            {/* Top Frame Header Bar */}
+            <div className="h-9 px-4 border-b border-white/[0.08] bg-[#141417] flex items-center justify-between gap-3 select-none">
+              <div className="flex items-center gap-2 font-mono text-[11px] text-[#8E8E96] min-w-0">
+                <span className="w-1.5 h-1.5 bg-[#FF5500] shrink-0" aria-hidden="true" />
+                <span className="shrink-0">MOUSE DECK</span>
+                <span className="text-white/20 shrink-0">/</span>
+                <span className="tabular-nums shrink-0">{releaseMeta.version}</span>
+                <span className="text-white/20 shrink-0">/</span>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={`${lang}-${currentSlide.id}`}
+                    data-testid="landing-carousel-slide-label"
+                    initial={{ opacity: 0, y: 2 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -2 }}
+                    transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
+                    className="font-sans text-[11px] font-medium text-[#F4F4F6] truncate"
+                  >
+                    {currentSlideLabel}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+
+              <div
+                data-testid="landing-carousel-counter"
+                className="font-mono text-[11px] tabular-nums text-[#71717A] whitespace-nowrap shrink-0"
+              >
+                <span className="text-[#F4F4F6]">{activeSlide + 1}</span>
+                <span> / {slideCount}</span>
               </div>
             </div>
 
-            {!screenshotFailed ? (
-              <div className="w-full bg-[#111113] overflow-hidden">
-                <img
-                  key={screenshotSrc}
-                  src={screenshotSrc}
-                  alt={t.webLanding.screenshotAlt}
-                  onError={() => setScreenshotFailed(true)}
-                  className="w-full h-auto block object-cover"
-                />
-              </div>
-            ) : (
+            {/* Interactive Slide Viewport (Mouse Drag / Touch Swipe / Horizontal Wheel / Edge Arrows) */}
+            <div
+              ref={carouselViewportRef}
+              data-testid="landing-carousel-viewport"
+              onPointerDown={handleCarouselPointerDown}
+              onPointerMove={handleCarouselPointerMove}
+              onPointerUp={finishCarouselDrag}
+              onPointerCancel={finishCarouselDrag}
+              className="relative w-full bg-[#111113] overflow-hidden touch-pan-y select-none cursor-grab active:cursor-grabbing"
+            >
               <div
-                data-testid="landing-screenshot-fallback"
-                aria-label={t.webLanding.screenshotAlt}
-                className="w-full aspect-[16/10] bg-[#111113] flex items-center justify-center select-none"
+                style={{
+                  transform: `translate3d(${dragOffsetPx}px, 0, 0)`,
+                  transition: isDragging
+                    ? 'none'
+                    : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+                className="w-full will-change-transform"
               >
-                <span className="font-mono text-xs tracking-[0.2em] text-[#52525B] uppercase">
-                  MOUSE DECK · {releaseMeta.version}
-                </span>
+                <motion.div
+                  className="flex w-full will-change-transform"
+                  animate={{ x: `${-activeSlide * 100}%` }}
+                  transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                >
+                  {SCREENSHOT_SLIDES.map((slide) => {
+                    const slideKey = `${lang}:${slide.id}`;
+                    const slideLabel = t.header.tabs[slide.tabKey];
+                    const slideSrc = `/screenshots/${lang}/${slide.id}.png`;
+                    const isFailed = Boolean(failedSlides[slideKey]);
+
+                    return (
+                      <div
+                        key={slide.id}
+                        data-testid={`landing-carousel-slide-${slide.id}`}
+                        aria-hidden={SCREENSHOT_SLIDES[activeSlide].id !== slide.id}
+                        className="w-full shrink-0 bg-[#111113]"
+                      >
+                        {!isFailed ? (
+                          <img
+                            key={slideSrc}
+                            src={slideSrc}
+                            alt={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                            draggable={false}
+                            onError={() =>
+                              setFailedSlides((prev) =>
+                                prev[slideKey] ? prev : { ...prev, [slideKey]: true }
+                              )
+                            }
+                            className="w-full h-auto block object-cover pointer-events-none select-none"
+                          />
+                        ) : (
+                          <div
+                            data-testid={`landing-screenshot-fallback-${slide.id}`}
+                            aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                            className="w-full aspect-[16/10] bg-[#111113] flex flex-col items-center justify-center gap-2 px-6 text-center select-none"
+                          >
+                            <span className="font-mono text-xs tracking-[0.2em] text-[#71717A] uppercase">
+                              MOUSE DECK · {releaseMeta.version}
+                            </span>
+                            <span className="text-sm font-medium text-[#A1A1AA]">
+                              {slideLabel}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </motion.div>
               </div>
-            )}
+
+              {/* Left Edge Arrow */}
+              <button
+                type="button"
+                data-testid="landing-carousel-prev"
+                aria-label={t.webLanding.carouselPrevAria}
+                onClick={goPrevSlide}
+                className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[#111113]/85 border border-white/[0.14] text-[#D4D4D8] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <path
+                    d="M10 3.5L5.5 8L10 12.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="square"
+                  />
+                </svg>
+              </button>
+
+              {/* Right Edge Arrow */}
+              <button
+                type="button"
+                data-testid="landing-carousel-next"
+                aria-label={t.webLanding.carouselNextAria}
+                onClick={goNextSlide}
+                className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[#111113]/85 border border-white/[0.14] text-[#D4D4D8] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <path
+                    d="M6 3.5L10.5 8L6 12.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="square"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            {/* Bottom Dot Indicators */}
+            <div className="h-10 px-4 border-t border-white/[0.08] bg-[#141417] flex items-center justify-center gap-1.5">
+              {SCREENSHOT_SLIDES.map((slide, idx) => {
+                const isActive = idx === activeSlide;
+                const slideLabel = t.header.tabs[slide.tabKey];
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    data-testid={`landing-carousel-dot-${idx}`}
+                    aria-label={t.webLanding.carouselDotAria(idx + 1, slideCount, slideLabel)}
+                    aria-current={isActive ? 'true' : undefined}
+                    onClick={() => goToSlide(idx)}
+                    className="group py-2 px-1 flex items-center justify-center cursor-pointer focus-visible:outline-none"
+                  >
+                    <span
+                      className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 ${
+                        isActive
+                          ? 'w-6 bg-[#FF5500]'
+                          : 'w-1.5 bg-white/25 group-hover:bg-white/50 group-focus-visible:bg-white/75'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
           </motion.div>
         </section>
 
