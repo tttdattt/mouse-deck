@@ -39,6 +39,7 @@ import {
   getConfirmedDeviceKinds,
 } from './components/ConnectionGate';
 import { WebLandingPage } from './components/WebLandingPage';
+import { WebDevicesPage } from './components/WebDevicesPage';
 import { Language, useI18n } from './i18n';
 
 const PROFILE_SYNC_DEBOUNCE_MS = 180;
@@ -108,7 +109,7 @@ function normalizeAppUpdatePayload(raw: unknown): AppUpdateInfo | null {
   };
 }
 
-type WebRoute = 'landing' | 'demo';
+type WebRoute = 'landing' | 'devices' | 'demo';
 
 interface ParsedWebUrl {
   route: WebRoute;
@@ -122,7 +123,9 @@ function langToUrlSegment(language: Language): 'jp' | 'en' {
 
 function buildWebPath(language: Language, route: WebRoute): string {
   const seg = langToUrlSegment(language);
-  return route === 'demo' ? `/${seg}/demo` : `/${seg}`;
+  if (route === 'demo') return `/${seg}/demo`;
+  if (route === 'devices') return `/${seg}/devices`;
+  return `/${seg}`;
 }
 
 function parseWebPathname(pathname: string): ParsedWebUrl {
@@ -140,10 +143,17 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
     if (!second || second === 'download') {
       return { route: 'landing', lang: urlLang, canonicalNeeded: false };
     }
+    if (second === 'devices') {
+      return { route: 'devices', lang: urlLang, canonicalNeeded: false };
+    }
     if (second === 'demo') {
       return { route: 'demo', lang: urlLang, canonicalNeeded: false };
     }
     return { route: 'landing', lang: urlLang, canonicalNeeded: true };
+  }
+
+  if (first === 'devices') {
+    return { route: 'devices', lang: null, canonicalNeeded: true };
   }
 
   if (first === 'demo') {
@@ -283,6 +293,16 @@ export default function App() {
       window.history.pushState({}, '', targetPath);
     }
     setWebRoute('landing');
+    window.scrollTo(0, 0);
+  }, [isTauri, lang]);
+
+  const navigateToWebDevices = useCallback(() => {
+    if (isTauri) return;
+    const targetPath = buildWebPath(lang, 'devices');
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setWebRoute('devices');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
@@ -1310,11 +1330,13 @@ export default function App() {
   }, [isTauri]);
 
   const isWebLanding = !isTauri && webRoute === 'landing';
+  const isWebDevices = !isTauri && webRoute === 'devices';
   const isWebDemo = !isTauri && webRoute === 'demo';
   const effectiveDemoMode = isDemoMode || isWebDemo;
 
   const needsDeviceConfirmation =
     !isWebLanding &&
+    !isWebDevices &&
     !isWebDemo &&
     !showInitialHydrationLoading &&
     !effectiveDemoMode &&
@@ -1324,6 +1346,7 @@ export default function App() {
 
   const showWaitingGate =
     !isWebLanding &&
+    !isWebDevices &&
     !isWebDemo &&
     !showInitialHydrationLoading &&
     !effectiveDemoMode &&
@@ -1360,6 +1383,21 @@ export default function App() {
           >
             <WebLandingPage
               onEnterDemo={navigateToWebDemo}
+              onOpenDevices={navigateToWebDevices}
+              onSelectLang={handleSelectWebLang}
+            />
+          </motion.div>
+        ) : isWebDevices ? (
+          <motion.div
+            key="web-devices-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebDevicesPage
+              onBackToHome={navigateToWebLanding}
               onSelectLang={handleSelectWebLang}
             />
           </motion.div>

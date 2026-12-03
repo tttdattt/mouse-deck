@@ -37,8 +37,202 @@ interface LatestReleaseInfo {
 
 const GITHUB_LATEST_API = 'https://api.github.com/repos/tttdattt/mouse-deck/releases/latest';
 const GITHUB_RELEASES_FALLBACK = 'https://github.com/tttdattt/mouse-deck/releases/latest';
+const GITHUB_SPECS_DIR_API = 'https://api.github.com/repos/tttdattt/mouse-deck/contents/specs?ref=main';
+const GITHUB_SPECS_RAW_BASE = 'https://raw.githubusercontent.com/tttdattt/mouse-deck/main/specs/';
+const GITHUB_DEVICES_RAW_FALLBACK =
+  'https://raw.githubusercontent.com/tttdattt/mouse-deck/main/public/devices-fallback.json';
 const CACHE_KEY_URL = 'https://mouse-deck.internal/cache/latest-release-v1';
+const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v1';
 const CACHE_TTL_SECONDS = 300;
+const DEVICES_CACHE_TTL_SECONDS = 600;
+
+interface SupportedDeviceItem {
+  id: string;
+  displayName: string;
+  brand: string;
+  sensor: string | null;
+  maxDpi: number;
+  maxPollingHzWireless: number;
+  maxPollingHzWired: number | null;
+  batteryCapacityMah: number | null;
+  bmsCalibrationTier: string;
+}
+
+interface SupportedDevicesResponse {
+  devices: SupportedDeviceItem[];
+  updatedAt: string;
+}
+
+function inferBrand(id: string, displayName: string, explicitBrand?: unknown): string {
+  if (typeof explicitBrand === 'string' && explicitBrand.trim().length > 0) {
+    return explicitBrand.trim();
+  }
+  const lowId = id.toLowerCase();
+  const upName = displayName.trim().toUpperCase();
+  if (lowId.startsWith('lamzu-') || upName.startsWith('LAMZU ')) return 'LAMZU';
+  if (lowId.startsWith('attack-shark-') || upName.startsWith('ATTACK SHARK ')) return 'Attack Shark';
+  const firstToken = displayName.trim().split(/\s+/)[0];
+  return firstToken || 'Other';
+}
+
+async function fetchSupportedDevices(
+  env: Env,
+  ctx: WorkerExecutionContext
+): Promise<SupportedDevicesResponse | null> {
+  const cache = (caches as unknown as CloudflareCacheStorage).default;
+  const cacheReq = new Request(DEVICES_CACHE_KEY_URL);
+  const cached = await cache.match(cacheReq);
+  if (cached) {
+    try {
+      return (await cached.json()) as SupportedDevicesResponse;
+    } catch {
+      // Refresh on corrupted cache
+    }
+  }
+
+  let payload: SupportedDevicesResponse | null = null;
+
+  // Tier 1: Live GitHub contents/specs API + raw spec JSONs
+  try {
+    const dirRes = await fetch(GITHUB_SPECS_DIR_API, {
+      headers: {
+        'User-Agent': 'MOUSE-DECK-Web/1.0',
+        Accept: 'application/vnd.github+json',
+      },
+    });
+    if (dirRes.ok) {
+      const entries = (await dirRes.json()) as Array<{ name?: string; type?: string }>;
+      const jsonFiles = entries
+        .filter((e) => e.type === 'file' && typeof e.name === 'string' && e.name.endsWith('.json'))
+        .map((e) => e.name as string);
+
+      const fetched = await Promise.all(
+        jsonFiles.map(async (filename): Promise<SupportedDeviceItem | null> => {
+          try {
+            const res = await fetch(`${GITHUB_SPECS_RAW_BASE}${encodeURIComponent(filename)}`, {
+              headers: { 'User-Agent': 'MOUSE-DECK-Web/1.0' },
+            });
+            if (!res.ok) return null;
+            const spec = (await res.json()) as Record<string, unknown>;
+            const id =
+              typeof spec.deviceKind === 'string' && spec.deviceKind.trim()
+                ? spec.deviceKind.trim()
+                : typeof spec.id === 'string' && spec.id.trim()
+                  ? spec.id.trim()
+                  : filename.replace(/\.json$/i, '');
+            const displayName =
+              typeof spec.displayName === 'string' && spec.displayName.trim()
+                ? spec.displayName.trim()
+                : id;
+            const maxDpi =
+              typeof spec.maxDpi === 'number' && Number.isFinite(spec.maxDpi) ? spec.maxDpi : 0;
+            const maxPollingHzWireless =
+              typeof spec.maxPollingHzWireless === 'number' &&
+              Number.isFinite(spec.maxPollingHzWireless)
+                ? spec.maxPollingHzWireless
+                : 1000;
+            const maxPollingHzWired =
+              typeof spec.maxPollingHzWired === 'number' && Number.isFinite(spec.maxPollingHzWired)
+                ? spec.maxPollingHzWired
+                : Array.isArray(spec.wiredPollingRates) && spec.wiredPollingRates.length > 0
+                  ? Math.max(
+                      ...(spec.wiredPollingRates as number[]).filter((n) => typeof n === 'number')
+                    )
+                  : 1000;
+            const batteryCapacityMah =
+              typeof spec.batteryCapacityMah === 'number' &&
+              Number.isFinite(spec.batteryCapacityMah)
+                ? spec.batteryCapacityMah
+                : null;
+            const sensor =
+              typeof spec.sensor === 'string' && spec.sensor.trim().length > 0
+                ? spec.sensor.trim()
+                : null;
+            const bmsCalibrationTier =
+              typeof spec.bmsCalibrationTier === 'string' &&
+              spec.bmsCalibrationTier.trim().length > 0
+                ? spec.bmsCalibrationTier.trim()
+                : 'spec_baseline';
+
+            return {
+              id,
+              displayName,
+              brand: inferBrand(id, displayName, spec.brand),
+              sensor,
+              maxDpi,
+              maxPollingHzWireless,
+              maxPollingHzWired,
+              batteryCapacityMah,
+              bmsCalibrationTier,
+            };
+          } catch {
+            return null;
+          }
+        })
+      );
+
+      const devices = fetched
+        .filter((d): d is SupportedDeviceItem => d !== null)
+        .sort((a, b) => {
+          const aEmp = a.bmsCalibrationTier === 'empirical' ? 0 : 1;
+          const bEmp = b.bmsCalibrationTier === 'empirical' ? 0 : 1;
+          if (aEmp !== bEmp) return aEmp - bEmp;
+          const brandCmp = a.brand.localeCompare(b.brand);
+          if (brandCmp !== 0) return brandCmp;
+          return a.displayName.localeCompare(b.displayName);
+        });
+
+      if (devices.length > 0) {
+        payload = { devices, updatedAt: new Date().toISOString() };
+      }
+    }
+  } catch {
+    // Fall through to Tier 2
+  }
+
+  // Tier 2: GitHub raw devices-fallback.json (CDN, no GitHub API rate limit)
+  if (!payload) {
+    try {
+      const rawRes = await fetch(GITHUB_DEVICES_RAW_FALLBACK, {
+        headers: { 'User-Agent': 'MOUSE-DECK-Web/1.0' },
+      });
+      if (rawRes.ok) {
+        const parsed = (await rawRes.json()) as SupportedDevicesResponse;
+        if (Array.isArray(parsed.devices) && parsed.devices.length > 0) {
+          payload = parsed;
+        }
+      }
+    } catch {
+      // Fall through to Tier 3
+    }
+  }
+
+  // Tier 3: Bundled edge-local asset fallback (always available, 0ms)
+  if (!payload) {
+    try {
+      const assetRes = await env.ASSETS.fetch(new Request('https://assets.local/devices-fallback.json'));
+      if (assetRes.ok) {
+        const parsed = (await assetRes.json()) as SupportedDevicesResponse;
+        if (Array.isArray(parsed.devices) && parsed.devices.length > 0) {
+          payload = parsed;
+        }
+      }
+    } catch {
+      // Nothing left
+    }
+  }
+
+  if (!payload) return null;
+
+  const toCache = new Response(JSON.stringify(payload), {
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': `public, max-age=${DEVICES_CACHE_TTL_SECONDS}`,
+    },
+  });
+  ctx.waitUntil(cache.put(cacheReq, toCache));
+  return payload;
+}
 
 async function fetchLatestRelease(ctx: WorkerExecutionContext): Promise<LatestReleaseInfo | null> {
   const cache = (caches as unknown as CloudflareCacheStorage).default;
@@ -88,6 +282,26 @@ async function fetchLatestRelease(ctx: WorkerExecutionContext): Promise<LatestRe
 export default {
   async fetch(request: Request, env: Env, ctx: WorkerExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname === '/api/devices') {
+      const payload = await fetchSupportedDevices(env, ctx);
+      if (!payload) {
+        return new Response(JSON.stringify({ error: 'Unable to fetch supported devices' }), {
+          status: 502,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          },
+        });
+      }
+      return new Response(JSON.stringify(payload), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': `public, max-age=${DEVICES_CACHE_TTL_SECONDS}`,
+        },
+      });
+    }
 
     if (url.pathname === '/api/latest-release') {
       const info = await fetchLatestRelease(ctx);
