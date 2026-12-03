@@ -61,6 +61,8 @@ export interface Translations {
     simulateDongleTitle: string;
     updateAvailable: string;
     exitDemo: string;
+    downloadApp: string;
+    backToSite: string;
   };
   connectionGate: {
     brand: string;
@@ -765,6 +767,47 @@ export interface Translations {
       };
     };
   };
+  webLanding: {
+    navTryDemo: string;
+    langSwitchAria: string;
+    heroKicker: string;
+    heroTitle: string;
+    heroSub: string;
+    downloadPrimary: string;
+    tryDemoSecondary: string;
+    metaOs: string;
+    metaPortable: string;
+    screenshotAlt: string;
+    screenshotFallbackTitle: string;
+    screenshotFallbackSub: string;
+    screenshotFallbackBtn: string;
+    featuresSectionTitle: string;
+    featuresSectionKicker: string;
+    features: Array<{
+      id: string;
+      title: string;
+      body: string;
+      tag: string;
+    }>;
+    smartScreenTitle: string;
+    smartScreenBody: string;
+    smartScreenSteps: string;
+    footerAbout: string;
+    footerX: string;
+    footerDiscord: string;
+    footerGithub: string;
+    copyBtn: string;
+    copiedBtn: string;
+    copyDiscordAria: string;
+  };
+  webDemoLock: {
+    badgeLabel: string;
+    modalKicker: string;
+    modalDescription: string;
+    downloadLatestBtn: string;
+    viewDownloadPageBtn: string;
+    lockedFeatureHint: string;
+  };
 }
 
 export const translations: Record<Language, Translations> = {
@@ -830,6 +873,8 @@ export const translations: Record<Language, Translations> = {
       simulateDongleTitle: 'クリックで 2.4GHz レシーバー接続状態のシミュレーションを切替',
       updateAvailable: 'アプリの更新があります',
       exitDemo: 'デモ終了・接続へ',
+      downloadApp: 'Windows 版をダウンロード',
+      backToSite: 'サイトへ戻る',
     },
     connectionGate: {
       brand: 'MOUSE DECK',
@@ -1679,6 +1724,76 @@ export const translations: Record<Language, Translations> = {
         },
       },
     },
+    webLanding: {
+      navTryDemo: 'ブラウザで試す',
+      langSwitchAria: '表示言語の切替',
+      heroKicker: 'WINDOWS DESKTOP HUB · DIRECT USB HID',
+      heroTitle: 'ゲーミングマウスのための、軽量デスクトップハブ ＆ 仮想バッテリー管理',
+      heroSub:
+        'LAMZU 全ラインナップ（Aurora / NORDIC 4K / CRYSTAL WIRELESS / BK）および Attack Shark X11 に対応。ドライバやブラウザ常駐なしで USB HID へ直接通信する、インストール不要の単体 .exe アプリです。',
+      downloadPrimary: 'Windows 版をダウンロード',
+      tryDemoSecondary: 'デモを試す',
+      metaOs: 'Windows 10/11 (x64)',
+      metaPortable: 'インストール不要',
+      screenshotAlt: 'MOUSE DECK メイン画面のスクリーンショット',
+      screenshotFallbackTitle: 'ライブ UI デモをブラウザですぐ体験',
+      screenshotFallbackSub:
+        'DPI・ポーリングレート・ボタン割り当て・仮想 BMS ダッシュボードの操作感をそのまま確認できます。',
+      screenshotFallbackBtn: 'ライブデモを開く',
+      featuresSectionKicker: 'CAPABILITIES',
+      featuresSectionTitle: '実機制御からバッテリー予測まで、必要な機能だけを軽量に統合',
+      features: [
+        {
+          id: 'multi-mouse',
+          tag: 'AUTO-DETECT HID',
+          title: 'LAMZU 全 4 系統 ＋ Attack Shark X11 自動判別',
+          body: 'Aurora / V2 Dual-8K / NORDIC 4K / CRYSTAL WIRELESS / BK および Attack Shark X11 を USB HID で自動判別し、対応 DPI・ポーリングレート・センサー設定へ UI を自動最適化します。',
+        },
+        {
+          id: 'overlay',
+          tag: 'FREE-LAYOUT HUD',
+          title: '自由配置デスクトップオーバーレイ（HUD）',
+          body: 'バッテリー残量・DPI・ポーリングレートなど 6 タイルを任意のモニターへ自由に配置。クリック透過ロックに対応し、ゲーム中でも邪魔にならずに状態を確認できます。',
+        },
+        {
+          id: 'taskbar',
+          tag: 'NATIVE TASKBAR',
+          title: 'Windows タスクバー常駐表示',
+          body: 'バッテリー %・DPI・Hz を Windows タスクバー上へ常駐表示。クリック透過ロックやトレイ残量アイコンにも対応し、デスクトップ作業中も一目で把握できます。',
+        },
+        {
+          id: 'bms',
+          tag: 'VIRTUAL BMS V16',
+          title: '実測キャリブレーション済み仮想 BMS（V16）',
+          body: '実測ベースのクーロン積算モデルで残り稼働時間・USB 充電完了までの予想時間・バッテリー健康度（SOH）を高精度にリアルタイム推定します。',
+        },
+        {
+          id: 'oss',
+          tag: 'TAURI V2 + RUST',
+          title: '軽量＆オープンソース（MIT）',
+          body: 'Rust + Tauri v2 で構築した低メモリ常駐設計。アプリ内自動アップデートと日英バイリンガル UI を備え、コードはすべて GitHub で公開しています。',
+        },
+      ],
+      smartScreenTitle: '初回起動時のご案内（Windows Defender SmartScreen）',
+      smartScreenBody:
+        '未署名のオープンソースアプリのため、初回起動時に Windows の保護警告が表示される場合があります。警告画面内の「詳細情報」をクリックし、続けて「実行」を押して起動してください。',
+      smartScreenSteps: '詳細情報 → 実行',
+      footerAbout: '趣味で AI を活用しながら開発している個人オープンソースプロジェクトです。',
+      footerX: 'X (Twitter)',
+      footerDiscord: 'Discord',
+      footerGithub: 'GitHub',
+      copyBtn: 'コピー',
+      copiedBtn: 'コピーしました',
+      copyDiscordAria: 'Discord ID をコピー',
+    },
+    webDemoLock: {
+      badgeLabel: 'Windows',
+      modalKicker: 'Windows アプリ版限定機能',
+      modalDescription: 'この機能は Windows アプリ版（無料・インストール不要）で利用できます。',
+      downloadLatestBtn: '今すぐダウンロード（最新）',
+      viewDownloadPageBtn: 'ダウンロードページで詳しく見る',
+      lockedFeatureHint: 'Windows アプリ版で利用可能',
+    },
   },
 
   en: {
@@ -1743,6 +1858,8 @@ export const translations: Record<Language, Translations> = {
       simulateDongleTitle: 'Click to simulate 2.4GHz receiver connection',
       updateAvailable: 'Update Available',
       exitDemo: 'Exit Demo',
+      downloadApp: 'Download App',
+      backToSite: 'Back to Site',
     },
     connectionGate: {
       brand: 'MOUSE DECK',
@@ -2591,6 +2708,77 @@ export const translations: Record<Language, Translations> = {
           profiles: (count) => `Onboard Profiles: Switch across ${count} stored profiles`,
         },
       },
+    },
+    webLanding: {
+      navTryDemo: 'Try in Browser',
+      langSwitchAria: 'Switch display language',
+      heroKicker: 'WINDOWS DESKTOP HUB · DIRECT USB HID',
+      heroTitle: 'Lightweight Desktop Hub, Overlay & Virtual BMS for Gaming Mice',
+      heroSub:
+        'Supports the full LAMZU lineup (Aurora / NORDIC 4K / CRYSTAL WIRELESS / BK) and Attack Shark X11. Direct USB HID control packed into a zero-install, portable single .exe.',
+      downloadPrimary: 'Download for Windows',
+      tryDemoSecondary: 'Try Demo',
+      metaOs: 'Windows 10/11 (x64)',
+      metaPortable: 'No Install Required',
+      screenshotAlt: 'MOUSE DECK desktop interface screenshot',
+      screenshotFallbackTitle: 'Explore the Live Interactive UI in Your Browser',
+      screenshotFallbackSub:
+        'Test DPI stages, polling rates, button remapping, and the Virtual BMS dashboard directly in the web demo.',
+      screenshotFallbackBtn: 'Launch Live Demo',
+      featuresSectionKicker: 'CAPABILITIES',
+      featuresSectionTitle: 'Direct hardware control and calibrated telemetry, built lean',
+      features: [
+        {
+          id: 'multi-mouse',
+          tag: 'AUTO-DETECT HID',
+          title: 'Auto-Detects All 4 LAMZU Lines + Attack Shark X11',
+          body: 'Automatically identifies Aurora, V2 Dual-8K, NORDIC 4K, CRYSTAL WIRELESS, BK, and Attack Shark X11 over USB HID, tailoring DPI limits, polling rates, and sensor options automatically.',
+        },
+        {
+          id: 'overlay',
+          tag: 'FREE-LAYOUT HUD',
+          title: 'Free-Layout Desktop Overlay (HUD)',
+          body: 'Arrange up to 6 live telemetry tiles on any monitor with custom scale, opacity, and click-through lock so your stats stay visible without interfering in-game.',
+        },
+        {
+          id: 'taskbar',
+          tag: 'NATIVE TASKBAR',
+          title: 'Windows Taskbar Telemetry Widget',
+          body: 'Pin live battery percentage, active DPI, and polling rate directly on your Windows taskbar with click-through lock and a dedicated tray battery icon.',
+        },
+        {
+          id: 'bms',
+          tag: 'VIRTUAL BMS V16',
+          title: 'Calibrated Virtual BMS (V16)',
+          body: 'Empirical coulomb-counting model estimates remaining runtime, USB charge completion time, and long-term battery State of Health (SoH) in real time.',
+        },
+        {
+          id: 'oss',
+          tag: 'TAURI V2 + RUST',
+          title: 'Lightweight & Open Source (MIT)',
+          body: 'Built with Rust and Tauri v2 for minimal background footprint, complete with built-in auto-updates and seamless English / Japanese bilingual UI.',
+        },
+      ],
+      smartScreenTitle: 'First Launch Note (Windows Defender SmartScreen)',
+      smartScreenBody:
+        'Because MOUSE DECK is an unsigned open-source app, Windows Defender SmartScreen may display a warning on first launch. Click "More info" and then "Run anyway" to open the app.',
+      smartScreenSteps: 'More info → Run anyway',
+      footerAbout: 'An independent open-source project built as a hobby with AI.',
+      footerX: 'X (Twitter)',
+      footerDiscord: 'Discord',
+      footerGithub: 'GitHub',
+      copyBtn: 'Copy',
+      copiedBtn: 'Copied',
+      copyDiscordAria: 'Copy Discord ID',
+    },
+    webDemoLock: {
+      badgeLabel: 'Windows',
+      modalKicker: 'Windows Desktop App Feature',
+      modalDescription:
+        'This feature is available in the free, zero-install Windows desktop app.',
+      downloadLatestBtn: 'Download Latest',
+      viewDownloadPageBtn: 'View Download Page',
+      lockedFeatureHint: 'Available in Windows App',
     },
   },
 };

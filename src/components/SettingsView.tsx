@@ -48,6 +48,8 @@ interface SettingsViewProps {
   appUpdate?: AppUpdateViewState;
   onCheckAppUpdate?: () => Promise<void>;
   onInstallAppUpdate?: () => Promise<void>;
+  isWebDemo?: boolean;
+  onNavigateDownload?: () => void;
 }
 
 interface TaskbarSnapshot {
@@ -184,9 +186,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   appUpdate,
   onCheckAppUpdate,
   onInstallAppUpdate,
+  isWebDemo = false,
+  onNavigateDownload,
 }) => {
   const { lang, setLang, t } = useI18n();
   const isTauri = isTauriRuntime();
+  const webLocked = isWebDemo && !isTauri;
 
   // Unified expandable accordions — all collapsed by default
   const [autoStartOpen, setAutoStartOpen] = useState<boolean>(false);
@@ -222,22 +227,42 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   // Maintenance modals & inline confirmation
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
   const [showDisconnectModal, setShowDisconnectModal] = useState<boolean>(false);
+  const [lockedFeatureName, setLockedFeatureName] = useState<string | null>(null);
   const [sohResetStep, setSohResetStep] = useState<
     'idle' | 'confirm' | 'resetting' | 'done' | 'error'
   >('idle');
 
   useEffect(() => {
-    if (!showDisconnectModal) return;
+    if (!showDisconnectModal && !lockedFeatureName) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setShowDisconnectModal(false);
+        if (lockedFeatureName) setLockedFeatureName(null);
+        if (showDisconnectModal) setShowDisconnectModal(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [showDisconnectModal]);
+  }, [showDisconnectModal, lockedFeatureName]);
+
+  const openWindowsOnlyModal = (featureLabel: string) => {
+    setLockedFeatureName(featureLabel);
+  };
+
+  const renderWindowsLockBadge = () =>
+    webLocked ? (
+      <span
+        data-testid="windows-only-badge"
+        className="inline-flex items-center gap-1 px-1.5 py-0.5 border border-white/[0.12] bg-white/[0.04] text-[10px] font-mono tracking-wide text-[#A1A1AA] shrink-0 select-none"
+      >
+        <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <rect x="2.5" y="5.5" width="7" height="5" stroke="currentColor" strokeWidth="1.2" />
+          <path d="M4 5.5V4a2 2 0 1 1 4 0v1.5" stroke="currentColor" strokeWidth="1.2" />
+        </svg>
+        <span>{t.webDemoLock.badgeLabel}</span>
+      </span>
+    ) : null;
 
   // Support diagnostics & Discord ID copy feedback
   const [copiedDiagnostics, setCopiedDiagnostics] = useState<boolean>(false);
@@ -569,19 +594,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <span className="text-base font-medium text-[#F4F4F6]">
                 {t.settings.trayResidentTitle}
               </span>
+              {renderWindowsLockBadge()}
               <HelpTooltip
                 text={t.settings.help.trayResident}
                 label={t.settings.trayResidentTitle}
               />
             </div>
             <SwitchControl
-              checked={settings.trayResidentMode}
+              checked={webLocked ? false : settings.trayResidentMode}
               label={t.settings.trayResidentTitle}
               onLabel={t.common.on}
               offLabel={t.common.off}
-              onToggle={() =>
-                onUpdateSettings({ trayResidentMode: !settings.trayResidentMode })
-              }
+              onToggle={() => {
+                if (webLocked) {
+                  openWindowsOnlyModal(t.settings.trayResidentTitle);
+                  return;
+                }
+                onUpdateSettings({ trayResidentMode: !settings.trayResidentMode });
+              }}
             />
           </div>
 
@@ -589,21 +619,38 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="py-5">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-8">
-                <span className="text-base font-medium text-[#F4F4F6]">
-                  {t.settings.autoStartTitle}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-base font-medium text-[#F4F4F6]">
+                    {t.settings.autoStartTitle}
+                  </span>
+                  {renderWindowsLockBadge()}
+                </div>
                 <SwitchControl
-                  checked={settings.autoStart}
+                  checked={webLocked ? false : settings.autoStart}
                   label={t.settings.autoStartTitle}
                   onLabel={t.common.on}
                   offLabel={t.common.off}
-                  onToggle={handleToggleAutoStartMaster}
+                  onToggle={() => {
+                    if (webLocked) {
+                      openWindowsOnlyModal(t.settings.autoStartTitle);
+                      return;
+                    }
+                    handleToggleAutoStartMaster();
+                  }}
                   testId="autostart-master-switch"
                 />
               </div>
 
               <div className="flex items-center justify-between gap-4">
-                {settings.autoStart ? (
+                {webLocked ? (
+                  <button
+                    type="button"
+                    onClick={() => openWindowsOnlyModal(t.settings.autoStartTitle)}
+                    className="text-xs text-[#8E8E96]/80 hover:text-[#FF5500] transition-colors cursor-pointer"
+                  >
+                    {t.webDemoLock.lockedFeatureHint}
+                  </button>
+                ) : settings.autoStart ? (
                   <button
                     type="button"
                     data-testid="autostart-accordion-toggle"
@@ -631,7 +678,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
 
             <AnimatePresence initial={false}>
-              {isAutoStartExpanded && (
+              {!webLocked && isAutoStartExpanded && (
                 <motion.div
                   key="auto-start-mode-panel"
                   data-testid="autostart-accordion-panel"
@@ -705,23 +752,38 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <span className="text-base font-medium text-[#F4F4F6]">
                     {t.settings.taskbarDisplayTitle}
                   </span>
+                  {renderWindowsLockBadge()}
                   <HelpTooltip
                     text={t.settings.help.taskbarSettings}
                     label={t.settings.taskbarDisplayTitle}
                   />
                 </div>
                 <SwitchControl
-                  checked={taskbarMasterEnabled}
+                  checked={webLocked ? false : taskbarMasterEnabled}
                   label={t.settings.taskbarDisplayTitle}
                   onLabel={t.common.on}
                   offLabel={t.common.off}
-                  onToggle={handleToggleTaskbarMaster}
+                  onToggle={() => {
+                    if (webLocked) {
+                      openWindowsOnlyModal(t.settings.taskbarDisplayTitle);
+                      return;
+                    }
+                    handleToggleTaskbarMaster();
+                  }}
                   testId="taskbar-master-switch"
                 />
               </div>
 
               <div className="flex items-center justify-between gap-4">
-                {taskbarMasterEnabled ? (
+                {webLocked ? (
+                  <button
+                    type="button"
+                    onClick={() => openWindowsOnlyModal(t.settings.taskbarDisplayTitle)}
+                    className="text-xs text-[#8E8E96]/80 hover:text-[#FF5500] transition-colors cursor-pointer"
+                  >
+                    {t.webDemoLock.lockedFeatureHint}
+                  </button>
+                ) : taskbarMasterEnabled ? (
                   <button
                     type="button"
                     data-testid="taskbar-accordion-toggle"
@@ -751,7 +813,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
 
             <AnimatePresence initial={false}>
-              {isTaskbarExpanded && (
+              {!webLocked && isTaskbarExpanded && (
                 <motion.div
                   key="taskbar-settings-accordion"
                   data-testid="taskbar-accordion-panel"
@@ -839,18 +901,47 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </AnimatePresence>
           </div>
 
-          {/* デスクトップオーバーレイ（マスター ON/OFF ＋ 展開式アコーディオン） */}
-          {profile && (
-            <OverlaySettingsSection
-              embedded
-              settings={settings}
-              telemetry={telemetry}
-              deviceSpec={deviceSpec}
-              profile={profile}
-              activeProfileId={activeProfileId ?? profile.id}
-              onUpdateSettings={onUpdateSettings}
-            />
-          )}
+          {/* デスクトップオーバーレイ（Web デモ時はロック表示、Tauri 時は従来どおりフル機能） */}
+          {profile &&
+            (webLocked ? (
+              <div className="py-5 space-y-2.5" data-testid="overlay-web-locked-row">
+                <div className="flex items-center justify-between gap-8">
+                  <div className="flex items-center gap-2">
+                    <span className="text-base font-medium text-[#F4F4F6]">
+                      {t.overlay.sectionTitle}
+                    </span>
+                    {renderWindowsLockBadge()}
+                  </div>
+                  <SwitchControl
+                    checked={false}
+                    label={t.overlay.sectionTitle}
+                    onLabel={t.common.on}
+                    offLabel={t.common.off}
+                    onToggle={() => openWindowsOnlyModal(t.overlay.sectionTitle)}
+                    testId="overlay-master-switch-locked"
+                  />
+                </div>
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => openWindowsOnlyModal(t.overlay.sectionTitle)}
+                    className="text-xs text-[#8E8E96]/80 hover:text-[#FF5500] transition-colors cursor-pointer"
+                  >
+                    {t.webDemoLock.lockedFeatureHint}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <OverlaySettingsSection
+                embedded
+                settings={settings}
+                telemetry={telemetry}
+                deviceSpec={deviceSpec}
+                profile={profile}
+                activeProfileId={activeProfileId ?? profile.id}
+                onUpdateSettings={onUpdateSettings}
+              />
+            ))}
         </div>
       </div>
 
@@ -1086,15 +1177,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           {/* アップデート通知 */}
           <div className="py-5 flex items-center justify-between gap-8">
-            <span className="text-base font-medium text-[#F4F4F6]">
-              {t.settings.appUpdateNotifyTitle}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-base font-medium text-[#F4F4F6]">
+                {t.settings.appUpdateNotifyTitle}
+              </span>
+              {renderWindowsLockBadge()}
+            </div>
             <SwitchControl
-              checked={updateNotifyEnabled}
+              checked={webLocked ? false : updateNotifyEnabled}
               label={t.settings.appUpdateNotifyTitle}
               onLabel={t.common.on}
               offLabel={t.common.off}
-              onToggle={() => onUpdateSettings({ updateNotify: !updateNotifyEnabled })}
+              onToggle={() => {
+                if (webLocked) {
+                  openWindowsOnlyModal(t.settings.appUpdateNotifyTitle);
+                  return;
+                }
+                onUpdateSettings({ updateNotify: !updateNotifyEnabled });
+              }}
             />
           </div>
         </div>
@@ -1116,10 +1216,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div data-testid="app-update-block" className="pt-1 pb-5 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-2 min-w-0">
-                <div className="flex items-baseline gap-3">
+                <div className="flex items-center flex-wrap gap-2.5">
                   <span className="text-base font-medium text-[#F4F4F6]">
                     {t.settings.appUpdateTitle}
                   </span>
+                  {renderWindowsLockBadge()}
                   <span className="font-mono tabular-nums text-xs text-[#8E8E96]">
                     {t.settings.appUpdateVersion(APP_VERSION)}
                   </span>
@@ -1270,7 +1371,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
 
               <div className="flex items-center gap-4 shrink-0">
-                {updateState === 'available' ? (
+                {updateState === 'available' && !webLocked ? (
                   <button
                     type="button"
                     data-testid="app-update-install-btn"
@@ -1283,13 +1384,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <button
                     type="button"
                     data-testid="app-update-check-btn"
-                    disabled={updateState === 'checking' || updateState === 'installing'}
-                    onClick={() => void handleCheckUpdates()}
+                    disabled={!webLocked && (updateState === 'checking' || updateState === 'installing')}
+                    onClick={() => {
+                      if (webLocked) {
+                        openWindowsOnlyModal(t.settings.appUpdateTitle);
+                        return;
+                      }
+                      void handleCheckUpdates();
+                    }}
                     className="w-[144px] py-2 text-center border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-xs text-[#F4F4F6] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:border-[#FF5500]"
                   >
-                    {updateState === 'checking'
+                    {!webLocked && updateState === 'checking'
                       ? t.settings.appUpdateChecking
-                      : updateState === 'installing'
+                      : !webLocked && updateState === 'installing'
                         ? t.settings.appUpdateInstalling
                         : t.settings.appUpdateCheckButton}
                   </button>
@@ -1834,6 +1941,132 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   >
                     {t.settings.disconnectDialog.confirm}
                   </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Windows アプリ版限定機能 ミニモーダル（Web ライブデモ時のみ表示） */}
+      <AnimatePresence>
+        {webLocked && lockedFeatureName && (
+          <motion.div
+            key="windows-only-feature-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="windows-only-dialog-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+            onClick={() => setLockedFeatureName(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6"
+          >
+            <motion.div
+              data-testid="windows-only-feature-modal"
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 6 }}
+              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[440px] bg-[#18181B] border border-white/[0.1] shadow-2xl overflow-hidden"
+            >
+              <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
+              <div className="p-6 space-y-5">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#FF5500]">
+                      <svg
+                        width="11"
+                        height="11"
+                        viewBox="0 0 12 12"
+                        fill="none"
+                        aria-hidden="true"
+                        className="shrink-0"
+                      >
+                        <rect
+                          x="2.5"
+                          y="5.5"
+                          width="7"
+                          height="5"
+                          stroke="currentColor"
+                          strokeWidth="1.2"
+                        />
+                        <path
+                          d="M4 5.5V4a2 2 0 1 1 4 0v1.5"
+                          stroke="currentColor"
+                          strokeWidth="1.2"
+                        />
+                      </svg>
+                      <span>{t.webDemoLock.modalKicker}</span>
+                    </div>
+                    <h3
+                      id="windows-only-dialog-title"
+                      className="text-base font-bold tracking-[-0.015em] text-[#F4F4F6]"
+                    >
+                      {lockedFeatureName}
+                    </h3>
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-label={t.common.close}
+                    onClick={() => setLockedFeatureName(null)}
+                    className="w-7 h-7 flex items-center justify-center text-[#8E8E96] hover:text-[#F4F4F6] hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0 focus-visible:outline-none"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path
+                        d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="square"
+                      />
+                    </svg>
+                  </button>
+                </div>
+
+                <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                  {t.webDemoLock.modalDescription}
+                </p>
+
+                <div className="flex flex-col gap-2.5 pt-2">
+                  <a
+                    href="/api/download/latest"
+                    data-testid="windows-only-download-cta"
+                    className="w-full py-2.5 px-4 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+                  >
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                      className="shrink-0"
+                    >
+                      <path
+                        d="M8 2.2V10.5M8 10.5L4.8 7.3M8 10.5L11.2 7.3M2.5 13.3H13.5"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="square"
+                      />
+                    </svg>
+                    <span>{t.webDemoLock.downloadLatestBtn}</span>
+                  </a>
+
+                  {typeof onNavigateDownload === 'function' && (
+                    <button
+                      type="button"
+                      data-testid="windows-only-view-page-btn"
+                      onClick={() => {
+                        setLockedFeatureName(null);
+                        onNavigateDownload();
+                      }}
+                      className="w-full py-2.5 px-4 border border-white/[0.14] hover:border-white/30 hover:bg-white/[0.04] text-xs font-medium text-[#E4E4E7] hover:text-white active:scale-[0.98] transition-[border-color,background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none"
+                    >
+                      {t.webDemoLock.viewDownloadPageBtn}
+                    </button>
+                  )}
                 </div>
               </div>
             </motion.div>

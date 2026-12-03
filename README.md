@@ -19,7 +19,8 @@ Because this is a personal, non-professional project, there may be rough edges o
 
 ## Download (Windows 10 / 11 x64)
 
-1. Open the [**Latest Release**](https://github.com/tttdattt/mouse-deck/releases/latest) page.
+- **Official Website & Live Web Demo**: [**https://mouse-deck.dr3ko.workers.dev/en**](https://mouse-deck.dr3ko.workers.dev/en) *(One-click direct `.exe` download + interactive browser UI preview)*
+1. Or open the [**Latest Release**](https://github.com/tttdattt/mouse-deck/releases/latest) page on GitHub.
 2. Download the latest `MOUSE-DECK-v*-win-x64.exe` asset and double-click to launch (no installation required).
 3. You can switch between **English** and **Japanese** anytime under `Settings → General → Language`.
 
@@ -113,7 +114,8 @@ Released under the [MIT License](./LICENSE).
 
 ## ダウンロード・使い方（Windows 10 / 11 x64）
 
-1. [**最新リリース（Latest Release）**](https://github.com/tttdattt/mouse-deck/releases/latest) ページを開きます。
+- **公式 Web サイト ＆ ブラウザデモ**: [**https://mouse-deck.dr3ko.workers.dev/jp**](https://mouse-deck.dr3ko.workers.dev/jp) *（ワンクリック直接ダウンロード ＋ ブラウザ上で UI 体験可能）*
+1. または GitHub の [**最新リリース（Latest Release）**](https://github.com/tttdattt/mouse-deck/releases/latest) ページを開きます。
 2. 最新の `MOUSE-DECK-v*-win-x64.exe` をダウンロードしてダブルクリックで起動します（インストール不要）。
 3. 言語はアプリ内の **`設定 → 一般 → 言語（Settings → General → Language）`** からいつでも **日本語 / English** を切り替えられます。
 

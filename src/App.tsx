@@ -38,6 +38,7 @@ import {
   addConfirmedDeviceKind,
   getConfirmedDeviceKinds,
 } from './components/ConnectionGate';
+import { WebLandingPage } from './components/WebLandingPage';
 import { Language, useI18n } from './i18n';
 
 const PROFILE_SYNC_DEBOUNCE_MS = 180;
@@ -107,9 +108,63 @@ function normalizeAppUpdatePayload(raw: unknown): AppUpdateInfo | null {
   };
 }
 
+type WebRoute = 'landing' | 'demo';
+
+interface ParsedWebUrl {
+  route: WebRoute;
+  lang: Language | null;
+  canonicalNeeded: boolean;
+}
+
+function langToUrlSegment(language: Language): 'jp' | 'en' {
+  return language === 'ja' ? 'jp' : 'en';
+}
+
+function buildWebPath(language: Language, route: WebRoute): string {
+  const seg = langToUrlSegment(language);
+  return route === 'demo' ? `/${seg}/demo` : `/${seg}`;
+}
+
+function parseWebPathname(pathname: string): ParsedWebUrl {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  const parts = normalized.split('/').filter(Boolean);
+
+  if (parts.length === 0) {
+    return { route: 'landing', lang: null, canonicalNeeded: true };
+  }
+
+  const first = parts[0].toLowerCase();
+  if (first === 'jp' || first === 'en') {
+    const urlLang: Language = first === 'jp' ? 'ja' : 'en';
+    const second = parts[1]?.toLowerCase();
+    if (!second || second === 'download') {
+      return { route: 'landing', lang: urlLang, canonicalNeeded: false };
+    }
+    if (second === 'demo') {
+      return { route: 'demo', lang: urlLang, canonicalNeeded: false };
+    }
+    return { route: 'landing', lang: urlLang, canonicalNeeded: true };
+  }
+
+  if (first === 'demo') {
+    return { route: 'demo', lang: null, canonicalNeeded: true };
+  }
+
+  if (first === 'download') {
+    return { route: 'landing', lang: null, canonicalNeeded: true };
+  }
+
+  return { route: 'landing', lang: null, canonicalNeeded: true };
+}
+
 export default function App() {
-  const { t } = useI18n();
+  const { lang, setLang, t } = useI18n();
   const isTauri = isTauriRuntime();
+  const [webRoute, setWebRoute] = useState<WebRoute>(() =>
+    isTauri ? 'demo' : parseWebPathname(window.location.pathname).route
+  );
+  const webUrlInitializedRef = useRef<boolean>(false);
+  const pendingUrlLangRef = useRef<Language | null>(null);
   const [hubState, setHubState] = useState<MouseHubState>(() => mouseApi.loadState());
   const [isHydrated, setIsHydrated] = useState<boolean>(() => !isTauri);
   const [hasRealTelemetry, setHasRealTelemetry] = useState<boolean>(() => !isTauri);
@@ -138,7 +193,98 @@ export default function App() {
   const isDemoModeRef = useRef<boolean>(false);
   isDemoModeRef.current = isDemoMode;
 
-  const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(() => !hasCompletedOnboarding());
+  const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(
+    () => isTauri && !hasCompletedOnboarding()
+  );
+
+  // Browser-only initial URL normalization (/ -> /jp or /en, /demo -> /jp/demo or /en/demo, explicit /jp|/en syncs app language)
+  useEffect(() => {
+    if (isTauri) return;
+
+    const parsed = parseWebPathname(window.location.pathname);
+    const effectiveLang = parsed.lang ?? lang;
+    setWebRoute(parsed.route);
+
+    if (parsed.lang && parsed.lang !== lang) {
+      pendingUrlLangRef.current = parsed.lang;
+      setLang(parsed.lang);
+    }
+
+    if (parsed.canonicalNeeded) {
+      const targetPath = buildWebPath(effectiveLang, parsed.route);
+      if (window.location.pathname !== targetPath) {
+        window.history.replaceState({}, '', targetPath);
+      }
+    }
+
+    webUrlInitializedRef.current = true;
+
+    const handlePopState = () => {
+      const nextParsed = parseWebPathname(window.location.pathname);
+      setWebRoute(nextParsed.route);
+      if (nextParsed.lang) {
+        pendingUrlLangRef.current = nextParsed.lang;
+        setLang(nextParsed.lang);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+    // Run once on mount; lang updates afterward are handled by the sync effect below
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isTauri]);
+
+  // Keep URL language prefix synchronized whenever language is changed (including from SettingsView)
+  useEffect(() => {
+    if (isTauri || !webUrlInitializedRef.current) return;
+    if (pendingUrlLangRef.current !== null) {
+      if (lang === pendingUrlLangRef.current) {
+        pendingUrlLangRef.current = null;
+      }
+      return;
+    }
+    const parsed = parseWebPathname(window.location.pathname);
+    if (parsed.lang !== lang || parsed.route !== webRoute) {
+      const targetPath = buildWebPath(lang, webRoute);
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({}, '', targetPath);
+      }
+    }
+  }, [isTauri, lang, webRoute]);
+
+  const handleSelectWebLang = useCallback(
+    (nextLang: Language) => {
+      if (isTauri) return;
+      pendingUrlLangRef.current = null;
+      setLang(nextLang);
+      const targetPath = buildWebPath(nextLang, webRoute);
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({}, '', targetPath);
+      }
+    },
+    [isTauri, setLang, webRoute]
+  );
+
+  const navigateToWebDemo = useCallback(() => {
+    if (isTauri) return;
+    const targetPath = buildWebPath(lang, 'demo');
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setWebRoute('demo');
+    window.scrollTo(0, 0);
+  }, [isTauri, lang]);
+
+  const navigateToWebLanding = useCallback(() => {
+    if (isTauri) return;
+    const targetPath = buildWebPath(lang, 'landing');
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setWebRoute('landing');
+    window.scrollTo(0, 0);
+  }, [isTauri, lang]);
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
   const [guideInitialLang, setGuideInitialLang] = useState<Language | undefined>(undefined);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
@@ -1163,23 +1309,31 @@ export default function App() {
     }
   }, [isTauri]);
 
+  const isWebLanding = !isTauri && webRoute === 'landing';
+  const isWebDemo = !isTauri && webRoute === 'demo';
+  const effectiveDemoMode = isDemoMode || isWebDemo;
+
   const needsDeviceConfirmation =
+    !isWebLanding &&
+    !isWebDemo &&
     !showInitialHydrationLoading &&
-    !isDemoMode &&
+    !effectiveDemoMode &&
     !manualDisconnected &&
     !isCompletelyDisconnected &&
     !isCurrentDeviceConfirmed;
 
   const showWaitingGate =
+    !isWebLanding &&
+    !isWebDemo &&
     !showInitialHydrationLoading &&
-    !isDemoMode &&
+    !effectiveDemoMode &&
     (manualDisconnected || (!hasEnteredMain && isCompletelyDisconnected));
 
   const showConnectionGate = showWaitingGate || needsDeviceConfirmation;
 
   // Provide realistic display telemetry when browsing Demo mode with no physical mouse attached
   const viewTelemetry: MouseTelemetry =
-    isDemoMode && isCompletelyDisconnected
+    effectiveDemoMode && isCompletelyDisconnected
       ? {
           ...hubState.telemetry,
           dongleConnected: true,
@@ -1195,7 +1349,21 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#111113] text-[#F4F4F6] flex flex-col">
       <AnimatePresence mode="wait" initial={false}>
-        {showInitialHydrationLoading ? (
+        {isWebLanding ? (
+          <motion.div
+            key="web-landing-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebLandingPage
+              onEnterDemo={navigateToWebDemo}
+              onSelectLang={handleSelectWebLang}
+            />
+          </motion.div>
+        ) : showInitialHydrationLoading ? (
           <motion.div
             key="device-hydrating-screen"
             initial={{ opacity: 0, y: 6 }}
@@ -1229,7 +1397,7 @@ export default function App() {
               onEnterDemo={handleEnterDemo}
             />
           </motion.div>
-        ) : !isDemoMode && isCompletelyDisconnected ? (
+        ) : !effectiveDemoMode && isCompletelyDisconnected ? (
           <motion.div
             key="device-disconnected-screen"
             initial={{ opacity: 0, y: 8 }}
@@ -1281,6 +1449,8 @@ export default function App() {
               hasSettingsUpdateBadge={hasSettingsUpdateBadge}
               isDemoMode={isDemoMode}
               onExitDemo={handleExitDemo}
+              isWebDemo={isWebDemo}
+              onNavigateDownload={isWebDemo ? navigateToWebLanding : undefined}
             />
 
             <main className="flex-1 min-h-0 w-full px-8 xl:px-14 overflow-x-hidden overflow-y-auto subtle-scrollbar">
@@ -1337,7 +1507,7 @@ export default function App() {
                       onUpdateSettings={handleUpdateSettings}
                       onUpdateTelemetryHardware={handleUpdateTelemetryHardware}
                       onFactoryReset={handleFactoryReset}
-                      onDisconnectToGate={handleDisconnectToGate}
+                      onDisconnectToGate={isTauri ? handleDisconnectToGate : navigateToWebLanding}
                       onOpenWelcome={() => setShowWelcomeModal(true)}
                       onOpenGuide={() => {
                         setGuideInitialLang(undefined);
@@ -1346,6 +1516,8 @@ export default function App() {
                       appUpdate={appUpdate}
                       onCheckAppUpdate={handleCheckAppUpdate}
                       onInstallAppUpdate={handleInstallAppUpdate}
+                      isWebDemo={isWebDemo}
+                      onNavigateDownload={isWebDemo ? navigateToWebLanding : undefined}
                     />
                   )}
                 </motion.div>
@@ -1356,10 +1528,15 @@ export default function App() {
       </AnimatePresence>
 
       <WelcomeModal
-        open={showWelcomeModal && !showInitialHydrationLoading && !showConnectionGate}
+        open={
+          showWelcomeModal &&
+          !isWebLanding &&
+          !showInitialHydrationLoading &&
+          !showConnectionGate
+        }
         deviceKind={activeDeviceKind}
         deviceSpec={deviceSpec}
-        isDisconnected={!isDemoMode && isCompletelyDisconnected}
+        isDisconnected={!effectiveDemoMode && isCompletelyDisconnected}
         onClose={handleCloseWelcome}
         onOpenFullGuide={handleOpenFullGuideFromWelcome}
       />
