@@ -8,6 +8,7 @@ import {
   ProfileId,
 } from '../types/mouse';
 import { APP_VERSION, AppUpdateInfo, isTauriRuntime, mouseApi } from '../services/mouseApi';
+import { extractLocalizedReleaseNotes } from '../utils/releaseNotes';
 import { useI18n } from '../i18n';
 import { HelpTooltip } from './HelpTooltip';
 import { OverlaySettingsSection } from './OverlaySettingsSection';
@@ -440,8 +441,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     }
   };
 
-  const releaseNotesText =
-    typeof updateInfo?.releaseNotes === 'string' ? updateInfo.releaseNotes.trim() : '';
+  const releaseNotesText = extractLocalizedReleaseNotes(
+    updateInfo?.releaseNotes,
+    lang,
+    900,
+  );
   const currentUpdateVersion = updateInfo?.currentVersion || APP_VERSION;
   const latestUpdateVersion = updateInfo?.latestVersion || APP_VERSION;
 
