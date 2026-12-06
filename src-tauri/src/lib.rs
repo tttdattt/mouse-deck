@@ -789,13 +789,27 @@ pub fn run() {
                                             }))
                                     })
                                     .unwrap_or((1000, "standard"));
+                                if let Some(ref st) = telemetry.sensor_power_state {
+                                    telemetry_upload::record_sensor_tick(st == "RUN");
+                                }
+                                let overlay_on = s.overlay.as_ref().map(|o| o.enabled).unwrap_or(false);
+                                let taskbar_on = s.tray_battery_icon
+                                    || s.taskbar_show_battery
+                                    || s.taskbar_show_dpi
+                                    || s.taskbar_show_polling;
+                                let t_ctx = telemetry_upload::TelemetryContext {
+                                    anon_id: &s.anon_id,
+                                    polling_hz: active_hz,
+                                    performance_mode: perf_mode,
+                                    language: &s.language,
+                                    mouse_fw_version: &s.mouse_fw_version,
+                                    overlay_enabled: overlay_on,
+                                    taskbar_enabled: taskbar_on,
+                                };
                                 telemetry_upload::maybe_upload_telemetry(
                                     s.telemetry_opt_in,
                                     &telemetry,
-                                    active_hz,
-                                    perf_mode,
-                                    &s.language,
-                                    &s.mouse_fw_version,
+                                    &t_ctx,
                                 );
                             }
                             let _ = app_handle.emit("telemetry-updated", &telemetry);
@@ -1661,13 +1675,27 @@ pub fn run() {
                                             }))
                                     })
                                     .unwrap_or((1000, "standard"));
+                                if let Some(ref st) = telemetry.sensor_power_state {
+                                    telemetry_upload::record_sensor_tick(st == "RUN");
+                                }
+                                let overlay_on = s.overlay.as_ref().map(|o| o.enabled).unwrap_or(false);
+                                let taskbar_on = s.tray_battery_icon
+                                    || s.taskbar_show_battery
+                                    || s.taskbar_show_dpi
+                                    || s.taskbar_show_polling;
+                                let t_ctx = telemetry_upload::TelemetryContext {
+                                    anon_id: &s.anon_id,
+                                    polling_hz: active_hz,
+                                    performance_mode: perf_mode,
+                                    language: &s.language,
+                                    mouse_fw_version: &s.mouse_fw_version,
+                                    overlay_enabled: overlay_on,
+                                    taskbar_enabled: taskbar_on,
+                                };
                                 telemetry_upload::maybe_upload_telemetry(
                                     s.telemetry_opt_in,
                                     &telemetry,
-                                    active_hz,
-                                    perf_mode,
-                                    &s.language,
-                                    &s.mouse_fw_version,
+                                    &t_ctx,
                                 );
                             }
                             check_battery_notifications(

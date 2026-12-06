@@ -19,6 +19,27 @@ fn default_language() -> String {
     "en".to_string()
 }
 
+pub fn generate_anon_id() -> String {
+    use std::collections::hash_map::RandomState;
+    use std::hash::{BuildHasher, Hasher};
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let pid = std::process::id();
+    let mut h1 = RandomState::new().build_hasher();
+    h1.write_u128(nanos);
+    h1.write_u32(pid);
+    let v1 = h1.finish();
+    let mut h2 = RandomState::new().build_hasher();
+    h2.write_u64(v1 ^ 0x9E37_79B9_7F4A_7C15);
+    h2.write_u128(nanos.rotate_left(17));
+    let v2 = h2.finish();
+    format!("md_{:06x}{:06x}", v1 & 0xFF_FFFF, v2 & 0xFF_FFFF)
+}
+
 fn default_overlay_anchor() -> String {
     "top-right".to_string()
 }
@@ -296,6 +317,8 @@ pub struct DeviceSettings {
     pub update_notify_enabled: bool,
     #[serde(default = "default_true")]
     pub telemetry_opt_in: bool,
+    #[serde(default = "generate_anon_id")]
+    pub anon_id: String,
     #[serde(default = "default_language")]
     pub language: String,
     #[serde(default)]
@@ -323,6 +346,7 @@ impl Default for DeviceSettings {
             charge_target_pct: default_charge_target_pct(),
             update_notify_enabled: true,
             telemetry_opt_in: true,
+            anon_id: generate_anon_id(),
             language: default_language(),
             overlay: Some(OverlayConfig::default()),
             mouse_fw_version: "0.0.0.0".to_string(),
