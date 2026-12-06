@@ -389,10 +389,17 @@ fn load_settings_from_disk(dir: &PathBuf) -> Option<DeviceSettings> {
     let mut settings: DeviceSettings = serde_json::from_str(&raw).ok()?;
     settings.low_battery_threshold = settings.low_battery_threshold.clamp(1, 99);
     settings.charge_target_pct = settings.charge_target_pct.clamp(50, 99);
-    let needs_anon_persist =
+    let stable_anon_id = crate::models::resolve_persistent_anon_id();
+    let mut needs_anon_persist =
         !raw.contains("\"anonId\"") || settings.anon_id.trim().len() < 6;
-    if settings.anon_id.trim().len() < 6 {
+    if let Some(stable) = stable_anon_id {
+        if settings.anon_id != stable {
+            settings.anon_id = stable;
+            needs_anon_persist = true;
+        }
+    } else if settings.anon_id.trim().len() < 6 {
         settings.anon_id = crate::models::generate_anon_id();
+        needs_anon_persist = true;
     }
     if needs_anon_persist {
         save_settings_to_disk(dir, &settings);

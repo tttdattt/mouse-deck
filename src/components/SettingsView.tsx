@@ -282,7 +282,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   }, []);
 
   const handleCopyDiagnostics = async () => {
-    const diagnostics = `MOUSE DECK Diagnostics | App: ${APP_VERSION} | Device: ${telemetry.deviceName} | Kind: ${telemetry.deviceKind ?? 'unknown'} | Mode: ${telemetry.connectionMode} | VID: ${formatHexId(telemetry.vid)} | PID: ${formatHexId(telemetry.pid)}`;
+    const userId = settings.anonId?.trim() || 'N/A';
+    const diagnostics = `MOUSE DECK Diagnostics | App: ${APP_VERSION} | User ID: ${userId} | Device: ${telemetry.deviceName} | Kind: ${telemetry.deviceKind ?? 'unknown'} | Mode: ${telemetry.connectionMode} | VID: ${formatHexId(telemetry.vid)} | PID: ${formatHexId(telemetry.pid)}`;
     const ok = await copyTextToClipboard(diagnostics);
     if (!ok || !supportMountedRef.current) return;
     setCopiedDiagnostics(true);

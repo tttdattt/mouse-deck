@@ -1459,6 +1459,7 @@ export default function App() {
               mode={needsDeviceConfirmation ? 'confirm' : 'waiting'}
               telemetry={hubState.telemetry}
               deviceSpec={deviceSpec}
+              anonId={hubState.settings.anonId}
               onConnect={handleGateConnect}
               onConfirmDevice={handleConfirmDevice}
               onEnterDemo={handleEnterDemo}

@@ -19,7 +19,77 @@ fn default_language() -> String {
     "en".to_string()
 }
 
-pub fn generate_anon_id() -> String {
+const ANON_ID_HASH_SALT: &str = "mouse-deck-anon-v1:";
+
+pub fn derive_anon_id_from_machine_guid(guid: &str) -> String {
+    let normalized = guid.trim().to_ascii_lowercase();
+    let payload = format!("{ANON_ID_HASH_SALT}{normalized}");
+    let digest = crate::updater::sha256_bytes_hex(payload.as_bytes());
+    format!("md_{}", &digest[..12])
+}
+
+#[cfg(target_os = "windows")]
+fn read_windows_machine_guid() -> Option<String> {
+    use std::ffi::c_void;
+
+    #[link(name = "advapi32")]
+    unsafe extern "system" {
+        fn RegGetValueW(
+            hkey: *mut c_void,
+            lp_sub_key: *const u16,
+            lp_value: *const u16,
+            dw_flags: u32,
+            pdw_type: *mut u32,
+            pv_data: *mut c_void,
+            pcb_data: *mut u32,
+        ) -> i32;
+    }
+
+    const HKEY_LOCAL_MACHINE: *mut c_void = 0x8000_0002_usize as *mut c_void;
+    const RRF_RT_REG_SZ: u32 = 0x0000_0002;
+    const RRF_SUBKEY_WOW6464KEY: u32 = 0x0001_0000;
+
+    let sub_key: Vec<u16> = "SOFTWARE\\Microsoft\\Cryptography\0".encode_utf16().collect();
+    let value_name: Vec<u16> = "MachineGuid\0".encode_utf16().collect();
+    let mut buf = [0u16; 128];
+    let mut byte_len = (buf.len() * std::mem::size_of::<u16>()) as u32;
+
+    let status = unsafe {
+        RegGetValueW(
+            HKEY_LOCAL_MACHINE,
+            sub_key.as_ptr(),
+            value_name.as_ptr(),
+            RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY,
+            std::ptr::null_mut(),
+            buf.as_mut_ptr() as *mut c_void,
+            &mut byte_len,
+        )
+    };
+    if status != 0 || byte_len == 0 {
+        return None;
+    }
+
+    let u16_len = (byte_len as usize) / std::mem::size_of::<u16>();
+    let slice = &buf[..u16_len.min(buf.len())];
+    let trimmed_len = slice.iter().position(|&c| c == 0).unwrap_or(slice.len());
+    let guid = String::from_utf16_lossy(&slice[..trimmed_len]).trim().to_string();
+    if guid.len() >= 8 {
+        Some(guid)
+    } else {
+        None
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn read_windows_machine_guid() -> Option<String> {
+    None
+}
+
+pub fn resolve_persistent_anon_id() -> Option<String> {
+    read_windows_machine_guid().map(|guid| derive_anon_id_from_machine_guid(&guid))
+}
+
+fn generate_random_anon_id() -> String {
     use std::collections::hash_map::RandomState;
     use std::hash::{BuildHasher, Hasher};
     use std::time::{SystemTime, UNIX_EPOCH};
@@ -38,6 +108,10 @@ pub fn generate_anon_id() -> String {
     h2.write_u128(nanos.rotate_left(17));
     let v2 = h2.finish();
     format!("md_{:06x}{:06x}", v1 & 0xFF_FFFF, v2 & 0xFF_FFFF)
+}
+
+pub fn generate_anon_id() -> String {
+    resolve_persistent_anon_id().unwrap_or_else(generate_random_anon_id)
 }
 
 fn default_overlay_anchor() -> String {
@@ -928,5 +1002,31 @@ pub fn hid_usage_to_key_name(usage: u8) -> String {
         0x51 => "Down".to_string(),
         0x52 => "Up".to_string(),
         _ => "E".to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn derive_anon_id_is_deterministic_and_normalized() {
+        let a = derive_anon_id_from_machine_guid("ABCDEF12-3456-7890-ABCD-EF1234567890");
+        let b = derive_anon_id_from_machine_guid("  abcdef12-3456-7890-abcd-ef1234567890 \r\n");
+        let c = derive_anon_id_from_machine_guid("00000000-0000-0000-0000-000000000000");
+        assert_eq!(a, b);
+        assert_ne!(a, c);
+        assert!(a.starts_with("md_"));
+        assert_eq!(a.len(), 15);
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn windows_persistent_anon_id_is_stable() {
+        let first = resolve_persistent_anon_id().expect("Windows MachineGuid should be readable");
+        let second = resolve_persistent_anon_id().expect("Windows MachineGuid should be readable");
+        assert_eq!(first, second);
+        assert!(first.starts_with("md_"));
+        assert_eq!(first.len(), 15);
     }
 }

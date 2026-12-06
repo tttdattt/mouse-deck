@@ -1504,7 +1504,7 @@ export const translations: Record<Language, Translations> = {
         chargeTarget:
           '有線充電中、満充電とは別に指定した目標残量（50〜99%）までの予測残り時間と到達通知を有効にします。',
         telemetryOptIn:
-          'バッテリー予測精度や品質向上のため、ランダムな匿名IDに紐づく統計情報（機種ID・ポーリングレート・動作モード・学習容量/消費電流/健康度・FW版・OS種別（Win10/11）・表示言語・機能ON/OFF・通信エラー回数など）のみを送信します。PC名・ユーザー名・IP・キー入力などの個人情報は一切送信せず、オフにすると送信を完全に停止します。',
+          'バッテリー予測精度や品質向上のため、PC環境から不可逆ハッシュ化した匿名IDに紐づく統計情報（機種ID・ポーリングレート・動作モード・学習容量/消費電流/健康度・FW版・OS種別（Win10/11）・表示言語・機能ON/OFF・通信エラー回数など）のみを送信します。PC名・ユーザー名・IP・キー入力などの個人情報は一切送信せず、オフにすると送信を完全に停止します。',
         sohReset:
           'バッテリー寿命（SOH）の推定が大きくずれた場合のみ学習データを初期化します。設定やログは消えません。',
         factoryReset:
@@ -2543,7 +2543,7 @@ export const translations: Record<Language, Translations> = {
         chargeTarget:
           'During wired charging, shows an extra ETA and alert for reaching a custom target charge level (50%–99%).',
         telemetryOptIn:
-          'To improve battery prediction accuracy and stability, sends only anonymous statistics tied to a random ID (model ID, polling rate, operating mode, learned capacity/current/health, firmware version, OS type (Win10/11), UI language, feature toggles, and HID error count). No personal info such as PC name, username, IP address, or keystrokes is ever transmitted, and turning this off stops all transmission.',
+          'To improve battery prediction accuracy and stability, sends only anonymous statistics tied to a one-way hashed anonymous ID (model ID, polling rate, operating mode, learned capacity/current/health, firmware version, OS type (Win10/11), UI language, feature toggles, and HID error count). No personal info such as PC name, username, IP address, or keystrokes is ever transmitted, and turning this off stops all transmission.',
         sohReset:
           'Resets only Battery Health (SOH) learning data if estimates drift significantly. Settings and CSV logs are preserved.',
         factoryReset:
