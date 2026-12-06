@@ -394,6 +394,10 @@ fn load_settings_from_disk(dir: &PathBuf) -> Option<DeviceSettings> {
         !raw.contains("\"anonId\"") || settings.anon_id.trim().len() < 6;
     if let Some(stable) = stable_anon_id {
         if settings.anon_id != stable {
+            let old = settings.anon_id.trim().to_string();
+            if old.len() >= 6 && settings.previous_anon_id.is_none() {
+                settings.previous_anon_id = Some(old);
+            }
             settings.anon_id = stable;
             needs_anon_persist = true;
         }
@@ -405,6 +409,13 @@ fn load_settings_from_disk(dir: &PathBuf) -> Option<DeviceSettings> {
         save_settings_to_disk(dir, &settings);
     }
     Some(settings)
+}
+
+pub fn clear_previous_anon_id(state: &AppState) {
+    let mut guard = state.settings.lock().unwrap();
+    if guard.previous_anon_id.take().is_some() {
+        save_settings_to_disk(&state.app_data_dir, &guard);
+    }
 }
 
 #[link(name = "kernel32")]
