@@ -89,17 +89,6 @@
       "bmsCalibrationTier": "spec_baseline"
     },
     {
-      "id": "lamzu-atlantis-og-champion",
-      "displayName": "LAMZU ATLANTIS OG CHAMPION",
-      "brand": "LAMZU",
-      "sensor": "PAW3950",
-      "maxDpi": 30000,
-      "maxPollingHzWireless": 8000,
-      "maxPollingHzWired": 1000,
-      "batteryCapacityMah": 300,
-      "bmsCalibrationTier": "spec_baseline"
-    },
-    {
       "id": "lamzu-atlantis-og-v2-pro",
       "displayName": "LAMZU ATLANTIS OG V2 PRO",
       "brand": "LAMZU",
@@ -119,17 +108,6 @@
       "maxPollingHzWireless": 8000,
       "maxPollingHzWired": 1000,
       "batteryCapacityMah": 250,
-      "bmsCalibrationTier": "spec_baseline"
-    },
-    {
-      "id": "lamzu-inca-v2",
-      "displayName": "LAMZU INCA V2",
-      "brand": "LAMZU",
-      "sensor": "PAW NEXT I",
-      "maxDpi": 50000,
-      "maxPollingHzWireless": 8000,
-      "maxPollingHzWired": 8000,
-      "batteryCapacityMah": 300,
       "bmsCalibrationTier": "spec_baseline"
     },
     {
@@ -265,5 +243,5 @@
       "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-06T16:39:48.265Z"
+  "updatedAt": "2026-12-06T18:39:25.739Z"
 }
