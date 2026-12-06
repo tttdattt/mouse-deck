@@ -11,6 +11,7 @@
 use serde::Serialize;
 use std::process::Command;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::models::MouseTelemetry;
@@ -31,11 +32,88 @@ const STARTUP_WARMUP_SECS: u64 = 300;
 
 static FIRST_SEEN_EPOCH: AtomicU64 = AtomicU64::new(0);
 static LAST_UPLOAD_EPOCH: AtomicU64 = AtomicU64::new(0);
+static HID_ERROR_COUNT: AtomicU64 = AtomicU64::new(0);
+static SENSOR_RUN_TICKS: AtomicU64 = AtomicU64::new(0);
+static SENSOR_TOTAL_TICKS: AtomicU64 = AtomicU64::new(0);
+static OS_MAJOR_CACHE: OnceLock<String> = OnceLock::new();
+
+pub fn record_hid_error() {
+    HID_ERROR_COUNT.fetch_add(1, Ordering::Relaxed);
+}
+
+pub fn record_sensor_tick(is_active: bool) {
+    SENSOR_TOTAL_TICKS.fetch_add(1, Ordering::Relaxed);
+    if is_active {
+        SENSOR_RUN_TICKS.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
+fn current_active_ratio() -> Option<f64> {
+    let total = SENSOR_TOTAL_TICKS.load(Ordering::Relaxed);
+    if total < 10 {
+        return None;
+    }
+    let run = SENSOR_RUN_TICKS.load(Ordering::Relaxed).min(total);
+    let ratio = (run as f64 / total as f64).clamp(0.0, 1.0);
+    Some((ratio * 1000.0).round() / 1000.0)
+}
+
+pub fn detect_os_major() -> &'static str {
+    OS_MAJOR_CACHE
+        .get_or_init(|| {
+            #[cfg(windows)]
+            {
+                let mut cmd = Command::new("reg.exe");
+                cmd.args([
+                    "query",
+                    r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion",
+                    "/v",
+                    "CurrentBuildNumber",
+                ]);
+                cmd.creation_flags(CREATE_NO_WINDOW);
+                if let Ok(out) = cmd.output() {
+                    if out.status.success() {
+                        let text = String::from_utf8_lossy(&out.stdout);
+                        if let Some(build) = text
+                            .split_whitespace()
+                            .rev()
+                            .find_map(|tok| tok.parse::<u32>().ok())
+                        {
+                            return if build >= 22000 {
+                                "Win11".to_string()
+                            } else if build >= 10240 {
+                                "Win10".to_string()
+                            } else {
+                                "Windows".to_string()
+                            };
+                        }
+                    }
+                }
+                "Windows".to_string()
+            }
+            #[cfg(not(windows))]
+            {
+                "Windows".to_string()
+            }
+        })
+        .as_str()
+}
+
+pub struct TelemetryContext<'a> {
+    pub anon_id: &'a str,
+    pub polling_hz: u16,
+    pub performance_mode: &'a str,
+    pub language: &'a str,
+    pub mouse_fw_version: &'a str,
+    pub overlay_enabled: bool,
+    pub taskbar_enabled: bool,
+}
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AnonymousBatterySample {
     pub schema_version: u32,
+    pub anon_id: String,
     pub app_version: String,
     pub device_kind: String,
     pub connection_mode: String,
@@ -49,6 +127,12 @@ pub struct AnonymousBatterySample {
     pub mouse_fw_version: String,
     pub performance_mode: String,
     pub language: String,
+    pub os_major: String,
+    pub overlay_enabled: bool,
+    pub taskbar_enabled: bool,
+    pub hid_errors: u64,
+    pub battery_health_pct: Option<f64>,
+    pub active_ratio: Option<f64>,
 }
 
 fn now_epoch_secs() -> u64 {
@@ -61,10 +145,7 @@ fn now_epoch_secs() -> u64 {
 /// Build an anonymous sample from live telemetry (strips all identifying fields).
 pub fn build_anonymous_sample(
     tel: &MouseTelemetry,
-    polling_hz: u16,
-    performance_mode: &str,
-    language: &str,
-    mouse_fw_version: &str,
+    ctx: &TelemetryContext<'_>,
 ) -> Option<AnonymousBatterySample> {
     if !tel.dongle_connected && !tel.wired_connected {
         return None;
@@ -81,24 +162,31 @@ pub fn build_anonymous_sample(
 
     Some(AnonymousBatterySample {
         schema_version: 1,
+        anon_id: ctx.anon_id.to_string(),
         app_version: env!("CARGO_PKG_VERSION").to_string(),
         device_kind,
         connection_mode,
-        polling_hz,
+        polling_hz: ctx.polling_hz,
         battery_percent: tel.battery_percent,
         is_charging: tel.is_charging,
         estimated_capacity_mah: tel.estimated_capacity_mah,
         current_draw_ma: tel.current_draw_ma,
         remaining_hours: tel.remaining_hours,
         bms_confidence: tel.bms_confidence.clone(),
-        mouse_fw_version: mouse_fw_version.to_string(),
-        performance_mode: match performance_mode {
+        mouse_fw_version: ctx.mouse_fw_version.to_string(),
+        performance_mode: match ctx.performance_mode {
             "20k" => "20k",
             "hyper" => "hyper",
             _ => "standard",
         }
         .to_string(),
-        language: if language == "ja" { "ja" } else { "en" }.to_string(),
+        language: if ctx.language == "ja" { "ja" } else { "en" }.to_string(),
+        os_major: detect_os_major().to_string(),
+        overlay_enabled: ctx.overlay_enabled,
+        taskbar_enabled: ctx.taskbar_enabled,
+        hid_errors: HID_ERROR_COUNT.load(Ordering::Relaxed),
+        battery_health_pct: tel.battery_health_pct,
+        active_ratio: current_active_ratio(),
     })
 }
 
@@ -106,10 +194,7 @@ pub fn build_anonymous_sample(
 pub fn maybe_upload_telemetry(
     opt_in: bool,
     tel: &MouseTelemetry,
-    polling_hz: u16,
-    performance_mode: &str,
-    language: &str,
-    mouse_fw_version: &str,
+    ctx: &TelemetryContext<'_>,
 ) {
     if !opt_in {
         return;
@@ -133,9 +218,7 @@ pub fn maybe_upload_telemetry(
         return;
     }
 
-    let Some(sample) =
-        build_anonymous_sample(tel, polling_hz, performance_mode, language, mouse_fw_version)
-    else {
+    let Some(sample) = build_anonymous_sample(tel, ctx) else {
         return;
     };
 
@@ -206,18 +289,31 @@ mod tests {
             charge_pause_reason: None,
             charge_confidence_pct: None,
         };
-        let sample = build_anonymous_sample(&tel, 1000, "standard", "ja", "v1.0.0")
-            .expect("should build sample");
+        let ctx = TelemetryContext {
+            anon_id: "md_a1b2c3d4e5f6",
+            polling_hz: 1000,
+            performance_mode: "standard",
+            language: "ja",
+            mouse_fw_version: "v1.0.0",
+            overlay_enabled: true,
+            taskbar_enabled: true,
+        };
+        let sample = build_anonymous_sample(&tel, &ctx).expect("should build sample");
+        assert_eq!(sample.anon_id, "md_a1b2c3d4e5f6");
         assert_eq!(sample.device_kind, "attack-shark-x11");
         assert_eq!(sample.polling_hz, 1000);
         assert_eq!(sample.performance_mode, "standard");
         assert_eq!(sample.language, "ja");
         assert_eq!(sample.battery_percent, 75);
         assert_eq!(sample.remaining_hours, Some(42.5));
+        assert!(sample.overlay_enabled);
+        assert!(sample.taskbar_enabled);
         let json = serde_json::to_string(&sample).expect("serialize");
+        assert!(json.contains("\"anonId\":\"md_a1b2c3d4e5f6\""));
         assert!(json.contains("\"deviceKind\":\"attack-shark-x11\""));
         assert!(json.contains("\"performanceMode\":\"standard\""));
         assert!(json.contains("\"language\":\"ja\""));
+        assert!(json.contains("\"osMajor\":\"Win"));
         assert!(!json.contains("deviceName"));
     }
 }

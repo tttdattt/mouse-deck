@@ -389,6 +389,14 @@ fn load_settings_from_disk(dir: &PathBuf) -> Option<DeviceSettings> {
     let mut settings: DeviceSettings = serde_json::from_str(&raw).ok()?;
     settings.low_battery_threshold = settings.low_battery_threshold.clamp(1, 99);
     settings.charge_target_pct = settings.charge_target_pct.clamp(50, 99);
+    let needs_anon_persist =
+        !raw.contains("\"anonId\"") || settings.anon_id.trim().len() < 6;
+    if settings.anon_id.trim().len() < 6 {
+        settings.anon_id = crate::models::generate_anon_id();
+    }
+    if needs_anon_persist {
+        save_settings_to_disk(dir, &settings);
+    }
     Some(settings)
 }
 
@@ -1756,8 +1764,8 @@ pub async fn update_device_settings(
         guard.charge_target_pct = next_target_pct;
         guard.update_notify_enabled = settings.update_notify_enabled;
         guard.telemetry_opt_in = settings.telemetry_opt_in;
-        // Preserve guard.language (managed exclusively via set_app_language so omitting
-        // `language` in frontend DeviceSettings never reverts "ja" back to serde's "en" default).
+        // Preserve guard.anon_id and guard.language (managed exclusively in Rust so omitting
+        // them in frontend DeviceSettings never overwrites the persisted values).
         if let Some(ov) = settings.overlay {
             guard.overlay = Some(ov);
         }
