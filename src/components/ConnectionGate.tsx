@@ -82,6 +82,7 @@ export interface ConnectionGateProps {
   mode: 'waiting' | 'confirm';
   telemetry: MouseTelemetry;
   deviceSpec: MouseSpec;
+  anonId?: string;
   onConnect: () => Promise<boolean>;
   onConfirmDevice: () => void;
   onEnterDemo: () => void;
@@ -100,6 +101,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   mode,
   telemetry,
   deviceSpec,
+  anonId,
   onConnect,
   onConfirmDevice,
   onEnterDemo,
@@ -152,7 +154,8 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   }, [isConnecting, onConnect, modalView]);
 
   const handleCopyDiagnostics = useCallback(async () => {
-    const diagnostics = `MOUSE DECK Diagnostics | App: ${APP_VERSION} | Device: ${telemetry.deviceName} | Kind: ${telemetry.deviceKind ?? 'unknown'} | Mode: ${telemetry.connectionMode} | VID: ${formatHexId(telemetry.vid)} | PID: ${formatHexId(telemetry.pid)}`;
+    const userId = anonId?.trim() || 'N/A';
+    const diagnostics = `MOUSE DECK Diagnostics | App: ${APP_VERSION} | User ID: ${userId} | Device: ${telemetry.deviceName} | Kind: ${telemetry.deviceKind ?? 'unknown'} | Mode: ${telemetry.connectionMode} | VID: ${formatHexId(telemetry.vid)} | PID: ${formatHexId(telemetry.pid)}`;
     const ok = await copyTextToClipboard(diagnostics);
     if (!ok || !mountedRef.current) return;
     setCopiedDiagnostics(true);
@@ -161,7 +164,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
       diagTimerRef.current = null;
       if (mountedRef.current) setCopiedDiagnostics(false);
     }, 2200);
-  }, [telemetry]);
+  }, [anonId, telemetry]);
 
   const handleCopyDiscord = useCallback(async () => {
     const ok = await copyTextToClipboard(DEVELOPER_DISCORD_ID);

@@ -261,6 +261,7 @@ export interface DeviceSettings {
   mouseFwVersion: string;
   dongleFwVersion: string;
   telemetryOptIn?: boolean; // default: true
+  anonId?: string;
   overlay?: OverlayConfig;
 }
 
