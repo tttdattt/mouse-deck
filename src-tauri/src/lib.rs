@@ -799,6 +799,7 @@ pub fn run() {
                                     || s.taskbar_show_polling;
                                 let t_ctx = telemetry_upload::TelemetryContext {
                                     anon_id: &s.anon_id,
+                                    previous_anon_id: s.previous_anon_id.as_deref(),
                                     polling_hz: active_hz,
                                     performance_mode: perf_mode,
                                     language: &s.language,
@@ -806,10 +807,21 @@ pub fn run() {
                                     overlay_enabled: overlay_on,
                                     taskbar_enabled: taskbar_on,
                                 };
+                                let on_success: Option<Box<dyn FnOnce() + Send + 'static>> =
+                                    if s.previous_anon_id.is_some() {
+                                        let handle_cb = app_handle.clone();
+                                        Some(Box::new(move || {
+                                            let st = handle_cb.state::<AppState>();
+                                            commands::clear_previous_anon_id(&st);
+                                        }))
+                                    } else {
+                                        None
+                                    };
                                 telemetry_upload::maybe_upload_telemetry(
                                     s.telemetry_opt_in,
                                     &telemetry,
                                     &t_ctx,
+                                    on_success,
                                 );
                             }
                             let _ = app_handle.emit("telemetry-updated", &telemetry);
@@ -1685,6 +1697,7 @@ pub fn run() {
                                     || s.taskbar_show_polling;
                                 let t_ctx = telemetry_upload::TelemetryContext {
                                     anon_id: &s.anon_id,
+                                    previous_anon_id: s.previous_anon_id.as_deref(),
                                     polling_hz: active_hz,
                                     performance_mode: perf_mode,
                                     language: &s.language,
@@ -1692,10 +1705,21 @@ pub fn run() {
                                     overlay_enabled: overlay_on,
                                     taskbar_enabled: taskbar_on,
                                 };
+                                let on_success: Option<Box<dyn FnOnce() + Send + 'static>> =
+                                    if s.previous_anon_id.is_some() {
+                                        let handle_cb = app_handle.clone();
+                                        Some(Box::new(move || {
+                                            let st = handle_cb.state::<AppState>();
+                                            commands::clear_previous_anon_id(&st);
+                                        }))
+                                    } else {
+                                        None
+                                    };
                                 telemetry_upload::maybe_upload_telemetry(
                                     s.telemetry_opt_in,
                                     &telemetry,
                                     &t_ctx,
+                                    on_success,
                                 );
                             }
                             check_battery_notifications(

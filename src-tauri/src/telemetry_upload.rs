@@ -101,6 +101,7 @@ pub fn detect_os_major() -> &'static str {
 
 pub struct TelemetryContext<'a> {
     pub anon_id: &'a str,
+    pub previous_anon_id: Option<&'a str>,
     pub polling_hz: u16,
     pub performance_mode: &'a str,
     pub language: &'a str,
@@ -114,6 +115,8 @@ pub struct TelemetryContext<'a> {
 pub struct AnonymousBatterySample {
     pub schema_version: u32,
     pub anon_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub previous_anon_id: Option<String>,
     pub app_version: String,
     pub device_kind: String,
     pub connection_mode: String,
@@ -163,6 +166,10 @@ pub fn build_anonymous_sample(
     Some(AnonymousBatterySample {
         schema_version: 1,
         anon_id: ctx.anon_id.to_string(),
+        previous_anon_id: ctx
+            .previous_anon_id
+            .map(|s| s.trim().to_string())
+            .filter(|s| s.len() >= 6 && s != ctx.anon_id),
         app_version: env!("CARGO_PKG_VERSION").to_string(),
         device_kind,
         connection_mode,
@@ -195,6 +202,7 @@ pub fn maybe_upload_telemetry(
     opt_in: bool,
     tel: &MouseTelemetry,
     ctx: &TelemetryContext<'_>,
+    on_success: Option<Box<dyn FnOnce() + Send + 'static>>,
 ) {
     if !opt_in {
         return;
@@ -251,7 +259,14 @@ pub fn maybe_upload_telemetry(
         ]);
         #[cfg(windows)]
         cmd.creation_flags(CREATE_NO_WINDOW);
-        let _ = cmd.output();
+        if let Ok(output) = cmd.output() {
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            if output.status.success() && stdout.contains("\"ok\":true") {
+                if let Some(cb) = on_success {
+                    cb();
+                }
+            }
+        }
     });
 }
 
@@ -291,6 +306,7 @@ mod tests {
         };
         let ctx = TelemetryContext {
             anon_id: "md_a1b2c3d4e5f6",
+            previous_anon_id: Some("md_112233445566"),
             polling_hz: 1000,
             performance_mode: "standard",
             language: "ja",
@@ -300,6 +316,7 @@ mod tests {
         };
         let sample = build_anonymous_sample(&tel, &ctx).expect("should build sample");
         assert_eq!(sample.anon_id, "md_a1b2c3d4e5f6");
+        assert_eq!(sample.previous_anon_id.as_deref(), Some("md_112233445566"));
         assert_eq!(sample.device_kind, "attack-shark-x11");
         assert_eq!(sample.polling_hz, 1000);
         assert_eq!(sample.performance_mode, "standard");
@@ -310,6 +327,7 @@ mod tests {
         assert!(sample.taskbar_enabled);
         let json = serde_json::to_string(&sample).expect("serialize");
         assert!(json.contains("\"anonId\":\"md_a1b2c3d4e5f6\""));
+        assert!(json.contains("\"previousAnonId\":\"md_112233445566\""));
         assert!(json.contains("\"deviceKind\":\"attack-shark-x11\""));
         assert!(json.contains("\"performanceMode\":\"standard\""));
         assert!(json.contains("\"language\":\"ja\""));

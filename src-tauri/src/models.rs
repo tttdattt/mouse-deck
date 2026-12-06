@@ -393,6 +393,8 @@ pub struct DeviceSettings {
     pub telemetry_opt_in: bool,
     #[serde(default = "generate_anon_id")]
     pub anon_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous_anon_id: Option<String>,
     #[serde(default = "default_language")]
     pub language: String,
     #[serde(default)]
@@ -421,6 +423,7 @@ impl Default for DeviceSettings {
             update_notify_enabled: true,
             telemetry_opt_in: true,
             anon_id: generate_anon_id(),
+            previous_anon_id: None,
             language: default_language(),
             overlay: Some(OverlayConfig::default()),
             mouse_fw_version: "0.0.0.0".to_string(),
