@@ -87,6 +87,6 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "Aurora Official Config + Official Comparison Spec (300 mAh / 180h 1K)",
-  "notes": "LAMZU MAYA S V2 / MAYA M V2 (37B0:0050/0052/0048 LM20, 37B0:003C/002C/0036/002E 54H20, PAW NEXT I, Dual 8K).",
+  "notes": "LAMZU MAYA S V2 (37B0:0050 / 0048 LM20, PAW NEXT I, Dual 8K).",
   "bottomDpiMode": "hardware"
 }

@@ -39,11 +39,10 @@ const AURORA_PID_TABLE: &[AuroraPidEntry] = &[
     AuroraPidEntry { vid: 0x37B0, pid: 0x0010, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-inca" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x000F, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-inca" },
     // LAMZU TACHI & Tachi Lite
+    // LAMZU TACHI
     AuroraPidEntry { vid: 0x37B0, pid: 0x0005, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-tachi" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x000C, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-tachi" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x000B, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-tachi" },
-    AuroraPidEntry { vid: 0x37B0, pid: 0x001C, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-tachi" },
-    AuroraPidEntry { vid: 0x37B0, pid: 0x001E, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-tachi" },
     // LAMZU THORN Aurora
     AuroraPidEntry { vid: 0x37B0, pid: 0x0017, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-thorn-aurora" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x001B, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-thorn-aurora" },
@@ -51,32 +50,23 @@ const AURORA_PID_TABLE: &[AuroraPidEntry] = &[
     AuroraPidEntry { vid: 0x37B0, pid: 0x0021, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-thorn-aurora" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x0023, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-thorn-aurora" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x0003, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-thorn-aurora" },
-    // LAMZU Atlantis OG Champion & Atlantis Mini Aurora
-    AuroraPidEntry { vid: 0x37B0, pid: 0x0025, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-atlantis-og-champion" },
-    AuroraPidEntry { vid: 0x37B0, pid: 0x0027, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-atlantis-og-champion" },
+    // LAMZU Atlantis Mini Aurora
     AuroraPidEntry { vid: 0x37B0, pid: 0x0028, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-atlantis-mini-aurora" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x002A, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-atlantis-mini-aurora" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x002B, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-atlantis-mini-aurora" },
-    // LAMZU MAYA X V2 (LM20 / 54H20 / V2)
+    // LAMZU MAYA X V2 (LM20 / V2)
     AuroraPidEntry { vid: 0x37B0, pid: 0x0044, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya-x-v2" },
-    AuroraPidEntry { vid: 0x37B0, pid: 0x003A, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya-x-v2" },
-    AuroraPidEntry { vid: 0x37B0, pid: 0x003B, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-maya-x-v2" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x001F, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya-x-v2" },
     AuroraPidEntry { vid: 0x373E, pid: 0x0016, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-maya-x-v2" },
-    // LAMZU MAYA S V2 / MAYA M V2
+    // LAMZU MAYA S V2 (LM20)
     AuroraPidEntry { vid: 0x37B0, pid: 0x0050, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya-s-v2" },
-    AuroraPidEntry { vid: 0x37B0, pid: 0x0052, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya-s-v2" },
-    AuroraPidEntry { vid: 0x37B0, pid: 0x003C, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya-s-v2" },
-    AuroraPidEntry { vid: 0x37B0, pid: 0x002C, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-maya-s-v2" },
     // LAMZU THORN V2 (54H20)
     AuroraPidEntry { vid: 0x37B0, pid: 0x0030, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-thorn-v2" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x0032, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-thorn-v2" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x0040, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-thorn-v2" },
-    // LAMZU ORCUS & Orcus V2
+    // LAMZU ORCUS (54H20)
     AuroraPidEntry { vid: 0x37B0, pid: 0x0042, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-orcus" },
-    AuroraPidEntry { vid: 0x37B0, pid: 0x0056, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-orcus" },
-    // LAMZU INCA V2 & Atlantis Mini V2 (LM20)
-    AuroraPidEntry { vid: 0x37B0, pid: 0x005A, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-inca-v2" },
+    // LAMZU Atlantis Mini V2 (LM20)
     AuroraPidEntry { vid: 0x37B0, pid: 0x0046, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-mini-v2" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x0054, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-mini-v2" },
     // Shared Orbiter / 8K V2 dongles (disambiguated via GetDevicePID command 0x8B)
