@@ -33,6 +33,13 @@ import {
   markOnboardingCompleted,
 } from './components/WelcomeModal';
 import { UserGuideModal } from './components/UserGuideModal';
+import { UpdateCompletedModal } from './components/UpdateCompletedModal';
+import {
+  PostUpdateTransition,
+  detectPostUpdateTransition,
+  extractLocalizedReleaseNotes,
+  markUpdateNoticeSeen,
+} from './utils/releaseNotes';
 import {
   ConnectionGate,
   addConfirmedDeviceKind,
@@ -206,6 +213,15 @@ export default function App() {
   const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(
     () => isTauri && !hasCompletedOnboarding()
   );
+  const [postUpdateTransition, setPostUpdateTransition] =
+    useState<PostUpdateTransition | null>(() =>
+      isTauri
+        ? detectPostUpdateTransition(APP_VERSION, undefined, {
+            treatMissingAsLegacyUpdate: hasCompletedOnboarding(),
+          })
+        : null
+    );
+  const fetchedPostUpdateNotesRef = useRef<boolean>(false);
 
   // Browser-only initial URL normalization (/ -> /jp or /en, /demo -> /jp/demo or /en/demo, explicit /jp|/en syncs app language)
   useEffect(() => {
@@ -1205,6 +1221,19 @@ export default function App() {
     await runAppUpdateCheck({ manual: true });
   }, [runAppUpdateCheck]);
 
+  useEffect(() => {
+    if (!isTauri || !postUpdateTransition || fetchedPostUpdateNotesRef.current) return;
+    fetchedPostUpdateNotesRef.current = true;
+    void runAppUpdateCheck({ manual: false });
+  }, [isTauri, postUpdateTransition, runAppUpdateCheck]);
+
+  const handleCloseUpdateCompleted = useCallback(() => {
+    if (postUpdateTransition) {
+      markUpdateNoticeSeen(postUpdateTransition.currentVersion);
+    }
+    setPostUpdateTransition(null);
+  }, [postUpdateTransition]);
+
   const handleInstallAppUpdate = useCallback(async () => {
     setAppUpdate((prev) => ({ ...prev, status: 'installing' }));
     try {
@@ -1585,6 +1614,20 @@ export default function App() {
         deviceKind={activeDeviceKind}
         deviceSpec={deviceSpec}
         onClose={() => setShowGuideModal(false)}
+      />
+
+      <UpdateCompletedModal
+        open={
+          Boolean(postUpdateTransition) &&
+          !isWebLanding &&
+          !showInitialHydrationLoading &&
+          !showConnectionGate &&
+          !showWelcomeModal
+        }
+        previousVersion={postUpdateTransition?.previousVersion ?? ''}
+        currentVersion={postUpdateTransition?.currentVersion ?? APP_VERSION}
+        releaseNotes={extractLocalizedReleaseNotes(appUpdate.info?.releaseNotes, lang, 1200)}
+        onClose={handleCloseUpdateCompleted}
       />
     </div>
   );

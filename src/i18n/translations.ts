@@ -853,6 +853,13 @@ export interface Translations {
     viewDownloadPageBtn: string;
     lockedFeatureHint: string;
   };
+  updateCompletedModal: {
+    title: string;
+    whatsNewLabel: string;
+    fallbackNotes: string;
+    confirmBtn: string;
+    closeAria: string;
+  };
 }
 
 export const translations: Record<Language, Translations> = {
@@ -1887,6 +1894,13 @@ export const translations: Record<Language, Translations> = {
       viewDownloadPageBtn: 'ダウンロードページで詳しく見る',
       lockedFeatureHint: 'Windows アプリ版で利用可能',
     },
+    updateCompletedModal: {
+      title: 'アップデートが完了しました',
+      whatsNewLabel: '主な変更点',
+      fallbackNotes: '最新バージョンへの更新が正常に適用されました。',
+      confirmBtn: 'OK',
+      closeAria: '閉じる',
+    },
   },
 
   en: {
@@ -2919,6 +2933,13 @@ export const translations: Record<Language, Translations> = {
       downloadLatestBtn: 'Download Latest',
       viewDownloadPageBtn: 'View Download Page',
       lockedFeatureHint: 'Available in Windows App',
+    },
+    updateCompletedModal: {
+      title: 'Update Complete',
+      whatsNewLabel: "What's New",
+      fallbackNotes: 'The latest version has been successfully applied.',
+      confirmBtn: 'Got it',
+      closeAria: 'Close',
     },
   },
 };

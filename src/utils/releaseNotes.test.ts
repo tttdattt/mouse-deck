@@ -62,3 +62,24 @@ test('detectPostUpdateTransition ignores fresh install and same version, detects
   markUpdateNoticeSeen('1.7.1', store);
   assert.equal(detectPostUpdateTransition('1.7.1', store), null);
 });
+
+test('detectPostUpdateTransition handles legacy upgrade when onboarding was already completed', () => {
+  const map = new Map<string, string>();
+  const store = {
+    getItem: (k: string) => map.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      map.set(k, v);
+    },
+  };
+
+  const transition = detectPostUpdateTransition('v1.7.2', store, {
+    treatMissingAsLegacyUpdate: true,
+  });
+  assert.deepEqual(transition, { previousVersion: '', currentVersion: '1.7.2' });
+
+  markUpdateNoticeSeen('1.7.2', store);
+  assert.equal(
+    detectPostUpdateTransition('1.7.2', store, { treatMissingAsLegacyUpdate: true }),
+    null,
+  );
+});

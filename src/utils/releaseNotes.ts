@@ -105,15 +105,25 @@ function normalizeVer(v: string): string {
   return v.trim().replace(/^v/i, '');
 }
 
+export interface PostUpdateTransitionOptions {
+  /**
+   * When true, a missing storage key (e.g. upgrading from an older version before
+   * LAST_SEEN_VERSION_STORAGE_KEY existed) is treated as an update with unknown previousVersion.
+   */
+  treatMissingAsLegacyUpdate?: boolean;
+}
+
 /**
  * Detect whether the app was just updated from a previous version.
- * - First-ever launch: records `currentVersion` and returns `null`.
+ * - First-ever launch (treatMissingAsLegacyUpdate=false): records `currentVersion` and returns `null`.
+ * - Legacy upgrade (treatMissingAsLegacyUpdate=true & missing key): returns `{ previousVersion: '', currentVersion }`.
  * - Same version: returns `null`.
  * - Different version: returns `{ previousVersion, currentVersion }`.
  */
 export function detectPostUpdateTransition(
   currentVersion: string,
   storage?: Pick<Storage, 'getItem' | 'setItem'>,
+  options?: PostUpdateTransitionOptions,
 ): PostUpdateTransition | null {
   const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
   if (!store) return null;
@@ -124,6 +134,12 @@ export function detectPostUpdateTransition(
   try {
     const prevRaw = store.getItem(LAST_SEEN_VERSION_STORAGE_KEY);
     if (!prevRaw) {
+      if (options?.treatMissingAsLegacyUpdate) {
+        return {
+          previousVersion: '',
+          currentVersion: curr,
+        };
+      }
       store.setItem(LAST_SEEN_VERSION_STORAGE_KEY, curr);
       return null;
     }
