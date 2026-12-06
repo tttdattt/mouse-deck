@@ -24,6 +24,8 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 pub const TELEMETRY_ENDPOINT: &str =
     "https://mouse-deck-telemetry.dr3ko.workers.dev/api/telemetry";
+pub const HEARTBEAT_ENDPOINT: &str =
+    "https://mouse-deck-telemetry.dr3ko.workers.dev/api/heartbeat";
 
 /// Minimum interval between uploads (6 hours).
 const MIN_UPLOAD_INTERVAL_SECS: u64 = 6 * 3600;
@@ -256,6 +258,77 @@ pub fn maybe_upload_telemetry(
             "-d",
             &body,
             TELEMETRY_ENDPOINT,
+        ]);
+        #[cfg(windows)]
+        cmd.creation_flags(CREATE_NO_WINDOW);
+        if let Ok(output) = cmd.output() {
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            if output.status.success() && stdout.contains("\"ok\":true") {
+                if let Some(cb) = on_success {
+                    cb();
+                }
+            }
+        }
+    });
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HeartbeatPayload {
+    pub anon_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub previous_anon_id: Option<String>,
+    pub app_version: String,
+    pub os_major: String,
+    pub language: String,
+    pub overlay_enabled: bool,
+    pub taskbar_enabled: bool,
+}
+
+/// Send a lightweight, non-blocking anonymous startup check-in immediately on app launch
+/// (only when `opt_in` is true) so the user's last online timestamp is recorded right away.
+pub fn send_startup_heartbeat(
+    opt_in: bool,
+    anon_id: &str,
+    previous_anon_id: Option<&str>,
+    language: &str,
+    overlay_enabled: bool,
+    taskbar_enabled: bool,
+    on_success: Option<Box<dyn FnOnce() + Send + 'static>>,
+) {
+    if !opt_in || anon_id.trim().len() < 6 {
+        return;
+    }
+    let payload = HeartbeatPayload {
+        anon_id: anon_id.trim().to_string(),
+        previous_anon_id: previous_anon_id
+            .map(|s| s.trim().to_string())
+            .filter(|s| s.len() >= 6 && s != anon_id),
+        app_version: env!("CARGO_PKG_VERSION").to_string(),
+        os_major: detect_os_major().to_string(),
+        language: if language == "ja" { "ja" } else { "en" }.to_string(),
+        overlay_enabled,
+        taskbar_enabled,
+    };
+    let Ok(body) = serde_json::to_string(&payload) else {
+        return;
+    };
+
+    std::thread::spawn(move || {
+        let mut cmd = Command::new("curl.exe");
+        cmd.args([
+            "-sS",
+            "--max-time",
+            "8",
+            "-X",
+            "POST",
+            "-H",
+            "Content-Type: application/json",
+            "-H",
+            "User-Agent: MOUSE-DECK",
+            "-d",
+            &body,
+            HEARTBEAT_ENDPOINT,
         ]);
         #[cfg(windows)]
         cmd.creation_flags(CREATE_NO_WINDOW);

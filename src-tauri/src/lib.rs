@@ -244,6 +244,34 @@ pub fn run() {
             bms::init_bms(&app_data_dir);
             app.manage(state);
 
+            // Immediately record anonymous online check-in on launch when opt-in is enabled.
+            {
+                let overlay_on = initial_settings.overlay.as_ref().map(|o| o.enabled).unwrap_or(false);
+                let taskbar_on = initial_settings.tray_battery_icon
+                    || initial_settings.taskbar_show_battery
+                    || initial_settings.taskbar_show_dpi
+                    || initial_settings.taskbar_show_polling;
+                let on_hb_success: Option<Box<dyn FnOnce() + Send + 'static>> =
+                    if initial_settings.previous_anon_id.is_some() {
+                        let handle_cb = app.handle().clone();
+                        Some(Box::new(move || {
+                            let st = handle_cb.state::<AppState>();
+                            commands::clear_previous_anon_id(&st);
+                        }))
+                    } else {
+                        None
+                    };
+                telemetry_upload::send_startup_heartbeat(
+                    initial_settings.telemetry_opt_in,
+                    &initial_settings.anon_id,
+                    initial_settings.previous_anon_id.as_deref(),
+                    &initial_settings.language,
+                    overlay_on,
+                    taskbar_on,
+                    on_hb_success,
+                );
+            }
+
             // Handle autostart launch flags (--tray / --minimized); window starts hidden in tauri.conf.json
             let launch_args: Vec<String> = std::env::args().collect();
             if let Some(win) = app.get_webview_window("main") {
