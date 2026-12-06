@@ -229,7 +229,7 @@ pub fn check_github_latest_release() -> AppUpdateInfo {
     let release_notes = json
         .get("body")
         .and_then(|v| v.as_str())
-        .map(|s| truncate_release_notes(s, 600));
+        .map(|s| truncate_release_notes(s, 6000));
 
     let exe_asset_url = json
         .get("assets")
