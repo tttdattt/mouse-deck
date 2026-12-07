@@ -32,8 +32,8 @@ Because this is a personal, non-professional project, there may be rough edges o
 
 - **All LAMZU Lineups (21 Models · Aurora · NORDIC 4K · CRYSTAL WIRELESS · BK)**:
   - **Original LAMZU MAYA (OG / V1 · 8K Receiver & Wired USB)** *(Real-hardware calibrated Virtual BMS V16 + SOH)*
-  - **Aurora PAW3950 / 8K Generation (`0x37B0` / `0x373E`)**: **MAYA X** (& Fnatic MAYA X 8K), **PARO AURORA** (& SE / REJECT PARO 8K), **INCA**, **TACHI** (& Tachi Lite), **THORN Aurora**, **Atlantis OG Champion**, **Atlantis Mini Aurora**
-  - **Aurora V2 Dual-8K / 50,000 DPI Generation (`0x37B0`)**: **MAYA X V2** (& EDG MAYA X V2), **MAYA S V2**, **THORN V2**, **ORCUS** (& Orcus V2), **INCA V2**, **Atlantis Mini V2**
+  - **Aurora PAW3950 / 8K Generation (`0x37B0` / `0x373E`)**: **MAYA X** (incl. Fnatic / Aimlabs / REJECT / EDG / TYLOO / Cyber Editions), **PARO AURORA** (incl. REJECT Edition), **INCA**, **TACHI**, **THORN Aurora**, **Atlantis Mini Aurora**
+  - **Aurora V2 Dual-8K / 50,000 DPI Generation (`0x37B0`)**: **MAYA X V2**, **MAYA S V2**, **THORN V2**, **ORCUS**, **Atlantis Mini V2**
   - **NORDIC 4K & CRYSTAL WIRELESS Generation (`0x3554` · CompX Report-8)**: **Atlantis OG V2 PRO / 4K**, **Atlantis MINI PRO / 4K**, **THORN / THORN 4K / Fnatic THORN 4K**, **MAYA 4K**, **PARO (Crystal)**, **Atlantis MINI Champion Edition**, **MAYA Doodle / Fnatic MAYA 8K**
   - **BK Generation (`0x25A7`)**: **Atlantis OG (V1 / V2)**, **Atlantis MINI**
   - *Note: Models beyond Original LAMZU MAYA are built directly against LAMZU's official drivers (Aurora, NORDIC, CRYSTAL WIRELESS, BK) and community specs — please report any hardware quirks via GitHub Issues or DM.*
@@ -59,7 +59,7 @@ Because this is a personal, non-professional project, there may be rough edges o
 - **Locked (Click-Through)** mode passes clicks straight through to your game; **Unlocked** mode clips the Win32 hitbox strictly to enabled tiles (`SetWindowRgn`), letting you click `DPI / Hz / Mode / Profile` and hover `Battery` for runtime / charge ETA without blocking empty desktop space.
 
 ### Taskbar Display & Click-Through (Lock Taskbar Widget)
-- Pin live `Battery %`, `DPI`, and `Polling Rate (Hz)` badges directly on your Windows taskbar (`Settings → System → Taskbar Display`).
+- **Pin live `Battery %`, `DPI`, and `Polling Rate (Hz)` badges** directly on your Windows taskbar (`Settings → Display → Taskbar Display`).
 - Click the taskbar badges to quickly cycle DPI stages, switch polling rates, or hover Battery to inspect remaining runtime / charge ETA.
 - Enable **Lock Taskbar Widget (Click-Through)** to make the taskbar badges completely non-interactive (`WS_EX_TRANSPARENT`) so accidental clicks never interrupt your workflow or game.
 
@@ -69,10 +69,10 @@ Because this is a personal, non-professional project, there may be rough edges o
 - **Per-Mouse Spec Profiles (`specs/<device>.json`)**: Automatically fetches only the hardware & battery spec for your currently connected mouse (with built-in offline fallback).
 
 ### Guides, Notifications, Auto-Updates & Anonymous Battery Telemetry
-- **Startup Connection Gate & Demo Mode**: On launch, wait cleanly to connect your mouse or click **Try Demo** to explore the UI without hardware. First-time devices show an **"Is this your mouse?"** confirmation modal with one-click **Copy Diagnostics** (including anonymous User ID and USB `VID`/`PID`) and developer contact links if misdetected; confirmed mice enter straight into the app on subsequent launches. You can also disconnect (with a confirmation modal) or access **Support & Feedback** (Copy Diagnostics + X / Discord) anytime under `Settings → System`.
+- **My Mouse Collection & 2-Step Add Wizard**: Manage multiple mice across **USB Wired / 2.4GHz Receiver / Bluetooth** with official product photos across **306 color & edition variations**, edition/official-name search (`LAMZU MAYA DOODLE`, `Fnatic x LAMZU MAYA 8K`, etc.), and a read-only Supported Devices spec catalog. Access **Support & Feedback** (Copy Diagnostics + X / Discord) anytime under `Settings → System`.
 - **Dual Built-in Guide**: Includes both an **App Guide** and a **Per-Mouse Hardware Guide** that automatically matches your connected mouse.
 - **Windows Notifications**: Native MOUSE DECK notifications for Low Battery, Custom Charge Target, Full Charge, and new App Updates (all configurable under `Settings → Notifications`).
-- **Auto-Updates**: Checks GitHub Releases for new versions, shows an **"Update Available"** pill in the top header left of Profile when a new release is ready, installs with one click under `Settings → System`, and displays a localized "What's New" modal on first launch after updating.
+- **One-Click Top-Bar Auto-Updates**: Checks GitHub Releases for new versions and shows an **"Update Available"** pill in the top bar (both on the Collection screen and while configuring a mouse). Clicking the pill — or clicking the Windows update toast notification — opens an update confirmation modal showing the version transition (`v1.8.x → v1.8.y`), localized release notes, and automatic restart notice, followed by a "What's New" modal on first launch after updating.
 - **Anonymous Battery Telemetry (Enabled by Default, Toggleable Anytime)**: Periodically sends strictly anonymous aggregate battery/BMS metrics tied to a one-way hashed anonymous ID (device model, polling rate, performance mode, language, app & firmware version, learned capacity mAh, average current mA, remaining hours) to improve community battery specs. **Zero personal data** (no IP storage, PC name, username, serial number, keystrokes, or cursor coordinates) is ever collected, and you can turn it **OFF** anytime in `Settings → System`.
 - **Bilingual UI**: Switch between **English** and **Japanese** anytime in `Settings → General → Language`.
 
@@ -135,8 +135,8 @@ Released under the [MIT License](./LICENSE).
 
 - **LAMZU 全ラインナップ（21 機種 · Aurora・NORDIC 4K・CRYSTAL WIRELESS・BK 全 4 系統）**:
   - **初代 LAMZU MAYA（無印 OG / V1 · 8K レシーバー＆有線 USB）** *（実機キャリブレーション済み仮想 BMS V16 ＋ SOH 対応）*
-  - **Aurora PAW3950 / 8K 世代（`0x37B0` / `0x373E`）**: **MAYA X**（Fnatic 版含む）、**PARO AURORA**（SE / REJECT 版含む）、**INCA**、**TACHI**（Lite 含む）、**THORN Aurora**、**Atlantis OG Champion**、**Atlantis Mini Aurora**
-  - **Aurora V2 Dual-8K / 50,000 DPI 世代（`0x37B0`）**: **MAYA X V2**（EDG 版含む）、**MAYA S V2**、**THORN V2**、**ORCUS**（Orcus V2 含む）、**INCA V2**、**Atlantis Mini V2**
+  - **Aurora PAW3950 / 8K 世代（`0x37B0` / `0x373E`）**: **MAYA X**（Fnatic / Aimlabs / REJECT / EDG / TYLOO / Cyber 版含む）、**PARO AURORA**（REJECT 版含む）、**INCA**、**TACHI**、**THORN Aurora**、**Atlantis Mini Aurora**
+  - **Aurora V2 Dual-8K / 50,000 DPI 世代（`0x37B0`）**: **MAYA X V2**、**MAYA S V2**、**THORN V2**、**ORCUS**、**Atlantis Mini V2**
   - **NORDIC 4K ＆ CRYSTAL WIRELESS 世代（`0x3554` · CompX Report-8）**: **Atlantis OG V2 PRO / 4K**、**Atlantis MINI PRO / 4K**、**THORN / THORN 4K / Fnatic THORN 4K**、**MAYA 4K**、**PARO（初期 Crystal）**、**Atlantis MINI Champion Edition**、**MAYA Doodle / Fnatic MAYA 8K**
   - **BK 世代（`0x25A7`）**: **Atlantis OG（V1 / V2）**、**Atlantis MINI**
   - *※ 初代 LAMZU MAYA 以外のモデルは LAMZU 公式ソフト（Aurora / NORDIC / CRYSTAL WIRELESS / BK）の一次情報およびコミュニティ調査をもとに組み込んでいます。実機での違和感や不具合があればお気軽にご報告ください。*
@@ -162,7 +162,7 @@ Released under the [MIT License](./LICENSE).
 - **固定（クリック透過）** モードではクリックがそのままゲームへ透過し、**解除** モードでは有効なタイル本体のみに当たり判定を絞る（`SetWindowRgn`）ため、余白を邪魔せず `DPI / Hz / モード / プロファイル` のクリック操作や `バッテリー` ホバーでの残り時間・充電予想時間の確認ができます。
 
 ### タスクバー常駐表示 ＆ クリック透過（タスクバーウィジェット固定）
-- Windows タスクバーに `バッテリー残量 %`・`DPI`・`ポーリングレート (Hz)` のバッジを直接常駐表示できます（`設定 → システム → タスクバー表示`）。
+- Windows タスクバーに `バッテリー残量 %`・`DPI`・`ポーリングレート (Hz)` のバッジを直接常駐表示できます（`設定 → 表示 → タスクバー表示`）。
 - バッジをクリックして DPI ステージやポーリングレートを素早く切り替えたり、バッテリーにカーソルを合わせて残り時間・充電予想時間を確認可能。
 - **タスクバーウィジェット固定（クリック透過）** を ON にすると操作を完全に無効化（`WS_EX_TRANSPARENT`）でき、作業中やゲーム中の誤クリックを防げます。
 
@@ -172,10 +172,10 @@ Released under the [MIT License](./LICENSE).
 - **機種別スペック（`specs/<device>.json`）**: 現在接続中のマウス 1 機種分の仕様・バッテリーデータのみを自動取得します（オフライン時は内蔵スペックに自動フォールバック）。
 
 ### ガイド・通知・自動アップデート・匿名バッテリー計測データ
-- **起動時接続待機画面 ＆ デモモード**: 起動時にマウス接続を待機するか、実機なしで操作感を試せる **デモを試す** モードに入れます。初回接続時は **「このマウスでお間違いありませんか？」** 確認モーダルを表示し、誤認識時は匿名ユーザー ID や USB `VID`/`PID` を含む **診断情報をコピー** して開発者へ報告可能。一度確認済みの機種は次回からそのままメイン画面へ進み、`設定 → システム` からいつでも確認モーダル付きで **マウス接続の解除** や **サポート・お問い合わせ（診断情報コピー・X / Discord）** を利用できます。
+- **マイマウスコレクション ＆ 2 ステップ追加ウィザード**: **USB 有線 / 2.4GHz レシーバー / Bluetooth** の 3 系統接続に対応し、全 35 機種・**306 バリエーションの公式写真**、エディション名・正式製品名検索（`LAMZU MAYA DOODLE`、`Fnatic x LAMZU MAYA 8K` 等）、閲覧専用の対応デバイス詳細スペック一覧を内蔵。`設定 → システム` からいつでも **サポート・お問い合わせ（診断情報コピー・X / Discord）** を利用できます。
 - **2 種類の内蔵ガイド**: アプリ共通の **アプリガイド** と、接続中のマウスに合わせた **マウス別ガイド** を内蔵。
 - **Windows 通知**: バッテリー低下・目標充電量到達・満充電・新バージョン通知を MOUSE DECK のアイコン＆タイトルで通知（`設定 → 通知` から個別に ON/OFF 可能）。
-- **自動アップデート**: GitHub Releases から最新バージョンを確認し、更新があるときはヘッダーのプロファイル左横に **「アプリの更新があります」** ピルを表示。`設定 → システム` からワンクリックで更新でき、アップデート後の初回起動時に日本語/英語の主な変更点モーダルを自動表示します。
+- **自動アップデート（上部バー＆通知からワンクリック）**: GitHub Releases から最新バージョンを確認し、更新があるときは通常画面・コレクション画面を問わず上部バーに **「アプリの更新があります」** ピルを表示。ピルまたは Windows のアップデート通知をクリックすると、バージョン遷移（`v1.8.x → v1.8.y`）・今回の変更点・自動再起動の案内付き確認モーダルが開き、ワンクリックで更新できます（更新後の初回起動時に日英の変更点モーダルを自動表示）。
 - **匿名バッテリー計測データの提供（初期値 ON・いつでも OFF 可能）**: 機種別のバッテリー予測精度を高めるため、PC 環境から不可逆ハッシュ化した匿名 ID に紐づく統計（機種 ID・ポーリングレート・動作モード・言語・アプリ/FW バージョン・学習容量 mAh・平均消費電流 mA・残り時間）のみを定期送信します。IP 保存・PC 名・ユーザー名・シリアル番号・キー入力・カーソル座標などの**個人情報は一切収集せず**、`設定 → システム` からいつでも **OFF** にできます。
 - **日英バイリンガル UI**: `設定 → 一般 → 言語` からいつでも **日本語 / English** を切り替え可能。
 

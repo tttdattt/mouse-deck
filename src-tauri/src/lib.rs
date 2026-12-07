@@ -94,6 +94,31 @@ fn send_app_notification(app: &tauri::AppHandle, title: &str, body: &str) {
     let _ = app.notification().builder().title(title).body(body).show();
 }
 
+fn send_update_notification(app: &tauri::AppHandle, title: &str, body: &str) {
+    #[cfg(windows)]
+    {
+        let app_for_click = app.clone();
+        if tauri_winrt_notification::Toast::new(APP_AUMID)
+            .title(title)
+            .text1(body)
+            .on_activated(move |_action| {
+                if let Some(window) = app_for_click.get_webview_window("main") {
+                    let _ = window.unminimize();
+                    let _ = window.show();
+                    let _ = window.set_focus();
+                }
+                let _ = app_for_click.emit("navigate-to-app-update", ());
+                Ok(())
+            })
+            .show()
+            .is_ok()
+        {
+            return;
+        }
+    }
+    let _ = app.notification().builder().title(title).body(body).show();
+}
+
 /// Shared battery notification evaluator used by all mouse polling paths (MAYA, X11, and future devices).
 fn check_battery_notifications(
     app: &tauri::AppHandle,
@@ -493,15 +518,15 @@ pub fn run() {
                             let (title, body) = if is_ja {
                                 (
                                     "アップデートがあります",
-                                    format!("最新バージョン {latest} が公開されました（設定から更新可能）"),
+                                    format!("最新バージョン {latest} が公開されました（クリックしてアップデート）"),
                                 )
                             } else {
                                 (
                                     "Update Available",
-                                    format!("Version {latest} is now available. Update from Settings."),
+                                    format!("Version {latest} is now available. Click to update."),
                                 )
                             };
-                            send_app_notification(&upd_app, title, &body);
+                            send_update_notification(&upd_app, title, &body);
                         }
                     }
                 });

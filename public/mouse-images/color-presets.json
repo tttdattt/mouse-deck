@@ -63,16 +63,16 @@
   ],
   "lamzu-atlantis-mini-pro": [
     {
-      "id": "black",
-      "label": "Charcoal Black",
-      "colorHex": "#171717",
-      "imageUrl": "/mouse-images/lamzu-atlantis-mini-pro-black.webp"
-    },
-    {
       "id": "white",
       "label": "Polar White",
       "colorHex": "#e4e4e4",
       "imageUrl": "/mouse-images/lamzu-atlantis-mini-pro-white.webp"
+    },
+    {
+      "id": "black",
+      "label": "Charcoal Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/lamzu-atlantis-mini-pro-black.webp"
     },
     {
       "id": "matcha",
@@ -109,16 +109,16 @@
   ],
   "lamzu-atlantis-og-v2-pro": [
     {
-      "id": "black",
-      "label": "Charcoal Black",
-      "colorHex": "#171717",
-      "imageUrl": "/mouse-images/lamzu-atlantis-og-v2-pro-black.webp"
-    },
-    {
       "id": "white",
       "label": "Polar White",
       "colorHex": "#e4e4e4",
       "imageUrl": "/mouse-images/lamzu-atlantis-og-v2-pro-white.webp"
+    },
+    {
+      "id": "black",
+      "label": "Charcoal Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/lamzu-atlantis-og-v2-pro-black.webp"
     },
     {
       "id": "matcha",
@@ -987,6 +987,12 @@
   ],
   "wlmouse-beast-mini-pro": [
     {
+      "id": "c20",
+      "label": "Black 2",
+      "colorHex": "#1f1f1f",
+      "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c20.webp"
+    },
+    {
       "id": "c30",
       "label": "Black 1",
       "colorHex": "#272222",
@@ -1117,12 +1123,6 @@
       "label": "Charcoal 2",
       "colorHex": "#343434",
       "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c19.webp"
-    },
-    {
-      "id": "c20",
-      "label": "Black 2",
-      "colorHex": "#1f1f1f",
-      "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c20.webp"
     },
     {
       "id": "c21",
@@ -1515,6 +1515,12 @@
   ],
   "wlmouse-beast-x-v2": [
     {
+      "id": "c4",
+      "label": "Grey",
+      "colorHex": "#707071",
+      "imageUrl": "/mouse-images/colors/wlmouse-beast-x-v2-c4.webp"
+    },
+    {
       "id": "c0",
       "label": "Black",
       "colorHex": "#1e1e1e",
@@ -1537,12 +1543,6 @@
       "label": "Silver",
       "colorHex": "#cccfd0",
       "imageUrl": "/mouse-images/colors/wlmouse-beast-x-v2-c3.webp"
-    },
-    {
-      "id": "c4",
-      "label": "Grey",
-      "colorHex": "#707071",
-      "imageUrl": "/mouse-images/colors/wlmouse-beast-x-v2-c4.webp"
     }
   ],
   "wlmouse-huan": [
@@ -1683,6 +1683,12 @@
   ],
   "wlmouse-strider": [
     {
+      "id": "c7",
+      "label": "Grey 2",
+      "colorHex": "#4e4e4e",
+      "imageUrl": "/mouse-images/colors/wlmouse-strider-c7.webp"
+    },
+    {
       "id": "c0",
       "label": "Silver 1",
       "colorHex": "#dfe0de",
@@ -1725,12 +1731,6 @@
       "imageUrl": "/mouse-images/colors/wlmouse-strider-c6.webp"
     },
     {
-      "id": "c7",
-      "label": "Grey 2",
-      "colorHex": "#4e4e4e",
-      "imageUrl": "/mouse-images/colors/wlmouse-strider-c7.webp"
-    },
-    {
       "id": "c8",
       "label": "Magenta",
       "colorHex": "#77486e",
@@ -1738,6 +1738,12 @@
     }
   ],
   "wlmouse-sword-x": [
+    {
+      "id": "c7",
+      "label": "Black",
+      "colorHex": "#1a1a1c",
+      "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c7.webp"
+    },
     {
       "id": "c0",
       "label": "Lavender",
@@ -1779,12 +1785,6 @@
       "label": "Grey 4",
       "colorHex": "#797a7e",
       "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c6.webp"
-    },
-    {
-      "id": "c7",
-      "label": "Black",
-      "colorHex": "#1a1a1c",
-      "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c7.webp"
     },
     {
       "id": "c8",

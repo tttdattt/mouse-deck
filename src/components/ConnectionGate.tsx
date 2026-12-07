@@ -79,6 +79,8 @@ export interface ConnectionGateProps {
   snapshot: CollectionSnapshot;
   settings: DeviceSettings;
   isWebDemo?: boolean;
+  hasUpdateAvailable?: boolean;
+  onOpenUpdateModal?: () => void;
   onNavigateLanding?: () => void;
   onSelectDevice: (deviceKind: string) => Promise<void>;
   onRescan?: () => Promise<void>;
@@ -138,6 +140,20 @@ function getBrandLabel(brand?: string | null, fallbackSpecBrand?: string | null)
   const secondary = fallbackSpecBrand?.trim();
   if (secondary) return secondary;
   return '';
+}
+
+function splitDisplayName(displayName: string): { model: string; edition: string | null } {
+  const trimmed = displayName.trim();
+  const dashIdx = trimmed.indexOf('—');
+  if (dashIdx <= 0) {
+    return { model: trimmed, edition: null };
+  }
+  const model = trimmed.slice(0, dashIdx).trim();
+  const edition = trimmed.slice(dashIdx + 1).trim();
+  if (!model || !edition) {
+    return { model: trimmed, edition: null };
+  }
+  return { model, edition };
 }
 
 /**
@@ -231,6 +247,8 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   snapshot,
   settings,
   isWebDemo = false,
+  hasUpdateAvailable = false,
+  onOpenUpdateModal,
   onNavigateLanding,
   onSelectDevice,
   onSetFavorite,
@@ -705,6 +723,28 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <AnimatePresence initial={false}>
+            {hasUpdateAvailable && (
+              <motion.button
+                key="collection-update-available-pill"
+                data-testid="collection-update-available-pill"
+                type="button"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                onClick={() => onOpenUpdateModal?.()}
+                className="inline-flex items-center gap-1.5 bg-[#FF5500]/15 border border-[#FF5500]/40 text-[#FF5500] hover:bg-[#FF5500]/25 text-[11px] font-sans font-medium px-2.5 py-1 rounded-full transition-colors duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+              >
+                <span
+                  className="w-1.5 h-1.5 rounded-full bg-[#FF5500] shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{t.header.updateAvailable}</span>
+              </motion.button>
+            )}
+          </AnimatePresence>
+
           <button
             type="button"
             data-testid="collection-add-device-btn"
@@ -896,25 +936,8 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                       )}
                     </div>
 
-                    {/* Top-right actions: Info button + ⋮ menu */}
-                    <div className="flex items-center gap-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        type="button"
-                        data-testid={`collection-specs-btn-${device.deviceKind}`}
-                        aria-label={t.collection.specsBtnAria(device.displayName)}
-                        title={t.collection.menuViewSpecs}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setOpenMenuKey(null);
-                          setSpecsModalTarget(
-                            buildSpecsTargetFromCollectionDevice(device, colorPresetsMap)
-                          );
-                        }}
-                        className="p-1.5 text-[#71717A] hover:text-[#F4F4F6] active:scale-[0.94] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
-                      >
-                        <Info className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                      </button>
-
+                    {/* Top-right action: ⋮ menu */}
+                    <div className="flex items-center shrink-0" onClick={(e) => e.stopPropagation()}>
                       <div
                         className="relative shrink-0"
                         ref={isMenuOpen ? menuContainerRef : undefined}
@@ -1088,15 +1111,25 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
 
                   {/* Bottom Telemetry & Identity Footer */}
                   <div className={`${isCompactGrid ? 'px-4 pb-4' : 'px-5 pb-5'} space-y-3`}>
-                    <div className="space-y-1">
-                      <h2
-                        title={device.displayName}
-                        className={`${
-                          isCompactGrid ? 'text-base' : 'text-lg'
-                        } font-semibold tracking-[-0.02em] text-[#F4F4F6] truncate group-hover:text-white transition-colors`}
-                      >
-                        {device.displayName}
-                      </h2>
+                    <div className="space-y-1.5">
+                      {(() => {
+                        const { model, edition } = splitDisplayName(device.displayName);
+                        return (
+                          <h2
+                            title={device.displayName}
+                            className={`${
+                              isCompactGrid ? 'text-base' : 'text-lg'
+                            } font-semibold tracking-[-0.02em] leading-snug text-[#F4F4F6] group-hover:text-white transition-colors whitespace-normal break-words`}
+                          >
+                            <span className="block">{model}</span>
+                            {edition && (
+                              <span className="block mt-0.5 text-xs font-medium tracking-[-0.005em] text-[#A1A1AA] group-hover:text-[#D4D4D8] transition-colors">
+                                {edition}
+                              </span>
+                            )}
+                          </h2>
+                        );
+                      })()}
 
                       <div className="flex items-center justify-between gap-3 text-xs">
                         <span className={`inline-flex items-center gap-1.5 min-w-0 truncate ${status.textClass}`}>
@@ -1445,16 +1478,34 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                     <div className="flex-1 overflow-y-auto subtle-scrollbar px-6 py-7 flex flex-col items-center">
                       {/* Guidance + Primary Detect Action */}
                       <div className="w-full max-w-md text-center space-y-5">
-                        <div className="mx-auto w-12 h-12 border border-white/[0.1] bg-[#111113] flex items-center justify-center text-[#FF5500]">
-                          <Radar
-                            className={`w-5 h-5 ${isScanningUnregistered ? 'animate-spin' : ''}`}
-                            strokeWidth={1.75}
-                          />
-                        </div>
+                        <Radar
+                          aria-hidden="true"
+                          className={`mx-auto w-7 h-7 text-[#FF5500] ${
+                            isScanningUnregistered ? 'animate-spin' : ''
+                          }`}
+                          strokeWidth={1.65}
+                        />
 
-                        <p className="text-sm text-[#D4D4D8] leading-relaxed">
-                          {t.collection.addWizard.step1Guide}
-                        </p>
+                        <div className="space-y-2">
+                          <div
+                            data-testid="add-wizard-step1-methods"
+                            className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs font-mono font-medium text-[#F4F4F6]"
+                          >
+                            {t.collection.addWizard.step1Methods.map((method, idx) => (
+                              <React.Fragment key={method}>
+                                {idx > 0 && (
+                                  <span className="text-white/25 select-none" aria-hidden="true">
+                                    /
+                                  </span>
+                                )}
+                                <span>{method}</span>
+                              </React.Fragment>
+                            ))}
+                          </div>
+                          <p className="text-sm text-[#A1A1AA] leading-relaxed">
+                            {t.collection.addWizard.step1Guide}
+                          </p>
+                        </div>
 
                         <button
                           type="button"
