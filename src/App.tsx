@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   CollectionSnapshot,
-  DeviceKind,
   DeviceSettings,
   MacroSlot,
   MouseHubState,
@@ -202,6 +201,8 @@ export default function App() {
   const [collectionSnapshot, setCollectionSnapshot] = useState<CollectionSnapshot | null>(null);
   const [collectionLoaded, setCollectionLoaded] = useState<boolean>(false);
   const prevInCollectionRef = useRef<boolean | null>(null);
+  const [showReturnCollectionModal, setShowReturnCollectionModal] = useState<boolean>(false);
+  const [isReturningToCollection, setIsReturningToCollection] = useState<boolean>(false);
 
   const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(
     () => isTauri && !hasCompletedOnboarding()
@@ -380,7 +381,6 @@ export default function App() {
   // Hydration dedupe + reconnect detection refs
   const hydrateInFlightRef = useRef<Promise<boolean> | null>(null);
   const prevConnectedRef = useRef<boolean | null>(null);
-  const prevDeviceKindRef = useRef<DeviceKind | null>(null);
   const retryTimerRef = useRef<number | null>(null);
 
   const activeProfile = hubState.profiles[hubState.activeProfileId];
@@ -461,7 +461,6 @@ export default function App() {
             prevConnectedRef.current = Boolean(
               freshState.telemetry.dongleConnected || freshState.telemetry.wiredConnected
             );
-            prevDeviceKindRef.current = resolveDeviceKind(freshState.telemetry);
             setHubState(freshState);
           } else {
             // Merge only slices that have not received newer events or local edits while fetchHubState() was in flight
@@ -471,17 +470,12 @@ export default function App() {
               prevConnectedRef.current = Boolean(
                 freshState.telemetry.dongleConnected || freshState.telemetry.wiredConnected
               );
-              prevDeviceKindRef.current = resolveDeviceKind(freshState.telemetry);
             }
             setHubState((prev) => ({
               telemetry: telemetryUnchanged ? freshState.telemetry : prev.telemetry,
               deviceSpec: telemetryUnchanged
                 ? freshState.deviceSpec
-                : freshState.deviceSpec &&
-                    (freshState.deviceSpec.deviceKind ?? freshState.deviceSpec.id) ===
-                      resolveDeviceKind(prev.telemetry)
-                  ? freshState.deviceSpec
-                  : (prev.deviceSpec ?? freshState.deviceSpec),
+                : (prev.deviceSpec ?? freshState.deviceSpec),
               activeProfileId:
                 curRevs.activeProfileId === snapRevs.activeProfileId
                   ? freshState.activeProfileId
@@ -518,7 +512,6 @@ export default function App() {
               prevConnectedRef.current = Boolean(
                 telemetry.dongleConnected || telemetry.wiredConnected
               );
-              prevDeviceKindRef.current = resolveDeviceKind(telemetry);
               setHasRealTelemetry(true);
               setHubState((prev) => ({
                 ...prev,
@@ -575,10 +568,6 @@ export default function App() {
           );
           const wasConnected = prevConnectedRef.current;
           prevConnectedRef.current = nowConnected;
-          const nowKind = resolveDeviceKind(telemetry);
-          const prevKind = prevDeviceKindRef.current;
-          prevDeviceKindRef.current = nowKind;
-          const deviceKindChanged = prevKind !== null && prevKind !== nowKind;
           setHasRealTelemetry(true);
           setHubState((prev) => ({
             ...prev,
@@ -587,8 +576,7 @@ export default function App() {
 
           if (
             (wasConnected === false && nowConnected) ||
-            (!isHydratedRef.current && nowConnected) ||
-            (nowConnected && deviceKindChanged)
+            (!isHydratedRef.current && nowConnected)
           ) {
             void hydrateFromDevice({ scheduleRetryOnError: true });
           }
@@ -1312,6 +1300,36 @@ export default function App() {
     setCollectionSnapshot(nextSnap);
   }, []);
 
+  const handleRequestReturnToCollection = useCallback(() => {
+    setShowReturnCollectionModal(true);
+  }, []);
+
+  const handleConfirmReturnToCollection = useCallback(async () => {
+    if (isReturningToCollection) return;
+    setIsReturningToCollection(true);
+    try {
+      await handleReturnToCollection();
+      if (mountedRef.current) {
+        setShowReturnCollectionModal(false);
+      }
+    } finally {
+      if (mountedRef.current) {
+        setIsReturningToCollection(false);
+      }
+    }
+  }, [isReturningToCollection, handleReturnToCollection]);
+
+  useEffect(() => {
+    if (!showReturnCollectionModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isReturningToCollection) {
+        setShowReturnCollectionModal(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showReturnCollectionModal, isReturningToCollection]);
+
   const handleRescanCollection = useCallback(async () => {
     const nextSnap = await mouseApi.rescanCollectionDevices();
     if (!mountedRef.current) return;
@@ -1354,12 +1372,8 @@ export default function App() {
     setCollectionSnapshot(nextSnap);
   }, []);
 
-  const handleSelectCollectionPresetImage = useCallback(
-    async (
-      deviceKind: string,
-      eid: number | null | undefined,
-      presetImageUrl: string | null
-    ) => {
+  const handleSetPresetImage = useCallback(
+    async (deviceKind: string, eid: number | null | undefined, presetImageUrl: string | null) => {
       const nextSnap = await mouseApi.setCollectionDevicePresetImage(
         deviceKind,
         eid,
@@ -1473,7 +1487,7 @@ export default function App() {
               onRemoveDevice={handleRemoveCollectionDevice}
               onPickImage={handlePickCollectionImage}
               onClearImage={handleClearCollectionImage}
-              onSelectPresetImage={handleSelectCollectionPresetImage}
+              onSetPresetImage={handleSetPresetImage}
             />
           </motion.div>
         ) : !effectiveDemoMode && isCompletelyDisconnected ? (
@@ -1512,7 +1526,7 @@ export default function App() {
                 }}
                 className="mt-6 h-9 px-4 border border-white/15 bg-white/[0.03] hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
               >
-                {t.header.backToCollection}
+                {t.header.backToCollectionTooltip}
               </button>
             )}
           </motion.div>
@@ -1541,7 +1555,7 @@ export default function App() {
               isWebDemo={isWebDemo}
               onNavigateDownload={isWebDemo ? navigateToWebLanding : undefined}
               onReturnToCollection={
-                collectionSnapshot ? () => void handleReturnToCollection() : undefined
+                collectionSnapshot ? handleRequestReturnToCollection : undefined
               }
             />
 
@@ -1600,11 +1614,11 @@ export default function App() {
                       onUpdateTelemetryHardware={handleUpdateTelemetryHardware}
                       onFactoryReset={handleFactoryReset}
                       onReturnToCollection={
-                        collectionSnapshot ? () => void handleReturnToCollection() : undefined
+                        collectionSnapshot ? handleRequestReturnToCollection : undefined
                       }
                       onDisconnectToGate={
                         collectionSnapshot
-                          ? () => void handleReturnToCollection()
+                          ? handleRequestReturnToCollection
                           : navigateToWebLanding
                       }
                       onOpenWelcome={() => setShowWelcomeModal(true)}
@@ -1661,6 +1675,73 @@ export default function App() {
         releaseNotes={extractLocalizedReleaseNotes(appUpdate.info?.releaseNotes, lang, 1200)}
         onClose={handleCloseUpdateCompleted}
       />
+
+      {/* Return to Collection Confirmation Modal */}
+      <AnimatePresence>
+        {showReturnCollectionModal && (
+          <motion.div
+            key="return-collection-confirm-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="return-collection-confirm-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            onClick={() => !isReturningToCollection && setShowReturnCollectionModal(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 py-6"
+          >
+            <motion.div
+              data-testid="return-collection-confirm-modal"
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 6 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[420px] bg-[#18181B] border border-white/[0.12] overflow-hidden"
+            >
+              <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
+              <div className="p-6 space-y-5">
+                <div className="space-y-2">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#FF5500]">
+                    {t.collection.returnConfirmDialog.kicker}
+                  </div>
+                  <h3
+                    id="return-collection-confirm-title"
+                    className="text-base font-semibold tracking-[-0.015em] text-[#F4F4F6]"
+                  >
+                    {t.collection.returnConfirmDialog.title}
+                  </h3>
+                  <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                    {t.collection.returnConfirmDialog.body}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/[0.08]">
+                  <button
+                    type="button"
+                    data-testid="return-collection-cancel-btn"
+                    disabled={isReturningToCollection}
+                    onClick={() => setShowReturnCollectionModal(false)}
+                    className="px-4 py-2 border border-white/[0.12] hover:border-white/25 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-50"
+                  >
+                    {t.collection.returnConfirmDialog.cancel}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="return-collection-confirm-btn"
+                    disabled={isReturningToCollection}
+                    onClick={() => void handleConfirmReturnToCollection()}
+                    className="px-4 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-xs font-semibold text-[#111113] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer disabled:opacity-60"
+                  >
+                    {t.collection.returnConfirmDialog.confirm}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

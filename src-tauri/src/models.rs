@@ -20,7 +20,7 @@ fn default_language() -> String {
 }
 
 fn default_startup_behavior() -> String {
-    "collection".to_string()
+    "last_active".to_string()
 }
 
 const ANON_ID_HASH_SALT: &str = "mouse-deck-anon-v1:";

@@ -72,12 +72,8 @@ pub fn resolve_startup_view(
     startup_behavior: &str,
 ) {
     match startup_behavior {
-        "last_active" => {
-            if persisted.active_device_kind.is_some() {
-                persisted.in_collection_view = false;
-            } else {
-                persisted.in_collection_view = true;
-            }
+        "collection" => {
+            persisted.in_collection_view = true;
         }
         "favorite" => {
             if let Some(fav) = persisted
@@ -93,8 +89,12 @@ pub fn resolve_startup_view(
             }
         }
         _ => {
-            // "collection" (default)
-            persisted.in_collection_view = true;
+            // "last_active" (default): preserve whatever screen the user exited on.
+            // If exited in collection view, stay in collection view; if exited on a mouse,
+            // resume that mouse directly without bouncing back to collection.
+            if persisted.active_device_kind.is_none() {
+                persisted.in_collection_view = true;
+            }
         }
     }
 }
@@ -660,7 +660,12 @@ mod tests {
         resolve_startup_view(&mut persisted, "collection");
         assert!(persisted.in_collection_view);
 
-        // Startup behavior: last_active resumes previously active mouse
+        // Startup behavior: last_active preserves collection view if user exited in collection view
+        resolve_startup_view(&mut persisted, "last_active");
+        assert!(persisted.in_collection_view);
+
+        // Startup behavior: last_active resumes active mouse directly if user exited on mouse view
+        persisted.in_collection_view = false;
         resolve_startup_view(&mut persisted, "last_active");
         assert!(!persisted.in_collection_view);
         assert_eq!(persisted.active_device_kind.as_deref(), Some("wlmouse-beast-x-pro"));

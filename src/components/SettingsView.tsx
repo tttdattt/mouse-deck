@@ -511,7 +511,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const isAutoStartExpanded = settings.autoStart && autoStartOpen;
   const isTaskbarExpanded = taskbarMasterEnabled && taskbarOpen;
   const connectedMouseName = deviceSpec?.displayName || telemetry.deviceName;
-  const currentStartupBehavior: StartupBehavior = settings.startupBehavior ?? 'collection';
+  const currentStartupBehavior: StartupBehavior = settings.startupBehavior ?? 'last_active';
   const collectionGrayOfflineEnabled = settings.collectionGrayOffline !== false;
   const collectionHideOfflineEnabled = settings.collectionHideOffline === true;
   const handleBackToCollection = onReturnToCollection ?? onDisconnectToGate;
@@ -774,7 +774,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               aria-label={t.settings.startupBehaviorTitle}
               className="inline-flex flex-wrap items-center gap-5 text-xs font-medium shrink-0"
             >
-              {(['collection', 'last_active', 'favorite'] as const).map((behavior) => {
+              {(['last_active', 'collection', 'favorite'] as const).map((behavior) => {
                 const selected = currentStartupBehavior === behavior;
                 return (
                   <button
@@ -1870,12 +1870,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         href={DEVELOPER_X_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={(e) => {
-                          if (isTauriRuntime()) {
-                            e.preventDefault();
-                            void mouseApi.openExternalUrl(DEVELOPER_X_URL);
-                          }
-                        }}
                         className="inline-flex items-center gap-1.5 text-xs font-mono text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
                       >
                         <span>{DEVELOPER_X_HANDLE}</span>
