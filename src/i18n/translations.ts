@@ -1783,7 +1783,7 @@ export const translations: Record<Language, Translations> = {
       heroKicker: 'WINDOWS DESKTOP HUB · DIRECT USB HID',
       heroTitle: 'MOUSE DECK',
       heroSub:
-        'ゲーミングマウス向けの軽量デスクトップハブ ＆ 仮想バッテリー管理。ドライバ常駐不要・単体 .exe で USB HID へ直接接続します。',
+        'ゲーミングマウスの設定とバッテリー管理を、これひとつで。インストール不要の無料 Windows アプリで、DPI やボタン割り当て、あと何時間使えるかまで一目でわかります。',
       downloadPrimary: 'Windows 版をダウンロード',
       tryDemoSecondary: 'デモを試す',
       metaOs: 'Windows 10/11 (x64)',
@@ -2823,7 +2823,7 @@ export const translations: Record<Language, Translations> = {
       heroKicker: 'WINDOWS DESKTOP HUB · DIRECT USB HID',
       heroTitle: 'MOUSE DECK',
       heroSub:
-        'Lightweight desktop hub, overlay & Virtual BMS for gaming mice. Direct USB HID, portable single .exe with no install.',
+        'All-in-one settings and battery monitor for gaming mice. A free, zero-install Windows app to customize DPI, buttons, and see exactly how many hours of battery you have left.',
       downloadPrimary: 'Download for Windows',
       tryDemoSecondary: 'Try Demo',
       metaOs: 'Windows 10/11 (x64)',
