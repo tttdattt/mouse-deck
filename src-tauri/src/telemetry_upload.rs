@@ -278,6 +278,7 @@ pub struct HeartbeatPayload {
     pub anon_id: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub previous_anon_id: Option<String>,
+    pub status: String,
     pub app_version: String,
     pub os_major: String,
     pub language: String,
@@ -285,8 +286,15 @@ pub struct HeartbeatPayload {
     pub taskbar_enabled: bool,
 }
 
-/// Send a lightweight, non-blocking anonymous startup check-in immediately on app launch
-/// (only when `opt_in` is true) so the user's last online timestamp is recorded right away.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct OfflineHeartbeatPayload {
+    anon_id: String,
+    status: &'static str,
+}
+
+/// Send a lightweight, non-blocking anonymous online check-in
+/// (only when `opt_in` is true) so the user's online status and timestamp stay current.
 pub fn send_startup_heartbeat(
     opt_in: bool,
     anon_id: &str,
@@ -304,6 +312,7 @@ pub fn send_startup_heartbeat(
         previous_anon_id: previous_anon_id
             .map(|s| s.trim().to_string())
             .filter(|s| s.len() >= 6 && s != anon_id),
+        status: "online".to_string(),
         app_version: env!("CARGO_PKG_VERSION").to_string(),
         os_major: detect_os_major().to_string(),
         language: if language == "ja" { "ja" } else { "en" }.to_string(),
@@ -341,6 +350,38 @@ pub fn send_startup_heartbeat(
             }
         }
     });
+}
+
+/// Best-effort synchronous offline notification on app exit (2-second timeout).
+pub fn send_offline_heartbeat_sync(opt_in: bool, anon_id: &str) {
+    if !opt_in || anon_id.trim().len() < 6 {
+        return;
+    }
+    let payload = OfflineHeartbeatPayload {
+        anon_id: anon_id.trim().to_string(),
+        status: "offline",
+    };
+    let Ok(body) = serde_json::to_string(&payload) else {
+        return;
+    };
+    let mut cmd = Command::new("curl.exe");
+    cmd.args([
+        "-sS",
+        "--max-time",
+        "2",
+        "-X",
+        "POST",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "User-Agent: MOUSE-DECK",
+        "-d",
+        &body,
+        HEARTBEAT_ENDPOINT,
+    ]);
+    #[cfg(windows)]
+    cmd.creation_flags(CREATE_NO_WINDOW);
+    let _ = cmd.output();
 }
 
 #[cfg(test)]
