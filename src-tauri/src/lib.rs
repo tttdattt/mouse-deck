@@ -500,34 +500,54 @@ pub fn run() {
                 }
             }
 
-            // Background update check on startup if notifications are enabled
-            if initial_settings.update_notify_enabled {
+            // Background periodic update check (runs regardless of toast notification toggle
+            // so the top-bar update pill always stays accurate, even when minimized/tray-resident)
+            {
                 let upd_app = app.handle().clone();
                 thread::spawn(move || {
-                    thread::sleep(Duration::from_secs(6));
-                    let info = updater::check_github_latest_release();
-                    if info.update_available {
-                        let _ = upd_app.emit("app-update-available", &info);
-                        if let Some(latest) = info.latest_version.as_deref() {
-                            let is_ja = upd_app
-                                .state::<AppState>()
-                                .settings
-                                .lock()
-                                .map(|s| s.language == "ja")
-                                .unwrap_or(false);
-                            let (title, body) = if is_ja {
-                                (
-                                    "アップデートがあります",
-                                    format!("最新バージョン {latest} が公開されました（クリックしてアップデート）"),
-                                )
-                            } else {
-                                (
-                                    "Update Available",
-                                    format!("Version {latest} is now available. Click to update."),
-                                )
-                            };
-                            send_update_notification(&upd_app, title, &body);
+                    const INITIAL_DELAY_SECS: u64 = 6;
+                    const RETRY_ON_ERROR_SECS: u64 = 300; // 5 minutes
+                    const PERIODIC_CHECK_SECS: u64 = 6 * 60 * 60; // 6 hours
+
+                    thread::sleep(Duration::from_secs(INITIAL_DELAY_SECS));
+                    let mut last_notified_tag: Option<String> = None;
+
+                    loop {
+                        let info = updater::check_github_latest_release();
+                        if info.update_available {
+                            let _ = upd_app.emit("app-update-available", &info);
+                            if let Some(latest) = info.latest_version.as_deref() {
+                                let (notify_enabled, is_ja) = upd_app
+                                    .state::<AppState>()
+                                    .settings
+                                    .lock()
+                                    .map(|s| (s.update_notify_enabled, s.language == "ja"))
+                                    .unwrap_or((false, false));
+
+                                if notify_enabled && last_notified_tag.as_deref() != Some(latest) {
+                                    let (title, body) = if is_ja {
+                                        (
+                                            "アップデートがあります",
+                                            format!("最新バージョン {latest} が公開されました（クリックしてアップデート）"),
+                                        )
+                                    } else {
+                                        (
+                                            "Update Available",
+                                            format!("Version {latest} is now available. Click to update."),
+                                        )
+                                    };
+                                    send_update_notification(&upd_app, title, &body);
+                                    last_notified_tag = Some(latest.to_string());
+                                }
+                            }
                         }
+
+                        let wait_secs = if info.error.is_some() {
+                            RETRY_ON_ERROR_SECS
+                        } else {
+                            PERIODIC_CHECK_SECS
+                        };
+                        thread::sleep(Duration::from_secs(wait_secs));
                     }
                 });
             }
