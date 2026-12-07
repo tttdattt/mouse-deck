@@ -1302,7 +1302,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
           </motion.div>
         </section>
 
-        {/* Core Features Matrix (Asymmetric 2 + 3 Hairline Grid, Zero Nested Cards) */}
+        {/* Core Features Matrix (Balanced 2x2 Hairline Grid, Zero Nested Cards) */}
         <section className="w-full border-t border-white/[0.08]">
           <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-16 lg:py-20">
             <div className="mb-10">
@@ -1314,62 +1314,59 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-6 gap-px bg-white/[0.08] border border-white/[0.08]">
-              {t.webLanding.features.map((feat, index) => {
-                const colSpan = index < 2 ? 'md:col-span-3' : 'md:col-span-2';
-                return (
-                  <div
-                    key={feat.id}
-                    className={`${colSpan} bg-[#111113] p-6 lg:p-7 flex flex-col justify-between gap-5`}
-                  >
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-[#FF5500] shrink-0">
-                          <FeatureIcon id={feat.id} />
-                        </span>
-                        <span className="font-mono text-[10px] tracking-[0.14em] text-[#8E8E96] uppercase">
-                          {feat.tag}
-                        </span>
-                      </div>
-
-                      <h3 className="text-base font-semibold tracking-[-0.01em] text-[#F4F4F6]">
-                        {feat.title}
-                      </h3>
-                      <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
-                        {feat.body}
-                      </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-white/[0.08] border border-white/[0.08]">
+              {t.webLanding.features.map((feat) => (
+                <div
+                  key={feat.id}
+                  className="bg-[#111113] p-6 lg:p-7 flex flex-col justify-between gap-5"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[#FF5500] shrink-0">
+                        <FeatureIcon id={feat.id} />
+                      </span>
+                      <span className="font-mono text-[10px] tracking-[0.14em] text-[#8E8E96] uppercase">
+                        {feat.tag}
+                      </span>
                     </div>
 
-                    {feat.id === 'multi-mouse' && (
-                      <div className="pt-1">
-                        <a
-                          href={devicesHref}
-                          data-testid="landing-feature-devices-link"
-                          onClick={handleDevicesClick}
-                          className="group inline-flex items-center gap-1.5 text-xs font-medium text-[#D4D4D8] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
-                        >
-                          <span>{t.webLanding.viewSupportedDevicesLink}</span>
-                          <svg
-                            width="12"
-                            height="12"
-                            viewBox="0 0 14 14"
-                            fill="none"
-                            aria-hidden="true"
-                            className="shrink-0 text-[#8E8E96] group-hover:text-[#FF5500] group-hover:translate-x-0.5 transition-[color,transform] duration-150"
-                          >
-                            <path
-                              d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5"
-                              stroke="currentColor"
-                              strokeWidth="1.4"
-                              strokeLinecap="square"
-                            />
-                          </svg>
-                        </a>
-                      </div>
-                    )}
+                    <h3 className="text-base font-semibold tracking-[-0.01em] text-[#F4F4F6]">
+                      {feat.title}
+                    </h3>
+                    <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
+                      {feat.body}
+                    </p>
                   </div>
-                );
-              })}
+
+                  {feat.id === 'multi-mouse' && (
+                    <div className="pt-1">
+                      <a
+                        href={devicesHref}
+                        data-testid="landing-feature-devices-link"
+                        onClick={handleDevicesClick}
+                        className="group inline-flex items-center gap-1.5 text-xs font-medium text-[#D4D4D8] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                      >
+                        <span>{t.webLanding.viewSupportedDevicesLink}</span>
+                        <svg
+                          width="12"
+                          height="12"
+                          viewBox="0 0 14 14"
+                          fill="none"
+                          aria-hidden="true"
+                          className="shrink-0 text-[#8E8E96] group-hover:text-[#FF5500] group-hover:translate-x-0.5 transition-[color,transform] duration-150"
+                        >
+                          <path
+                            d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5"
+                            stroke="currentColor"
+                            strokeWidth="1.4"
+                            strokeLinecap="square"
+                          />
+                        </svg>
+                      </a>
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         </section>
