@@ -58,7 +58,7 @@ const GITHUB_SPECS_RAW_BASE = 'https://raw.githubusercontent.com/tttdattt/mouse-
 const GITHUB_DEVICES_RAW_FALLBACK =
   'https://raw.githubusercontent.com/tttdattt/mouse-deck/main/public/devices-fallback.json';
 const CACHE_KEY_URL = 'https://mouse-deck.internal/cache/latest-release-v1';
-const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v3';
+const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v4';
 const CACHE_TTL_SECONDS = 300;
 const DEVICES_CACHE_TTL_SECONDS = 600;
 
@@ -71,6 +71,7 @@ interface DimensionsMm {
 interface DeviceVariationItem {
   id: string;
   label: string;
+  officialName?: string;
   colorHex: string;
   imageUrl: string;
   autoDetected?: boolean;
@@ -161,7 +162,7 @@ async function fetchSupportedDevices(
         .filter((e) => e.type === 'file' && typeof e.name === 'string' && e.name.endsWith('.json'))
         .map((e) => e.name as string);
 
-      let presetsMap: Record<string, Array<{ id?: string; label?: string; colorHex?: string; imageUrl?: string }>> = {};
+      let presetsMap: Record<string, Array<{ id?: string; label?: string; officialName?: string; colorHex?: string; imageUrl?: string }>> = {};
       try {
         const presetsRes = await env.ASSETS.fetch(
           new Request('https://mouse-deck.internal/mouse-images/color-presets.json')
@@ -248,6 +249,9 @@ async function fetchSupportedDevices(
               ? presetsMap[id].map((v) => ({
                   id: String(v.id ?? ''),
                   label: String(v.label ?? ''),
+                  ...(typeof v.officialName === 'string' && v.officialName.trim()
+                    ? { officialName: v.officialName.trim() }
+                    : {}),
                   colorHex: String(v.colorHex ?? '#8E8E96'),
                   imageUrl: String(v.imageUrl ?? imageUrl),
                   autoDetected:

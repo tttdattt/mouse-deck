@@ -402,6 +402,7 @@ export interface MouseHubState {
 export interface ColorPresetItem {
   id: string;
   label: string;
+  officialName?: string;
   colorHex: string;
   imageUrl: string;
   autoDetected?: boolean;

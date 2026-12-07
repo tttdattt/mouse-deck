@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Language, useI18n } from '../i18n';
 import { ColorPresetItem, MouseDimensionsMm } from '../types/mouse';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
-import { DeviceSpecsModal } from './HardwareSpecsView';
+import { DeviceSpecsModal, findMatchingVariationId } from './HardwareSpecsView';
 
 export interface SupportedDeviceItem {
   id: string;
@@ -128,12 +128,14 @@ function asVariations(val: unknown): ColorPresetItem[] | undefined {
     if (!id || !label || !imageUrl) continue;
     const colorHex = asTrimmedString(obj.colorHex) ?? '#52525B';
     const autoDetected = typeof obj.autoDetected === 'boolean' ? obj.autoDetected : undefined;
+    const officialName = asTrimmedString(obj.officialName);
     items.push({
       id,
       label,
       colorHex,
       imageUrl,
       ...(autoDetected !== undefined ? { autoDetected } : {}),
+      ...(officialName ? { officialName } : {}),
     });
   }
   return items.length > 0 ? items : undefined;
@@ -248,7 +250,10 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   });
 
   const [copiedDiscord, setCopiedDiscord] = useState<boolean>(false);
-  const [selectedSpecsDevice, setSelectedSpecsDevice] = useState<SupportedDeviceItem | null>(null);
+  const [selectedSpecsModal, setSelectedSpecsModal] = useState<{
+    device: SupportedDeviceItem;
+    initialVariationId: string | null;
+  } | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const discordTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
@@ -400,7 +405,10 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       }
 
       if (tokens.length > 0) {
-        const haystack = `${dev.displayName} ${dev.brand} ${dev.sensor ?? ''} ${dev.id}`.toLowerCase();
+        const variationText = (dev.variations ?? [])
+          .map((v) => `${v.label} ${v.officialName ?? ''}`)
+          .join(' ');
+        const haystack = `${dev.displayName} ${dev.brand} ${dev.sensor ?? ''} ${dev.id} ${variationText}`.toLowerCase();
         for (const token of tokens) {
           if (!haystack.includes(token)) return false;
         }
@@ -409,6 +417,19 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       return true;
     });
   }, [devices, searchQuery, selectedBrand, featureFilters]);
+
+  const handleOpenDeviceSpecs = useCallback(
+    (dev: SupportedDeviceItem) => {
+      const baseHaystack = `${dev.displayName} ${dev.brand} ${dev.sensor ?? ''} ${dev.id}`;
+      const initialVariationId = findMatchingVariationId(
+        searchQuery,
+        dev.variations,
+        baseHaystack
+      );
+      setSelectedSpecsModal({ device: dev, initialVariationId });
+    },
+    [searchQuery]
+  );
 
   const featureToggleOptions: Array<{ key: FeatureFilterKey; label: string }> = useMemo(
     () => [
@@ -863,11 +884,11 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                       data-testid={`device-card-${dev.id}`}
                       role="button"
                       tabIndex={0}
-                      onClick={() => setSelectedSpecsDevice(dev)}
+                      onClick={() => handleOpenDeviceSpecs(dev)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          setSelectedSpecsDevice(dev);
+                          handleOpenDeviceSpecs(dev);
                         }
                       }}
                       initial={{ opacity: 0, y: 6 }}
@@ -1122,13 +1143,14 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
       {/* Shared Hardware Specs Modal */}
       <DeviceSpecsModal
-        open={Boolean(selectedSpecsDevice)}
-        displayName={selectedSpecsDevice?.displayName ?? ''}
-        brand={selectedSpecsDevice?.brand}
-        imageUrl={selectedSpecsDevice?.imageUrl}
-        spec={selectedSpecsDevice}
-        variations={selectedSpecsDevice?.variations}
-        onClose={() => setSelectedSpecsDevice(null)}
+        open={Boolean(selectedSpecsModal)}
+        displayName={selectedSpecsModal?.device.displayName ?? ''}
+        brand={selectedSpecsModal?.device.brand}
+        imageUrl={selectedSpecsModal?.device.imageUrl}
+        spec={selectedSpecsModal?.device}
+        variations={selectedSpecsModal?.device.variations}
+        initialVariationId={selectedSpecsModal?.initialVariationId}
+        onClose={() => setSelectedSpecsModal(null)}
       />
     </div>
   );
