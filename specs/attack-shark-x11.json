@@ -1,12 +1,12 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "attack-shark-x11",
-  "displayName": "Attack Shark X11",
+  "displayName": "ATTACK SHARK X11",
   "shortDisplayName": "ATTACK SHARK X11",
   "wirelessReceiverLabel": "2.4GHz RECEIVER",
   "wiredLabel": "WIRED",
   "vendorId": "0x1D57",
-  "sensor": "PAW3311",
+  "sensor": "PixArt PAW3311",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 65,
@@ -77,5 +77,38 @@
   "hasChargingDock": true,
   "calibrationSource": "Official Spec (300 mAh / up to 65h) + Community Baseline",
   "notes": "Attack Shark X11 (PAW3311, 300 mAh, 125-1000Hz wireless/wired, 4-50ms step-2 debounce, magnetic charging dock).",
-  "bottomDpiMode": "software"
+  "bottomDpiMode": "software",
+  "brand": "Attack Shark",
+  "mcu": "BK3633",
+  "maxIps": 400,
+  "maxAccelG": 40,
+  "mainSwitch": "HUANO Mechanical (20M)",
+  "encoder": "TTC",
+  "weightGrams": 63,
+  "weightLabel": "63g (±3g)",
+  "dimensionsMm": {
+    "length": 128,
+    "width": 64,
+    "height": 40
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Large",
+  "shellMaterial": "ABS",
+  "coating": "Matte",
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.2",
+  "bluetoothDeviceNames": [
+    "X11",
+    "ATTACK SHARK X11",
+    "BT5.2 Mouse"
+  ],
+  "includedDongle": "2.4GHz USB Receiver + RGB Magnetic Charging Dock",
+  "releaseYear": 2024
 }

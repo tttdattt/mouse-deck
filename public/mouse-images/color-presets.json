@@ -2,13 +2,13 @@
   "lamzu-atlantis-og-v2-pro": [
     {
       "id": "eid1",
-      "label": "Edition #1",
+      "label": "Light Pink",
       "colorHex": "#edd5d9",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-atlantis-og-v2-pro-eid1.webp"
     },
     {
       "id": "eid2",
-      "label": "Edition #2",
+      "label": "REJECT SPECIAL EDITION",
       "colorHex": "#d4d3e8",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-atlantis-og-v2-pro-eid2.webp"
     }
@@ -16,19 +16,19 @@
   "lamzu-inca": [
     {
       "id": "eid1",
-      "label": "Edition #1",
+      "label": "Black",
       "colorHex": "#1a1a1a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-inca-eid1.webp"
     },
     {
       "id": "eid2",
-      "label": "Edition #2",
+      "label": "Black (Alt)",
       "colorHex": "#1a1a1a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-inca-eid2.webp"
     },
     {
       "id": "eid3",
-      "label": "Edition #3",
+      "label": "White",
       "colorHex": "#ececec",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-inca-eid3.webp"
     }
@@ -36,19 +36,19 @@
   "lamzu-maya": [
     {
       "id": "eid1",
-      "label": "Edition #1",
+      "label": "Light Pink",
       "colorHex": "#edd5d9",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-eid1.webp"
     },
     {
       "id": "eid2",
-      "label": "Edition #2",
+      "label": "REJECT SPECIAL EDITION",
       "colorHex": "#d4d3e9",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-eid2.webp"
     },
     {
       "id": "eid4",
-      "label": "Edition #4",
+      "label": "Purple Shadow",
       "colorHex": "#232223",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-eid4.webp"
     }
@@ -56,31 +56,31 @@
   "lamzu-maya-s-v2": [
     {
       "id": "eid1",
-      "label": "Edition #1",
+      "label": "Black",
       "colorHex": "#333333",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-s-v2-eid1.webp"
     },
     {
       "id": "eid2",
-      "label": "Edition #2",
+      "label": "White",
       "colorHex": "#e2e2e2",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-s-v2-eid2.webp"
     },
     {
       "id": "eid3",
-      "label": "Edition #3",
+      "label": "Light Pink",
       "colorHex": "#e0c6cc",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-s-v2-eid3.webp"
     },
     {
       "id": "eid4",
-      "label": "Edition #4",
+      "label": "Arctic Blue",
       "colorHex": "#e7ebee",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-s-v2-eid4.webp"
     },
     {
       "id": "eid5",
-      "label": "Edition #5",
+      "label": "Purple Shadow",
       "colorHex": "#0e0d0f",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-s-v2-eid5.webp"
     }
@@ -88,67 +88,67 @@
   "lamzu-maya-x": [
     {
       "id": "eid1",
-      "label": "Edition #1",
+      "label": "Black",
       "colorHex": "#171717",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-eid1.webp"
     },
     {
       "id": "eid2",
-      "label": "Edition #2",
+      "label": "Cloud Grey",
       "colorHex": "#a7aaa4",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-eid2.webp"
     },
     {
       "id": "eid3",
-      "label": "Edition #3",
+      "label": "White",
       "colorHex": "#e4e4e4",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-eid3.webp"
     },
     {
       "id": "eid4",
-      "label": "Edition #4",
+      "label": "Purple Shadow",
       "colorHex": "#0a0a0a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-eid4.webp"
     },
     {
       "id": "eid5",
-      "label": "Edition #5",
+      "label": "Light Pink",
       "colorHex": "#e6cbd0",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-eid5.webp"
     },
     {
       "id": "eid6",
-      "label": "Edition #6",
+      "label": "Aimlabs Edition",
       "colorHex": "#76a29e",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-eid6.webp"
     },
     {
       "id": "eid7",
-      "label": "Edition #7",
+      "label": "REJECT SPECIAL EDITION",
       "colorHex": "#e8e8e8",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-eid7.webp"
     },
     {
       "id": "eid8",
-      "label": "Edition #8",
+      "label": "Cyber Edition",
       "colorHex": "#020202",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-eid8.webp"
     },
     {
       "id": "eid9",
-      "label": "Edition #9",
+      "label": "Arctic Blue",
       "colorHex": "#b4c2c7",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-eid9.webp"
     },
     {
       "id": "eid10",
-      "label": "Edition #10",
+      "label": "EDG Edition",
       "colorHex": "#aeadab",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-eid10.webp"
     },
     {
       "id": "eid11",
-      "label": "Edition #11",
+      "label": "TYLOO Edition",
       "colorHex": "#810713",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-eid11.webp"
     }
@@ -156,43 +156,43 @@
   "lamzu-maya-x-v2": [
     {
       "id": "eid1",
-      "label": "Edition #1",
+      "label": "Black",
       "colorHex": "#171717",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-v2-eid1.webp"
     },
     {
       "id": "eid2",
-      "label": "Edition #2",
+      "label": "Cloud Grey",
       "colorHex": "#a7aaa4",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-v2-eid2.webp"
     },
     {
       "id": "eid3",
-      "label": "Edition #3",
+      "label": "White",
       "colorHex": "#e4e4e4",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-v2-eid3.webp"
     },
     {
       "id": "eid4",
-      "label": "Edition #4",
+      "label": "Purple Shadow",
       "colorHex": "#0a0a0a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-v2-eid4.webp"
     },
     {
       "id": "eid5",
-      "label": "Edition #5",
+      "label": "Light Pink",
       "colorHex": "#e6cbd0",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-v2-eid5.webp"
     },
     {
       "id": "eid6",
-      "label": "Edition #6",
+      "label": "Aimlabs Edition",
       "colorHex": "#76a29e",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-v2-eid6.webp"
     },
     {
       "id": "eid7",
-      "label": "Edition #7",
+      "label": "REJECT SPECIAL EDITION",
       "colorHex": "#e9e8e8",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-x-v2-eid7.webp"
     }
@@ -200,19 +200,19 @@
   "lamzu-paro-aurora": [
     {
       "id": "eid1",
-      "label": "Edition #1",
+      "label": "Black",
       "colorHex": "#151515",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-paro-aurora-eid1.webp"
     },
     {
       "id": "eid3",
-      "label": "Edition #3",
+      "label": "White",
       "colorHex": "#d3d4d4",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-paro-aurora-eid3.webp"
     },
     {
       "id": "eid4",
-      "label": "Edition #4",
+      "label": "REJECT SPECIAL EDITION",
       "colorHex": "#364755",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-paro-aurora-eid4.webp"
     }
@@ -220,19 +220,19 @@
   "lamzu-tachi": [
     {
       "id": "eid1",
-      "label": "Edition #1",
+      "label": "Warrior Black",
       "colorHex": "#41373a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-tachi-eid1.webp"
     },
     {
       "id": "eid2",
-      "label": "Edition #2",
+      "label": "Warrior Black (Alt)",
       "colorHex": "#41373a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-tachi-eid2.webp"
     },
     {
       "id": "eid3",
-      "label": "Edition #3",
+      "label": "Warrior White",
       "colorHex": "#faf9f9",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-tachi-eid3.webp"
     }
@@ -240,13 +240,13 @@
   "lamzu-thorn-aurora": [
     {
       "id": "eid1",
-      "label": "Edition #1",
+      "label": "Black",
       "colorHex": "#1a1a1a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-thorn-aurora-eid1.webp"
     },
     {
       "id": "eid3",
-      "label": "Edition #3",
+      "label": "White",
       "colorHex": "#f3f3f5",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-thorn-aurora-eid3.webp"
     }
@@ -254,61 +254,61 @@
   "wlmouse-beast-g": [
     {
       "id": "c0",
-      "label": "#0",
+      "label": "White 1",
       "colorHex": "#e4e2df",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-g-c0.webp"
     },
     {
       "id": "c1",
-      "label": "#1",
+      "label": "Charcoal",
       "colorHex": "#434343",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-g-c1.webp"
     },
     {
       "id": "c2",
-      "label": "#2",
+      "label": "Silver",
       "colorHex": "#cecece",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-g-c2.webp"
     },
     {
       "id": "c3",
-      "label": "#3",
+      "label": "White 2",
       "colorHex": "#eceef0",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-g-c3.webp"
     },
     {
       "id": "c4",
-      "label": "#4",
+      "label": "Pink 1",
       "colorHex": "#e3a8ad",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-g-c4.webp"
     },
     {
       "id": "c5",
-      "label": "#5",
+      "label": "Lavender",
       "colorHex": "#c2c1dc",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-g-c5.webp"
     },
     {
       "id": "c6",
-      "label": "#6",
+      "label": "Gold",
       "colorHex": "#e1d0b5",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-g-c6.webp"
     },
     {
       "id": "c7",
-      "label": "#7",
+      "label": "Pink 2",
       "colorHex": "#f0dee4",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-g-c7.webp"
     },
     {
       "id": "c8",
-      "label": "#8",
+      "label": "Pink 3",
       "colorHex": "#dfb8c0",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-g-c8.webp"
     },
     {
       "id": "c9",
-      "label": "#9",
+      "label": "Black",
       "colorHex": "#272521",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-g-c9.webp"
     }
@@ -316,241 +316,241 @@
   "wlmouse-beast-max": [
     {
       "id": "c39",
-      "label": "#39",
+      "label": "Black 1",
       "colorHex": "#242020",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c39.webp"
     },
     {
       "id": "c40",
-      "label": "#40",
+      "label": "Ice Blue 1",
       "colorHex": "#9fced3",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c40.webp"
     },
     {
       "id": "c1",
-      "label": "#1",
+      "label": "White 1",
       "colorHex": "#ece9e6",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c1.webp"
     },
     {
       "id": "c2",
-      "label": "#2",
+      "label": "Silver 1",
       "colorHex": "#cdcdcd",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c2.webp"
     },
     {
       "id": "c3",
-      "label": "#3",
+      "label": "Black 2",
       "colorHex": "#1a1c1a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c3.webp"
     },
     {
       "id": "c4",
-      "label": "#4",
+      "label": "Blue 1",
       "colorHex": "#496786",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c4.webp"
     },
     {
       "id": "c5",
-      "label": "#5",
+      "label": "Blue 2",
       "colorHex": "#33465c",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c5.webp"
     },
     {
       "id": "c6",
-      "label": "#6",
+      "label": "Red 1",
       "colorHex": "#f65431",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c6.webp"
     },
     {
       "id": "c7",
-      "label": "#7",
+      "label": "Magenta 1",
       "colorHex": "#df2d6e",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c7.webp"
     },
     {
       "id": "c8",
-      "label": "#8",
+      "label": "Silver 2",
       "colorHex": "#d2d3ce",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c8.webp"
     },
     {
       "id": "c9",
-      "label": "#9",
+      "label": "Gold",
       "colorHex": "#baa84d",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c9.webp"
     },
     {
       "id": "c10",
-      "label": "#10",
+      "label": "Orange",
       "colorHex": "#7e6854",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c10.webp"
     },
     {
       "id": "c11",
-      "label": "#11",
+      "label": "Magenta 2",
       "colorHex": "#ce6c85",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c11.webp"
     },
     {
       "id": "c12",
-      "label": "#12",
+      "label": "Pink 1",
       "colorHex": "#ede5e8",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c12.webp"
     },
     {
       "id": "c13",
-      "label": "#13",
+      "label": "Grey 1",
       "colorHex": "#474e49",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c13.webp"
     },
     {
       "id": "c14",
-      "label": "#14",
+      "label": "Grey 2",
       "colorHex": "#636f7b",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c14.webp"
     },
     {
       "id": "c15",
-      "label": "#15",
+      "label": "Blue 3",
       "colorHex": "#0d5da2",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c15.webp"
     },
     {
       "id": "c16",
-      "label": "#16",
+      "label": "Blue 4",
       "colorHex": "#417dae",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c16.webp"
     },
     {
       "id": "c17",
-      "label": "#17",
+      "label": "Silver 3",
       "colorHex": "#dfdfdf",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c17.webp"
     },
     {
       "id": "c18",
-      "label": "#18",
+      "label": "Lilac 1",
       "colorHex": "#b59bc5",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c18.webp"
     },
     {
       "id": "c19",
-      "label": "#19",
+      "label": "Lilac 2",
       "colorHex": "#b9a6d3",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c19.webp"
     },
     {
       "id": "c20",
-      "label": "#20",
+      "label": "Black 3",
       "colorHex": "#1d1d1d",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c20.webp"
     },
     {
       "id": "c21",
-      "label": "#21",
+      "label": "Black 4",
       "colorHex": "#252525",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c21.webp"
     },
     {
       "id": "c22",
-      "label": "#22",
+      "label": "Pink 2",
       "colorHex": "#d2b5c0",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c22.webp"
     },
     {
       "id": "c23",
-      "label": "#23",
+      "label": "Pink 3",
       "colorHex": "#d1b5c0",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c23.webp"
     },
     {
       "id": "c24",
-      "label": "#24",
+      "label": "Charcoal 1",
       "colorHex": "#44372f",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c24.webp"
     },
     {
       "id": "c25",
-      "label": "#25",
+      "label": "Purple 1",
       "colorHex": "#5e489d",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c25.webp"
     },
     {
       "id": "c26",
-      "label": "#26",
+      "label": "Purple 2",
       "colorHex": "#8c65cf",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c26.webp"
     },
     {
       "id": "c27",
-      "label": "#27",
+      "label": "White 2",
       "colorHex": "#f6f6f6",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c27.webp"
     },
     {
       "id": "c28",
-      "label": "#28",
+      "label": "Grey 3",
       "colorHex": "#8c8c8d",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c28.webp"
     },
     {
       "id": "c29",
-      "label": "#29",
+      "label": "Black 5",
       "colorHex": "#2a1818",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c29.webp"
     },
     {
       "id": "c30",
-      "label": "#30",
+      "label": "Red 2",
       "colorHex": "#a63b3b",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c30.webp"
     },
     {
       "id": "c31",
-      "label": "#31",
+      "label": "Red 3",
       "colorHex": "#ac514f",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c31.webp"
     },
     {
       "id": "c32",
-      "label": "#32",
+      "label": "Charcoal 2",
       "colorHex": "#383838",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c32.webp"
     },
     {
       "id": "c33",
-      "label": "#33",
+      "label": "Charcoal 3",
       "colorHex": "#373737",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c33.webp"
     },
     {
       "id": "c34",
-      "label": "#34",
+      "label": "Cyan 1",
       "colorHex": "#02a485",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c34.webp"
     },
     {
       "id": "c35",
-      "label": "#35",
+      "label": "Cyan 2",
       "colorHex": "#02a385",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c35.webp"
     },
     {
       "id": "c36",
-      "label": "#36",
+      "label": "Silver 4",
       "colorHex": "#d3d5d2",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c36.webp"
     },
     {
       "id": "c37",
-      "label": "#37",
+      "label": "Silver 5",
       "colorHex": "#d5d6d4",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c37.webp"
     },
     {
       "id": "c38",
-      "label": "#38",
+      "label": "Ice Blue 2",
       "colorHex": "#99b5b5",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-max-c38.webp"
     }
@@ -558,49 +558,49 @@
   "wlmouse-beast-miao": [
     {
       "id": "c1",
-      "label": "#1",
+      "label": "Lavender",
       "colorHex": "#bec9dc",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-miao-c1.webp"
     },
     {
       "id": "c2",
-      "label": "#2",
+      "label": "Pink 1",
       "colorHex": "#f7bbb6",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-miao-c2.webp"
     },
     {
       "id": "c3",
-      "label": "#3",
+      "label": "Charcoal",
       "colorHex": "#353435",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-miao-c3.webp"
     },
     {
       "id": "c4",
-      "label": "#4",
+      "label": "White",
       "colorHex": "#e9e9e9",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-miao-c4.webp"
     },
     {
       "id": "c5",
-      "label": "#5",
+      "label": "Pink 2",
       "colorHex": "#ebd9e6",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-miao-c5.webp"
     },
     {
       "id": "c6",
-      "label": "#6",
+      "label": "Purple",
       "colorHex": "#997fb7",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-miao-c6.webp"
     },
     {
       "id": "c7",
-      "label": "#7",
+      "label": "Pink 3",
       "colorHex": "#fcf8f7",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-miao-c7.webp"
     },
     {
       "id": "c8",
-      "label": "#8",
+      "label": "Black",
       "colorHex": "#141313",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-miao-c8.webp"
     }
@@ -608,73 +608,73 @@
   "wlmouse-beast-mini": [
     {
       "id": "c1",
-      "label": "#1",
+      "label": "Cyan",
       "colorHex": "#85b7ae",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-c1.webp"
     },
     {
       "id": "c2",
-      "label": "#2",
+      "label": "Lilac 1",
       "colorHex": "#d7cfec",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-c2.webp"
     },
     {
       "id": "c3",
-      "label": "#3",
+      "label": "Gold",
       "colorHex": "#baa850",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-c3.webp"
     },
     {
       "id": "c4",
-      "label": "#4",
+      "label": "Blue",
       "colorHex": "#427cac",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-c4.webp"
     },
     {
       "id": "c5",
-      "label": "#5",
+      "label": "Pink",
       "colorHex": "#f4977e",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-c5.webp"
     },
     {
       "id": "c6",
-      "label": "#6",
+      "label": "Silver 1",
       "colorHex": "#b8b6b8",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-c6.webp"
     },
     {
       "id": "c7",
-      "label": "#7",
+      "label": "Black",
       "colorHex": "#252526",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-c7.webp"
     },
     {
       "id": "c8",
-      "label": "#8",
+      "label": "Lavender",
       "colorHex": "#cad9ec",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-c8.webp"
     },
     {
       "id": "c9",
-      "label": "#9",
+      "label": "Silver 2",
       "colorHex": "#adb7c1",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-c9.webp"
     },
     {
       "id": "c10",
-      "label": "#10",
+      "label": "Lilac 2",
       "colorHex": "#e6d8e5",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-c10.webp"
     },
     {
       "id": "c11",
-      "label": "#11",
+      "label": "Silver 3",
       "colorHex": "#d9d9da",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-c11.webp"
     },
     {
       "id": "c12",
-      "label": "#12",
+      "label": "Charcoal",
       "colorHex": "#343434",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-c12.webp"
     }
@@ -682,193 +682,193 @@
   "wlmouse-beast-mini-pro": [
     {
       "id": "c30",
-      "label": "#30",
+      "label": "Black 1",
       "colorHex": "#272222",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c30.webp"
     },
     {
       "id": "c31",
-      "label": "#31",
+      "label": "Ice Blue",
       "colorHex": "#9ecbcf",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c31.webp"
     },
     {
       "id": "c0",
-      "label": "#0",
+      "label": "Blue 1",
       "colorHex": "#4b6784",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c0.webp"
     },
     {
       "id": "c1",
-      "label": "#1",
+      "label": "Blue 2",
       "colorHex": "#34485c",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c1.webp"
     },
     {
       "id": "c2",
-      "label": "#2",
+      "label": "Silver 1",
       "colorHex": "#adb7c1",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c2.webp"
     },
     {
       "id": "c3",
-      "label": "#3",
+      "label": "White 1",
       "colorHex": "#f1f1f1",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c3.webp"
     },
     {
       "id": "c4",
-      "label": "#4",
+      "label": "White 2",
       "colorHex": "#fdfdfd",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c4.webp"
     },
     {
       "id": "c5",
-      "label": "#5",
+      "label": "Red 1",
       "colorHex": "#f8613a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c5.webp"
     },
     {
       "id": "c6",
-      "label": "#6",
+      "label": "Magenta",
       "colorHex": "#e24f7c",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c6.webp"
     },
     {
       "id": "c7",
-      "label": "#7",
+      "label": "Pink 1",
       "colorHex": "#eee5e8",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c7.webp"
     },
     {
       "id": "c8",
-      "label": "#8",
+      "label": "Pink 2",
       "colorHex": "#eee5e8",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c8.webp"
     },
     {
       "id": "c9",
-      "label": "#9",
+      "label": "Blue 3",
       "colorHex": "#1c4c7a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c9.webp"
     },
     {
       "id": "c10",
-      "label": "#10",
+      "label": "Lilac 1",
       "colorHex": "#b6a2cc",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c10.webp"
     },
     {
       "id": "c11",
-      "label": "#11",
+      "label": "Lilac 2",
       "colorHex": "#bba7d5",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c11.webp"
     },
     {
       "id": "c12",
-      "label": "#12",
+      "label": "Purple 1",
       "colorHex": "#7c5fc0",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c12.webp"
     },
     {
       "id": "c13",
-      "label": "#13",
+      "label": "Purple 2",
       "colorHex": "#634b9c",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c13.webp"
     },
     {
       "id": "c14",
-      "label": "#14",
+      "label": "Pink 3",
       "colorHex": "#d0b0bd",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c14.webp"
     },
     {
       "id": "c15",
-      "label": "#15",
+      "label": "Pink 4",
       "colorHex": "#ceb1bd",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c15.webp"
     },
     {
       "id": "c16",
-      "label": "#16",
+      "label": "Grey 1",
       "colorHex": "#797a7a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c16.webp"
     },
     {
       "id": "c17",
-      "label": "#17",
+      "label": "Grey 2",
       "colorHex": "#98999a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c17.webp"
     },
     {
       "id": "c18",
-      "label": "#18",
+      "label": "Charcoal 1",
       "colorHex": "#4b3d38",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c18.webp"
     },
     {
       "id": "c19",
-      "label": "#19",
+      "label": "Charcoal 2",
       "colorHex": "#343434",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c19.webp"
     },
     {
       "id": "c20",
-      "label": "#20",
+      "label": "Black 2",
       "colorHex": "#1f1f1f",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c20.webp"
     },
     {
       "id": "c21",
-      "label": "#21",
+      "label": "Red 2",
       "colorHex": "#a33a39",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c21.webp"
     },
     {
       "id": "c22",
-      "label": "#22",
+      "label": "Red 3",
       "colorHex": "#d66361",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c22.webp"
     },
     {
       "id": "c23",
-      "label": "#23",
+      "label": "Charcoal 3",
       "colorHex": "#363737",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c23.webp"
     },
     {
       "id": "c24",
-      "label": "#24",
+      "label": "Charcoal 4",
       "colorHex": "#363737",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c24.webp"
     },
     {
       "id": "c25",
-      "label": "#25",
+      "label": "Cyan 1",
       "colorHex": "#02a384",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c25.webp"
     },
     {
       "id": "c26",
-      "label": "#26",
+      "label": "Cyan 2",
       "colorHex": "#02a284",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c26.webp"
     },
     {
       "id": "c27",
-      "label": "#27",
+      "label": "Silver 2",
       "colorHex": "#d1d4cf",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c27.webp"
     },
     {
       "id": "c28",
-      "label": "#28",
+      "label": "White 3",
       "colorHex": "#ebebeb",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c28.webp"
     },
     {
       "id": "c29",
-      "label": "#29",
+      "label": "Cyan 3",
       "colorHex": "#98b3b3",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-mini-pro-c29.webp"
     }
@@ -876,91 +876,91 @@
   "wlmouse-beast-x": [
     {
       "id": "c0",
-      "label": "#0",
+      "label": "Charcoal",
       "colorHex": "#2b2a2a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-c0.webp"
     },
     {
       "id": "c1",
-      "label": "#1",
+      "label": "Red 1",
       "colorHex": "#c07670",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-c1.webp"
     },
     {
       "id": "c2",
-      "label": "#2",
+      "label": "Grey 1",
       "colorHex": "#4c4c51",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-c2.webp"
     },
     {
       "id": "c3",
-      "label": "#3",
+      "label": "Blue 1",
       "colorHex": "#6e6898",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-c3.webp"
     },
     {
       "id": "c4",
-      "label": "#4",
+      "label": "Ice Blue",
       "colorHex": "#96cdd5",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-c4.webp"
     },
     {
       "id": "c5",
-      "label": "#5",
+      "label": "Orange",
       "colorHex": "#d8a367",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-c5.webp"
     },
     {
       "id": "c6",
-      "label": "#6",
+      "label": "Pink 1",
       "colorHex": "#e8afc5",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-c6.webp"
     },
     {
       "id": "c7",
-      "label": "#7",
+      "label": "Grey 2",
       "colorHex": "#9d9fa0",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-c7.webp"
     },
     {
       "id": "c8",
-      "label": "#8",
+      "label": "Gold 1",
       "colorHex": "#b8a64e",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-c8.webp"
     },
     {
       "id": "c9",
-      "label": "#9",
+      "label": "Blue 2",
       "colorHex": "#427cab",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-c9.webp"
     },
     {
       "id": "c10",
-      "label": "#10",
+      "label": "White",
       "colorHex": "#e2e2e2",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-c10.webp"
     },
     {
       "id": "c11",
-      "label": "#11",
+      "label": "Gold 2",
       "colorHex": "#eae5df",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-c11.webp"
     },
     {
       "id": "c12",
-      "label": "#12",
+      "label": "Purple",
       "colorHex": "#5d489b",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-c12.webp"
     },
     {
       "id": "c13",
-      "label": "#13",
+      "label": "Pink 2",
       "colorHex": "#dac9d2",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-c13.webp"
     },
     {
       "id": "c14",
-      "label": "#14",
+      "label": "Red 2",
       "colorHex": "#a53236",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-c14.webp"
     }
@@ -968,199 +968,199 @@
   "wlmouse-beast-x-pro": [
     {
       "id": "c31",
-      "label": "#31",
+      "label": "Red 1",
       "colorHex": "#6c4c4d",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c31.webp"
     },
     {
       "id": "c32",
-      "label": "#32",
+      "label": "Ice Blue",
       "colorHex": "#bff4f8",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c32.webp"
     },
     {
       "id": "c0",
-      "label": "#0",
+      "label": "White",
       "colorHex": "#efeeee",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c0.webp"
     },
     {
       "id": "c1",
-      "label": "#1",
+      "label": "Silver 1",
       "colorHex": "#cdcdcd",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c1.webp"
     },
     {
       "id": "c2",
-      "label": "#2",
+      "label": "Grey 1",
       "colorHex": "#9c9ea0",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c2.webp"
     },
     {
       "id": "c3",
-      "label": "#3",
+      "label": "Grey 2",
       "colorHex": "#858585",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c3.webp"
     },
     {
       "id": "c4",
-      "label": "#4",
+      "label": "Blue 1",
       "colorHex": "#35455a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c4.webp"
     },
     {
       "id": "c5",
-      "label": "#5",
+      "label": "Blue 2",
       "colorHex": "#4b6686",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c5.webp"
     },
     {
       "id": "c6",
-      "label": "#6",
+      "label": "Red 2",
       "colorHex": "#fc5d2e",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c6.webp"
     },
     {
       "id": "c7",
-      "label": "#7",
+      "label": "Red 3",
       "colorHex": "#ec5533",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c7.webp"
     },
     {
       "id": "c8",
-      "label": "#8",
+      "label": "Magenta 1",
       "colorHex": "#df4e7a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c8.webp"
     },
     {
       "id": "c9",
-      "label": "#9",
+      "label": "Magenta 2",
       "colorHex": "#f03a77",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c9.webp"
     },
     {
       "id": "c10",
-      "label": "#10",
+      "label": "Magenta 3",
       "colorHex": "#ce6c85",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c10.webp"
     },
     {
       "id": "c11",
-      "label": "#11",
+      "label": "Pink 1",
       "colorHex": "#eee6e8",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c11.webp"
     },
     {
       "id": "c12",
-      "label": "#12",
+      "label": "Black",
       "colorHex": "#171d37",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c12.webp"
     },
     {
       "id": "c13",
-      "label": "#13",
+      "label": "Blue 3",
       "colorHex": "#174975",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c13.webp"
     },
     {
       "id": "c14",
-      "label": "#14",
+      "label": "Charcoal 1",
       "colorHex": "#2a2a2a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c14.webp"
     },
     {
       "id": "c15",
-      "label": "#15",
+      "label": "Charcoal 2",
       "colorHex": "#292929",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c15.webp"
     },
     {
       "id": "c16",
-      "label": "#16",
+      "label": "Lilac",
       "colorHex": "#bca8d5",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c16.webp"
     },
     {
       "id": "c17",
-      "label": "#17",
+      "label": "Purple 1",
       "colorHex": "#5d479b",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c17.webp"
     },
     {
       "id": "c18",
-      "label": "#18",
+      "label": "Purple 2",
       "colorHex": "#5e469b",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c18.webp"
     },
     {
       "id": "c19",
-      "label": "#19",
+      "label": "Pink 2",
       "colorHex": "#d0b1be",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c19.webp"
     },
     {
       "id": "c20",
-      "label": "#20",
+      "label": "Pink 3",
       "colorHex": "#dac9d2",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c20.webp"
     },
     {
       "id": "c21",
-      "label": "#21",
+      "label": "Charcoal 3",
       "colorHex": "#483b36",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c21.webp"
     },
     {
       "id": "c22",
-      "label": "#22",
+      "label": "Red 4",
       "colorHex": "#a53236",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c22.webp"
     },
     {
       "id": "c23",
-      "label": "#23",
+      "label": "Red 5",
       "colorHex": "#d35f5c",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c23.webp"
     },
     {
       "id": "c24",
-      "label": "#24",
+      "label": "Charcoal 4",
       "colorHex": "#373737",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c24.webp"
     },
     {
       "id": "c25",
-      "label": "#25",
+      "label": "Charcoal 5",
       "colorHex": "#373737",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c25.webp"
     },
     {
       "id": "c26",
-      "label": "#26",
+      "label": "Cyan 1",
       "colorHex": "#02a485",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c26.webp"
     },
     {
       "id": "c27",
-      "label": "#27",
+      "label": "Cyan 2",
       "colorHex": "#02a485",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c27.webp"
     },
     {
       "id": "c28",
-      "label": "#28",
+      "label": "Silver 2",
       "colorHex": "#d2d4d1",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c28.webp"
     },
     {
       "id": "c29",
-      "label": "#29",
+      "label": "Silver 3",
       "colorHex": "#d4d6d3",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c29.webp"
     },
     {
       "id": "c30",
-      "label": "#30",
+      "label": "Cyan 3",
       "colorHex": "#97b2b2",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-pro-c30.webp"
     }
@@ -1168,31 +1168,31 @@
   "wlmouse-beast-x-v2": [
     {
       "id": "c0",
-      "label": "#0",
+      "label": "Black",
       "colorHex": "#1e1e1e",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-v2-c0.webp"
     },
     {
       "id": "c1",
-      "label": "#1",
+      "label": "Pink",
       "colorHex": "#f0e9ea",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-v2-c1.webp"
     },
     {
       "id": "c2",
-      "label": "#2",
+      "label": "Charcoal",
       "colorHex": "#323231",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-v2-c2.webp"
     },
     {
       "id": "c3",
-      "label": "#3",
+      "label": "Silver",
       "colorHex": "#cccfd0",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-v2-c3.webp"
     },
     {
       "id": "c4",
-      "label": "#4",
+      "label": "Grey",
       "colorHex": "#707071",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-beast-x-v2-c4.webp"
     }
@@ -1200,91 +1200,91 @@
   "wlmouse-huan": [
     {
       "id": "c1",
-      "label": "#1",
+      "label": "White 1",
       "colorHex": "#e6dedd",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-c1.webp"
     },
     {
       "id": "c2",
-      "label": "#2",
+      "label": "Pink 1",
       "colorHex": "#fac1cd",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-c2.webp"
     },
     {
       "id": "c3",
-      "label": "#3",
+      "label": "Grey 1",
       "colorHex": "#565657",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-c3.webp"
     },
     {
       "id": "c4",
-      "label": "#4",
+      "label": "Grey 2",
       "colorHex": "#a2a2a5",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-c4.webp"
     },
     {
       "id": "c5",
-      "label": "#5",
+      "label": "Pink 2",
       "colorHex": "#f6eced",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-c5.webp"
     },
     {
       "id": "c6",
-      "label": "#6",
+      "label": "White 2",
       "colorHex": "#ebe4e9",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-c6.webp"
     },
     {
       "id": "c7",
-      "label": "#7",
+      "label": "Black",
       "colorHex": "#1b1a1a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-c7.webp"
     },
     {
       "id": "c8",
-      "label": "#8",
+      "label": "Lavender",
       "colorHex": "#c6c5dc",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-c8.webp"
     },
     {
       "id": "c9",
-      "label": "#9",
+      "label": "Red",
       "colorHex": "#a51611",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-c9.webp"
     },
     {
       "id": "c10",
-      "label": "#10",
+      "label": "Ice Blue",
       "colorHex": "#d0dddf",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-c10.webp"
     },
     {
       "id": "c11",
-      "label": "#11",
+      "label": "Pink 3",
       "colorHex": "#e6d7db",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-c11.webp"
     },
     {
       "id": "c12",
-      "label": "#12",
+      "label": "Pink 4",
       "colorHex": "#ecd4d9",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-c12.webp"
     },
     {
       "id": "c13",
-      "label": "#13",
+      "label": "White 3",
       "colorHex": "#ececec",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-c13.webp"
     },
     {
       "id": "c14",
-      "label": "#14",
+      "label": "Charcoal",
       "colorHex": "#292929",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-c14.webp"
     },
     {
       "id": "c15",
-      "label": "#15",
+      "label": "Pink 5",
       "colorHex": "#efd6e4",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-c15.webp"
     }
@@ -1292,43 +1292,43 @@
   "wlmouse-huan-m": [
     {
       "id": "c1",
-      "label": "#1 White",
+      "label": "White",
       "colorHex": "#e9e9e9",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-m-c1.webp"
     },
     {
       "id": "c2",
-      "label": "#2 Black",
+      "label": "Black",
       "colorHex": "#333333",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-m-c2.webp"
     },
     {
       "id": "c3",
-      "label": "#3 Gold Tiger",
+      "label": "Gold Tiger Tally",
       "colorHex": "#f8f8f8",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-m-c3.webp"
     },
     {
       "id": "c4",
-      "label": "#4 Gilded Dragon",
+      "label": "Gilded Dragon",
       "colorHex": "#201f20",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-m-c4.webp"
     },
     {
       "id": "c5",
-      "label": "#5 Endless Summer",
+      "label": "Endless Summer",
       "colorHex": "#cef4fa",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-m-c5.webp"
     },
     {
       "id": "c6",
-      "label": "#6 Silver",
+      "label": "Silver",
       "colorHex": "#c6c6c5",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-m-c6.webp"
     },
     {
       "id": "c7",
-      "label": "#7 Purple",
+      "label": "Purple",
       "colorHex": "#4b306a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-huan-m-c7.webp"
     }
@@ -1336,55 +1336,55 @@
   "wlmouse-strider": [
     {
       "id": "c0",
-      "label": "#0",
+      "label": "Silver 1",
       "colorHex": "#dfe0de",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-strider-c0.webp"
     },
     {
       "id": "c1",
-      "label": "#1",
+      "label": "Silver 2",
       "colorHex": "#dedcd9",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-strider-c1.webp"
     },
     {
       "id": "c2",
-      "label": "#2",
+      "label": "Charcoal",
       "colorHex": "#292929",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-strider-c2.webp"
     },
     {
       "id": "c3",
-      "label": "#3",
+      "label": "Orange",
       "colorHex": "#85643a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-strider-c3.webp"
     },
     {
       "id": "c4",
-      "label": "#4",
+      "label": "Grey 1",
       "colorHex": "#a4a4a4",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-strider-c4.webp"
     },
     {
       "id": "c5",
-      "label": "#5",
+      "label": "Lilac",
       "colorHex": "#bd94c2",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-strider-c5.webp"
     },
     {
       "id": "c6",
-      "label": "#6",
+      "label": "Ice Blue",
       "colorHex": "#a5c1ba",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-strider-c6.webp"
     },
     {
       "id": "c7",
-      "label": "#7",
+      "label": "Grey 2",
       "colorHex": "#4e4e4e",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-strider-c7.webp"
     },
     {
       "id": "c8",
-      "label": "#8",
+      "label": "Magenta",
       "colorHex": "#77486e",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-strider-c8.webp"
     }
@@ -1392,97 +1392,97 @@
   "wlmouse-sword-x": [
     {
       "id": "c0",
-      "label": "#0",
+      "label": "Lavender",
       "colorHex": "#aab9cf",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c0.webp"
     },
     {
       "id": "c1",
-      "label": "#1",
+      "label": "Grey 1",
       "colorHex": "#869896",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c1.webp"
     },
     {
       "id": "c2",
-      "label": "#2",
+      "label": "Grey 2",
       "colorHex": "#92a4a7",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c2.webp"
     },
     {
       "id": "c3",
-      "label": "#3",
+      "label": "Silver 1",
       "colorHex": "#c1c1c1",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c3.webp"
     },
     {
       "id": "c4",
-      "label": "#4",
+      "label": "Red",
       "colorHex": "#772d33",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c4.webp"
     },
     {
       "id": "c5",
-      "label": "#5",
+      "label": "Grey 3",
       "colorHex": "#918b85",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c5.webp"
     },
     {
       "id": "c6",
-      "label": "#6",
+      "label": "Grey 4",
       "colorHex": "#797a7e",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c6.webp"
     },
     {
       "id": "c7",
-      "label": "#7",
+      "label": "Black",
       "colorHex": "#1a1a1c",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c7.webp"
     },
     {
       "id": "c8",
-      "label": "#8",
+      "label": "Silver 2",
       "colorHex": "#b1ada6",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c8.webp"
     },
     {
       "id": "c9",
-      "label": "#9",
+      "label": "Pink",
       "colorHex": "#edb6bd",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c9.webp"
     },
     {
       "id": "c10",
-      "label": "#10",
+      "label": "Blue",
       "colorHex": "#554489",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c10.webp"
     },
     {
       "id": "c11",
-      "label": "#11",
+      "label": "Grey 5",
       "colorHex": "#ac9998",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c11.webp"
     },
     {
       "id": "c12",
-      "label": "#12",
+      "label": "Grey 6",
       "colorHex": "#9b92a9",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c12.webp"
     },
     {
       "id": "c13",
-      "label": "#13",
+      "label": "Silver 3",
       "colorHex": "#c4c2c4",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c13.webp"
     },
     {
       "id": "c14",
-      "label": "#14",
+      "label": "Mint",
       "colorHex": "#bfd2ba",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c14.webp"
     },
     {
       "id": "c15",
-      "label": "#15",
+      "label": "Charcoal",
       "colorHex": "#2b2a2a",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-sword-x-c15.webp"
     }
@@ -1490,67 +1490,67 @@
   "wlmouse-ying": [
     {
       "id": "c0",
-      "label": "#0",
+      "label": "Charcoal 1",
       "colorHex": "#362e2e",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-ying-c0.webp"
     },
     {
       "id": "c1",
-      "label": "#1",
+      "label": "Charcoal 2",
       "colorHex": "#2e3134",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-ying-c1.webp"
     },
     {
       "id": "c2",
-      "label": "#2",
+      "label": "Charcoal 3",
       "colorHex": "#313131",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-ying-c2.webp"
     },
     {
       "id": "c3",
-      "label": "#3",
+      "label": "Black 1",
       "colorHex": "#242827",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-ying-c3.webp"
     },
     {
       "id": "c4",
-      "label": "#4",
+      "label": "White",
       "colorHex": "#f8f8f8",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-ying-c4.webp"
     },
     {
       "id": "c5",
-      "label": "#5",
+      "label": "Black 2",
       "colorHex": "#262626",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-ying-c5.webp"
     },
     {
       "id": "c6",
-      "label": "#6",
+      "label": "Grey",
       "colorHex": "#9f9f9f",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-ying-c6.webp"
     },
     {
       "id": "c7",
-      "label": "#7",
+      "label": "Purple",
       "colorHex": "#4b2d67",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-ying-c7.webp"
     },
     {
       "id": "c8",
-      "label": "#8",
+      "label": "Red",
       "colorHex": "#ea5d63",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-ying-c8.webp"
     },
     {
       "id": "c9",
-      "label": "#9",
+      "label": "Ice Blue",
       "colorHex": "#d8e9e9",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-ying-c9.webp"
     },
     {
       "id": "c10",
-      "label": "#10",
+      "label": "Silver",
       "colorHex": "#cfcfcf",
       "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/colors/wlmouse-ying-c10.webp"
     }

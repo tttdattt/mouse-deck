@@ -1,14 +1,14 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "wlmouse-beast-miao",
   "brand": "WLMOUSE",
-  "displayName": "WLMOUSE BEAST MIAO",
-  "shortDisplayName": "BEAST MIAO",
+  "displayName": "WLMOUSE Beast Miao",
+  "shortDisplayName": "WLMOUSE Beast Miao",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-beast-miao.webp",
   "vendorId": "0x36A7",
-  "sensor": "PAW3950HS",
+  "sensor": "PixArt PAW3950HS",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 80,
@@ -90,5 +90,32 @@
   "supportsSoh": true,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (WLMOUSE Official Web Hub gm.wlmouse.gg)",
-  "notes": "WLMOUSE BEAST MIAO (VID 0x36A7 · 8K Dongle 0xA866 / Wired 0xA867 / 1K Dongle 0xA882). Battery capacity uses 300 mAh series baseline."
+  "notes": "WLMOUSE BEAST MIAO (VID 0x36A7 · 8K Dongle 0xA866 / Wired 0xA867 / 1K Dongle 0xA882). Battery capacity uses 300 mAh series baseline.",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron Optical / TTC Nihil Transparent Black Dot",
+  "encoder": "TTC Dust-Proof Silver",
+  "weightGrams": 31,
+  "weightLabel": "31g (±2g)",
+  "dimensionsMm": {
+    "length": 91,
+    "width": 55,
+    "height": 34
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Mini",
+  "shellMaterial": "Magnesium Alloy",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K Dongle + 1K Cat Nano Dongle",
+  "releaseYear": 2025
 }

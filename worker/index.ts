@@ -58,19 +58,48 @@ const GITHUB_SPECS_RAW_BASE = 'https://raw.githubusercontent.com/tttdattt/mouse-
 const GITHUB_DEVICES_RAW_FALLBACK =
   'https://raw.githubusercontent.com/tttdattt/mouse-deck/main/public/devices-fallback.json';
 const CACHE_KEY_URL = 'https://mouse-deck.internal/cache/latest-release-v1';
-const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v1';
+const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v2';
 const CACHE_TTL_SECONDS = 300;
 const DEVICES_CACHE_TTL_SECONDS = 600;
+
+interface DimensionsMm {
+  length: number;
+  width: number;
+  height: number;
+}
 
 interface SupportedDeviceItem {
   id: string;
   displayName: string;
   brand: string;
+  imageUrl: string;
   sensor: string | null;
+  mcu?: string | null;
+  maxIps?: number | null;
+  maxAccelG?: number | null;
+  mainSwitch?: string | null;
+  sideSwitch?: string | null;
+  encoder?: string | null;
+  weightGrams?: number | null;
+  weightLabel?: string | null;
+  dimensionsMm?: DimensionsMm | null;
+  shape?: string | null;
+  sizeClass?: string | null;
+  shellMaterial?: string | null;
+  coating?: string | null;
+  feet?: string | null;
+  buttonCount?: number | null;
+  connectivity?: string[];
+  supportsBluetooth?: boolean;
+  bluetoothVersion?: string | null;
+  includedDongle?: string | null;
+  releaseYear?: number | null;
   maxDpi: number;
+  dpiStep?: number | null;
   maxPollingHzWireless: number;
   maxPollingHzWired: number | null;
   batteryCapacityMah: number | null;
+  officialMaxHours1000Hz?: number | null;
   bmsCalibrationTier: string;
 }
 
@@ -171,15 +200,57 @@ async function fetchSupportedDevices(
                 ? spec.bmsCalibrationTier.trim()
                 : 'spec_baseline';
 
+            const strOrNull = (v: unknown): string | null =>
+              typeof v === 'string' && v.trim().length > 0 ? v.trim() : null;
+            const numOrNull = (v: unknown): number | null =>
+              typeof v === 'number' && Number.isFinite(v) ? v : null;
+            const rawDim = spec.dimensionsMm as Record<string, unknown> | undefined;
+            const dimensionsMm: DimensionsMm | null =
+              rawDim &&
+              typeof rawDim.length === 'number' &&
+              typeof rawDim.width === 'number' &&
+              typeof rawDim.height === 'number'
+                ? { length: rawDim.length, width: rawDim.width, height: rawDim.height }
+                : null;
+            const connectivity = Array.isArray(spec.connectivity)
+              ? (spec.connectivity as unknown[]).filter((x): x is string => typeof x === 'string')
+              : ['wired', 'wireless24g'];
+
+            const imageUrl =
+              strOrNull(spec.imageUrl) ?? `/mouse-images/${id}.webp`;
+
             return {
               id,
               displayName,
               brand: inferBrand(id, displayName, spec.brand),
+              imageUrl,
               sensor,
+              mcu: strOrNull(spec.mcu),
+              maxIps: numOrNull(spec.maxIps),
+              maxAccelG: numOrNull(spec.maxAccelG),
+              mainSwitch: strOrNull(spec.mainSwitch),
+              sideSwitch: strOrNull(spec.sideSwitch),
+              encoder: strOrNull(spec.encoder),
+              weightGrams: numOrNull(spec.weightGrams),
+              weightLabel: strOrNull(spec.weightLabel),
+              dimensionsMm,
+              shape: strOrNull(spec.shape),
+              sizeClass: strOrNull(spec.sizeClass),
+              shellMaterial: strOrNull(spec.shellMaterial),
+              coating: strOrNull(spec.coating),
+              feet: strOrNull(spec.feet),
+              buttonCount: numOrNull(spec.buttonCount),
+              connectivity,
+              supportsBluetooth: Boolean(spec.supportsBluetooth),
+              bluetoothVersion: strOrNull(spec.bluetoothVersion),
+              includedDongle: strOrNull(spec.includedDongle),
+              releaseYear: numOrNull(spec.releaseYear),
               maxDpi,
+              dpiStep: numOrNull(spec.dpiStep),
               maxPollingHzWireless,
               maxPollingHzWired,
               batteryCapacityMah,
+              officialMaxHours1000Hz: numOrNull(spec.officialMaxHours1000Hz),
               bmsCalibrationTier,
             };
           } catch {

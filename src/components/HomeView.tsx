@@ -848,6 +848,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
               className="text-xs text-[#8E8E96] font-mono whitespace-nowrap"
             >
               {(() => {
+                if (connectionMode === 'Bluetooth') {
+                  return t.performance.bluetoothMode;
+                }
                 if (connectionMode === '2.4GHz') {
                   const maxWirelessHz =
                     spec.maxPollingHzWireless ||

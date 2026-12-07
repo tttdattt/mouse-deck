@@ -37,6 +37,7 @@ export interface Translations {
     connection: {
       wireless: string;
       wired: string;
+      bluetooth: string;
       ariaPrefix: string;
     };
     battery: {
@@ -111,12 +112,15 @@ export interface Translations {
     onlineCount: (online: number, total: number) => string;
     statusOnlineWireless: string;
     statusOnlineWired: string;
+    statusOnlineBluetooth: string;
     statusCharging: string;
     statusOffline: string;
     batteryUnknown: string;
     activeLabel: string;
     favoriteAria: string;
+    specsBtnAria: (name: string) => string;
     menuAria: (name: string) => string;
+    menuViewSpecs: string;
     menuSetFavorite: string;
     menuUnsetFavorite: string;
     menuChooseColorPreset: string;
@@ -178,6 +182,32 @@ export interface Translations {
       noMatches: string;
       close: string;
     };
+    addWizard: {
+      step1Kicker: string;
+      step1Title: string;
+      step1Guide: string;
+      detectBtn: string;
+      detectingBtn: string;
+      rescanHintBtn: string;
+      detectedCount: (count: number) => string;
+      notFoundTitle: string;
+      notFoundSub: string;
+      selectToContinueHint: string;
+      viewSupportedLink: string;
+      catalogKicker: string;
+      catalogTitle: string;
+      catalogSubtitle: string;
+      catalogBackToStep1: string;
+      catalogViewSpecsHint: string;
+      step2Kicker: string;
+      step2Title: string;
+      step2Subtitle: string;
+      step2AutoDetectedBadge: string;
+      step2StandardModelHint: string;
+      step2BackBtn: string;
+      step2RegisterBtn: string;
+      step2RegisteringBtn: string;
+    };
   };
   home: {
     batteryOverview: string;
@@ -221,6 +251,7 @@ export interface Translations {
     wireless8kMode: string;
     wireless24gMode: string;
     wired1kMode: string;
+    bluetoothMode: string;
     lod: string;
     lodSub: string;
     lodAria: string;
@@ -598,6 +629,9 @@ export interface Translations {
     dongleFwTitle: string;
     dongleConnected: string;
     dongleDisconnected: string;
+    bluetoothConnected: string;
+    bluetoothDisconnected: string;
+    hardwareSpecsTitle: string;
     simulateDongleTitle: string;
     maintenanceTitle: string;
     sohResetTitle: string;
@@ -723,6 +757,7 @@ export interface Translations {
       offline: string;
       wired: string;
       wireless: string;
+      bluetooth: string;
       modeOff: string;
       modeHyper: string;
       mode20k: string;
@@ -950,9 +985,40 @@ export interface Translations {
     specMaxDpi: string;
     specPolling: string;
     specBattery: string;
+    viewSpecs: string;
     requestHeading: string;
     requestBody: string;
     downloadWindowsBtn: string;
+  };
+  hardwareSpecs: {
+    modalKicker: string;
+    empty: string;
+    edition: string;
+    brand: string;
+    sensor: string;
+    trackingSpeed: string;
+    mcu: string;
+    mainSwitch: string;
+    encoder: string;
+    weight: string;
+    dimensions: string;
+    shapeSize: string;
+    shellMaterial: string;
+    coating: string;
+    feet: string;
+    buttonCount: string;
+    connectivity: string;
+    maxPolling: string;
+    dpiRange: string;
+    batteryCapacity: string;
+    officialRuntime: string;
+    includedDongle: string;
+    releaseYear: string;
+    wirelessShort: string;
+    wiredShort: string;
+    dpiStepSuffix: (step: number) => string;
+    officialHoursValue: (hours: number) => string;
+    buttonCountValue: (count: number) => string;
   };
   webDemoLock: {
     badgeLabel: string;
@@ -1009,6 +1075,7 @@ export const translations: Record<Language, Translations> = {
       connection: {
         wireless: '2.4GHz 無線',
         wired: '有線接続',
+        bluetooth: 'Bluetooth',
         ariaPrefix: '接続状態',
       },
       battery: {
@@ -1086,12 +1153,15 @@ export const translations: Record<Language, Translations> = {
       onlineCount: (online, total) => `${online} / ${total} オンライン`,
       statusOnlineWireless: 'オンライン · 2.4GHz',
       statusOnlineWired: 'オンライン · 有線',
+      statusOnlineBluetooth: 'オンライン · Bluetooth',
       statusCharging: '充電中',
       statusOffline: 'オフライン',
       batteryUnknown: '--%',
       activeLabel: '選択中',
       favoriteAria: 'お気に入りマウス',
+      specsBtnAria: (name) => `${name} の詳細スペックを表示`,
       menuAria: (name) => `${name} のメニューを開く`,
+      menuViewSpecs: '詳細スペック',
       menuSetFavorite: 'お気に入りに設定',
       menuUnsetFavorite: 'お気に入りを解除',
       menuChooseColorPreset: '公式カラー・コラボを選択',
@@ -1154,6 +1224,34 @@ export const translations: Record<Language, Translations> = {
         noMatches: '該当する対応マウスが見つかりません',
         close: '閉じる',
       },
+      addWizard: {
+        step1Kicker: 'STEP 1 / 2 · 未登録デバイスの検出',
+        step1Title: '新しいマウスを追加',
+        step1Guide:
+          '新しく追加するマウスを USB / 2.4GHz レシーバー / Bluetooth で接続してください。',
+        detectBtn: 'マウスを検出',
+        detectingBtn: '検出中...',
+        rescanHintBtn: 'もう一度検出する',
+        detectedCount: (count) => `未登録の接続マウスを ${count} 台検出しました`,
+        notFoundTitle: '未登録の接続マウスが見つかりませんでした',
+        notFoundSub:
+          'マウスの電源や USB ケーブル・2.4GHz レシーバー・Bluetooth 接続を確認して、もう一度検出してください。',
+        selectToContinueHint: 'クリックして次へ',
+        viewSupportedLink: '対応デバイス一覧を見る',
+        catalogKicker: '対応デバイス一覧',
+        catalogTitle: 'MOUSE DECK 対応マウス',
+        catalogSubtitle: 'クリックすると各機種の詳細ハードウェアスペックを確認できます。',
+        catalogBackToStep1: '検出画面へ戻る',
+        catalogViewSpecsHint: '詳細スペック',
+        step2Kicker: 'STEP 2 / 2 · エディション・カラー選択',
+        step2Title: 'エディション・カラーを確認',
+        step2Subtitle: 'お手持ちのカラーバリエーションまたはコラボモデルを選択して登録します。',
+        step2AutoDetectedBadge: '自動判別済み',
+        step2StandardModelHint: '標準モデルとしてコレクションへ登録します。',
+        step2BackBtn: '戻る',
+        step2RegisterBtn: 'コレクションに登録',
+        step2RegisteringBtn: '登録中...',
+      },
     },
     home: {
       batteryOverview: 'バッテリー概要',
@@ -1215,6 +1313,7 @@ export const translations: Record<Language, Translations> = {
       wireless8kMode: 'ワイヤレス 8K モード',
       wireless24gMode: 'ワイヤレス 2.4GHz',
       wired1kMode: '有線 / 1K モード',
+      bluetoothMode: 'Bluetooth',
       lod: 'LOD (リフトオフディスタンス)',
       lodSub: '検知高度',
       lodAria: 'LOD選択',
@@ -1675,6 +1774,9 @@ export const translations: Record<Language, Translations> = {
       dongleFwTitle: '2.4GHz ドングルファームウェア',
       dongleConnected: '2.4GHz レシーバー: 接続中',
       dongleDisconnected: '2.4GHz レシーバー: 未接続',
+      bluetoothConnected: 'Bluetooth: 接続中',
+      bluetoothDisconnected: 'Bluetooth: 未接続',
+      hardwareSpecsTitle: 'ハードウェアスペック',
       simulateDongleTitle: 'クリックで 2.4GHz レシーバー接続状態を切替',
       maintenanceTitle: 'メンテナンス',
       sohResetTitle: 'SOH 学習データのリセット',
@@ -1814,6 +1916,7 @@ export const translations: Record<Language, Translations> = {
         offline: 'OFFLINE',
         wired: '有線',
         wireless: '2.4G',
+        bluetooth: 'Bluetooth',
         modeOff: '標準',
         modeHyper: '競技',
         mode20k: '20K',
@@ -2099,10 +2202,41 @@ export const translations: Record<Language, Translations> = {
       specMaxDpi: '最大 DPI',
       specPolling: '無線 / 有線 Hz',
       specBattery: 'バッテリー',
+      viewSpecs: '詳細スペック',
       requestHeading: 'お探しのマウスが一覧にない場合',
       requestBody:
         '未対応の機種でも、X または Discord からご連絡いただければ対応リクエストを受け付けています。',
       downloadWindowsBtn: 'Windows 版をダウンロード',
+    },
+    hardwareSpecs: {
+      modalKicker: '詳細スペック',
+      empty: '表示可能なハードウェアスペック情報がありません。',
+      edition: 'エディション / カラー',
+      brand: 'ブランド',
+      sensor: 'センサー',
+      trackingSpeed: '最大速度 / 加速度',
+      mcu: 'MCU',
+      mainSwitch: 'メインスイッチ',
+      encoder: 'エンコーダー',
+      weight: '重量',
+      dimensions: 'サイズ',
+      shapeSize: '形状 / サイズ感',
+      shellMaterial: '筐体素材',
+      coating: 'コーティング',
+      feet: 'マウスソール',
+      buttonCount: 'ボタン数',
+      connectivity: '接続方式',
+      maxPolling: '最大ポーリングレート',
+      dpiRange: 'DPI 範囲 / 刻み',
+      batteryCapacity: 'バッテリー容量',
+      officialRuntime: '公称持続時間',
+      includedDongle: '同梱レシーバー',
+      releaseYear: '発売年',
+      wirelessShort: '無線',
+      wiredShort: '有線',
+      dpiStepSuffix: (step) => `${step} 刻み`,
+      officialHoursValue: (hours) => `${hours} 時間 @ 1000Hz`,
+      buttonCountValue: (count) => `${count}`,
     },
     webDemoLock: {
       badgeLabel: 'Windows',
@@ -2158,6 +2292,7 @@ export const translations: Record<Language, Translations> = {
       connection: {
         wireless: '2.4GHz Wireless',
         wired: 'Wired',
+        bluetooth: 'Bluetooth',
         ariaPrefix: 'Connection mode',
       },
       battery: {
@@ -2235,12 +2370,15 @@ export const translations: Record<Language, Translations> = {
       onlineCount: (online, total) => `${online} / ${total} Online`,
       statusOnlineWireless: 'Online · 2.4GHz',
       statusOnlineWired: 'Online · Wired',
+      statusOnlineBluetooth: 'Online · Bluetooth',
       statusCharging: 'Charging',
       statusOffline: 'Offline',
       batteryUnknown: '--%',
       activeLabel: 'Active',
       favoriteAria: 'Favorite mouse',
+      specsBtnAria: (name) => `View hardware specs for ${name}`,
       menuAria: (name) => `Open menu for ${name}`,
+      menuViewSpecs: 'Hardware Specs',
       menuSetFavorite: 'Set as Favorite',
       menuUnsetFavorite: 'Remove Favorite',
       menuChooseColorPreset: 'Choose Official Color / Edition',
@@ -2303,6 +2441,34 @@ export const translations: Record<Language, Translations> = {
         noMatches: 'No matching supported mice found',
         close: 'Close',
       },
+      addWizard: {
+        step1Kicker: 'STEP 1 / 2 · DETECT NEW DEVICE',
+        step1Title: 'Add a New Mouse',
+        step1Guide:
+          'Connect the mouse you want to add via USB cable, 2.4GHz receiver, or Bluetooth.',
+        detectBtn: 'Detect Mouse',
+        detectingBtn: 'Detecting...',
+        rescanHintBtn: 'Detect Again',
+        detectedCount: (count) => `Found ${count} unregistered connected ${count === 1 ? 'mouse' : 'mice'}`,
+        notFoundTitle: 'No unregistered connected mice found',
+        notFoundSub:
+          'Make sure the mouse is powered on and connected via USB, 2.4GHz receiver, or Bluetooth, then try detecting again.',
+        selectToContinueHint: 'Select to continue',
+        viewSupportedLink: 'View Supported Devices',
+        catalogKicker: 'SUPPORTED DEVICES',
+        catalogTitle: 'Supported Gaming Mice',
+        catalogSubtitle: 'Click any model to inspect its full hardware specifications.',
+        catalogBackToStep1: 'Back to Detection',
+        catalogViewSpecsHint: 'View Specs',
+        step2Kicker: 'STEP 2 / 2 · EDITION & COLOR',
+        step2Title: 'Confirm Edition & Color',
+        step2Subtitle: 'Choose your official color variant or collaboration edition to complete registration.',
+        step2AutoDetectedBadge: 'Auto-Detected',
+        step2StandardModelHint: 'Ready to register as the standard edition.',
+        step2BackBtn: 'Back',
+        step2RegisterBtn: 'Add to Collection',
+        step2RegisteringBtn: 'Registering...',
+      },
     },
     home: {
       batteryOverview: 'Battery Overview',
@@ -2364,6 +2530,7 @@ export const translations: Record<Language, Translations> = {
       wireless8kMode: 'Wireless 8K Mode',
       wireless24gMode: 'Wireless 2.4GHz',
       wired1kMode: 'Wired / 1K Mode',
+      bluetoothMode: 'Bluetooth',
       lod: 'LOD (Lift-Off Distance)',
       lodSub: 'Cutoff Height',
       lodAria: 'Select lift-off distance',
@@ -2823,6 +2990,9 @@ export const translations: Record<Language, Translations> = {
       dongleFwTitle: '2.4GHz Dongle Firmware',
       dongleConnected: '2.4GHz Receiver: Connected',
       dongleDisconnected: '2.4GHz Receiver: Disconnected',
+      bluetoothConnected: 'Bluetooth: Connected',
+      bluetoothDisconnected: 'Bluetooth: Disconnected',
+      hardwareSpecsTitle: 'Hardware Specifications',
       simulateDongleTitle: 'Click to toggle simulated 2.4GHz receiver connection',
       maintenanceTitle: 'Maintenance',
       sohResetTitle: 'Reset SOH Learning Data',
@@ -2962,6 +3132,7 @@ export const translations: Record<Language, Translations> = {
         offline: 'OFFLINE',
         wired: 'Wired',
         wireless: '2.4G',
+        bluetooth: 'Bluetooth',
         modeOff: 'STD',
         modeHyper: 'HYPER',
         mode20k: '20K',
@@ -3247,10 +3418,41 @@ export const translations: Record<Language, Translations> = {
       specMaxDpi: 'Max DPI',
       specPolling: '2.4G / Wired Hz',
       specBattery: 'Battery',
+      viewSpecs: 'View Specs',
       requestHeading: "Don't see your mouse listed?",
       requestBody:
         'You can request support for additional mice anytime via X or Discord.',
       downloadWindowsBtn: 'Download for Windows',
+    },
+    hardwareSpecs: {
+      modalKicker: 'HARDWARE SPECS',
+      empty: 'No detailed hardware specifications available.',
+      edition: 'Edition / Color',
+      brand: 'Brand',
+      sensor: 'Sensor',
+      trackingSpeed: 'Max Speed / Accel',
+      mcu: 'MCU',
+      mainSwitch: 'Main Switches',
+      encoder: 'Scroll Encoder',
+      weight: 'Weight',
+      dimensions: 'Dimensions',
+      shapeSize: 'Shape / Size',
+      shellMaterial: 'Shell Material',
+      coating: 'Coating',
+      feet: 'Mouse Feet',
+      buttonCount: 'Buttons',
+      connectivity: 'Connectivity',
+      maxPolling: 'Max Polling Rate',
+      dpiRange: 'DPI Range / Step',
+      batteryCapacity: 'Battery Capacity',
+      officialRuntime: 'Rated Battery Life',
+      includedDongle: 'Included Receiver',
+      releaseYear: 'Release Year',
+      wirelessShort: 'Wireless',
+      wiredShort: 'Wired',
+      dpiStepSuffix: (step) => `${step} step`,
+      officialHoursValue: (hours) => `${hours} h @ 1000Hz`,
+      buttonCountValue: (count) => `${count}`,
     },
     webDemoLock: {
       badgeLabel: 'Windows',

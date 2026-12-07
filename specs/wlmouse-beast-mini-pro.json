@@ -1,14 +1,14 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "wlmouse-beast-mini-pro",
   "brand": "WLMOUSE",
-  "displayName": "WLMOUSE BEAST X MINI PRO",
-  "shortDisplayName": "BEAST MINI PRO",
+  "displayName": "WLMOUSE Beast X Mini Pro",
+  "shortDisplayName": "WLMOUSE Beast X Mini Pro",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-beast-mini-pro.webp",
   "vendorId": "0x36A7",
-  "sensor": "PAW3950HS",
+  "sensor": "PixArt PAW3950HS",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 80,
@@ -90,5 +90,32 @@
   "supportsSoh": true,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (WLMOUSE Official Web Hub gm.wlmouse.gg)",
-  "notes": "WLMOUSE BEAST X MINI PRO (VID 0x36A7 · 8K Dongle 0xA868 / Wired 0xA869 / 1K Dongle 0xA882). Verified from official WLMOUSE Web Hub (gm.wlmouse.gg)."
+  "notes": "WLMOUSE BEAST X MINI PRO (VID 0x36A7 · 8K Dongle 0xA868 / Wired 0xA869 / 1K Dongle 0xA882). Verified from official WLMOUSE Web Hub (gm.wlmouse.gg).",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron Optical / TTC Nihil Transparent Black Dot",
+  "encoder": "TTC Dust-Proof Silver",
+  "weightGrams": 34,
+  "weightLabel": "34g (±2g) / 36g (Solid Sides)",
+  "dimensionsMm": {
+    "length": 116,
+    "width": 58,
+    "height": 35
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Mini",
+  "shellMaterial": "Magnesium Alloy",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K Dongle + 1K Nano Dongle",
+  "releaseYear": 2025
 }

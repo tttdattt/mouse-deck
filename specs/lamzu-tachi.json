@@ -1,12 +1,12 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "lamzu-tachi",
   "displayName": "LAMZU TACHI",
   "shortDisplayName": "LAMZU TACHI",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
   "vendorId": "0x37B0",
-  "sensor": "PAW3950",
+  "sensor": "PixArt PAW3950",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 80,
@@ -87,5 +87,38 @@
   "hasChargingDock": false,
   "calibrationSource": "Aurora Official Config + Review Spec (300 mAh)",
   "notes": "LAMZU TACHI (37B0:0005/000B/000C) & Tachi Lite (37B0:001C/001E, PAW3950).",
-  "bottomDpiMode": "hardware"
+  "bottomDpiMode": "hardware",
+  "brand": "LAMZU",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Huano Transparent Blue Shell Pink Dot (Hot-Swappable)",
+  "encoder": "TTC Dustproof",
+  "weightGrams": 49,
+  "weightLabel": "49g (±2g)",
+  "dimensionsMm": {
+    "length": 120,
+    "width": 63,
+    "height": 38
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "Magnesium Alloy",
+  "coating": null,
+  "feet": "100% Virgin PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K Dongle",
+  "releaseYear": 2025,
+  "editions": {
+    "1": "Warrior Black",
+    "2": "Warrior Black",
+    "3": "Warrior White"
+  }
 }

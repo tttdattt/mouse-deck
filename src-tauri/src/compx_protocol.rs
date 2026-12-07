@@ -491,6 +491,7 @@ impl CompxHidClient {
                 (COMPX_VID, COMPX_1K_DONGLE_PID, false),
                 (BK_VID, BK_DONGLE_PID, false),
             ],
+            Some(ConnectionMode::Bluetooth) => return Err("Bluetooth mode does not use CompX USB HID".to_string()),
             None => vec![
                 (COMPX_VID, COMPX_WIRED_PID, true),
                 (COMPX_VID, COMPX_8K_CRYSTAL_PID, false),
@@ -742,7 +743,7 @@ impl CompxHidClient {
 
         let (wireless_hz, wired_hz) = match self.info.connection_mode {
             ConnectionMode::Wired => (1000, rate_hz.min(1000)),
-            ConnectionMode::Wireless24G => (rate_hz, 1000),
+            ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => (rate_hz, 1000),
         };
 
         ProfileConfig {
@@ -777,7 +778,7 @@ impl CompxHidClient {
     pub fn sync_profile_config(&self, profile: &ProfileConfig) -> Result<(), String> {
         let target_hz = match self.info.connection_mode {
             ConnectionMode::Wired => profile.performance.polling_rate_wired.min(1000),
-            ConnectionMode::Wireless24G => profile.performance.polling_rate_wireless,
+            ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => profile.performance.polling_rate_wireless,
         };
         self.set_polling_rate_hz(target_hz)?;
         self.write_eeprom_pair(0x02, profile.stage_count.clamp(1, 5))?;

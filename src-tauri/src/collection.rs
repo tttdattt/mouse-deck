@@ -10,6 +10,7 @@
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::compx_protocol::CompxHidClient;
@@ -51,15 +52,63 @@ fn custom_images_dir(app_data_dir: &Path) -> PathBuf {
     app_data_dir.join("custom_images")
 }
 
+static EDITION_LABEL_CACHE: OnceLock<Mutex<HashMap<String, Option<String>>>> = OnceLock::new();
+
+fn edition_label_cache() -> &'static Mutex<HashMap<String, Option<String>>> {
+    EDITION_LABEL_CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// Synchronizes the process-wide `(device_kind -> resolved edition/color label)` cache
+/// from persisted collection entries so telemetry, header, tray, and overlay always reflect
+/// the exact same official model + edition/color name.
+pub fn sync_edition_label_cache(persisted: &CollectionPersistedState) {
+    let Ok(mut map) = edition_label_cache().lock() else {
+        return;
+    };
+    map.clear();
+    for entry in &persisted.devices {
+        let spec = get_spec_for_device(&entry.device_kind);
+        let resolved = spec
+            .resolve_edition_label(entry.eid, entry.preset_label.as_deref())
+            .map(|s| s.to_string());
+        // Prefer entries that have a concrete label (or keep active/first entry)
+        let should_insert = match map.get(&entry.device_kind) {
+            None => true,
+            Some(None) => resolved.is_some(),
+            Some(Some(_)) => false,
+        };
+        if should_insert {
+            map.insert(entry.device_kind.clone(), resolved);
+        }
+    }
+}
+
+/// Returns the cached official edition/color label for `device_kind` (if any).
+pub fn cached_edition_label_for(device_kind: &str) -> Option<String> {
+    edition_label_cache()
+        .lock()
+        .ok()
+        .and_then(|map| map.get(device_kind).cloned().flatten())
+}
+
 pub fn load_collection_from_disk(app_data_dir: &Path) -> CollectionPersistedState {
     let path = collection_path(app_data_dir);
     let Ok(raw) = fs::read_to_string(&path) else {
         return CollectionPersistedState::default();
     };
-    serde_json::from_str(&raw).unwrap_or_default()
+    let mut state: CollectionPersistedState = serde_json::from_str(&raw).unwrap_or_default();
+    // Normalize persisted display_name to the latest official MouseSpec v4 naming
+    for entry in &mut state.devices {
+        let spec = get_spec_for_device(&entry.device_kind);
+        entry.display_name = spec.resolve_display_name(entry.eid, entry.preset_label.as_deref());
+        entry.brand = spec.brand_name().to_string();
+    }
+    sync_edition_label_cache(&state);
+    state
 }
 
 pub fn save_collection_to_disk(app_data_dir: &Path, state: &CollectionPersistedState) {
+    sync_edition_label_cache(state);
     let path = collection_path(app_data_dir);
     if let Ok(json) = serde_json::to_string_pretty(state) {
         let _ = crate::commands::write_text_atomic(&path, &json);
@@ -111,6 +160,7 @@ pub fn enumerate_all_connected_devices() -> Vec<ConnectedDevicePresence> {
                 device_kind: kind,
                 dongle_connected: compx_dongle,
                 wired_connected: compx_wired,
+                bluetooth_connected: false,
                 vid: crate::compx_protocol::COMPX_VID,
                 pid: if compx_wired {
                     crate::compx_protocol::COMPX_WIRED_PID
@@ -127,6 +177,7 @@ pub fn enumerate_all_connected_devices() -> Vec<ConnectedDevicePresence> {
             device_kind: "attack-shark-x11",
             dongle_connected: x11_dongle,
             wired_connected: x11_wired,
+            bluetooth_connected: false,
             vid: crate::x11_protocol::X11_VENDOR_ID,
             pid: if x11_wired {
                 crate::x11_protocol::X11_PID_WIRED
@@ -134,6 +185,15 @@ pub fn enumerate_all_connected_devices() -> Vec<ConnectedDevicePresence> {
                 crate::x11_protocol::X11_PID_DONGLE
             },
         });
+    }
+
+    // Spec-driven generic Bluetooth HID / BLE HOGP detection
+    for bt in MayaHidClient::enumerate_connected_bluetooth_devices() {
+        if let Some(existing) = list.iter_mut().find(|d| d.device_kind == bt.device_kind) {
+            existing.bluetooth_connected = true;
+        } else {
+            list.push(bt);
+        }
     }
 
     list
@@ -155,8 +215,10 @@ pub fn reconcile_connected_devices(
         {
             let mode = if dev.wired_connected {
                 ConnectionMode::Wired
-            } else {
+            } else if dev.dongle_connected {
                 ConnectionMode::Wireless24G
+            } else {
+                ConnectionMode::Bluetooth
             };
             if entry.last_connection_mode != Some(mode) {
                 entry.last_connection_mode = Some(mode);
@@ -170,16 +232,19 @@ pub fn reconcile_connected_devices(
             let spec = get_spec_for_device(dev.device_kind);
             let mode = if dev.wired_connected {
                 ConnectionMode::Wired
-            } else {
+            } else if dev.dongle_connected {
                 ConnectionMode::Wireless24G
+            } else {
+                ConnectionMode::Bluetooth
             };
             persisted.devices.push(CollectionDeviceEntry {
                 device_kind: dev.device_kind.to_string(),
-                display_name: spec.display_name.clone(),
+                display_name: spec.resolve_display_name(None, None),
                 brand: spec.brand_name().to_string(),
                 eid: None,
                 custom_image_path: None,
                 preset_image_url: None,
+                preset_label: None,
                 is_favorite: false,
                 added_at: now,
                 last_connected_at: Some(now),
@@ -247,11 +312,12 @@ pub fn add_device_manually(
     let spec = get_spec_for_device(device_kind);
     persisted.devices.push(CollectionDeviceEntry {
         device_kind: device_kind.to_string(),
-        display_name: spec.display_name.clone(),
+        display_name: spec.resolve_display_name(None, None),
         brand: spec.brand_name().to_string(),
         eid: None,
         custom_image_path: None,
         preset_image_url: None,
+        preset_label: None,
         is_favorite: false,
         added_at: now,
         last_connected_at: None,
@@ -288,19 +354,14 @@ pub fn record_device_eid(
         .iter_mut()
         .find(|d| d.device_kind == device_kind && d.eid.is_none())
     {
+        let spec = get_spec_for_device(device_kind);
         entry.eid = Some(eid);
+        entry.display_name = spec.resolve_display_name(Some(eid), entry.preset_label.as_deref());
+        sync_edition_label_cache(persisted);
         return true;
     }
     let spec = get_spec_for_device(device_kind);
-    let has_other_edition = persisted
-        .devices
-        .iter()
-        .any(|d| d.device_kind == device_kind);
-    let display_name = if has_other_edition {
-        format!("{} (Edition #{})", spec.display_name, eid)
-    } else {
-        spec.display_name.clone()
-    };
+    let display_name = spec.resolve_display_name(Some(eid), None);
     let now = now_unix_secs();
     persisted.devices.push(CollectionDeviceEntry {
         device_kind: device_kind.to_string(),
@@ -309,6 +370,7 @@ pub fn record_device_eid(
         eid: Some(eid),
         custom_image_path: None,
         preset_image_url: None,
+        preset_label: None,
         is_favorite: false,
         added_at: now,
         last_connected_at: Some(now),
@@ -316,6 +378,7 @@ pub fn record_device_eid(
         last_is_charging: false,
         last_connection_mode: None,
     });
+    sync_edition_label_cache(persisted);
     true
 }
 
@@ -358,6 +421,7 @@ pub fn set_preset_image_url(
     device_kind: &str,
     eid: Option<u16>,
     url: Option<String>,
+    preset_label: Option<String>,
 ) -> Result<bool, String> {
     if let Some(ref u) = url {
         const REMOTE_PREFIX: &str = "https://mouse-deck.dr3ko.workers.dev/mouse-images/";
@@ -372,6 +436,14 @@ pub fn set_preset_image_url(
             return Err("Invalid preset image URL".to_string());
         }
     }
+
+    let normalized_label = if url.is_some() {
+        preset_label
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+    } else {
+        None
+    };
 
     let target_idx = if let Some(target_eid) = eid {
         persisted
@@ -402,10 +474,14 @@ pub fn set_preset_image_url(
     };
 
     let entry = &mut persisted.devices[idx];
-    if entry.preset_image_url == url {
+    if entry.preset_image_url == url && entry.preset_label == normalized_label {
         return Ok(false);
     }
+    let spec = get_spec_for_device(&entry.device_kind);
     entry.preset_image_url = url;
+    entry.preset_label = normalized_label;
+    entry.display_name = spec.resolve_display_name(entry.eid, entry.preset_label.as_deref());
+    sync_edition_label_cache(persisted);
     Ok(true)
 }
 
@@ -510,6 +586,7 @@ pub fn build_catalog() -> Vec<SupportedDeviceCatalogItem> {
                 sensor: spec.sensor.clone(),
                 max_polling_hz_wireless: spec.max_polling_hz_wireless,
                 image_url: spec.effective_image_url(),
+                spec,
             }
         })
         .collect()
@@ -534,12 +611,15 @@ pub fn build_snapshot(
             let online = presence.is_some();
             let dongle_connected = presence.map(|p| p.dongle_connected).unwrap_or(false);
             let wired_connected = presence.map(|p| p.wired_connected).unwrap_or(false);
+            let bluetooth_connected = presence.map(|p| p.bluetooth_connected).unwrap_or(false);
             let live = runtime.live_batteries.get(&entry.device_kind);
             let connection_mode = if let Some(p) = presence {
                 Some(if p.wired_connected {
                     ConnectionMode::Wired
-                } else {
+                } else if p.dongle_connected {
                     ConnectionMode::Wireless24G
+                } else {
+                    ConnectionMode::Bluetooth
                 })
             } else {
                 entry.last_connection_mode
@@ -561,12 +641,17 @@ pub fn build_snapshot(
                 .preset_image_url
                 .clone()
                 .unwrap_or_else(|| resolve_edition_image_url(&spec, entry.eid));
+            let edition_label = spec
+                .resolve_edition_label(entry.eid, entry.preset_label.as_deref())
+                .map(|s| s.to_string());
+            let display_name = spec.format_full_display_name(edition_label.as_deref());
 
             CollectionDeviceView {
                 device_kind: entry.device_kind.clone(),
-                display_name: entry.display_name.clone(),
-                brand: entry.brand.clone(),
+                display_name,
+                brand: spec.brand_name().to_string(),
                 eid: entry.eid,
+                edition_label,
                 image_url,
                 preset_image_url: entry.preset_image_url.clone(),
                 custom_image_data_url: custom_data_url,
@@ -577,12 +662,14 @@ pub fn build_snapshot(
                 online,
                 dongle_connected,
                 wired_connected,
+                bluetooth_connected,
                 connection_mode,
                 battery_percent,
                 is_charging,
                 sensor: spec.sensor.clone(),
                 max_polling_hz_wireless: spec.max_polling_hz_wireless,
                 last_connected_at: entry.last_connected_at,
+                spec,
             }
         })
         .collect();
@@ -627,6 +714,7 @@ mod tests {
                 device_kind: "lamzu-maya",
                 dongle_connected: true,
                 wired_connected: false,
+                bluetooth_connected: false,
                 vid: 0x37B0,
                 pid: 0x0015,
             },
@@ -634,6 +722,7 @@ mod tests {
                 device_kind: "wlmouse-beast-x-pro",
                 dongle_connected: true,
                 wired_connected: false,
+                bluetooth_connected: false,
                 vid: 0x36A7,
                 pid: 0xA870,
             },
@@ -706,6 +795,7 @@ mod tests {
             device_kind: "lamzu-maya",
             dongle_connected: true,
             wired_connected: false,
+            bluetooth_connected: false,
             vid: 0x37B0,
             pid: 0x0015,
         }];
@@ -717,19 +807,22 @@ mod tests {
         assert!(record_device_eid(&mut runtime.persisted, "lamzu-maya", 1));
         assert_eq!(runtime.persisted.devices.len(), 1);
         assert_eq!(runtime.persisted.devices[0].eid, Some(1));
-        assert_eq!(runtime.persisted.devices[0].display_name, "LAMZU MAYA");
+        assert_eq!(
+            runtime.persisted.devices[0].display_name,
+            "LAMZU MAYA 8K — Light Pink"
+        );
 
         // Recording the same EID again is a no-op
         assert!(!record_device_eid(&mut runtime.persisted, "lamzu-maya", 1));
         assert_eq!(runtime.persisted.devices.len(), 1);
 
-        // Connecting a second edition (e.g. REJECT MAYA, eid = 4) creates a separate card
+        // Connecting a second edition (e.g. Purple Shadow, eid = 4) creates a separate card
         assert!(record_device_eid(&mut runtime.persisted, "lamzu-maya", 4));
         assert_eq!(runtime.persisted.devices.len(), 2);
         assert_eq!(runtime.persisted.devices[1].eid, Some(4));
         assert_eq!(
             runtime.persisted.devices[1].display_name,
-            "LAMZU MAYA (Edition #4)"
+            "LAMZU MAYA 8K — Purple Shadow"
         );
 
         // Snapshot exposes both cards with distinct edition image URLs
@@ -764,6 +857,7 @@ mod tests {
             "wlmouse-beast-x-pro",
             None,
             Some("https://evil.example.com/mouse-images/a.webp".to_string()),
+            None,
         )
         .is_err());
         assert!(set_preset_image_url(
@@ -771,6 +865,7 @@ mod tests {
             "wlmouse-beast-x-pro",
             None,
             Some("/mouse-images/../secret.webp".to_string()),
+            None,
         )
         .is_err());
         assert!(set_preset_image_url(
@@ -778,6 +873,7 @@ mod tests {
             "wlmouse-beast-x-pro",
             None,
             Some("/mouse-images/has space.webp".to_string()),
+            None,
         )
         .is_err());
         assert!(set_preset_image_url(
@@ -785,10 +881,11 @@ mod tests {
             "wlmouse-beast-x-pro",
             None,
             Some("/mouse-images/".to_string()),
+            None,
         )
         .is_err());
 
-        // Accept valid official remote URL and verify override precedence + has_custom_image
+        // Accept valid official remote URL + label and verify override precedence + unified display name
         let remote_preset =
             "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-beast-x-pro-noez-foxx.webp"
                 .to_string();
@@ -797,20 +894,27 @@ mod tests {
             "wlmouse-beast-x-pro",
             None,
             Some(remote_preset.clone()),
+            Some("NOEZ FOXX Edition".to_string()),
         )
         .unwrap());
-        // Setting identical URL is a no-op
+        // Setting identical URL & label is a no-op
         assert!(!set_preset_image_url(
             &mut runtime.persisted,
             "wlmouse-beast-x-pro",
             None,
             Some(remote_preset.clone()),
+            Some("NOEZ FOXX Edition".to_string()),
         )
         .unwrap());
 
         let snap = build_snapshot(&runtime, &[]);
         assert_eq!(snap.devices[0].image_url, remote_preset);
         assert_eq!(snap.devices[0].preset_image_url.as_deref(), Some(remote_preset.as_str()));
+        assert_eq!(snap.devices[0].edition_label.as_deref(), Some("NOEZ FOXX Edition"));
+        assert_eq!(
+            snap.devices[0].display_name,
+            "WLMOUSE Beast X Pro — NOEZ FOXX Edition"
+        );
         assert!(snap.devices[0].has_custom_image);
 
         // Verify JSON persistence round-trip
@@ -820,6 +924,10 @@ mod tests {
             reloaded.devices[0].preset_image_url.as_deref(),
             Some(remote_preset.as_str())
         );
+        assert_eq!(
+            reloaded.devices[0].preset_label.as_deref(),
+            Some("NOEZ FOXX Edition")
+        );
 
         // Accept valid local /mouse-images/ URL and verify (device_kind, eid) matching with fallback
         let local_preset = "/mouse-images/wlmouse-beast-x-pro-red.webp".to_string();
@@ -828,16 +936,19 @@ mod tests {
             "wlmouse-beast-x-pro",
             Some(999), // falls back to device_kind since entry has eid=None
             Some(local_preset.clone()),
+            Some("Red".to_string()),
         )
         .unwrap());
         let snap2 = build_snapshot(&runtime, &[]);
         assert_eq!(snap2.devices[0].image_url, local_preset);
+        assert_eq!(snap2.devices[0].display_name, "WLMOUSE Beast X Pro — Red");
         assert!(snap2.devices[0].has_custom_image);
 
-        // Clearing restores default image and has_custom_image = false
+        // Clearing restores default image, clears label, and has_custom_image = false
         assert!(set_preset_image_url(
             &mut runtime.persisted,
             "wlmouse-beast-x-pro",
+            None,
             None,
             None,
         )
@@ -845,6 +956,8 @@ mod tests {
         let snap3 = build_snapshot(&runtime, &[]);
         assert_eq!(snap3.devices[0].image_url, default_url);
         assert_eq!(snap3.devices[0].preset_image_url, None);
+        assert_eq!(snap3.devices[0].edition_label, None);
+        assert_eq!(snap3.devices[0].display_name, "WLMOUSE Beast X Pro");
         assert!(!snap3.devices[0].has_custom_image);
     }
 }

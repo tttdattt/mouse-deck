@@ -22,6 +22,14 @@ const GITHUB_SPEC_BASE_URL: &str =
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
+pub struct DimensionsMm {
+    pub length: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
 pub struct MouseSpec {
     #[serde(default = "default_schema_version")]
     pub schema_version: u32,
@@ -39,6 +47,52 @@ pub struct MouseSpec {
     pub image_url: Option<String>,
     pub vendor_id: String,
     pub sensor: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mcu: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_ips: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_accel_g: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub main_switch: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub side_switch: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub encoder: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weight_grams: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weight_label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dimensions_mm: Option<DimensionsMm>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shape: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size_class: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shell_material: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub coating: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub feet: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub button_count: Option<u8>,
+    #[serde(default)]
+    pub connectivity: Vec<String>,
+    #[serde(default)]
+    pub supports_bluetooth: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bluetooth_version: Option<String>,
+    #[serde(default)]
+    pub bluetooth_device_names: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub included_dongle: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cable: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub release_year: Option<u16>,
+    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    pub editions: HashMap<String, String>,
     pub battery_capacity_mah: u32,
     #[serde(default = "default_bms_calibration_tier")]
     pub bms_calibration_tier: String,
@@ -121,7 +175,7 @@ pub struct MouseSpec {
 }
 
 fn default_schema_version() -> u32 {
-    3
+    4
 }
 
 fn default_bms_calibration_tier() -> String {
@@ -354,13 +408,87 @@ impl MouseSpec {
             self.device_kind
         )
     }
+
+    /// Resolves the official edition / colorway label for a hardware EID from `spec.editions`.
+    pub fn edition_label_for_eid(&self, eid: Option<u16>) -> Option<&str> {
+        let id = eid?;
+        self.editions
+            .get(&id.to_string())
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty())
+    }
+
+    /// Resolves the active edition / colorway label:
+    /// explicit user preset label takes precedence over hardware EID edition label.
+    pub fn resolve_edition_label<'a>(
+        &'a self,
+        eid: Option<u16>,
+        selected_preset_label: Option<&'a str>,
+    ) -> Option<&'a str> {
+        selected_preset_label
+            .map(|s| s.trim())
+            .filter(|s| !s.is_empty())
+            .or_else(|| self.edition_label_for_eid(eid))
+    }
+
+    /// Formats the unified official display name:
+    /// `<Official Model Name> — <Official Edition / Color Name>` when an edition/color is known,
+    /// otherwise `<Official Model Name>`.
+    pub fn format_full_display_name(&self, edition_or_color: Option<&str>) -> String {
+        let base = self.display_name.trim();
+        match edition_or_color.map(|s| s.trim()).filter(|s| !s.is_empty()) {
+            Some(label) => format!("{base} — {label}"),
+            None => base.to_string(),
+        }
+    }
+
+    /// Unified Single Source of Truth display name resolver used across header, collection,
+    /// device info, tray, overlay, and notifications.
+    pub fn resolve_display_name(
+        &self,
+        eid: Option<u16>,
+        selected_preset_label: Option<&str>,
+    ) -> String {
+        let label = self.resolve_edition_label(eid, selected_preset_label);
+        self.format_full_display_name(label)
+    }
+
+    /// Spec-driven generic Bluetooth device name matcher (no hardcoded device checks).
+    pub fn matches_bluetooth_device_name(&self, product_name: &str) -> bool {
+        if !self.supports_bluetooth {
+            return false;
+        }
+        let candidate = product_name.trim().to_ascii_lowercase();
+        if candidate.is_empty() {
+            return false;
+        }
+        self.bluetooth_device_names.iter().any(|name| {
+            let target = name.trim().to_ascii_lowercase();
+            !target.is_empty()
+                && (candidate == target
+                    || candidate.starts_with(&format!("{target} "))
+                    || candidate.ends_with(&format!(" {target}"))
+                    || candidate.contains(&format!(" {target} ")))
+        })
+    }
+}
+
+/// Finds a supported `device_kind` whose `MouseSpec` declares Bluetooth support matching `product_name`.
+pub fn find_spec_for_bluetooth_device(product_name: &str) -> Option<&'static str> {
+    for &kind in ALL_SUPPORTED_DEVICE_KINDS {
+        let spec = get_spec_for_device(kind);
+        if spec.matches_bluetooth_device_name(product_name) {
+            return Some(kind);
+        }
+    }
+    None
 }
 
 /// Strict sanity/bounds validation for cached or remotely fetched `MouseSpec` JSON.
 /// Rejects corrupted or out-of-range specs so they can never poison HID writes or BMS.
 pub fn validate_remote_spec(spec: &MouseSpec, expected_kind: &str) -> bool {
     const ALLOWED_RATES: [u16; 7] = [125, 250, 500, 1000, 2000, 4000, 8000];
-    if spec.schema_version < 3 || spec.device_kind != expected_kind {
+    if spec.schema_version < 4 || spec.device_kind != expected_kind {
         return false;
     }
     if !(50..=50_000).contains(&spec.min_dpi)
@@ -515,7 +643,7 @@ mod tests {
         for kind in ALL_SUPPORTED_DEVICE_KINDS {
             let spec = builtin_spec(kind);
             assert_eq!(spec.device_kind, *kind, "mismatch for {kind}");
-            assert_eq!(spec.schema_version, 3);
+            assert_eq!(spec.schema_version, 4);
             assert!(spec.battery_capacity_mah >= 100);
             assert!(spec.max_hours_at_100_pct > 0.0);
             assert!(validate_remote_spec(&spec, kind), "validate_remote_spec failed for {kind}");

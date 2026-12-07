@@ -1,14 +1,14 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "wlmouse-sword-x",
   "brand": "WLMOUSE",
-  "displayName": "WLMOUSE SWORD X",
-  "shortDisplayName": "SWORD X",
+  "displayName": "WLMOUSE Sword X",
+  "shortDisplayName": "WLMOUSE Sword X",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-sword-x.webp",
   "vendorId": "0x36A7",
-  "sensor": "PAW3950HS",
+  "sensor": "PixArt PAW3950HS",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 80,
@@ -90,5 +90,38 @@
   "supportsSoh": true,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (WLMOUSE Official Web Hub gm.wlmouse.gg)",
-  "notes": "WLMOUSE SWORD X (VID 0x36A7 · 8K Dongle 0xA878 / Wired 0xA879 / 1K Dongle 0xA882). Battery capacity uses 300 mAh series baseline."
+  "notes": "WLMOUSE SWORD X (VID 0x36A7 · 8K Dongle 0xA878 / Wired 0xA879 / 1K Dongle 0xA882). Battery capacity uses 300 mAh series baseline.",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron Optical / TTC Nihil Transparent Black Dot",
+  "encoder": "TTC Dust-Proof Silver",
+  "weightGrams": 47,
+  "weightLabel": "47g (±2g)",
+  "dimensionsMm": {
+    "length": 123,
+    "width": 67,
+    "height": 42
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Medium",
+  "shellMaterial": "Magnesium Alloy",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K Dongle + 1K Nano Dongle",
+  "releaseYear": 2024,
+  "editions": {
+    "1": "Sword of Coming — Qi Jingchun",
+    "2": "Sword of Coming — Chen Ping'an",
+    "3": "Sword of Coming — Sword Spirit",
+    "4": "Sword of Coming — Ning Yao"
+  }
 }

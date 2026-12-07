@@ -456,12 +456,16 @@ pub struct MouseTelemetry {
     #[serde(default)]
     pub device_kind: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub edition_label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vid: Option<u16>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pid: Option<u16>,
     pub connection_mode: ConnectionMode,
     pub dongle_connected: bool,
     pub wired_connected: bool,
+    #[serde(default)]
+    pub bluetooth_connected: bool,
     pub battery_percent: u8,
     pub is_charging: bool,
     #[serde(default)]
@@ -522,6 +526,8 @@ pub struct CollectionDeviceEntry {
     pub custom_image_path: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub preset_image_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preset_label: Option<String>,
     #[serde(default)]
     pub is_favorite: bool,
     #[serde(default)]
@@ -555,6 +561,8 @@ pub struct CollectionDeviceView {
     pub brand: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub eid: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub edition_label: Option<String>,
     pub image_url: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub preset_image_url: Option<String>,
@@ -566,6 +574,8 @@ pub struct CollectionDeviceView {
     pub online: bool,
     pub dongle_connected: bool,
     pub wired_connected: bool,
+    #[serde(default)]
+    pub bluetooth_connected: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub connection_mode: Option<ConnectionMode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -575,6 +585,7 @@ pub struct CollectionDeviceView {
     pub max_polling_hz_wireless: u16,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_connected_at: Option<u64>,
+    pub spec: crate::mouse_specs::MouseSpec,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -586,6 +597,25 @@ pub struct SupportedDeviceCatalogItem {
     pub sensor: String,
     pub max_polling_hz_wireless: u16,
     pub image_url: String,
+    pub spec: crate::mouse_specs::MouseSpec,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DetectedUnregisteredDevice {
+    pub device_kind: String,
+    pub display_name: String,
+    pub brand: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub eid: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub edition_label: Option<String>,
+    pub image_url: String,
+    pub connection_mode: ConnectionMode,
+    pub dongle_connected: bool,
+    pub wired_connected: bool,
+    pub bluetooth_connected: bool,
+    pub spec: crate::mouse_specs::MouseSpec,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

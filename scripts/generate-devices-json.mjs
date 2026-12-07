@@ -58,15 +58,53 @@ const devices = files
         ? raw.bmsCalibrationTier.trim()
         : 'spec_baseline';
 
+    const strOrNull = (v) => (typeof v === 'string' && v.trim().length > 0 ? v.trim() : null);
+    const numOrNull = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+    const rawDim = raw.dimensionsMm;
+    const dimensionsMm =
+      rawDim &&
+      typeof rawDim.length === 'number' &&
+      typeof rawDim.width === 'number' &&
+      typeof rawDim.height === 'number'
+        ? { length: rawDim.length, width: rawDim.width, height: rawDim.height }
+        : null;
+    const connectivity = Array.isArray(raw.connectivity)
+      ? raw.connectivity.filter((x) => typeof x === 'string')
+      : ['wired', 'wireless24g'];
+    const imageUrl = strOrNull(raw.imageUrl) ?? `/mouse-images/${id}.webp`;
+
     return {
       id,
       displayName,
       brand: inferBrand(id, displayName, raw.brand),
+      imageUrl,
       sensor,
+      mcu: strOrNull(raw.mcu),
+      maxIps: numOrNull(raw.maxIps),
+      maxAccelG: numOrNull(raw.maxAccelG),
+      mainSwitch: strOrNull(raw.mainSwitch),
+      sideSwitch: strOrNull(raw.sideSwitch),
+      encoder: strOrNull(raw.encoder),
+      weightGrams: numOrNull(raw.weightGrams),
+      weightLabel: strOrNull(raw.weightLabel),
+      dimensionsMm,
+      shape: strOrNull(raw.shape),
+      sizeClass: strOrNull(raw.sizeClass),
+      shellMaterial: strOrNull(raw.shellMaterial),
+      coating: strOrNull(raw.coating),
+      feet: strOrNull(raw.feet),
+      buttonCount: numOrNull(raw.buttonCount),
+      connectivity,
+      supportsBluetooth: Boolean(raw.supportsBluetooth),
+      bluetoothVersion: strOrNull(raw.bluetoothVersion),
+      includedDongle: strOrNull(raw.includedDongle),
+      releaseYear: numOrNull(raw.releaseYear),
       maxDpi,
+      dpiStep: numOrNull(raw.dpiStep),
       maxPollingHzWireless,
       maxPollingHzWired,
       batteryCapacityMah,
+      officialMaxHours1000Hz: numOrNull(raw.officialMaxHours1000Hz),
       bmsCalibrationTier,
     };
   })

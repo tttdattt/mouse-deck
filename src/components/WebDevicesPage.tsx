@@ -1,16 +1,42 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Language, useI18n } from '../i18n';
+import { MouseDimensionsMm } from '../types/mouse';
+import { TopDownMouseSilhouette } from './MouseSilhouette';
+import { DeviceSpecsModal } from './HardwareSpecsView';
 
 export interface SupportedDeviceItem {
   id: string;
   displayName: string;
   brand: string;
+  imageUrl?: string | null;
   sensor?: string | null;
+  maxIps?: number | null;
+  maxAccelG?: number | null;
+  mcu?: string | null;
+  mainSwitch?: string | null;
+  encoder?: string | null;
+  weightGrams?: number | null;
+  weightLabel?: string | null;
+  dimensionsMm?: MouseDimensionsMm | null;
+  shape?: string | null;
+  sizeClass?: string | null;
+  shellMaterial?: string | null;
+  coating?: string | null;
+  feet?: string | null;
+  buttonCount?: number | null;
+  connectivity?: string[] | null;
+  supportsBluetooth?: boolean | null;
+  bluetoothVersion?: string | null;
+  minDpi?: number | null;
   maxDpi: number;
+  dpiStep?: number | null;
   maxPollingHzWireless: number;
   maxPollingHzWired?: number | null;
   batteryCapacityMah?: number | null;
+  officialMaxHours1000Hz?: number | null;
+  includedDongle?: string | null;
+  releaseYear?: number | null;
   bmsCalibrationTier?: 'empirical' | 'spec_baseline' | string;
 }
 
@@ -51,6 +77,44 @@ function formatPollingPair(wireless: number, wired?: number | null): string {
   return `${wStr} / ${cStr}`;
 }
 
+function asTrimmedString(val: unknown): string | null {
+  if (typeof val !== 'string') return null;
+  const trimmed = val.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function asFiniteNumber(val: unknown): number | null {
+  return typeof val === 'number' && Number.isFinite(val) ? val : null;
+}
+
+function asDimensionsMm(val: unknown): MouseDimensionsMm | null {
+  if (!val || typeof val !== 'object') return null;
+  const obj = val as Record<string, unknown>;
+  const length = asFiniteNumber(obj.length);
+  const width = asFiniteNumber(obj.width);
+  const height = asFiniteNumber(obj.height);
+  if (
+    length === null ||
+    width === null ||
+    height === null ||
+    length <= 0 ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    return null;
+  }
+  return { length, width, height };
+}
+
+function asStringArray(val: unknown): string[] | null {
+  if (!Array.isArray(val)) return null;
+  const items = val
+    .filter((entry): entry is string => typeof entry === 'string')
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0);
+  return items.length > 0 ? items : null;
+}
+
 function normalizeDeviceItem(raw: unknown): SupportedDeviceItem | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
@@ -59,36 +123,44 @@ function normalizeDeviceItem(raw: unknown): SupportedDeviceItem | null {
   const brand = typeof obj.brand === 'string' ? obj.brand.trim() : '';
   if (!id || !displayName) return null;
 
-  const maxDpi =
-    typeof obj.maxDpi === 'number' && Number.isFinite(obj.maxDpi) ? obj.maxDpi : 0;
-  const maxPollingHzWireless =
-    typeof obj.maxPollingHzWireless === 'number' && Number.isFinite(obj.maxPollingHzWireless)
-      ? obj.maxPollingHzWireless
-      : 0;
-  const maxPollingHzWired =
-    typeof obj.maxPollingHzWired === 'number' && Number.isFinite(obj.maxPollingHzWired)
-      ? obj.maxPollingHzWired
-      : null;
-  const batteryCapacityMah =
-    typeof obj.batteryCapacityMah === 'number' && Number.isFinite(obj.batteryCapacityMah)
-      ? obj.batteryCapacityMah
-      : null;
-  const sensor =
-    typeof obj.sensor === 'string' && obj.sensor.trim().length > 0 ? obj.sensor.trim() : null;
-  const bmsCalibrationTier =
-    typeof obj.bmsCalibrationTier === 'string' && obj.bmsCalibrationTier.trim().length > 0
-      ? obj.bmsCalibrationTier.trim()
-      : undefined;
+  const maxDpi = asFiniteNumber(obj.maxDpi) ?? 0;
+  const maxPollingHzWireless = asFiniteNumber(obj.maxPollingHzWireless) ?? 0;
+  const bmsCalibrationTier = asTrimmedString(obj.bmsCalibrationTier) ?? undefined;
+  const supportsBluetooth =
+    typeof obj.supportsBluetooth === 'boolean' ? obj.supportsBluetooth : null;
 
   return {
     id,
     displayName,
     brand: brand || 'Other',
-    sensor,
+    imageUrl: asTrimmedString(obj.imageUrl),
+    sensor: asTrimmedString(obj.sensor),
+    maxIps: asFiniteNumber(obj.maxIps),
+    maxAccelG: asFiniteNumber(obj.maxAccelG),
+    mcu: asTrimmedString(obj.mcu),
+    mainSwitch: asTrimmedString(obj.mainSwitch),
+    encoder: asTrimmedString(obj.encoder),
+    weightGrams: asFiniteNumber(obj.weightGrams),
+    weightLabel: asTrimmedString(obj.weightLabel),
+    dimensionsMm: asDimensionsMm(obj.dimensionsMm),
+    shape: asTrimmedString(obj.shape),
+    sizeClass: asTrimmedString(obj.sizeClass),
+    shellMaterial: asTrimmedString(obj.shellMaterial),
+    coating: asTrimmedString(obj.coating),
+    feet: asTrimmedString(obj.feet),
+    buttonCount: asFiniteNumber(obj.buttonCount),
+    connectivity: asStringArray(obj.connectivity),
+    supportsBluetooth,
+    bluetoothVersion: asTrimmedString(obj.bluetoothVersion),
+    minDpi: asFiniteNumber(obj.minDpi),
     maxDpi,
+    dpiStep: asFiniteNumber(obj.dpiStep),
     maxPollingHzWireless,
-    maxPollingHzWired,
-    batteryCapacityMah,
+    maxPollingHzWired: asFiniteNumber(obj.maxPollingHzWired),
+    batteryCapacityMah: asFiniteNumber(obj.batteryCapacityMah),
+    officialMaxHours1000Hz: asFiniteNumber(obj.officialMaxHours1000Hz),
+    includedDongle: asTrimmedString(obj.includedDongle),
+    releaseYear: asFiniteNumber(obj.releaseYear),
     bmsCalibrationTier,
   };
 }
@@ -151,6 +223,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   });
 
   const [copiedDiscord, setCopiedDiscord] = useState<boolean>(false);
+  const [selectedSpecsDevice, setSelectedSpecsDevice] = useState<SupportedDeviceItem | null>(null);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const discordTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -625,31 +699,34 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                   {Array.from({ length: 6 }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="bg-[#111113] border border-white/[0.08] p-5 space-y-5 animate-pulse"
+                      className="bg-[#111113] border border-white/[0.08] overflow-hidden animate-pulse"
                     >
-                      <div className="space-y-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="h-3 w-20 bg-white/[0.08]" />
-                          <div className="h-4 w-24 bg-white/[0.06]" />
+                      <div className="h-40 w-full bg-[#0D0D10] border-b border-white/[0.06]" />
+                      <div className="p-5 space-y-5">
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="h-3 w-20 bg-white/[0.08]" />
+                            <div className="h-4 w-24 bg-white/[0.06]" />
+                          </div>
+                          <div className="h-5 w-44 bg-white/[0.1]" />
                         </div>
-                        <div className="h-5 w-44 bg-white/[0.1]" />
-                      </div>
-                      <div className="pt-3.5 border-t border-white/[0.06] grid grid-cols-2 gap-3">
-                        <div className="space-y-1.5">
-                          <div className="h-2.5 w-14 bg-white/[0.06]" />
-                          <div className="h-3.5 w-20 bg-white/[0.09]" />
-                        </div>
-                        <div className="space-y-1.5">
-                          <div className="h-2.5 w-14 bg-white/[0.06]" />
-                          <div className="h-3.5 w-16 bg-white/[0.09]" />
-                        </div>
-                        <div className="space-y-1.5">
-                          <div className="h-2.5 w-20 bg-white/[0.06]" />
-                          <div className="h-3.5 w-16 bg-white/[0.09]" />
-                        </div>
-                        <div className="space-y-1.5">
-                          <div className="h-2.5 w-16 bg-white/[0.06]" />
-                          <div className="h-3.5 w-16 bg-white/[0.09]" />
+                        <div className="pt-3.5 border-t border-white/[0.06] grid grid-cols-2 gap-3">
+                          <div className="space-y-1.5">
+                            <div className="h-2.5 w-14 bg-white/[0.06]" />
+                            <div className="h-3.5 w-20 bg-white/[0.09]" />
+                          </div>
+                          <div className="space-y-1.5">
+                            <div className="h-2.5 w-14 bg-white/[0.06]" />
+                            <div className="h-3.5 w-16 bg-white/[0.09]" />
+                          </div>
+                          <div className="space-y-1.5">
+                            <div className="h-2.5 w-20 bg-white/[0.06]" />
+                            <div className="h-3.5 w-16 bg-white/[0.09]" />
+                          </div>
+                          <div className="space-y-1.5">
+                            <div className="h-2.5 w-16 bg-white/[0.06]" />
+                            <div className="h-3.5 w-16 bg-white/[0.09]" />
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -752,10 +829,22 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     dev.maxPollingHzWireless,
                     dev.maxPollingHzWired
                   );
+                  const imageKey = `${dev.id}:${dev.imageUrl ?? ''}`;
+                  const showImage = Boolean(dev.imageUrl) && !failedImages[imageKey];
+
                   return (
                     <motion.article
                       key={dev.id}
                       data-testid={`device-card-${dev.id}`}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setSelectedSpecsDevice(dev)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSelectedSpecsDevice(dev);
+                        }
+                      }}
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{
@@ -763,66 +852,101 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                         delay: Math.min(index * 0.02, 0.24),
                         ease: EASE_OUT_EXPO,
                       }}
-                      className="bg-[#111113] hover:bg-[#151518] border border-white/[0.08] hover:border-white/[0.16] transition-[background-color,border-color] duration-150 p-5 flex flex-col justify-between gap-4"
+                      className="group bg-[#111113] hover:bg-[#151518] border border-white/[0.08] hover:border-[#FF5500]/65 transition-[background-color,border-color,transform] duration-150 active:scale-[0.995] flex flex-col justify-between overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
                     >
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[11px] font-medium tracking-[0.08em] text-[#A1A1AA] uppercase truncate">
-                            {dev.brand}
-                          </span>
-                          <span
-                            className={`px-2 py-0.5 text-[10px] font-mono whitespace-nowrap shrink-0 border ${
-                              isEmpirical
-                                ? 'border-[#FF5500]/45 bg-[#FF5500]/10 text-[#FF5500]'
-                                : 'border-white/[0.1] bg-white/[0.02] text-[#8E8E96]'
-                            }`}
-                          >
-                            {isEmpirical
-                              ? t.webDevices.tierEmpirical
-                              : t.webDevices.tierSpecBaseline}
-                          </span>
-                        </div>
-
-                        <h2 className="mt-2.5 text-base font-semibold tracking-[-0.015em] text-[#F4F4F6] leading-snug">
-                          {dev.displayName}
-                        </h2>
+                      {/* Official Mouse Photo Stage */}
+                      <div className="h-40 w-full bg-[#0D0D10] border-b border-white/[0.06] flex items-center justify-center p-4">
+                        {showImage && dev.imageUrl ? (
+                          <img
+                            src={dev.imageUrl}
+                            alt={dev.displayName}
+                            referrerPolicy="no-referrer"
+                            draggable={false}
+                            onError={() =>
+                              setFailedImages((prev) => ({
+                                ...prev,
+                                [imageKey]: true,
+                              }))
+                            }
+                            className="max-h-full max-w-full object-contain transition-transform duration-300 ease-out group-hover:-translate-y-1"
+                          />
+                        ) : (
+                          <TopDownMouseSilhouette online={true} size="compact" />
+                        )}
                       </div>
 
-                      <dl className="pt-3.5 border-t border-white/[0.06] grid grid-cols-2 gap-x-4 gap-y-2.5 font-mono tabular-nums">
-                        <div className="min-w-0">
-                          <dt className="text-[10px] text-[#71717A] uppercase tracking-[0.06em]">
-                            {t.webDevices.specSensor}
-                          </dt>
-                          <dd className="mt-0.5 text-xs text-[#E4E4E7] truncate">
-                            {dev.sensor ?? '—'}
-                          </dd>
+                      <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[11px] font-medium tracking-[0.08em] text-[#A1A1AA] uppercase truncate">
+                              {dev.brand}
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 text-[10px] font-mono whitespace-nowrap shrink-0 border ${
+                                isEmpirical
+                                  ? 'border-[#FF5500]/45 bg-[#FF5500]/10 text-[#FF5500]'
+                                  : 'border-white/[0.1] bg-white/[0.02] text-[#8E8E96]'
+                              }`}
+                            >
+                              {isEmpirical
+                                ? t.webDevices.tierEmpirical
+                                : t.webDevices.tierSpecBaseline}
+                            </span>
+                          </div>
+
+                          <h2
+                            title={dev.displayName}
+                            className="mt-2.5 text-base font-semibold tracking-[-0.015em] text-[#F4F4F6] group-hover:text-white leading-snug truncate transition-colors"
+                          >
+                            {dev.displayName}
+                          </h2>
                         </div>
 
-                        <div className="min-w-0">
-                          <dt className="text-[10px] text-[#71717A] uppercase tracking-[0.06em]">
-                            {t.webDevices.specMaxDpi}
-                          </dt>
-                          <dd className="mt-0.5 text-xs text-[#E4E4E7]">
-                            {dev.maxDpi > 0 ? dev.maxDpi.toLocaleString() : '—'}
-                          </dd>
-                        </div>
+                        <div className="space-y-3.5">
+                          <dl className="pt-3.5 border-t border-white/[0.06] grid grid-cols-2 gap-x-4 gap-y-2.5 font-mono tabular-nums">
+                            <div className="min-w-0">
+                              <dt className="text-[10px] text-[#71717A] uppercase tracking-[0.06em]">
+                                {t.webDevices.specSensor}
+                              </dt>
+                              <dd className="mt-0.5 text-xs text-[#E4E4E7] truncate">
+                                {dev.sensor ?? '—'}
+                              </dd>
+                            </div>
 
-                        <div className="min-w-0">
-                          <dt className="text-[10px] text-[#71717A] uppercase tracking-[0.06em]">
-                            {t.webDevices.specPolling}
-                          </dt>
-                          <dd className="mt-0.5 text-xs text-[#E4E4E7]">{pollingPair}</dd>
-                        </div>
+                            <div className="min-w-0">
+                              <dt className="text-[10px] text-[#71717A] uppercase tracking-[0.06em]">
+                                {t.webDevices.specMaxDpi}
+                              </dt>
+                              <dd className="mt-0.5 text-xs text-[#E4E4E7]">
+                                {dev.maxDpi > 0 ? dev.maxDpi.toLocaleString() : '—'}
+                              </dd>
+                            </div>
 
-                        <div className="min-w-0">
-                          <dt className="text-[10px] text-[#71717A] uppercase tracking-[0.06em]">
-                            {t.webDevices.specBattery}
-                          </dt>
-                          <dd className="mt-0.5 text-xs text-[#E4E4E7]">
-                            {dev.batteryCapacityMah ? `${dev.batteryCapacityMah} mAh` : '—'}
-                          </dd>
+                            <div className="min-w-0">
+                              <dt className="text-[10px] text-[#71717A] uppercase tracking-[0.06em]">
+                                {t.webDevices.specPolling}
+                              </dt>
+                              <dd className="mt-0.5 text-xs text-[#E4E4E7]">{pollingPair}</dd>
+                            </div>
+
+                            <div className="min-w-0">
+                              <dt className="text-[10px] text-[#71717A] uppercase tracking-[0.06em]">
+                                {t.webDevices.specBattery}
+                              </dt>
+                              <dd className="mt-0.5 text-xs text-[#E4E4E7]">
+                                {dev.batteryCapacityMah ? `${dev.batteryCapacityMah} mAh` : '—'}
+                              </dd>
+                            </div>
+                          </dl>
+
+                          <div className="pt-2.5 border-t border-white/[0.06] flex items-center justify-end">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#8E8E96] group-hover:text-[#FF5500] transition-colors">
+                              <span>{t.webDevices.viewSpecs}</span>
+                              <span aria-hidden="true">→</span>
+                            </span>
+                          </div>
                         </div>
-                      </dl>
+                      </div>
                     </motion.article>
                   );
                 })}
@@ -951,6 +1075,16 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
           </a>
         </div>
       </footer>
+
+      {/* Shared Hardware Specs Modal */}
+      <DeviceSpecsModal
+        open={Boolean(selectedSpecsDevice)}
+        displayName={selectedSpecsDevice?.displayName ?? ''}
+        brand={selectedSpecsDevice?.brand}
+        imageUrl={selectedSpecsDevice?.imageUrl}
+        spec={selectedSpecsDevice}
+        onClose={() => setSelectedSpecsDevice(null)}
+      />
     </div>
   );
 };

@@ -96,7 +96,8 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
   const isFiniteNum = (v: number | null | undefined): v is number =>
     typeof v === 'number' && Number.isFinite(v);
 
-  const isOffline = !telemetry.dongleConnected && !telemetry.wiredConnected;
+  const isOffline =
+    !telemetry.dongleConnected && !telemetry.wiredConnected && !telemetry.bluetoothConnected;
   const isSleep =
     !isOffline &&
     typeof telemetry.sensorPowerState === 'string' &&
@@ -313,9 +314,11 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
       case 'connection':
         if (isOffline) return t.overlay.hud.offline;
         if (isSleep) return t.overlay.hud.sleep;
-        return telemetry.connectionMode === 'Wired'
-          ? t.overlay.hud.wired
-          : t.overlay.hud.wireless;
+        return telemetry.connectionMode === 'Bluetooth'
+          ? t.overlay.hud.bluetooth
+          : telemetry.connectionMode === 'Wired'
+            ? t.overlay.hud.wired
+            : t.overlay.hud.wireless;
     }
   };
 

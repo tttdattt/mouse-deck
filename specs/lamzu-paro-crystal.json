@@ -1,12 +1,12 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "lamzu-paro-crystal",
   "displayName": "LAMZU PARO",
   "shortDisplayName": "LAMZU PARO",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
   "vendorId": "0x3554",
-  "sensor": "PAW3395",
+  "sensor": "PixArt PAW3395",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 80,
@@ -88,5 +88,33 @@
   "hasChargingDock": false,
   "calibrationSource": "CRYSTAL WIRELESS Official Config (MID=5)",
   "notes": "LAMZU PARO initial CRYSTAL WIRELESS edition (3554:F50F/F50D/F510/F517, MID=5, CompX Report-8).",
-  "bottomDpiMode": "software"
+  "bottomDpiMode": "software",
+  "brand": "LAMZU",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron Optical",
+  "encoder": "Optical Encoder",
+  "weightGrams": 48,
+  "weightLabel": "48g (±2g)",
+  "dimensionsMm": {
+    "length": 120,
+    "width": 65,
+    "height": 40
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS",
+  "coating": null,
+  "feet": "100% Virgin PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": null,
+  "releaseYear": 2024
 }

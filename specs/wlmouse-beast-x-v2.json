@@ -1,14 +1,14 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "wlmouse-beast-x-v2",
   "brand": "WLMOUSE",
-  "displayName": "WLMOUSE BEAST X V2",
-  "shortDisplayName": "BEAST X V2",
+  "displayName": "WLMOUSE Beast X V2",
+  "shortDisplayName": "WLMOUSE Beast X V2",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-beast-x-v2.webp",
   "vendorId": "0x36A7",
-  "sensor": "PAW3955HS",
+  "sensor": "PixArt PAW3955HS",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 110,
@@ -105,5 +105,32 @@
   "supportsSoh": true,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (WLMOUSE Official Web Hub gm.wlmouse.gg)",
-  "notes": "WLMOUSE BEAST X V2 Mini/Med/Max (Nordic nRF54LM20 · PAW3955HS · VID 0x36A7 · 8K Dongle 0xA856 / Wired 0xA857). Supports 50,000 DPI (1 DPI step) and Precise LOD (0.7–1.7mm)."
+  "notes": "WLMOUSE BEAST X V2 Mini/Med/Max (Nordic nRF54LM20 · PAW3955HS · VID 0x36A7 · 8K Dongle 0xA856 / Wired 0xA857). Supports 50,000 DPI (1 DPI step) and Precise LOD (0.7–1.7mm).",
+  "mcu": "Nordic nRF54LM20",
+  "maxIps": 800,
+  "maxAccelG": null,
+  "mainSwitch": "Omron Optical",
+  "encoder": "RAESHA Optical",
+  "weightGrams": 45,
+  "weightLabel": "41g (Mini) / 45g (Med) / 48g (Max) ±2g",
+  "dimensionsMm": {
+    "length": 122,
+    "width": 62,
+    "height": 37
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "Magnesium Alloy",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "BEAST HUB (Touchscreen 8K Receiver)",
+  "releaseYear": 2026
 }

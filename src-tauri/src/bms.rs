@@ -102,6 +102,7 @@ pub fn sync_active_profile_to_bms(profile: &ProfileConfig, mode: ConnectionMode)
     let hz = match mode {
         ConnectionMode::Wireless24G => profile.performance.polling_rate_wireless,
         ConnectionMode::Wired => profile.performance.polling_rate_wired,
+        ConnectionMode::Bluetooth => 125,
     }
     .clamp(125, 8000) as u64;
     let sleep_sec = crate::models::sleep_label_to_sec(&profile.performance.sleep_time) as u64;

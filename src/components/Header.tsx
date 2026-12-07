@@ -79,38 +79,23 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const rawDeviceName = telemetry.deviceName?.trim() || '';
-  const isDisconnected = !telemetry.dongleConnected && !telemetry.wiredConnected;
-  const specFormattedName = (() => {
-    const baseName = (spec.displayName || 'MOUSE DECK').trim();
-    if (telemetry.connectionMode === '2.4GHz') {
-      const receiverSuffix =
-        spec.wirelessReceiverLabel ??
-        (spec.maxPollingHzWireless >= 8000
-          ? '8K RECEIVER'
-          : spec.maxPollingHzWireless >= 4000
-            ? '4K RECEIVER'
-            : '2.4GHz RECEIVER');
-      return `${baseName} ${receiverSuffix}`.trim().toUpperCase();
-    }
-    if (telemetry.connectionMode === 'Wired') {
-      return `${baseName}${spec.wiredLabel ? ` ${spec.wiredLabel}` : ' WIRED'}`
-        .trim()
-        .toUpperCase();
-    }
-    return baseName.toUpperCase();
-  })();
-
-  const hasMismatchedConnectionSuffix =
-    (telemetry.connectionMode === 'Wired' && /\breceiver\b/i.test(rawDeviceName)) ||
-    (telemetry.connectionMode === '2.4GHz' && /\bwired\b/i.test(rawDeviceName));
+  const isDisconnected =
+    !telemetry.dongleConnected && !telemetry.wiredConnected && !telemetry.bluetoothConnected;
 
   const displayDeviceName = isDisconnected
     ? rawDeviceName.length > 0
-      ? rawDeviceName.toUpperCase()
+      ? rawDeviceName
       : 'NO DEVICE CONNECTED'
-    : isTauri && rawDeviceName.length > 0 && !hasMismatchedConnectionSuffix
-      ? rawDeviceName.toUpperCase()
-      : specFormattedName;
+    : rawDeviceName.length > 0
+      ? rawDeviceName
+      : (spec.displayName || 'MOUSE DECK').trim();
+
+  const connectionModeLabel =
+    telemetry.connectionMode === 'Bluetooth'
+      ? t.header.connection.bluetooth
+      : telemetry.connectionMode === '2.4GHz'
+        ? t.header.connection.wireless
+        : t.header.connection.wired;
 
   const hasFiniteBattery =
     typeof telemetry.batteryPercent === 'number' && Number.isFinite(telemetry.batteryPercent);
@@ -225,7 +210,7 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onToggleDongleConnected}
               title={`${displayDeviceName} — ${t.header.simulateDongleTitle}`}
-              className="text-left text-base lg:text-lg font-bold tracking-tight text-[#F4F4F6] hover:text-white transition-colors duration-150 shrink-0 truncate max-w-[190px] xl:max-w-[270px] cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+              className="text-left text-sm lg:text-base font-bold tracking-tight text-[#F4F4F6] hover:text-white transition-colors duration-150 shrink min-w-0 truncate max-w-[180px] lg:max-w-[260px] xl:max-w-[360px] 2xl:max-w-[440px] cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
               {displayDeviceName}
             </motion.button>
@@ -234,7 +219,7 @@ export const Header: React.FC<HeaderProps> = ({
               layout="position"
               transition={{ type: 'spring', stiffness: 420, damping: 34 }}
               title={displayDeviceName}
-              className="text-left text-base lg:text-lg font-bold tracking-tight text-[#F4F4F6] shrink-0 truncate max-w-[190px] xl:max-w-[270px] select-none cursor-default"
+              className="text-left text-sm lg:text-base font-bold tracking-tight text-[#F4F4F6] shrink min-w-0 truncate max-w-[180px] lg:max-w-[260px] xl:max-w-[360px] 2xl:max-w-[440px] select-none cursor-default"
             >
               {displayDeviceName}
             </motion.span>
@@ -249,7 +234,7 @@ export const Header: React.FC<HeaderProps> = ({
               layout
               transition={{ type: 'spring', stiffness: 420, damping: 34 }}
               role="status"
-              aria-label={`${t.header.connection.ariaPrefix} ${telemetry.connectionMode === '2.4GHz' ? t.header.connection.wireless : t.header.connection.wired}`}
+              aria-label={`${t.header.connection.ariaPrefix} ${connectionModeLabel}`}
               className="relative inline-flex items-center w-auto text-left cursor-default select-none"
             >
               <AnimatePresence mode="popLayout" initial={false}>
@@ -262,9 +247,7 @@ export const Header: React.FC<HeaderProps> = ({
                   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                   className="inline-block whitespace-nowrap"
                 >
-                  {telemetry.connectionMode === '2.4GHz'
-                    ? t.header.connection.wireless
-                    : t.header.connection.wired}
+                  {connectionModeLabel}
                 </motion.span>
               </AnimatePresence>
             </motion.span>

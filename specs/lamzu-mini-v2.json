@@ -1,12 +1,12 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "lamzu-mini-v2",
-  "displayName": "LAMZU ATLANTIS MINI V2",
-  "shortDisplayName": "ATLANTIS MINI V2",
+  "displayName": "LAMZU Atlantis Mini V2",
+  "shortDisplayName": "LAMZU Atlantis Mini V2",
   "wirelessReceiverLabel": "ORBITER 8K RECEIVER",
   "wiredLabel": "WIRED 8K",
   "vendorId": "0x37B0",
-  "sensor": "PAW NEXT I",
+  "sensor": "PixArt PAW NEXT I",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 180,
@@ -88,5 +88,33 @@
   "hasChargingDock": false,
   "calibrationSource": "Aurora Official Config + nRF54LM20 Baseline",
   "notes": "LAMZU Atlantis Mini V2 LM20 (37B0:0046/0054, PAW NEXT I, Dual 8K).",
-  "bottomDpiMode": "hardware"
+  "bottomDpiMode": "hardware",
+  "brand": "LAMZU",
+  "mcu": "Nordic nRF54LM20",
+  "maxIps": 880,
+  "maxAccelG": 80,
+  "mainSwitch": "Optical Switch",
+  "encoder": "Optical Encoder",
+  "weightGrams": 51,
+  "weightLabel": "51g",
+  "dimensionsMm": {
+    "length": 117,
+    "width": 63,
+    "height": 37
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Mini",
+  "shellMaterial": null,
+  "coating": "Nano Coating",
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "Orbiter 8K Receiver",
+  "releaseYear": 2026
 }

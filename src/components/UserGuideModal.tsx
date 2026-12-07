@@ -267,8 +267,8 @@ function buildGuideContent(lang: Language, spec: MouseSpec): GuideLocaleContent 
       tag: specTagParts.join(' · '),
       body: ug.deviceSpecsBody({
         deviceName: deviceLabel,
-        sensor: spec.sensor,
-        batteryCapacityMah: spec.batteryCapacityMah,
+        sensor: spec.sensor ?? undefined,
+        batteryCapacityMah: spec.batteryCapacityMah ?? undefined,
         maxWirelessHz: spec.maxPollingHzWireless,
         minDpi,
         maxDpi,

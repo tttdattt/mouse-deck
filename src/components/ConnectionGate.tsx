@@ -1,11 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  ArrowLeft,
   Check,
+  ChevronRight,
   Image as ImageIcon,
+  Info,
   MoreVertical,
   Palette,
   Plus,
+  Radar,
   RefreshCw,
   RotateCcw,
   Search,
@@ -18,11 +22,15 @@ import {
   CollectionDeviceView,
   CollectionSnapshot,
   ColorPresetItem,
+  ConnectionMode,
+  DetectedUnregisteredDevice,
   DeviceSettings,
   SupportedDeviceCatalogItem,
 } from '../types/mouse';
 import { mouseApi } from '../services/mouseApi';
 import { useI18n } from '../i18n';
+import { TopDownMouseSilhouette } from './MouseSilhouette';
+import { DeviceSpecsModal, HardwareSpecData } from './HardwareSpecsView';
 
 export const CONFIRMED_DEVICES_STORAGE_KEY = 'mouse_deck_confirmed_devices_v1';
 
@@ -69,182 +77,40 @@ export interface ConnectionGateProps {
   isWebDemo?: boolean;
   onNavigateLanding?: () => void;
   onSelectDevice: (deviceKind: string) => Promise<void>;
-  onRescan: () => Promise<void>;
+  onRescan?: () => Promise<void>;
   onSetFavorite: (deviceKind: string | null) => Promise<void>;
-  onAddDevice: (deviceKind: string) => Promise<void>;
+  onAddDevice?: (deviceKind: string) => Promise<void>;
   onRemoveDevice: (deviceKind: string) => Promise<void>;
   onPickImage: (deviceKind: string) => Promise<void>;
   onClearImage: (deviceKind: string) => Promise<void>;
   onSetPresetImage?: (
     deviceKind: string,
     eid: number | null | undefined,
-    presetImageUrl: string | null
+    presetImageUrl: string | null,
+    presetLabel?: string | null
+  ) => Promise<void>;
+  onScanUnregisteredDevices?: () => Promise<DetectedUnregisteredDevice[]>;
+  onRegisterDetectedDevice?: (
+    deviceKind: string,
+    eid: number | null | undefined,
+    presetImageUrl: string | null,
+    presetLabel: string | null
   ) => Promise<void>;
 }
+
+interface SpecsModalTarget {
+  displayName: string;
+  brand?: string | null;
+  editionLabel?: string | null;
+  imageUrl?: string | null;
+  spec: HardwareSpecData;
+}
+
+type AddWizardView = 'step1' | 'catalog' | 'step2';
 
 function getDeviceCardKey(device: Pick<CollectionDeviceView, 'deviceKind' | 'eid'>): string {
   return `${device.deviceKind}:${device.eid ?? 'default'}`;
 }
-
-/**
- * Sculpted top-down gaming mouse SVG fallback (~1:1.72 realistic proportions) when official imagery is unavailable.
- */
-const TopDownMouseSilhouette: React.FC<{
-  brand?: string;
-  deviceKind: string;
-  online: boolean;
-  size?: 'hero' | 'normal' | 'compact' | 'thumb';
-  tintHex?: string;
-}> = ({ brand, deviceKind, online, size = 'normal', tintHex }) => {
-  const normalized = `${brand ?? ''} ${deviceKind}`.toLowerCase();
-  const isWlmouse = normalized.includes('wlmouse') || normalized.includes('beast');
-  const isAttackShark = normalized.includes('attack') || normalized.includes('x11');
-
-  const sizeClass =
-    size === 'hero'
-      ? 'h-48 sm:h-56'
-      : size === 'compact'
-        ? 'h-28 sm:h-32'
-        : size === 'thumb'
-          ? 'h-20'
-          : 'h-36 sm:h-44';
-
-  const shellStroke = tintHex
-    ? `${tintHex}`
-    : online
-      ? 'rgba(244, 244, 246, 0.30)'
-      : 'rgba(244, 244, 246, 0.14)';
-
-  const accentStroke = tintHex ? tintHex : online ? '#FF5500' : 'rgba(244, 244, 246, 0.26)';
-
-  return (
-    <svg
-      viewBox="0 0 140 190"
-      fill="none"
-      aria-hidden="true"
-      className={`${sizeClass} w-auto select-none transition-transform duration-300 ease-out group-hover:-translate-y-1`}
-    >
-      {/* Subtle ambient footprint */}
-      <ellipse
-        cx="70"
-        cy="98"
-        rx="50"
-        ry="78"
-        fill={
-          tintHex
-            ? 'rgba(255, 255, 255, 0.03)'
-            : online
-              ? 'rgba(255, 85, 0, 0.045)'
-              : 'rgba(255, 255, 255, 0.018)'
-        }
-      />
-
-      {/* Sculpted outer mouse shell with realistic width, ergonomic waist, and rounded palm */}
-      {isAttackShark ? (
-        <path
-          d="M70 15C44 15 26 30 24 58C23 76 28 92 26 112C24 146 39 175 70 175C101 175 116 146 114 112C112 92 117 76 116 58C114 30 96 15 70 15Z"
-          fill="#1D1D22"
-          stroke={shellStroke}
-          strokeOpacity={tintHex ? 0.65 : 1}
-          strokeWidth="1.6"
-        />
-      ) : (
-        <path
-          d="M70 15C45 15 27 30 25 57C24 75 28 91 27 110C25 144 40 175 70 175C100 175 115 144 113 110C112 91 116 75 115 57C113 30 95 15 70 15Z"
-          fill="#1D1D22"
-          stroke={shellStroke}
-          strokeOpacity={tintHex ? 0.65 : 1}
-          strokeWidth="1.6"
-        />
-      )}
-
-      {/* Subtle inner contour highlight */}
-      <path
-        d="M70 21C49 21 34 34 32 58C31 74 34 90 33 109C32 139 45 168 70 168C95 168 108 139 107 109C106 90 109 74 108 58C106 34 91 21 70 21Z"
-        fill={tintHex ? tintHex : 'none'}
-        fillOpacity={tintHex ? 0.08 : 0}
-        stroke="rgba(255, 255, 255, 0.06)"
-        strokeWidth="1"
-      />
-
-      {/* Primary M1 / M2 split & deck seam */}
-      <line
-        x1="70"
-        y1="16"
-        x2="70"
-        y2="74"
-        stroke="rgba(244, 244, 246, 0.20)"
-        strokeWidth="1.25"
-      />
-      <path
-        d="M26 73C44 68 96 68 114 73"
-        stroke="rgba(244, 244, 246, 0.14)"
-        strokeWidth="1.2"
-      />
-
-      {/* Scroll wheel well & wheel */}
-      <rect
-        x="63"
-        y="33"
-        width="14"
-        height="29"
-        rx="6.5"
-        fill="#111113"
-        stroke="rgba(244, 244, 246, 0.16)"
-        strokeWidth="1"
-      />
-      <rect
-        x="65.5"
-        y="36.5"
-        width="9"
-        height="22"
-        rx="4.2"
-        fill="#18181B"
-        stroke={accentStroke}
-        strokeWidth="1.35"
-      />
-      <line
-        x1="70"
-        y1="40.5"
-        x2="70"
-        y2="54.5"
-        stroke={accentStroke}
-        strokeWidth="1.1"
-        strokeDasharray="2 2.2"
-      />
-
-      {/* Recessed left side thumb buttons */}
-      <rect x="22.5" y="76" width="3" height="16" rx="1.4" fill="rgba(244, 244, 246, 0.34)" />
-      <rect x="22.5" y="96" width="3" height="16" rx="1.4" fill="rgba(244, 244, 246, 0.34)" />
-
-      {/* Brand-distinct palm detail */}
-      {isWlmouse ? (
-        /* Magnesium geometric cutouts for WLMOUSE Beast X */
-        <g stroke="rgba(244, 244, 246, 0.20)" strokeWidth="1.15">
-          <path d="M49 102L70 88L91 102L70 116Z" fill="#111113" />
-          <path d="M45 126L70 112L95 126L70 142Z" fill="#111113" />
-          <path d="M53 149L70 140L87 149L70 160Z" fill="#111113" />
-        </g>
-      ) : (
-        /* Sculpted rear hump arc & subtle emblem dot */
-        <>
-          <path
-            d="M49 131C58 136 82 136 91 131"
-            stroke="rgba(244, 244, 246, 0.15)"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
-          <circle
-            cx="70"
-            cy="147"
-            r="2.6"
-            fill={accentStroke}
-          />
-        </>
-      )}
-    </svg>
-  );
-};
 
 function getBatteryDisplayPct(device: CollectionDeviceView): number | null {
   const raw = device.virtualBatteryPercent ?? device.batteryPercent;
@@ -260,20 +126,18 @@ function getBatteryBarColor(pct: number | null, online: boolean, isCharging?: bo
   return '#22C55E';
 }
 
-function inferBrand(device: Pick<CollectionDeviceView, 'brand' | 'displayName' | 'deviceKind'>): string {
-  if (device.brand && device.brand.trim().length > 0) return device.brand.trim();
-  const s = `${device.displayName} ${device.deviceKind}`.toLowerCase();
-  if (s.includes('wlmouse') || s.includes('beast')) return 'WLMOUSE';
-  if (s.includes('attack') || s.includes('x11')) return 'Attack Shark';
-  if (s.includes('lamzu') || s.includes('maya') || s.includes('atlantis')) return 'LAMZU';
-  return 'MOUSE';
+function getBrandLabel(brand?: string | null, fallbackSpecBrand?: string | null): string {
+  const primary = brand?.trim();
+  if (primary) return primary;
+  const secondary = fallbackSpecBrand?.trim();
+  if (secondary) return secondary;
+  return '';
 }
 
 /**
  * Show official color / collaboration presets ONLY when:
  * 1) The model has >= 2 presets in color-presets.json, AND
- * 2) Hardware EID cannot uniquely identify the edition (all WLMOUSE models always allow it;
- *    LAMZU and other models allow it only when device.eid == null).
+ * 2) Hardware EID does not uniquely lock the edition (device.eid == null).
  */
 function canChooseColorPreset(
   device: CollectionDeviceView,
@@ -281,11 +145,65 @@ function canChooseColorPreset(
 ): boolean {
   const presets = presetsMap[device.deviceKind];
   if (!presets || presets.length < 2) return false;
-  const brand = inferBrand(device).toLowerCase();
-  const kind = device.deviceKind.toLowerCase();
-  const isWlmouse = brand.includes('wlmouse') || kind.startsWith('wlmouse');
-  if (isWlmouse) return true;
   return device.eid == null;
+}
+
+function buildSpecsTargetFromCollectionDevice(device: CollectionDeviceView): SpecsModalTarget {
+  const resolvedImage =
+    device.customImageDataUrl ||
+    device.presetImageUrl ||
+    device.imageUrl ||
+    device.spec?.imageUrl ||
+    null;
+  const resolvedBrand = getBrandLabel(device.brand, device.spec?.brand) || null;
+  const specData: HardwareSpecData = {
+    ...(device.spec ?? {}),
+    brand: resolvedBrand,
+    displayName: device.displayName,
+    imageUrl: resolvedImage,
+    editionLabel: device.editionLabel ?? null,
+    sensor: device.spec?.sensor ?? device.sensor ?? null,
+    maxDpi: device.spec?.maxDpi ?? device.maxDpi ?? null,
+    maxPollingHzWireless:
+      device.spec?.maxPollingHzWireless ?? device.maxPollingHzWireless ?? null,
+    maxPollingHzWired: device.spec?.maxPollingHzWired ?? null,
+    batteryCapacityMah: device.spec?.batteryCapacityMah ?? null,
+    supportsBluetooth:
+      device.spec?.supportsBluetooth ?? (device.bluetoothConnected ? true : undefined),
+  };
+
+  return {
+    displayName: device.displayName,
+    brand: resolvedBrand,
+    editionLabel: device.editionLabel ?? null,
+    imageUrl: resolvedImage,
+    spec: specData,
+  };
+}
+
+function buildSpecsTargetFromCatalogItem(item: SupportedDeviceCatalogItem): SpecsModalTarget {
+  const resolvedImage = item.imageUrl || item.spec?.imageUrl || null;
+  const resolvedBrand = getBrandLabel(item.brand, item.spec?.brand) || null;
+  const specData: HardwareSpecData = {
+    ...(item.spec ?? {}),
+    brand: resolvedBrand,
+    displayName: item.displayName,
+    imageUrl: resolvedImage,
+    sensor: item.spec?.sensor ?? item.sensor ?? null,
+    maxDpi: item.spec?.maxDpi ?? item.maxDpi ?? null,
+    maxPollingHzWireless:
+      item.spec?.maxPollingHzWireless ?? item.maxPollingHzWireless ?? null,
+    maxPollingHzWired: item.spec?.maxPollingHzWired ?? item.maxPollingHzWired ?? null,
+    batteryCapacityMah: item.spec?.batteryCapacityMah ?? null,
+  };
+
+  return {
+    displayName: item.displayName,
+    brand: resolvedBrand,
+    editionLabel: null,
+    imageUrl: resolvedImage,
+    spec: specData,
+  };
 }
 
 export const ConnectionGate: React.FC<ConnectionGateProps> = ({
@@ -294,17 +212,16 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   isWebDemo = false,
   onNavigateLanding,
   onSelectDevice,
-  onRescan,
   onSetFavorite,
-  onAddDevice,
   onRemoveDevice,
   onPickImage,
   onClearImage,
   onSetPresetImage,
+  onScanUnregisteredDevices,
+  onRegisterDetectedDevice,
 }) => {
   const { lang, setLang, t } = useI18n();
 
-  const [isRescanning, setIsRescanning] = useState(false);
   const [isSelecting, setIsSelecting] = useState(false);
   const [openMenuKey, setOpenMenuKey] = useState<string | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
@@ -315,15 +232,27 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   const [confirmSwitchDevice, setConfirmSwitchDevice] = useState<CollectionDeviceView | null>(null);
   const [offlineWaitKey, setOfflineWaitKey] = useState<string | null>(null);
   const [confirmRemoveDevice, setConfirmRemoveDevice] = useState<CollectionDeviceView | null>(null);
-  const [showAddModal, setShowAddModal] = useState(false);
   const [presetPickerDeviceKey, setPresetPickerDeviceKey] = useState<string | null>(null);
   const [presetSearch, setPresetSearch] = useState<string>('');
   const [isApplyingPreset, setIsApplyingPreset] = useState<boolean>(false);
+  const [specsModalTarget, setSpecsModalTarget] = useState<SpecsModalTarget | null>(null);
 
-  // Add Device modal filters
+  // 2-Step Add Device Wizard Modal
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [wizardView, setWizardView] = useState<AddWizardView>('step1');
+  const [isScanningUnregistered, setIsScanningUnregistered] = useState(false);
+  const [hasScannedOnce, setHasScannedOnce] = useState(false);
+  const [detectedCandidates, setDetectedCandidates] = useState<DetectedUnregisteredDevice[]>([]);
+  const [selectedCandidate, setSelectedCandidate] = useState<DetectedUnregisteredDevice | null>(
+    null
+  );
+  const [selectedWizardPreset, setSelectedWizardPreset] = useState<ColorPresetItem | null>(null);
+  const [wizardPresetSearch, setWizardPresetSearch] = useState<string>('');
+  const [isRegistering, setIsRegistering] = useState(false);
+
+  // Read-only Supported Devices Catalog filters (inside wizard)
   const [catalogBrand, setCatalogBrand] = useState<string>('ALL');
   const [catalogSearch, setCatalogSearch] = useState<string>('');
-  const [addingKind, setAddingKind] = useState<string | null>(null);
 
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -353,7 +282,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
 
   const visibleDevices = useMemo(() => {
     const filtered = hideOffline ? allDevices.filter((d) => d.online) : allDevices;
-    // Keep favorite first, then online devices, preserving backend order within groups
     return [...filtered].sort((a, b) => {
       if (a.isFavorite !== b.isFavorite) return a.isFavorite ? -1 : 1;
       if (a.online !== b.online) return a.online ? -1 : 1;
@@ -390,6 +318,19 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
     );
   }, [activeDevicePresets, presetSearch]);
 
+  const wizardCandidatePresets = useMemo(() => {
+    if (!selectedCandidate) return [];
+    return colorPresetsMap[selectedCandidate.deviceKind] ?? [];
+  }, [selectedCandidate, colorPresetsMap]);
+
+  const filteredWizardPresets = useMemo(() => {
+    const q = wizardPresetSearch.trim().toLowerCase();
+    if (!q) return wizardCandidatePresets;
+    return wizardCandidatePresets.filter((item) =>
+      `${item.label} ${item.id}`.toLowerCase().includes(q)
+    );
+  }, [wizardCandidatePresets, wizardPresetSearch]);
+
   // Close card menu on outside click or Escape
   useEffect(() => {
     if (!openMenuKey) return;
@@ -410,14 +351,15 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
     };
   }, [openMenuKey]);
 
-  // Escape closes active modal
+  // Escape closes topmost active modal (specsModalTarget handles its own Escape first)
   useEffect(() => {
     if (
-      !confirmSwitchDevice &&
-      !offlineWaitKey &&
-      !confirmRemoveDevice &&
-      !showAddModal &&
-      !presetPickerDeviceKey
+      specsModalTarget ||
+      (!confirmSwitchDevice &&
+        !offlineWaitKey &&
+        !confirmRemoveDevice &&
+        !showAddModal &&
+        !presetPickerDeviceKey)
     ) {
       return;
     }
@@ -426,27 +368,105 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
         setConfirmSwitchDevice(null);
         setOfflineWaitKey(null);
         setConfirmRemoveDevice(null);
-        setShowAddModal(false);
-        setPresetPickerDeviceKey(null);
+        if (!isRegistering) setShowAddModal(false);
+        if (!isApplyingPreset) setPresetPickerDeviceKey(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
+    specsModalTarget,
     confirmSwitchDevice,
     offlineWaitKey,
     confirmRemoveDevice,
     showAddModal,
     presetPickerDeviceKey,
+    isRegistering,
+    isApplyingPreset,
   ]);
 
-  const handleRescan = async () => {
-    if (isRescanning) return;
-    setIsRescanning(true);
+  const openAddWizard = () => {
+    setWizardView('step1');
+    setHasScannedOnce(false);
+    setDetectedCandidates([]);
+    setSelectedCandidate(null);
+    setSelectedWizardPreset(null);
+    setWizardPresetSearch('');
+    setCatalogBrand('ALL');
+    setCatalogSearch('');
+    setShowAddModal(true);
+  };
+
+  const handleScanUnregistered = async () => {
+    if (isScanningUnregistered) return;
+    setIsScanningUnregistered(true);
     try {
-      await onRescan();
+      const found = onScanUnregisteredDevices
+        ? await onScanUnregisteredDevices()
+        : await mouseApi.scanUnregisteredDevices();
+      setDetectedCandidates(Array.isArray(found) ? found : []);
+      setHasScannedOnce(true);
+    } catch {
+      setDetectedCandidates([]);
+      setHasScannedOnce(true);
     } finally {
-      setIsRescanning(false);
+      setIsScanningUnregistered(false);
+    }
+  };
+
+  const handleSelectDetectedCandidate = (candidate: DetectedUnregisteredDevice) => {
+    setSelectedCandidate(candidate);
+    setWizardPresetSearch('');
+    const presets = colorPresetsMap[candidate.deviceKind] ?? [];
+    if (candidate.editionLabel) {
+      const target = candidate.editionLabel.trim().toLowerCase();
+      const matched =
+        presets.find((p) => p.label.trim().toLowerCase() === target) ??
+        (candidate.imageUrl ? presets.find((p) => p.imageUrl === candidate.imageUrl) : undefined) ??
+        null;
+      setSelectedWizardPreset(matched);
+    } else if (presets.length > 0) {
+      const matchedByImg = candidate.imageUrl
+        ? presets.find((p) => p.imageUrl === candidate.imageUrl) ?? null
+        : null;
+      setSelectedWizardPreset(matchedByImg ?? presets[0]);
+    } else {
+      setSelectedWizardPreset(null);
+    }
+    setWizardView('step2');
+  };
+
+  const handleConfirmRegisterCandidate = async () => {
+    if (!selectedCandidate || isRegistering) return;
+    setIsRegistering(true);
+    try {
+      const eid = selectedCandidate.eid ?? null;
+      const isAutoDetectedEdition = eid !== null && Boolean(selectedCandidate.editionLabel);
+      const presetImageUrl = isAutoDetectedEdition
+        ? selectedWizardPreset?.imageUrl ?? null
+        : selectedWizardPreset?.imageUrl ?? null;
+      const presetLabel = isAutoDetectedEdition
+        ? selectedCandidate.editionLabel ?? selectedWizardPreset?.label ?? null
+        : selectedWizardPreset?.label ?? null;
+
+      if (onRegisterDetectedDevice) {
+        await onRegisterDetectedDevice(
+          selectedCandidate.deviceKind,
+          eid,
+          presetImageUrl,
+          presetLabel
+        );
+      } else {
+        await mouseApi.registerDetectedDevice(
+          selectedCandidate.deviceKind,
+          eid,
+          presetImageUrl,
+          presetLabel
+        );
+      }
+      setShowAddModal(false);
+    } finally {
+      setIsRegistering(false);
     }
   };
 
@@ -491,24 +511,30 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
     }
     if (hasPreset) {
       if (onSetPresetImage) {
-        await onSetPresetImage(device.deviceKind, device.eid, null);
+        await onSetPresetImage(device.deviceKind, device.eid, null, null);
       } else {
-        await mouseApi.setCollectionDevicePresetImage(device.deviceKind, device.eid, null);
+        await mouseApi.setCollectionDevicePresetImage(device.deviceKind, device.eid, null, null);
       }
     }
   };
 
   const handleSelectPresetImage = async (
     device: CollectionDeviceView,
-    presetImageUrl: string | null
+    presetImageUrl: string | null,
+    presetLabel: string | null
   ) => {
     if (isApplyingPreset) return;
     setIsApplyingPreset(true);
     try {
       if (onSetPresetImage) {
-        await onSetPresetImage(device.deviceKind, device.eid, presetImageUrl);
+        await onSetPresetImage(device.deviceKind, device.eid, presetImageUrl, presetLabel);
       } else {
-        await mouseApi.setCollectionDevicePresetImage(device.deviceKind, device.eid, presetImageUrl);
+        await mouseApi.setCollectionDevicePresetImage(
+          device.deviceKind,
+          device.eid,
+          presetImageUrl,
+          presetLabel
+        );
       }
       setPresetPickerDeviceKey(null);
     } finally {
@@ -516,16 +542,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
     }
   };
 
-  const handleAddFromCatalog = async (deviceKind: string) => {
-    setAddingKind(deviceKind);
-    try {
-      await onAddDevice(deviceKind);
-    } finally {
-      setAddingKind(null);
-    }
-  };
-
-  // Catalog filtering
+  // Catalog filtering (read-only view inside Add Wizard)
   const catalogItems: SupportedDeviceCatalogItem[] = useMemo(
     () => snapshot.catalog ?? [],
     [snapshot.catalog]
@@ -562,6 +579,16 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
           ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-[1120px] mx-auto w-full gap-4'
           : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 w-full gap-4';
 
+  const formatModeShort = (
+    mode?: ConnectionMode | null,
+    bluetoothConnected?: boolean
+  ): string => {
+    if (mode === 'Wired') return t.header.connection.wired;
+    if (mode === 'Bluetooth' || (!mode && bluetoothConnected)) return t.header.connection.bluetooth;
+    if (mode === '2.4GHz') return t.header.connection.wireless;
+    return t.header.connection.wireless;
+  };
+
   const getStatusDisplay = (device: CollectionDeviceView) => {
     if (!device.online) {
       return {
@@ -571,13 +598,19 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
         charging: false,
       };
     }
+    const isBluetooth =
+      device.connectionMode === 'Bluetooth' ||
+      (!device.connectionMode && Boolean(device.bluetoothConnected));
+
     if (device.isCharging) {
       const modeSuffix =
         device.connectionMode === 'Wired'
           ? t.header.connection.wired
-          : device.connectionMode === '2.4GHz'
-            ? '2.4GHz'
-            : null;
+          : isBluetooth
+            ? t.header.connection.bluetooth
+            : device.connectionMode === '2.4GHz'
+              ? t.header.connection.wireless
+              : null;
       return {
         label: modeSuffix
           ? `${t.collection.statusCharging} · ${modeSuffix}`
@@ -587,16 +620,30 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
         charging: true,
       };
     }
+
     return {
       label:
         device.connectionMode === 'Wired'
           ? t.collection.statusOnlineWired
-          : t.collection.statusOnlineWireless,
+          : isBluetooth
+            ? t.collection.statusOnlineBluetooth
+            : t.collection.statusOnlineWireless,
       dotClass: 'bg-[#22C55E]',
       textClass: 'text-[#D4D4D8]',
       charging: false,
     };
   };
+
+  const wizardStep2AutoDetected =
+    selectedCandidate != null &&
+    selectedCandidate.eid != null &&
+    Boolean(selectedCandidate.editionLabel);
+
+  const wizardStep2PreviewImage =
+    selectedWizardPreset?.imageUrl ||
+    selectedCandidate?.imageUrl ||
+    selectedCandidate?.spec?.imageUrl ||
+    null;
 
   return (
     <div
@@ -630,33 +677,13 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             type="button"
-            data-testid="collection-rescan-btn"
-            disabled={isRescanning}
-            onClick={() => void handleRescan()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/[0.12] hover:border-white/30 hover:text-[#F4F4F6] text-xs font-medium text-[#A1A1AA] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:border-[#FF5500]"
+            data-testid="collection-add-device-btn"
+            onClick={openAddWizard}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/[0.14] hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#E4E4E7] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
           >
-            <RefreshCw
-              className={`w-3.5 h-3.5 shrink-0 ${isRescanning ? 'animate-spin text-[#FF5500]' : ''}`}
-              strokeWidth={1.75}
-            />
-            <span>{isRescanning ? t.collection.rescanningBtn : t.collection.rescanBtn}</span>
+            <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+            <span className="hidden sm:inline">{t.collection.addDeviceBtn}</span>
           </button>
-
-          {catalogItems.length > 0 && (
-            <button
-              type="button"
-              data-testid="collection-add-device-btn"
-              onClick={() => {
-                setCatalogBrand('ALL');
-                setCatalogSearch('');
-                setShowAddModal(true);
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/[0.12] hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#D4D4D8] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
-            >
-              <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-              <span className="hidden sm:inline">{t.collection.addDeviceBtn}</span>
-            </button>
-          )}
 
           {isWebDemo && onNavigateLanding && (
             <button
@@ -722,7 +749,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             className="flex-1 flex flex-col items-center justify-center py-16 text-center max-w-md mx-auto space-y-6"
           >
             <div className="opacity-70">
-              <TopDownMouseSilhouette deviceKind="lamzu-maya" online={false} />
+              <TopDownMouseSilhouette online={false} />
             </div>
             <div className="space-y-2">
               <h2 className="text-lg font-semibold text-[#F4F4F6]">{t.collection.emptyTitle}</h2>
@@ -731,30 +758,13 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
                 type="button"
-                disabled={isRescanning}
-                onClick={() => void handleRescan()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FF5500] hover:bg-[#ff661a] text-xs font-semibold text-[#111113] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer disabled:opacity-50"
+                data-testid="collection-empty-add-device-btn"
+                onClick={openAddWizard}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FF5500] hover:bg-[#ff661a] text-xs font-semibold text-[#111113] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
               >
-                <RefreshCw
-                  className={`w-3.5 h-3.5 shrink-0 ${isRescanning ? 'animate-spin' : ''}`}
-                  strokeWidth={2}
-                />
-                <span>{isRescanning ? t.collection.rescanningBtn : t.collection.rescanBtn}</span>
+                <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                <span>{t.collection.addDeviceBtn}</span>
               </button>
-              {catalogItems.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCatalogBrand('ALL');
-                    setCatalogSearch('');
-                    setShowAddModal(true);
-                  }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 border border-white/20 hover:border-white/40 text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,transform] duration-150 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                  <span>{t.collection.addDeviceBtn}</span>
-                </button>
-              )}
             </div>
           </motion.div>
         ) : visibleDevices.length === 0 ? (
@@ -770,15 +780,11 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             <p className="text-xs text-[#8E8E96] leading-relaxed">{t.collection.allHiddenSub}</p>
             <button
               type="button"
-              disabled={isRescanning}
-              onClick={() => void handleRescan()}
+              onClick={openAddWizard}
               className="mt-2 inline-flex items-center gap-2 px-4 py-2 border border-white/20 hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
             >
-              <RefreshCw
-                className={`w-3.5 h-3.5 shrink-0 ${isRescanning ? 'animate-spin' : ''}`}
-                strokeWidth={1.75}
-              />
-              <span>{isRescanning ? t.collection.rescanningBtn : t.collection.rescanBtn}</span>
+              <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+              <span>{t.collection.addDeviceBtn}</span>
             </button>
           </motion.div>
         ) : (
@@ -789,12 +795,16 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
           >
             {visibleDevices.map((device, index) => {
               const cardKey = getDeviceCardKey(device);
-              const brandLabel = inferBrand(device);
+              const brandLabel = getBrandLabel(device.brand, device.spec?.brand);
               const status = getStatusDisplay(device);
               const batteryPct = getBatteryDisplayPct(device);
               const barColor = getBatteryBarColor(batteryPct, device.online, device.isCharging);
               const imageSrc =
-                device.customImageDataUrl || device.presetImageUrl || device.imageUrl || null;
+                device.customImageDataUrl ||
+                device.presetImageUrl ||
+                device.imageUrl ||
+                device.spec?.imageUrl ||
+                null;
               const imageKey = `${cardKey}:${imageSrc ?? ''}`;
               const showImage = Boolean(imageSrc) && !failedImages[imageKey];
               const isMenuOpen = openMenuKey === cardKey;
@@ -830,16 +840,18 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                       : 'border-white/[0.06] hover:border-white/20'
                   } ${applyOfflineMute ? 'grayscale opacity-55 hover:opacity-80' : ''}`}
                 >
-                  {/* Card Top Row: Brand + Favorite + Overflow Menu */}
+                  {/* Card Top Row: Brand + Favorite + Info Specs + Overflow Menu */}
                   <div
                     className={`flex items-center justify-between gap-2 ${
                       isCompactGrid ? 'px-4 pt-3.5' : 'px-5 pt-4'
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-mono text-[11px] font-medium tracking-[0.14em] uppercase text-[#8E8E96] truncate">
-                        {brandLabel}
-                      </span>
+                      {brandLabel && (
+                        <span className="font-mono text-[11px] font-medium tracking-[0.14em] uppercase text-[#8E8E96] truncate">
+                          {brandLabel}
+                        </span>
+                      )}
                       {device.isFavorite && (
                         <Star
                           aria-label={t.collection.favoriteAria}
@@ -848,129 +860,159 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                         />
                       )}
                       {device.isActive && device.online && (
-                        <span className="font-mono text-[10px] tracking-wider uppercase text-[#FF5500]">
+                        <span className="font-mono text-[10px] tracking-wider uppercase text-[#FF5500] shrink-0">
                           · {t.collection.activeLabel}
                         </span>
                       )}
                     </div>
 
-                    {/* Top-right ⋮ menu button */}
-                    <div
-                      className="relative shrink-0"
-                      ref={isMenuOpen ? menuContainerRef : undefined}
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    {/* Top-right actions: Info button + ⋮ menu */}
+                    <div className="flex items-center gap-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
-                        data-testid={`collection-menu-btn-${device.deviceKind}`}
-                        aria-label={t.collection.menuAria(device.displayName)}
-                        aria-expanded={isMenuOpen}
-                        aria-haspopup="menu"
+                        data-testid={`collection-specs-btn-${device.deviceKind}`}
+                        aria-label={t.collection.specsBtnAria(device.displayName)}
+                        title={t.collection.menuViewSpecs}
                         onClick={(e) => {
                           e.stopPropagation();
-                          setOpenMenuKey((prev) => (prev === cardKey ? null : cardKey));
+                          setOpenMenuKey(null);
+                          setSpecsModalTarget(buildSpecsTargetFromCollectionDevice(device));
                         }}
-                        className="p-1.5 -mr-1.5 text-[#71717A] hover:text-[#F4F4F6] active:scale-[0.94] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                        className="p-1.5 text-[#71717A] hover:text-[#F4F4F6] active:scale-[0.94] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                       >
-                        <MoreVertical className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                        <Info className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                       </button>
 
-                      <AnimatePresence>
-                        {isMenuOpen && (
-                          <motion.div
-                            role="menu"
-                            data-testid={`collection-menu-${device.deviceKind}`}
-                            initial={{ opacity: 0, scale: 0.96, y: -4 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.96, y: -4 }}
-                            transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                            style={{ transformOrigin: 'top right' }}
-                            className="absolute right-0 top-full mt-1 z-30 w-56 bg-[#141417] border border-white/[0.14] py-1 shadow-2xl"
-                          >
-                            <button
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setOpenMenuKey(null);
-                                void onSetFavorite(device.isFavorite ? null : device.deviceKind);
-                              }}
-                              className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
-                            >
-                              <Star
-                                className={`w-3.5 h-3.5 shrink-0 ${
-                                  device.isFavorite ? 'text-[#FF5500] fill-[#FF5500]' : ''
-                                }`}
-                                strokeWidth={1.75}
-                              />
-                              <span>
-                                {device.isFavorite
-                                  ? t.collection.menuUnsetFavorite
-                                  : t.collection.menuSetFavorite}
-                              </span>
-                            </button>
+                      <div
+                        className="relative shrink-0"
+                        ref={isMenuOpen ? menuContainerRef : undefined}
+                      >
+                        <button
+                          type="button"
+                          data-testid={`collection-menu-btn-${device.deviceKind}`}
+                          aria-label={t.collection.menuAria(device.displayName)}
+                          aria-expanded={isMenuOpen}
+                          aria-haspopup="menu"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOpenMenuKey((prev) => (prev === cardKey ? null : cardKey));
+                          }}
+                          className="p-1.5 -mr-1.5 text-[#71717A] hover:text-[#F4F4F6] active:scale-[0.94] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                        >
+                          <MoreVertical className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                        </button>
 
-                            {showPresetOption && (
+                        <AnimatePresence>
+                          {isMenuOpen && (
+                            <motion.div
+                              role="menu"
+                              data-testid={`collection-menu-${device.deviceKind}`}
+                              initial={{ opacity: 0, scale: 0.96, y: -4 }}
+                              animate={{ opacity: 1, scale: 1, y: 0 }}
+                              exit={{ opacity: 0, scale: 0.96, y: -4 }}
+                              transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                              style={{ transformOrigin: 'top right' }}
+                              className="absolute right-0 top-full mt-1 z-30 w-56 bg-[#141417] border border-white/[0.14] py-1 shadow-2xl"
+                            >
                               <button
                                 type="button"
                                 role="menuitem"
-                                data-testid={`collection-preset-menu-item-${device.deviceKind}`}
+                                data-testid={`collection-specs-menu-item-${device.deviceKind}`}
                                 onClick={() => {
                                   setOpenMenuKey(null);
-                                  setPresetSearch('');
-                                  setPresetPickerDeviceKey(cardKey);
+                                  setSpecsModalTarget(buildSpecsTargetFromCollectionDevice(device));
                                 }}
                                 className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
                               >
-                                <Palette className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />
-                                <span>{t.collection.menuChooseColorPreset}</span>
+                                <Info className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />
+                                <span>{t.collection.menuViewSpecs}</span>
                               </button>
-                            )}
 
-                            <button
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setOpenMenuKey(null);
-                                void onPickImage(device.deviceKind);
-                              }}
-                              className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
-                            >
-                              <ImageIcon className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />
-                              <span>{t.collection.menuChangeImage}</span>
-                            </button>
-
-                            {hasResettableImage && (
                               <button
                                 type="button"
                                 role="menuitem"
                                 onClick={() => {
                                   setOpenMenuKey(null);
-                                  void handleResetDeviceImage(device);
+                                  void onSetFavorite(device.isFavorite ? null : device.deviceKind);
                                 }}
-                                className="w-full px-3.5 py-2 text-left text-xs text-[#A1A1AA] hover:bg-white/[0.06] hover:text-[#F4F4F6] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
+                                className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
                               >
-                                <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                                <span>{t.collection.menuResetImage}</span>
+                                <Star
+                                  className={`w-3.5 h-3.5 shrink-0 ${
+                                    device.isFavorite ? 'text-[#FF5500] fill-[#FF5500]' : ''
+                                  }`}
+                                  strokeWidth={1.75}
+                                />
+                                <span>
+                                  {device.isFavorite
+                                    ? t.collection.menuUnsetFavorite
+                                    : t.collection.menuSetFavorite}
+                                </span>
                               </button>
-                            )}
 
-                            <div className="my-1 border-t border-white/[0.08]" />
+                              {showPresetOption && (
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  data-testid={`collection-preset-menu-item-${device.deviceKind}`}
+                                  onClick={() => {
+                                    setOpenMenuKey(null);
+                                    setPresetSearch('');
+                                    setPresetPickerDeviceKey(cardKey);
+                                  }}
+                                  className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
+                                >
+                                  <Palette className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />
+                                  <span>{t.collection.menuChooseColorPreset}</span>
+                                </button>
+                              )}
 
-                            <button
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setOpenMenuKey(null);
-                                setConfirmRemoveDevice(device);
-                              }}
-                              className="w-full px-3.5 py-2 text-left text-xs text-[#F87171] hover:bg-[#EF4444]/10 flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                              <span>{t.collection.menuRemove}</span>
-                            </button>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => {
+                                  setOpenMenuKey(null);
+                                  void onPickImage(device.deviceKind);
+                                }}
+                                className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
+                              >
+                                <ImageIcon className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />
+                                <span>{t.collection.menuChangeImage}</span>
+                              </button>
+
+                              {hasResettableImage && (
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuKey(null);
+                                    void handleResetDeviceImage(device);
+                                  }}
+                                  className="w-full px-3.5 py-2 text-left text-xs text-[#A1A1AA] hover:bg-white/[0.06] hover:text-[#F4F4F6] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
+                                >
+                                  <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                                  <span>{t.collection.menuResetImage}</span>
+                                </button>
+                              )}
+
+                              <div className="my-1 border-t border-white/[0.08]" />
+
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => {
+                                  setOpenMenuKey(null);
+                                  setConfirmRemoveDevice(device);
+                                }}
+                                className="w-full px-3.5 py-2 text-left text-xs text-[#F87171] hover:bg-[#EF4444]/10 flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                                <span>{t.collection.menuRemove}</span>
+                              </button>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
                     </div>
                   </div>
 
@@ -1004,8 +1046,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                       />
                     ) : (
                       <TopDownMouseSilhouette
-                        brand={brandLabel}
-                        deviceKind={device.deviceKind}
                         online={device.online}
                         size={isSingleHero ? 'hero' : isCompactGrid ? 'compact' : 'normal'}
                       />
@@ -1016,6 +1056,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   <div className={`${isCompactGrid ? 'px-4 pb-4' : 'px-5 pb-5'} space-y-3`}>
                     <div className="space-y-1">
                       <h2
+                        title={device.displayName}
                         className={`${
                           isCompactGrid ? 'text-base' : 'text-lg'
                         } font-semibold tracking-[-0.02em] text-[#F4F4F6] truncate group-hover:text-white transition-colors`}
@@ -1108,7 +1149,10 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                 </div>
 
                 <div className="flex items-center justify-between py-2.5 px-3 border border-white/[0.08] bg-[#111113] text-xs font-mono">
-                  <span className="text-[#F4F4F6] font-medium truncate">
+                  <span
+                    title={confirmSwitchDevice.displayName}
+                    className="text-[#F4F4F6] font-medium truncate min-w-0"
+                  >
                     {confirmSwitchDevice.displayName}
                   </span>
                   <span className="tabular-nums text-[#8E8E96] shrink-0 ml-3">
@@ -1180,7 +1224,8 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   </div>
                   <h3
                     id="collection-offline-title"
-                    className="text-base font-semibold tracking-[-0.015em] text-[#F4F4F6]"
+                    title={offlineWaitDevice.displayName}
+                    className="text-base font-semibold tracking-[-0.015em] text-[#F4F4F6] break-words"
                   >
                     {t.collection.offlineDialog.title(offlineWaitDevice.displayName)}
                   </h3>
@@ -1206,7 +1251,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   >
                     {t.collection.offlineDialog.cancel}
                   </button>
-                  {offlineWaitDevice.online ? (
+                  {offlineWaitDevice.online && (
                     <button
                       type="button"
                       disabled={isSelecting}
@@ -1214,19 +1259,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                       className="px-4 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-xs font-semibold text-[#111113] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
                     >
                       {t.collection.offlineDialog.switchNowBtn}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={isRescanning}
-                      onClick={() => void handleRescan()}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-50"
-                    >
-                      <RefreshCw
-                        className={`w-3.5 h-3.5 shrink-0 ${isRescanning ? 'animate-spin' : ''}`}
-                        strokeWidth={1.75}
-                      />
-                      <span>{t.collection.offlineDialog.rescanBtn}</span>
                     </button>
                   )}
                 </div>
@@ -1300,7 +1332,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Add Device Catalog Modal */}
+      {/* 2-Step Add Device Wizard Modal (+ Read-Only Supported Devices View) */}
       <AnimatePresence>
         {showAddModal && (
           <motion.div
@@ -1312,7 +1344,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-            onClick={() => setShowAddModal(false)}
+            onClick={() => !isRegistering && setShowAddModal(false)}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 py-6"
           >
             <motion.div
@@ -1322,138 +1354,600 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[560px] max-h-[82vh] flex flex-col bg-[#18181B] border border-white/[0.12] overflow-hidden"
+              className="w-full max-w-[620px] max-h-[85vh] flex flex-col bg-[#18181B] border border-white/[0.12] overflow-hidden"
             >
-              <div className="px-6 pt-5 pb-4 border-b border-white/[0.08] flex items-start justify-between gap-4">
-                <div className="space-y-1">
+              <div className="h-[2px] w-full bg-[#FF5500] shrink-0" aria-hidden="true" />
+
+              {/* Wizard Header */}
+              <div className="px-6 pt-5 pb-4 border-b border-white/[0.08] flex items-start justify-between gap-4 shrink-0">
+                <div className="space-y-1 min-w-0">
                   <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#FF5500]">
-                    {t.collection.addDialog.kicker}
+                    {wizardView === 'step1'
+                      ? t.collection.addWizard.step1Kicker
+                      : wizardView === 'step2'
+                        ? t.collection.addWizard.step2Kicker
+                        : t.collection.addWizard.catalogKicker}
                   </div>
                   <h3
                     id="collection-add-title"
                     className="text-base font-semibold tracking-[-0.015em] text-[#F4F4F6]"
                   >
-                    {t.collection.addDialog.title}
+                    {wizardView === 'step1'
+                      ? t.collection.addWizard.step1Title
+                      : wizardView === 'step2'
+                        ? t.collection.addWizard.step2Title
+                        : t.collection.addWizard.catalogTitle}
                   </h3>
-                  <p className="text-xs text-[#8E8E96]">{t.collection.addDialog.subtitle}</p>
+                  {wizardView === 'catalog' && (
+                    <p className="text-xs text-[#8E8E96]">{t.collection.addWizard.catalogSubtitle}</p>
+                  )}
+                  {wizardView === 'step2' && (
+                    <p className="text-xs text-[#8E8E96]">{t.collection.addWizard.step2Subtitle}</p>
+                  )}
                 </div>
+
                 <button
                   type="button"
                   aria-label={t.collection.addDialog.close}
-                  onClick={() => setShowAddModal(false)}
-                  className="p-1 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                  onClick={() => !isRegistering && setShowAddModal(false)}
+                  className="p-1 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" strokeWidth={1.75} />
                 </button>
               </div>
 
-              {/* Brand tabs & search */}
-              <div className="px-6 py-3.5 border-b border-white/[0.08] space-y-3">
-                <div className="relative">
-                  <Search
-                    className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                    strokeWidth={1.75}
-                  />
-                  <input
-                    type="text"
-                    value={catalogSearch}
-                    onChange={(e) => setCatalogSearch(e.target.value)}
-                    placeholder={t.collection.addDialog.searchPlaceholder}
-                    className="w-full pl-9 pr-3 py-2 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-xs text-[#F4F4F6] placeholder:text-[#71717A] focus:outline-none transition-colors"
-                  />
-                </div>
-
-                <div className="flex items-center gap-5 overflow-x-auto text-xs font-medium">
-                  {catalogBrands.map((brand) => {
-                    const active = catalogBrand === brand;
-                    return (
-                      <button
-                        key={brand}
-                        type="button"
-                        onClick={() => setCatalogBrand(brand)}
-                        className={`relative py-1.5 whitespace-nowrap transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
-                          active ? 'text-[#FF5500]' : 'text-[#8E8E96] hover:text-[#F4F4F6]'
-                        }`}
-                      >
-                        {brand === 'ALL' ? t.collection.addDialog.allBrands : brand}
-                        {active && (
-                          <motion.span
-                            layoutId="collection-catalog-brand-tab"
-                            transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                            className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#FF5500]"
+              {/* Animated Step Content */}
+              <AnimatePresence mode="wait" initial={false}>
+                {wizardView === 'step1' ? (
+                  <motion.div
+                    key="wizard-step1"
+                    data-testid="add-wizard-step1"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                    className="flex-1 flex flex-col overflow-hidden"
+                  >
+                    <div className="flex-1 overflow-y-auto subtle-scrollbar px-6 py-7 flex flex-col items-center">
+                      {/* Guidance + Primary Detect Action */}
+                      <div className="w-full max-w-md text-center space-y-5">
+                        <div className="mx-auto w-12 h-12 border border-white/[0.1] bg-[#111113] flex items-center justify-center text-[#FF5500]">
+                          <Radar
+                            className={`w-5 h-5 ${isScanningUnregistered ? 'animate-spin' : ''}`}
+                            strokeWidth={1.75}
                           />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+                        </div>
 
-              {/* Catalog list */}
-              <div className="flex-1 overflow-y-auto divide-y divide-white/[0.06] px-6">
-                {filteredCatalog.length === 0 ? (
-                  <div className="py-12 text-center text-xs text-[#8E8E96]">
-                    {t.collection.addDialog.noMatches}
-                  </div>
-                ) : (
-                  filteredCatalog.map((item) => {
-                    const alreadyAdded =
-                      item.inCollection ||
-                      allDevices.some((d) => d.deviceKind === item.deviceKind);
-                    const isBusy = addingKind === item.deviceKind;
-                    return (
-                      <div
-                        key={item.deviceKind}
-                        className="py-3.5 flex items-center justify-between gap-4"
-                      >
-                        <div className="min-w-0 space-y-0.5">
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-[#8E8E96]">
-                              {item.brand}
-                            </span>
-                            {item.sensor && (
-                              <span className="font-mono text-[10px] text-[#71717A]">
-                                · {item.sensor}
-                              </span>
+                        <p className="text-sm text-[#D4D4D8] leading-relaxed">
+                          {t.collection.addWizard.step1Guide}
+                        </p>
+
+                        <button
+                          type="button"
+                          data-testid="add-wizard-detect-btn"
+                          disabled={isScanningUnregistered}
+                          onClick={() => void handleScanUnregistered()}
+                          className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-[#FF5500] hover:bg-[#ff661a] text-xs font-semibold text-[#111113] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60"
+                        >
+                          <Radar
+                            className={`w-3.5 h-3.5 shrink-0 ${
+                              isScanningUnregistered ? 'animate-spin' : ''
+                            }`}
+                            strokeWidth={2}
+                          />
+                          <span>
+                            {isScanningUnregistered
+                              ? t.collection.addWizard.detectingBtn
+                              : hasScannedOnce
+                                ? t.collection.addWizard.rescanHintBtn
+                                : t.collection.addWizard.detectBtn}
+                          </span>
+                        </button>
+                      </div>
+
+                      {/* Detected Unregistered Candidates */}
+                      <AnimatePresence mode="wait">
+                        {hasScannedOnce && !isScanningUnregistered && (
+                          <motion.div
+                            key={detectedCandidates.length > 0 ? 'found' : 'empty'}
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -4 }}
+                            transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                            className="w-full mt-7 pt-6 border-t border-white/[0.08]"
+                          >
+                            {detectedCandidates.length === 0 ? (
+                              <div
+                                data-testid="add-wizard-not-found"
+                                className="py-5 px-4 border border-white/[0.08] bg-[#111113] text-center space-y-1.5"
+                              >
+                                <p className="text-xs font-medium text-[#E4E4E7]">
+                                  {t.collection.addWizard.notFoundTitle}
+                                </p>
+                                <p className="text-xs text-[#8E8E96] leading-relaxed">
+                                  {t.collection.addWizard.notFoundSub}
+                                </p>
+                              </div>
+                            ) : (
+                              <div className="space-y-3">
+                                <div className="flex items-center justify-between gap-2 text-xs">
+                                  <span className="font-mono text-[#FF5500]">
+                                    {t.collection.addWizard.detectedCount(detectedCandidates.length)}
+                                  </span>
+                                  <span className="text-[#8E8E96]">
+                                    {t.collection.addWizard.selectToContinueHint}
+                                  </span>
+                                </div>
+
+                                <div className="space-y-2">
+                                  {detectedCandidates.map((cand) => {
+                                    const candKey = `${cand.deviceKind}:${cand.eid ?? 'default'}`;
+                                    const candImg = cand.imageUrl || cand.spec?.imageUrl || null;
+                                    const candImgKey = `cand:${candKey}:${candImg ?? ''}`;
+                                    const showCandImg =
+                                      Boolean(candImg) && !failedImages[candImgKey];
+                                    const candBrand = getBrandLabel(
+                                      cand.brand,
+                                      cand.spec?.brand
+                                    );
+                                    const modeLabel = formatModeShort(
+                                      cand.connectionMode,
+                                      cand.bluetoothConnected
+                                    );
+
+                                    return (
+                                      <button
+                                        key={candKey}
+                                        type="button"
+                                        data-testid={`add-wizard-candidate-${cand.deviceKind}`}
+                                        onClick={() => handleSelectDetectedCandidate(cand)}
+                                        className="group w-full flex items-center gap-4 p-3.5 bg-[#111113] hover:bg-[#151519] border border-white/[0.09] hover:border-[#FF5500] text-left active:scale-[0.99] transition-[border-color,background-color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+                                      >
+                                        <div className="w-16 h-16 shrink-0 bg-[#18181B] border border-white/[0.06] flex items-center justify-center p-2">
+                                          {showCandImg && candImg ? (
+                                            <img
+                                              src={candImg}
+                                              alt={cand.displayName}
+                                              referrerPolicy="no-referrer"
+                                              draggable={false}
+                                              onError={() =>
+                                                setFailedImages((prev) => ({
+                                                  ...prev,
+                                                  [candImgKey]: true,
+                                                }))
+                                              }
+                                              className="max-h-full max-w-full object-contain"
+                                            />
+                                          ) : (
+                                            <TopDownMouseSilhouette online={true} size="thumb" />
+                                          )}
+                                        </div>
+
+                                        <div className="flex-1 min-w-0 space-y-1">
+                                          {candBrand && (
+                                            <div className="font-mono text-[10px] tracking-[0.12em] uppercase text-[#8E8E96] truncate">
+                                              {candBrand}
+                                            </div>
+                                          )}
+                                          <div
+                                            title={cand.displayName}
+                                            className="text-sm font-semibold text-[#F4F4F6] truncate group-hover:text-white"
+                                          >
+                                            {cand.displayName}
+                                          </div>
+                                          <div className="flex items-center gap-2 text-[11px] font-mono text-[#A1A1AA]">
+                                            <span className="inline-block w-1.5 h-1.5 bg-[#22C55E] shrink-0" />
+                                            <span>{modeLabel}</span>
+                                          </div>
+                                        </div>
+
+                                        <ChevronRight
+                                          className="w-4 h-4 shrink-0 text-[#71717A] group-hover:text-[#FF5500] transition-colors"
+                                          strokeWidth={1.75}
+                                        />
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
                             )}
-                            {item.maxDpi && (
-                              <span className="font-mono tabular-nums text-[10px] text-[#71717A]">
-                                · {item.maxDpi.toLocaleString('en-US')} DPI
-                              </span>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+
+                    {/* Step 1 Bottom Subtle Text-Only Link */}
+                    <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-center shrink-0">
+                      <button
+                        type="button"
+                        data-testid="add-wizard-view-supported-link"
+                        onClick={() => {
+                          setCatalogBrand('ALL');
+                          setCatalogSearch('');
+                          setWizardView('catalog');
+                        }}
+                        className="border-0 bg-transparent p-0 text-xs text-[#8E8E96] hover:text-[#F4F4F6] hover:underline underline-offset-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                      >
+                        {t.collection.addWizard.viewSupportedLink}
+                      </button>
+                    </div>
+                  </motion.div>
+                ) : wizardView === 'catalog' ? (
+                  <motion.div
+                    key="wizard-catalog"
+                    data-testid="add-wizard-catalog"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                    className="flex-1 flex flex-col overflow-hidden"
+                  >
+                    {/* Search & Dynamic Brand Tabs */}
+                    <div className="px-6 py-3.5 border-b border-white/[0.08] space-y-3 shrink-0">
+                      <div className="relative">
+                        <Search
+                          className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                          strokeWidth={1.75}
+                        />
+                        <input
+                          type="text"
+                          value={catalogSearch}
+                          onChange={(e) => setCatalogSearch(e.target.value)}
+                          placeholder={t.collection.addDialog.searchPlaceholder}
+                          className="w-full pl-9 pr-3 py-2 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-xs text-[#F4F4F6] placeholder:text-[#71717A] focus:outline-none transition-colors"
+                        />
+                      </div>
+
+                      <div className="flex items-center gap-5 overflow-x-auto text-xs font-medium">
+                        {catalogBrands.map((brand) => {
+                          const active = catalogBrand === brand;
+                          return (
+                            <button
+                              key={brand}
+                              type="button"
+                              onClick={() => setCatalogBrand(brand)}
+                              className={`relative py-1.5 whitespace-nowrap transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
+                                active ? 'text-[#FF5500]' : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                              }`}
+                            >
+                              {brand === 'ALL' ? t.collection.addDialog.allBrands : brand}
+                              {active && (
+                                <motion.span
+                                  layoutId="collection-catalog-brand-tab"
+                                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                                  className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#FF5500]"
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Read-only Supported Devices Photo Grid (ZERO "+ Add" buttons) */}
+                    <div className="flex-1 overflow-y-auto subtle-scrollbar p-6">
+                      {filteredCatalog.length === 0 ? (
+                        <div className="py-12 text-center text-xs text-[#8E8E96]">
+                          {t.collection.addDialog.noMatches}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {filteredCatalog.map((item) => {
+                            const itemImg = item.imageUrl || item.spec?.imageUrl || null;
+                            const itemImgKey = `cat:${item.deviceKind}:${itemImg ?? ''}`;
+                            const showItemImg = Boolean(itemImg) && !failedImages[itemImgKey];
+
+                            return (
+                              <button
+                                key={item.deviceKind}
+                                type="button"
+                                data-testid={`add-wizard-catalog-item-${item.deviceKind}`}
+                                onClick={() =>
+                                  setSpecsModalTarget(buildSpecsTargetFromCatalogItem(item))
+                                }
+                                className="group flex flex-col text-left bg-[#111113] hover:bg-[#151519] border border-white/[0.08] hover:border-white/25 transition-[border-color,background-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+                              >
+                                <div className="h-32 w-full bg-[#0D0D10] border-b border-white/[0.06] flex items-center justify-center p-3">
+                                  {showItemImg && itemImg ? (
+                                    <img
+                                      src={itemImg}
+                                      alt={item.displayName}
+                                      referrerPolicy="no-referrer"
+                                      draggable={false}
+                                      onError={() =>
+                                        setFailedImages((prev) => ({
+                                          ...prev,
+                                          [itemImgKey]: true,
+                                        }))
+                                      }
+                                      className="max-h-full max-w-full object-contain transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
+                                    />
+                                  ) : (
+                                    <TopDownMouseSilhouette online={true} size="thumb" />
+                                  )}
+                                </div>
+
+                                <div className="p-3.5 space-y-1.5 flex-1 flex flex-col justify-between">
+                                  <div className="min-w-0 space-y-0.5">
+                                    <div className="font-mono text-[10px] tracking-[0.12em] uppercase text-[#8E8E96] truncate">
+                                      {item.brand}
+                                    </div>
+                                    <div
+                                      title={item.displayName}
+                                      className="text-xs font-semibold text-[#F4F4F6] truncate group-hover:text-white"
+                                    >
+                                      {item.displayName}
+                                    </div>
+                                  </div>
+
+                                  <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2 text-[11px] font-mono">
+                                    <span className="text-[#71717A] truncate">
+                                      {[
+                                        item.sensor,
+                                        item.maxDpi
+                                          ? `${item.maxDpi.toLocaleString('en-US')} DPI`
+                                          : null,
+                                      ]
+                                        .filter(Boolean)
+                                        .join(' · ') || '—'}
+                                    </span>
+                                    <span className="text-[#A1A1AA] group-hover:text-[#FF5500] shrink-0 transition-colors">
+                                      {t.collection.addWizard.catalogViewSpecsHint} →
+                                    </span>
+                                  </div>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Catalog Footer */}
+                    <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-between shrink-0">
+                      <button
+                        type="button"
+                        data-testid="add-wizard-catalog-back-btn"
+                        onClick={() => setWizardView('step1')}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 border border-white/[0.14] hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#E4E4E7] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                        <span>{t.collection.addWizard.catalogBackToStep1}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setShowAddModal(false)}
+                        className="px-4 py-1.5 border border-white/[0.12] hover:border-white/25 text-xs text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
+                      >
+                        {t.collection.addDialog.close}
+                      </button>
+                    </div>
+                  </motion.div>
+                ) : (
+                  /* Step 2: Edition / Color Selection & Registration */
+                  <motion.div
+                    key="wizard-step2"
+                    data-testid="add-wizard-step2"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                    className="flex-1 flex flex-col overflow-hidden"
+                  >
+                    {selectedCandidate && (
+                      <>
+                        {/* Selected Candidate Summary Banner */}
+                        <div className="px-6 py-4 border-b border-white/[0.08] bg-[#141417] flex items-center gap-4 shrink-0">
+                          <div className="w-16 h-16 shrink-0 bg-[#111113] border border-white/[0.08] flex items-center justify-center p-2">
+                            {wizardStep2PreviewImage &&
+                            !failedImages[`step2:${selectedCandidate.deviceKind}:${wizardStep2PreviewImage}`] ? (
+                              <img
+                                src={wizardStep2PreviewImage}
+                                alt={selectedCandidate.displayName}
+                                referrerPolicy="no-referrer"
+                                draggable={false}
+                                onError={() =>
+                                  setFailedImages((prev) => ({
+                                    ...prev,
+                                    [`step2:${selectedCandidate.deviceKind}:${wizardStep2PreviewImage}`]:
+                                      true,
+                                  }))
+                                }
+                                className="max-h-full max-w-full object-contain"
+                              />
+                            ) : (
+                              <TopDownMouseSilhouette
+                                online={true}
+                                size="thumb"
+                                tintHex={selectedWizardPreset?.colorHex}
+                              />
                             )}
                           </div>
-                          <div className="text-sm font-medium text-[#F4F4F6] truncate">
-                            {item.displayName}
+
+                          <div className="min-w-0 flex-1 space-y-1">
+                            {getBrandLabel(
+                              selectedCandidate.brand,
+                              selectedCandidate.spec?.brand
+                            ) && (
+                              <div className="font-mono text-[10px] tracking-[0.12em] uppercase text-[#8E8E96] truncate">
+                                {getBrandLabel(
+                                  selectedCandidate.brand,
+                                  selectedCandidate.spec?.brand
+                                )}
+                              </div>
+                            )}
+                            <div
+                              title={selectedCandidate.displayName}
+                              className="text-sm font-semibold text-[#F4F4F6] truncate"
+                            >
+                              {selectedCandidate.displayName}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                              <span className="text-[#A1A1AA]">
+                                {formatModeShort(
+                                  selectedCandidate.connectionMode,
+                                  selectedCandidate.bluetoothConnected
+                                )}
+                              </span>
+                              {wizardStep2AutoDetected && (
+                                <span className="px-1.5 py-0.5 border border-[#FF5500]/50 bg-[#FF5500]/10 text-[#FF5500]">
+                                  {t.collection.addWizard.step2AutoDetectedBadge}
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
 
-                        {alreadyAdded ? (
-                          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#71717A] shrink-0">
-                            <Check className="w-3.5 h-3.5 text-[#22C55E]" strokeWidth={2} />
-                            <span>{t.collection.addDialog.addedLabel}</span>
-                          </span>
-                        ) : (
+                        {/* Search Bar for 10+ presets */}
+                        {!wizardStep2AutoDetected && wizardCandidatePresets.length >= 10 && (
+                          <div className="px-6 py-3 border-b border-white/[0.08] shrink-0">
+                            <div className="relative">
+                              <Search
+                                className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                                strokeWidth={1.75}
+                              />
+                              <input
+                                type="text"
+                                value={wizardPresetSearch}
+                                onChange={(e) => setWizardPresetSearch(e.target.value)}
+                                placeholder={t.collection.colorPresetDialog.searchPlaceholder}
+                                className="w-full pl-9 pr-3 py-2 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-xs text-[#F4F4F6] placeholder:text-[#71717A] focus:outline-none transition-colors"
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Step 2 Body: Presets Grid or Auto-Detected / Standard Confirmation */}
+                        <div className="flex-1 overflow-y-auto subtle-scrollbar p-6">
+                          {wizardStep2AutoDetected ? (
+                            <div className="py-4 px-4 border border-white/[0.08] bg-[#111113] space-y-1.5">
+                              <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#FF5500]">
+                                {t.collection.addWizard.step2AutoDetectedBadge}
+                              </div>
+                              <div className="text-sm font-medium text-[#F4F4F6]">
+                                {selectedCandidate.editionLabel}
+                              </div>
+                            </div>
+                          ) : wizardCandidatePresets.length === 0 ? (
+                            <div className="py-8 text-center text-xs text-[#A1A1AA] leading-relaxed">
+                              {t.collection.addWizard.step2StandardModelHint}
+                            </div>
+                          ) : filteredWizardPresets.length === 0 ? (
+                            <div className="py-10 text-center text-xs text-[#8E8E96]">
+                              {t.collection.colorPresetDialog.noMatches}
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                              {filteredWizardPresets.map((preset) => {
+                                const isSelected = selectedWizardPreset?.id === preset.id;
+                                const thumbKey = `wiz:${selectedCandidate.deviceKind}:${preset.id}:${preset.imageUrl}`;
+                                const showThumbImg =
+                                  Boolean(preset.imageUrl) && !failedPresetThumbs[thumbKey];
+
+                                return (
+                                  <button
+                                    key={preset.id}
+                                    type="button"
+                                    disabled={isRegistering}
+                                    data-testid={`wizard-preset-option-${preset.id}`}
+                                    onClick={() => setSelectedWizardPreset(preset)}
+                                    className={`group relative flex flex-col text-left border transition-[border-color,background-color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
+                                      isSelected
+                                        ? 'border-[#FF5500] bg-[#FF5500]/[0.07]'
+                                        : 'border-white/[0.08] bg-[#141417] hover:border-white/25 hover:bg-[#1A1A1F]'
+                                    }`}
+                                  >
+                                    {isSelected && (
+                                      <span
+                                        aria-label={t.collection.colorPresetDialog.selectedBadge}
+                                        className="absolute top-2 right-2 w-4 h-4 bg-[#FF5500] text-[#111113] flex items-center justify-center"
+                                      >
+                                        <Check className="w-3 h-3" strokeWidth={2.5} />
+                                      </span>
+                                    )}
+
+                                    <div className="h-24 w-full flex items-center justify-center p-2.5 bg-[#111113]/65">
+                                      {showThumbImg ? (
+                                        <img
+                                          src={preset.imageUrl}
+                                          alt={preset.label}
+                                          referrerPolicy="no-referrer"
+                                          draggable={false}
+                                          onError={() =>
+                                            setFailedPresetThumbs((prev) => ({
+                                              ...prev,
+                                              [thumbKey]: true,
+                                            }))
+                                          }
+                                          className="max-h-full max-w-full object-contain transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
+                                        />
+                                      ) : (
+                                        <TopDownMouseSilhouette
+                                          online={true}
+                                          size="thumb"
+                                          tintHex={preset.colorHex}
+                                        />
+                                      )}
+                                    </div>
+
+                                    <div className="px-3 py-2 flex items-center gap-2 border-t border-white/[0.06]">
+                                      <span
+                                        className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
+                                        style={{ backgroundColor: preset.colorHex }}
+                                        aria-hidden="true"
+                                      />
+                                      <span
+                                        title={preset.label}
+                                        className={`text-xs font-medium truncate ${
+                                          isSelected ? 'text-[#F4F4F6]' : 'text-[#D4D4D8]'
+                                        }`}
+                                      >
+                                        {preset.label}
+                                      </span>
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Step 2 Footer */}
+                        <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-between gap-3 shrink-0">
                           <button
                             type="button"
-                            disabled={isBusy}
-                            onClick={() => void handleAddFromCatalog(item.deviceKind)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 border border-white/20 hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer disabled:opacity-50"
+                            disabled={isRegistering}
+                            onClick={() => setWizardView('step1')}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-white/[0.12] hover:border-white/30 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-50"
                           >
-                            <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                            <span>{t.collection.addDialog.addBtn}</span>
+                            <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                            <span>{t.collection.addWizard.step2BackBtn}</span>
                           </button>
-                        )}
-                      </div>
-                    );
-                  })
+
+                          <button
+                            type="button"
+                            data-testid="add-wizard-register-btn"
+                            disabled={isRegistering}
+                            onClick={() => void handleConfirmRegisterCandidate()}
+                            className="px-5 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-xs font-semibold text-[#111113] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer disabled:opacity-60"
+                          >
+                            {isRegistering
+                              ? t.collection.addWizard.step2RegisteringBtn
+                              : t.collection.addWizard.step2RegisterBtn}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </motion.div>
                 )}
-              </div>
+              </AnimatePresence>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Official Color / Collaboration Preset Picker Modal */}
+      {/* Official Color / Collaboration Preset Picker Modal (for existing cards) */}
       <AnimatePresence>
         {presetPickerDevice && (
           <motion.div
@@ -1487,6 +1981,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   </div>
                   <h3
                     id="collection-color-preset-title"
+                    title={presetPickerDevice.displayName}
                     className="text-base font-semibold tracking-[-0.015em] text-[#F4F4F6] truncate"
                   >
                     {presetPickerDevice.displayName}
@@ -1550,7 +2045,11 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                           disabled={isApplyingPreset}
                           data-testid={`color-preset-option-${preset.id}`}
                           onClick={() =>
-                            void handleSelectPresetImage(presetPickerDevice, preset.imageUrl)
+                            void handleSelectPresetImage(
+                              presetPickerDevice,
+                              preset.imageUrl,
+                              preset.label
+                            )
                           }
                           className={`group relative flex flex-col text-left border transition-[border-color,background-color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
                             isSelected
@@ -1584,8 +2083,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                               />
                             ) : (
                               <TopDownMouseSilhouette
-                                brand={inferBrand(presetPickerDevice)}
-                                deviceKind={presetPickerDevice.deviceKind}
                                 online={true}
                                 size="thumb"
                                 tintHex={preset.colorHex}
@@ -1600,6 +2097,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                               aria-hidden="true"
                             />
                             <span
+                              title={preset.label}
                               className={`text-xs font-medium truncate ${
                                 isSelected ? 'text-[#F4F4F6]' : 'text-[#D4D4D8]'
                               }`}
@@ -1654,6 +2152,17 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Shared Hardware Specs Modal (stacks above wizard if opened from read-only catalog) */}
+      <DeviceSpecsModal
+        open={Boolean(specsModalTarget)}
+        displayName={specsModalTarget?.displayName ?? ''}
+        brand={specsModalTarget?.brand}
+        editionLabel={specsModalTarget?.editionLabel}
+        imageUrl={specsModalTarget?.imageUrl}
+        spec={specsModalTarget?.spec}
+        onClose={() => setSpecsModalTarget(null)}
+      />
     </div>
   );
 };
