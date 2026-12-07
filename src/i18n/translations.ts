@@ -487,6 +487,7 @@ export interface Translations {
     appUpdateError: string;
     telemetryOptInTitle: string;
     deviceInfoTitle: string;
+    mouseModelTitle: string;
     mouseFwTitle: string;
     wiredConnected: string;
     wiredDisconnected: string;
@@ -1452,6 +1453,7 @@ export const translations: Record<Language, Translations> = {
       appUpdateError: '確認に失敗しました',
       telemetryOptInTitle: '匿名データの提供',
       deviceInfoTitle: 'デバイス情報',
+      mouseModelTitle: 'マウス名',
       mouseFwTitle: 'マウス本体ファームウェア',
       wiredConnected: '有線: 接続中',
       wiredDisconnected: '有線: 未接続',
@@ -2491,6 +2493,7 @@ export const translations: Record<Language, Translations> = {
       appUpdateError: 'Check failed',
       telemetryOptInTitle: 'Anonymous Diagnostic Data',
       deviceInfoTitle: 'Device Info',
+      mouseModelTitle: 'Mouse Model',
       mouseFwTitle: 'Mouse Firmware',
       wiredConnected: 'Wired: Connected',
       wiredDisconnected: 'Wired: Disconnected',
