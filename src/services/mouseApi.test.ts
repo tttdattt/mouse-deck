@@ -148,6 +148,36 @@ test('non-Tauri browser fallback supports fetchHubState, fetchTelemetry, and lis
   await mouseApi.setOverlayBatteryHover(false);
 });
 
+test('loadColorPresets fetches /mouse-images/color-presets.json before remote fallback', async () => {
+  const prevFetch = globalThis.fetch;
+  const requested: string[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = String(input);
+    requested.push(url);
+    return {
+      ok: true,
+      text: async () =>
+        JSON.stringify({
+          'lamzu-maya': [
+            {
+              id: 'eid2',
+              label: 'REJECT SPECIAL EDITION',
+              colorHex: '#d4d3e9',
+              imageUrl: '/mouse-images/lamzu-maya-eid2.webp',
+            },
+          ],
+        }),
+    } as Response;
+  }) as typeof fetch;
+  try {
+    const presets = await mouseApi.loadColorPresets();
+    assert.equal(requested[0], '/mouse-images/color-presets.json');
+    assert.equal(presets['lamzu-maya']?.[0]?.label, 'REJECT SPECIAL EDITION');
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
+});
+
 test('Tauri runtime routes all mouseApi commands through window.__TAURI_INTERNALS__.invoke', async () => {
   const calls: Array<{ cmd: string; args?: Record<string, unknown> }> = [];
   const mockState = getInitialHubState();
