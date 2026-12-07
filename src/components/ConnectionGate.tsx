@@ -75,121 +75,170 @@ export interface ConnectionGateProps {
   onRemoveDevice: (deviceKind: string) => Promise<void>;
   onPickImage: (deviceKind: string) => Promise<void>;
   onClearImage: (deviceKind: string) => Promise<void>;
-  onSelectPresetImage?: (
+  onSetPresetImage?: (
     deviceKind: string,
     eid: number | null | undefined,
     presetImageUrl: string | null
   ) => Promise<void>;
 }
 
+function getDeviceCardKey(device: Pick<CollectionDeviceView, 'deviceKind' | 'eid'>): string {
+  return `${device.deviceKind}:${device.eid ?? 'default'}`;
+}
+
 /**
- * Precision top-down SVG mouse silhouette fallback when official image is unavailable or offline.
- * Subtle geometric variation by brand so LAMZU, WLMOUSE, and Attack Shark remain recognizable.
+ * Sculpted top-down gaming mouse SVG fallback (~1:1.72 realistic proportions) when official imagery is unavailable.
  */
 const TopDownMouseSilhouette: React.FC<{
   brand?: string;
   deviceKind: string;
   online: boolean;
-  compact?: boolean;
-}> = ({ brand, deviceKind, online, compact = false }) => {
+  size?: 'hero' | 'normal' | 'compact' | 'thumb';
+  tintHex?: string;
+}> = ({ brand, deviceKind, online, size = 'normal', tintHex }) => {
   const normalized = `${brand ?? ''} ${deviceKind}`.toLowerCase();
   const isWlmouse = normalized.includes('wlmouse') || normalized.includes('beast');
   const isAttackShark = normalized.includes('attack') || normalized.includes('x11');
 
+  const sizeClass =
+    size === 'hero'
+      ? 'h-48 sm:h-56'
+      : size === 'compact'
+        ? 'h-28 sm:h-32'
+        : size === 'thumb'
+          ? 'h-20'
+          : 'h-36 sm:h-44';
+
+  const shellStroke = tintHex
+    ? `${tintHex}`
+    : online
+      ? 'rgba(244, 244, 246, 0.30)'
+      : 'rgba(244, 244, 246, 0.14)';
+
+  const accentStroke = tintHex ? tintHex : online ? '#FF5500' : 'rgba(244, 244, 246, 0.26)';
+
   return (
     <svg
-      viewBox="0 0 120 180"
+      viewBox="0 0 140 190"
       fill="none"
       aria-hidden="true"
-      className={`${compact ? 'h-24' : 'h-32 sm:h-36'} w-auto select-none transition-transform duration-300 ease-out group-hover:-translate-y-1`}
+      className={`${sizeClass} w-auto select-none transition-transform duration-300 ease-out group-hover:-translate-y-1`}
     >
-      {/* Subtle chassis shadow */}
+      {/* Subtle ambient footprint */}
       <ellipse
-        cx="60"
-        cy="94"
-        rx="34"
-        ry="68"
-        fill={online ? 'rgba(255, 85, 0, 0.04)' : 'rgba(255, 255, 255, 0.02)'}
+        cx="70"
+        cy="98"
+        rx="50"
+        ry="78"
+        fill={
+          tintHex
+            ? 'rgba(255, 255, 255, 0.03)'
+            : online
+              ? 'rgba(255, 85, 0, 0.045)'
+              : 'rgba(255, 255, 255, 0.018)'
+        }
       />
 
-      {/* Outer top-down mouse shell */}
+      {/* Sculpted outer mouse shell with realistic width, ergonomic waist, and rounded palm */}
       {isAttackShark ? (
         <path
-          d="M60 16C40 16 28 32 27 56C26 76 29 94 28 114C27 142 39 164 60 164C81 164 93 142 92 114C91 94 94 76 93 56C92 32 80 16 60 16Z"
-          fill="#1B1B1F"
-          stroke={online ? 'rgba(244, 244, 246, 0.28)' : 'rgba(244, 244, 246, 0.14)'}
-          strokeWidth="1.5"
+          d="M70 15C44 15 26 30 24 58C23 76 28 92 26 112C24 146 39 175 70 175C101 175 116 146 114 112C112 92 117 76 116 58C114 30 96 15 70 15Z"
+          fill="#1D1D22"
+          stroke={shellStroke}
+          strokeOpacity={tintHex ? 0.65 : 1}
+          strokeWidth="1.6"
         />
       ) : (
         <path
-          d="M60 16C39 16 28 31 28 54C28 74 30 92 29 112C28 141 40 164 60 164C80 164 92 141 91 112C90 92 92 74 92 54C92 31 81 16 60 16Z"
-          fill="#1B1B1F"
-          stroke={online ? 'rgba(244, 244, 246, 0.28)' : 'rgba(244, 244, 246, 0.14)'}
-          strokeWidth="1.5"
+          d="M70 15C45 15 27 30 25 57C24 75 28 91 27 110C25 144 40 175 70 175C100 175 115 144 113 110C112 91 116 75 115 57C113 30 95 15 70 15Z"
+          fill="#1D1D22"
+          stroke={shellStroke}
+          strokeOpacity={tintHex ? 0.65 : 1}
+          strokeWidth="1.6"
         />
       )}
 
-      {/* Left/Right primary button split */}
+      {/* Subtle inner contour highlight */}
+      <path
+        d="M70 21C49 21 34 34 32 58C31 74 34 90 33 109C32 139 45 168 70 168C95 168 108 139 107 109C106 90 109 74 108 58C106 34 91 21 70 21Z"
+        fill={tintHex ? tintHex : 'none'}
+        fillOpacity={tintHex ? 0.08 : 0}
+        stroke="rgba(255, 255, 255, 0.06)"
+        strokeWidth="1"
+      />
+
+      {/* Primary M1 / M2 split & deck seam */}
       <line
-        x1="60"
-        y1="17"
-        x2="60"
-        y2="68"
-        stroke="rgba(244, 244, 246, 0.18)"
-        strokeWidth="1.2"
+        x1="70"
+        y1="16"
+        x2="70"
+        y2="74"
+        stroke="rgba(244, 244, 246, 0.20)"
+        strokeWidth="1.25"
       />
       <path
-        d="M29 68C41 65 79 65 91 68"
+        d="M26 73C44 68 96 68 114 73"
         stroke="rgba(244, 244, 246, 0.14)"
         strokeWidth="1.2"
       />
 
-      {/* Scroll wheel */}
+      {/* Scroll wheel well & wheel */}
       <rect
-        x="55.5"
-        y="34"
+        x="63"
+        y="33"
+        width="14"
+        height="29"
+        rx="6.5"
+        fill="#111113"
+        stroke="rgba(244, 244, 246, 0.16)"
+        strokeWidth="1"
+      />
+      <rect
+        x="65.5"
+        y="36.5"
         width="9"
         height="22"
-        rx="4"
-        fill="#111113"
-        stroke={online ? '#FF5500' : 'rgba(244, 244, 246, 0.28)'}
+        rx="4.2"
+        fill="#18181B"
+        stroke={accentStroke}
         strokeWidth="1.35"
       />
       <line
-        x1="60"
-        y1="38"
-        x2="60"
-        y2="52"
-        stroke={online ? '#FF5500' : 'rgba(244, 244, 246, 0.22)'}
-        strokeWidth="1"
-        strokeDasharray="2 2"
+        x1="70"
+        y1="40.5"
+        x2="70"
+        y2="54.5"
+        stroke={accentStroke}
+        strokeWidth="1.1"
+        strokeDasharray="2 2.2"
       />
 
-      {/* Left side buttons */}
-      <rect x="25.5" y="72" width="2.5" height="14" rx="1" fill="rgba(244, 244, 246, 0.35)" />
-      <rect x="25.5" y="90" width="2.5" height="14" rx="1" fill="rgba(244, 244, 246, 0.35)" />
+      {/* Recessed left side thumb buttons */}
+      <rect x="22.5" y="76" width="3" height="16" rx="1.4" fill="rgba(244, 244, 246, 0.34)" />
+      <rect x="22.5" y="96" width="3" height="16" rx="1.4" fill="rgba(244, 244, 246, 0.34)" />
 
       {/* Brand-distinct palm detail */}
       {isWlmouse ? (
-        /* Magnesium skeletal cutout geometry for WLMOUSE Beast X */
-        <g stroke="rgba(244, 244, 246, 0.18)" strokeWidth="1.15">
-          <path d="M44 96L60 84L76 96L60 108Z" fill="#111113" />
-          <path d="M41 118L60 106L79 118L60 132Z" fill="#111113" />
-          <path d="M47 140L60 132L73 140L60 150Z" fill="#111113" />
+        /* Magnesium geometric cutouts for WLMOUSE Beast X */
+        <g stroke="rgba(244, 244, 246, 0.20)" strokeWidth="1.15">
+          <path d="M49 102L70 88L91 102L70 116Z" fill="#111113" />
+          <path d="M45 126L70 112L95 126L70 142Z" fill="#111113" />
+          <path d="M53 149L70 140L87 149L70 160Z" fill="#111113" />
         </g>
       ) : (
-        /* Minimal precision ridge & emblem line */
+        /* Sculpted rear hump arc & subtle emblem dot */
         <>
           <path
-            d="M46 124C52 128 68 128 74 124"
-            stroke="rgba(244, 244, 246, 0.14)"
-            strokeWidth="1.1"
+            d="M49 131C58 136 82 136 91 131"
+            stroke="rgba(244, 244, 246, 0.15)"
+            strokeWidth="1.2"
+            strokeLinecap="round"
           />
           <circle
-            cx="60"
-            cy="138"
-            r="2.2"
-            fill={online ? '#FF5500' : 'rgba(244, 244, 246, 0.2)'}
+            cx="70"
+            cy="147"
+            r="2.6"
+            fill={accentStroke}
           />
         </>
       )}
@@ -220,16 +269,22 @@ function inferBrand(device: Pick<CollectionDeviceView, 'brand' | 'displayName' |
   return 'MOUSE';
 }
 
-function shouldShowColorPresetPicker(
+/**
+ * Show official color / collaboration presets ONLY when:
+ * 1) The model has >= 2 presets in color-presets.json, AND
+ * 2) Hardware EID cannot uniquely identify the edition (all WLMOUSE models always allow it;
+ *    LAMZU and other models allow it only when device.eid == null).
+ */
+function canChooseColorPreset(
   device: CollectionDeviceView,
-  presets: ColorPresetItem[] | undefined
+  presetsMap: Record<string, ColorPresetItem[]>
 ): boolean {
-  if (!presets || presets.length <= 1) return false;
-  const isWlmouse =
-    device.deviceKind.startsWith('wlmouse-') ||
-    (device.brand ?? '').toLowerCase().includes('wlmouse');
+  const presets = presetsMap[device.deviceKind];
+  if (!presets || presets.length < 2) return false;
+  const brand = inferBrand(device).toLowerCase();
+  const kind = device.deviceKind.toLowerCase();
+  const isWlmouse = brand.includes('wlmouse') || kind.startsWith('wlmouse');
   if (isWlmouse) return true;
-  // For non-WLMOUSE models (e.g. LAMZU Aurora), hide when hardware EID uniquely identifies the edition
   return device.eid == null;
 }
 
@@ -245,26 +300,25 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   onRemoveDevice,
   onPickImage,
   onClearImage,
-  onSelectPresetImage,
+  onSetPresetImage,
 }) => {
   const { lang, setLang, t } = useI18n();
 
   const [isRescanning, setIsRescanning] = useState(false);
   const [isSelecting, setIsSelecting] = useState(false);
-  const [openMenuKind, setOpenMenuKind] = useState<string | null>(null);
+  const [openMenuKey, setOpenMenuKey] = useState<string | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [failedPresetThumbs, setFailedPresetThumbs] = useState<Record<string, boolean>>({});
+  const [colorPresetsMap, setColorPresetsMap] = useState<Record<string, ColorPresetItem[]>>({});
 
   // Modals
   const [confirmSwitchDevice, setConfirmSwitchDevice] = useState<CollectionDeviceView | null>(null);
-  const [offlineWaitKind, setOfflineWaitKind] = useState<string | null>(null);
+  const [offlineWaitKey, setOfflineWaitKey] = useState<string | null>(null);
   const [confirmRemoveDevice, setConfirmRemoveDevice] = useState<CollectionDeviceView | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [colorPresetDevice, setColorPresetDevice] = useState<CollectionDeviceView | null>(null);
-  const [colorPresetsByKind, setColorPresetsByKind] = useState<Record<string, ColorPresetItem[]>>(
-    {}
-  );
+  const [presetPickerDeviceKey, setPresetPickerDeviceKey] = useState<string | null>(null);
   const [presetSearch, setPresetSearch] = useState<string>('');
-  const [applyingPresetUrl, setApplyingPresetUrl] = useState<string | null>(null);
+  const [isApplyingPreset, setIsApplyingPreset] = useState<boolean>(false);
 
   // Add Device modal filters
   const [catalogBrand, setCatalogBrand] = useState<string>('ALL');
@@ -273,14 +327,19 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
 
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Load official color / edition presets manifest once
+  // Load official color/edition presets once on mount
   useEffect(() => {
     let cancelled = false;
-    void mouseApi.loadColorPresets().then((map) => {
-      if (!cancelled && map) {
-        setColorPresetsByKind(map);
-      }
-    });
+    void mouseApi
+      .loadColorPresets()
+      .then((map) => {
+        if (!cancelled && map && typeof map === 'object') {
+          setColorPresetsMap(map);
+        }
+      })
+      .catch(() => {
+        // Ignore preset fetch errors gracefully
+      });
     return () => {
       cancelled = true;
     };
@@ -303,21 +362,45 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   }, [allDevices, hideOffline]);
 
   const offlineWaitDevice = useMemo(
-    () => (offlineWaitKind ? allDevices.find((d) => d.deviceKind === offlineWaitKind) ?? null : null),
-    [allDevices, offlineWaitKind]
+    () =>
+      offlineWaitKey
+        ? allDevices.find((d) => getDeviceCardKey(d) === offlineWaitKey) ?? null
+        : null,
+    [allDevices, offlineWaitKey]
   );
+
+  const presetPickerDevice = useMemo(
+    () =>
+      presetPickerDeviceKey
+        ? allDevices.find((d) => getDeviceCardKey(d) === presetPickerDeviceKey) ?? null
+        : null,
+    [allDevices, presetPickerDeviceKey]
+  );
+
+  const activeDevicePresets = useMemo(() => {
+    if (!presetPickerDevice) return [];
+    return colorPresetsMap[presetPickerDevice.deviceKind] ?? [];
+  }, [presetPickerDevice, colorPresetsMap]);
+
+  const filteredDevicePresets = useMemo(() => {
+    const q = presetSearch.trim().toLowerCase();
+    if (!q) return activeDevicePresets;
+    return activeDevicePresets.filter((item) =>
+      `${item.label} ${item.id}`.toLowerCase().includes(q)
+    );
+  }, [activeDevicePresets, presetSearch]);
 
   // Close card menu on outside click or Escape
   useEffect(() => {
-    if (!openMenuKind) return;
+    if (!openMenuKey) return;
     const handlePointerDown = (e: MouseEvent) => {
       const target = e.target as Node | null;
       if (menuContainerRef.current && target && !menuContainerRef.current.contains(target)) {
-        setOpenMenuKind(null);
+        setOpenMenuKey(null);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenMenuKind(null);
+      if (e.key === 'Escape') setOpenMenuKey(null);
     };
     document.addEventListener('mousedown', handlePointerDown);
     window.addEventListener('keydown', handleKeyDown);
@@ -325,30 +408,37 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
       document.removeEventListener('mousedown', handlePointerDown);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [openMenuKind]);
+  }, [openMenuKey]);
 
   // Escape closes active modal
   useEffect(() => {
     if (
       !confirmSwitchDevice &&
-      !offlineWaitKind &&
+      !offlineWaitKey &&
       !confirmRemoveDevice &&
       !showAddModal &&
-      !colorPresetDevice
-    )
+      !presetPickerDeviceKey
+    ) {
       return;
+    }
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setConfirmSwitchDevice(null);
-        setOfflineWaitKind(null);
+        setOfflineWaitKey(null);
         setConfirmRemoveDevice(null);
         setShowAddModal(false);
-        setColorPresetDevice(null);
+        setPresetPickerDeviceKey(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [confirmSwitchDevice, offlineWaitKind, confirmRemoveDevice, showAddModal, colorPresetDevice]);
+  }, [
+    confirmSwitchDevice,
+    offlineWaitKey,
+    confirmRemoveDevice,
+    showAddModal,
+    presetPickerDeviceKey,
+  ]);
 
   const handleRescan = async () => {
     if (isRescanning) return;
@@ -361,16 +451,16 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   };
 
   const handleCardClick = (device: CollectionDeviceView) => {
-    const cardKey = `${device.deviceKind}:${device.eid ?? 'default'}`;
-    if (openMenuKind === cardKey) {
-      setOpenMenuKind(null);
+    const cardKey = getDeviceCardKey(device);
+    if (openMenuKey === cardKey) {
+      setOpenMenuKey(null);
       return;
     }
-    setOpenMenuKind(null);
+    setOpenMenuKey(null);
     if (device.online) {
       setConfirmSwitchDevice(device);
     } else {
-      setOfflineWaitKind(device.deviceKind);
+      setOfflineWaitKey(cardKey);
     }
   };
 
@@ -380,7 +470,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
     try {
       await onSelectDevice(deviceKind);
       setConfirmSwitchDevice(null);
-      setOfflineWaitKind(null);
+      setOfflineWaitKey(null);
     } finally {
       setIsSelecting(false);
     }
@@ -393,6 +483,39 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
     await onRemoveDevice(targetKind);
   };
 
+  const handleResetDeviceImage = async (device: CollectionDeviceView) => {
+    const hasCustom = Boolean(device.customImageDataUrl || device.hasCustomImage);
+    const hasPreset = Boolean(device.presetImageUrl);
+    if (hasCustom) {
+      await onClearImage(device.deviceKind);
+    }
+    if (hasPreset) {
+      if (onSetPresetImage) {
+        await onSetPresetImage(device.deviceKind, device.eid, null);
+      } else {
+        await mouseApi.setCollectionDevicePresetImage(device.deviceKind, device.eid, null);
+      }
+    }
+  };
+
+  const handleSelectPresetImage = async (
+    device: CollectionDeviceView,
+    presetImageUrl: string | null
+  ) => {
+    if (isApplyingPreset) return;
+    setIsApplyingPreset(true);
+    try {
+      if (onSetPresetImage) {
+        await onSetPresetImage(device.deviceKind, device.eid, presetImageUrl);
+      } else {
+        await mouseApi.setCollectionDevicePresetImage(device.deviceKind, device.eid, presetImageUrl);
+      }
+      setPresetPickerDeviceKey(null);
+    } finally {
+      setIsApplyingPreset(false);
+    }
+  };
+
   const handleAddFromCatalog = async (deviceKind: string) => {
     setAddingKind(deviceKind);
     try {
@@ -401,38 +524,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
       setAddingKind(null);
     }
   };
-
-  const handleSelectColorPreset = async (
-    device: CollectionDeviceView,
-    presetImageUrl: string | null
-  ) => {
-    setApplyingPresetUrl(presetImageUrl ?? '__reset__');
-    try {
-      if (onSelectPresetImage) {
-        await onSelectPresetImage(device.deviceKind, device.eid, presetImageUrl);
-      } else {
-        await mouseApi.setCollectionDevicePresetImage(
-          device.deviceKind,
-          device.eid,
-          presetImageUrl
-        );
-      }
-      setColorPresetDevice(null);
-    } finally {
-      setApplyingPresetUrl(null);
-    }
-  };
-
-  const activePresetList: ColorPresetItem[] = useMemo(() => {
-    if (!colorPresetDevice) return [];
-    const list = colorPresetsByKind[colorPresetDevice.deviceKind] ?? [];
-    const q = presetSearch.trim().toLowerCase();
-    if (!q) return list;
-    return list.filter(
-      (item) =>
-        item.label.toLowerCase().includes(q) || item.id.toLowerCase().includes(q)
-    );
-  }, [colorPresetDevice, colorPresetsByKind, presetSearch]);
 
   // Catalog filtering
   const catalogItems: SupportedDeviceCatalogItem[] = useMemo(
@@ -457,19 +548,19 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
     });
   }, [catalogItems, catalogBrand, catalogSearch]);
 
-  // Dynamic grid & card density based on count
+  // Dynamic portrait-friendly grid & card density based on count
   const count = visibleDevices.length;
   const isSingleHero = count === 1;
   const isCompactGrid = count >= 6;
   const gridClass = isSingleHero
-    ? 'grid-cols-1 max-w-[520px] mx-auto w-full'
+    ? 'grid-cols-1 max-w-[356px] mx-auto w-full'
     : count === 2
-      ? 'grid-cols-1 md:grid-cols-2 max-w-[960px] mx-auto w-full gap-5'
+      ? 'grid-cols-1 sm:grid-cols-2 max-w-[740px] mx-auto w-full gap-5'
       : count <= 3
-        ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 w-full gap-5'
+        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-[1120px] mx-auto w-full gap-5'
         : count <= 5
-          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 w-full gap-4'
-          : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 w-full gap-4';
+          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-[1120px] mx-auto w-full gap-4'
+          : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 w-full gap-4';
 
   const getStatusDisplay = (device: CollectionDeviceView) => {
     if (!device.online) {
@@ -697,16 +788,21 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             className={`grid ${gridClass} content-start`}
           >
             {visibleDevices.map((device, index) => {
+              const cardKey = getDeviceCardKey(device);
               const brandLabel = inferBrand(device);
-              const cardKey = `${device.deviceKind}:${device.eid ?? 'default'}`;
               const status = getStatusDisplay(device);
               const batteryPct = getBatteryDisplayPct(device);
               const barColor = getBatteryBarColor(batteryPct, device.online, device.isCharging);
-              const imageSrc = device.customImageDataUrl || device.imageUrl || null;
+              const imageSrc =
+                device.customImageDataUrl || device.presetImageUrl || device.imageUrl || null;
               const imageKey = `${cardKey}:${imageSrc ?? ''}`;
               const showImage = Boolean(imageSrc) && !failedImages[imageKey];
-              const isMenuOpen = openMenuKind === cardKey;
+              const isMenuOpen = openMenuKey === cardKey;
               const applyOfflineMute = !device.online && grayOffline;
+              const showPresetOption = canChooseColorPreset(device, colorPresetsMap);
+              const hasResettableImage = Boolean(
+                device.customImageDataUrl || device.hasCustomImage || device.presetImageUrl
+              );
 
               return (
                 <motion.div
@@ -772,7 +868,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                         aria-haspopup="menu"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setOpenMenuKind((prev) => (prev === cardKey ? null : cardKey));
+                          setOpenMenuKey((prev) => (prev === cardKey ? null : cardKey));
                         }}
                         className="p-1.5 -mr-1.5 text-[#71717A] hover:text-[#F4F4F6] active:scale-[0.94] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                       >
@@ -789,13 +885,13 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                             exit={{ opacity: 0, scale: 0.96, y: -4 }}
                             transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
                             style={{ transformOrigin: 'top right' }}
-                            className="absolute right-0 top-full mt-1 z-30 w-52 bg-[#141417] border border-white/[0.14] py-1 shadow-2xl"
+                            className="absolute right-0 top-full mt-1 z-30 w-56 bg-[#141417] border border-white/[0.14] py-1 shadow-2xl"
                           >
                             <button
                               type="button"
                               role="menuitem"
                               onClick={() => {
-                                setOpenMenuKind(null);
+                                setOpenMenuKey(null);
                                 void onSetFavorite(device.isFavorite ? null : device.deviceKind);
                               }}
                               className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
@@ -813,26 +909,20 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                               </span>
                             </button>
 
-                            {shouldShowColorPresetPicker(
-                              device,
-                              colorPresetsByKind[device.deviceKind]
-                            ) && (
+                            {showPresetOption && (
                               <button
                                 type="button"
                                 role="menuitem"
-                                data-testid={`collection-menu-preset-${device.deviceKind}`}
+                                data-testid={`collection-preset-menu-item-${device.deviceKind}`}
                                 onClick={() => {
-                                  setOpenMenuKind(null);
+                                  setOpenMenuKey(null);
                                   setPresetSearch('');
-                                  setColorPresetDevice(device);
+                                  setPresetPickerDeviceKey(cardKey);
                                 }}
                                 className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
                               >
-                                <Palette
-                                  className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]"
-                                  strokeWidth={1.75}
-                                />
-                                <span>{t.collection.menuChoosePresetColor}</span>
+                                <Palette className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />
+                                <span>{t.collection.menuChooseColorPreset}</span>
                               </button>
                             )}
 
@@ -840,7 +930,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                               type="button"
                               role="menuitem"
                               onClick={() => {
-                                setOpenMenuKind(null);
+                                setOpenMenuKey(null);
                                 void onPickImage(device.deviceKind);
                               }}
                               className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
@@ -849,13 +939,13 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                               <span>{t.collection.menuChangeImage}</span>
                             </button>
 
-                            {(device.customImageDataUrl || device.hasCustomImage) && (
+                            {hasResettableImage && (
                               <button
                                 type="button"
                                 role="menuitem"
                                 onClick={() => {
-                                  setOpenMenuKind(null);
-                                  void onClearImage(device.deviceKind);
+                                  setOpenMenuKey(null);
+                                  void handleResetDeviceImage(device);
                                 }}
                                 className="w-full px-3.5 py-2 text-left text-xs text-[#A1A1AA] hover:bg-white/[0.06] hover:text-[#F4F4F6] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
                               >
@@ -870,7 +960,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                               type="button"
                               role="menuitem"
                               onClick={() => {
-                                setOpenMenuKind(null);
+                                setOpenMenuKey(null);
                                 setConfirmRemoveDevice(device);
                               }}
                               className="w-full px-3.5 py-2 text-left text-xs text-[#F87171] hover:bg-[#EF4444]/10 flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
@@ -888,18 +978,21 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   <div
                     className={`flex items-center justify-center ${
                       isSingleHero
-                        ? 'h-56 sm:h-64 px-8 py-6'
+                        ? 'h-64 sm:h-72 px-6 py-6'
                         : isCompactGrid
-                          ? 'h-32 px-4 py-3'
-                          : count <= 3
-                            ? 'h-48 sm:h-52 px-6 py-5'
-                            : 'h-40 sm:h-44 px-5 py-4'
+                          ? 'h-40 sm:h-44 px-4 py-3.5'
+                          : count === 2
+                            ? 'h-56 sm:h-64 px-5 py-5'
+                            : count <= 3
+                              ? 'h-52 sm:h-60 px-5 py-5'
+                              : 'h-48 sm:h-52 px-4 py-4'
                     }`}
                   >
                     {showImage && imageSrc ? (
                       <img
                         src={imageSrc}
                         alt={device.displayName}
+                        referrerPolicy="no-referrer"
                         draggable={false}
                         onError={() =>
                           setFailedImages((prev) => ({
@@ -914,7 +1007,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                         brand={brandLabel}
                         deviceKind={device.deviceKind}
                         online={device.online}
-                        compact={isCompactGrid}
+                        size={isSingleHero ? 'hero' : isCompactGrid ? 'compact' : 'normal'}
                       />
                     )}
                   </div>
@@ -1062,7 +1155,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-            onClick={() => setOfflineWaitKind(null)}
+            onClick={() => setOfflineWaitKey(null)}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 py-6"
           >
             <motion.div
@@ -1108,7 +1201,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                 <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/[0.08]">
                   <button
                     type="button"
-                    onClick={() => setOfflineWaitKind(null)}
+                    onClick={() => setOfflineWaitKey(null)}
                     className="px-4 py-2 border border-white/[0.12] hover:border-white/25 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
                   >
                     {t.collection.offlineDialog.cancel}
@@ -1359,19 +1452,20 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
           </motion.div>
         )}
       </AnimatePresence>
-      {/* Official Color / Edition Preset Picker Modal */}
+
+      {/* Official Color / Collaboration Preset Picker Modal */}
       <AnimatePresence>
-        {colorPresetDevice && (
+        {presetPickerDevice && (
           <motion.div
-            key="collection-preset-backdrop"
+            key="collection-color-preset-backdrop"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="collection-preset-title"
+            aria-labelledby="collection-color-preset-title"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-            onClick={() => !applyingPresetUrl && setColorPresetDevice(null)}
+            onClick={() => !isApplyingPreset && setPresetPickerDeviceKey(null)}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 py-6"
           >
             <motion.div
@@ -1381,26 +1475,21 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[680px] max-h-[84vh] flex flex-col bg-[#18181B] border border-white/[0.12] overflow-hidden"
+              className="w-full max-w-[600px] max-h-[84vh] flex flex-col bg-[#18181B] border border-white/[0.12] overflow-hidden"
             >
-              <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
-              <div className="px-6 pt-5 pb-4 border-b border-white/[0.08] flex items-start justify-between gap-4">
+              <div className="h-[2px] w-full bg-[#FF5500] shrink-0" aria-hidden="true" />
+
+              {/* Header */}
+              <div className="px-6 pt-5 pb-4 border-b border-white/[0.08] flex items-start justify-between gap-4 shrink-0">
                 <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2.5">
-                    <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#FF5500]">
-                      {t.collection.colorPresetDialog.kicker}
-                    </span>
-                    <span className="font-mono tabular-nums text-[11px] text-[#71717A]">
-                      {t.collection.colorPresetDialog.countLabel(
-                        (colorPresetsByKind[colorPresetDevice.deviceKind] ?? []).length
-                      )}
-                    </span>
+                  <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#FF5500]">
+                    {t.collection.colorPresetDialog.kicker}
                   </div>
                   <h3
-                    id="collection-preset-title"
+                    id="collection-color-preset-title"
                     className="text-base font-semibold tracking-[-0.015em] text-[#F4F4F6] truncate"
                   >
-                    {t.collection.colorPresetDialog.title(colorPresetDevice.displayName)}
+                    {presetPickerDevice.displayName}
                   </h3>
                   <p className="text-xs text-[#8E8E96]">
                     {t.collection.colorPresetDialog.subtitle}
@@ -1409,15 +1498,16 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                 <button
                   type="button"
                   aria-label={t.collection.colorPresetDialog.close}
-                  onClick={() => setColorPresetDevice(null)}
+                  onClick={() => !isApplyingPreset && setPresetPickerDeviceKey(null)}
                   className="p-1 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" strokeWidth={1.75} />
                 </button>
               </div>
 
-              {(colorPresetsByKind[colorPresetDevice.deviceKind] ?? []).length >= 10 && (
-                <div className="px-6 py-3 border-b border-white/[0.08]">
+              {/* Search bar (shown automatically when 10+ presets exist) */}
+              {activeDevicePresets.length >= 10 && (
+                <div className="px-6 py-3.5 border-b border-white/[0.08] shrink-0">
                   <div className="relative">
                     <Search
                       className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -1434,62 +1524,87 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                 </div>
               )}
 
-              <div className="flex-1 overflow-y-auto p-5">
-                {activePresetList.length === 0 ? (
+              {/* Presets Grid */}
+              <div className="flex-1 overflow-y-auto subtle-scrollbar p-6">
+                {filteredDevicePresets.length === 0 ? (
                   <div className="py-12 text-center text-xs text-[#8E8E96]">
                     {t.collection.colorPresetDialog.noMatches}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                    {activePresetList.map((preset) => {
-                      const currentUrl =
-                        colorPresetDevice.presetImageUrl || colorPresetDevice.imageUrl || '';
-                      const isSelected = currentUrl === preset.imageUrl;
-                      const isApplying = applyingPresetUrl === preset.imageUrl;
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {filteredDevicePresets.map((preset) => {
+                      const isSelected =
+                        presetPickerDevice.presetImageUrl === preset.imageUrl ||
+                        (!presetPickerDevice.presetImageUrl &&
+                          !presetPickerDevice.customImageDataUrl &&
+                          !presetPickerDevice.hasCustomImage &&
+                          presetPickerDevice.imageUrl === preset.imageUrl);
+                      const thumbKey = `${getDeviceCardKey(presetPickerDevice)}:${preset.id}:${preset.imageUrl}`;
+                      const showThumbImg =
+                        Boolean(preset.imageUrl) && !failedPresetThumbs[thumbKey];
+
                       return (
                         <button
                           key={preset.id}
                           type="button"
-                          disabled={Boolean(applyingPresetUrl)}
-                          data-testid={`color-preset-item-${preset.id}`}
+                          disabled={isApplyingPreset}
+                          data-testid={`color-preset-option-${preset.id}`}
                           onClick={() =>
-                            void handleSelectColorPreset(colorPresetDevice, preset.imageUrl)
+                            void handleSelectPresetImage(presetPickerDevice, preset.imageUrl)
                           }
-                          className={`group relative flex flex-col bg-[#111113] border p-2.5 text-left transition-[border-color,background-color,transform] duration-150 cursor-pointer active:scale-[0.98] disabled:opacity-60 focus-visible:outline-none focus-visible:border-[#FF5500] ${
+                          className={`group relative flex flex-col text-left border transition-[border-color,background-color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
                             isSelected
-                              ? 'border-[#FF5500] bg-[#1C1917]'
-                              : 'border-white/[0.08] hover:border-white/30 hover:bg-[#16161A]'
+                              ? 'border-[#FF5500] bg-[#FF5500]/[0.07]'
+                              : 'border-white/[0.08] bg-[#141417] hover:border-white/25 hover:bg-[#1A1A1F]'
                           }`}
                         >
                           {isSelected && (
-                            <span className="absolute top-2 right-2 w-4 h-4 bg-[#FF5500] text-[#111113] flex items-center justify-center">
+                            <span
+                              aria-label={t.collection.colorPresetDialog.selectedBadge}
+                              className="absolute top-2 right-2 w-4 h-4 bg-[#FF5500] text-[#111113] flex items-center justify-center"
+                            >
                               <Check className="w-3 h-3" strokeWidth={2.5} />
                             </span>
                           )}
-                          <div className="h-24 w-full flex items-center justify-center p-1.5">
-                            <img
-                              src={preset.imageUrl}
-                              alt={preset.label}
-                              loading="lazy"
-                              draggable={false}
-                              className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-105"
-                            />
+
+                          <div className="h-28 w-full flex items-center justify-center p-3 bg-[#111113]/65">
+                            {showThumbImg ? (
+                              <img
+                                src={preset.imageUrl}
+                                alt={preset.label}
+                                referrerPolicy="no-referrer"
+                                draggable={false}
+                                onError={() =>
+                                  setFailedPresetThumbs((prev) => ({
+                                    ...prev,
+                                    [thumbKey]: true,
+                                  }))
+                                }
+                                className="max-h-full max-w-full object-contain transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
+                              />
+                            ) : (
+                              <TopDownMouseSilhouette
+                                brand={inferBrand(presetPickerDevice)}
+                                deviceKind={presetPickerDevice.deviceKind}
+                                online={true}
+                                size="thumb"
+                                tintHex={preset.colorHex}
+                              />
+                            )}
                           </div>
-                          <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center gap-1.5 min-w-0">
+
+                          <div className="px-3 py-2.5 flex items-center gap-2 border-t border-white/[0.06]">
                             <span
-                              className="w-2.5 h-2.5 rounded-full border border-white/20 shrink-0"
-                              style={{ backgroundColor: preset.colorHex || '#71717A' }}
+                              className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
+                              style={{ backgroundColor: preset.colorHex }}
                               aria-hidden="true"
                             />
                             <span
-                              title={preset.label}
-                              className={`text-[11px] truncate ${
-                                isSelected
-                                  ? 'text-[#F4F4F6] font-medium'
-                                  : 'text-[#A1A1AA] group-hover:text-[#F4F4F6]'
+                              className={`text-xs font-medium truncate ${
+                                isSelected ? 'text-[#F4F4F6]' : 'text-[#D4D4D8]'
                               }`}
                             >
-                              {isApplying ? '...' : preset.label}
+                              {preset.label}
                             </span>
                           </div>
                         </button>
@@ -1499,21 +1614,38 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                 )}
               </div>
 
-              <div className="px-6 py-3.5 border-t border-white/[0.08] flex items-center justify-between gap-3 bg-[#141417]">
+              {/* Footer */}
+              <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-between gap-3 shrink-0">
                 <button
                   type="button"
-                  disabled={Boolean(applyingPresetUrl) || !colorPresetDevice.presetImageUrl}
                   data-testid="color-preset-reset-btn"
-                  onClick={() => void handleSelectColorPreset(colorPresetDevice, null)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/[0.12] hover:border-white/30 text-xs text-[#A1A1AA] hover:text-[#F4F4F6] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  disabled={
+                    isApplyingPreset ||
+                    !(
+                      presetPickerDevice.presetImageUrl ||
+                      presetPickerDevice.customImageDataUrl ||
+                      presetPickerDevice.hasCustomImage
+                    )
+                  }
+                  onClick={() => {
+                    if (isApplyingPreset) return;
+                    setIsApplyingPreset(true);
+                    void handleResetDeviceImage(presetPickerDevice).finally(() => {
+                      setIsApplyingPreset(false);
+                      setPresetPickerDeviceKey(null);
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/[0.12] hover:border-white/30 text-xs text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                 >
                   <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                  <span>{t.collection.colorPresetDialog.resetDefaultBtn}</span>
+                  <span>{t.collection.colorPresetDialog.resetToDefault}</span>
                 </button>
+
                 <button
                   type="button"
-                  onClick={() => setColorPresetDevice(null)}
-                  className="px-4 py-1.5 border border-white/[0.12] hover:border-white/30 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                  disabled={isApplyingPreset}
+                  onClick={() => setPresetPickerDeviceKey(null)}
+                  className="px-4 py-1.5 border border-white/20 hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
                 >
                   {t.collection.colorPresetDialog.close}
                 </button>

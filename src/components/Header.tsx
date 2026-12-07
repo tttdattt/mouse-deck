@@ -208,11 +208,11 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 data-testid="header-back-to-collection-btn"
                 onClick={onReturnToCollection}
-                title={t.header.backToCollection}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-white/[0.12] hover:border-[#FF5500] text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+                aria-label={t.header.backToCollectionTooltip}
+                title={t.header.backToCollectionTooltip}
+                className="w-8 h-8 inline-flex items-center justify-center border border-white/[0.12] hover:border-[#FF5500] text-[#A1A1AA] hover:text-[#FF5500] active:scale-[0.96] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
               >
-                <LayoutGrid className="w-3.5 h-3.5 shrink-0 text-[#FF5500]" strokeWidth={1.75} />
-                <span className="hidden sm:inline">{t.header.backToCollection}</span>
+                <LayoutGrid className="w-4 h-4 shrink-0" strokeWidth={1.75} />
               </button>
               <span className="h-4 w-px bg-white/[0.1] shrink-0" aria-hidden="true" />
             </>

@@ -2081,9 +2081,9 @@ pub async fn update_device_settings(
         guard.update_notify_enabled = settings.update_notify_enabled;
         guard.telemetry_opt_in = settings.telemetry_opt_in;
         guard.startup_behavior = match settings.startup_behavior.as_str() {
-            "last_active" => "last_active".to_string(),
+            "collection" => "collection".to_string(),
             "favorite" => "favorite".to_string(),
-            _ => "collection".to_string(),
+            _ => "last_active".to_string(),
         };
         guard.collection_gray_offline = settings.collection_gray_offline;
         guard.collection_hide_offline = settings.collection_hide_offline;

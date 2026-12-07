@@ -64,6 +64,7 @@ export interface Translations {
     downloadApp: string;
     backToSite: string;
     backToCollection: string;
+    backToCollectionTooltip: string;
   };
   connectionGate: {
     brand: string;
@@ -118,7 +119,7 @@ export interface Translations {
     menuAria: (name: string) => string;
     menuSetFavorite: string;
     menuUnsetFavorite: string;
-    menuChoosePresetColor: string;
+    menuChooseColorPreset: string;
     menuChangeImage: string;
     menuResetImage: string;
     menuRemove: string;
@@ -126,6 +127,22 @@ export interface Translations {
     allHiddenSub: string;
     emptyTitle: string;
     emptySub: string;
+    returnConfirmDialog: {
+      kicker: string;
+      title: string;
+      body: string;
+      cancel: string;
+      confirm: string;
+    };
+    colorPresetDialog: {
+      kicker: string;
+      subtitle: string;
+      searchPlaceholder: string;
+      noMatches: string;
+      selectedBadge: string;
+      resetToDefault: string;
+      close: string;
+    };
     switchDialog: {
       kicker: string;
       title: string;
@@ -159,16 +176,6 @@ export interface Translations {
       addedLabel: string;
       addBtn: string;
       noMatches: string;
-      close: string;
-    };
-    colorPresetDialog: {
-      kicker: string;
-      title: (name: string) => string;
-      subtitle: string;
-      searchPlaceholder: string;
-      countLabel: (count: number) => string;
-      noMatches: string;
-      resetDefaultBtn: string;
       close: string;
     };
   };
@@ -233,11 +240,11 @@ export interface Translations {
       '1min': string;
       '5min': string;
       '10min': string;
-      '15min': string;
-      '20min': string;
-      '25min': string;
+      '15min'?: string;
+      '20min'?: string;
+      '25min'?: string;
       '30min': string;
-      'Off': string;
+      Off?: string;
     };
     sensorSectionKicker: string;
     sensorSectionTitle: string;
@@ -1030,6 +1037,7 @@ export const translations: Record<Language, Translations> = {
       downloadApp: 'Windows 版をダウンロード',
       backToSite: 'サイトへ戻る',
       backToCollection: 'コレクション',
+      backToCollectionTooltip: 'コレクションに戻る',
     },
     connectionGate: {
       brand: 'MOUSE DECK',
@@ -1086,7 +1094,7 @@ export const translations: Record<Language, Translations> = {
       menuAria: (name) => `${name} のメニューを開く`,
       menuSetFavorite: 'お気に入りに設定',
       menuUnsetFavorite: 'お気に入りを解除',
-      menuChoosePresetColor: '公式カラー・コラボを選択',
+      menuChooseColorPreset: '公式カラー・コラボを選択',
       menuChangeImage: '画像を変更',
       menuResetImage: '画像を初期状態に戻す',
       menuRemove: 'コレクションから削除',
@@ -1094,6 +1102,22 @@ export const translations: Record<Language, Translations> = {
       allHiddenSub: 'マウスを接続するか、「設定」または再スキャンから確認してください。',
       emptyTitle: 'まだマウスが登録されていません',
       emptySub: '対応マウスを接続すると自動でコレクションに追加されます。',
+      returnConfirmDialog: {
+        kicker: 'コレクションへ戻る',
+        title: 'コレクションに戻りますか？',
+        body: '現在のマウス監視（オーバーレイ・タスクバー表示・バッテリー通知）は一時停止されます。',
+        cancel: 'キャンセル',
+        confirm: 'はい、戻る',
+      },
+      colorPresetDialog: {
+        kicker: '公式カラー・コラボ',
+        subtitle: 'このマウスのカラーバリエーションやコラボモデルの画像を選択できます。',
+        searchPlaceholder: 'カラー・コラボ名で検索...',
+        noMatches: '該当するカラー・コラボが見つかりません',
+        selectedBadge: '選択中',
+        resetToDefault: '初期状態に戻す',
+        close: '閉じる',
+      },
       switchDialog: {
         kicker: 'デバイス選択',
         title: 'このマウスを使いますか？',
@@ -1128,16 +1152,6 @@ export const translations: Record<Language, Translations> = {
         addedLabel: '登録済み',
         addBtn: '追加',
         noMatches: '該当する対応マウスが見つかりません',
-        close: '閉じる',
-      },
-      colorPresetDialog: {
-        kicker: '公式カラー / エディション',
-        title: (name) => `${name} のカラーを選択`,
-        subtitle: '同じハードウェアIDを共有する公式カラー・コラボモデルから外観を選べます。',
-        searchPlaceholder: 'カラー名・コラボ名で絞り込み...',
-        countLabel: (count) => `${count} 種類`,
-        noMatches: '一致するカラーが見つかりません',
-        resetDefaultBtn: 'デフォルトに戻す',
         close: '閉じる',
       },
     },
@@ -1224,7 +1238,7 @@ export const translations: Record<Language, Translations> = {
         '20min': '20分',
         '25min': '25分',
         '30min': '30分',
-        'Off': 'オフ',
+        Off: 'オフ',
       },
       sensorSectionKicker: 'センサー＆競技モード設定',
       sensorSectionTitle: 'シグナル処理・トラッキング制御',
@@ -1595,7 +1609,7 @@ export const translations: Record<Language, Translations> = {
       startupBehaviorTitle: '起動時の画面',
       startupBehaviorOptions: {
         collection: 'コレクション画面',
-        last_active: '前回のマウス',
+        last_active: '前回の状態を維持（推奨）',
         favorite: 'お気に入りマウス',
       },
       collectionGrayOfflineTitle: 'オフラインのマウスをグレー表示',
@@ -1651,7 +1665,7 @@ export const translations: Record<Language, Translations> = {
       appUpdateInstalling: '更新中...',
       appUpdateDone: '更新を適用しました',
       appUpdateError: '確認に失敗しました',
-      telemetryOptInTitle: '匿名データの提供',
+      telemetryOptInTitle: '匿名バッテリーデータの提供',
       deviceInfoTitle: 'デバイス情報',
       mouseModelTitle: 'マウス名',
       mouseFwTitle: 'マウス本体ファームウェア',
@@ -1706,13 +1720,13 @@ export const translations: Record<Language, Translations> = {
         chargeTarget:
           '有線充電中、満充電とは別に指定した目標残量（50〜99%）までの予測残り時間と到達通知を有効にします。',
         telemetryOptIn:
-          'バッテリー予測精度や品質向上のため、PC環境から不可逆ハッシュ化した匿名IDに紐づく統計情報（機種ID・ポーリングレート・動作モード・学習容量/消費電流/健康度・FW版・OS種別（Win10/11）・表示言語・機能ON/OFF・通信エラー回数など）のみを送信します。PC名・ユーザー名・IP・キー入力などの個人情報は一切送信せず、オフにすると送信を完全に停止します。',
+          '機種ごとのバッテリー予測精度を上げるため、匿名統計（機種ID・ポーリングレート・動作モード（通常 / Hyper / 20K）・学習容量mAh・平均消費電流mA・残り時間・FW版・表示言語（EN / JA））のみを送信します。PC名・ユーザー名・IP・キー入力などの個人情報は一切送信せず、いつでもオフにできます。',
         sohReset:
           'バッテリー寿命（SOH）の推定が大きくずれた場合のみ学習データを初期化します。設定やログは消えません。',
         factoryReset:
           '全プロファイル・DPI・ボタン割り当て・登録マクロを工場出荷時設定へ戻します。',
         startupBehavior:
-          'アプリ起動時に最初に開く画面を選びます。「前回のマウス」または「お気に入りマウス」が未接続の場合はコレクション画面を表示します。',
+          'アプリ起動時に最初に開く画面を選びます。「前回の状態を維持（推奨）」では、マウス画面で終了した場合は次回も同じマウス画面、コレクション画面で終了した場合は次回もコレクション画面を開きます（対象マウスが未接続の場合はコレクション画面を表示）。',
         collectionGrayOffline:
           'オンにすると、コレクション画面で未接続のマウスカードをグレースケールで控えめに表示します。',
         collectionHideOffline:
@@ -2172,6 +2186,7 @@ export const translations: Record<Language, Translations> = {
       downloadApp: 'Download App',
       backToSite: 'Back to Site',
       backToCollection: 'Collection',
+      backToCollectionTooltip: 'Back to Collection',
     },
     connectionGate: {
       brand: 'MOUSE DECK',
@@ -2228,7 +2243,7 @@ export const translations: Record<Language, Translations> = {
       menuAria: (name) => `Open menu for ${name}`,
       menuSetFavorite: 'Set as Favorite',
       menuUnsetFavorite: 'Remove Favorite',
-      menuChoosePresetColor: 'Choose Official Color / Edition',
+      menuChooseColorPreset: 'Choose Official Color / Edition',
       menuChangeImage: 'Change Image',
       menuResetImage: 'Reset to Default Image',
       menuRemove: 'Remove from Collection',
@@ -2236,6 +2251,22 @@ export const translations: Record<Language, Translations> = {
       allHiddenSub: 'Connect a mouse, rescan, or adjust visibility in Settings.',
       emptyTitle: 'No Mice Registered Yet',
       emptySub: 'Connect any supported mouse and it will be added to your collection automatically.',
+      returnConfirmDialog: {
+        kicker: 'Return to Collection',
+        title: 'Return to Collection?',
+        body: 'Active mouse monitoring (overlay, taskbar widget, and battery notifications) will be paused.',
+        cancel: 'Cancel',
+        confirm: 'Yes, Return',
+      },
+      colorPresetDialog: {
+        kicker: 'Official Colors & Editions',
+        subtitle: 'Select an official color variant or collaboration edition image for this mouse.',
+        searchPlaceholder: 'Search color or edition...',
+        noMatches: 'No matching colors or editions found',
+        selectedBadge: 'Selected',
+        resetToDefault: 'Reset to Default',
+        close: 'Close',
+      },
       switchDialog: {
         kicker: 'Select Device',
         title: 'Use this mouse?',
@@ -2270,16 +2301,6 @@ export const translations: Record<Language, Translations> = {
         addedLabel: 'Added',
         addBtn: 'Add',
         noMatches: 'No matching supported mice found',
-        close: 'Close',
-      },
-      colorPresetDialog: {
-        kicker: 'Official Color / Edition',
-        title: (name) => `Choose ${name} Color`,
-        subtitle: 'Select an official colorway or collaboration edition for this mouse.',
-        searchPlaceholder: 'Filter by color or edition...',
-        countLabel: (count) => `${count} editions`,
-        noMatches: 'No matching colors found',
-        resetDefaultBtn: 'Reset to Default',
         close: 'Close',
       },
     },
@@ -2366,7 +2387,7 @@ export const translations: Record<Language, Translations> = {
         '20min': '20m',
         '25min': '25m',
         '30min': '30m',
-        'Off': 'Off',
+        Off: 'Off',
       },
       sensorSectionKicker: 'Sensor & Competitive Modes',
       sensorSectionTitle: 'Signal Processing & Tracking',
@@ -2736,7 +2757,7 @@ export const translations: Record<Language, Translations> = {
       startupBehaviorTitle: 'Startup Screen',
       startupBehaviorOptions: {
         collection: 'Collection',
-        last_active: 'Last Active',
+        last_active: 'Resume last screen (Recommended)',
         favorite: 'Favorite Mouse',
       },
       collectionGrayOfflineTitle: 'Gray Out Offline Mice',
@@ -2792,7 +2813,7 @@ export const translations: Record<Language, Translations> = {
       appUpdateInstalling: 'Updating...',
       appUpdateDone: 'Update installed',
       appUpdateError: 'Check failed',
-      telemetryOptInTitle: 'Anonymous Diagnostic Data',
+      telemetryOptInTitle: 'Anonymous Battery Telemetry',
       deviceInfoTitle: 'Device Info',
       mouseModelTitle: 'Mouse Model',
       mouseFwTitle: 'Mouse Firmware',
@@ -2847,13 +2868,13 @@ export const translations: Record<Language, Translations> = {
         chargeTarget:
           'During wired charging, shows an extra ETA and alert for reaching a custom target charge level (50%–99%).',
         telemetryOptIn:
-          'To improve battery prediction accuracy and stability, sends only anonymous statistics tied to a one-way hashed anonymous ID (model ID, polling rate, operating mode, learned capacity/current/health, firmware version, OS type (Win10/11), UI language, feature toggles, and HID error count). No personal info such as PC name, username, IP address, or keystrokes is ever transmitted, and turning this off stops all transmission.',
+          'To improve battery prediction accuracy per mouse model, only anonymous statistics (model ID, polling rate, operating mode (Standard / Hyper / 20K), learned capacity in mAh, average current draw in mA, remaining runtime, firmware version, and display language (EN / JA)) are sent. No personal information such as PC name, username, IP address, or keystrokes is ever transmitted, and you can turn this off anytime.',
         sohReset:
           'Resets only Battery Health (SOH) learning data if estimates drift significantly. Settings and CSV logs are preserved.',
         factoryReset:
           'Resets all profiles, DPI stages, button bindings, and macro slots back to factory defaults.',
         startupBehavior:
-          'Choose which screen opens when launching MOUSE DECK. Falls back to the Collection screen if your last active or favorite mouse is offline.',
+          'Choose which screen opens when launching MOUSE DECK. "Resume last screen (Recommended)" reopens whichever screen was active when you closed the app (falls back to Collection if that mouse is offline).',
         collectionGrayOffline:
           'Applies a subtle grayscale treatment to disconnected mouse cards in My Mouse Collection.',
         collectionHideOffline:
