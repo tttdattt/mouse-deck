@@ -522,14 +522,18 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             </span>
           </div>
 
-          <span className="h-4 w-px bg-white/[0.12] hidden sm:inline-block" aria-hidden="true" />
+          {allDevices.length > 1 && (
+            <>
+              <span className="h-4 w-px bg-white/[0.12] hidden sm:inline-block" aria-hidden="true" />
 
-          <span
-            data-testid="collection-online-count"
-            className="hidden sm:inline-block font-mono tabular-nums text-xs text-[#8E8E96]"
-          >
-            {t.collection.onlineCount(onlineCount, allDevices.length)}
-          </span>
+              <span
+                data-testid="collection-online-count"
+                className="hidden sm:inline-block font-mono tabular-nums text-xs text-[#8E8E96]"
+              >
+                {t.collection.onlineCount(onlineCount, allDevices.length)}
+              </span>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
