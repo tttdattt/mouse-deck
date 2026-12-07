@@ -453,7 +453,7 @@ mod tests {
 
         let maya = builtin_spec("lamzu-maya");
         assert_eq!(maya.bms_calibration_tier, "empirical");
-        assert_eq!(maya.battery_capacity_mah, 250);
+        assert_eq!(maya.battery_capacity_mah, 300);
 
         let x11 = builtin_spec("attack-shark-x11");
         assert_eq!(x11.debounce_min_ms, 4);
