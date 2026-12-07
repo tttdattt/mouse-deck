@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  CollectionSnapshot,
   DeviceKind,
   DeviceSettings,
   MacroSlot,
@@ -15,6 +16,7 @@ import {
 import {
   APP_VERSION,
   AppUpdateInfo,
+  getDemoHubStateForDevice,
   isTauriRuntime,
   listenTauriEvent,
   mouseApi,
@@ -40,11 +42,7 @@ import {
   extractLocalizedReleaseNotes,
   markUpdateNoticeSeen,
 } from './utils/releaseNotes';
-import {
-  ConnectionGate,
-  addConfirmedDeviceKind,
-  getConfirmedDeviceKinds,
-} from './components/ConnectionGate';
+import { ConnectionGate } from './components/ConnectionGate';
 import { WebLandingPage } from './components/WebLandingPage';
 import { WebDevicesPage } from './components/WebDevicesPage';
 import { Language, useI18n } from './i18n';
@@ -201,14 +199,9 @@ export default function App() {
   }, []);
 
   const [activeTab, setActiveTab] = useState<TabId>('Home');
-  const [confirmedDevices, setConfirmedDevices] = useState<string[]>(() =>
-    getConfirmedDeviceKinds()
-  );
-  const [hasEnteredMain, setHasEnteredMain] = useState<boolean>(false);
-  const [manualDisconnected, setManualDisconnected] = useState<boolean>(false);
-  const [isDemoMode, setIsDemoMode] = useState<boolean>(false);
-  const isDemoModeRef = useRef<boolean>(false);
-  isDemoModeRef.current = isDemoMode;
+  const [collectionSnapshot, setCollectionSnapshot] = useState<CollectionSnapshot | null>(null);
+  const [collectionLoaded, setCollectionLoaded] = useState<boolean>(false);
+  const prevInCollectionRef = useRef<boolean | null>(null);
 
   const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(
     () => isTauri && !hasCompletedOnboarding()
@@ -299,6 +292,13 @@ export default function App() {
       window.history.pushState({}, '', targetPath);
     }
     setWebRoute('demo');
+    void mouseApi.returnToCollection().then((snap) => {
+      if (mountedRef.current) {
+        prevInCollectionRef.current = snap.inCollectionView;
+        setCollectionSnapshot(snap);
+        setCollectionLoaded(true);
+      }
+    });
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
 
@@ -393,6 +393,22 @@ export default function App() {
       mouseApi.saveState(hubState);
     }
   }, [hubState, isTauri]);
+
+  // Browser Web Live Demo: initialize 3-brand My Mouse Collection snapshot
+  useEffect(() => {
+    if (isTauri) return;
+    let cancelled = false;
+    void mouseApi.getCollectionState().then((snap) => {
+      if (!cancelled && mountedRef.current) {
+        prevInCollectionRef.current = snap.inCollectionView;
+        setCollectionSnapshot(snap);
+        setCollectionLoaded(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isTauri]);
 
   useEffect(() => {
     return () => {
@@ -633,6 +649,16 @@ export default function App() {
             settings,
           }));
         }),
+        listenTauriEvent<CollectionSnapshot>('collection-updated', (snap) => {
+          if (cancelled || !mountedRef.current || !snap) return;
+          const wasInCollection = prevInCollectionRef.current;
+          prevInCollectionRef.current = snap.inCollectionView;
+          setCollectionSnapshot(snap);
+          setCollectionLoaded(true);
+          if (wasInCollection === true && !snap.inCollectionView) {
+            void hydrateFromDevice({ scheduleRetryOnError: true });
+          }
+        }),
         listenTauriEvent<unknown>('app-update-available', (payload) => {
           if (cancelled || !mountedRef.current) return;
           const info = normalizeAppUpdatePayload(payload);
@@ -671,7 +697,23 @@ export default function App() {
       }
 
       if (cancelled) return;
-      await hydrateFromDevice({ scheduleRetryOnError: true });
+      let snap: CollectionSnapshot | null = null;
+      try {
+        snap = await mouseApi.getCollectionState();
+        if (!cancelled && mountedRef.current && snap) {
+          prevInCollectionRef.current = snap.inCollectionView;
+          setCollectionSnapshot(snap);
+        }
+      } catch {
+        // Fallback if backend does not support collection state yet
+      } finally {
+        if (!cancelled && mountedRef.current) {
+          setCollectionLoaded(true);
+        }
+      }
+
+      if (cancelled) return;
+      await hydrateFromDevice({ scheduleRetryOnError: !snap?.inCollectionView });
     };
 
     void setupTauriBridge();
@@ -895,7 +937,7 @@ export default function App() {
 
   const handleUpdateProfile = useCallback(
     (updater: (prev: ProfileConfig) => ProfileConfig) => {
-      if (isTauri && !isHydratedRef.current && !isDemoModeRef.current) return;
+      if (isTauri && !isHydratedRef.current) return;
       const targetPid = activeProfileIdRef.current;
       stateRevisionRef.current += 1;
       sliceRevisionRef.current.profiles[targetPid] =
@@ -911,19 +953,17 @@ export default function App() {
           },
         };
       });
-      if (!isDemoModeRef.current) {
-        setProfileSyncSignal((prev) => ({
-          seq: prev.seq + 1,
-          immediate: false,
-        }));
-      }
+      setProfileSyncSignal((prev) => ({
+        seq: prev.seq + 1,
+        immediate: false,
+      }));
     },
     [isTauri]
   );
 
   const handleSelectProfile = useCallback(
     (profileId: ProfileId) => {
-      if (isTauri && !isHydratedRef.current && !isDemoModeRef.current) return;
+      if (isTauri && !isHydratedRef.current) return;
       activeProfileIdRef.current = profileId;
       stateRevisionRef.current += 1;
       sliceRevisionRef.current.activeProfileId += 1;
@@ -931,13 +971,11 @@ export default function App() {
         ...prev,
         activeProfileId: profileId,
       }));
-      if (!isDemoModeRef.current) {
-        setProfileSyncSignal((prev) => ({
-          seq: prev.seq + 1,
-          immediate: true,
-          profileId,
-        }));
-      }
+      setProfileSyncSignal((prev) => ({
+        seq: prev.seq + 1,
+        immediate: true,
+        profileId,
+      }));
     },
     [isTauri]
   );
@@ -1051,26 +1089,24 @@ export default function App() {
 
   const handleUpdateMacro = useCallback(
     (slotId: number, updater: (prev: MacroSlot) => MacroSlot) => {
-      if (isTauri && !isHydratedRef.current && !isDemoModeRef.current) return;
+      if (isTauri && !isHydratedRef.current) return;
       stateRevisionRef.current += 1;
       sliceRevisionRef.current.macros += 1;
       setHubState((prev) => ({
         ...prev,
         macros: prev.macros.map((m) => (m.slotId === slotId ? updater(m) : m)),
       }));
-      if (!isDemoModeRef.current) {
-        setMacroSyncSignal((prev) => ({
-          seq: prev.seq + 1,
-          slotId,
-        }));
-      }
+      setMacroSyncSignal((prev) => ({
+        seq: prev.seq + 1,
+        slotId,
+      }));
     },
     [isTauri]
   );
 
   const handleUpdateSettings = useCallback(
     (patch: Partial<DeviceSettings>) => {
-      if (isTauri && !isHydratedRef.current && !isDemoModeRef.current) return;
+      if (isTauri && !isHydratedRef.current) return;
       stateRevisionRef.current += 1;
       sliceRevisionRef.current.settings += 1;
       setHubState((prev) => {
@@ -1110,9 +1146,7 @@ export default function App() {
           settings: nextSettings,
         };
       });
-      if (!isDemoModeRef.current) {
-        setSettingsSyncSeq((s) => s + 1);
-      }
+      setSettingsSyncSeq((s) => s + 1);
     },
     [isTauri]
   );
@@ -1252,136 +1286,108 @@ export default function App() {
   const hasSettingsUpdateBadge =
     appUpdate.status === 'available' && hubState.settings.updateNotify !== false;
 
-  const showInitialHydrationLoading =
-    isTauri && !isHydrated && !(hasRealTelemetry && isCompletelyDisconnected);
-
   const activeDeviceKind = resolveDeviceKind(hubState.telemetry);
-  const isCurrentDeviceConfirmed =
-    !isCompletelyDisconnected && confirmedDevices.includes(activeDeviceKind);
 
-  // Auto-enter main app on startup (or when a confirmed mouse reconnects on the gate)
-  useEffect(() => {
-    if (
-      !showInitialHydrationLoading &&
-      !isDemoMode &&
-      !manualDisconnected &&
-      !hasEnteredMain &&
-      !isCompletelyDisconnected &&
-      isCurrentDeviceConfirmed
-    ) {
-      setHasEnteredMain(true);
-    }
-  }, [
-    showInitialHydrationLoading,
-    isDemoMode,
-    manualDisconnected,
-    hasEnteredMain,
-    isCompletelyDisconnected,
-    isCurrentDeviceConfirmed,
-  ]);
-
-  const handleGateConnect = useCallback(async (): Promise<boolean> => {
-    if (!isTauri) {
-      const connected = Boolean(
-        hubState.telemetry.dongleConnected || hubState.telemetry.wiredConnected
-      );
-      if (connected) {
-        setManualDisconnected(false);
+  const handleSelectCollectionDevice = useCallback(
+    async (deviceKind: string) => {
+      const nextSnap = await mouseApi.selectCollectionDevice(deviceKind);
+      if (!mountedRef.current) return;
+      prevInCollectionRef.current = nextSnap.inCollectionView;
+      if (isTauri) {
+        await hydrateFromDevice({ scheduleRetryOnError: true });
+        if (!mountedRef.current) return;
+      } else {
+        setHubState((prev) => getDemoHubStateForDevice(deviceKind, prev.settings));
       }
-      return connected;
-    }
-    try {
-      const freshState = await mouseApi.fetchHubState();
-      if (!mountedRef.current) return false;
-      const connected = Boolean(
-        freshState.telemetry.dongleConnected || freshState.telemetry.wiredConnected
-      );
-      isHydratedRef.current = true;
-      setHasRealTelemetry(true);
-      setIsHydrated(true);
-      prevConnectedRef.current = connected;
-      stateRevisionRef.current += 1;
-      sliceRevisionRef.current.telemetry += 1;
-      setHubState(freshState);
-      if (connected) {
-        setManualDisconnected(false);
-      }
-      return connected;
-    } catch {
-      try {
-        const telemetry = await mouseApi.fetchTelemetry();
-        if (!mountedRef.current || !telemetry) return false;
-        const connected = Boolean(telemetry.dongleConnected || telemetry.wiredConnected);
-        prevConnectedRef.current = connected;
-        setHasRealTelemetry(true);
-        stateRevisionRef.current += 1;
-        sliceRevisionRef.current.telemetry += 1;
-        setHubState((prev) => ({
-          ...prev,
-          telemetry,
-        }));
-        if (connected) {
-          setManualDisconnected(false);
-        }
-        return connected;
-      } catch {
-        return false;
-      }
-    }
-  }, [isTauri, hubState.telemetry.dongleConnected, hubState.telemetry.wiredConnected]);
+      setActiveTab('Home');
+      setCollectionSnapshot(nextSnap);
+    },
+    [isTauri, hydrateFromDevice]
+  );
 
-  const handleConfirmDevice = useCallback(() => {
-    const nextConfirmed = addConfirmedDeviceKind(activeDeviceKind);
-    setConfirmedDevices(nextConfirmed);
-    setManualDisconnected(false);
-    setHasEnteredMain(true);
-  }, [activeDeviceKind]);
-
-  const handleEnterDemo = useCallback(() => {
-    setIsDemoMode(true);
+  const handleReturnToCollection = useCallback(async () => {
+    const nextSnap = await mouseApi.returnToCollection();
+    if (!mountedRef.current) return;
+    prevInCollectionRef.current = nextSnap.inCollectionView;
+    setCollectionSnapshot(nextSnap);
   }, []);
 
-  const handleExitDemo = useCallback(() => {
-    setIsDemoMode(false);
-    setHasEnteredMain(false);
-    if (isTauri) {
-      void hydrateFromDevice({ scheduleRetryOnError: false });
-    }
-  }, [isTauri, hydrateFromDevice]);
+  const handleRescanCollection = useCallback(async () => {
+    const nextSnap = await mouseApi.rescanCollectionDevices();
+    if (!mountedRef.current) return;
+    prevInCollectionRef.current = nextSnap.inCollectionView;
+    setCollectionSnapshot(nextSnap);
+  }, []);
 
-  const handleDisconnectToGate = useCallback(() => {
-    setManualDisconnected(true);
-    setIsDemoMode(false);
-    setHasEnteredMain(false);
-    if (isTauri) {
-      void mouseApi.disconnectDevice();
-    }
-  }, [isTauri]);
+  const handleSetFavoriteDevice = useCallback(async (deviceKind: string | null) => {
+    const nextSnap = await mouseApi.setFavoriteDevice(deviceKind);
+    if (!mountedRef.current) return;
+    prevInCollectionRef.current = nextSnap.inCollectionView;
+    setCollectionSnapshot(nextSnap);
+  }, []);
+
+  const handleAddCollectionDevice = useCallback(async (deviceKind: string) => {
+    const nextSnap = await mouseApi.addCollectionDevice(deviceKind);
+    if (!mountedRef.current) return;
+    prevInCollectionRef.current = nextSnap.inCollectionView;
+    setCollectionSnapshot(nextSnap);
+  }, []);
+
+  const handleRemoveCollectionDevice = useCallback(async (deviceKind: string) => {
+    const nextSnap = await mouseApi.removeCollectionDevice(deviceKind);
+    if (!mountedRef.current) return;
+    prevInCollectionRef.current = nextSnap.inCollectionView;
+    setCollectionSnapshot(nextSnap);
+  }, []);
+
+  const handlePickCollectionImage = useCallback(async (deviceKind: string) => {
+    const nextSnap = await mouseApi.pickCollectionDeviceImage(deviceKind);
+    if (!mountedRef.current || !nextSnap) return;
+    prevInCollectionRef.current = nextSnap.inCollectionView;
+    setCollectionSnapshot(nextSnap);
+  }, []);
+
+  const handleClearCollectionImage = useCallback(async (deviceKind: string) => {
+    const nextSnap = await mouseApi.clearCollectionDeviceImage(deviceKind);
+    if (!mountedRef.current) return;
+    prevInCollectionRef.current = nextSnap.inCollectionView;
+    setCollectionSnapshot(nextSnap);
+  }, []);
+
+  const handleSelectCollectionPresetImage = useCallback(
+    async (
+      deviceKind: string,
+      eid: number | null | undefined,
+      presetImageUrl: string | null
+    ) => {
+      const nextSnap = await mouseApi.setCollectionDevicePresetImage(
+        deviceKind,
+        eid,
+        presetImageUrl
+      );
+      if (!mountedRef.current) return;
+      prevInCollectionRef.current = nextSnap.inCollectionView;
+      setCollectionSnapshot(nextSnap);
+    },
+    []
+  );
 
   const isWebLanding = !isTauri && webRoute === 'landing';
   const isWebDevices = !isTauri && webRoute === 'devices';
   const isWebDemo = !isTauri && webRoute === 'demo';
-  const effectiveDemoMode = isDemoMode || isWebDemo;
+  const effectiveDemoMode = isWebDemo;
 
-  const needsDeviceConfirmation =
+  const showInitialHydrationLoading =
+    (isTauri &&
+      !(collectionSnapshot?.inCollectionView === true) &&
+      (!collectionLoaded || (!isHydrated && !(hasRealTelemetry && isCompletelyDisconnected)))) ||
+    (isWebDemo && !collectionLoaded);
+
+  const showConnectionGate =
     !isWebLanding &&
     !isWebDevices &&
-    !isWebDemo &&
     !showInitialHydrationLoading &&
-    !effectiveDemoMode &&
-    !manualDisconnected &&
-    !isCompletelyDisconnected &&
-    !isCurrentDeviceConfirmed;
-
-  const showWaitingGate =
-    !isWebLanding &&
-    !isWebDevices &&
-    !isWebDemo &&
-    !showInitialHydrationLoading &&
-    !effectiveDemoMode &&
-    (manualDisconnected || (!hasEnteredMain && isCompletelyDisconnected));
-
-  const showConnectionGate = showWaitingGate || needsDeviceConfirmation;
+    Boolean(collectionSnapshot?.inCollectionView);
 
   // Provide realistic display telemetry when browsing Demo mode with no physical mouse attached
   const viewTelemetry: MouseTelemetry =
@@ -1446,7 +1452,7 @@ export default function App() {
               {t.app.loadingSub}
             </p>
           </motion.div>
-        ) : showConnectionGate ? (
+        ) : showConnectionGate && collectionSnapshot ? (
           <motion.div
             key="connection-gate-screen"
             initial={{ opacity: 0 }}
@@ -1456,13 +1462,18 @@ export default function App() {
             className="flex-1 min-h-screen w-full"
           >
             <ConnectionGate
-              mode={needsDeviceConfirmation ? 'confirm' : 'waiting'}
-              telemetry={hubState.telemetry}
-              deviceSpec={deviceSpec}
-              anonId={hubState.settings.anonId}
-              onConnect={handleGateConnect}
-              onConfirmDevice={handleConfirmDevice}
-              onEnterDemo={handleEnterDemo}
+              snapshot={collectionSnapshot}
+              settings={hubState.settings}
+              isWebDemo={isWebDemo}
+              onNavigateLanding={isWebDemo ? navigateToWebLanding : undefined}
+              onSelectDevice={handleSelectCollectionDevice}
+              onRescan={handleRescanCollection}
+              onSetFavorite={handleSetFavoriteDevice}
+              onAddDevice={handleAddCollectionDevice}
+              onRemoveDevice={handleRemoveCollectionDevice}
+              onPickImage={handlePickCollectionImage}
+              onClearImage={handleClearCollectionImage}
+              onSelectPresetImage={handleSelectCollectionPresetImage}
             />
           </motion.div>
         ) : !effectiveDemoMode && isCompletelyDisconnected ? (
@@ -1492,6 +1503,18 @@ export default function App() {
             <p className="mt-3 text-sm text-[#8E8E96]">
               {t.app.disconnectedSub}
             </p>
+            {collectionSnapshot && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  void handleReturnToCollection();
+                }}
+                className="mt-6 h-9 px-4 border border-white/15 bg-white/[0.03] hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
+              >
+                {t.header.backToCollection}
+              </button>
+            )}
           </motion.div>
         ) : (
           <motion.div
@@ -1515,10 +1538,11 @@ export default function App() {
               onToggleDongleConnected={isTauri ? undefined : handleToggleDongleConnected}
               onCycleSaveStatusPreview={isTauri ? undefined : handleCycleSaveStatusPreview}
               hasSettingsUpdateBadge={hasSettingsUpdateBadge}
-              isDemoMode={isDemoMode}
-              onExitDemo={handleExitDemo}
               isWebDemo={isWebDemo}
               onNavigateDownload={isWebDemo ? navigateToWebLanding : undefined}
+              onReturnToCollection={
+                collectionSnapshot ? () => void handleReturnToCollection() : undefined
+              }
             />
 
             <main className="flex-1 min-h-0 w-full px-8 xl:px-14 overflow-x-hidden overflow-y-auto subtle-scrollbar">
@@ -1575,7 +1599,14 @@ export default function App() {
                       onUpdateSettings={handleUpdateSettings}
                       onUpdateTelemetryHardware={handleUpdateTelemetryHardware}
                       onFactoryReset={handleFactoryReset}
-                      onDisconnectToGate={isTauri ? handleDisconnectToGate : navigateToWebLanding}
+                      onReturnToCollection={
+                        collectionSnapshot ? () => void handleReturnToCollection() : undefined
+                      }
+                      onDisconnectToGate={
+                        collectionSnapshot
+                          ? () => void handleReturnToCollection()
+                          : navigateToWebLanding
+                      }
                       onOpenWelcome={() => setShowWelcomeModal(true)}
                       onOpenGuide={() => {
                         setGuideInitialLang(undefined);

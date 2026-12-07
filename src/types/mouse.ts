@@ -13,18 +13,42 @@ export interface DpiStage {
   color: string; // Hex color
 }
 
-export type PollingRate = 125 | 250 | 500 | 1000 | 2000 | 4000 | 8000;
-export type WirelessPollingRate = PollingRate;
-export type WiredPollingRate = PollingRate;
+export type WirelessPollingRate = 125 | 250 | 500 | 1000 | 2000 | 4000 | 8000;
+export type WiredPollingRate = 125 | 250 | 500 | 1000 | 2000 | 4000 | 8000;
+export type PollingRate = WirelessPollingRate | WiredPollingRate;
 
-export type LodValue = '0.7mm' | '1mm' | '2mm';
+export type LodValue =
+  | '0.7mm'
+  | '0.8mm'
+  | '0.9mm'
+  | '1.0mm'
+  | '1mm'
+  | '1.1mm'
+  | '1.2mm'
+  | '1.3mm'
+  | '1.4mm'
+  | '1.5mm'
+  | '1.6mm'
+  | '1.7mm'
+  | '2mm';
 
-export type SleepTimeValue = '10s' | '30s' | '1min' | '5min' | '10min' | '30min';
+export type SleepTimeValue =
+  | '10s'
+  | '30s'
+  | '1min'
+  | '5min'
+  | '10min'
+  | '15min'
+  | '20min'
+  | '25min'
+  | '30min'
+  | 'Off';
 
 export interface PerformanceConfig {
   pollingRateWireless: WirelessPollingRate;
   pollingRateWired: WiredPollingRate;
   lod: LodValue;
+  preciseLodMode?: boolean;
   debounceMs: number; // 0..15, step 1
   angleTuneDeg: number; // -30..30, step 1
   sleepTime: SleepTimeValue;
@@ -33,6 +57,7 @@ export interface PerformanceConfig {
   motionSync: boolean;
   angleSnap: boolean;
   rippleControl: boolean;
+  buttonCombinations?: boolean;
 }
 
 export type MainButtonId = 'btnLeft' | 'btnRight' | 'btnMiddle' | 'btnForward' | 'btnBack';
@@ -111,7 +136,7 @@ export interface ProfileConfig {
   id: ProfileId;
   name: string;
   activeStageIndex: number; // 0..(stageCount-1)
-  stageCount: 1 | 2 | 3 | 4 | 5;
+  stageCount: 1 | 2 | 3 | 4 | 5 | 6;
   xyIndependent: boolean;
   stages: DpiStage[];
   performance: PerformanceConfig;
@@ -146,11 +171,15 @@ export interface MacroSlot {
 
 export type AutoStartMode = 'normal' | 'tray' | 'minimized';
 
-export type DeviceKind = 'lamzu-maya' | 'attack-shark-x11' | (string & {});
+export type StartupBehavior = 'collection' | 'last_active' | 'favorite';
+
+export type DeviceKind = 'lamzu-maya' | 'attack-shark-x11' | 'wlmouse-beast-x-v2' | (string & {});
 
 export interface MouseSpec {
   id: string;
   deviceKind?: string;
+  brand?: string;
+  imageUrl?: string;
   displayName: string;
   minDpi?: number;
   maxDpi: number;
@@ -162,10 +191,13 @@ export interface MouseSpec {
   supportsHyperMode: boolean;
   supports20kFps: boolean;
   supportsLod: boolean;
+  supportsPreciseLod?: boolean;
+  preciseLodOptions?: LodValue[];
   supportsAngleTune: boolean;
   supportsMotionSync: boolean;
   supportsBottomDpiSwitch: boolean;
   bottomDpiMode?: 'hardware' | 'software';
+  supportsButtonCombinations?: boolean;
   // MouseSpec v3 optional metadata & capability fields
   sensor?: string;
   batteryCapacityMah?: number;
@@ -262,6 +294,9 @@ export interface DeviceSettings {
   dongleFwVersion: string;
   telemetryOptIn?: boolean; // default: true
   anonId?: string;
+  startupBehavior?: StartupBehavior; // default: 'collection'
+  collectionGrayOffline?: boolean; // default: true
+  collectionHideOffline?: boolean; // default: false
   overlay?: OverlayConfig;
 }
 
@@ -335,3 +370,55 @@ export interface MouseHubState {
   macros: MacroSlot[]; // 30 slots
   settings: DeviceSettings;
 }
+
+export interface ColorPresetItem {
+  id: string;
+  label: string;
+  colorHex: string;
+  imageUrl: string;
+}
+
+export interface CollectionDeviceView {
+  deviceKind: DeviceKind;
+  displayName: string;
+  brand?: string;
+  eid?: number | null;
+  imageUrl?: string;
+  presetImageUrl?: string | null;
+  customImageDataUrl?: string | null;
+  hasCustomImage?: boolean;
+  online: boolean;
+  dongleConnected?: boolean;
+  wiredConnected?: boolean;
+  connectionMode?: ConnectionMode | null;
+  batteryPercent?: number | null;
+  virtualBatteryPercent?: number | null;
+  isCharging?: boolean;
+  isFavorite: boolean;
+  isActive: boolean;
+  lastConnectedAt?: number | null;
+  lastSeenAt?: string | null;
+  sensor?: string;
+  maxDpi?: number;
+  maxPollingHzWireless?: number;
+}
+
+export interface SupportedDeviceCatalogItem {
+  deviceKind: DeviceKind;
+  displayName: string;
+  brand: string;
+  imageUrl?: string;
+  sensor?: string;
+  maxDpi?: number;
+  maxPollingHzWireless?: number;
+  inCollection?: boolean;
+}
+
+export interface CollectionSnapshot {
+  devices: CollectionDeviceView[];
+  activeDeviceKind?: DeviceKind | null;
+  favoriteDeviceKind?: DeviceKind | null;
+  inCollectionView: boolean;
+  catalog?: SupportedDeviceCatalogItem[];
+}
+

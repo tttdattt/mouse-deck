@@ -1,11 +1,13 @@
 use hidapi::{HidApi, HidDevice};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 use std::thread;
 use std::time::Duration;
 
 pub const LAMZU_VID: u16 = 0x37B0;
 pub const LAMZU_MAYA_X_VID: u16 = 0x373E;
+pub const WLMOUSE_VID: u16 = 0x36A7;
 pub const MAYA_8K_DONGLE_PID: u16 = 0x0015;
 pub const MAYA_WIRED_PID: u16 = 0x0011;
 pub const MAYA_1K_DONGLE_PID: u16 = 0x0013;
@@ -64,8 +66,9 @@ const AURORA_PID_TABLE: &[AuroraPidEntry] = &[
     AuroraPidEntry { vid: 0x37B0, pid: 0x0030, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-thorn-v2" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x0032, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-thorn-v2" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x0040, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-thorn-v2" },
-    // LAMZU ORCUS (54H20)
+    // LAMZU ORCUS (54H20) & Orcus V2 (LM20)
     AuroraPidEntry { vid: 0x37B0, pid: 0x0042, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-orcus" },
+    AuroraPidEntry { vid: 0x37B0, pid: 0x0056, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-orcus" },
     // LAMZU Atlantis Mini V2 (LM20)
     AuroraPidEntry { vid: 0x37B0, pid: 0x0046, is_wired: true,  is_shared_dongle: false, device_kind: "lamzu-mini-v2" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x0054, is_wired: false, is_shared_dongle: false, device_kind: "lamzu-mini-v2" },
@@ -73,23 +76,160 @@ const AURORA_PID_TABLE: &[AuroraPidEntry] = &[
     AuroraPidEntry { vid: 0x37B0, pid: 0x0048, is_wired: false, is_shared_dongle: true,  device_kind: "lamzu-maya-x-v2" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x002E, is_wired: false, is_shared_dongle: true,  device_kind: "lamzu-thorn-v2" },
     AuroraPidEntry { vid: 0x37B0, pid: 0x0036, is_wired: false, is_shared_dongle: true,  device_kind: "lamzu-orcus" },
+    // -------------------------------------------------------------------------
+    // Official WLMOUSE Web Hub (`https://gm.wlmouse.gg/static/json/env-models-*.json` v1.0.47)
+    // Uses the identical 64-byte DriverCore HID Feature Report protocol (VID 0x36A7, IsNewProtocol = 1).
+    // -------------------------------------------------------------------------
+    // WLMOUSE BEAST X 8K
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA884, is_wired: true,  is_shared_dongle: false, device_kind: "wlmouse-beast-x" },
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA883, is_wired: false, is_shared_dongle: false, device_kind: "wlmouse-beast-x" },
+    // WLMOUSE BEAST X MINI
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA886, is_wired: true,  is_shared_dongle: false, device_kind: "wlmouse-beast-mini" },
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA885, is_wired: false, is_shared_dongle: false, device_kind: "wlmouse-beast-mini" },
+    // WLMOUSE BEAST X MAX
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA881, is_wired: true,  is_shared_dongle: false, device_kind: "wlmouse-beast-max" },
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA880, is_wired: false, is_shared_dongle: false, device_kind: "wlmouse-beast-max" },
+    // WLMOUSE BEAST X PRO
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA871, is_wired: true,  is_shared_dongle: false, device_kind: "wlmouse-beast-x-pro" },
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA870, is_wired: false, is_shared_dongle: false, device_kind: "wlmouse-beast-x-pro" },
+    // WLMOUSE BEAST X MINI PRO
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA869, is_wired: true,  is_shared_dongle: false, device_kind: "wlmouse-beast-mini-pro" },
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA868, is_wired: false, is_shared_dongle: false, device_kind: "wlmouse-beast-mini-pro" },
+    // WLMOUSE BEAST MIAO
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA867, is_wired: true,  is_shared_dongle: false, device_kind: "wlmouse-beast-miao" },
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA866, is_wired: false, is_shared_dongle: false, device_kind: "wlmouse-beast-miao" },
+    // WLMOUSE SWORD X
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA879, is_wired: true,  is_shared_dongle: false, device_kind: "wlmouse-sword-x" },
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA878, is_wired: false, is_shared_dongle: false, device_kind: "wlmouse-sword-x" },
+    // WLMOUSE STRIDER
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA873, is_wired: true,  is_shared_dongle: false, device_kind: "wlmouse-strider" },
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA872, is_wired: false, is_shared_dongle: false, device_kind: "wlmouse-strider" },
+    // WLMOUSE YING / YING Magnesium
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA875, is_wired: true,  is_shared_dongle: false, device_kind: "wlmouse-ying" },
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA874, is_wired: false, is_shared_dongle: false, device_kind: "wlmouse-ying" },
+    // WLMOUSE BEAST G / G Mini (Nordic nRF54L15)
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA861, is_wired: true,  is_shared_dongle: false, device_kind: "wlmouse-beast-g" },
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA860, is_wired: false, is_shared_dongle: false, device_kind: "wlmouse-beast-g" },
+    // WLMOUSE BEAST X V2 (Nordic nRF54LM20 · PAW3955HS)
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA857, is_wired: true,  is_shared_dongle: false, device_kind: "wlmouse-beast-x-v2" },
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA856, is_wired: false, is_shared_dongle: false, device_kind: "wlmouse-beast-x-v2" },
+    // WLMOUSE HUAN & HUAN M (Wired unique PIDs; 8K dongle 0xA863 is shared and disambiguated via GetDevicePID 0x8B)
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA864, is_wired: true,  is_shared_dongle: false, device_kind: "wlmouse-huan" },
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA859, is_wired: true,  is_shared_dongle: false, device_kind: "wlmouse-huan-m" },
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA863, is_wired: false, is_shared_dongle: true,  device_kind: "wlmouse-huan" },
+    // WLMOUSE Shared 1K Dongle (disambiguated via GetDevicePID 0x8B)
+    AuroraPidEntry { vid: 0x36A7, pid: 0xA882, is_wired: false, is_shared_dongle: true,  device_kind: "wlmouse-beast-x-pro" },
 ];
 
-static LAST_RESOLVED_AURORA_KIND: OnceLock<Mutex<Option<(u16, u16, &'static str)>>> =
+static LAST_RESOLVED_AURORA_KIND: OnceLock<Mutex<HashMap<(u16, u16), &'static str>>> =
     OnceLock::new();
 
-fn last_aurora_kind_lock() -> &'static Mutex<Option<(u16, u16, &'static str)>> {
-    LAST_RESOLVED_AURORA_KIND.get_or_init(|| Mutex::new(None))
+fn last_aurora_kind_lock() -> &'static Mutex<HashMap<(u16, u16), &'static str>> {
+    LAST_RESOLVED_AURORA_KIND.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn get_cached_shared_dongle_kind(vid: u16, pid: u16) -> Option<&'static str> {
+    last_aurora_kind_lock()
+        .lock()
+        .ok()
+        .and_then(|g| g.get(&(vid, pid)).copied())
+}
+
+fn set_cached_shared_dongle_kind(vid: u16, pid: u16, kind: &'static str) {
+    if let Ok(mut g) = last_aurora_kind_lock().lock() {
+        g.insert((vid, pid), kind);
+    }
 }
 
 pub fn clear_cached_aurora_kind() {
     if let Ok(mut g) = last_aurora_kind_lock().lock() {
-        *g = None;
+        g.clear();
     }
 }
 
 fn lookup_aurora_entry(vid: u16, pid: u16) -> Option<&'static AuroraPidEntry> {
     AURORA_PID_TABLE.iter().find(|e| e.vid == vid && e.pid == pid)
+}
+
+/// Resolves a paired mouse's `(p_vid, p_pid)` reported by a shared dongle (`GetDevicePID`).
+/// Tries exact `(p_vid, p_pid)` first, then falls back to matching `p_pid` within the same vendor
+/// when `p_vid == 0` or mismatched.
+fn lookup_paired_aurora_entry(
+    dongle_vid: u16,
+    p_vid: u16,
+    p_pid: u16,
+) -> Option<&'static AuroraPidEntry> {
+    if p_vid != 0 {
+        if let Some(entry) = lookup_aurora_entry(p_vid, p_pid) {
+            return Some(entry);
+        }
+    }
+    if let Some(entry) = lookup_aurora_entry(dongle_vid, p_pid) {
+        return Some(entry);
+    }
+    if dongle_vid == LAMZU_VID || dongle_vid == LAMZU_MAYA_X_VID {
+        AURORA_PID_TABLE
+            .iter()
+            .find(|e| (e.vid == LAMZU_VID || e.vid == LAMZU_MAYA_X_VID) && e.pid == p_pid)
+    } else {
+        None
+    }
+}
+
+/// Parses a `GetDevicePID` (opcode `0x8B`) response, normalizing known firmware quirks:
+/// - WLMOUSE shared dongles occasionally swap VID/PID words so `pid == dongle_vid`.
+/// - LAMZU MAYA X reports paired VID `0x37B0` with PID `0x001C` on VID `0x373E`.
+fn parse_paired_device_vid_pid(dongle_vid: u16, resp: &[u8; 64]) -> Option<(u16, u16)> {
+    if resp[0] != 0xA1 {
+        return None;
+    }
+    let mut vid = ((resp[8] as u16) << 8) | (resp[9] as u16);
+    let mut pid = ((resp[10] as u16) << 8) | (resp[11] as u16);
+    if pid == dongle_vid && vid != 0 && vid != dongle_vid {
+        std::mem::swap(&mut vid, &mut pid);
+    }
+    if dongle_vid == LAMZU_MAYA_X_VID && vid == 0x37B0 && pid == 0x001C {
+        vid = 0x373E;
+    }
+    if pid == 0 {
+        None
+    } else {
+        Some((vid, pid))
+    }
+}
+
+/// Parses a `getEID` (opcode `0x82`) response packet.
+/// - LAMZU (`is_wlmouse == false`): 1-byte EID in `resp[6]` (`1..=254`).
+/// - WLMOUSE (`is_wlmouse == true`): matches `wlmouse-webhub/hid_driver_raw.js`:
+///   if `resp[7]` is `0` or `255`, returns `resp[6]` (when `1..=254`);
+///   otherwise returns big-endian `((resp[6] as u16) << 8) | (resp[7] as u16)` (e.g. `0xFF01..=0xFF04`).
+fn parse_eid_response(is_wlmouse: bool, resp: &[u8; 64]) -> Option<u16> {
+    if resp[5] != 130 {
+        return None;
+    }
+    let b1 = resp[6];
+    if !is_wlmouse {
+        return if b1 == 0 || b1 == 255 {
+            None
+        } else {
+            Some(b1 as u16)
+        };
+    }
+    let b2 = resp[7];
+    if b2 == 0 || b2 == 255 {
+        if b1 == 0 || b1 == 255 {
+            None
+        } else {
+            Some(b1 as u16)
+        }
+    } else {
+        let eid = ((b1 as u16) << 8) | (b2 as u16);
+        if eid == 0 || eid == 0xFFFF {
+            None
+        } else {
+            Some(eid)
+        }
+    }
 }
 
 pub fn is_aurora_wired_pid(vid: u16, pid: u16) -> Option<bool> {
@@ -136,7 +276,8 @@ fn resp_matches_request(req: &[u8; 64], resp: &[u8; 64]) -> bool {
 }
 
 /// Validates and parses a battery response packet (`op = 131`), rejecting corrupt
-/// charging flags (`> 1`) or out-of-range percentages (`> 100`) instead of clamping `0xFF -> 100%`.
+/// charging flags (`> 1`), out-of-range percentages (`> 100`), or sleep/uninitialized `0%`
+/// packets (WLMOUSE / Aurora report 0% while sleeping; caller must preserve last known %).
 fn parse_battery_response(resp: &[u8; 64]) -> Option<(bool, u8)> {
     if resp[0] == 0xA1
         && resp[2] == 2
@@ -144,12 +285,74 @@ fn parse_battery_response(resp: &[u8; 64]) -> Option<(bool, u8)> {
         && resp[4] == 0
         && resp[5] == 131
         && resp[6] <= 1
+        && resp[7] >= 1
         && resp[7] <= 100
     {
         Some((resp[6] == 1, resp[7]))
     } else {
         None
     }
+}
+
+/// Decodes a DriverCore / Aurora / WLMOUSE LOD byte into canonical `"0.7mm"` / `"1mm"` / `"1.2mm"` / `"2mm"` string.
+pub fn decode_lod_byte(raw: u8) -> String {
+    if raw >= 128 {
+        let tenths = raw - 128;
+        if tenths == 0 {
+            return "1mm".to_string();
+        }
+        format!("0.{tenths}mm")
+    } else if raw == 1 {
+        "1mm".to_string()
+    } else if raw == 2 {
+        "2mm".to_string()
+    } else {
+        let whole = raw >> 4;
+        let frac = raw & 0x0F;
+        if whole == 0 {
+            "1mm".to_string()
+        } else if frac == 0 {
+            format!("{whole}mm")
+        } else {
+            format!("{whole}.{frac}mm")
+        }
+    }
+}
+
+/// Encodes a canonical LOD string (`"0.7mm"`, `"1mm"`, `"1.4mm"`, `"2mm"`, etc.) into the DriverCore protocol byte.
+pub fn encode_lod_str(lod: &str) -> u8 {
+    let trimmed = lod.trim().trim_end_matches("mm").trim();
+    if let Ok(val) = trimmed.parse::<f64>() {
+        let tenths = (val * 10.0).round() as i32;
+        if tenths < 10 && tenths >= 1 {
+            return (tenths as u8) | 0x80;
+        }
+        if tenths == 10 {
+            return 1;
+        }
+        if tenths == 20 {
+            return 2;
+        }
+        if (11..=19).contains(&tenths) {
+            let whole = (tenths / 10) as u8;
+            let frac = (tenths % 10) as u8;
+            return (whole << 4) | frac;
+        }
+    }
+    match lod {
+        "0.7mm" => 7 | 0x80,
+        "2mm" => 2,
+        _ => 1,
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConnectedDevicePresence {
+    pub device_kind: &'static str,
+    pub dongle_connected: bool,
+    pub wired_connected: bool,
+    pub vid: u16,
+    pub pid: u16,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -203,29 +406,175 @@ impl MayaHidClient {
         }
 
         if !dongle_connected && !wired_connected {
-            if let Ok(mut guard) = last_aurora_kind_lock().lock() {
-                *guard = None;
-            }
+            clear_cached_aurora_kind();
             return (None, false, false);
         }
 
         let resolved = exact_kind.or_else(|| {
-            let cached = shared_dongle.and_then(|(d_vid, d_pid, _)| {
-                last_aurora_kind_lock()
-                    .lock()
-                    .ok()
-                    .and_then(|g| *g)
-                    .and_then(|(c_vid, c_pid, kind)| {
-                        if c_vid == d_vid && c_pid == d_pid {
-                            Some(kind)
-                        } else {
-                            None
-                        }
-                    })
-            });
+            let cached = shared_dongle
+                .and_then(|(d_vid, d_pid, _)| get_cached_shared_dongle_kind(d_vid, d_pid));
             cached.or_else(|| shared_dongle.map(|(_, _, fallback)| fallback))
         });
         (resolved, dongle_connected, wired_connected)
+    }
+
+    /// Enumerates ALL physically connected LAMZU Aurora & WLMOUSE devices (for My Mouse Collection / Stage 2).
+    pub fn enumerate_connected_aurora_devices() -> Vec<ConnectedDevicePresence> {
+        let Ok(api) = HidApi::new() else {
+            return Vec::new();
+        };
+        let mut by_kind: HashMap<&'static str, ConnectedDevicePresence> = HashMap::new();
+        let cached_shared = last_aurora_kind_lock()
+            .lock()
+            .ok()
+            .map(|g| g.clone())
+            .unwrap_or_default();
+
+        for d in api.device_list() {
+            if let Some(entry) = lookup_aurora_entry(d.vendor_id(), d.product_id()) {
+                let kind = if entry.is_shared_dongle {
+                    cached_shared
+                        .get(&(entry.vid, entry.pid))
+                        .copied()
+                        .unwrap_or(entry.device_kind)
+                } else {
+                    entry.device_kind
+                };
+                let slot = by_kind.entry(kind).or_insert(ConnectedDevicePresence {
+                    device_kind: kind,
+                    dongle_connected: false,
+                    wired_connected: false,
+                    vid: entry.vid,
+                    pid: entry.pid,
+                });
+                if entry.is_wired {
+                    slot.wired_connected = true;
+                    slot.vid = entry.vid;
+                    slot.pid = entry.pid;
+                } else {
+                    slot.dongle_connected = true;
+                    if !slot.wired_connected {
+                        slot.vid = entry.vid;
+                        slot.pid = entry.pid;
+                    }
+                }
+            }
+        }
+        let mut list: Vec<ConnectedDevicePresence> = by_kind.into_values().collect();
+        list.sort_by_key(|p| p.device_kind);
+        list
+    }
+
+    /// Connects specifically to the requested `device_kind` (supports multi-mouse simultaneous setups).
+    pub fn connect_for_kind(
+        target_kind: &str,
+        preferred: Option<ConnectionMode>,
+    ) -> Result<Self, String> {
+        let api = HidApi::new().map_err(|e| format!("HidApi init failed: {e}"))?;
+        let mut entries: Vec<&'static AuroraPidEntry> = AURORA_PID_TABLE
+            .iter()
+            .filter(|e| {
+                e.device_kind == target_kind
+                    || (e.is_shared_dongle
+                        && ((target_kind.starts_with("wlmouse-") && e.vid == WLMOUSE_VID)
+                            || (target_kind.starts_with("lamzu-") && e.vid == LAMZU_VID)))
+            })
+            .collect();
+        match preferred {
+            Some(ConnectionMode::Wired) => entries.retain(|e| e.is_wired),
+            Some(ConnectionMode::Wireless24G) => entries.retain(|e| !e.is_wired),
+            None => {
+                // Wired first, then exact wireless, then shared dongle
+                entries.sort_by_key(|e| if e.is_wired { 0 } else if !e.is_shared_dongle { 1 } else { 2 });
+            }
+        }
+        entries.dedup_by_key(|e| (e.vid, e.pid));
+
+        for entry in entries {
+            let candidates: Vec<_> = api
+                .device_list()
+                .filter(|d| d.vendor_id() == entry.vid && d.product_id() == entry.pid)
+                .collect();
+            if candidates.is_empty() {
+                continue;
+            }
+            let mut sorted = candidates;
+            sorted.sort_by_key(|d| if d.usage_page() >= 0xFF00 { 0 } else { 1 });
+
+            for dev_info in sorted {
+                if let Ok(dev) = dev_info.open_device(&api) {
+                    let mut req = [0u8; REPORT_LEN];
+                    req[3] = if entry.is_wired { 2 } else { 0 };
+                    req[4] = 16;
+                    req[6] = 129;
+
+                    if dev.send_feature_report(&req).is_ok() {
+                        thread::sleep(Duration::from_millis(10));
+                        let mut resp = [0u8; REPORT_LEN];
+                        resp[0] = 0x00;
+                        if let Ok(n) = dev.get_feature_report(&mut resp) {
+                            if n >= 11
+                                && (resp[1] == 0xA1
+                                    || resp[2] == 0xA1
+                                    || resp[6] == 129
+                                    || resp[7] == 129)
+                            {
+                                let mode = if entry.is_wired {
+                                    ConnectionMode::Wired
+                                } else {
+                                    ConnectionMode::Wireless24G
+                                };
+                                let product_name = dev_info
+                                    .product_string()
+                                    .unwrap_or(if entry.vid == WLMOUSE_VID {
+                                        "WLMOUSE"
+                                    } else {
+                                        "LAMZU MOUSE"
+                                    })
+                                    .to_string();
+                                let mut client = Self {
+                                    device: dev,
+                                    info: DeviceConnectionInfo {
+                                        vid: entry.vid,
+                                        pid: entry.pid,
+                                        connection_mode: mode,
+                                        product_name,
+                                        device_kind: entry.device_kind.to_string(),
+                                    },
+                                };
+                                if entry.is_shared_dongle {
+                                    if let Some((p_vid, p_pid)) = client.get_paired_device_vid_pid() {
+                                        let resolved = lookup_paired_aurora_entry(entry.vid, p_vid, p_pid)
+                                            .map(|paired| paired.device_kind)
+                                            .unwrap_or(entry.device_kind);
+                                        client.info.device_kind = resolved.to_string();
+                                        set_cached_shared_dongle_kind(entry.vid, entry.pid, resolved);
+                                    } else if let Some(cached_kind) =
+                                        get_cached_shared_dongle_kind(entry.vid, entry.pid)
+                                    {
+                                        client.info.device_kind = cached_kind.to_string();
+                                    }
+                                    if client.info.device_kind != target_kind {
+                                        continue;
+                                    }
+                                }
+                                return Ok(client);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Err(format!("Target mouse '{target_kind}' is not connected."))
+    }
+
+    /// Lightweight Stage-2 background battery probe for a non-active connected mouse.
+    pub fn probe_battery_for_kind(target_kind: &str) -> Option<(bool, u8, ConnectionMode, Option<u16>)> {
+        let client = Self::connect_for_kind(target_kind, None).ok()?;
+        let mode = client.info.connection_mode;
+        let (charging, pct) = client.get_battery_fast().ok()?;
+        let eid = client.get_eid();
+        Some((charging, pct, mode, eid))
     }
 
     /// Detects whether any LAMZU Aurora wireless receiver and/or wired mouse are physically connected.
@@ -296,7 +645,11 @@ impl MayaHidClient {
                                 };
                                 let product_name = dev_info
                                     .product_string()
-                                    .unwrap_or("LAMZU MOUSE")
+                                    .unwrap_or(if entry.vid == WLMOUSE_VID {
+                                        "WLMOUSE"
+                                    } else {
+                                        "LAMZU MOUSE"
+                                    })
                                     .to_string();
                                 let mut client = Self {
                                     device: dev,
@@ -311,28 +664,30 @@ impl MayaHidClient {
                                 let mut resolved_kind: &'static str = entry.device_kind;
                                 if entry.is_shared_dongle {
                                     if let Some((p_vid, p_pid)) = client.get_paired_device_vid_pid() {
-                                        if let Some(paired) = lookup_aurora_entry(p_vid, p_pid) {
+                                        if let Some(paired) =
+                                            lookup_paired_aurora_entry(entry.vid, p_vid, p_pid)
+                                        {
                                             resolved_kind = paired.device_kind;
                                             client.info.device_kind = resolved_kind.to_string();
                                         }
-                                        if let Ok(mut guard) = last_aurora_kind_lock().lock() {
-                                            *guard = Some((entry.vid, entry.pid, resolved_kind));
-                                        }
-                                    } else if let Ok(mut guard) = last_aurora_kind_lock().lock() {
+                                        set_cached_shared_dongle_kind(
+                                            entry.vid,
+                                            entry.pid,
+                                            resolved_kind,
+                                        );
+                                    } else if let Some(cached_kind) =
+                                        get_cached_shared_dongle_kind(entry.vid, entry.pid)
+                                    {
                                         // Mouse may be asleep/off while shared dongle is plugged in:
                                         // preserve any cached kind for this same (vid, pid) instead of clobbering it.
-                                        if let Some((c_vid, c_pid, cached_kind)) = *guard {
-                                            if c_vid == entry.vid && c_pid == entry.pid {
-                                                client.info.device_kind = cached_kind.to_string();
-                                            } else {
-                                                *guard = Some((entry.vid, entry.pid, resolved_kind));
-                                            }
-                                        } else {
-                                            *guard = Some((entry.vid, entry.pid, resolved_kind));
-                                        }
+                                        client.info.device_kind = cached_kind.to_string();
+                                    } else {
+                                        set_cached_shared_dongle_kind(
+                                            entry.vid,
+                                            entry.pid,
+                                            resolved_kind,
+                                        );
                                     }
-                                } else if let Ok(mut guard) = last_aurora_kind_lock().lock() {
-                                    *guard = Some((entry.vid, entry.pid, resolved_kind));
                                 }
                                 return Ok(client);
                             }
@@ -342,11 +697,11 @@ impl MayaHidClient {
             }
         }
 
-        Err("No supported LAMZU Aurora mouse (VID: 0x37B0 / 0x373E) found. Please check the connection.".to_string())
+        Err("No supported LAMZU Aurora / WLMOUSE mouse (VID: 0x37B0 / 0x373E / 0x36A7) found. Please check the connection.".to_string())
     }
 
     /// Queries the Aurora receiver for the paired mouse's wired VID/PID (`GetDevicePID`, opcode `0x8B`),
-    /// used to disambiguate shared 8K / Orbiter dongles (`0x0048`, `0x0036`, `0x002E`).
+    /// used to disambiguate shared 8K / Orbiter dongles (`0x0048`, `0x0036`, `0x002E`, `0xA863`, `0xA882`).
     pub fn get_paired_device_vid_pid(&self) -> Option<(u16, u16)> {
         let mut req = [0u8; 64];
         req[2] = 1;
@@ -354,21 +709,7 @@ impl MayaHidClient {
         req[5] = 139;
         req[6] = 2;
         let resp = self.send_and_receive(&req, COMMON_DELAY_MS).ok()?;
-        if resp[0] != 0xA1 {
-            return None;
-        }
-        let mut vid = ((resp[8] as u16) << 8) | (resp[9] as u16);
-        let pid = ((resp[10] as u16) << 8) | (resp[11] as u16);
-        // Official Aurora quirk: MAYA X reports paired VID 0x37B0 with PID 0x001C -> normalize to 0x373E.
-        // Only rewrite when connected via MAYA X VID (0x373E) so Tachi Lite (0x37B0:0x001C) is not misidentified.
-        if self.info.vid == LAMZU_MAYA_X_VID && vid == 0x37B0 && pid == 0x001C {
-            vid = 0x373E;
-        }
-        if pid == 0 {
-            None
-        } else {
-            Some((vid, pid))
-        }
+        parse_paired_device_vid_pid(self.info.vid, &resp)
     }
 
     fn set_report(&self, payload: &[u8; 64]) -> Result<(), String> {
@@ -457,6 +798,19 @@ impl MayaHidClient {
         }
     }
 
+    /// Reads the mouse edition / color ID (`getEID`, opcode `0x82`), used by official
+    /// LAMZU Aurora & WLMOUSE Web Drivers to distinguish special editions (e.g. REJECT, Fnatic)
+    /// and colorways that share the same USB VID/PID.
+    pub fn get_eid(&self) -> Option<u16> {
+        let is_wlmouse = self.info.vid == WLMOUSE_VID;
+        let mut req = [0u8; 64];
+        req[2] = 2;
+        req[3] = if is_wlmouse { 2 } else { 1 };
+        req[5] = 130; // 0x82
+        let resp = self.send_and_receive(&req, 30).ok()?;
+        parse_eid_response(is_wlmouse, &resp)
+    }
+
     pub fn get_dongle_firmware_version(&self) -> Result<String, String> {
         if self.info.connection_mode == ConnectionMode::Wired {
             return Ok("Wired".to_string());
@@ -530,7 +884,7 @@ impl MayaHidClient {
         req[6] = profile;
         let resp = self.send_and_receive(&req, COMMON_DELAY_MS)?;
         if resp[0] == 0xA1 && resp[5] == 130 {
-            Ok(resp[7].clamp(1, 5))
+            Ok(resp[7].clamp(1, 6))
         } else {
             Err("Invalid active DPI stage response".to_string())
         }
@@ -553,7 +907,7 @@ impl MayaHidClient {
             thread::sleep(Duration::from_millis(interval_ms));
             let resp = self.get_report()?;
             if resp[0] == 0xA1 && resp[2] == 2 && resp[4] == 1 && resp[5] == 130 && resp[6] == profile {
-                return Ok(resp[7].clamp(1, 5));
+                return Ok(resp[7].clamp(1, 6));
             }
             if resp[0] > 0xA1 {
                 break;
@@ -572,10 +926,13 @@ impl MayaHidClient {
         req[7] = 6;
         let resp = self.send_and_receive(&req, 50)?;
         if resp[0] == 0xA1 && resp[4] == 1 && resp[5] == 129 && resp[6] == profile {
-            let count = resp[7].clamp(1, 5);
-            let mut stages = Vec::with_capacity(5);
-            for i in 0..5 {
+            let count = resp[7].clamp(1, 6);
+            let mut stages = Vec::with_capacity(6);
+            for i in 0..6 {
                 let base = 8 + i * 4;
+                if base + 3 >= resp.len() {
+                    break;
+                }
                 let x = ((resp[base] as u16) << 8) | (resp[base + 1] as u16);
                 let y = ((resp[base + 2] as u16) << 8) | (resp[base + 3] as u16);
                 stages.push((x, y));
@@ -605,8 +962,8 @@ impl MayaHidClient {
         req[5] = 129;
         req[6] = profile;
         let resp = self.send_and_receive(&req, 30)?;
-        let mut colors = Vec::with_capacity(5);
-        for i in 0..5 {
+        let mut colors = Vec::with_capacity(6);
+        for i in 0..6 {
             let base = 7 + i * 3;
             colors.push(format!("#{:02X}{:02X}{:02X}", resp[base], resp[base + 1], resp[base + 2]));
         }
@@ -637,22 +994,44 @@ impl MayaHidClient {
         Ok(hz)
     }
 
-    pub fn get_lod(&self, profile: u8) -> Result<String, String> {
+    pub fn get_lod_ex(&self, profile: u8) -> Result<(String, bool), String> {
         let mut req = [0u8; 64];
         req[2] = 2;
-        req[3] = 2;
+        req[3] = 3;
         req[4] = 1;
         req[5] = 136;
         req[6] = profile;
         let resp = self.send_and_receive(&req, COMMON_DELAY_MS)?;
-        let raw = resp[7];
-        if raw == 135 || raw == 0x87 {
-            Ok("0.7mm".to_string())
-        } else if raw == 2 {
-            Ok("2mm".to_string())
-        } else {
-            Ok("1mm".to_string())
-        }
+        let lod = decode_lod_byte(resp[7]);
+        let precise_mode = resp[8] == 11;
+        Ok((lod, precise_mode))
+    }
+
+    pub fn get_lod(&self, profile: u8) -> Result<String, String> {
+        self.get_lod_ex(profile).map(|(lod, _)| lod)
+    }
+
+    pub fn get_button_combine(&self, profile: u8) -> Result<bool, String> {
+        let mut req = [0u8; 64];
+        req[2] = 2;
+        req[3] = 2;
+        req[4] = 3;
+        req[5] = 129;
+        req[6] = profile;
+        let resp = self.send_and_receive(&req, COMMON_DELAY_MS)?;
+        Ok(resp[7] == 1)
+    }
+
+    pub fn set_button_combine(&self, profile: u8, enabled: bool) -> Result<(), String> {
+        let mut req = [0u8; 64];
+        req[2] = 2;
+        req[3] = 2;
+        req[4] = 3;
+        req[5] = 1;
+        req[6] = profile;
+        req[7] = if enabled { 1 } else { 0 };
+        self.send_and_receive(&req, COMMON_DELAY_MS)?;
+        Ok(())
     }
 
     pub fn get_debounce_time(&self, profile: u8) -> Result<u8, String> {
@@ -797,7 +1176,7 @@ impl MayaHidClient {
         req[5] = 1;
         req[6] = profile;
         req[7] = stage_count;
-        for (i, &(x, y)) in stages.iter().take(5).enumerate() {
+        for (i, &(x, y)) in stages.iter().take(6).enumerate() {
             let base = 8 + i * 4;
             req[base] = (x >> 8) as u8;
             req[base + 1] = (x & 0xFF) as u8;
@@ -856,21 +1235,24 @@ impl MayaHidClient {
         Ok(())
     }
 
-    pub fn set_lod(&self, profile: u8, lod: &str) -> Result<(), String> {
-        let val = match lod {
-            "0.7mm" => 7 | 128,
-            "2mm" => 2,
-            _ => 1,
-        };
+    pub fn set_lod_ex(&self, profile: u8, lod: &str, precise_mode: Option<bool>) -> Result<(), String> {
+        let val = encode_lod_str(lod);
         let mut req = [0u8; 64];
         req[2] = 2;
-        req[3] = 2;
+        req[3] = if precise_mode.is_some() { 3 } else { 2 };
         req[4] = 1;
         req[5] = 8;
         req[6] = profile;
         req[7] = val;
+        if let Some(is_precise) = precise_mode {
+            req[8] = if is_precise { 11 } else { 3 };
+        }
         self.send_and_receive(&req, COMMON_DELAY_MS)?;
         Ok(())
+    }
+
+    pub fn set_lod(&self, profile: u8, lod: &str) -> Result<(), String> {
+        self.set_lod_ex(profile, lod, None)
     }
 
     pub fn set_debounce_time(&self, profile: u8, ms: u8) -> Result<(), String> {
@@ -1189,5 +1571,162 @@ mod tests {
         let mut bat_bad_chg = bat;
         bat_bad_chg[6] = 2;
         assert_eq!(parse_battery_response(&bat_bad_chg), None);
+
+        // 5) Sleep / uninitialized 0% battery response must be rejected (preserve last known %)
+        let mut bat_zero = bat;
+        bat_zero[7] = 0;
+        assert_eq!(parse_battery_response(&bat_zero), None);
+
+        let mut bat_sleep_a0 = bat;
+        bat_sleep_a0[0] = 0xA0;
+        bat_sleep_a0[7] = 0;
+        assert_eq!(parse_battery_response(&bat_sleep_a0), None);
+    }
+
+    #[test]
+    fn precise_lod_and_wlmouse_pid_table_roundtrip() {
+        let cases = [
+            ("0.7mm", 0x87u8),
+            ("0.8mm", 0x88u8),
+            ("0.9mm", 0x89u8),
+            ("1mm", 1u8),
+            ("1.1mm", 0x11u8),
+            ("1.2mm", 0x12u8),
+            ("1.5mm", 0x15u8),
+            ("1.7mm", 0x17u8),
+            ("2mm", 2u8),
+        ];
+        for (label, expected_byte) in cases {
+            let encoded = encode_lod_str(label);
+            assert_eq!(encoded, expected_byte, "encode failed for {label}");
+            let decoded = decode_lod_byte(encoded);
+            assert_eq!(decoded, label, "decode failed for {label}");
+        }
+
+        // Verify WLMOUSE VID/PID lookups from official gm.wlmouse.gg env-models.json
+        assert_eq!(lookup_aurora_entry(WLMOUSE_VID, 0xA856).map(|e| e.device_kind), Some("wlmouse-beast-x-v2"));
+        assert_eq!(lookup_aurora_entry(WLMOUSE_VID, 0xA860).map(|e| e.device_kind), Some("wlmouse-beast-g"));
+        assert_eq!(lookup_aurora_entry(WLMOUSE_VID, 0xA870).map(|e| e.device_kind), Some("wlmouse-beast-x-pro"));
+        assert_eq!(lookup_aurora_entry(WLMOUSE_VID, 0xA859).map(|e| (e.device_kind, e.is_wired)), Some(("wlmouse-huan-m", true)));
+        assert_eq!(lookup_aurora_entry(WLMOUSE_VID, 0xA863).map(|e| e.is_shared_dongle), Some(true));
+        assert_eq!(lookup_aurora_entry(WLMOUSE_VID, 0xA882).map(|e| e.is_shared_dongle), Some(true));
+        // Verify Orcus V2 (LM20) wired PID 0x37B0:0x0056
+        assert_eq!(
+            lookup_aurora_entry(LAMZU_VID, 0x0056).map(|e| (e.device_kind, e.is_wired)),
+            Some(("lamzu-orcus", true))
+        );
+    }
+
+    #[test]
+    fn parse_eid_response_handles_lamzu_and_wlmouse_formats() {
+        let mut resp = [0u8; 64];
+        resp[0] = 0xA1;
+        resp[5] = 130;
+
+        // LAMZU 1-byte EID ignores resp[7] garbage
+        resp[6] = 4;
+        resp[7] = 0x99;
+        assert_eq!(parse_eid_response(false, &resp), Some(4));
+
+        // LAMZU 0 and 255 return None
+        resp[6] = 0;
+        assert_eq!(parse_eid_response(false, &resp), None);
+        resp[6] = 255;
+        assert_eq!(parse_eid_response(false, &resp), None);
+
+        // WLMOUSE 1-byte EID with resp[7] == 0 or 255
+        resp[6] = 3;
+        resp[7] = 0;
+        assert_eq!(parse_eid_response(true, &resp), Some(3));
+        resp[7] = 255;
+        assert_eq!(parse_eid_response(true, &resp), Some(3));
+
+        // WLMOUSE 2-byte big-endian EID (0xFF01..=0xFF04)
+        resp[6] = 0xFF;
+        resp[7] = 0x01;
+        assert_eq!(parse_eid_response(true, &resp), Some(0xFF01));
+        resp[6] = 0xFF;
+        resp[7] = 0x04;
+        assert_eq!(parse_eid_response(true, &resp), Some(0xFF04));
+
+        // WLMOUSE unset/empty values
+        resp[6] = 0;
+        resp[7] = 0;
+        assert_eq!(parse_eid_response(true, &resp), None);
+        resp[6] = 0xFF;
+        resp[7] = 0xFF;
+        assert_eq!(parse_eid_response(true, &resp), None);
+        resp[6] = 0xFF;
+        resp[7] = 0x00;
+        assert_eq!(parse_eid_response(true, &resp), None);
+
+        // Wrong opcode returns None
+        resp[5] = 131;
+        resp[6] = 3;
+        resp[7] = 0;
+        assert_eq!(parse_eid_response(true, &resp), None);
+        assert_eq!(parse_eid_response(false, &resp), None);
+    }
+
+    #[test]
+    fn paired_device_vid_pid_handles_wlmouse_swap_and_fallback() {
+        // Normal WLMOUSE HUAN M (0x36A7:0xA859)
+        let mut resp = [0u8; 64];
+        resp[0] = 0xA1;
+        resp[8] = 0x36;
+        resp[9] = 0xA7;
+        resp[10] = 0xA8;
+        resp[11] = 0x59;
+        let (v, p) = parse_paired_device_vid_pid(WLMOUSE_VID, &resp).unwrap();
+        assert_eq!((v, p), (0x36A7, 0xA859));
+        assert_eq!(
+            lookup_paired_aurora_entry(WLMOUSE_VID, v, p).map(|e| e.device_kind),
+            Some("wlmouse-huan-m")
+        );
+
+        // Swapped VID/PID quirk: vid=0xA859, pid=0x36A7
+        resp[8] = 0xA8;
+        resp[9] = 0x59;
+        resp[10] = 0x36;
+        resp[11] = 0xA7;
+        let (v, p) = parse_paired_device_vid_pid(WLMOUSE_VID, &resp).unwrap();
+        assert_eq!((v, p), (0x36A7, 0xA859));
+        assert_eq!(
+            lookup_paired_aurora_entry(WLMOUSE_VID, v, p).map(|e| e.device_kind),
+            Some("wlmouse-huan-m")
+        );
+
+        // Fallback lookup when vid == 0 or mismatched
+        assert_eq!(
+            lookup_paired_aurora_entry(WLMOUSE_VID, 0x0000, 0xA859).map(|e| e.device_kind),
+            Some("wlmouse-huan-m")
+        );
+        assert_eq!(
+            lookup_paired_aurora_entry(WLMOUSE_VID, 0x1234, 0xA859).map(|e| e.device_kind),
+            Some("wlmouse-huan-m")
+        );
+
+        // LAMZU Orcus V2 via shared 8K dongle 0x37B0:0x0048
+        assert_eq!(
+            lookup_paired_aurora_entry(LAMZU_VID, 0x37B0, 0x0056).map(|e| e.device_kind),
+            Some("lamzu-orcus")
+        );
+    }
+
+    #[test]
+    fn shared_dongle_cache_is_keyed_per_vid_pid() {
+        clear_cached_aurora_kind();
+        set_cached_shared_dongle_kind(LAMZU_VID, 0x0048, "lamzu-maya-s-v2");
+        set_cached_shared_dongle_kind(WLMOUSE_VID, 0xA863, "wlmouse-huan-m");
+        assert_eq!(
+            get_cached_shared_dongle_kind(LAMZU_VID, 0x0048),
+            Some("lamzu-maya-s-v2")
+        );
+        assert_eq!(
+            get_cached_shared_dongle_kind(WLMOUSE_VID, 0xA863),
+            Some("wlmouse-huan-m")
+        );
+        assert_eq!(get_cached_shared_dongle_kind(LAMZU_VID, 0x002E), None);
+        clear_cached_aurora_kind();
     }
 }

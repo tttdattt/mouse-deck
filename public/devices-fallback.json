@@ -4,11 +4,11 @@
       "id": "lamzu-maya",
       "displayName": "LAMZU MAYA",
       "brand": "LAMZU",
-      "sensor": "PAW3395",
+      "sensor": "PAW3950",
       "maxDpi": 30000,
       "maxPollingHzWireless": 8000,
       "maxPollingHzWired": 1000,
-      "batteryCapacityMah": 250,
+      "batteryCapacityMah": 300,
       "bmsCalibrationTier": "empirical"
     },
     {
@@ -241,7 +241,150 @@
       "maxPollingHzWired": 8000,
       "batteryCapacityMah": 300,
       "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "wlmouse-beast-g",
+      "displayName": "WLMOUSE BEAST G",
+      "brand": "WLMOUSE",
+      "sensor": "PAW3950HS",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "wlmouse-beast-miao",
+      "displayName": "WLMOUSE BEAST MIAO",
+      "brand": "WLMOUSE",
+      "sensor": "PAW3950HS",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "wlmouse-beast-x",
+      "displayName": "WLMOUSE BEAST X 8K",
+      "brand": "WLMOUSE",
+      "sensor": "PAW3395",
+      "maxDpi": 26000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "wlmouse-beast-max",
+      "displayName": "WLMOUSE BEAST X MAX",
+      "brand": "WLMOUSE",
+      "sensor": "PAW3950HS",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "wlmouse-beast-mini",
+      "displayName": "WLMOUSE BEAST X MINI",
+      "brand": "WLMOUSE",
+      "sensor": "PAW3395",
+      "maxDpi": 26000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "wlmouse-beast-mini-pro",
+      "displayName": "WLMOUSE BEAST X MINI PRO",
+      "brand": "WLMOUSE",
+      "sensor": "PAW3950HS",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "wlmouse-beast-x-pro",
+      "displayName": "WLMOUSE BEAST X PRO",
+      "brand": "WLMOUSE",
+      "sensor": "PAW3950HS",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "wlmouse-beast-x-v2",
+      "displayName": "WLMOUSE BEAST X V2",
+      "brand": "WLMOUSE",
+      "sensor": "PAW3955HS",
+      "maxDpi": 50000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "wlmouse-huan",
+      "displayName": "WLMOUSE HUAN",
+      "brand": "WLMOUSE",
+      "sensor": "PAW3950HS",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "wlmouse-huan-m",
+      "displayName": "WLMOUSE HUAN M",
+      "brand": "WLMOUSE",
+      "sensor": "PAW3955HS",
+      "maxDpi": 50000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "wlmouse-strider",
+      "displayName": "WLMOUSE STRIDER",
+      "brand": "WLMOUSE",
+      "sensor": "PAW3950HS",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "wlmouse-sword-x",
+      "displayName": "WLMOUSE SWORD X",
+      "brand": "WLMOUSE",
+      "sensor": "PAW3950HS",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "wlmouse-ying",
+      "displayName": "WLMOUSE YING",
+      "brand": "WLMOUSE",
+      "sensor": "PAW3950HS",
+      "maxDpi": 30000,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-07T04:09:07.476Z"
+  "updatedAt": "2026-12-07T11:52:44.591Z"
 }

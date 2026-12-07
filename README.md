@@ -28,21 +28,29 @@ Because this is a personal, non-professional project, there may be rough edges o
 
 ---
 
-## Supported Mice (Auto-Detected)
+## Supported Mice (35 Models · Auto-Detected)
 
-- **All LAMZU Lineups (Aurora · NORDIC 4K · CRYSTAL WIRELESS · BK)**:
+- **All LAMZU Lineups (21 Models · Aurora · NORDIC 4K · CRYSTAL WIRELESS · BK)**:
   - **Original LAMZU MAYA (OG / V1 · 8K Receiver & Wired USB)** *(Real-hardware calibrated Virtual BMS V16 + SOH)*
   - **Aurora PAW3950 / 8K Generation (`0x37B0` / `0x373E`)**: **MAYA X** (& Fnatic MAYA X 8K), **PARO AURORA** (& SE / REJECT PARO 8K), **INCA**, **TACHI** (& Tachi Lite), **THORN Aurora**, **Atlantis OG Champion**, **Atlantis Mini Aurora**
   - **Aurora V2 Dual-8K / 50,000 DPI Generation (`0x37B0`)**: **MAYA X V2** (& EDG MAYA X V2), **MAYA S V2**, **THORN V2**, **ORCUS** (& Orcus V2), **INCA V2**, **Atlantis Mini V2**
   - **NORDIC 4K & CRYSTAL WIRELESS Generation (`0x3554` · CompX Report-8)**: **Atlantis OG V2 PRO / 4K**, **Atlantis MINI PRO / 4K**, **THORN / THORN 4K / Fnatic THORN 4K**, **MAYA 4K**, **PARO (Crystal)**, **Atlantis MINI Champion Edition**, **MAYA Doodle / Fnatic MAYA 8K**
   - **BK Generation (`0x25A7`)**: **Atlantis OG (V1 / V2)**, **Atlantis MINI**
   - *Note: Models beyond Original LAMZU MAYA are built directly against LAMZU's official drivers (Aurora, NORDIC, CRYSTAL WIRELESS, BK) and community specs — please report any hardware quirks via GitHub Issues or DM.*
-- **Attack Shark X11 (Standard · PAW3311 · 2.4GHz Receiver & Wired USB-C)**:
+- **WLMOUSE Lineup (13 Models · CompX 8K / WebHID Generation)**:
+  - **Beast X Series**: **Beast X**, **Beast X Mini**, **Beast X Max**, **Beast X Pro**, **Beast X Mini Pro**, **Beast X V2**, **Beast Miao**, **Beast G**
+  - **Other WLMOUSE Flagships**: **Sword X**, **Strider**, **Ying**, **Huan**, **Huan M**
+  - *Includes official color preset / EID image matching and CompX Report-8 protocol support.*
+- **Attack Shark X11 (1 Model · Standard · PAW3311 · 2.4GHz Receiver & Wired USB-C)**:
   - PAW3311 DPI codec (`50–22,000 DPI`, per-stage RGB colors), `125–1,000 Hz` wireless/wired polling rate, Angle Snapping, Ripple Control, `4–50 ms` Debounce, Sleep Timer, main button remapping, and live Interrupt-IN (`0x03`) battery & DPI events
 
 ---
 
 ## Key Features
+
+### My Mouse Collection & Multi-Mouse Simultaneous Battery Monitoring
+- **My Mouse Collection**: Register multiple mice into your personal collection with custom nicknames, **official color presets / automatic EID color detection**, and one-click active mouse switching directly from the header or startup Connection Gate.
+- **Stage 2 Simultaneous Battery Monitoring**: Monitor live battery percentages, charging states, and Virtual BMS estimates across all connected mice in your collection simultaneously — even while another mouse is currently selected as active.
 
 ### Customizable Desktop Overlay (Always-on-Top HUD)
 - Place a sleek HUD on **any connected monitor** using 4-corner presets or the interactive minimap (`Settings → Desktop Overlay`).
@@ -90,7 +98,7 @@ npx tauri build --no-bundle # Standalone release .exe
 
 ## Disclaimer & License
 
-This project is an **unofficial community-made tool** and is not affiliated with LAMZU or Attack Shark. Use at your own risk.  
+This project is an **unofficial community-made tool** and is not affiliated with LAMZU, WLMOUSE, or Attack Shark. Use at your own risk.  
 Released under the [MIT License](./LICENSE).
 
 ---
@@ -123,21 +131,29 @@ Released under the [MIT License](./LICENSE).
 
 ---
 
-## 対応マウス（接続するだけで自動判別）
+## 対応マウス（全 35 機種 · 接続するだけで自動判別）
 
-- **LAMZU 全ラインナップ（Aurora・NORDIC 4K・CRYSTAL WIRELESS・BK 全 4 系統）**:
+- **LAMZU 全ラインナップ（21 機種 · Aurora・NORDIC 4K・CRYSTAL WIRELESS・BK 全 4 系統）**:
   - **初代 LAMZU MAYA（無印 OG / V1 · 8K レシーバー＆有線 USB）** *（実機キャリブレーション済み仮想 BMS V16 ＋ SOH 対応）*
   - **Aurora PAW3950 / 8K 世代（`0x37B0` / `0x373E`）**: **MAYA X**（Fnatic 版含む）、**PARO AURORA**（SE / REJECT 版含む）、**INCA**、**TACHI**（Lite 含む）、**THORN Aurora**、**Atlantis OG Champion**、**Atlantis Mini Aurora**
   - **Aurora V2 Dual-8K / 50,000 DPI 世代（`0x37B0`）**: **MAYA X V2**（EDG 版含む）、**MAYA S V2**、**THORN V2**、**ORCUS**（Orcus V2 含む）、**INCA V2**、**Atlantis Mini V2**
   - **NORDIC 4K ＆ CRYSTAL WIRELESS 世代（`0x3554` · CompX Report-8）**: **Atlantis OG V2 PRO / 4K**、**Atlantis MINI PRO / 4K**、**THORN / THORN 4K / Fnatic THORN 4K**、**MAYA 4K**、**PARO（初期 Crystal）**、**Atlantis MINI Champion Edition**、**MAYA Doodle / Fnatic MAYA 8K**
   - **BK 世代（`0x25A7`）**: **Atlantis OG（V1 / V2）**、**Atlantis MINI**
   - *※ 初代 LAMZU MAYA 以外のモデルは LAMZU 公式ソフト（Aurora / NORDIC / CRYSTAL WIRELESS / BK）の一次情報およびコミュニティ調査をもとに組み込んでいます。実機での違和感や不具合があればお気軽にご報告ください。*
-- **Attack Shark X11（無印 · PAW3311 · 2.4GHz レシーバー＆有線 USB-C）**:
+- **WLMOUSE ラインナップ（13 機種 · CompX 8K / WebHID 世代）**:
+  - **Beast X シリーズ**: **Beast X**、**Beast X Mini**、**Beast X Max**、**Beast X Pro**、**Beast X Mini Pro**、**Beast X V2**、**Beast Miao**、**Beast G**
+  - **その他フラッグシップ**: **Sword X**、**Strider**、**Ying**、**Huan**、**Huan M**
+  - *公式カラープリセット・EID 自動画像マッチングおよび CompX Report-8 通信に対応。*
+- **Attack Shark X11（1 機種 · 無印 · PAW3311 · 2.4GHz レシーバー＆有線 USB-C）**:
   - PAW3311 DPI コーデック（`50〜22,000 DPI`、ステージ別 RGB カラー）、無線/有線 `125〜1,000 Hz` ポーリングレート、アングルスナップ、リップル制御、`4〜50 ms` デバウンス、スリープタイマー、主要ボタン割り当て、Interrupt-IN（`0x03`）によるリアルタイムバッテリー＆DPI イベント受信
 
 ---
 
 ## 主な機能
+
+### マイマウスコレクション ＆ 複数マウス同時バッテリー監視
+- **マイマウスコレクション**: 複数のマウスを登録し、カスタムニックネームや **公式カラープリセット / EID による自動カラー判別** 付きで管理可能。ヘッダーや起動時の接続画面からワンクリックで操作対象マウスを切り替えられます。
+- **Stage 2 複数マウス同時バッテリー監視**: 別のマウスをアクティブ操作している間も、コレクション内の接続中マウスすべてのバッテリー残量・充電状態・仮想 BMS 予測をバックグラウンドで同時監視します。
 
 ### 自由配置デスクトップオーバーレイ（最前面表示 HUD）
 - 接続している**どのモニターにも**、4 隅プリセットまたはミニマップ操作で HUD を配置できます（`設定 → デスクトップオーバーレイ`）。
@@ -185,5 +201,5 @@ npx tauri build --no-bundle # 単体リリース用 .exe をビルド
 
 ## 免責事項・ライセンス
 
-本プロジェクトは個人が作成した**非公式のコミュニティツール**であり、LAMZU や Attack Shark などの各メーカーとは一切関係ありません。ご利用は自己責任でお願いいたします。  
+本プロジェクトは個人が作成した**非公式のコミュニティツール**であり、LAMZU・WLMOUSE・Attack Shark などの各メーカーとは一切関係ありません。ご利用は自己責任でお願いいたします。  
 ライセンスは [MIT License](./LICENSE) のもとで公開されています。

@@ -19,6 +19,10 @@ fn default_language() -> String {
     "en".to_string()
 }
 
+fn default_startup_behavior() -> String {
+    "collection".to_string()
+}
+
 const ANON_ID_HASH_SALT: &str = "mouse-deck-anon-v1:";
 
 pub fn derive_anon_id_from_machine_guid(guid: &str) -> String {
@@ -263,6 +267,10 @@ pub struct PerformanceConfig {
     pub polling_rate_wireless: u16,
     pub polling_rate_wired: u16,
     pub lod: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub precise_lod_mode: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub button_combinations: Option<bool>,
     pub debounce_ms: u8,
     pub angle_tune_deg: i8,
     pub sleep_time: String,
@@ -397,6 +405,12 @@ pub struct DeviceSettings {
     pub previous_anon_id: Option<String>,
     #[serde(default = "default_language")]
     pub language: String,
+    #[serde(default = "default_startup_behavior")]
+    pub startup_behavior: String,
+    #[serde(default = "default_true")]
+    pub collection_gray_offline: bool,
+    #[serde(default)]
+    pub collection_hide_offline: bool,
     #[serde(default)]
     pub overlay: Option<OverlayConfig>,
     pub mouse_fw_version: String,
@@ -425,6 +439,9 @@ impl Default for DeviceSettings {
             anon_id: generate_anon_id(),
             previous_anon_id: None,
             language: default_language(),
+            startup_behavior: default_startup_behavior(),
+            collection_gray_offline: true,
+            collection_hide_offline: false,
             overlay: Some(OverlayConfig::default()),
             mouse_fw_version: "0.0.0.0".to_string(),
             dongle_fw_version: "0.0.0.0".to_string(),
@@ -493,13 +510,105 @@ pub struct MouseHubState {
     pub settings: DeviceSettings,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CollectionDeviceEntry {
+    pub device_kind: String,
+    pub display_name: String,
+    pub brand: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub eid: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custom_image_path: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preset_image_url: Option<String>,
+    #[serde(default)]
+    pub is_favorite: bool,
+    #[serde(default)]
+    pub added_at: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_connected_at: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_battery_percent: Option<u8>,
+    #[serde(default)]
+    pub last_is_charging: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_connection_mode: Option<ConnectionMode>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CollectionPersistedState {
+    #[serde(default)]
+    pub devices: Vec<CollectionDeviceEntry>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active_device_kind: Option<String>,
+    #[serde(default)]
+    pub in_collection_view: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CollectionDeviceView {
+    pub device_kind: String,
+    pub display_name: String,
+    pub brand: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub eid: Option<u16>,
+    pub image_url: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preset_image_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custom_image_data_url: Option<String>,
+    pub has_custom_image: bool,
+    pub is_favorite: bool,
+    pub is_active: bool,
+    pub online: bool,
+    pub dongle_connected: bool,
+    pub wired_connected: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub connection_mode: Option<ConnectionMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub battery_percent: Option<u8>,
+    pub is_charging: bool,
+    pub sensor: String,
+    pub max_polling_hz_wireless: u16,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_connected_at: Option<u64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SupportedDeviceCatalogItem {
+    pub device_kind: String,
+    pub display_name: String,
+    pub brand: String,
+    pub sensor: String,
+    pub max_polling_hz_wireless: u16,
+    pub image_url: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CollectionSnapshot {
+    pub devices: Vec<CollectionDeviceView>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active_device_kind: Option<String>,
+    pub in_collection_view: bool,
+    pub catalog: Vec<SupportedDeviceCatalogItem>,
+}
+
 pub fn sleep_sec_to_label(sec: u16) -> String {
     match sec {
+        0 | 65280 | 65535 => "Off",
         10 => "10s",
         30 => "30s",
         60 => "1min",
         300 => "5min",
         600 => "10min",
+        900 => "15min",
+        1200 => "20min",
+        1500 => "25min",
         1800 => "30min",
         _ => "1min",
     }
@@ -508,11 +617,15 @@ pub fn sleep_sec_to_label(sec: u16) -> String {
 
 pub fn sleep_label_to_sec(label: &str) -> u16 {
     match label {
+        "Off" => 65535,
         "10s" => 10,
         "30s" => 30,
         "1min" => 60,
         "5min" => 300,
         "10min" => 600,
+        "15min" => 900,
+        "20min" => 1200,
+        "25min" => 1500,
         "30min" => 1800,
         _ => 60,
     }
@@ -1031,5 +1144,26 @@ mod tests {
         assert_eq!(first, second);
         assert!(first.starts_with("md_"));
         assert_eq!(first.len(), 15);
+    }
+
+    #[test]
+    fn sleep_time_labels_and_seconds_roundtrip() {
+        for (sec, label) in [
+            (10, "10s"),
+            (30, "30s"),
+            (60, "1min"),
+            (300, "5min"),
+            (600, "10min"),
+            (900, "15min"),
+            (1200, "20min"),
+            (1500, "25min"),
+            (1800, "30min"),
+            (65535, "Off"),
+        ] {
+            assert_eq!(sleep_sec_to_label(sec), label);
+            assert_eq!(sleep_label_to_sec(label), sec);
+        }
+        assert_eq!(sleep_sec_to_label(0), "Off");
+        assert_eq!(sleep_sec_to_label(65280), "Off");
     }
 }

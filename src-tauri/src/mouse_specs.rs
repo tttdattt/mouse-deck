@@ -26,6 +26,8 @@ pub struct MouseSpec {
     #[serde(default = "default_schema_version")]
     pub schema_version: u32,
     pub device_kind: String,
+    #[serde(default)]
+    pub brand: Option<String>,
     pub display_name: String,
     #[serde(default)]
     pub short_display_name: Option<String>,
@@ -33,6 +35,8 @@ pub struct MouseSpec {
     pub wireless_receiver_label: Option<String>,
     #[serde(default)]
     pub wired_label: Option<String>,
+    #[serde(default)]
+    pub image_url: Option<String>,
     pub vendor_id: String,
     pub sensor: String,
     pub battery_capacity_mah: u32,
@@ -70,6 +74,12 @@ pub struct MouseSpec {
     pub supports_lod: bool,
     #[serde(default = "default_lod_options")]
     pub lod_options: Vec<String>,
+    #[serde(default)]
+    pub supports_precise_lod: bool,
+    #[serde(default)]
+    pub precise_lod_options: Vec<String>,
+    #[serde(default)]
+    pub supports_button_combinations: bool,
     #[serde(default = "default_debounce_min_ms")]
     pub debounce_min_ms: u8,
     #[serde(default = "default_debounce_max_ms")]
@@ -197,6 +207,47 @@ fn fetch_map() -> &'static Mutex<HashMap<String, bool>> {
     FETCH_ATTEMPTED.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
+pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
+    // LAMZU Aurora & Compx
+    "lamzu-maya",
+    "lamzu-maya-x",
+    "lamzu-maya-x-v2",
+    "lamzu-maya-s-v2",
+    "lamzu-paro-aurora",
+    "lamzu-inca",
+    "lamzu-tachi",
+    "lamzu-thorn-aurora",
+    "lamzu-thorn-v2",
+    "lamzu-atlantis-mini-aurora",
+    "lamzu-orcus",
+    "lamzu-mini-v2",
+    "lamzu-atlantis-og-v2-pro",
+    "lamzu-atlantis-mini-pro",
+    "lamzu-thorn-4k",
+    "lamzu-maya-4k",
+    "lamzu-paro-crystal",
+    "lamzu-atlantis-mini-champion",
+    "lamzu-maya-crystal",
+    "lamzu-atlantis-og-bk",
+    "lamzu-atlantis-mini-bk",
+    // WLMOUSE
+    "wlmouse-beast-x",
+    "wlmouse-beast-mini",
+    "wlmouse-beast-max",
+    "wlmouse-beast-x-pro",
+    "wlmouse-beast-mini-pro",
+    "wlmouse-beast-miao",
+    "wlmouse-sword-x",
+    "wlmouse-strider",
+    "wlmouse-ying",
+    "wlmouse-beast-g",
+    "wlmouse-beast-x-v2",
+    "wlmouse-huan",
+    "wlmouse-huan-m",
+    // Attack Shark
+    "attack-shark-x11",
+];
+
 fn embedded_spec_json(device_kind: &str) -> &'static str {
     match device_kind {
         "attack-shark-x11" => include_str!("../../specs/attack-shark-x11.json"),
@@ -222,6 +273,19 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "lamzu-maya-crystal" => include_str!("../../specs/lamzu-maya-crystal.json"),
         "lamzu-atlantis-og-bk" => include_str!("../../specs/lamzu-atlantis-og-bk.json"),
         "lamzu-atlantis-mini-bk" => include_str!("../../specs/lamzu-atlantis-mini-bk.json"),
+        "wlmouse-beast-x" => include_str!("../../specs/wlmouse-beast-x.json"),
+        "wlmouse-beast-mini" => include_str!("../../specs/wlmouse-beast-mini.json"),
+        "wlmouse-beast-max" => include_str!("../../specs/wlmouse-beast-max.json"),
+        "wlmouse-beast-x-pro" => include_str!("../../specs/wlmouse-beast-x-pro.json"),
+        "wlmouse-beast-mini-pro" => include_str!("../../specs/wlmouse-beast-mini-pro.json"),
+        "wlmouse-beast-miao" => include_str!("../../specs/wlmouse-beast-miao.json"),
+        "wlmouse-sword-x" => include_str!("../../specs/wlmouse-sword-x.json"),
+        "wlmouse-strider" => include_str!("../../specs/wlmouse-strider.json"),
+        "wlmouse-ying" => include_str!("../../specs/wlmouse-ying.json"),
+        "wlmouse-beast-g" => include_str!("../../specs/wlmouse-beast-g.json"),
+        "wlmouse-beast-x-v2" => include_str!("../../specs/wlmouse-beast-x-v2.json"),
+        "wlmouse-huan" => include_str!("../../specs/wlmouse-huan.json"),
+        "wlmouse-huan-m" => include_str!("../../specs/wlmouse-huan-m.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -261,6 +325,35 @@ impl MouseSpec {
             _ => Some("hardware"),
         }
     }
+
+    /// Returns normalized brand name (`"LAMZU"`, `"WLMOUSE"`, `"Attack Shark"`, etc.).
+    pub fn brand_name(&self) -> &str {
+        if let Some(ref b) = self.brand {
+            if !b.trim().is_empty() {
+                return b.as_str();
+            }
+        }
+        if self.device_kind.starts_with("wlmouse-") {
+            "WLMOUSE"
+        } else if self.device_kind.starts_with("attack-shark-") {
+            "Attack Shark"
+        } else {
+            "LAMZU"
+        }
+    }
+
+    /// Returns the default official WebP image URL for this mouse.
+    pub fn effective_image_url(&self) -> String {
+        if let Some(ref u) = self.image_url {
+            if !u.trim().is_empty() {
+                return u.clone();
+            }
+        }
+        format!(
+            "https://mouse-deck.dr3ko.workers.dev/mouse-images/{}.webp",
+            self.device_kind
+        )
+    }
 }
 
 /// Strict sanity/bounds validation for cached or remotely fetched `MouseSpec` JSON.
@@ -277,7 +370,7 @@ pub fn validate_remote_spec(spec: &MouseSpec, expected_kind: &str) -> bool {
     {
         return false;
     }
-    if !(1..=5).contains(&spec.max_dpi_stages) || !(1..=3).contains(&spec.profile_count) {
+    if !(1..=6).contains(&spec.max_dpi_stages) || !(1..=5).contains(&spec.profile_count) {
         return false;
     }
     if spec.debounce_min_ms > spec.debounce_max_ms
@@ -419,37 +512,27 @@ mod tests {
 
     #[test]
     fn builtin_specs_match_repo_json_files() {
-        let all_kinds = [
-            "lamzu-maya",
-            "attack-shark-x11",
-            "lamzu-maya-x",
-            "lamzu-paro-aurora",
-            "lamzu-inca",
-            "lamzu-tachi",
-            "lamzu-thorn-aurora",
-            "lamzu-atlantis-mini-aurora",
-            "lamzu-maya-x-v2",
-            "lamzu-maya-s-v2",
-            "lamzu-thorn-v2",
-            "lamzu-orcus",
-            "lamzu-mini-v2",
-            "lamzu-atlantis-og-v2-pro",
-            "lamzu-atlantis-mini-pro",
-            "lamzu-thorn-4k",
-            "lamzu-maya-4k",
-            "lamzu-paro-crystal",
-            "lamzu-atlantis-mini-champion",
-            "lamzu-maya-crystal",
-            "lamzu-atlantis-og-bk",
-            "lamzu-atlantis-mini-bk",
-        ];
-        for kind in all_kinds {
+        for kind in ALL_SUPPORTED_DEVICE_KINDS {
             let spec = builtin_spec(kind);
-            assert_eq!(spec.device_kind, kind, "mismatch for {kind}");
+            assert_eq!(spec.device_kind, *kind, "mismatch for {kind}");
             assert_eq!(spec.schema_version, 3);
             assert!(spec.battery_capacity_mah >= 100);
             assert!(spec.max_hours_at_100_pct > 0.0);
+            assert!(validate_remote_spec(&spec, kind), "validate_remote_spec failed for {kind}");
         }
+
+        let beast_x_v2 = builtin_spec("wlmouse-beast-x-v2");
+        assert_eq!(beast_x_v2.brand_name(), "WLMOUSE");
+        assert_eq!(beast_x_v2.max_dpi, 50000);
+        assert_eq!(beast_x_v2.dpi_step, 1);
+        assert!(beast_x_v2.supports_precise_lod);
+        assert_eq!(beast_x_v2.precise_lod_options.len(), 11);
+        assert!(beast_x_v2.supports_button_combinations);
+        assert!(!beast_x_v2.supports_bottom_dpi_switch);
+
+        let beast_g = builtin_spec("wlmouse-beast-g");
+        assert_eq!(beast_g.official_max_hours_1000hz, 180.0);
+        assert_eq!(beast_g.max_polling_hz_wired, 8000);
 
         let maya = builtin_spec("lamzu-maya");
         assert_eq!(maya.bms_calibration_tier, "empirical");

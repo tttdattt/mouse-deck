@@ -2,6 +2,7 @@ pub mod bms;
 pub mod bms_core;
 pub mod bms_logger;
 pub mod charge_eta;
+pub mod collection;
 pub mod commands;
 pub mod compx_protocol;
 pub mod hid_protocol;
@@ -416,8 +417,11 @@ pub fn run() {
                         };
 
                         if let Some(updated) = updated_opt {
-                            let tel_opt =
-                                state.last_telemetry.lock().ok().and_then(|t| t.clone());
+                            let tel_opt = if state.is_in_collection_view() {
+                                None
+                            } else {
+                                state.last_telemetry.lock().ok().and_then(|t| t.clone())
+                            };
                             refresh_tray_appearance(app, &updated, tel_opt.as_ref());
                             let _ = app.emit("settings-updated", &updated);
                         }
@@ -462,10 +466,12 @@ pub fn run() {
             });
             taskbar_widget::start_taskbar_widget_thread();
 
-            // Initialize Desktop Overlay window if enabled in persisted settings
-            if let Some(ov) = initial_settings.overlay.as_ref() {
-                if ov.enabled {
-                    overlay_window::sync_overlay_window(app.handle(), ov);
+            // Initialize Desktop Overlay window if enabled in persisted settings and not in Collection standby
+            if !app.state::<AppState>().is_in_collection_view() {
+                if let Some(ov) = initial_settings.overlay.as_ref() {
+                    if ov.enabled {
+                        overlay_window::sync_overlay_window(app.handle(), ov);
+                    }
                 }
             }
 
@@ -535,7 +541,20 @@ pub fn run() {
                         continue;
                     }
 
-                    let (dev_kind, any_dongle, any_wired) = commands::detect_any_connected_hardware();
+                    // Collection Standby Mode: silence overlay/taskbar/notifications and run Stage 2 background monitoring.
+                    if app_handle.state::<AppState>().is_in_collection_view() {
+                        if tick % 50 == 1 {
+                            commands::poll_collection_stage2(&app_handle);
+                        }
+                        continue;
+                    } else if tick % 100 == 0 {
+                        // Stage 2: also keep non-active connected mice updated periodically in background.
+                        commands::poll_collection_stage2(&app_handle);
+                    }
+
+                    let active_kind_opt = app_handle.state::<AppState>().active_device_kind();
+                    let (dev_kind, any_dongle, any_wired) =
+                        commands::detect_any_connected_hardware_for_active(active_kind_opt.as_deref());
                     let curr_device_kind = dev_kind.map(|s| s.to_string());
                     let device_swapped = curr_device_kind != prev_device_kind
                         && (curr_device_kind.is_some() || prev_device_kind.is_some());
@@ -769,7 +788,16 @@ pub fn run() {
                             prev_charging = Some(x11_chg);
                             prev_battery = Some(x11_pct);
                             prev_mode = Some(x11_mode);
+                            if x11_bat_updated {
+                                state.record_active_battery(
+                                    "attack-shark-x11",
+                                    x11_pct,
+                                    x11_chg,
+                                    x11_mode,
+                                );
+                            }
                             let telemetry = build_telemetry_ex(
+                                active_kind_opt.as_deref().or(Some("attack-shark-x11")),
                                 x11_mode,
                                 x11_chg,
                                 x11_pct,
@@ -884,9 +912,10 @@ pub fn run() {
                     }
 
                     // CompX / BK LAMZU polling path (NORDIC 4K, CRYSTAL WIRELESS 8K, BK Atlantis)
-                    if let (Some(compx_kind), compx_dongle, compx_wired) =
-                        crate::compx_protocol::CompxHidClient::detect_connected_compx_device()
+                    if let Some(compx_kind) =
+                        dev_kind.filter(|k| compx_protocol::is_compx_or_bk_device_kind(k))
                     {
+                        let (compx_dongle, compx_wired) = (any_dongle, any_wired);
                         if compx_dongle || compx_wired {
                             let state = app_handle.state::<AppState>();
                             let target_mode = if compx_wired {
@@ -1050,8 +1079,17 @@ pub fn run() {
                             };
                             if hid_ok {
                                 prev_battery = Some(battery_percent);
+                                state.record_active_battery(
+                                    &compx_resolved_kind,
+                                    battery_percent,
+                                    is_charging,
+                                    target_mode,
+                                );
                             }
                             let telemetry = commands::build_telemetry_ex(
+                                active_kind_opt
+                                    .as_deref()
+                                    .or(Some(compx_resolved_kind.as_str())),
                                 target_mode,
                                 is_charging,
                                 battery_percent,
@@ -1081,7 +1119,7 @@ pub fn run() {
                     }
 
                     let (aurora_kind, dongle_connected, wired_connected) =
-                        MayaHidClient::detect_connected_aurora_device();
+                        (dev_kind, any_dongle, any_wired);
                     let hw_changed = dongle_connected != prev_dongle
                         || wired_connected != prev_wired
                         || device_swapped;
@@ -1132,6 +1170,7 @@ pub fn run() {
                         prev_mode = Some(immediate_mode);
                         if let Some(known_bat) = prev_battery {
                             let immediate_tel = build_telemetry(
+                                active_kind_opt.as_deref().or(aurora_kind),
                                 immediate_mode,
                                 wired_connected,
                                 if dongle_connected || wired_connected {
@@ -1142,7 +1181,12 @@ pub fn run() {
                             );
                             let _ = app_handle.emit("telemetry-updated", &immediate_tel);
                         } else if !dongle_connected && !wired_connected {
-                            let immediate_tel = build_telemetry(immediate_mode, false, 0);
+                            let immediate_tel = build_telemetry(
+                                active_kind_opt.as_deref().or(aurora_kind),
+                                immediate_mode,
+                                false,
+                                0,
+                            );
                             let _ = app_handle.emit("telemetry-updated", &immediate_tel);
                         }
                     }
@@ -1219,7 +1263,12 @@ pub fn run() {
                         if !dongle_connected && !wired_connected {
                             *guard = None;
                             need_battery_sync = false;
-                            build_telemetry(hid_protocol::ConnectionMode::Wireless24G, false, 0)
+                            build_telemetry(
+                                active_kind_opt.as_deref().or(aurora_kind),
+                                hid_protocol::ConnectionMode::Wireless24G,
+                                false,
+                                0,
+                            )
                         } else {
                             let target_mode = if wired_connected {
                                 hid_protocol::ConnectionMode::Wired
@@ -1237,7 +1286,13 @@ pub fn run() {
 
                             if need_reconnect {
                                 *guard = None;
-                                *guard = MayaHidClient::connect_with_mode(Some(target_mode)).ok();
+                                *guard = if let Some(kind) =
+                                    aurora_kind.or(active_kind_opt.as_deref())
+                                {
+                                    MayaHidClient::connect_for_kind(kind, Some(target_mode)).ok()
+                                } else {
+                                    MayaHidClient::connect_with_mode(Some(target_mode)).ok()
+                                };
                             }
 
                             if let Some(client) = guard.as_ref() {
@@ -1555,6 +1610,7 @@ pub fn run() {
 
                                 if do_battery_poll {
                                     let conn_mode = client.info.connection_mode;
+                                    let client_kind = client.info.device_kind.clone();
                                     match client.get_battery_fast() {
                                         Ok((is_charging, battery_percent)) => {
                                             got_real_battery = true;
@@ -1562,6 +1618,9 @@ pub fn run() {
                                             battery_fail_streak = 0;
                                             battery_retry_wait_ticks = 0;
                                             build_telemetry_with_anchor(
+                                                active_kind_opt
+                                                    .as_deref()
+                                                    .or(Some(client_kind.as_str())),
                                                 conn_mode,
                                                 is_charging,
                                                 battery_percent,
@@ -1577,6 +1636,9 @@ pub fn run() {
                                             let shift = battery_fail_streak.saturating_sub(1).min(3);
                                             battery_retry_wait_ticks = (8u32.saturating_mul(1u32 << shift)).min(60);
                                             build_telemetry_ex(
+                                                active_kind_opt
+                                                    .as_deref()
+                                                    .or(Some(client_kind.as_str())),
                                                 conn_mode,
                                                 wired_connected,
                                                 prev_battery.unwrap_or(0),
@@ -1588,13 +1650,21 @@ pub fn run() {
                                     }
                                 } else {
                                     build_telemetry(
+                                        active_kind_opt
+                                            .as_deref()
+                                            .or(Some(client.info.device_kind.as_str())),
                                         client.info.connection_mode,
                                         prev_charging.unwrap_or(wired_connected),
                                         prev_battery.unwrap_or(0),
                                     )
                                 }
                             } else {
-                                build_telemetry(hid_protocol::ConnectionMode::Wireless24G, false, 0)
+                                build_telemetry(
+                                    active_kind_opt.as_deref().or(aurora_kind),
+                                    hid_protocol::ConnectionMode::Wireless24G,
+                                    false,
+                                    0,
+                                )
                             }
                         }
                     };
@@ -1677,6 +1747,14 @@ pub fn run() {
                         }
 
                         if got_real_battery {
+                            if let Some(ref k) = telemetry.device_kind {
+                                state.record_active_battery(
+                                    k,
+                                    telemetry.battery_percent,
+                                    telemetry.is_charging,
+                                    telemetry.connection_mode,
+                                );
+                            }
                             if let Ok(mut lt) = state.last_telemetry.lock() {
                                 *lt = Some(telemetry.clone());
                             }
@@ -1847,6 +1925,16 @@ pub fn run() {
             commands::set_app_language,
             commands::check_app_update,
             commands::install_app_update,
+            commands::get_collection_state,
+            commands::select_collection_device,
+            commands::return_to_collection,
+            commands::set_favorite_device,
+            commands::remove_collection_device,
+            commands::add_collection_device,
+            commands::pick_collection_device_image,
+            commands::set_collection_device_preset_image,
+            commands::clear_collection_device_image,
+            commands::rescan_collection_devices,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
@@ -2070,7 +2158,9 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
         .map(|s| s.language == "ja")
         .unwrap_or(false);
 
-    let (dev_kind, _, _) = commands::detect_any_connected_hardware();
+    let active_kind_opt = state.active_device_kind();
+    let (dev_kind, _, _) =
+        commands::detect_any_connected_hardware_for_active(active_kind_opt.as_deref());
     if dev_kind == Some("attack-shark-x11") {
         let Ok(mut xguard) = state.x11_client.lock() else {
             return;
@@ -2247,7 +2337,11 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
             return;
         };
         if guard.is_none() {
-            *guard = MayaHidClient::connect_with_mode(Some(conn_mode)).ok();
+            *guard = if let Some(kind) = dev_kind.or(active_kind_opt.as_deref()) {
+                MayaHidClient::connect_for_kind(kind, Some(conn_mode)).ok()
+            } else {
+                MayaHidClient::connect_with_mode(Some(conn_mode)).ok()
+            };
         }
         let Some(client) = guard.as_ref() else {
             return;

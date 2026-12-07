@@ -10,6 +10,8 @@ import {
   PollingRate,
   ProfileConfig,
   SleepTimeValue,
+  WiredPollingRate,
+  WirelessPollingRate,
 } from '../types/mouse';
 import {
   applyPerformanceInterlock,
@@ -29,10 +31,43 @@ interface HomeViewProps {
   onNavigateBattery: () => void;
 }
 
-const STAGE_COUNTS: Array<1 | 2 | 3 | 4 | 5> = [1, 2, 3, 4, 5];
+const STAGE_COUNTS: Array<1 | 2 | 3 | 4 | 5 | 6> = [1, 2, 3, 4, 5, 6];
 const LOD_OPTIONS: LodValue[] = ['0.7mm', '1mm', '2mm'];
+const DEFAULT_PRECISE_LOD_OPTIONS: LodValue[] = [
+  '0.7mm',
+  '0.8mm',
+  '0.9mm',
+  '1.0mm',
+  '1.1mm',
+  '1.2mm',
+  '1.3mm',
+  '1.4mm',
+  '1.5mm',
+  '1.6mm',
+  '1.7mm',
+];
 const SLEEP_VALUES: SleepTimeValue[] = ['10s', '30s', '1min', '5min', '10min', '30min'];
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+function parseLodMm(val: LodValue): number {
+  const n = Number.parseFloat(String(val).replace(/mm$/i, ''));
+  return Number.isFinite(n) ? n : 1.0;
+}
+
+function findNearestLodOption(target: LodValue, options: LodValue[]): LodValue {
+  if (options.includes(target)) return target;
+  const targetMm = parseLodMm(target);
+  let best = options[0];
+  let bestDiff = Math.abs(parseLodMm(best) - targetMm);
+  for (let i = 1; i < options.length; i++) {
+    const diff = Math.abs(parseLodMm(options[i]) - targetMm);
+    if (diff < bestDiff) {
+      best = options[i];
+      bestDiff = diff;
+    }
+  }
+  return best;
+}
 
 export const HomeView: React.FC<HomeViewProps> = ({
   telemetry,
@@ -48,11 +83,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const dpiStep = spec.dpiStep > 0 ? spec.dpiStep : 50;
   const minDpi = Math.max(1, spec.minDpi ?? 50);
   const maxDpi = Math.max(minDpi, spec.maxDpi);
-  const maxDpiStages = Math.min(5, Math.max(1, spec.maxDpiStages ?? 5));
+  const maxDpiStages = Math.min(6, Math.max(1, spec.maxDpiStages ?? 5));
   const availableStageCounts = STAGE_COUNTS.filter((cnt) => cnt <= maxDpiStages);
   const supportsXyIndependent = spec.supportsXyIndependent ?? true;
   const lodOptions: LodValue[] =
     spec.lodOptions && spec.lodOptions.length > 0 ? spec.lodOptions : LOD_OPTIONS;
+  const supportsPreciseLod = spec.supportsPreciseLod === true;
+  const preciseLodOptions: LodValue[] =
+    spec.preciseLodOptions && spec.preciseLodOptions.length > 0
+      ? spec.preciseLodOptions
+      : DEFAULT_PRECISE_LOD_OPTIONS;
   const debounceMinMs = spec.debounceMinMs ?? 0;
   const debounceMaxMs = Math.max(debounceMinMs, spec.debounceMaxMs ?? 15);
   const debounceStepMs = spec.debounceStepMs && spec.debounceStepMs > 0 ? spec.debounceStepMs : 1;
@@ -62,11 +102,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
       : SLEEP_VALUES;
   const supportsRippleControl = spec.supportsRippleControl ?? true;
   const supportsAngleSnap = spec.supportsAngleSnap ?? true;
+  const supportsButtonCombinations = spec.supportsButtonCombinations === true;
 
   const clampDpi = (raw: number): number => {
     const safeVal = Number.isFinite(raw) ? raw : 800;
     const clamped = Math.min(maxDpi, Math.max(minDpi, safeVal));
-    const snapped = Math.round(clamped / dpiStep) * dpiStep;
+    const snapped = Math.round((clamped - minDpi) / dpiStep) * dpiStep + minDpi;
     return Math.min(maxDpi, Math.max(minDpi, snapped));
   };
 
@@ -139,7 +180,22 @@ export const HomeView: React.FC<HomeViewProps> = ({
   // --- 2. DPI state & handlers ---
   const effectiveStageCount = Math.min(profile.stageCount, maxDpiStages);
   const effectiveXyIndependent = supportsXyIndependent && profile.xyIndependent;
-  const visibleStages = profile.stages.slice(0, effectiveStageCount);
+  const paddedStages: DpiStage[] =
+    profile.stages.length >= effectiveStageCount
+      ? profile.stages
+      : [
+          ...profile.stages,
+          ...Array.from({ length: effectiveStageCount - profile.stages.length }, (_, offset) => {
+            const idx = profile.stages.length + offset;
+            return {
+              id: idx + 1,
+              x: clampDpi(idx === 5 ? 12800 : 6400),
+              y: clampDpi(idx === 5 ? 12800 : 6400),
+              color: STAGE_COLOR_PRESETS[idx % STAGE_COLOR_PRESETS.length],
+            };
+          }),
+        ];
+  const visibleStages = paddedStages.slice(0, effectiveStageCount);
   const safeActiveIdx = Math.min(profile.activeStageIndex, Math.max(0, effectiveStageCount - 1));
   const activeStage = visibleStages[safeActiveIdx] || visibleStages[0];
 
@@ -154,13 +210,27 @@ export const HomeView: React.FC<HomeViewProps> = ({
     setDpiYInput(String(activeStage.y));
   }, [profile.id, safeActiveIdx, activeStage.y]);
 
-  const handleStageCountChange = (count: 1 | 2 | 3 | 4 | 5) => {
-    const clampedCount = Math.min(maxDpiStages, count) as 1 | 2 | 3 | 4 | 5;
-    onUpdateProfile((prev) => ({
-      ...prev,
-      stageCount: clampedCount,
-      activeStageIndex: Math.min(prev.activeStageIndex, clampedCount - 1),
-    }));
+  const handleStageCountChange = (count: 1 | 2 | 3 | 4 | 5 | 6) => {
+    const clampedCount = Math.min(maxDpiStages, count) as 1 | 2 | 3 | 4 | 5 | 6;
+    onUpdateProfile((prev) => {
+      const nextStages = [...prev.stages];
+      while (nextStages.length < clampedCount) {
+        const idx = nextStages.length;
+        const defaultDpi = clampDpi(idx === 5 ? 12800 : 6400);
+        nextStages.push({
+          id: idx + 1,
+          x: defaultDpi,
+          y: defaultDpi,
+          color: STAGE_COLOR_PRESETS[idx % STAGE_COLOR_PRESETS.length],
+        });
+      }
+      return {
+        ...prev,
+        stageCount: clampedCount,
+        stages: nextStages,
+        activeStageIndex: Math.min(prev.activeStageIndex, clampedCount - 1),
+      };
+    });
   };
 
   const handleToggleXyIndependent = () => {
@@ -268,9 +338,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   const handleSelectPollingRate = (rate: PollingRate) => {
     if (connectionMode === '2.4GHz') {
-      updatePerformance({ pollingRateWireless: rate });
+      updatePerformance({ pollingRateWireless: rate as WirelessPollingRate });
     } else {
-      updatePerformance({ pollingRateWired: rate });
+      updatePerformance({ pollingRateWired: rate as WiredPollingRate });
     }
   };
 
@@ -414,7 +484,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <div
               role="radiogroup"
               aria-label={t.dpi.activeSensitivity}
-              className="grid gap-2"
+              className={`grid ${visibleStages.length >= 6 ? 'gap-1.5' : 'gap-2'}`}
               style={{
                 gridTemplateColumns: `repeat(${visibleStages.length}, minmax(0, 1fr))`,
               }}
@@ -428,7 +498,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     role="radio"
                     aria-checked={isCurrent}
                     onClick={() => handleSelectActiveStage(idx)}
-                    className={`relative pt-3 pb-2.5 px-2.5 text-left border transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
+                    className={`relative pt-3 pb-2.5 ${
+                      visibleStages.length >= 6 ? 'px-1.5' : 'px-2.5'
+                    } text-left border transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
                       isCurrent
                         ? 'border-white/25 bg-white/[0.04]'
                         : 'border-white/[0.08] bg-white/[0.01] hover:border-white/20'
@@ -443,12 +515,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     />
                     <div className="flex items-center justify-between gap-1 text-[10px] font-mono tabular-nums text-[#8E8E96]">
                       <span>0{idx + 1}</span>
-                      {isCurrent && (
+                      {isCurrent && visibleStages.length <= 5 && (
                         <span className="text-[#FF5500] truncate">{t.dpi.inUse}</span>
                       )}
                     </div>
                     <div
-                      className={`mt-1 font-mono tabular-nums text-sm font-medium truncate transition-colors ${
+                      className={`mt-1 font-mono tabular-nums ${
+                        visibleStages.length >= 6 ? 'text-xs' : 'text-sm'
+                      } font-medium truncate transition-colors ${
                         isCurrent ? 'text-[#F4F4F6]' : 'text-[#8E8E96]'
                       }`}
                     >
@@ -537,7 +611,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           e.currentTarget.blur();
                         }
                       }}
-                      className="w-20 bg-transparent border-b border-white/20 focus:border-[#FF5500] py-1 text-right font-mono tabular-nums text-base text-[#F4F4F6] transition-colors focus:outline-none"
+                      className="w-[72px] bg-transparent border-b border-white/20 focus:border-[#FF5500] py-1 text-right font-mono tabular-nums text-base text-[#F4F4F6] transition-colors focus:outline-none"
                     />
                     <button
                       type="button"
@@ -610,7 +684,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                                 e.currentTarget.blur();
                               }
                             }}
-                            className="w-20 bg-transparent border-b border-white/20 focus:border-[#FF5500] py-1 text-right font-mono tabular-nums text-base text-[#F4F4F6] transition-colors focus:outline-none"
+                            className="w-[72px] bg-transparent border-b border-white/20 focus:border-[#FF5500] py-1 text-right font-mono tabular-nums text-base text-[#F4F4F6] transition-colors focus:outline-none"
                           />
                           <button
                             type="button"
@@ -684,11 +758,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
               {/* Stage Count & X/Y Independent Toggle */}
               <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-5">
                 <div>
-                  <div className="text-xs text-[#8E8E96] mb-2">{t.dpi.stageCountTitle}</div>
+                  <div className="text-xs text-[#8E8E96] mb-2">
+                    {t.dpi.stageCountTitleMax(maxDpiStages)}
+                  </div>
                   <div
                     role="group"
                     aria-label={t.dpi.stageCountAria}
-                    className="flex items-center gap-4 font-mono tabular-nums text-xs"
+                    className="flex items-center gap-3.5 font-mono tabular-nums text-xs"
                   >
                     {availableStageCounts.map((cnt) => {
                       const selected = effectiveStageCount === cnt;
@@ -992,50 +1068,205 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {/* Sliders / Selectors driven by deviceSpec capabilities */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 xl:gap-x-12 gap-y-7">
               {/* LOD */}
-              {spec.supportsLod && lodOptions.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-1.5 text-xs text-[#8E8E96]">
-                    <span className="truncate">{t.performance.lod}</span>
-                    <HelpTooltip text={t.performance.help.lod} label={t.performance.lod} />
-                  </div>
-                  <div
-                    role="radiogroup"
-                    aria-label={t.performance.lodAria}
-                    className="grid border-t border-white/[0.08]"
-                    style={{
-                      gridTemplateColumns: `repeat(${lodOptions.length}, minmax(0, 1fr))`,
-                    }}
-                  >
-                    {lodOptions.map((lodVal) => {
-                      const isSelected = perf.lod === lodVal;
-                      return (
-                        <button
-                          key={lodVal}
-                          type="button"
-                          role="radio"
-                          aria-checked={isSelected}
-                          onClick={() => updatePerformance({ lod: lodVal })}
-                          className={`pt-3 pb-1 px-1.5 text-left transition-colors duration-150 relative cursor-pointer focus-visible:outline-none ${
-                            isSelected ? 'text-[#F4F4F6]' : 'text-[#8E8E96] hover:text-[#F4F4F6]'
-                          }`}
+              {/* LOD (Standard + Spec-Driven Precise 0.1mm Mode) */}
+              {spec.supportsLod && lodOptions.length > 0 && (() => {
+                const isPreciseActive = supportsPreciseLod && Boolean(perf.preciseLodMode);
+                const resolvedPreciseLod = findNearestLodOption(perf.lod, preciseLodOptions);
+                const preciseIndex = Math.max(0, preciseLodOptions.indexOf(resolvedPreciseLod));
+                const resolvedStandardLod = findNearestLodOption(perf.lod, lodOptions);
+
+                return (
+                  <div className="space-y-3" data-testid="home-lod-control">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-1.5 text-[#8E8E96] min-w-0">
+                        <span className="truncate">{t.performance.lod}</span>
+                        <HelpTooltip
+                          text={
+                            isPreciseActive
+                              ? t.performance.help.preciseLod
+                              : t.performance.help.lod
+                          }
+                          label={t.performance.lod}
+                        />
+                      </div>
+
+                      {supportsPreciseLod && (
+                        <div
+                          role="group"
+                          aria-label={t.performance.lod}
+                          className="inline-flex items-center gap-3 font-mono text-[11px] shrink-0"
                         >
-                          {isSelected && (
-                            <motion.span
-                              layoutId="home-lod-active-indicator"
-                              transition={{ type: 'spring', stiffness: 440, damping: 36 }}
-                              className="absolute top-0 left-1.5 w-5 h-[2px] bg-[#FF5500] pointer-events-none"
-                            />
-                          )}
-                          <span className="font-mono tabular-nums text-base font-light">
-                            {lodVal.replace('mm', '')}
+                          <button
+                            type="button"
+                            data-testid="lod-mode-standard-btn"
+                            onClick={() =>
+                              updatePerformance({
+                                preciseLodMode: false,
+                                lod: findNearestLodOption(perf.lod, lodOptions),
+                              })
+                            }
+                            className={`transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
+                              !isPreciseActive
+                                ? 'text-[#FF5500] font-medium'
+                                : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                            }`}
+                          >
+                            {t.performance.lodModeStandard}
+                          </button>
+                          <span aria-hidden="true" className="text-white/15">
+                            /
                           </span>
-                          <span className="text-[10px] font-mono text-[#8E8E96] ml-0.5">mm</span>
-                        </button>
-                      );
-                    })}
+                          <button
+                            type="button"
+                            data-testid="lod-mode-precise-btn"
+                            onClick={() =>
+                              updatePerformance({
+                                preciseLodMode: true,
+                                lod: findNearestLodOption(perf.lod, preciseLodOptions),
+                              })
+                            }
+                            className={`transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
+                              isPreciseActive
+                                ? 'text-[#FF5500] font-medium'
+                                : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                            }`}
+                          >
+                            {t.performance.lodModePrecise}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <AnimatePresence mode="wait" initial={false}>
+                      {isPreciseActive ? (
+                        <motion.div
+                          key="precise-lod-slider"
+                          data-testid="home-precise-lod-panel"
+                          initial={{ opacity: 0, y: 3 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -3 }}
+                          transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                          className="border-t border-white/[0.08] pt-3 space-y-2.5"
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="font-mono tabular-nums text-base font-light text-[#F4F4F6]">
+                              {resolvedPreciseLod.replace('mm', '')}
+                              <span className="text-[11px] text-[#8E8E96] ml-0.5">mm</span>
+                            </span>
+
+                            <div className="flex items-center gap-1.5 font-mono text-xs">
+                              <button
+                                type="button"
+                                disabled={preciseIndex <= 0}
+                                onClick={() =>
+                                  updatePerformance({
+                                    preciseLodMode: true,
+                                    lod: preciseLodOptions[Math.max(0, preciseIndex - 1)],
+                                  })
+                                }
+                                className="w-6 py-0.5 text-center border border-white/15 hover:border-white/35 text-[#A1A1AA] hover:text-[#F4F4F6] disabled:opacity-35 transition-colors cursor-pointer"
+                              >
+                                -
+                              </button>
+                              <button
+                                type="button"
+                                disabled={preciseIndex >= preciseLodOptions.length - 1}
+                                onClick={() =>
+                                  updatePerformance({
+                                    preciseLodMode: true,
+                                    lod: preciseLodOptions[
+                                      Math.min(preciseLodOptions.length - 1, preciseIndex + 1)
+                                    ],
+                                  })
+                                }
+                                className="w-6 py-0.5 text-center border border-white/15 hover:border-white/35 text-[#A1A1AA] hover:text-[#F4F4F6] disabled:opacity-35 transition-colors cursor-pointer"
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">
+                              {preciseLodOptions[0]}
+                            </span>
+                            <input
+                              type="range"
+                              min={0}
+                              max={preciseLodOptions.length - 1}
+                              step={1}
+                              aria-label={t.performance.preciseLodAria}
+                              value={preciseIndex}
+                              onChange={(e) => {
+                                const nextIdx = Math.min(
+                                  preciseLodOptions.length - 1,
+                                  Math.max(0, Number(e.target.value))
+                                );
+                                updatePerformance({
+                                  preciseLodMode: true,
+                                  lod: preciseLodOptions[nextIdx],
+                                });
+                              }}
+                              className="industrial-slider flex-1"
+                            />
+                            <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">
+                              {preciseLodOptions[preciseLodOptions.length - 1]}
+                            </span>
+                          </div>
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="standard-lod-radio"
+                          initial={{ opacity: 0, y: 3 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -3 }}
+                          transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                          role="radiogroup"
+                          aria-label={t.performance.lodAria}
+                          className="grid border-t border-white/[0.08]"
+                          style={{
+                            gridTemplateColumns: `repeat(${lodOptions.length}, minmax(0, 1fr))`,
+                          }}
+                        >
+                          {lodOptions.map((lodVal) => {
+                            const isSelected = resolvedStandardLod === lodVal;
+                            return (
+                              <button
+                                key={lodVal}
+                                type="button"
+                                role="radio"
+                                aria-checked={isSelected}
+                                onClick={() =>
+                                  updatePerformance({ lod: lodVal, preciseLodMode: false })
+                                }
+                                className={`pt-3 pb-1 px-1.5 text-left transition-colors duration-150 relative cursor-pointer focus-visible:outline-none ${
+                                  isSelected
+                                    ? 'text-[#F4F4F6]'
+                                    : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                                }`}
+                              >
+                                {isSelected && (
+                                  <motion.span
+                                    layoutId="home-lod-active-indicator"
+                                    transition={{ type: 'spring', stiffness: 440, damping: 36 }}
+                                    className="absolute top-0 left-1.5 w-5 h-[2px] bg-[#FF5500] pointer-events-none"
+                                  />
+                                )}
+                                <span className="font-mono tabular-nums text-base font-light">
+                                  {lodVal.replace('mm', '')}
+                                </span>
+                                <span className="text-[10px] font-mono text-[#8E8E96] ml-0.5">
+                                  mm
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* Sleep Timer */}
               <div className="space-y-3">
@@ -1153,7 +1384,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               )}
             </div>
 
-            {/* Row 3: Motion Sync / Ripple Control / Angle Snapping (spec-driven) */}
+            {/* Row 3: Motion Sync / Ripple Control / Angle Snapping / Button Combinations (spec-driven) */}
             {(() => {
               const visibleSensorToggles = (
                 [
@@ -1177,6 +1408,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     help: t.performance.help.angleSnap,
                     checked: perf.angleSnap,
                     supported: supportsAngleSnap,
+                  },
+                  {
+                    key: 'buttonCombinations',
+                    label: t.performance.buttonCombinations,
+                    help: t.performance.help.buttonCombinations,
+                    checked: Boolean(perf.buttonCombinations),
+                    supported: supportsButtonCombinations,
                   },
                 ] as const
               ).filter((toggle) => toggle.supported);
