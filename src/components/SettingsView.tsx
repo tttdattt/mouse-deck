@@ -198,6 +198,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [autoStartOpen, setAutoStartOpen] = useState<boolean>(false);
   const [taskbarOpen, setTaskbarOpen] = useState<boolean>(false);
   const [batteryNotifyOpen, setBatteryNotifyOpen] = useState<boolean>(false);
+  const [deviceInfoOpen, setDeviceInfoOpen] = useState<boolean>(false);
+  const [supportOpen, setSupportOpen] = useState<boolean>(false);
   const [maintenanceOpen, setMaintenanceOpen] = useState<boolean>(false);
   const [releaseNotesOpen, setReleaseNotesOpen] = useState<boolean>(false);
 
@@ -507,6 +509,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   const isAutoStartExpanded = settings.autoStart && autoStartOpen;
   const isTaskbarExpanded = taskbarMasterEnabled && taskbarOpen;
+  const connectedMouseName = deviceSpec?.displayName || telemetry.deviceName;
 
   return (
     <section className="py-10 xl:py-12 space-y-12 xl:space-y-14">
@@ -1482,93 +1485,153 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             />
           </div>
 
-          {/* デバイス情報 */}
-          <div className="py-5 space-y-3.5">
-            <div className="text-base font-medium text-[#F4F4F6]">
-              {t.settings.deviceInfoTitle}
-            </div>
-
-            <div className="pl-4 border-l border-white/[0.1] divide-y divide-white/[0.06]">
-              {/* マウス本体 FW + 有線接続ステータス */}
-              <div className="py-2.5 flex items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-sm text-[#8E8E96]">{t.settings.mouseFwTitle}</span>
-                  {isTauri ? (
-                    <span
-                      className={`text-[11px] font-mono px-2 py-0.5 border select-none cursor-default ${
-                        telemetry.wiredConnected
-                          ? 'border-white/20 text-[#F4F4F6]'
-                          : 'border-[#FF5500]/60 text-[#FF5500]'
-                      }`}
-                    >
-                      {telemetry.wiredConnected
-                        ? t.settings.wiredConnected
-                        : t.settings.wiredDisconnected}
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onUpdateTelemetryHardware({ wiredConnected: !telemetry.wiredConnected })
-                      }
-                      title={t.settings.simulateWiredTitle}
-                      className={`text-[11px] font-mono px-2 py-0.5 border transition-colors cursor-pointer ${
-                        telemetry.wiredConnected
-                          ? 'border-white/20 text-[#F4F4F6] hover:border-[#FF5500]'
-                          : 'border-[#FF5500]/60 text-[#FF5500]'
-                      }`}
-                    >
-                      {telemetry.wiredConnected
-                        ? t.settings.wiredConnected
-                        : t.settings.wiredDisconnected}
-                    </button>
-                  )}
-                </div>
-                <span className="font-mono tabular-nums text-sm text-[#F4F4F6]">
-                  {settings.mouseFwVersion}
+          {/* デバイス情報（展開式アコーディオン・初期折りたたみ） */}
+          <div className="py-5" data-testid="settings-device-info-section">
+            <div className="flex items-center justify-between gap-8">
+              <div className="flex items-center flex-wrap gap-2.5 min-w-0">
+                <span className="text-base font-medium text-[#F4F4F6]">
+                  {t.settings.deviceInfoTitle}
                 </span>
+                {connectedMouseName && (
+                  <span
+                    data-testid="device-info-header-model"
+                    className="font-mono text-xs text-[#8E8E96] truncate"
+                  >
+                    {connectedMouseName}
+                  </span>
+                )}
               </div>
 
-              {/* 2.4GHz ドングル FW + 2.4GHz レシーバー接続ステータス */}
-              <div className="pt-2.5 pb-1 flex items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-sm text-[#8E8E96]">{t.settings.dongleFwTitle}</span>
-                  {isTauri ? (
-                    <span
-                      className={`text-[11px] font-mono px-2 py-0.5 border select-none cursor-default ${
-                        telemetry.dongleConnected
-                          ? 'border-white/20 text-[#F4F4F6]'
-                          : 'border-[#FF5500]/60 text-[#FF5500]'
-                      }`}
-                    >
-                      {telemetry.dongleConnected
-                        ? t.settings.dongleConnected
-                        : t.settings.dongleDisconnected}
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onUpdateTelemetryHardware({ dongleConnected: !telemetry.dongleConnected })
-                      }
-                      title={t.settings.simulateDongleTitle}
-                      className={`text-[11px] font-mono px-2 py-0.5 border transition-colors cursor-pointer ${
-                        telemetry.dongleConnected
-                          ? 'border-white/20 text-[#F4F4F6] hover:border-[#FF5500]'
-                          : 'border-[#FF5500]/60 text-[#FF5500]'
-                      }`}
-                    >
-                      {telemetry.dongleConnected
-                        ? t.settings.dongleConnected
-                        : t.settings.dongleDisconnected}
-                    </button>
-                  )}
-                </div>
-                <span className="font-mono tabular-nums text-sm text-[#F4F4F6]">
-                  {settings.dongleFwVersion}
+              <button
+                type="button"
+                data-testid="device-info-accordion-toggle"
+                aria-expanded={deviceInfoOpen}
+                onClick={() => setDeviceInfoOpen((prev) => !prev)}
+                className="inline-flex items-center gap-2 text-xs font-medium text-[#8E8E96] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                <span>
+                  {deviceInfoOpen ? t.settings.accordionClose : t.settings.accordionOpen}
                 </span>
-              </div>
+                <AccordionChevron open={deviceInfoOpen} />
+              </button>
             </div>
+
+            <AnimatePresence initial={false}>
+              {deviceInfoOpen && (
+                <motion.div
+                  key="device-info-accordion"
+                  data-testid="device-info-accordion-panel"
+                  initial={{ opacity: 0, height: 0, y: -6 }}
+                  animate={{ opacity: 1, height: 'auto', y: 0 }}
+                  exit={{ opacity: 0, height: 0, y: -6 }}
+                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                  className="overflow-hidden"
+                >
+                  <div className="mt-4 pl-4 border-l border-white/[0.1] divide-y divide-white/[0.06]">
+                    {/* マウス名 */}
+                    <div className="py-2.5 flex items-center justify-between gap-4">
+                      <span className="text-sm text-[#8E8E96]">
+                        {t.settings.mouseModelTitle}
+                      </span>
+                      <span
+                        data-testid="device-info-mouse-model"
+                        className="font-mono text-sm text-[#F4F4F6] text-right"
+                      >
+                        {connectedMouseName}
+                      </span>
+                    </div>
+
+                    {/* マウス本体 FW + 有線接続ステータス */}
+                    <div className="py-2.5 flex items-center justify-between gap-4">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="text-sm text-[#8E8E96]">
+                          {t.settings.mouseFwTitle}
+                        </span>
+                        {isTauri ? (
+                          <span
+                            className={`text-[11px] font-mono px-2 py-0.5 border select-none cursor-default ${
+                              telemetry.wiredConnected
+                                ? 'border-white/20 text-[#F4F4F6]'
+                                : 'border-[#FF5500]/60 text-[#FF5500]'
+                            }`}
+                          >
+                            {telemetry.wiredConnected
+                              ? t.settings.wiredConnected
+                              : t.settings.wiredDisconnected}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateTelemetryHardware({
+                                wiredConnected: !telemetry.wiredConnected,
+                              })
+                            }
+                            title={t.settings.simulateWiredTitle}
+                            className={`text-[11px] font-mono px-2 py-0.5 border transition-colors cursor-pointer ${
+                              telemetry.wiredConnected
+                                ? 'border-white/20 text-[#F4F4F6] hover:border-[#FF5500]'
+                                : 'border-[#FF5500]/60 text-[#FF5500]'
+                            }`}
+                          >
+                            {telemetry.wiredConnected
+                              ? t.settings.wiredConnected
+                              : t.settings.wiredDisconnected}
+                          </button>
+                        )}
+                      </div>
+                      <span className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                        {settings.mouseFwVersion}
+                      </span>
+                    </div>
+
+                    {/* 2.4GHz ドングル FW + 2.4GHz レシーバー接続ステータス */}
+                    <div className="pt-2.5 pb-1 flex items-center justify-between gap-4">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="text-sm text-[#8E8E96]">
+                          {t.settings.dongleFwTitle}
+                        </span>
+                        {isTauri ? (
+                          <span
+                            className={`text-[11px] font-mono px-2 py-0.5 border select-none cursor-default ${
+                              telemetry.dongleConnected
+                                ? 'border-white/20 text-[#F4F4F6]'
+                                : 'border-[#FF5500]/60 text-[#FF5500]'
+                            }`}
+                          >
+                            {telemetry.dongleConnected
+                              ? t.settings.dongleConnected
+                              : t.settings.dongleDisconnected}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onUpdateTelemetryHardware({
+                                dongleConnected: !telemetry.dongleConnected,
+                              })
+                            }
+                            title={t.settings.simulateDongleTitle}
+                            className={`text-[11px] font-mono px-2 py-0.5 border transition-colors cursor-pointer ${
+                              telemetry.dongleConnected
+                                ? 'border-white/20 text-[#F4F4F6] hover:border-[#FF5500]'
+                                : 'border-[#FF5500]/60 text-[#FF5500]'
+                            }`}
+                          >
+                            {telemetry.dongleConnected
+                              ? t.settings.dongleConnected
+                              : t.settings.dongleDisconnected}
+                          </button>
+                        )}
+                      </div>
+                      <span className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                        {settings.dongleFwVersion}
+                      </span>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* マウス接続の解除（接続待機画面へ戻る） */}
@@ -1593,130 +1656,163 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           )}
 
-          {/* サポート・お問い合わせ */}
-          <div className="py-5 space-y-3.5" data-testid="settings-support-section">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <div className="text-base font-medium text-[#F4F4F6]">
-                  {t.settings.supportTitle}
-                </div>
-                <p className="mt-1 text-xs text-[#8E8E96] max-w-[56ch] leading-relaxed">
-                  {t.settings.supportDesc}
-                </p>
-              </div>
+          {/* サポート・お問い合わせ（展開式アコーディオン・初期折りたたみ） */}
+          <div className="py-5" data-testid="settings-support-section">
+            <div className="flex items-center justify-between gap-8">
+              <span className="text-base font-medium text-[#F4F4F6]">
+                {t.settings.supportTitle}
+              </span>
 
               <button
                 type="button"
-                data-testid="settings-copy-diagnostics-btn"
-                onClick={() => void handleCopyDiagnostics()}
-                className={`min-w-[144px] px-3 py-2 border text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] shrink-0 cursor-pointer focus-visible:outline-none ${
-                  copiedDiagnostics
-                    ? 'border-[#22C55E]/50 bg-[#22C55E]/10 text-[#4ADE80]'
-                    : 'border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] text-[#F4F4F6]'
-                }`}
+                data-testid="support-accordion-toggle"
+                aria-expanded={supportOpen}
+                onClick={() => setSupportOpen((prev) => !prev)}
+                className="inline-flex items-center gap-2 text-xs font-medium text-[#8E8E96] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {copiedDiagnostics ? (
-                  <svg
-                    width="13"
-                    height="13"
-                    viewBox="0 0 14 14"
-                    fill="none"
-                    aria-hidden="true"
-                    className="shrink-0"
-                  >
-                    <path
-                      d="M2.5 7.2L5.6 10.3L11.5 3.8"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="square"
-                    />
-                  </svg>
-                ) : (
-                  <svg
-                    width="13"
-                    height="13"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    aria-hidden="true"
-                    className="shrink-0 opacity-75"
-                  >
-                    <rect
-                      x="5.5"
-                      y="5.5"
-                      width="8"
-                      height="8"
-                      stroke="currentColor"
-                      strokeWidth="1.3"
-                    />
-                    <path
-                      d="M10.5 5.5V2.5H2.5V10.5H5.5"
-                      stroke="currentColor"
-                      strokeWidth="1.3"
-                    />
-                  </svg>
-                )}
                 <span>
-                  {copiedDiagnostics
-                    ? t.settings.supportCopied
-                    : t.settings.supportCopyDiagnostics}
+                  {supportOpen ? t.settings.accordionClose : t.settings.accordionOpen}
                 </span>
+                <AccordionChevron open={supportOpen} />
               </button>
             </div>
 
-            <div className="pl-4 border-l border-white/[0.1] divide-y divide-white/[0.06]">
-              {/* X (Twitter) */}
-              <div className="py-2.5 flex items-center justify-between gap-4">
-                <span className="text-sm text-[#8E8E96]">{t.settings.supportXLabel}</span>
-                <a
-                  href={DEVELOPER_X_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    void mouseApi.openExternalUrl(DEVELOPER_X_URL);
-                  }}
-                  className="inline-flex items-center gap-1.5 text-xs font-mono text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
+            <AnimatePresence initial={false}>
+              {supportOpen && (
+                <motion.div
+                  key="support-accordion"
+                  data-testid="support-accordion-panel"
+                  initial={{ opacity: 0, height: 0, y: -6 }}
+                  animate={{ opacity: 1, height: 'auto', y: 0 }}
+                  exit={{ opacity: 0, height: 0, y: -6 }}
+                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                  className="overflow-hidden"
                 >
-                  <span>{DEVELOPER_X_HANDLE}</span>
-                  <svg
-                    width="11"
-                    height="11"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                    aria-hidden="true"
-                    className="shrink-0 opacity-75"
-                  >
-                    <path
-                      d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
-                      stroke="currentColor"
-                      strokeWidth="1.3"
-                      strokeLinecap="square"
-                    />
-                  </svg>
-                </a>
-              </div>
+                  <div className="mt-4 pl-4 border-l border-white/[0.1] divide-y divide-white/[0.06]">
+                    {/* 説明文 + 診断情報をコピー */}
+                    <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <p className="text-xs text-[#8E8E96] max-w-[56ch] leading-relaxed">
+                        {t.settings.supportDesc}
+                      </p>
 
-              {/* Discord */}
-              <div className="pt-2.5 pb-1 flex items-center justify-between gap-4">
-                <span className="text-sm text-[#8E8E96]">{t.settings.supportDiscordLabel}</span>
-                <div className="inline-flex items-center gap-2.5">
-                  <span className="text-xs font-mono text-[#F4F4F6]">{DEVELOPER_DISCORD_ID}</span>
-                  <button
-                    type="button"
-                    data-testid="settings-copy-discord-btn"
-                    aria-label={t.settings.supportCopyDiscordAria}
-                    onClick={() => void handleCopyDiscord()}
-                    className={`px-2 py-0.5 border text-[11px] font-mono transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none ${
-                      copiedDiscord
-                        ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
-                        : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
-                    }`}
-                  >
-                    {copiedDiscord ? t.settings.supportCopied : t.settings.supportCopyBtn}
-                  </button>
-                </div>
-              </div>
-            </div>
+                      <button
+                        type="button"
+                        data-testid="settings-copy-diagnostics-btn"
+                        onClick={() => void handleCopyDiagnostics()}
+                        className={`min-w-[144px] px-3 py-2 border text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] shrink-0 cursor-pointer focus-visible:outline-none ${
+                          copiedDiagnostics
+                            ? 'border-[#22C55E]/50 bg-[#22C55E]/10 text-[#4ADE80]'
+                            : 'border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] text-[#F4F4F6]'
+                        }`}
+                      >
+                        {copiedDiagnostics ? (
+                          <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 14 14"
+                            fill="none"
+                            aria-hidden="true"
+                            className="shrink-0"
+                          >
+                            <path
+                              d="M2.5 7.2L5.6 10.3L11.5 3.8"
+                              stroke="currentColor"
+                              strokeWidth="1.5"
+                              strokeLinecap="square"
+                            />
+                          </svg>
+                        ) : (
+                          <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 16 16"
+                            fill="none"
+                            aria-hidden="true"
+                            className="shrink-0 opacity-75"
+                          >
+                            <rect
+                              x="5.5"
+                              y="5.5"
+                              width="8"
+                              height="8"
+                              stroke="currentColor"
+                              strokeWidth="1.3"
+                            />
+                            <path
+                              d="M10.5 5.5V2.5H2.5V10.5H5.5"
+                              stroke="currentColor"
+                              strokeWidth="1.3"
+                            />
+                          </svg>
+                        )}
+                        <span>
+                          {copiedDiagnostics
+                            ? t.settings.supportCopied
+                            : t.settings.supportCopyDiagnostics}
+                        </span>
+                      </button>
+                    </div>
+
+                    {/* X (Twitter) */}
+                    <div className="py-2.5 flex items-center justify-between gap-4">
+                      <span className="text-sm text-[#8E8E96]">{t.settings.supportXLabel}</span>
+                      <a
+                        href={DEVELOPER_X_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          void mouseApi.openExternalUrl(DEVELOPER_X_URL);
+                        }}
+                        className="inline-flex items-center gap-1.5 text-xs font-mono text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                      >
+                        <span>{DEVELOPER_X_HANDLE}</span>
+                        <svg
+                          width="11"
+                          height="11"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                          aria-hidden="true"
+                          className="shrink-0 opacity-75"
+                        >
+                          <path
+                            d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
+                            stroke="currentColor"
+                            strokeWidth="1.3"
+                            strokeLinecap="square"
+                          />
+                        </svg>
+                      </a>
+                    </div>
+
+                    {/* Discord */}
+                    <div className="pt-2.5 pb-1 flex items-center justify-between gap-4">
+                      <span className="text-sm text-[#8E8E96]">
+                        {t.settings.supportDiscordLabel}
+                      </span>
+                      <div className="inline-flex items-center gap-2.5">
+                        <span className="text-xs font-mono text-[#F4F4F6]">
+                          {DEVELOPER_DISCORD_ID}
+                        </span>
+                        <button
+                          type="button"
+                          data-testid="settings-copy-discord-btn"
+                          aria-label={t.settings.supportCopyDiscordAria}
+                          onClick={() => void handleCopyDiscord()}
+                          className={`px-2 py-0.5 border text-[11px] font-mono transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none ${
+                            copiedDiscord
+                              ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
+                              : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
+                          }`}
+                        >
+                          {copiedDiscord ? t.settings.supportCopied : t.settings.supportCopyBtn}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* メンテナンス（展開式アコーディオン・初期折りたたみ） */}
