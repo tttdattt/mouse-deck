@@ -116,5 +116,12 @@
   "bluetoothVersion": null,
   "bluetoothDeviceNames": [],
   "includedDongle": "Orbiter 8K Receiver",
-  "releaseYear": 2026
+  "releaseYear": 2026,
+  "imageUrl": "/mouse-images/lamzu-thorn-v2.webp",
+  "editions": {
+    "1": "Black-Red",
+    "2": "Purple",
+    "3": "White",
+    "4": "Orange"
+  }
 }

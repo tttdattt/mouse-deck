@@ -104,6 +104,7 @@ interface SpecsModalTarget {
   editionLabel?: string | null;
   imageUrl?: string | null;
   spec: HardwareSpecData;
+  variations?: ColorPresetItem[];
 }
 
 type AddWizardView = 'step1' | 'catalog' | 'step2';
@@ -148,7 +149,10 @@ function canChooseColorPreset(
   return device.eid == null;
 }
 
-function buildSpecsTargetFromCollectionDevice(device: CollectionDeviceView): SpecsModalTarget {
+function buildSpecsTargetFromCollectionDevice(
+  device: CollectionDeviceView,
+  presetsMap: Record<string, ColorPresetItem[]>
+): SpecsModalTarget {
   const resolvedImage =
     device.customImageDataUrl ||
     device.presetImageUrl ||
@@ -178,10 +182,14 @@ function buildSpecsTargetFromCollectionDevice(device: CollectionDeviceView): Spe
     editionLabel: device.editionLabel ?? null,
     imageUrl: resolvedImage,
     spec: specData,
+    variations: presetsMap[device.deviceKind],
   };
 }
 
-function buildSpecsTargetFromCatalogItem(item: SupportedDeviceCatalogItem): SpecsModalTarget {
+function buildSpecsTargetFromCatalogItem(
+  item: SupportedDeviceCatalogItem,
+  presetsMap: Record<string, ColorPresetItem[]>
+): SpecsModalTarget {
   const resolvedImage = item.imageUrl || item.spec?.imageUrl || null;
   const resolvedBrand = getBrandLabel(item.brand, item.spec?.brand) || null;
   const specData: HardwareSpecData = {
@@ -203,6 +211,7 @@ function buildSpecsTargetFromCatalogItem(item: SupportedDeviceCatalogItem): Spec
     editionLabel: null,
     imageUrl: resolvedImage,
     spec: specData,
+    variations: presetsMap[item.deviceKind],
   };
 }
 
@@ -876,7 +885,9 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                         onClick={(e) => {
                           e.stopPropagation();
                           setOpenMenuKey(null);
-                          setSpecsModalTarget(buildSpecsTargetFromCollectionDevice(device));
+                          setSpecsModalTarget(
+                            buildSpecsTargetFromCollectionDevice(device, colorPresetsMap)
+                          );
                         }}
                         className="p-1.5 text-[#71717A] hover:text-[#F4F4F6] active:scale-[0.94] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                       >
@@ -920,7 +931,9 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                 data-testid={`collection-specs-menu-item-${device.deviceKind}`}
                                 onClick={() => {
                                   setOpenMenuKey(null);
-                                  setSpecsModalTarget(buildSpecsTargetFromCollectionDevice(device));
+                                  setSpecsModalTarget(
+                                    buildSpecsTargetFromCollectionDevice(device, colorPresetsMap)
+                                  );
                                 }}
                                 className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
                               >
@@ -1636,6 +1649,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                             const itemImg = item.imageUrl || item.spec?.imageUrl || null;
                             const itemImgKey = `cat:${item.deviceKind}:${itemImg ?? ''}`;
                             const showItemImg = Boolean(itemImg) && !failedImages[itemImgKey];
+                            const itemVariations = colorPresetsMap[item.deviceKind] ?? [];
 
                             return (
                               <button
@@ -1643,7 +1657,9 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                 type="button"
                                 data-testid={`add-wizard-catalog-item-${item.deviceKind}`}
                                 onClick={() =>
-                                  setSpecsModalTarget(buildSpecsTargetFromCatalogItem(item))
+                                  setSpecsModalTarget(
+                                    buildSpecsTargetFromCatalogItem(item, colorPresetsMap)
+                                  )
                                 }
                                 className="group flex flex-col text-left bg-[#111113] hover:bg-[#151519] border border-white/[0.08] hover:border-white/25 transition-[border-color,background-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
                               >
@@ -1667,8 +1683,8 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                   )}
                                 </div>
 
-                                <div className="p-3.5 space-y-1.5 flex-1 flex flex-col justify-between">
-                                  <div className="min-w-0 space-y-0.5">
+                                <div className="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
+                                  <div className="min-w-0 space-y-1">
                                     <div className="font-mono text-[10px] tracking-[0.12em] uppercase text-[#8E8E96] truncate">
                                       {item.brand}
                                     </div>
@@ -1678,6 +1694,25 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                     >
                                       {item.displayName}
                                     </div>
+                                    {itemVariations.length >= 2 && (
+                                      <div className="flex items-center gap-1.5 pt-0.5">
+                                        <div
+                                          className="flex items-center -space-x-0.5 shrink-0"
+                                          aria-hidden="true"
+                                        >
+                                          {itemVariations.slice(0, 5).map((v) => (
+                                            <span
+                                              key={v.id}
+                                              className="w-2 h-2 rounded-full border border-[#111113] ring-1 ring-white/20"
+                                              style={{ backgroundColor: v.colorHex || '#52525B' }}
+                                            />
+                                          ))}
+                                        </div>
+                                        <span className="font-mono tabular-nums text-[10px] text-[#71717A] truncate">
+                                          {t.webDevices.variationsCount(itemVariations.length)}
+                                        </span>
+                                      </div>
+                                    )}
                                   </div>
 
                                   <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2 text-[11px] font-mono">
@@ -2161,6 +2196,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
         editionLabel={specsModalTarget?.editionLabel}
         imageUrl={specsModalTarget?.imageUrl}
         spec={specsModalTarget?.spec}
+        variations={specsModalTarget?.variations}
         onClose={() => setSpecsModalTarget(null)}
       />
     </div>

@@ -115,5 +115,6 @@
   "bluetoothVersion": null,
   "bluetoothDeviceNames": [],
   "includedDongle": null,
-  "releaseYear": null
+  "releaseYear": 2024,
+  "imageUrl": "/mouse-images/lamzu-atlantis-mini-aurora.webp"
 }

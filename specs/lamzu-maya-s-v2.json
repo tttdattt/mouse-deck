@@ -118,10 +118,11 @@
   "includedDongle": "Orbiter 8K Receiver",
   "releaseYear": 2026,
   "editions": {
-    "1": "Black",
+    "1": "Charcoal Black",
     "2": "White",
     "3": "Light Pink",
     "4": "Arctic Blue",
     "5": "Purple Shadow"
-  }
+  },
+  "imageUrl": "/mouse-images/lamzu-maya-s-v2.webp"
 }

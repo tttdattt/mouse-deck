@@ -116,5 +116,10 @@
   "bluetoothVersion": null,
   "bluetoothDeviceNames": [],
   "includedDongle": "Crystal Wireless II 8K Receiver",
-  "releaseYear": 2026
+  "releaseYear": 2026,
+  "imageUrl": "/mouse-images/lamzu-orcus.webp",
+  "editions": {
+    "1": "Orange",
+    "2": "Purple"
+  }
 }

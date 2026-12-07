@@ -114,5 +114,6 @@
   "bluetoothVersion": null,
   "bluetoothDeviceNames": [],
   "includedDongle": "1K Receiver (4K Compatible)",
-  "releaseYear": 2023
+  "releaseYear": 2023,
+  "imageUrl": "/mouse-images/lamzu-atlantis-og-v2-pro.webp"
 }

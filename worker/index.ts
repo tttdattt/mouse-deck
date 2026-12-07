@@ -58,7 +58,7 @@ const GITHUB_SPECS_RAW_BASE = 'https://raw.githubusercontent.com/tttdattt/mouse-
 const GITHUB_DEVICES_RAW_FALLBACK =
   'https://raw.githubusercontent.com/tttdattt/mouse-deck/main/public/devices-fallback.json';
 const CACHE_KEY_URL = 'https://mouse-deck.internal/cache/latest-release-v1';
-const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v2';
+const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v3';
 const CACHE_TTL_SECONDS = 300;
 const DEVICES_CACHE_TTL_SECONDS = 600;
 
@@ -68,11 +68,20 @@ interface DimensionsMm {
   height: number;
 }
 
+interface DeviceVariationItem {
+  id: string;
+  label: string;
+  colorHex: string;
+  imageUrl: string;
+  autoDetected?: boolean;
+}
+
 interface SupportedDeviceItem {
   id: string;
   displayName: string;
   brand: string;
   imageUrl: string;
+  variations?: DeviceVariationItem[];
   sensor: string | null;
   mcu?: string | null;
   maxIps?: number | null;
@@ -152,6 +161,18 @@ async function fetchSupportedDevices(
         .filter((e) => e.type === 'file' && typeof e.name === 'string' && e.name.endsWith('.json'))
         .map((e) => e.name as string);
 
+      let presetsMap: Record<string, Array<{ id?: string; label?: string; colorHex?: string; imageUrl?: string }>> = {};
+      try {
+        const presetsRes = await env.ASSETS.fetch(
+          new Request('https://mouse-deck.internal/mouse-images/color-presets.json')
+        );
+        if (presetsRes.ok) {
+          presetsMap = (await presetsRes.json()) as typeof presetsMap;
+        }
+      } catch {
+        // Ignore if presets asset is unavailable
+      }
+
       const fetched = await Promise.all(
         jsonFiles.map(async (filename): Promise<SupportedDeviceItem | null> => {
           try {
@@ -218,12 +239,30 @@ async function fetchSupportedDevices(
 
             const imageUrl =
               strOrNull(spec.imageUrl) ?? `/mouse-images/${id}.webp`;
+            const rawEditions =
+              spec.editions && typeof spec.editions === 'object'
+                ? (spec.editions as Record<string, unknown>)
+                : {};
+            const editionKeys = new Set(Object.keys(rawEditions));
+            const variations: DeviceVariationItem[] = Array.isArray(presetsMap[id])
+              ? presetsMap[id].map((v) => ({
+                  id: String(v.id ?? ''),
+                  label: String(v.label ?? ''),
+                  colorHex: String(v.colorHex ?? '#8E8E96'),
+                  imageUrl: String(v.imageUrl ?? imageUrl),
+                  autoDetected:
+                    typeof v.id === 'string' &&
+                    v.id.startsWith('eid') &&
+                    editionKeys.has(v.id.slice(3)),
+                }))
+              : [];
 
             return {
               id,
               displayName,
               brand: inferBrand(id, displayName, spec.brand),
               imageUrl,
+              variations,
               sensor,
               mcu: strOrNull(spec.mcu),
               maxIps: numOrNull(spec.maxIps),

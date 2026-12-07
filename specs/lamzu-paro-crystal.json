@@ -116,5 +116,6 @@
   "bluetoothVersion": null,
   "bluetoothDeviceNames": [],
   "includedDongle": null,
-  "releaseYear": 2024
+  "releaseYear": 2024,
+  "imageUrl": "/mouse-images/lamzu-paro-crystal.webp"
 }

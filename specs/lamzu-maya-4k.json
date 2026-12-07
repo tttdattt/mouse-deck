@@ -114,5 +114,6 @@
   "bluetoothVersion": null,
   "bluetoothDeviceNames": [],
   "includedDongle": "1K Dongle (4K Compatible)",
-  "releaseYear": 2023
+  "releaseYear": 2023,
+  "imageUrl": "/mouse-images/lamzu-maya-4k.webp"
 }

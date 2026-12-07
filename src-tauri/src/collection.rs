@@ -389,28 +389,10 @@ pub fn resolve_edition_image_url(
     eid: Option<u16>,
 ) -> String {
     if let Some(id) = eid {
-        let has_edition_asset = matches!(
-            (spec.device_kind.as_str(), id),
-            ("lamzu-maya", 1 | 2 | 4)
-                | ("lamzu-maya-x", 1..=11)
-                | ("lamzu-maya-x-v2", 1..=7)
-                | ("lamzu-maya-s-v2", 1..=5)
-                | ("lamzu-paro-aurora", 1 | 3 | 4)
-                | ("lamzu-thorn-aurora", 1 | 3)
-                | ("lamzu-inca", 1..=3)
-                | ("lamzu-tachi", 1..=3)
-                | ("lamzu-atlantis-mini-aurora", 1)
-                | ("wlmouse-beast-x", 1..=6)
-                | ("wlmouse-sword-x", 1..=4)
-                | ("wlmouse-beast-max", 65281..=65284)
-                | ("wlmouse-beast-mini-pro", 65281..=65282)
-                | ("wlmouse-beast-x-pro", 65281..=65282)
-        );
-        if has_edition_asset {
-            return format!(
-                "https://mouse-deck.dr3ko.workers.dev/mouse-images/{}-eid{}.webp",
-                spec.device_kind, id
-            );
+        let is_known_shell_variant = (65281..=65284).contains(&id)
+            && spec.device_kind.starts_with("wlmouse-");
+        if spec.edition_label_for_eid(Some(id)).is_some() || is_known_shell_variant {
+            return format!("/mouse-images/{}-eid{}.webp", spec.device_kind, id);
         }
     }
     spec.effective_image_url()
@@ -829,14 +811,25 @@ mod tests {
         let snap = build_snapshot(&runtime, &connected);
         assert_eq!(snap.devices.len(), 2);
         let urls: Vec<&str> = snap.devices.iter().map(|d| d.image_url.as_str()).collect();
-        assert!(urls.contains(&"https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-eid1.webp"));
-        assert!(urls.contains(&"https://mouse-deck.dr3ko.workers.dev/mouse-images/lamzu-maya-eid4.webp"));
+        assert!(urls.contains(&"/mouse-images/lamzu-maya-eid1.webp"));
+        assert!(urls.contains(&"/mouse-images/lamzu-maya-eid4.webp"));
+
+        // Fnatic MAYA X EID=255 resolves official edition label and bundled image
+        let maya_x = get_spec_for_device("lamzu-maya-x");
+        assert_eq!(
+            maya_x.edition_label_for_eid(Some(255)),
+            Some("FNATIC SPECIAL EDITION")
+        );
+        assert_eq!(
+            resolve_edition_image_url(&maya_x, Some(255)),
+            "/mouse-images/lamzu-maya-x-eid255.webp"
+        );
 
         // WLMOUSE EID resolution & dead CompX EID removal
         let beast_max = get_spec_for_device("wlmouse-beast-max");
         assert_eq!(
             resolve_edition_image_url(&beast_max, Some(0xFF01)),
-            "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-beast-max-eid65281.webp"
+            "/mouse-images/wlmouse-beast-max-eid65281.webp"
         );
         let atlantis = get_spec_for_device("lamzu-atlantis-og-v2-pro");
         assert_eq!(

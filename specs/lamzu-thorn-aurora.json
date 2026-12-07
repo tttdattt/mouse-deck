@@ -115,9 +115,10 @@
   "bluetoothVersion": null,
   "bluetoothDeviceNames": [],
   "includedDongle": null,
-  "releaseYear": null,
+  "releaseYear": 2024,
   "editions": {
-    "1": "Black",
-    "3": "White"
-  }
+    "1": "Charcoal Black",
+    "3": "Polar White"
+  },
+  "imageUrl": "/mouse-images/lamzu-thorn-aurora.webp"
 }
