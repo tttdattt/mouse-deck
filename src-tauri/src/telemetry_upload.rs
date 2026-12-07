@@ -162,6 +162,7 @@ pub fn build_anonymous_sample(
     let connection_mode = match tel.connection_mode {
         crate::hid_protocol::ConnectionMode::Wired => "Wired",
         crate::hid_protocol::ConnectionMode::Wireless24G => "2.4GHz",
+        crate::hid_protocol::ConnectionMode::Bluetooth => "Bluetooth",
     }
     .to_string();
 
@@ -394,11 +395,13 @@ mod tests {
         let tel = MouseTelemetry {
             device_kind: Some("attack-shark-x11".to_string()),
             device_name: "ATTACK SHARK X11".to_string(),
+            edition_label: None,
             vid: None,
             pid: None,
             connection_mode: ConnectionMode::Wireless24G,
             wired_connected: false,
             dongle_connected: true,
+            bluetooth_connected: false,
             battery_percent: 75,
             is_charging: false,
             virtual_battery_percent: Some(74.8),

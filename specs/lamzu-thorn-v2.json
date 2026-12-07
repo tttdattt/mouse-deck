@@ -1,12 +1,12 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "lamzu-thorn-v2",
-  "displayName": "LAMZU THORN V2",
-  "shortDisplayName": "THORN V2",
+  "displayName": "LAMZU Thorn V2",
+  "shortDisplayName": "LAMZU Thorn V2",
   "wirelessReceiverLabel": "ORBITER 8K RECEIVER",
   "wiredLabel": "WIRED 8K",
   "vendorId": "0x37B0",
-  "sensor": "PAW NEXT I",
+  "sensor": "PixArt PAW NEXT I",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 180,
@@ -88,5 +88,33 @@
   "hasChargingDock": false,
   "calibrationSource": "Aurora Official Config + nRF54 V2 Baseline",
   "notes": "LAMZU THORN V2 (37B0:0030/0032 & 37B0:0040/002E, PAW NEXT I, nRF54H20, Dual 8K).",
-  "bottomDpiMode": "hardware"
+  "bottomDpiMode": "hardware",
+  "brand": "LAMZU",
+  "mcu": "Nordic nRF54H20",
+  "maxIps": 880,
+  "maxAccelG": 80,
+  "mainSwitch": "Kailh Optical",
+  "encoder": "Optical Encoder",
+  "weightGrams": 55,
+  "weightLabel": "55g",
+  "dimensionsMm": {
+    "length": 124,
+    "width": 66,
+    "height": 42
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Medium",
+  "shellMaterial": null,
+  "coating": "Nano Coating",
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "Orbiter 8K Receiver",
+  "releaseYear": 2026
 }

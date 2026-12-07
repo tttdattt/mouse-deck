@@ -1,12 +1,12 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "lamzu-maya",
-  "displayName": "LAMZU MAYA",
-  "shortDisplayName": "LAMZU MAYA",
+  "displayName": "LAMZU MAYA 8K",
+  "shortDisplayName": "LAMZU MAYA 8K",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
   "vendorId": "0x37B0",
-  "sensor": "PAW3950",
+  "sensor": "PixArt PAW3950",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "empirical",
   "officialMaxHours1000Hz": 80,
@@ -87,5 +87,38 @@
   "hasChargingDock": false,
   "calibrationSource": "EmpiricalCalibrated (V16 Real-Hardware Log)",
   "notes": "Original LAMZU MAYA (OG / 8K · 37B0:0011/0013/0015) calibrated against real-hardware discharge & charge logs.",
-  "bottomDpiMode": "hardware"
+  "bottomDpiMode": "hardware",
+  "brand": "LAMZU",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron Optical",
+  "encoder": "LAMZU Custom",
+  "weightGrams": 45,
+  "weightLabel": "45g (±2g)",
+  "dimensionsMm": {
+    "length": 119,
+    "width": 62,
+    "height": 38
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Mini",
+  "shellMaterial": "ABS",
+  "coating": null,
+  "feet": "100% Virgin PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K Dongle",
+  "releaseYear": 2024,
+  "editions": {
+    "1": "Light Pink",
+    "2": "REJECT SPECIAL EDITION",
+    "4": "Purple Shadow"
+  }
 }

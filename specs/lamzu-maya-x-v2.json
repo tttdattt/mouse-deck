@@ -1,12 +1,12 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "lamzu-maya-x-v2",
   "displayName": "LAMZU MAYA X V2",
-  "shortDisplayName": "MAYA X V2",
+  "shortDisplayName": "LAMZU MAYA X V2",
   "wirelessReceiverLabel": "ORBITER 8K RECEIVER",
   "wiredLabel": "WIRED 8K",
   "vendorId": "0x37B0",
-  "sensor": "PAW NEXT I",
+  "sensor": "PixArt PAW NEXT I",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 180,
@@ -88,5 +88,42 @@
   "hasChargingDock": false,
   "calibrationSource": "Aurora Official Config + Official Comparison Spec + Community Review (180h 1K / 40h 8K)",
   "notes": "LAMZU MAYA X V2 / EDG MAYA X V2 (37B0:0044/0048 LM20, 37B0:003A/003B 54H20, PAW NEXT I, Dual 8K).",
-  "bottomDpiMode": "hardware"
+  "bottomDpiMode": "hardware",
+  "brand": "LAMZU",
+  "mcu": "Nordic nRF54LM20",
+  "maxIps": 880,
+  "maxAccelG": 80,
+  "mainSwitch": "Kailh Optical",
+  "encoder": "RAESHA Optical",
+  "weightGrams": 47,
+  "weightLabel": "47g (±2g)",
+  "dimensionsMm": {
+    "length": 124,
+    "width": 64,
+    "height": 40
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS",
+  "coating": "Nano Coating",
+  "feet": "100% Virgin PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "Orbiter 8K Receiver",
+  "releaseYear": 2026,
+  "editions": {
+    "1": "Black",
+    "2": "Cloud Grey",
+    "3": "White",
+    "4": "Purple Shadow",
+    "5": "Light Pink",
+    "6": "Aimlabs Edition",
+    "7": "REJECT SPECIAL EDITION"
+  }
 }

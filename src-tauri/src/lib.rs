@@ -690,11 +690,11 @@ pub fn run() {
                                                 let _ = xc.set_dpi_profile(&prof);
                                                 if prof.buttons.btn_dpi == "PollingRate" {
                                                     let rates: &[u16] = match x11_mode {
-                                                        ConnectionMode::Wireless24G => &x11_spec.wireless_polling_rates,
+                                                        ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => &x11_spec.wireless_polling_rates,
                                                         ConnectionMode::Wired => &x11_spec.wired_polling_rates,
                                                     };
                                                     let cur_hz = match x11_mode {
-                                                        ConnectionMode::Wireless24G => prof.performance.polling_rate_wireless,
+                                                        ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => prof.performance.polling_rate_wireless,
                                                         ConnectionMode::Wired => prof.performance.polling_rate_wired,
                                                     };
                                                     let next_hz = next_cycle_u16(rates, cur_hz, 1000);
@@ -844,6 +844,7 @@ pub fn run() {
                                                 let hz = match x11_mode {
                                                     ConnectionMode::Wired => pr.performance.polling_rate_wired,
                                                     ConnectionMode::Wireless24G => pr.performance.polling_rate_wireless,
+                                                    ConnectionMode::Bluetooth => 125,
                                                 };
                                                 let mode = if pr.performance.hyper_mode && pr.performance.fps20k {
                                                     "20k"
@@ -988,17 +989,17 @@ pub fn run() {
                                                         match prof.buttons.btn_dpi.as_str() {
                                                             "PollingRate" => {
                                                                 let rates: &[u16] = match target_mode {
-                                                                    ConnectionMode::Wireless24G => &cspec.wireless_polling_rates,
+                                                                    ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => &cspec.wireless_polling_rates,
                                                                     ConnectionMode::Wired => &cspec.wired_polling_rates,
                                                                 };
                                                                 let cur_hz = match target_mode {
-                                                                    ConnectionMode::Wireless24G => prof.performance.polling_rate_wireless,
+                                                                    ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => prof.performance.polling_rate_wireless,
                                                                     ConnectionMode::Wired => prof.performance.polling_rate_wired,
                                                                 };
                                                                 let next_hz = next_cycle_u16(rates, cur_hz, 1000);
                                                                 if cc.set_polling_rate_hz(next_hz).is_ok() {
                                                                     match target_mode {
-                                                                        ConnectionMode::Wireless24G => {
+                                                                        ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => {
                                                                             prof.performance.polling_rate_wireless = next_hz;
                                                                             state.remember_wireless_polling_rate(pid, next_hz);
                                                                         }
@@ -1455,7 +1456,8 @@ pub fn run() {
                                                     .and_then(|mut map| {
                                                         let prof = map.get_mut(&cached_profile)?;
                                                         let prev_hz = match conn_mode {
-                                                            hid_protocol::ConnectionMode::Wireless24G => {
+                                                            hid_protocol::ConnectionMode::Wireless24G
+                                                            | hid_protocol::ConnectionMode::Bluetooth => {
                                                                 prof.performance.polling_rate_wireless
                                                             }
                                                             hid_protocol::ConnectionMode::Wired => {
@@ -1464,7 +1466,8 @@ pub fn run() {
                                                         };
                                                         if prev_hz != hw_hz {
                                                             match conn_mode {
-                                                                hid_protocol::ConnectionMode::Wireless24G => {
+                                                                hid_protocol::ConnectionMode::Wireless24G
+                                                                | hid_protocol::ConnectionMode::Bluetooth => {
                                                                     prof.performance.polling_rate_wireless = hw_hz;
                                                                 }
                                                                 hid_protocol::ConnectionMode::Wired => {
@@ -1716,7 +1719,9 @@ pub fn run() {
                         let _ = app_handle.emit("active-dpi-changed", &payload);
                     }
 
-                    let connected = telemetry.dongle_connected || telemetry.wired_connected;
+                    let connected = telemetry.dongle_connected
+                        || telemetry.wired_connected
+                        || telemetry.bluetooth_connected;
                     if connected {
                         if got_real_battery || prev_battery.is_some() {
                             let is_ja = state
@@ -1792,6 +1797,7 @@ pub fn run() {
                                                 let hz = match telemetry.connection_mode {
                                                     ConnectionMode::Wired => pr.performance.polling_rate_wired,
                                                     ConnectionMode::Wireless24G => pr.performance.polling_rate_wireless,
+                                                    ConnectionMode::Bluetooth => 125,
                                                 };
                                                 let mode = if pr.performance.hyper_mode && pr.performance.fps20k {
                                                     "20k"
@@ -1910,6 +1916,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::get_hub_state,
             commands::get_telemetry,
+            commands::get_device_spec,
             commands::sync_profile_to_device,
             commands::sync_macro_slot,
             commands::update_device_settings,
@@ -1935,6 +1942,8 @@ pub fn run() {
             commands::set_collection_device_preset_image,
             commands::clear_collection_device_image,
             commands::rescan_collection_devices,
+            commands::scan_unregistered_devices,
+            commands::register_detected_device,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
@@ -2210,7 +2219,7 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
             }
             TaskbarClickAction::CyclePollingRate => {
                 let cur_hz = match conn_mode {
-                    ConnectionMode::Wireless24G => updated_prof.performance.polling_rate_wireless,
+                    ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => updated_prof.performance.polling_rate_wireless,
                     ConnectionMode::Wired => updated_prof.performance.polling_rate_wired,
                 };
                 let next_hz = match cur_hz {
@@ -2286,7 +2295,7 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
             }
             TaskbarClickAction::CyclePollingRate => {
                 let (rates, current_hz): (&[u16], u16) = match conn_mode {
-                    ConnectionMode::Wireless24G => (
+                    ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => (
                         if spec.wireless_polling_rates.is_empty() {
                             &[125, 250, 500, 1000]
                         } else {
@@ -2319,7 +2328,7 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
                     return;
                 }
                 match conn_mode {
-                    ConnectionMode::Wireless24G => {
+                    ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => {
                         updated_prof.performance.polling_rate_wireless = next_hz;
                         state.remember_wireless_polling_rate(pid, next_hz);
                     }
@@ -2404,7 +2413,7 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
             }
             TaskbarClickAction::CyclePollingRate => {
                 let (rates, current_hz): (&[u16], u16) = match conn_mode {
-                    ConnectionMode::Wireless24G => (
+                    ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => (
                         if spec.wireless_polling_rates.is_empty() {
                             &[125, 250, 500, 1000, 2000, 4000, 8000]
                         } else {

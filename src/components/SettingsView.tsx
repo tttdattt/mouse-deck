@@ -13,6 +13,7 @@ import { extractLocalizedReleaseNotes } from '../utils/releaseNotes';
 import { useI18n } from '../i18n';
 import { HelpTooltip } from './HelpTooltip';
 import { OverlaySettingsSection } from './OverlaySettingsSection';
+import { HardwareSpecsList } from './HardwareSpecsView';
 
 export type AppUpdateUiStatus =
   | 'idle'
@@ -448,7 +449,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const releaseNotesText = extractLocalizedReleaseNotes(
     updateInfo?.releaseNotes,
     lang,
-    900,
+    900
   );
   const currentUpdateVersion = updateInfo?.currentVersion || APP_VERSION;
   const latestUpdateVersion = updateInfo?.latestVersion || APP_VERSION;
@@ -510,7 +511,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   const isAutoStartExpanded = settings.autoStart && autoStartOpen;
   const isTaskbarExpanded = taskbarMasterEnabled && taskbarOpen;
-  const connectedMouseName = deviceSpec?.displayName || telemetry.deviceName;
+  const connectedMouseName =
+    telemetry.deviceName?.trim() || deviceSpec?.displayName || 'MOUSE DECK';
   const currentStartupBehavior: StartupBehavior = settings.startupBehavior ?? 'last_active';
   const collectionGrayOfflineEnabled = settings.collectionGrayOffline !== false;
   const collectionHideOfflineEnabled = settings.collectionHideOffline === true;
@@ -1597,15 +1599,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           {/* デバイス情報（展開式アコーディオン・初期折りたたみ） */}
           <div className="py-5" data-testid="settings-device-info-section">
-            <div className="flex items-center justify-between gap-8">
-              <div className="flex items-center flex-wrap gap-2.5 min-w-0">
-                <span className="text-base font-medium text-[#F4F4F6]">
+            <div className="flex items-center justify-between gap-6">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="text-base font-medium text-[#F4F4F6] shrink-0">
                   {t.settings.deviceInfoTitle}
                 </span>
                 {connectedMouseName && (
                   <span
                     data-testid="device-info-header-model"
-                    className="font-mono text-xs text-[#8E8E96] truncate"
+                    title={connectedMouseName}
+                    className="font-mono text-xs text-[#8E8E96] truncate min-w-0"
                   >
                     {connectedMouseName}
                   </span>
@@ -1640,12 +1643,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <div className="mt-4 pl-4 border-l border-white/[0.1] divide-y divide-white/[0.06]">
                     {/* マウス名 */}
                     <div className="py-2.5 flex items-center justify-between gap-4">
-                      <span className="text-sm text-[#8E8E96]">
+                      <span className="text-sm text-[#8E8E96] shrink-0">
                         {t.settings.mouseModelTitle}
                       </span>
                       <span
                         data-testid="device-info-mouse-model"
-                        className="font-mono text-sm text-[#F4F4F6] text-right"
+                        title={connectedMouseName}
+                        className="font-mono text-sm text-[#F4F4F6] text-right truncate min-w-0"
                       >
                         {connectedMouseName}
                       </span>
@@ -1738,6 +1742,38 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         {settings.dongleFwVersion}
                       </span>
                     </div>
+
+                    {/* Bluetooth 接続ステータス（Bluetooth 対応または接続時のみ表示） */}
+                    {(telemetry.bluetoothConnected || deviceSpec?.supportsBluetooth) && (
+                      <div className="py-2.5 flex items-center justify-between gap-4">
+                        <span className="text-sm text-[#8E8E96]">Bluetooth</span>
+                        <span
+                          className={`text-[11px] font-mono px-2 py-0.5 border select-none cursor-default ${
+                            telemetry.bluetoothConnected
+                              ? 'border-white/20 text-[#F4F4F6]'
+                              : 'border-white/[0.1] text-[#8E8E96]'
+                          }`}
+                        >
+                          {telemetry.bluetoothConnected
+                            ? t.settings.bluetoothConnected
+                            : t.settings.bluetoothDisconnected}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* 詳細ハードウェアスペック（存在するフィールドのみ汎用描画） */}
+                    {deviceSpec && (
+                      <div className="pt-4 pb-1 space-y-2.5">
+                        <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8E8E96]">
+                          {t.settings.hardwareSpecsTitle}
+                        </div>
+                        <HardwareSpecsList
+                          spec={deviceSpec}
+                          editionLabel={telemetry.editionLabel}
+                          compact
+                        />
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               )}

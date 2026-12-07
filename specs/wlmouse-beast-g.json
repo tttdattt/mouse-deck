@@ -1,14 +1,14 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "wlmouse-beast-g",
   "brand": "WLMOUSE",
-  "displayName": "WLMOUSE BEAST G",
-  "shortDisplayName": "BEAST G",
+  "displayName": "WLMOUSE Beast G",
+  "shortDisplayName": "WLMOUSE Beast G",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-beast-g.webp",
   "vendorId": "0x36A7",
-  "sensor": "PAW3950HS",
+  "sensor": "PixArt PAW3950HS",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 180,
@@ -93,5 +93,32 @@
   "supportsSoh": true,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (WLMOUSE Official Web Hub gm.wlmouse.gg)",
-  "notes": "WLMOUSE BEAST G / G Mini (Nordic nRF54L15 · VID 0x36A7 · 8K Dongle 0xA860 / Wired 0xA861 / 1K Dongle 0xA882). Official 180h @ 1000Hz."
+  "notes": "WLMOUSE BEAST G / G Mini (Nordic nRF54L15 · VID 0x36A7 · 8K Dongle 0xA860 / Wired 0xA861 / 1K Dongle 0xA882). Official 180h @ 1000Hz.",
+  "mcu": "Nordic nRF54L15",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Kailh Optical V2",
+  "encoder": "TTC Dust-Proof Silver",
+  "weightGrams": 38,
+  "weightLabel": "35g (Mini) / 38g (Med) / 41g (Max) ±2g",
+  "dimensionsMm": {
+    "length": 122,
+    "width": 62,
+    "height": 37
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "Microcrystalline Composite",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K Wireless Dongle",
+  "releaseYear": 2026
 }

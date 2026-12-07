@@ -1,12 +1,12 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "lamzu-atlantis-mini-bk",
-  "displayName": "LAMZU ATLANTIS MINI",
-  "shortDisplayName": "ATLANTIS MINI",
+  "displayName": "LAMZU Atlantis Mini",
+  "shortDisplayName": "LAMZU Atlantis Mini",
   "wirelessReceiverLabel": "2.4GHz RECEIVER",
   "wiredLabel": "WIRED",
   "vendorId": "0x25A7",
-  "sensor": "PAW3395",
+  "sensor": "PixArt PAW3395",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 70,
@@ -81,5 +81,33 @@
   "hasChargingDock": false,
   "calibrationSource": "BK Official Config (VID 0x25A7, CID 0x27, MID 0x02) + TechPowerUp Teardown (300 mAh / 70h)",
   "notes": "LAMZU Atlantis MINI BK Version (25A7:FA7B/FA7C, PAW3395, 1K; no dedicated fuel-gauge IC).",
-  "bottomDpiMode": "software"
+  "bottomDpiMode": "software",
+  "brand": "LAMZU",
+  "mcu": "CompX CX52850",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "Huano Blue Shell Pink Dot",
+  "encoder": "TTC White (8mm)",
+  "weightGrams": 49,
+  "weightLabel": "49g",
+  "dimensionsMm": {
+    "length": 117,
+    "width": 63,
+    "height": 37
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Mini",
+  "shellMaterial": null,
+  "coating": "Matte UV Coating",
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "1K 2.4GHz Receiver",
+  "releaseYear": 2023
 }

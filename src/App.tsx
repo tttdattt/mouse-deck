@@ -57,24 +57,16 @@ function formatClockHHMM(): string {
 
 function resolvePreviewDeviceName(
   prevTelemetry: MouseTelemetry,
-  prevSpec: MouseSpec | null | undefined,
-  connectionMode: MouseTelemetry['connectionMode']
+  prevSpec: MouseSpec | null | undefined
 ): string {
+  const existing = prevTelemetry.deviceName?.trim();
+  if (existing && !/\b(receiver|wired)\b/i.test(existing)) {
+    return existing;
+  }
   const spec = resolveDeviceSpec(prevTelemetry, prevSpec);
   const baseName = (spec.displayName || 'MOUSE DECK').trim();
-  if (connectionMode === '2.4GHz') {
-    const receiverSuffix =
-      spec.wirelessReceiverLabel ??
-      (spec.maxPollingHzWireless >= 8000
-        ? '8K RECEIVER'
-        : spec.maxPollingHzWireless >= 4000
-          ? '4K RECEIVER'
-          : '2.4GHz RECEIVER');
-    return `${baseName} ${receiverSuffix}`.trim().toUpperCase();
-  }
-  return `${baseName}${spec.wiredLabel ? ` ${spec.wiredLabel}` : ' WIRED'}`
-    .trim()
-    .toUpperCase();
+  const edition = prevTelemetry.editionLabel?.trim();
+  return edition ? `${baseName} — ${edition}` : baseName;
 }
 
 function normalizeAppUpdatePayload(raw: unknown): AppUpdateInfo | null {
@@ -386,7 +378,9 @@ export default function App() {
   const activeProfile = hubState.profiles[hubState.activeProfileId];
   const deviceSpec = resolveDeviceSpec(hubState.telemetry, hubState.deviceSpec);
   const isCompletelyDisconnected =
-    !hubState.telemetry.dongleConnected && !hubState.telemetry.wiredConnected;
+    !hubState.telemetry.dongleConnected &&
+    !hubState.telemetry.wiredConnected &&
+    !hubState.telemetry.bluetoothConnected;
 
   useEffect(() => {
     if (!isTauri) {
@@ -564,7 +558,9 @@ export default function App() {
           stateRevisionRef.current += 1;
           sliceRevisionRef.current.telemetry += 1;
           const nowConnected = Boolean(
-            telemetry.dongleConnected || telemetry.wiredConnected
+            telemetry.dongleConnected ||
+              telemetry.wiredConnected ||
+              telemetry.bluetoothConnected
           );
           const wasConnected = prevConnectedRef.current;
           prevConnectedRef.current = nowConnected;
@@ -1006,8 +1002,7 @@ export default function App() {
 
         nextTelemetry.deviceName = resolvePreviewDeviceName(
           prev.telemetry,
-          prev.deviceSpec,
-          nextTelemetry.connectionMode
+          prev.deviceSpec
         );
 
         if (nextTelemetry.isCharging) {
@@ -1052,8 +1047,7 @@ export default function App() {
 
       nextTelemetry.deviceName = resolvePreviewDeviceName(
         prev.telemetry,
-        prev.deviceSpec,
-        nextTelemetry.connectionMode
+        prev.deviceSpec
       );
 
       if (nextTelemetry.isCharging) {
@@ -1285,7 +1279,23 @@ export default function App() {
         await hydrateFromDevice({ scheduleRetryOnError: true });
         if (!mountedRef.current) return;
       } else {
-        setHubState((prev) => getDemoHubStateForDevice(deviceKind, prev.settings));
+        const picked = nextSnap.devices.find((d) => d.deviceKind === deviceKind);
+        setHubState((prev) => {
+          const demo = getDemoHubStateForDevice(deviceKind, prev.settings);
+          if (!picked) return demo;
+          return {
+            ...demo,
+            deviceSpec: picked.spec ?? demo.deviceSpec,
+            telemetry: {
+              ...demo.telemetry,
+              deviceName: picked.displayName || demo.telemetry.deviceName,
+              editionLabel: picked.editionLabel ?? demo.telemetry.editionLabel ?? null,
+              connectionMode: picked.connectionMode ?? demo.telemetry.connectionMode,
+              bluetoothConnected:
+                picked.bluetoothConnected ?? picked.connectionMode === 'Bluetooth',
+            },
+          };
+        });
       }
       setActiveTab('Home');
       setCollectionSnapshot(nextSnap);
@@ -1373,11 +1383,41 @@ export default function App() {
   }, []);
 
   const handleSetPresetImage = useCallback(
-    async (deviceKind: string, eid: number | null | undefined, presetImageUrl: string | null) => {
+    async (
+      deviceKind: string,
+      eid: number | null | undefined,
+      presetImageUrl: string | null,
+      presetLabel?: string | null
+    ) => {
       const nextSnap = await mouseApi.setCollectionDevicePresetImage(
         deviceKind,
         eid,
-        presetImageUrl
+        presetImageUrl,
+        presetLabel
+      );
+      if (!mountedRef.current) return;
+      prevInCollectionRef.current = nextSnap.inCollectionView;
+      setCollectionSnapshot(nextSnap);
+    },
+    []
+  );
+
+  const handleScanUnregisteredDevices = useCallback(async () => {
+    return await mouseApi.scanUnregisteredDevices();
+  }, []);
+
+  const handleRegisterDetectedDevice = useCallback(
+    async (
+      deviceKind: string,
+      eid: number | null | undefined,
+      presetImageUrl: string | null,
+      presetLabel: string | null
+    ) => {
+      const nextSnap = await mouseApi.registerDetectedDevice(
+        deviceKind,
+        eid,
+        presetImageUrl,
+        presetLabel
       );
       if (!mountedRef.current) return;
       prevInCollectionRef.current = nextSnap.inCollectionView;
@@ -1414,7 +1454,7 @@ export default function App() {
             hubState.telemetry.batteryPercent > 0 ? hubState.telemetry.batteryPercent : 82,
           deviceName:
             hubState.telemetry.deviceName?.trim() ||
-            resolvePreviewDeviceName(hubState.telemetry, hubState.deviceSpec, '2.4GHz'),
+            resolvePreviewDeviceName(hubState.telemetry, hubState.deviceSpec),
         }
       : hubState.telemetry;
 
@@ -1488,6 +1528,8 @@ export default function App() {
               onPickImage={handlePickCollectionImage}
               onClearImage={handleClearCollectionImage}
               onSetPresetImage={handleSetPresetImage}
+              onScanUnregisteredDevices={handleScanUnregisteredDevices}
+              onRegisterDetectedDevice={handleRegisterDetectedDevice}
             />
           </motion.div>
         ) : !effectiveDemoMode && isCompletelyDisconnected ? (

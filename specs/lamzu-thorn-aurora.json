@@ -1,12 +1,12 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "lamzu-thorn-aurora",
-  "displayName": "LAMZU THORN",
-  "shortDisplayName": "LAMZU THORN",
+  "displayName": "LAMZU Thorn (Aurora)",
+  "shortDisplayName": "LAMZU Thorn Aurora",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
   "vendorId": "0x37B0",
-  "sensor": "PAW3950",
+  "sensor": "PixArt PAW3950",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 80,
@@ -87,5 +87,37 @@
   "hasChargingDock": false,
   "calibrationSource": "Aurora Official Config + Official Spec (80h @ 1K)",
   "notes": "LAMZU THORN Aurora (37B0:0017/0019/001B & 37B0:0021/0003/0023).",
-  "bottomDpiMode": "hardware"
+  "bottomDpiMode": "hardware",
+  "brand": "LAMZU",
+  "mcu": null,
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": null,
+  "encoder": null,
+  "weightGrams": 52,
+  "weightLabel": "52g (±2g)",
+  "dimensionsMm": {
+    "length": 119,
+    "width": 65,
+    "height": 42
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Medium",
+  "shellMaterial": null,
+  "coating": "Matte Coating",
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": null,
+  "releaseYear": null,
+  "editions": {
+    "1": "Black",
+    "3": "White"
+  }
 }

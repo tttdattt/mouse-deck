@@ -351,6 +351,7 @@ pub struct ConnectedDevicePresence {
     pub device_kind: &'static str,
     pub dongle_connected: bool,
     pub wired_connected: bool,
+    pub bluetooth_connected: bool,
     pub vid: u16,
     pub pid: u16,
 }
@@ -361,6 +362,8 @@ pub enum ConnectionMode {
     Wireless24G,
     #[serde(rename = "Wired")]
     Wired,
+    #[serde(rename = "Bluetooth")]
+    Bluetooth,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -444,6 +447,7 @@ impl MayaHidClient {
                     device_kind: kind,
                     dongle_connected: false,
                     wired_connected: false,
+                    bluetooth_connected: false,
                     vid: entry.vid,
                     pid: entry.pid,
                 });
@@ -458,6 +462,41 @@ impl MayaHidClient {
                         slot.pid = entry.pid;
                     }
                 }
+            }
+        }
+        let mut list: Vec<ConnectedDevicePresence> = by_kind.into_values().collect();
+        list.sort_by_key(|p| p.device_kind);
+        list
+    }
+
+    /// Spec-driven generic Bluetooth HID / BLE HOGP device detector.
+    /// Matches any connected Bluetooth HID device against `MouseSpec.bluetooth_device_names`.
+    pub fn enumerate_connected_bluetooth_devices() -> Vec<ConnectedDevicePresence> {
+        let Ok(api) = HidApi::new() else {
+            return Vec::new();
+        };
+        let mut by_kind: HashMap<&'static str, ConnectedDevicePresence> = HashMap::new();
+        for d in api.device_list() {
+            let path_lower = d.path().to_string_lossy().to_ascii_lowercase();
+            let is_bt = matches!(d.bus_type(), hidapi::BusType::Bluetooth)
+                || path_lower.contains("bthledevice")
+                || path_lower.contains("bthenum")
+                || path_lower.contains("{00001812-0000-1000-8000-00805f9b34fb}");
+            if !is_bt {
+                continue;
+            }
+            let Some(product_name) = d.product_string() else {
+                continue;
+            };
+            if let Some(kind) = crate::mouse_specs::find_spec_for_bluetooth_device(product_name) {
+                by_kind.entry(kind).or_insert(ConnectedDevicePresence {
+                    device_kind: kind,
+                    dongle_connected: false,
+                    wired_connected: false,
+                    bluetooth_connected: true,
+                    vid: d.vendor_id(),
+                    pid: d.product_id(),
+                });
             }
         }
         let mut list: Vec<ConnectedDevicePresence> = by_kind.into_values().collect();
@@ -483,6 +522,7 @@ impl MayaHidClient {
         match preferred {
             Some(ConnectionMode::Wired) => entries.retain(|e| e.is_wired),
             Some(ConnectionMode::Wireless24G) => entries.retain(|e| !e.is_wired),
+            Some(ConnectionMode::Bluetooth) => return Err("Bluetooth mode does not use Aurora USB HID".to_string()),
             None => {
                 // Wired first, then exact wireless, then shared dongle
                 entries.sort_by_key(|e| if e.is_wired { 0 } else if !e.is_shared_dongle { 1 } else { 2 });
@@ -598,6 +638,7 @@ impl MayaHidClient {
             Some(ConnectionMode::Wireless24G) => {
                 AURORA_PID_TABLE.iter().filter(|e| !e.is_wired).collect()
             }
+            Some(ConnectionMode::Bluetooth) => return Err("Bluetooth mode does not use Aurora USB HID".to_string()),
             None => {
                 let mut v: Vec<&'static AuroraPidEntry> =
                     AURORA_PID_TABLE.iter().filter(|e| e.is_wired).collect();
@@ -733,11 +774,11 @@ impl MayaHidClient {
 
     fn send_and_receive(&self, payload: &[u8; 64], delay_ms: u64) -> Result<[u8; 64], String> {
         let wait_ms = match self.info.connection_mode {
-            ConnectionMode::Wireless24G => delay_ms.max(WIRELESS_MIN_DELAY_MS),
+            ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => delay_ms.max(WIRELESS_MIN_DELAY_MS),
             ConnectionMode::Wired => delay_ms,
         };
         let poll_ms = match self.info.connection_mode {
-            ConnectionMode::Wireless24G => 20,
+            ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => 20,
             ConnectionMode::Wired => delay_ms.max(10),
         };
 
@@ -841,7 +882,7 @@ impl MayaHidClient {
         let (max_retries, initial_wait_ms, polls_per_retry, poll_interval_ms) =
             match self.info.connection_mode {
                 ConnectionMode::Wired => (2, 15, 3, 12),
-                ConnectionMode::Wireless24G => (3, 50, 6, 25),
+                ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => (3, 50, 6, 25),
             };
         for _ in 0..max_retries {
             self.set_report(&req)?;
@@ -901,7 +942,7 @@ impl MayaHidClient {
         self.set_report(&req)?;
         let (max_polls, interval_ms) = match self.info.connection_mode {
             ConnectionMode::Wired => (2, 10),
-            ConnectionMode::Wireless24G => (5, 15),
+            ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => (5, 15),
         };
         for _ in 0..max_polls {
             thread::sleep(Duration::from_millis(interval_ms));
@@ -1158,7 +1199,7 @@ impl MayaHidClient {
         req[6] = profile;
         req[7] = stage_1based;
         let wait_ms = match self.info.connection_mode {
-            ConnectionMode::Wireless24G => WIRELESS_MIN_DELAY_MS,
+            ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => WIRELESS_MIN_DELAY_MS,
             ConnectionMode::Wired => COMMON_DELAY_MS,
         };
         self.set_report(&req)?;

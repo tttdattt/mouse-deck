@@ -149,6 +149,7 @@ pub fn refresh_tray_appearance(
             let hz = match conn_mode {
                 ConnectionMode::Wireless24G => prof.performance.polling_rate_wireless,
                 ConnectionMode::Wired => prof.performance.polling_rate_wired,
+                ConnectionMode::Bluetooth => 125,
             };
             (
                 prof.performance.hyper_mode,

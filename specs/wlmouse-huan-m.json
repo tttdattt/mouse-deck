@@ -1,14 +1,14 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "wlmouse-huan-m",
   "brand": "WLMOUSE",
-  "displayName": "WLMOUSE HUAN M",
-  "shortDisplayName": "HUAN M",
+  "displayName": "WLMOUSE Huan M",
+  "shortDisplayName": "WLMOUSE Huan M",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-huan-m.webp",
   "vendorId": "0x36A7",
-  "sensor": "PAW3955HS",
+  "sensor": "PixArt PAW3955HS",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 100,
@@ -105,5 +105,32 @@
   "supportsSoh": true,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (WLMOUSE Official Web Hub gm.wlmouse.gg)",
-  "notes": "WLMOUSE HUAN M (Nordic nRF54H20 · PAW3955HS · VID 0x36A7 · Shared 8K Dongle 0xA863 / Wired 0xA859). Supports 50,000 DPI (1 DPI step) and Precise LOD (0.7–1.7mm)."
+  "notes": "WLMOUSE HUAN M (Nordic nRF54H20 · PAW3955HS · VID 0x36A7 · Shared 8K Dongle 0xA863 / Wired 0xA859). Supports 50,000 DPI (1 DPI step) and Precise LOD (0.7–1.7mm).",
+  "mcu": "Nordic nRF54H20",
+  "maxIps": 800,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron Optical",
+  "encoder": "TTC Dust-Proof Silver",
+  "weightGrams": 50,
+  "weightLabel": "50g (±2g)",
+  "dimensionsMm": {
+    "length": 122,
+    "width": 63,
+    "height": 39
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "Magnesium Alloy",
+  "coating": "Matte",
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K Smart Display Dongle",
+  "releaseYear": 2026
 }

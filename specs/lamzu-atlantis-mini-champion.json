@@ -1,12 +1,12 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "lamzu-atlantis-mini-champion",
-  "displayName": "LAMZU ATLANTIS MINI CHAMPION",
-  "shortDisplayName": "ATLANTIS MINI CE",
+  "displayName": "LAMZU Atlantis Mini Champion Edition",
+  "shortDisplayName": "LAMZU Atlantis Mini Champion",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
   "vendorId": "0x3554",
-  "sensor": "PAW3950",
+  "sensor": "PixArt PAW3950",
   "batteryCapacityMah": 250,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 80,
@@ -89,5 +89,33 @@
   "hasChargingDock": false,
   "calibrationSource": "CRYSTAL WIRELESS Official Config (MID=6) + Official Spec (80h @ 1K)",
   "notes": "LAMZU Atlantis MINI Champion Edition (3554:F50F/F50D/F510/F517, MID=6, PAW3950, CompX Report-8).",
-  "bottomDpiMode": "software"
+  "bottomDpiMode": "software",
+  "brand": "LAMZU",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron Optical",
+  "encoder": "TTC Silver",
+  "weightGrams": 51,
+  "weightLabel": "51g (±2g)",
+  "dimensionsMm": {
+    "length": 117,
+    "width": 63,
+    "height": 37
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Mini",
+  "shellMaterial": null,
+  "coating": "Matte UV Coating",
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "1K Receiver (8K Compatible)",
+  "releaseYear": 2024
 }

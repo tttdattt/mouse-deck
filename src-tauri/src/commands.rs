@@ -259,6 +259,16 @@ pub fn build_telemetry_with_anchor(
     )
 }
 
+pub fn detect_any_connected_presence_for_active(
+    active_kind: Option<&str>,
+) -> Option<crate::hid_protocol::ConnectedDevicePresence> {
+    let connected = crate::collection::enumerate_all_connected_devices();
+    if let Some(target) = active_kind {
+        return connected.into_iter().find(|d| d.device_kind == target);
+    }
+    connected.into_iter().next()
+}
+
 pub fn detect_any_connected_hardware_for_active(
     active_kind: Option<&str>,
 ) -> (Option<&'static str>, bool, bool) {
@@ -296,39 +306,14 @@ pub fn detect_any_connected_hardware() -> (Option<&'static str>, bool, bool) {
     (None, false, false)
 }
 
-/// Formats the header device display name from `MouseSpec` and the active connection mode.
+/// Formats the unified official device display name (`<Official Model Name> — <Edition / Color Name>`)
+/// without mixing connection suffixes (e.g. `8K RECEIVER` / `WIRED`), since connection type is shown
+/// separately in the connection badge (`Wired` / `2.4GHz` / `Bluetooth`).
 fn format_connected_device_name(
     spec: &crate::mouse_specs::MouseSpec,
-    connection_mode: ConnectionMode,
-    dongle_connected: bool,
-    wired_connected: bool,
+    edition_or_color: Option<&str>,
 ) -> String {
-    let base = spec.display_name.trim().to_ascii_uppercase();
-    if connection_mode == ConnectionMode::Wired || (wired_connected && !dongle_connected) {
-        let suffix = spec
-            .wired_label
-            .as_deref()
-            .map(|s| s.trim())
-            .filter(|s| !s.is_empty())
-            .unwrap_or("WIRED");
-        return format!("{base} {}", suffix.to_ascii_uppercase());
-    }
-    if dongle_connected && connection_mode == ConnectionMode::Wireless24G {
-        let suffix = spec
-            .wireless_receiver_label
-            .as_deref()
-            .map(|s| s.trim())
-            .filter(|s| !s.is_empty())
-            .unwrap_or(if spec.max_polling_hz_wireless >= 8000 {
-                "8K RECEIVER"
-            } else if spec.max_polling_hz_wireless >= 4000 {
-                "4K RECEIVER"
-            } else {
-                "2.4GHz RECEIVER"
-            });
-        return format!("{base} {}", suffix.to_ascii_uppercase());
-    }
-    base
+    spec.format_full_display_name(edition_or_color)
 }
 
 /// Best-effort lookup of the connected mouse's USB VID/PID for diagnostics & support.
@@ -405,24 +390,35 @@ pub fn build_telemetry_ex(
     hid_sample_arrived: bool,
     hid_ok: bool,
 ) -> MouseTelemetry {
-    let (device_kind, dongle_connected, wired_connected) =
-        detect_any_connected_hardware_for_active(active_device_kind);
-    let (vid, pid) = detect_connected_vid_pid(device_kind, connection_mode);
+    let presence = detect_any_connected_presence_for_active(active_device_kind);
+    let device_kind = presence.as_ref().map(|p| p.device_kind);
+    let dongle_connected = presence.as_ref().map(|p| p.dongle_connected).unwrap_or(false);
+    let wired_connected = presence.as_ref().map(|p| p.wired_connected).unwrap_or(false);
+    let bluetooth_connected = presence.as_ref().map(|p| p.bluetooth_connected).unwrap_or(false);
+    let effective_mode = if bluetooth_connected && !wired_connected && !dongle_connected {
+        ConnectionMode::Bluetooth
+    } else {
+        connection_mode
+    };
+    let (vid, pid) = detect_connected_vid_pid(device_kind, effective_mode);
+    let edition_label = device_kind.and_then(crate::collection::cached_edition_label_for);
     let device_name = match device_kind {
         Some(kind) => {
             let spec = crate::mouse_specs::get_spec_for_device(kind);
-            format_connected_device_name(&spec, connection_mode, dongle_connected, wired_connected)
+            format_connected_device_name(&spec, edition_label.as_deref())
         }
         None => "NO DEVICE CONNECTED".to_string(),
     };
     let base = MouseTelemetry {
         device_name,
         device_kind: device_kind.map(|s| s.to_string()),
+        edition_label,
         vid,
         pid,
-        connection_mode,
+        connection_mode: effective_mode,
         dongle_connected,
         wired_connected,
+        bluetooth_connected,
         battery_percent,
         is_charging,
         virtual_battery_percent: None,
@@ -910,7 +906,7 @@ fn read_profile_from_device(
         }
     };
     let (pr_wireless, pr_wired) = match client.info.connection_mode {
-        ConnectionMode::Wireless24G => (valid_wireless_pr(pr), default_wired_pr),
+        ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => (valid_wireless_pr(pr), default_wired_pr),
         ConnectionMode::Wired => (
             valid_wireless_pr(saved_wireless_pr.unwrap_or(default_wireless_pr)),
             valid_wired_pr(pr),
@@ -1779,12 +1775,12 @@ pub async fn sync_profile_to_device(
         // 6. Performance parameters (only write the exact parameter that changed!)
         let conn_mode = client.info.connection_mode;
         let new_pr = match conn_mode {
-            ConnectionMode::Wireless24G => profile.performance.polling_rate_wireless,
+            ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => profile.performance.polling_rate_wireless,
             ConnectionMode::Wired => profile.performance.polling_rate_wired,
         };
         let pr_changed = prev_opt.as_ref().map_or(true, |p| {
             let old_pr = match conn_mode {
-                ConnectionMode::Wireless24G => p.performance.polling_rate_wireless,
+                ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => p.performance.polling_rate_wireless,
                 ConnectionMode::Wired => p.performance.polling_rate_wired,
             };
             old_pr != new_pr
@@ -2677,12 +2673,131 @@ pub async fn pick_collection_device_image(
 }
 
 #[tauri::command]
+pub async fn scan_unregistered_devices(
+    state: State<'_, AppState>,
+) -> Result<Vec<crate::models::DetectedUnregisteredDevice>, String> {
+    let connected = crate::collection::enumerate_all_connected_devices();
+    let registered_kinds: Vec<String> = {
+        let col = state.collection.lock().map_err(|e| e.to_string())?;
+        col.persisted
+            .devices
+            .iter()
+            .map(|d| d.device_kind.clone())
+            .collect()
+    };
+
+    let mut out = Vec::new();
+    for dev in connected {
+        if registered_kinds.iter().any(|k| k == dev.device_kind) {
+            continue;
+        }
+        let spec = crate::mouse_specs::get_spec_for_device(dev.device_kind);
+        let eid = if !dev.bluetooth_connected
+            && dev.device_kind != "attack-shark-x11"
+            && !crate::compx_protocol::is_compx_or_bk_device_kind(dev.device_kind)
+        {
+            crate::collection::probe_background_battery(dev.device_kind).and_then(|(_, _, _, e)| e)
+        } else {
+            None
+        };
+        let edition_label = spec.edition_label_for_eid(eid).map(|s| s.to_string());
+        let display_name = spec.format_full_display_name(edition_label.as_deref());
+        let image_url = crate::collection::resolve_edition_image_url(&spec, eid);
+        let connection_mode = if dev.wired_connected {
+            ConnectionMode::Wired
+        } else if dev.dongle_connected {
+            ConnectionMode::Wireless24G
+        } else {
+            ConnectionMode::Bluetooth
+        };
+        out.push(crate::models::DetectedUnregisteredDevice {
+            device_kind: dev.device_kind.to_string(),
+            display_name,
+            brand: spec.brand_name().to_string(),
+            eid,
+            edition_label,
+            image_url,
+            connection_mode,
+            dongle_connected: dev.dongle_connected,
+            wired_connected: dev.wired_connected,
+            bluetooth_connected: dev.bluetooth_connected,
+            spec,
+        });
+    }
+    Ok(out)
+}
+
+#[tauri::command]
+pub async fn register_detected_device(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    device_kind: String,
+    eid: Option<u16>,
+    preset_image_url: Option<String>,
+    preset_label: Option<String>,
+) -> Result<crate::models::CollectionSnapshot, String> {
+    let connected = crate::collection::enumerate_all_connected_devices();
+    let now = crate::collection::now_unix_secs();
+    let snapshot = {
+        let mut col = state.collection.lock().map_err(|e| e.to_string())?;
+        let _ = crate::collection::add_device_manually(&mut col.persisted, &device_kind, now)?;
+        if let Some(eid_val) = eid {
+            let _ = crate::collection::record_device_eid(&mut col.persisted, &device_kind, eid_val);
+        }
+        if preset_image_url.is_some() || preset_label.is_some() {
+            let _ = crate::collection::set_preset_image_url(
+                &mut col.persisted,
+                &device_kind,
+                eid,
+                preset_image_url,
+                preset_label,
+            )?;
+        }
+        if let Some(entry) = col
+            .persisted
+            .devices
+            .iter_mut()
+            .find(|d| d.device_kind == device_kind && (eid.is_none() || d.eid == eid))
+        {
+            entry.last_connected_at = Some(now);
+            if let Some(dev) = connected.iter().find(|c| c.device_kind == device_kind) {
+                entry.last_connection_mode = Some(if dev.wired_connected {
+                    ConnectionMode::Wired
+                } else if dev.dongle_connected {
+                    ConnectionMode::Wireless24G
+                } else {
+                    ConnectionMode::Bluetooth
+                });
+            }
+        }
+        crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+        crate::collection::build_snapshot(&col, &connected)
+    };
+    let _ = app.emit("collection-updated", &snapshot);
+    Ok(snapshot)
+}
+
+#[tauri::command]
+pub async fn get_device_spec(
+    state: State<'_, AppState>,
+    device_kind: Option<String>,
+) -> Result<crate::mouse_specs::MouseSpec, String> {
+    let resolved_kind = device_kind
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .or_else(|| state.active_device_kind())
+        .unwrap_or_else(|| "lamzu-maya".to_string());
+    Ok(crate::mouse_specs::get_spec_for_device(&resolved_kind))
+}
+
+#[tauri::command]
 pub async fn set_collection_device_preset_image(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
     device_kind: String,
     eid: Option<u16>,
     preset_image_url: Option<String>,
+    preset_label: Option<String>,
 ) -> Result<crate::models::CollectionSnapshot, String> {
     let connected = crate::collection::enumerate_all_connected_devices();
     let snapshot = {
@@ -2692,6 +2807,7 @@ pub async fn set_collection_device_preset_image(
             &device_kind,
             eid,
             preset_image_url,
+            preset_label,
         )?;
         if changed {
             crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
@@ -2721,6 +2837,9 @@ pub async fn clear_collection_device_image(
                 let _ = fs::remove_file(old_path);
             }
             entry.preset_image_url = None;
+            entry.preset_label = None;
+            let spec = crate::mouse_specs::get_spec_for_device(&entry.device_kind);
+            entry.display_name = spec.resolve_display_name(entry.eid, None);
         }
         crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
         crate::collection::build_snapshot(&col, &connected)
@@ -2854,21 +2973,34 @@ mod tests {
 
         let maya_spec = crate::mouse_specs::builtin_spec("lamzu-maya");
         assert_eq!(
-            format_connected_device_name(&maya_spec, ConnectionMode::Wireless24G, true, false),
-            "LAMZU MAYA 8K RECEIVER"
+            format_connected_device_name(&maya_spec, None),
+            "LAMZU MAYA 8K"
         );
         assert_eq!(
-            format_connected_device_name(&maya_spec, ConnectionMode::Wired, true, true),
-            "LAMZU MAYA WIRED"
+            format_connected_device_name(&maya_spec, maya_spec.edition_label_for_eid(Some(2))),
+            "LAMZU MAYA 8K — REJECT SPECIAL EDITION"
         );
         let maya_x_v2 = crate::mouse_specs::builtin_spec("lamzu-maya-x-v2");
         assert_eq!(
-            format_connected_device_name(&maya_x_v2, ConnectionMode::Wireless24G, true, false),
-            "LAMZU MAYA X V2 ORBITER 8K RECEIVER"
+            format_connected_device_name(&maya_x_v2, None),
+            "LAMZU MAYA X V2"
         );
         assert_eq!(
-            format_connected_device_name(&maya_x_v2, ConnectionMode::Wired, false, true),
-            "LAMZU MAYA X V2 WIRED 8K"
+            format_connected_device_name(&maya_x_v2, maya_x_v2.edition_label_for_eid(Some(6))),
+            "LAMZU MAYA X V2 — Aimlabs Edition"
+        );
+        // Generic spec-driven Bluetooth device name detection
+        assert_eq!(
+            crate::mouse_specs::find_spec_for_bluetooth_device("X11"),
+            Some("attack-shark-x11")
+        );
+        assert_eq!(
+            crate::mouse_specs::find_spec_for_bluetooth_device("ATTACK SHARK X11"),
+            Some("attack-shark-x11")
+        );
+        assert_eq!(
+            crate::mouse_specs::find_spec_for_bluetooth_device("Unknown Office Mouse"),
+            None
         );
     }
 

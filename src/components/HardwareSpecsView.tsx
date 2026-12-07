@@ -1,0 +1,530 @@
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { X } from 'lucide-react';
+import { MouseDimensionsMm } from '../types/mouse';
+import { Language, useI18n } from '../i18n';
+import { TopDownMouseSilhouette } from './MouseSilhouette';
+
+const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+export interface HardwareSpecData {
+  brand?: string | null;
+  displayName?: string | null;
+  imageUrl?: string | null;
+  editionLabel?: string | null;
+  sensor?: string | null;
+  maxIps?: number | null;
+  maxAccelG?: number | null;
+  mcu?: string | null;
+  mainSwitch?: string | null;
+  encoder?: string | null;
+  weightGrams?: number | null;
+  weightLabel?: string | null;
+  dimensionsMm?: MouseDimensionsMm | null;
+  shape?: string | null;
+  sizeClass?: string | null;
+  shellMaterial?: string | null;
+  coating?: string | null;
+  feet?: string | null;
+  buttonCount?: number | null;
+  connectivity?: string[] | null;
+  supportsBluetooth?: boolean | null;
+  bluetoothVersion?: string | null;
+  maxPollingHzWireless?: number | null;
+  maxPollingHzWired?: number | null;
+  minDpi?: number | null;
+  maxDpi?: number | null;
+  dpiStep?: number | null;
+  batteryCapacityMah?: number | null;
+  officialMaxHours1000Hz?: number | null;
+  includedDongle?: string | null;
+  releaseYear?: number | null;
+}
+
+export interface SpecRow {
+  key: string;
+  label: string;
+  value: string;
+  mono?: boolean;
+}
+
+function nonEmpty(val: string | null | undefined): string | null {
+  if (typeof val !== 'string') return null;
+  const trimmed = val.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function finitePos(val: number | null | undefined): number | null {
+  return typeof val === 'number' && Number.isFinite(val) && val > 0 ? val : null;
+}
+
+function formatConnectivityValue(
+  connectivity: string[] | null | undefined,
+  supportsBluetooth: boolean | null | undefined,
+  bluetoothVersion: string | null | undefined,
+  lang: Language
+): string | null {
+  const wiredLabel = lang === 'ja' ? '有線' : 'Wired';
+  const wirelessLabel = lang === 'ja' ? '2.4GHz 無線' : '2.4GHz Wireless';
+  const btVer = nonEmpty(bluetoothVersion);
+  const btLabel = btVer ? `Bluetooth ${btVer}` : 'Bluetooth';
+
+  const normalizedSet = new Set<string>();
+  const ordered: string[] = [];
+
+  const pushUnique = (token: string) => {
+    if (!normalizedSet.has(token)) {
+      normalizedSet.add(token);
+      ordered.push(token);
+    }
+  };
+
+  if (Array.isArray(connectivity) && connectivity.length > 0) {
+    for (const raw of connectivity) {
+      if (typeof raw !== 'string') continue;
+      const lower = raw.trim().toLowerCase();
+      if (!lower) continue;
+      if (lower.includes('wire') || lower.includes('usb') || lower === '有線') {
+        pushUnique(wiredLabel);
+      } else if (
+        lower.includes('2.4') ||
+        lower.includes('dongle') ||
+        lower.includes('rf') ||
+        lower.includes('wireless') ||
+        lower.includes('無線')
+      ) {
+        pushUnique(wirelessLabel);
+      } else if (lower.includes('bluetooth') || lower === 'bt' || lower === 'ble') {
+        pushUnique(btLabel);
+      } else {
+        pushUnique(raw.trim());
+      }
+    }
+  }
+
+  if (supportsBluetooth && !ordered.some((v) => v.toLowerCase().includes('bluetooth'))) {
+    pushUnique(btLabel);
+  }
+
+  return ordered.length > 0 ? ordered.join(' / ') : null;
+}
+
+export function buildHardwareSpecRows(
+  spec: HardwareSpecData | null | undefined,
+  editionLabel: string | null | undefined,
+  lang: Language,
+  labels: {
+    edition: string;
+    brand: string;
+    sensor: string;
+    trackingSpeed: string;
+    mcu: string;
+    mainSwitch: string;
+    encoder: string;
+    weight: string;
+    dimensions: string;
+    shapeSize: string;
+    shellMaterial: string;
+    coating: string;
+    feet: string;
+    buttonCount: string;
+    connectivity: string;
+    maxPolling: string;
+    dpiRange: string;
+    batteryCapacity: string;
+    officialRuntime: string;
+    includedDongle: string;
+    releaseYear: string;
+    wirelessShort: string;
+    wiredShort: string;
+    dpiStepSuffix: (step: number) => string;
+    officialHoursValue: (hours: number) => string;
+    buttonCountValue: (count: number) => string;
+  }
+): SpecRow[] {
+  if (!spec && !nonEmpty(editionLabel)) return [];
+
+  const rows: SpecRow[] = [];
+  const effectiveEdition = nonEmpty(editionLabel) ?? nonEmpty(spec?.editionLabel);
+
+  if (effectiveEdition) {
+    rows.push({ key: 'edition', label: labels.edition, value: effectiveEdition });
+  }
+
+  const brand = nonEmpty(spec?.brand);
+  if (brand) {
+    rows.push({ key: 'brand', label: labels.brand, value: brand });
+  }
+
+  const sensor = nonEmpty(spec?.sensor);
+  if (sensor) {
+    rows.push({ key: 'sensor', label: labels.sensor, value: sensor, mono: true });
+  }
+
+  const maxIps = finitePos(spec?.maxIps);
+  const maxAccelG = finitePos(spec?.maxAccelG);
+  if (maxIps !== null || maxAccelG !== null) {
+    const parts: string[] = [];
+    if (maxIps !== null) parts.push(`${maxIps} IPS`);
+    if (maxAccelG !== null) parts.push(`${maxAccelG} G`);
+    rows.push({
+      key: 'trackingSpeed',
+      label: labels.trackingSpeed,
+      value: parts.join(' / '),
+      mono: true,
+    });
+  }
+
+  const mcu = nonEmpty(spec?.mcu);
+  if (mcu) {
+    rows.push({ key: 'mcu', label: labels.mcu, value: mcu, mono: true });
+  }
+
+  const mainSwitch = nonEmpty(spec?.mainSwitch);
+  if (mainSwitch) {
+    rows.push({ key: 'mainSwitch', label: labels.mainSwitch, value: mainSwitch });
+  }
+
+  const encoder = nonEmpty(spec?.encoder);
+  if (encoder) {
+    rows.push({ key: 'encoder', label: labels.encoder, value: encoder });
+  }
+
+  const weightLabel = nonEmpty(spec?.weightLabel);
+  const weightGrams = finitePos(spec?.weightGrams);
+  if (weightLabel || weightGrams !== null) {
+    rows.push({
+      key: 'weight',
+      label: labels.weight,
+      value: weightLabel ?? `${weightGrams} g`,
+      mono: true,
+    });
+  }
+
+  const dims = spec?.dimensionsMm;
+  if (
+    dims &&
+    typeof dims.length === 'number' &&
+    Number.isFinite(dims.length) &&
+    dims.length > 0 &&
+    typeof dims.width === 'number' &&
+    Number.isFinite(dims.width) &&
+    dims.width > 0 &&
+    typeof dims.height === 'number' &&
+    Number.isFinite(dims.height) &&
+    dims.height > 0
+  ) {
+    rows.push({
+      key: 'dimensions',
+      label: labels.dimensions,
+      value: `${dims.length} × ${dims.width} × ${dims.height} mm`,
+      mono: true,
+    });
+  }
+
+  const shape = nonEmpty(spec?.shape);
+  const sizeClass = nonEmpty(spec?.sizeClass);
+  if (shape || sizeClass) {
+    rows.push({
+      key: 'shapeSize',
+      label: labels.shapeSize,
+      value: [shape, sizeClass].filter(Boolean).join(' / '),
+    });
+  }
+
+  const shellMaterial = nonEmpty(spec?.shellMaterial);
+  if (shellMaterial) {
+    rows.push({ key: 'shellMaterial', label: labels.shellMaterial, value: shellMaterial });
+  }
+
+  const coating = nonEmpty(spec?.coating);
+  if (coating) {
+    rows.push({ key: 'coating', label: labels.coating, value: coating });
+  }
+
+  const feet = nonEmpty(spec?.feet);
+  if (feet) {
+    rows.push({ key: 'feet', label: labels.feet, value: feet });
+  }
+
+  const buttonCount = finitePos(spec?.buttonCount);
+  if (buttonCount !== null) {
+    rows.push({
+      key: 'buttonCount',
+      label: labels.buttonCount,
+      value: labels.buttonCountValue(buttonCount),
+      mono: true,
+    });
+  }
+
+  const connectivityStr = formatConnectivityValue(
+    spec?.connectivity,
+    spec?.supportsBluetooth,
+    spec?.bluetoothVersion,
+    lang
+  );
+  if (connectivityStr) {
+    rows.push({ key: 'connectivity', label: labels.connectivity, value: connectivityStr });
+  }
+
+  const maxWirelessHz = finitePos(spec?.maxPollingHzWireless);
+  const maxWiredHz = finitePos(spec?.maxPollingHzWired);
+  if (maxWirelessHz !== null || maxWiredHz !== null) {
+    const parts: string[] = [];
+    if (maxWirelessHz !== null) {
+      parts.push(`${labels.wirelessShort} ${maxWirelessHz.toLocaleString('en-US')} Hz`);
+    }
+    if (maxWiredHz !== null) {
+      parts.push(`${labels.wiredShort} ${maxWiredHz.toLocaleString('en-US')} Hz`);
+    }
+    rows.push({
+      key: 'maxPolling',
+      label: labels.maxPolling,
+      value: parts.join(' / '),
+      mono: true,
+    });
+  }
+
+  const maxDpi = finitePos(spec?.maxDpi);
+  if (maxDpi !== null) {
+    const minDpi = finitePos(spec?.minDpi) ?? 50;
+    const dpiStep = finitePos(spec?.dpiStep);
+    const rangeStr = `${minDpi.toLocaleString('en-US')}–${maxDpi.toLocaleString('en-US')} DPI`;
+    rows.push({
+      key: 'dpiRange',
+      label: labels.dpiRange,
+      value: dpiStep !== null ? `${rangeStr} (${labels.dpiStepSuffix(dpiStep)})` : rangeStr,
+      mono: true,
+    });
+  }
+
+  const batteryMah = finitePos(spec?.batteryCapacityMah);
+  if (batteryMah !== null) {
+    rows.push({
+      key: 'batteryCapacity',
+      label: labels.batteryCapacity,
+      value: `${batteryMah.toLocaleString('en-US')} mAh`,
+      mono: true,
+    });
+  }
+
+  const officialHours = finitePos(spec?.officialMaxHours1000Hz);
+  if (officialHours !== null) {
+    rows.push({
+      key: 'officialRuntime',
+      label: labels.officialRuntime,
+      value: labels.officialHoursValue(officialHours),
+      mono: true,
+    });
+  }
+
+  const includedDongle = nonEmpty(spec?.includedDongle);
+  if (includedDongle) {
+    rows.push({ key: 'includedDongle', label: labels.includedDongle, value: includedDongle });
+  }
+
+  const releaseYear = finitePos(spec?.releaseYear);
+  if (releaseYear !== null) {
+    rows.push({
+      key: 'releaseYear',
+      label: labels.releaseYear,
+      value: String(Math.round(releaseYear)),
+      mono: true,
+    });
+  }
+
+  return rows;
+}
+
+export interface HardwareSpecsListProps {
+  spec: HardwareSpecData | null | undefined;
+  editionLabel?: string | null;
+  compact?: boolean;
+}
+
+export const HardwareSpecsList: React.FC<HardwareSpecsListProps> = ({
+  spec,
+  editionLabel,
+  compact = false,
+}) => {
+  const { lang, t } = useI18n();
+  const rows = buildHardwareSpecRows(spec, editionLabel, lang, t.hardwareSpecs);
+
+  if (rows.length === 0) {
+    return (
+      <div className="py-6 text-center text-xs text-[#8E8E96]">
+        {t.hardwareSpecs.empty}
+      </div>
+    );
+  }
+
+  return (
+    <dl
+      data-testid="hardware-specs-list"
+      className={`grid grid-cols-1 ${
+        compact ? 'sm:grid-cols-2 gap-x-8' : 'sm:grid-cols-2 gap-x-8'
+      } border-t border-white/[0.06]`}
+    >
+      {rows.map((row) => (
+        <div
+          key={row.key}
+          className={`flex items-baseline justify-between gap-4 border-b border-white/[0.06] ${
+            compact ? 'py-2' : 'py-2.5'
+          }`}
+        >
+          <dt className="text-xs text-[#8E8E96] shrink-0">{row.label}</dt>
+          <dd
+            title={row.value}
+            className={`text-right text-xs text-[#F4F4F6] min-w-0 truncate ${
+              row.mono ? 'font-mono tabular-nums' : 'font-medium'
+            }`}
+          >
+            {row.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+};
+
+export interface DeviceSpecsModalProps {
+  open: boolean;
+  displayName: string;
+  brand?: string | null;
+  editionLabel?: string | null;
+  imageUrl?: string | null;
+  spec: HardwareSpecData | null | undefined;
+  onClose: () => void;
+}
+
+export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
+  open,
+  displayName,
+  brand,
+  editionLabel,
+  imageUrl,
+  spec,
+  onClose,
+}) => {
+  const { t } = useI18n();
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [imageUrl, displayName, open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
+  const effectiveBrand = nonEmpty(brand) ?? nonEmpty(spec?.brand);
+  const effectiveEdition = nonEmpty(editionLabel) ?? nonEmpty(spec?.editionLabel);
+  const effectiveImage = nonEmpty(imageUrl) ?? nonEmpty(spec?.imageUrl);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="device-specs-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="device-specs-modal-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+          onClick={onClose}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 py-6"
+        >
+          <motion.div
+            data-testid="device-specs-modal"
+            initial={{ opacity: 0, scale: 0.96, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[680px] max-h-[86vh] flex flex-col bg-[#18181B] border border-white/[0.12] overflow-hidden"
+          >
+            <div className="h-[2px] w-full bg-[#FF5500] shrink-0" aria-hidden="true" />
+
+            {/* Modal Header */}
+            <div className="px-6 pt-5 pb-4 border-b border-white/[0.08] flex items-start justify-between gap-4 shrink-0">
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em]">
+                  <span className="text-[#FF5500]">{t.hardwareSpecs.modalKicker}</span>
+                  {effectiveBrand && (
+                    <>
+                      <span className="text-white/20" aria-hidden="true">/</span>
+                      <span className="text-[#8E8E96] truncate">{effectiveBrand}</span>
+                    </>
+                  )}
+                </div>
+                <h3
+                  id="device-specs-modal-title"
+                  title={displayName}
+                  className="text-base sm:text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6] truncate"
+                >
+                  {displayName}
+                </h3>
+                {effectiveEdition && !displayName.includes(effectiveEdition) && (
+                  <p className="text-xs text-[#A1A1AA] truncate" title={effectiveEdition}>
+                    {effectiveEdition}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                aria-label={t.common.close}
+                onClick={onClose}
+                className="p-1 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                <X className="w-4 h-4" strokeWidth={1.75} />
+              </button>
+            </div>
+
+            {/* Scrollable Body */}
+            <div className="flex-1 overflow-y-auto subtle-scrollbar px-6 py-5 space-y-5">
+              {/* Visual Preview Banner */}
+              <div className="w-full h-44 sm:h-48 bg-[#111113] border border-white/[0.06] flex items-center justify-center p-5">
+                {effectiveImage && !imgFailed ? (
+                  <img
+                    src={effectiveImage}
+                    alt={displayName}
+                    referrerPolicy="no-referrer"
+                    draggable={false}
+                    onError={() => setImgFailed(true)}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                ) : (
+                  <TopDownMouseSilhouette online={true} size="compact" />
+                )}
+              </div>
+
+              {/* Structured Hardware Specifications */}
+              <HardwareSpecsList spec={spec} editionLabel={effectiveEdition} />
+            </div>
+
+            {/* Footer */}
+            <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-end shrink-0">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-1.5 border border-white/20 hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none"
+              >
+                {t.common.close}
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};

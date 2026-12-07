@@ -1,14 +1,14 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "wlmouse-huan",
   "brand": "WLMOUSE",
-  "displayName": "WLMOUSE HUAN",
-  "shortDisplayName": "HUAN",
+  "displayName": "WLMOUSE Huan",
+  "shortDisplayName": "WLMOUSE Huan",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-huan.webp",
   "vendorId": "0x36A7",
-  "sensor": "PAW3950HS",
+  "sensor": "PixArt PAW3950HS",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 100,
@@ -93,5 +93,32 @@
   "supportsSoh": true,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (WLMOUSE Official Web Hub gm.wlmouse.gg)",
-  "notes": "WLMOUSE HUAN (Nordic nRF54H20 · VID 0x36A7 · Shared 8K Dongle 0xA863 / Wired 0xA864). Verified from official WLMOUSE Web Hub (gm.wlmouse.gg)."
+  "notes": "WLMOUSE HUAN (Nordic nRF54H20 · VID 0x36A7 · Shared 8K Dongle 0xA863 / Wired 0xA864). Verified from official WLMOUSE Web Hub (gm.wlmouse.gg).",
+  "mcu": "Nordic nRF54H20",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron Optical",
+  "encoder": "TTC Dust-Proof Silver",
+  "weightGrams": 48,
+  "weightLabel": "47–48g (±2g)",
+  "dimensionsMm": {
+    "length": 116,
+    "width": 61,
+    "height": 38
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Mini",
+  "shellMaterial": "Magnesium Alloy",
+  "coating": "Matte",
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K Smart Display Dongle",
+  "releaseYear": 2026
 }

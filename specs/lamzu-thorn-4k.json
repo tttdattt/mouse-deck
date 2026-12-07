@@ -1,12 +1,12 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "lamzu-thorn-4k",
-  "displayName": "LAMZU THORN 4K",
-  "shortDisplayName": "LAMZU THORN",
+  "displayName": "LAMZU Thorn 4K",
+  "shortDisplayName": "LAMZU Thorn 4K",
   "wirelessReceiverLabel": "4K RECEIVER",
   "wiredLabel": "WIRED",
   "vendorId": "0x3554",
-  "sensor": "PAW3395",
+  "sensor": "PixArt PAW3395",
   "batteryCapacityMah": 300,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 80,
@@ -86,5 +86,33 @@
   "hasChargingDock": false,
   "calibrationSource": "NORDIC Official Config (MID=3) + Official Spec (80h @ 1K)",
   "notes": "LAMZU THORN / THORN 4K / Fnatic THORN 4K (3554:F50F/F50D/F510, MID=3, CompX Report-8).",
-  "bottomDpiMode": "software"
+  "bottomDpiMode": "software",
+  "brand": "LAMZU",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "RAESHA Optical",
+  "encoder": "TTC Silver (13mm)",
+  "weightGrams": 52,
+  "weightLabel": "52g (±2g)",
+  "dimensionsMm": {
+    "length": 119,
+    "width": 65,
+    "height": 42
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Medium",
+  "shellMaterial": null,
+  "coating": "Matte Coating",
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "1K Receiver (4K Compatible)",
+  "releaseYear": 2023
 }

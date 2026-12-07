@@ -1,4 +1,4 @@
-export type ConnectionMode = '2.4GHz' | 'Wired';
+export type ConnectionMode = '2.4GHz' | 'Wired' | 'Bluetooth';
 
 export type TabId = 'Home' | 'Buttons' | 'Macro' | 'Battery' | 'Settings';
 
@@ -175,19 +175,25 @@ export type StartupBehavior = 'collection' | 'last_active' | 'favorite';
 
 export type DeviceKind = 'lamzu-maya' | 'attack-shark-x11' | 'wlmouse-beast-x-v2' | (string & {});
 
+export interface MouseDimensionsMm {
+  length: number;
+  width: number;
+  height: number;
+}
+
 export interface MouseSpec {
   id: string;
   deviceKind?: string;
-  brand?: string;
-  imageUrl?: string;
+  brand?: string | null;
+  imageUrl?: string | null;
   displayName: string;
-  minDpi?: number;
+  minDpi?: number | null;
   maxDpi: number;
   dpiStep: number;
   wirelessPollingRates: PollingRate[];
   wiredPollingRates: PollingRate[];
   maxPollingHzWireless: number;
-  maxPollingHzWired?: number;
+  maxPollingHzWired?: number | null;
   supportsHyperMode: boolean;
   supports20kFps: boolean;
   supportsLod: boolean;
@@ -198,9 +204,29 @@ export interface MouseSpec {
   supportsBottomDpiSwitch: boolean;
   bottomDpiMode?: 'hardware' | 'software';
   supportsButtonCombinations?: boolean;
-  // MouseSpec v3 optional metadata & capability fields
-  sensor?: string;
-  batteryCapacityMah?: number;
+  // MouseSpec v3 / detailed hardware metadata & capability fields
+  sensor?: string | null;
+  mcu?: string | null;
+  maxIps?: number | null;
+  maxAccelG?: number | null;
+  mainSwitch?: string | null;
+  encoder?: string | null;
+  weightGrams?: number | null;
+  weightLabel?: string | null;
+  dimensionsMm?: MouseDimensionsMm | null;
+  shape?: string | null;
+  sizeClass?: string | null;
+  shellMaterial?: string | null;
+  coating?: string | null;
+  feet?: string | null;
+  buttonCount?: number | null;
+  connectivity?: string[] | null;
+  supportsBluetooth?: boolean | null;
+  bluetoothVersion?: string | null;
+  includedDongle?: string | null;
+  releaseYear?: number | null;
+  batteryCapacityMah?: number | null;
+  officialMaxHours1000Hz?: number | null;
   shortDisplayName?: string;
   wirelessReceiverLabel?: string;
   wiredLabel?: string;
@@ -294,7 +320,7 @@ export interface DeviceSettings {
   dongleFwVersion: string;
   telemetryOptIn?: boolean; // default: true
   anonId?: string;
-  startupBehavior?: StartupBehavior; // default: 'collection'
+  startupBehavior?: StartupBehavior; // default: 'last_active'
   collectionGrayOffline?: boolean; // default: true
   collectionHideOffline?: boolean; // default: false
   overlay?: OverlayConfig;
@@ -303,11 +329,13 @@ export interface DeviceSettings {
 export interface MouseTelemetry {
   deviceKind?: DeviceKind;
   deviceName: string;
+  editionLabel?: string | null;
   vid?: number;
   pid?: number;
   connectionMode: ConnectionMode;
   dongleConnected: boolean;
   wiredConnected: boolean;
+  bluetoothConnected?: boolean;
   batteryPercent: number;
   isCharging: boolean;
   virtualBatteryPercent?: number | null; // 0.01%分解能の仮想クーロン残量 (例: 84.36)
@@ -380,38 +408,54 @@ export interface ColorPresetItem {
 
 export interface CollectionDeviceView {
   deviceKind: DeviceKind;
-  displayName: string;
-  brand?: string;
   eid?: number | null;
-  imageUrl?: string;
+  displayName: string;
+  brand?: string | null;
+  editionLabel?: string | null;
+  imageUrl?: string | null;
   presetImageUrl?: string | null;
   customImageDataUrl?: string | null;
   hasCustomImage?: boolean;
   online: boolean;
-  dongleConnected?: boolean;
-  wiredConnected?: boolean;
   connectionMode?: ConnectionMode | null;
+  bluetoothConnected?: boolean;
   batteryPercent?: number | null;
   virtualBatteryPercent?: number | null;
   isCharging?: boolean;
   isFavorite: boolean;
   isActive: boolean;
-  lastConnectedAt?: number | null;
   lastSeenAt?: string | null;
-  sensor?: string;
+  sensor?: string | null;
   maxDpi?: number;
   maxPollingHzWireless?: number;
+  spec?: MouseSpec | null;
+}
+
+export interface DetectedUnregisteredDevice {
+  deviceKind: DeviceKind;
+  eid?: number | null;
+  displayName: string;
+  brand?: string | null;
+  editionLabel?: string | null;
+  imageUrl?: string | null;
+  connectionMode?: ConnectionMode | null;
+  wiredConnected?: boolean;
+  dongleConnected?: boolean;
+  bluetoothConnected?: boolean;
+  spec?: MouseSpec | null;
 }
 
 export interface SupportedDeviceCatalogItem {
   deviceKind: DeviceKind;
   displayName: string;
   brand: string;
-  imageUrl?: string;
-  sensor?: string;
+  imageUrl?: string | null;
+  sensor?: string | null;
   maxDpi?: number;
   maxPollingHzWireless?: number;
+  maxPollingHzWired?: number | null;
   inCollection?: boolean;
+  spec?: MouseSpec | null;
 }
 
 export interface CollectionSnapshot {
@@ -421,4 +465,5 @@ export interface CollectionSnapshot {
   inCollectionView: boolean;
   catalog?: SupportedDeviceCatalogItem[];
 }
+
 

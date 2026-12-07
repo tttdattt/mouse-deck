@@ -1,12 +1,12 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "deviceKind": "lamzu-orcus",
   "displayName": "LAMZU ORCUS",
   "shortDisplayName": "LAMZU ORCUS",
   "wirelessReceiverLabel": "ORBITER 8K RECEIVER",
   "wiredLabel": "WIRED 8K",
   "vendorId": "0x37B0",
-  "sensor": "PAW NEXT I",
+  "sensor": "PixArt PAW NEXT I",
   "batteryCapacityMah": 250,
   "bmsCalibrationTier": "spec_baseline",
   "officialMaxHours1000Hz": 150,
@@ -88,5 +88,33 @@
   "hasChargingDock": false,
   "calibrationSource": "Aurora Official Config + nRF54 V2 Baseline",
   "notes": "LAMZU ORCUS & Orcus V2 (37B0:0042/0036 & 37B0:0056/0048, PAW NEXT I, nRF54, Dual 8K).",
-  "bottomDpiMode": "hardware"
+  "bottomDpiMode": "hardware",
+  "brand": "LAMZU",
+  "mcu": "Nordic nRF54H20",
+  "maxIps": 880,
+  "maxAccelG": 80,
+  "mainSwitch": "Kailh Optical",
+  "encoder": "Mechanical Encoder",
+  "weightGrams": 38,
+  "weightLabel": "38g (±2g)",
+  "dimensionsMm": {
+    "length": 92,
+    "width": 56,
+    "height": 35
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Mini",
+  "shellMaterial": "ABS",
+  "coating": "Nano Coating",
+  "feet": "100% Virgin PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "Crystal Wireless II 8K Receiver",
+  "releaseYear": 2026
 }

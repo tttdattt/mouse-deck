@@ -535,6 +535,7 @@ impl X11HidClient {
         let target_pids: Vec<(u16, ConnectionMode)> = match preferred {
             Some(ConnectionMode::Wired) => vec![(X11_PID_WIRED, ConnectionMode::Wired)],
             Some(ConnectionMode::Wireless24G) => vec![(X11_PID_DONGLE, ConnectionMode::Wireless24G)],
+            Some(ConnectionMode::Bluetooth) => return Err("Bluetooth mode does not use X11 USB HID".to_string()),
             None => vec![
                 (X11_PID_WIRED, ConnectionMode::Wired),
                 (X11_PID_DONGLE, ConnectionMode::Wireless24G),
@@ -702,7 +703,7 @@ impl X11HidClient {
         self.send_feature_with_fallback(&light_frame, Some(13))?;
 
         let hz = match self.info.connection_mode {
-            ConnectionMode::Wireless24G => profile.performance.polling_rate_wireless.min(1000),
+            ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => profile.performance.polling_rate_wireless.min(1000),
             ConnectionMode::Wired => profile.performance.polling_rate_wired.min(1000),
         };
         let poll_frame = build_poll_frame(profile.id, hz);
