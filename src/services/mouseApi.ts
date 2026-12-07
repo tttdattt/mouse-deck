@@ -1496,22 +1496,26 @@ export const mouseApi = {
 
   async loadColorPresets(): Promise<Record<string, ColorPresetItem[]>> {
     if (typeof fetch === 'function') {
-      try {
-        const res = await fetch('/color-presets.json', { cache: 'no-cache' });
-        if (res.ok) {
-          const contentType = res.headers.get('content-type') ?? '';
-          if (contentType.includes('application/json')) {
-            const parsed = (await res.json()) as Record<string, ColorPresetItem[]>;
-            if (parsed && typeof parsed === 'object') {
-              return parsed;
-            }
+      const urls = [
+        '/mouse-images/color-presets.json',
+        'https://mouse-deck.dr3ko.workers.dev/mouse-images/color-presets.json',
+      ];
+      for (const url of urls) {
+        try {
+          const res = await fetch(url, { cache: 'no-cache' });
+          if (!res.ok) continue;
+          const text = await res.text();
+          if (!text || text.trimStart().startsWith('<')) continue;
+          const parsed = JSON.parse(text) as Record<string, ColorPresetItem[]>;
+          if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+            return parsed;
           }
+        } catch {
+          // Try next fallback URL
         }
-      } catch {
-        // Fallback to built-in demo preset map below
       }
     }
-    return DEMO_COLOR_PRESETS;
+    return {};
   },
 
   async setCollectionDevicePresetImage(
