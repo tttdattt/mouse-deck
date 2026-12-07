@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
-use tauri::{Emitter, State};
+use tauri::{Emitter, Manager, State};
 
 use crate::compx_protocol::{is_compx_or_bk_device_kind, CompxHidClient};
 use crate::hid_protocol::{ConnectionMode, MayaHidClient};
@@ -36,6 +36,7 @@ pub struct AppState {
     pub last_user_write: Mutex<Option<Instant>>,
     pub shared_active_stage: Mutex<Option<(u8, u8)>>,
     pub last_telemetry: Mutex<Option<MouseTelemetry>>,
+    pub collection: Mutex<crate::collection::CollectionRuntime>,
     pub app_data_dir: PathBuf,
 }
 
@@ -45,6 +46,23 @@ impl AppState {
         let settings = load_settings_from_disk(&app_data_dir).unwrap_or_default();
         let wireless_polling_rates = load_wireless_polling_rates_from_disk(&app_data_dir);
         let bottom_dpi_overrides = load_bottom_dpi_overrides_from_disk(&app_data_dir);
+        let mut persisted_collection = crate::collection::load_collection_from_disk(&app_data_dir);
+        let connected = crate::collection::enumerate_all_connected_devices();
+        let now = crate::collection::now_unix_secs();
+        let _ = crate::collection::reconcile_connected_devices(
+            &mut persisted_collection,
+            &connected,
+            now,
+        );
+        crate::collection::resolve_startup_view(
+            &mut persisted_collection,
+            &settings.startup_behavior,
+        );
+        crate::collection::save_collection_to_disk(&app_data_dir, &persisted_collection);
+        let collection_runtime = crate::collection::CollectionRuntime {
+            persisted: persisted_collection,
+            live_batteries: HashMap::new(),
+        };
         Self {
             client: Mutex::new(None),
             compx_client: Mutex::new(None),
@@ -63,7 +81,65 @@ impl AppState {
             last_user_write: Mutex::new(None),
             shared_active_stage: Mutex::new(None),
             last_telemetry: Mutex::new(None),
+            collection: Mutex::new(collection_runtime),
             app_data_dir,
+        }
+    }
+
+    pub fn is_in_collection_view(&self) -> bool {
+        self.collection
+            .lock()
+            .map(|c| c.persisted.in_collection_view)
+            .unwrap_or(false)
+    }
+
+    pub fn active_device_kind(&self) -> Option<String> {
+        self.collection
+            .lock()
+            .ok()
+            .and_then(|c| c.persisted.active_device_kind.clone())
+    }
+
+    pub fn record_active_eid(&self, device_kind: &str, eid: u16) {
+        let to_save = if let Ok(mut col) = self.collection.lock() {
+            if crate::collection::record_device_eid(&mut col.persisted, device_kind, eid) {
+                Some(col.persisted.clone())
+            } else {
+                None
+            }
+        } else {
+            None
+        };
+        if let Some(p) = to_save {
+            crate::collection::save_collection_to_disk(&self.app_data_dir, &p);
+        }
+    }
+
+    pub fn record_active_battery(
+        &self,
+        device_kind: &str,
+        battery_percent: u8,
+        is_charging: bool,
+        mode: ConnectionMode,
+    ) {
+        let to_save = if let Ok(mut col) = self.collection.lock() {
+            let changed = crate::collection::record_battery_reading(
+                &mut col,
+                device_kind,
+                battery_percent,
+                is_charging,
+                mode,
+            );
+            if changed {
+                Some(col.persisted.clone())
+            } else {
+                None
+            }
+        } else {
+            None
+        };
+        if let Some(p) = to_save {
+            crate::collection::save_collection_to_disk(&self.app_data_dir, &p);
         }
     }
 
@@ -149,20 +225,31 @@ impl AppState {
 }
 
 pub fn build_telemetry(
+    active_device_kind: Option<&str>,
     connection_mode: ConnectionMode,
     is_charging: bool,
     battery_percent: u8,
 ) -> MouseTelemetry {
-    build_telemetry_ex(connection_mode, is_charging, battery_percent, false, false, false)
+    build_telemetry_ex(
+        active_device_kind,
+        connection_mode,
+        is_charging,
+        battery_percent,
+        false,
+        false,
+        false,
+    )
 }
 
 pub fn build_telemetry_with_anchor(
+    active_device_kind: Option<&str>,
     connection_mode: ConnectionMode,
     is_charging: bool,
     battery_percent: u8,
     is_relaxed_anchor_poll: bool,
 ) -> MouseTelemetry {
     build_telemetry_ex(
+        active_device_kind,
         connection_mode,
         is_charging,
         battery_percent,
@@ -170,6 +257,19 @@ pub fn build_telemetry_with_anchor(
         true,
         true,
     )
+}
+
+pub fn detect_any_connected_hardware_for_active(
+    active_kind: Option<&str>,
+) -> (Option<&'static str>, bool, bool) {
+    if let Some(target) = active_kind {
+        let connected = crate::collection::enumerate_all_connected_devices();
+        if let Some(found) = connected.into_iter().find(|d| d.device_kind == target) {
+            return (Some(found.device_kind), found.dongle_connected, found.wired_connected);
+        }
+        return (None, false, false);
+    }
+    detect_any_connected_hardware()
 }
 
 pub fn detect_any_connected_hardware() -> (Option<&'static str>, bool, bool) {
@@ -268,8 +368,18 @@ pub fn detect_connected_vid_pid(
                 }
                 fallback.get_or_insert((vid, pid));
             }
+        } else if kind.starts_with("wlmouse-") {
+            if vid == crate::hid_protocol::WLMOUSE_VID {
+                if let Some(is_wired) = crate::hid_protocol::is_aurora_wired_pid(vid, pid) {
+                    if is_wired == prefer_wired {
+                        return (Some(vid), Some(pid));
+                    }
+                }
+                fallback.get_or_insert((vid, pid));
+            }
         } else if vid == crate::hid_protocol::LAMZU_VID
             || vid == crate::hid_protocol::LAMZU_MAYA_X_VID
+            || vid == crate::hid_protocol::WLMOUSE_VID
         {
             if let Some(is_wired) = crate::hid_protocol::is_aurora_wired_pid(vid, pid) {
                 if is_wired == prefer_wired {
@@ -287,6 +397,7 @@ pub fn detect_connected_vid_pid(
 }
 
 pub fn build_telemetry_ex(
+    active_device_kind: Option<&str>,
     connection_mode: ConnectionMode,
     is_charging: bool,
     battery_percent: u8,
@@ -294,7 +405,8 @@ pub fn build_telemetry_ex(
     hid_sample_arrived: bool,
     hid_ok: bool,
 ) -> MouseTelemetry {
-    let (device_kind, dongle_connected, wired_connected) = detect_any_connected_hardware();
+    let (device_kind, dongle_connected, wired_connected) =
+        detect_any_connected_hardware_for_active(active_device_kind);
     let (vid, pid) = detect_connected_vid_pid(device_kind, connection_mode);
     let device_name = match device_kind {
         Some(kind) => {
@@ -429,7 +541,7 @@ unsafe extern "system" {
 
 static WRITE_TMP_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
-fn write_text_atomic(path: &std::path::Path, content: &str) {
+pub(crate) fn write_text_atomic(path: &std::path::Path, content: &str) {
     use std::io::Write;
     use std::os::windows::ffi::OsStrExt;
     use std::sync::atomic::Ordering;
@@ -495,9 +607,11 @@ fn normalize_profile_config_for_spec(
     mut profile: ProfileConfig,
     spec: &crate::mouse_specs::MouseSpec,
 ) -> ProfileConfig {
-    // 1. Guarantee stages.len() == 5
-    profile.stages.truncate(5);
-    while profile.stages.len() < 5 {
+    let max_stages_u8 = spec.max_dpi_stages.clamp(1, 6);
+    let max_stages = max_stages_u8 as usize;
+    // 1. Guarantee stages.len() == max_stages (5 for LAMZU, 6 for WLMOUSE)
+    profile.stages.truncate(max_stages);
+    while profile.stages.len() < max_stages {
         let id = (profile.stages.len() + 1) as u8;
         profile.stages.push(DpiStage {
             id,
@@ -506,7 +620,7 @@ fn normalize_profile_config_for_spec(
             color: "#FF5500".to_string(),
         });
     }
-    // 2. Clamp and snap all 5 stages to spec.min_dpi..=spec.max_dpi in spec.dpi_step increments
+    // 2. Clamp and snap all stages to spec.min_dpi..=spec.max_dpi in spec.dpi_step increments
     let min_dpi: u16 = (spec.min_dpi as u16).clamp(50, 10_000);
     let max_dpi: u16 = (spec.max_dpi as u16).clamp(min_dpi.max(100), 65_000);
     let step: u16 = (spec.dpi_step as u16).max(1);
@@ -518,9 +632,8 @@ fn normalize_profile_config_for_spec(
         st.x = clamp_snap(st.x);
         st.y = clamp_snap(st.y);
     }
-    // 3. Clamp stage_count to 1..=spec.max_dpi_stages (capped at 5 for current firmware layout)
-    let max_stages = spec.max_dpi_stages.clamp(1, 5);
-    profile.stage_count = profile.stage_count.clamp(1, max_stages);
+    // 3. Clamp stage_count to 1..=spec.max_dpi_stages
+    profile.stage_count = profile.stage_count.clamp(1, max_stages_u8);
     // 4. Clamp active_stage_index < stage_count
     profile.active_stage_index = profile
         .active_stage_index
@@ -558,6 +671,28 @@ fn normalize_profile_config_for_spec(
     let db_snapped = db_min.saturating_add(((db_offset + db_step / 2) / db_step) * db_step);
     profile.performance.debounce_ms = db_snapped.clamp(db_min, db_max);
     profile.performance.angle_tune_deg = profile.performance.angle_tune_deg.clamp(-30, 30);
+    if !spec.supports_precise_lod {
+        profile.performance.precise_lod_mode = None;
+    }
+    let valid_lods: &[String] = if spec.supports_precise_lod
+        && profile.performance.precise_lod_mode == Some(true)
+        && !spec.precise_lod_options.is_empty()
+    {
+        &spec.precise_lod_options
+    } else {
+        &spec.lod_options
+    };
+    if !valid_lods.is_empty() && !valid_lods.iter().any(|l| l == &profile.performance.lod) {
+        profile.performance.lod = valid_lods
+            .iter()
+            .find(|l| l.as_str() == "1mm" || l.as_str() == "1.0mm")
+            .or_else(|| valid_lods.first())
+            .cloned()
+            .unwrap_or_else(|| "1mm".to_string());
+    }
+    if !spec.supports_button_combinations {
+        profile.performance.button_combinations = None;
+    }
     if !spec.supports_hyper_mode {
         profile.performance.hyper_mode = false;
         profile.performance.fps20k = false;
@@ -619,12 +754,21 @@ fn default_macros() -> Vec<MacroSlot> {
         .collect()
 }
 
-fn ensure_connected<'a>(
+pub(crate) fn ensure_connected_for_kind<'a>(
     guard: &'a mut Option<MayaHidClient>,
     last_synced_profiles: Option<&Mutex<HashMap<u8, ProfileConfig>>>,
+    preferred_kind: Option<&str>,
 ) -> Result<&'a MayaHidClient, String> {
-    let (expected_kind, dongle_connected, wired_connected) =
-        MayaHidClient::detect_connected_aurora_device();
+    let (expected_kind, dongle_connected, wired_connected) = if let Some(target) = preferred_kind {
+        let all = MayaHidClient::enumerate_connected_aurora_devices();
+        if let Some(found) = all.into_iter().find(|d| d.device_kind == target) {
+            (Some(found.device_kind), found.dongle_connected, found.wired_connected)
+        } else {
+            (None, false, false)
+        }
+    } else {
+        MayaHidClient::detect_connected_aurora_device()
+    };
     if !dongle_connected && !wired_connected {
         *guard = None;
         return Err("Device not connected".to_string());
@@ -644,7 +788,12 @@ fn ensure_connected<'a>(
     };
     if need_switch {
         *guard = None;
-        *guard = Some(MayaHidClient::connect_with_mode(Some(target_mode))?);
+        let client = if let Some(target) = preferred_kind {
+            MayaHidClient::connect_for_kind(target, Some(target_mode))?
+        } else {
+            MayaHidClient::connect_with_mode(Some(target_mode))?
+        };
+        *guard = Some(client);
         if let (Some(prev), Some(curr)) = (prev_kind.as_deref(), guard.as_ref()) {
             if prev != curr.info.device_kind {
                 if let Some(profiles) = last_synced_profiles {
@@ -678,12 +827,15 @@ fn read_profile_from_device(
                 "#38BDF8".to_string(),
                 "#A3E635".to_string(),
                 "#F43F5E".to_string(),
+                "#A855F7".to_string(),
             ]
         });
 
+    let max_stages = spec.max_dpi_stages.clamp(1, 6) as usize;
+    let stage_count = stage_count.clamp(1, max_stages as u8);
     let min_dpi = spec.min_dpi.clamp(50, u16::MAX as u32) as u16;
     let max_dpi = spec.max_dpi.clamp(min_dpi as u32, u16::MAX as u32) as u16;
-    let stages: Vec<DpiStage> = (0..5)
+    let stages: Vec<DpiStage> = (0..max_stages)
         .map(|i| {
             let (x, y) = stage_tuples.get(i).copied().unwrap_or((800, 800));
             let color = colors
@@ -700,9 +852,22 @@ fn read_profile_from_device(
         .collect();
 
     let pr = client.get_polling_rate_hz(profile_id)?;
-    let lod = client
-        .get_lod(profile_id)
-        .unwrap_or_else(|_| "1mm".to_string());
+    let (lod, precise_lod_mode) = if spec.supports_precise_lod {
+        match client.get_lod_ex(profile_id) {
+            Ok((l, p)) => (l, Some(p)),
+            Err(_) => ("1mm".to_string(), Some(false)),
+        }
+    } else {
+        (
+            client.get_lod(profile_id).unwrap_or_else(|_| "1mm".to_string()),
+            None,
+        )
+    };
+    let button_combinations = if spec.supports_button_combinations {
+        Some(client.get_button_combine(profile_id).unwrap_or(true))
+    } else {
+        None
+    };
     let debounce_ms = client.get_debounce_time(profile_id).unwrap_or(2);
     let angle_tune_deg = client.get_angle_tune(profile_id).unwrap_or(0);
     let sleep_sec = client.get_sleep_time_sec(profile_id)?;
@@ -787,9 +952,13 @@ fn read_profile_from_device(
         }
     }
 
-    let btn_dpi = match client.get_button(profile_id, 20) {
-        Ok((ft, _)) => decode_bottom_dpi_btn(ft),
-        Err(_) => "DPILoop".to_string(),
+    let btn_dpi = if spec.supports_bottom_dpi_switch {
+        match client.get_button(profile_id, 20) {
+            Ok((ft, _)) => decode_bottom_dpi_btn(ft),
+            Err(_) => "DPILoop".to_string(),
+        }
+    } else {
+        "DPILoop".to_string()
     };
 
     Ok(ProfileConfig {
@@ -804,6 +973,8 @@ fn read_profile_from_device(
             polling_rate_wireless: pr_wireless,
             polling_rate_wired: pr_wired,
             lod,
+            precise_lod_mode,
+            button_combinations,
             debounce_ms,
             angle_tune_deg,
             sleep_time: sleep_sec_to_label(sleep_sec),
@@ -850,7 +1021,7 @@ pub(crate) fn sync_active_profile_from_client(
         state.remember_wireless_polling_rate(active_pid, prof.performance.polling_rate_wireless);
     }
     let active_1based = ((prof.active_stage_index + 1) as u8)
-        .clamp(1, prof.stage_count.clamp(1, 5));
+        .clamp(1, prof.stage_count.clamp(1, 6));
     if let Ok(mut s) = state.shared_active_stage.lock() {
         *s = Some((active_pid, active_1based));
     }
@@ -866,7 +1037,8 @@ pub(crate) fn sync_active_profile_from_client(
 
 pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
     state.set_user_disconnected(false);
-    let (kind, _, _) = detect_any_connected_hardware();
+    let active_kind_opt = state.active_device_kind();
+    let (kind, _, _) = detect_any_connected_hardware_for_active(active_kind_opt.as_deref());
     if let Some(k) = kind.filter(|k| is_compx_or_bk_device_kind(k)) {
         let mut compx_guard = state.compx_client.lock().map_err(|e| e.to_string())?;
         if compx_guard.is_none() {
@@ -929,7 +1101,16 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
             let _mlock = state.macros_lock.lock();
             load_macros_from_disk(&state.app_data_dir)
         };
+        if hid_ok {
+            state.record_active_battery(
+                spec_kind,
+                battery_percent,
+                is_charging,
+                client.info.connection_mode,
+            );
+        }
         let telemetry = build_telemetry_ex(
+            Some(spec_kind),
             client.info.connection_mode,
             is_charging,
             battery_percent,
@@ -1026,7 +1207,16 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
             let _mlock = state.macros_lock.lock();
             load_macros_from_disk(&state.app_data_dir)
         };
+        if hid_ok {
+            state.record_active_battery(
+                "attack-shark-x11",
+                battery_percent,
+                is_charging,
+                client.info.connection_mode,
+            );
+        }
         let telemetry = build_telemetry_ex(
+            Some("attack-shark-x11"),
             client.info.connection_mode,
             is_charging,
             battery_percent,
@@ -1048,7 +1238,14 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
     }
 
     let mut guard = state.client.lock().map_err(|e| e.to_string())?;
-    let client = ensure_connected(&mut guard, Some(&state.last_synced_profiles))?;
+    let client = ensure_connected_for_kind(
+        &mut guard,
+        Some(&state.last_synced_profiles),
+        active_kind_opt.as_deref(),
+    )?;
+    if let Some(eid) = client.get_eid() {
+        state.record_active_eid(&client.info.device_kind, eid);
+    }
 
     let mouse_fw = client
         .get_firmware_version()
@@ -1121,7 +1318,16 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
         let _mlock = state.macros_lock.lock();
         load_macros_from_disk(&state.app_data_dir)
     };
+    if hid_ok {
+        state.record_active_battery(
+            &client.info.device_kind,
+            battery_percent,
+            is_charging,
+            client.info.connection_mode,
+        );
+    }
     let telemetry = build_telemetry_ex(
+        Some(client.info.device_kind.as_str()),
         client.info.connection_mode,
         is_charging,
         battery_percent,
@@ -1149,7 +1355,9 @@ pub async fn get_hub_state(
     state: State<'_, AppState>,
 ) -> Result<MouseHubState, String> {
     let hub = get_hub_state_sync(&state)?;
-    crate::tray_ui::refresh_tray_appearance(&app, &hub.settings, Some(&hub.telemetry));
+    if !state.is_in_collection_view() {
+        crate::tray_ui::refresh_tray_appearance(&app, &hub.settings, Some(&hub.telemetry));
+    }
     Ok(hub)
 }
 
@@ -1159,7 +1367,9 @@ pub async fn get_telemetry(
     state: State<'_, AppState>,
 ) -> Result<MouseTelemetry, String> {
     let tel = {
-        let (dev_kind, dongle_connected, wired_connected) = detect_any_connected_hardware();
+        let active_kind_opt = state.active_device_kind();
+        let (dev_kind, dongle_connected, wired_connected) =
+            detect_any_connected_hardware_for_active(active_kind_opt.as_deref());
         if dev_kind == Some("attack-shark-x11") {
             let x11_mode = if wired_connected {
                 ConnectionMode::Wired
@@ -1198,7 +1408,16 @@ pub async fn get_telemetry(
                     }
                 }
             }
+            if hid_ok {
+                state.record_active_battery(
+                    "attack-shark-x11",
+                    battery_percent,
+                    is_charging,
+                    x11_mode,
+                );
+            }
             let tel = build_telemetry_ex(
+                active_kind_opt.as_deref().or(Some("attack-shark-x11")),
                 x11_mode,
                 is_charging,
                 battery_percent,
@@ -1225,12 +1444,30 @@ pub async fn get_telemetry(
                 *compx_guard = None;
                 *compx_guard = CompxHidClient::connect_with_mode(Some(target_mode)).ok();
             }
+            let resolved_compx_kind = compx_guard
+                .as_ref()
+                .map(|c| c.info.device_kind.as_str())
+                .filter(|s| !s.is_empty())
+                .map(|s| s.to_string())
+                .or_else(|| dev_kind.map(|s| s.to_string()));
             let (is_charging, battery_percent, hid_ok) = compx_guard
                 .as_ref()
                 .and_then(|c| c.get_battery())
                 .map(|(chg, pct)| (chg, pct, true))
                 .unwrap_or((false, 80, false));
+            drop(compx_guard);
+            if hid_ok {
+                if let Some(ref kind_str) = resolved_compx_kind {
+                    state.record_active_battery(
+                        kind_str,
+                        battery_percent,
+                        is_charging,
+                        target_mode,
+                    );
+                }
+            }
             let tel = build_telemetry_ex(
+                active_kind_opt.as_deref().or(resolved_compx_kind.as_deref()),
                 target_mode,
                 is_charging,
                 battery_percent,
@@ -1252,7 +1489,12 @@ pub async fn get_telemetry(
             if let Ok(mut xg) = state.x11_client.lock() {
                 *xg = None;
             }
-            let tel = build_telemetry(ConnectionMode::Wireless24G, false, 0);
+            let tel = build_telemetry(
+                active_kind_opt.as_deref(),
+                ConnectionMode::Wireless24G,
+                false,
+                0,
+            );
             if let Ok(mut lt) = state.last_telemetry.lock() {
                 *lt = Some(tel.clone());
             }
@@ -1274,7 +1516,15 @@ pub async fn get_telemetry(
             };
             if need_switch {
                 *guard = None;
-                *guard = Some(MayaHidClient::connect_with_mode(Some(target_mode))?);
+                let client = if let Some(kind) = dev_kind.or(active_kind_opt.as_deref()) {
+                    MayaHidClient::connect_for_kind(kind, Some(target_mode))?
+                } else {
+                    MayaHidClient::connect_with_mode(Some(target_mode))?
+                };
+                if let Some(eid) = client.get_eid() {
+                    state.record_active_eid(&client.info.device_kind, eid);
+                }
+                *guard = Some(client);
                 if let (Some(prev), Some(curr)) = (prev_kind.as_deref(), guard.as_ref()) {
                     if prev != curr.info.device_kind {
                         if let Ok(mut map) = state.last_synced_profiles.lock() {
@@ -1289,8 +1539,18 @@ pub async fn get_telemetry(
                 .ok_or_else(|| "Device not connected".to_string())?;
             match client.get_battery_fast() {
                 Ok((is_charging, battery_percent)) => {
+                    let kind_str = client.info.device_kind.clone();
+                    let conn_mode = client.info.connection_mode;
+                    drop(guard);
+                    state.record_active_battery(
+                        &kind_str,
+                        battery_percent,
+                        is_charging,
+                        conn_mode,
+                    );
                     let tel = build_telemetry_with_anchor(
-                        client.info.connection_mode,
+                        active_kind_opt.as_deref().or(Some(kind_str.as_str())),
+                        conn_mode,
                         is_charging,
                         battery_percent,
                         false,
@@ -1310,9 +1570,11 @@ pub async fn get_telemetry(
 
     // Release both `client` and `settings` locks BEFORE calling `refresh_tray_appearance`
     // to prevent AB-BA main-thread deadlock with tray/close callbacks.
-    let settings_snap = state.settings.lock().ok().map(|s| s.clone());
-    if let Some(s) = settings_snap {
-        crate::tray_ui::refresh_tray_appearance(&app, &s, Some(&tel));
+    if !state.is_in_collection_view() {
+        let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+        if let Some(s) = settings_snap {
+            crate::tray_ui::refresh_tray_appearance(&app, &s, Some(&tel));
+        }
     }
     Ok(tel)
 }
@@ -1327,7 +1589,8 @@ pub async fn sync_profile_to_device(
     profile: ProfileConfig,
 ) -> Result<SyncResult, String> {
     state.mark_user_write();
-    let (kind, _, _) = detect_any_connected_hardware();
+    let active_kind_opt = state.active_device_kind();
+    let (kind, _, _) = detect_any_connected_hardware_for_active(active_kind_opt.as_deref());
     let is_x11 = kind == Some("attack-shark-x11");
     let device_kind = kind.unwrap_or("lamzu-maya");
     let spec = crate::mouse_specs::get_spec_for_device(device_kind);
@@ -1422,8 +1685,13 @@ pub async fn sync_profile_to_device(
 
     let mut guard = state.client.lock().map_err(|e| e.to_string())?;
 
+    let active_kind_for_sync = state.active_device_kind();
     let write_res: Result<(ConnectionMode, u8), String> = (|| {
-        let client = ensure_connected(&mut guard, Some(&state.last_synced_profiles))?;
+        let client = ensure_connected_for_kind(
+            &mut guard,
+            Some(&state.last_synced_profiles),
+            active_kind_for_sync.as_deref(),
+        )?;
         let prev_opt = state
             .last_synced_profiles
             .lock()
@@ -1446,12 +1714,20 @@ pub async fn sync_profile_to_device(
             client.set_dpi_xy_on_off(pid, profile.xy_independent)?;
         }
 
+        let max_stages_u8 = spec.max_dpi_stages.clamp(1, 6);
+        let max_stages = max_stages_u8 as usize;
+
         // 3. DPI stage values & stage count
         let stages_xy_changed = prev_opt.as_ref().map_or(true, |p| {
             if p.stage_count != profile.stage_count || p.xy_independent != profile.xy_independent {
                 return true;
             }
-            for (s_old, s_new) in p.stages.iter().take(5).zip(profile.stages.iter().take(5)) {
+            for (s_old, s_new) in p
+                .stages
+                .iter()
+                .take(max_stages)
+                .zip(profile.stages.iter().take(max_stages))
+            {
                 let old_y = if p.xy_independent { s_old.y } else { s_old.x };
                 let new_y = if profile.xy_independent { s_new.y } else { s_new.x };
                 if s_old.x != s_new.x || old_y != new_y {
@@ -1464,15 +1740,15 @@ pub async fn sync_profile_to_device(
             let stages: Vec<(u16, u16)> = profile
                 .stages
                 .iter()
-                .take(5)
+                .take(max_stages)
                 .map(|s| (s.x, if profile.xy_independent { s.y } else { s.x }))
                 .collect();
-            client.set_dpi_stage_info(pid, profile.stage_count.clamp(1, 5), &stages)?;
+            client.set_dpi_stage_info(pid, profile.stage_count.clamp(1, max_stages_u8), &stages)?;
         }
 
         // 4. Active DPI stage index
         let active_1based =
-            ((profile.active_stage_index + 1) as u8).clamp(1, profile.stage_count.clamp(1, 5));
+            ((profile.active_stage_index + 1) as u8).clamp(1, profile.stage_count.clamp(1, max_stages_u8));
         let active_stage_changed = prev_opt.as_ref().map_or(true, |p| {
             p.active_stage_index != profile.active_stage_index
                 || p.stage_count != profile.stage_count
@@ -1485,13 +1761,13 @@ pub async fn sync_profile_to_device(
         let colors_changed = prev_opt.as_ref().map_or(true, |p| {
             p.stages
                 .iter()
-                .take(5)
-                .zip(profile.stages.iter().take(5))
+                .take(max_stages)
+                .zip(profile.stages.iter().take(max_stages))
                 .any(|(a, b)| a.color != b.color)
         });
         if colors_changed {
             let mut rgb_bytes = Vec::with_capacity(18);
-            for s in profile.stages.iter().take(5) {
+            for s in profile.stages.iter().take(max_stages) {
                 rgb_bytes.extend_from_slice(&parse_hex_rgb(&s.color));
             }
             while rgb_bytes.len() < 18 {
@@ -1517,11 +1793,26 @@ pub async fn sync_profile_to_device(
             client.set_polling_rate_hz(pid, new_pr)?;
         }
 
-        if prev_opt
-            .as_ref()
-            .map_or(true, |p| p.performance.lod != profile.performance.lod)
-        {
-            client.set_lod(pid, &profile.performance.lod)?;
+        if prev_opt.as_ref().map_or(true, |p| {
+            p.performance.lod != profile.performance.lod
+                || p.performance.precise_lod_mode != profile.performance.precise_lod_mode
+        }) {
+            let precise_arg = if spec.supports_precise_lod {
+                Some(profile.performance.precise_lod_mode.unwrap_or(false))
+            } else {
+                None
+            };
+            client.set_lod_ex(pid, &profile.performance.lod, precise_arg)?;
+        }
+
+        if spec.supports_button_combinations {
+            let target_combine = profile.performance.button_combinations.unwrap_or(true);
+            let combine_changed = prev_opt
+                .as_ref()
+                .map_or(true, |p| p.performance.button_combinations != Some(target_combine));
+            if combine_changed {
+                client.set_button_combine(pid, target_combine)?;
+            }
         }
 
         if prev_opt.as_ref().map_or(true, |p| {
@@ -1589,9 +1880,10 @@ pub async fn sync_profile_to_device(
         }
 
         // 8. Bottom DPI button
-        if prev_opt
-            .as_ref()
-            .map_or(true, |p| p.buttons.btn_dpi != profile.buttons.btn_dpi)
+        if spec.supports_bottom_dpi_switch
+            && prev_opt
+                .as_ref()
+                .map_or(true, |p| p.buttons.btn_dpi != profile.buttons.btn_dpi)
         {
             let (dpi_ft, dpi_data) = encode_bottom_dpi_btn(&profile.buttons.btn_dpi);
             client.set_button(pid, 20, dpi_ft, &dpi_data)?;
@@ -1648,14 +1940,20 @@ pub async fn sync_macro_slot(state: State<'_, AppState>, slot: MacroSlot) -> Res
         save_macros_to_disk(&state.app_data_dir, &macros);
     }
 
-    // On Attack Shark X11, macros are persisted locally (onboard macro write protocol is MAYA-only).
-    if detect_any_connected_hardware().0 == Some("attack-shark-x11") {
+    // On Attack Shark X11 and CompX/BK mice, macros are persisted locally (onboard macro write protocol is Aurora-only).
+    let active_kind_opt = state.active_device_kind();
+    let (dev_kind, _, _) = detect_any_connected_hardware_for_active(active_kind_opt.as_deref());
+    if dev_kind == Some("attack-shark-x11") || dev_kind.is_some_and(is_compx_or_bk_device_kind) {
         return Ok(true);
     }
 
     let mut guard = state.client.lock().map_err(|e| e.to_string())?;
     let write_res: Result<(), String> = (|| {
-        let client = ensure_connected(&mut guard, Some(&state.last_synced_profiles))?;
+        let client = ensure_connected_for_kind(
+            &mut guard,
+            Some(&state.last_synced_profiles),
+            active_kind_opt.as_deref(),
+        )?;
 
         let bytes = encode_macro_events(&slot.events);
         if !slot.created || bytes.is_empty() {
@@ -1782,6 +2080,13 @@ pub async fn update_device_settings(
         guard.charge_target_pct = next_target_pct;
         guard.update_notify_enabled = settings.update_notify_enabled;
         guard.telemetry_opt_in = settings.telemetry_opt_in;
+        guard.startup_behavior = match settings.startup_behavior.as_str() {
+            "last_active" => "last_active".to_string(),
+            "favorite" => "favorite".to_string(),
+            _ => "collection".to_string(),
+        };
+        guard.collection_gray_offline = settings.collection_gray_offline;
+        guard.collection_hide_offline = settings.collection_hide_offline;
         // Preserve guard.anon_id and guard.language (managed exclusively in Rust so omitting
         // them in frontend DeviceSettings never overwrites the persisted values).
         if let Some(ov) = settings.overlay {
@@ -1822,10 +2127,12 @@ pub async fn update_device_settings(
         }
     }
 
-    let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
-    crate::tray_ui::refresh_tray_appearance(&app, &saved_settings, tel_opt.as_ref());
-    if let Some(ov) = saved_settings.overlay.as_ref() {
-        crate::overlay_window::sync_overlay_window(&app, ov);
+    if !state.is_in_collection_view() {
+        let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
+        crate::tray_ui::refresh_tray_appearance(&app, &saved_settings, tel_opt.as_ref());
+        if let Some(ov) = saved_settings.overlay.as_ref() {
+            crate::overlay_window::sync_overlay_window(&app, ov);
+        }
     }
     let _ = app.emit("settings-updated", &saved_settings);
 
@@ -1870,7 +2177,11 @@ pub async fn set_app_language(
         None
     };
     if let Some(updated) = updated_settings {
-        let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
+        let tel_opt = if state.is_in_collection_view() {
+            None
+        } else {
+            state.last_telemetry.lock().ok().and_then(|t| t.clone())
+        };
         crate::tray_ui::refresh_tray_appearance(&app, &updated, tel_opt.as_ref());
         if changed {
             let _ = app.emit("settings-updated", &updated);
@@ -1897,13 +2208,23 @@ pub async fn install_app_update(app: tauri::AppHandle) -> Result<bool, String> {
 #[tauri::command]
 pub async fn factory_reset_device(state: State<'_, AppState>) -> Result<MouseHubState, String> {
     state.mark_user_write();
-    if detect_any_connected_hardware().0 == Some("attack-shark-x11") {
+    let active_kind_opt = state.active_device_kind();
+    let (dev_kind, _, _) = detect_any_connected_hardware_for_active(active_kind_opt.as_deref());
+    if dev_kind == Some("attack-shark-x11") {
         if let Ok(mut xg) = state.x11_client.lock() {
             *xg = None;
         }
+    } else if dev_kind.is_some_and(is_compx_or_bk_device_kind) {
+        if let Ok(mut cg) = state.compx_client.lock() {
+            *cg = None;
+        }
     } else {
         let mut guard = state.client.lock().map_err(|e| e.to_string())?;
-        let client = ensure_connected(&mut guard, Some(&state.last_synced_profiles))?;
+        let client = ensure_connected_for_kind(
+            &mut guard,
+            Some(&state.last_synced_profiles),
+            active_kind_opt.as_deref(),
+        )?;
         client.factory_reset()?;
         *guard = None;
     }
@@ -2048,6 +2369,366 @@ pub async fn select_bms_log_dir(state: State<'_, AppState>) -> Result<Option<Str
     Ok(Some(updated))
 }
 
+fn hide_active_overlays_for_collection(app: &tauri::AppHandle) {
+    let disabled_ov = crate::models::OverlayConfig {
+        enabled: false,
+        ..Default::default()
+    };
+    crate::overlay_window::sync_overlay_window(app, &disabled_ov);
+    crate::taskbar_widget::update_widget_full(crate::taskbar_widget::WidgetData {
+        visible: false,
+        ..Default::default()
+    });
+}
+
+fn close_all_hid_clients(state: &AppState) {
+    if let Ok(mut guard) = state.client.lock() {
+        *guard = None;
+    }
+    if let Ok(mut guard) = state.compx_client.lock() {
+        *guard = None;
+    }
+    if let Ok(mut guard) = state.x11_client.lock() {
+        *guard = None;
+    }
+    if let Ok(mut synced) = state.last_synced_profiles.lock() {
+        synced.clear();
+    }
+    if let Ok(mut synced_active) = state.last_synced_active_profile.lock() {
+        *synced_active = None;
+    }
+    if let Ok(mut stage) = state.shared_active_stage.lock() {
+        *stage = None;
+    }
+    crate::hid_protocol::clear_cached_aurora_kind();
+    crate::compx_protocol::clear_cached_compx_kind();
+}
+
+/// Stage 2 background sweep: auto-registers newly plugged mice and probes battery % of
+/// non-active online mice so My Mouse Collection cards stay live in real time.
+pub fn poll_collection_stage2(app: &tauri::AppHandle) {
+    let state = app.state::<AppState>();
+    let connected = crate::collection::enumerate_all_connected_devices();
+    let now = crate::collection::now_unix_secs();
+
+    let (in_collection, probe_targets) = {
+        let Ok(mut col) = state.collection.lock() else {
+            return;
+        };
+        let changed =
+            crate::collection::reconcile_connected_devices(&mut col.persisted, &connected, now);
+        if changed {
+            crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+        }
+        let in_col = col.persisted.in_collection_view;
+        let active = col.persisted.active_device_kind.clone();
+        let targets: Vec<&'static str> = connected
+            .iter()
+            .map(|d| d.device_kind)
+            .filter(|k| in_col || active.as_deref() != Some(*k))
+            .collect();
+        (in_col, targets)
+    };
+
+    let mut probed: Vec<(&'static str, bool, u8, ConnectionMode, Option<u16>)> = Vec::new();
+    for kind in probe_targets {
+        if let Some((charging, pct, mode, eid)) = crate::collection::probe_background_battery(kind) {
+            probed.push((kind, charging, pct, mode, eid));
+        }
+    }
+
+    let snapshot = {
+        let Ok(mut col) = state.collection.lock() else {
+            return;
+        };
+        let mut persisted_changed = false;
+        for (kind, charging, pct, mode, eid) in probed {
+            if crate::collection::record_battery_reading(&mut col, kind, pct, charging, mode) {
+                persisted_changed = true;
+            }
+            if let Some(e) = eid {
+                if crate::collection::record_device_eid(&mut col.persisted, kind, e) {
+                    persisted_changed = true;
+                }
+            }
+        }
+        if persisted_changed {
+            crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+        }
+        crate::collection::build_snapshot(&col, &connected)
+    };
+
+    if in_collection {
+        let _ = app.emit("collection-updated", &snapshot);
+    }
+}
+
+#[tauri::command]
+pub async fn get_collection_state(
+    state: State<'_, AppState>,
+) -> Result<crate::models::CollectionSnapshot, String> {
+    let connected = crate::collection::enumerate_all_connected_devices();
+    let now = crate::collection::now_unix_secs();
+    let mut col = state.collection.lock().map_err(|e| e.to_string())?;
+    let changed = crate::collection::reconcile_connected_devices(&mut col.persisted, &connected, now);
+    if changed {
+        crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+    }
+    Ok(crate::collection::build_snapshot(&col, &connected))
+}
+
+#[tauri::command]
+pub async fn rescan_collection_devices(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+) -> Result<crate::models::CollectionSnapshot, String> {
+    let connected = crate::collection::enumerate_all_connected_devices();
+    let now = crate::collection::now_unix_secs();
+    let snapshot = {
+        let mut col = state.collection.lock().map_err(|e| e.to_string())?;
+        let changed =
+            crate::collection::reconcile_connected_devices(&mut col.persisted, &connected, now);
+        if changed {
+            crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+        }
+        crate::collection::build_snapshot(&col, &connected)
+    };
+    let _ = app.emit("collection-updated", &snapshot);
+    Ok(snapshot)
+}
+
+#[tauri::command]
+pub async fn select_collection_device(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    device_kind: String,
+) -> Result<crate::models::CollectionSnapshot, String> {
+    if !crate::mouse_specs::ALL_SUPPORTED_DEVICE_KINDS.contains(&device_kind.as_str()) {
+        return Err(format!("Unsupported device_kind: {device_kind}"));
+    }
+    state.set_user_disconnected(false);
+    close_all_hid_clients(&state);
+
+    let connected = crate::collection::enumerate_all_connected_devices();
+    let now = crate::collection::now_unix_secs();
+    let snapshot = {
+        let mut col = state.collection.lock().map_err(|e| e.to_string())?;
+        let _ = crate::collection::add_device_manually(&mut col.persisted, &device_kind, now);
+        col.persisted.active_device_kind = Some(device_kind);
+        col.persisted.in_collection_view = false;
+        crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+        crate::collection::build_snapshot(&col, &connected)
+    };
+
+    if let Ok(s) = state.settings.lock() {
+        if let Some(ref ov) = s.overlay {
+            crate::overlay_window::sync_overlay_window(&app, ov);
+        }
+    }
+    let _ = app.emit("collection-updated", &snapshot);
+    Ok(snapshot)
+}
+
+#[tauri::command]
+pub async fn return_to_collection(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+) -> Result<crate::models::CollectionSnapshot, String> {
+    close_all_hid_clients(&state);
+    hide_active_overlays_for_collection(&app);
+    let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+    if let Some(s) = settings_snap {
+        crate::tray_ui::refresh_tray_appearance(&app, &s, None);
+    }
+
+    let connected = crate::collection::enumerate_all_connected_devices();
+    let now = crate::collection::now_unix_secs();
+    let snapshot = {
+        let mut col = state.collection.lock().map_err(|e| e.to_string())?;
+        let _ = crate::collection::reconcile_connected_devices(&mut col.persisted, &connected, now);
+        col.persisted.in_collection_view = true;
+        crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+        crate::collection::build_snapshot(&col, &connected)
+    };
+    let _ = app.emit("collection-updated", &snapshot);
+    Ok(snapshot)
+}
+
+#[tauri::command]
+pub async fn set_favorite_device(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    device_kind: Option<String>,
+) -> Result<crate::models::CollectionSnapshot, String> {
+    let connected = crate::collection::enumerate_all_connected_devices();
+    let snapshot = {
+        let mut col = state.collection.lock().map_err(|e| e.to_string())?;
+        crate::collection::set_favorite(&mut col.persisted, device_kind.as_deref());
+        crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+        crate::collection::build_snapshot(&col, &connected)
+    };
+    let _ = app.emit("collection-updated", &snapshot);
+    Ok(snapshot)
+}
+
+#[tauri::command]
+pub async fn add_collection_device(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    device_kind: String,
+) -> Result<crate::models::CollectionSnapshot, String> {
+    let connected = crate::collection::enumerate_all_connected_devices();
+    let now = crate::collection::now_unix_secs();
+    let snapshot = {
+        let mut col = state.collection.lock().map_err(|e| e.to_string())?;
+        crate::collection::add_device_manually(&mut col.persisted, &device_kind, now)?;
+        crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+        crate::collection::build_snapshot(&col, &connected)
+    };
+    let _ = app.emit("collection-updated", &snapshot);
+    Ok(snapshot)
+}
+
+#[tauri::command]
+pub async fn remove_collection_device(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    device_kind: String,
+) -> Result<crate::models::CollectionSnapshot, String> {
+    let was_active = state.active_device_kind().as_deref() == Some(device_kind.as_str());
+    if was_active {
+        close_all_hid_clients(&state);
+        hide_active_overlays_for_collection(&app);
+    }
+    let connected = crate::collection::enumerate_all_connected_devices();
+    let snapshot = {
+        let mut col = state.collection.lock().map_err(|e| e.to_string())?;
+        crate::collection::remove_device(&mut col.persisted, &device_kind);
+        crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+        crate::collection::build_snapshot(&col, &connected)
+    };
+    let _ = app.emit("collection-updated", &snapshot);
+    Ok(snapshot)
+}
+
+#[tauri::command]
+pub async fn pick_collection_device_image(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    device_kind: String,
+) -> Result<Option<crate::models::CollectionSnapshot>, String> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+    let is_ja = state
+        .settings
+        .lock()
+        .map(|s| s.language == "ja")
+        .unwrap_or(false);
+    let title = if is_ja {
+        "マウスの画像を選択してください"
+    } else {
+        "Select a custom mouse image"
+    };
+    let script = format!(
+        "Add-Type -AssemblyName System.Windows.Forms; \
+         $d = New-Object System.Windows.Forms.OpenFileDialog; \
+         $d.Title = '{title}'; \
+         $d.Filter = 'Image Files (*.png;*.jpg;*.jpeg;*.webp)|*.png;*.jpg;*.jpeg;*.webp'; \
+         if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {{ Write-Output $d.FileName }}"
+    );
+
+    let out = tauri::async_runtime::spawn_blocking(move || {
+        std::process::Command::new("powershell")
+            .args(["-NoProfile", "-Sta", "-Command", &script])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+    })
+    .await
+    .map_err(|e| format!("Image picker task failed: {e}"))?
+    .map_err(|e| format!("Failed to launch image picker: {e}"))?;
+
+    let chosen = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if chosen.is_empty() {
+        return Ok(None);
+    }
+
+    let copied_path = crate::collection::copy_custom_image(
+        &state.app_data_dir,
+        &device_kind,
+        std::path::Path::new(&chosen),
+    )?;
+    let connected = crate::collection::enumerate_all_connected_devices();
+    let snapshot = {
+        let mut col = state.collection.lock().map_err(|e| e.to_string())?;
+        if let Some(entry) = col
+            .persisted
+            .devices
+            .iter_mut()
+            .find(|d| d.device_kind == device_kind)
+        {
+            entry.custom_image_path = Some(copied_path);
+        }
+        crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+        crate::collection::build_snapshot(&col, &connected)
+    };
+    let _ = app.emit("collection-updated", &snapshot);
+    Ok(Some(snapshot))
+}
+
+#[tauri::command]
+pub async fn set_collection_device_preset_image(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    device_kind: String,
+    eid: Option<u16>,
+    preset_image_url: Option<String>,
+) -> Result<crate::models::CollectionSnapshot, String> {
+    let connected = crate::collection::enumerate_all_connected_devices();
+    let snapshot = {
+        let mut col = state.collection.lock().map_err(|e| e.to_string())?;
+        let changed = crate::collection::set_preset_image_url(
+            &mut col.persisted,
+            &device_kind,
+            eid,
+            preset_image_url,
+        )?;
+        if changed {
+            crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+        }
+        crate::collection::build_snapshot(&col, &connected)
+    };
+    let _ = app.emit("collection-updated", &snapshot);
+    Ok(snapshot)
+}
+
+#[tauri::command]
+pub async fn clear_collection_device_image(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    device_kind: String,
+) -> Result<crate::models::CollectionSnapshot, String> {
+    let connected = crate::collection::enumerate_all_connected_devices();
+    let snapshot = {
+        let mut col = state.collection.lock().map_err(|e| e.to_string())?;
+        if let Some(entry) = col
+            .persisted
+            .devices
+            .iter_mut()
+            .find(|d| d.device_kind == device_kind)
+        {
+            if let Some(old_path) = entry.custom_image_path.take() {
+                let _ = fs::remove_file(old_path);
+            }
+            entry.preset_image_url = None;
+        }
+        crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+        crate::collection::build_snapshot(&col, &connected)
+    };
+    let _ = app.emit("collection-updated", &snapshot);
+    Ok(snapshot)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2070,6 +2751,8 @@ mod tests {
                 polling_rate_wireless: 3000,
                 polling_rate_wired: 4000,
                 lod: "1mm".to_string(),
+                precise_lod_mode: None,
+                button_combinations: None,
                 debounce_ms: 99,
                 angle_tune_deg: -99,
                 sleep_time: "1m".to_string(),
@@ -2114,6 +2797,8 @@ mod tests {
                 polling_rate_wireless: 125,
                 polling_rate_wired: 250,
                 lod: "1mm".to_string(),
+                precise_lod_mode: None,
+                button_combinations: None,
                 debounce_ms: 4,
                 angle_tune_deg: 0,
                 sleep_time: "1min".to_string(),
@@ -2185,5 +2870,60 @@ mod tests {
             format_connected_device_name(&maya_x_v2, ConnectionMode::Wired, false, true),
             "LAMZU MAYA X V2 WIRED 8K"
         );
+    }
+
+    #[test]
+    fn normalize_profile_lod_for_paw3395_and_precise_lod() {
+        let base_profile = |lod: &str, precise: Option<bool>| ProfileConfig {
+            id: 1,
+            name: "Profile 1".to_string(),
+            active_stage_index: 0,
+            stage_count: 4,
+            xy_independent: false,
+            stages: vec![],
+            performance: PerformanceConfig {
+                polling_rate_wireless: 1000,
+                polling_rate_wired: 1000,
+                lod: lod.to_string(),
+                precise_lod_mode: precise,
+                button_combinations: None,
+                debounce_ms: 2,
+                angle_tune_deg: 0,
+                sleep_time: "1min".to_string(),
+                hyper_mode: false,
+                fps20k: false,
+                motion_sync: false,
+                angle_snap: false,
+                ripple_control: false,
+            },
+            buttons: ButtonsConfig {
+                main: std::collections::HashMap::new(),
+                btn_dpi: "DPILoop".to_string(),
+            },
+        };
+
+        // PAW3395 (wlmouse-beast-x): only supports 1mm / 2mm, no 0.7mm and no precise LOD
+        let beast_x = crate::mouse_specs::get_spec_for_device("wlmouse-beast-x");
+        let norm_3395 = normalize_profile_config_for_spec(base_profile("0.7mm", Some(true)), &beast_x);
+        assert_eq!(norm_3395.performance.precise_lod_mode, None);
+        assert_eq!(norm_3395.performance.lod, "1mm");
+
+        // Precise LOD enabled on wlmouse-beast-x-v2: 1.2mm is preserved
+        let beast_v2 = crate::mouse_specs::get_spec_for_device("wlmouse-beast-x-v2");
+        let norm_precise_on =
+            normalize_profile_config_for_spec(base_profile("1.2mm", Some(true)), &beast_v2);
+        assert_eq!(norm_precise_on.performance.precise_lod_mode, Some(true));
+        assert_eq!(norm_precise_on.performance.lod, "1.2mm");
+
+        // Precise LOD disabled on wlmouse-beast-x-v2: 1.2mm snaps back to standard 1mm
+        let norm_precise_off =
+            normalize_profile_config_for_spec(base_profile("1.2mm", Some(false)), &beast_v2);
+        assert_eq!(norm_precise_off.performance.precise_lod_mode, Some(false));
+        assert_eq!(norm_precise_off.performance.lod, "1mm");
+
+        // Invalid precise LOD value falls back to 1mm (or first precise option)
+        let norm_precise_invalid =
+            normalize_profile_config_for_spec(base_profile("9.9mm", Some(true)), &beast_v2);
+        assert_eq!(norm_precise_invalid.performance.lod, "1mm");
     }
 }

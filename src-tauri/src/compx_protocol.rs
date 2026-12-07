@@ -756,6 +756,8 @@ impl CompxHidClient {
                 polling_rate_wireless: wireless_hz,
                 polling_rate_wired: wired_hz,
                 lod,
+                precise_lod_mode: None,
+                button_combinations: None,
                 hyper_mode: false,
                 fps20k: false,
                 debounce_ms,

@@ -2,6 +2,9 @@ import {
   BmsUsageSnapshot,
   ButtonAssignment,
   ButtonsConfig,
+  CollectionDeviceView,
+  CollectionSnapshot,
+  ColorPresetItem,
   ConnectionMode,
   CustomDelaySubMode,
   DeviceKind,
@@ -19,6 +22,8 @@ import {
   PollingRate,
   ProfileConfig,
   ProfileId,
+  StartupBehavior,
+  SupportedDeviceCatalogItem,
   WiredPollingRate,
   WirelessPollingRate,
 } from '../types/mouse';
@@ -40,7 +45,7 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.7.0';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.8.0';
 
 export interface AppUpdateInfo {
   available: boolean;
@@ -53,6 +58,7 @@ export interface AppUpdateInfo {
 export const DEFAULT_LAMZU_MAYA_SPEC: MouseSpec = {
   id: 'lamzu-maya',
   deviceKind: 'lamzu-maya',
+  brand: 'LAMZU',
   displayName: 'LAMZU MAYA',
   shortDisplayName: 'LAMZU MAYA',
   wirelessReceiverLabel: '8K RECEIVER',
@@ -89,14 +95,74 @@ export const DEFAULT_LAMZU_MAYA_SPEC: MouseSpec = {
   assignableCategories: ['Mouse', 'XClick', 'Keyboard', 'Media', 'ShortCut', 'DPI', 'Macro', 'Disable'],
   supportsOnboardMacros: true,
   onboardMacroSlots: 30,
-  profileCount: 3,
   supportsSoh: true,
+  profileCount: 3,
+  hasChargingDock: false,
+};
+
+export const DEFAULT_WLMOUSE_BEAST_X_V2_SPEC: MouseSpec = {
+  id: 'wlmouse-beast-x-v2',
+  deviceKind: 'wlmouse-beast-x-v2',
+  brand: 'WLMOUSE',
+  displayName: 'WLMOUSE BEAST X V2',
+  shortDisplayName: 'BEAST X V2',
+  wirelessReceiverLabel: '8K RECEIVER',
+  wiredLabel: 'WIRED',
+  sensor: 'PAW3955HS',
+  batteryCapacityMah: 300,
+  bmsCalibrationTier: 'spec_baseline',
+  hoursByHz: { '125': 130, '250': 125, '500': 118, '1000': 110, '2000': 68, '4000': 38, '8000': 22 },
+  typicalFullChargeMinutes: 55,
+  minDpi: 50,
+  maxDpi: 50000,
+  dpiStep: 1,
+  maxDpiStages: 6,
+  wirelessPollingRates: [125, 250, 500, 1000, 2000, 4000, 8000],
+  wiredPollingRates: [125, 250, 500, 1000, 2000, 4000, 8000],
+  maxPollingHzWireless: 8000,
+  maxPollingHzWired: 8000,
+  supportsHyperMode: true,
+  supports20kFps: true,
+  supportsLod: true,
+  lodOptions: ['0.7mm', '1mm', '2mm'],
+  supportsPreciseLod: true,
+  preciseLodOptions: [
+    '0.7mm',
+    '0.8mm',
+    '0.9mm',
+    '1mm',
+    '1.1mm',
+    '1.2mm',
+    '1.3mm',
+    '1.4mm',
+    '1.5mm',
+    '1.6mm',
+    '1.7mm',
+  ],
+  debounceMinMs: 0,
+  debounceMaxMs: 15,
+  debounceStepMs: 1,
+  sleepTimeOptions: ['10s', '30s', '1min', '5min', '10min', '30min'],
+  supportsAngleTune: true,
+  supportsMotionSync: true,
+  supportsAngleSnap: true,
+  supportsRippleControl: true,
+  supportsBottomDpiSwitch: false,
+  bottomDpiOptions: [],
+  supportsButtonCombinations: true,
+  supportsXyIndependent: true,
+  assignableCategories: ['Mouse', 'XClick', 'Keyboard', 'Media', 'ShortCut', 'DPI', 'Macro', 'Disable'],
+  supportsOnboardMacros: true,
+  onboardMacroSlots: 30,
+  supportsSoh: true,
+  profileCount: 3,
   hasChargingDock: false,
 };
 
 export const DEFAULT_ATTACK_SHARK_X11_SPEC: MouseSpec = {
   id: 'attack-shark-x11',
   deviceKind: 'attack-shark-x11',
+  brand: 'Attack Shark',
   displayName: 'ATTACK SHARK X11',
   shortDisplayName: 'ATTACK SHARK X11',
   wirelessReceiverLabel: '2.4GHz RECEIVER',
@@ -145,7 +211,11 @@ export function resolveDeviceKind(
   if (telemetry.deviceKind && telemetry.deviceKind.trim().length > 0) {
     return telemetry.deviceKind;
   }
-  if (/attack\s*shark|\bx11\b/i.test(telemetry.deviceName || '')) {
+  const name = telemetry.deviceName || '';
+  if (/wlmouse|beast\s*x/i.test(name)) {
+    return 'wlmouse-beast-x-v2';
+  }
+  if (/attack\s*shark|\bx11\b/i.test(name)) {
     return 'attack-shark-x11';
   }
   return 'lamzu-maya';
@@ -162,6 +232,9 @@ export function resolveDeviceSpec(
       return { ...deviceSpec, id: specId ?? kind, deviceKind: specId ?? kind };
     }
   }
+  if (kind === 'wlmouse-beast-x-v2' || kind.startsWith('wlmouse-')) {
+    return DEFAULT_WLMOUSE_BEAST_X_V2_SPEC;
+  }
   if (kind === 'attack-shark-x11') {
     return DEFAULT_ATTACK_SHARK_X11_SPEC;
   }
@@ -176,15 +249,19 @@ export function normalizeDpiValue(
   raw: number,
   maxDpi: number = 30000,
   dpiStep: number = 50,
-  minDpiInput: number = 50
+  minDpiOverride?: number
 ): number {
   if (!Number.isFinite(raw)) return 800;
   const safeStep = Number.isFinite(dpiStep) && dpiStep >= 1 ? Math.round(dpiStep) : 50;
-  const baseMin = Number.isFinite(minDpiInput) && minDpiInput >= 1 ? Math.round(minDpiInput) : 50;
-  const minDpi = Math.max(baseMin, safeStep > baseMin ? safeStep : baseMin);
+  const minDpi =
+    typeof minDpiOverride === 'number' && Number.isFinite(minDpiOverride) && minDpiOverride >= 1
+      ? Math.round(minDpiOverride)
+      : safeStep > 50
+        ? safeStep
+        : 50;
   const safeMax = Number.isFinite(maxDpi) && maxDpi >= minDpi ? maxDpi : 30000;
   const clamped = Math.min(safeMax, Math.max(minDpi, raw));
-  const snapped = Math.round(clamped / safeStep) * safeStep;
+  const snapped = Math.round((clamped - minDpi) / safeStep) * safeStep + minDpi;
   return Math.min(safeMax, Math.max(minDpi, snapped));
 }
 
@@ -196,18 +273,21 @@ export function normalizeDpiValue(
 export function applyPerformanceInterlock(
   prev: PerformanceConfig,
   patch: Partial<PerformanceConfig>,
-  spec?: Pick<MouseSpec, 'debounceMinMs' | 'debounceMaxMs' | 'debounceStepMs'>
+  spec?: MouseSpec
 ): PerformanceConfig {
   const next: PerformanceConfig = { ...prev, ...patch };
-  if (!next.hyperMode) {
+  if (spec && !spec.supportsHyperMode) {
+    next.hyperMode = false;
+    next.fps20k = false;
+  } else if (!next.hyperMode || (spec && !spec.supports20kFps)) {
     next.fps20k = false;
   }
-  const minDb = spec?.debounceMinMs ?? 0;
-  const maxDb = spec?.debounceMaxMs ?? 15;
-  const stepDb = Math.max(1, spec?.debounceStepMs ?? 1);
-  const clampedDb = Math.min(maxDb, Math.max(minDb, Math.round(next.debounceMs)));
-  const snappedDb = minDb + Math.round((clampedDb - minDb) / stepDb) * stepDb;
-  next.debounceMs = Math.min(maxDb, Math.max(minDb, snappedDb));
+  const dbMin = spec?.debounceMinMs ?? 0;
+  const dbMax = spec?.debounceMaxMs ?? 15;
+  const dbStep = Math.max(1, spec?.debounceStepMs ?? 1);
+  const clampedDb = Math.min(dbMax, Math.max(dbMin, Math.round(next.debounceMs)));
+  const snappedDb = dbMin + Math.round((clampedDb - dbMin) / dbStep) * dbStep;
+  next.debounceMs = Math.min(dbMax, Math.max(dbMin, snappedDb));
   next.angleTuneDeg = Math.min(30, Math.max(-30, Math.round(next.angleTuneDeg)));
   return next;
 }
@@ -366,22 +446,29 @@ function createDefaultStages(primaryDpi: number): DpiStage[] {
   ];
 }
 
-function ensureFiveStages(stages: DpiStage[] | undefined, fallbackStages: DpiStage[]): DpiStage[] {
+function ensureStages(
+  stages: DpiStage[] | undefined,
+  fallbackStages: DpiStage[],
+  minCount: number = 5
+): DpiStage[] {
+  const targetMin = Math.min(6, Math.max(5, minCount));
   if (!Array.isArray(stages) || stages.length === 0) {
     return fallbackStages;
   }
-  if (stages.length >= 5) {
-    return stages.slice(0, 5);
-  }
-  const merged = [...stages];
-  for (let i = merged.length; i < 5; i++) {
+  const merged = stages.slice(0, 6);
+  const extraDefaults: DpiStage[] = [
+    { id: 5, x: 6400, y: 6400, color: '#F43F5E' },
+    { id: 6, x: 12800, y: 12800, color: '#A855F7' },
+  ];
+  for (let i = merged.length; i < targetMin; i++) {
     merged.push(
-      fallbackStages[i] || {
-        id: i + 1,
-        x: 6400,
-        y: 6400,
-        color: '#F43F5E',
-      }
+      fallbackStages[i] ||
+        extraDefaults[i - 4] || {
+          id: i + 1,
+          x: 6400,
+          y: 6400,
+          color: STAGE_COLOR_PRESETS[i % STAGE_COLOR_PRESETS.length],
+        }
     );
   }
   return merged;
@@ -516,8 +603,178 @@ export function getInitialHubState(): MouseHubState {
       mouseFwVersion: 'v1.24.08 (Maya Aurora)',
       dongleFwVersion: 'v1.19.02 (8K ドングル)',
       telemetryOptIn: true,
+      startupBehavior: 'collection',
+      collectionGrayOffline: true,
+      collectionHideOffline: false,
       overlay: getDefaultOverlayConfig(),
     },
+  };
+}
+
+export function getDemoHubStateForDevice(
+  deviceKind: DeviceKind,
+  baseSettings?: DeviceSettings
+): MouseHubState {
+  const base = getInitialHubState();
+  const mergedSettings: DeviceSettings = {
+    ...base.settings,
+    ...(baseSettings ?? {}),
+  };
+
+  if (deviceKind === 'wlmouse-beast-x-v2') {
+    const createWlmouseStages = (primaryDpi: number): DpiStage[] => [
+      { id: 1, x: 400, y: 400, color: '#E4E4E7' },
+      { id: 2, x: primaryDpi, y: primaryDpi, color: '#FF5500' },
+      { id: 3, x: 1600, y: 1600, color: '#38BDF8' },
+      { id: 4, x: 3200, y: 3200, color: '#A3E635' },
+      { id: 5, x: 6400, y: 6400, color: '#F43F5E' },
+      { id: 6, x: 16000, y: 16000, color: '#A855F7' },
+    ];
+    const makeProfile = (
+      id: ProfileId,
+      name: string,
+      primaryDpi: number,
+      rate: WirelessPollingRate
+    ): ProfileConfig => ({
+      ...createDefaultProfile(id, name, primaryDpi, rate),
+      stageCount: 6,
+      stages: createWlmouseStages(primaryDpi),
+      performance: {
+        pollingRateWireless: rate,
+        pollingRateWired: 4000,
+        lod: '1.0mm',
+        preciseLodMode: true,
+        debounceMs: 1,
+        angleTuneDeg: 0,
+        sleepTime: '5min',
+        hyperMode: true,
+        fps20k: id === 1,
+        motionSync: true,
+        angleSnap: false,
+        rippleControl: false,
+        buttonCombinations: true,
+      },
+    });
+    return {
+      ...base,
+      deviceSpec: DEFAULT_WLMOUSE_BEAST_X_V2_SPEC,
+      telemetry: {
+        ...base.telemetry,
+        deviceKind: 'wlmouse-beast-x-v2',
+        deviceName: 'WLMOUSE BEAST X V2',
+        vid: 0x36a7,
+        pid: 0xa887,
+        connectionMode: 'Wired',
+        dongleConnected: true,
+        wiredConnected: true,
+        batteryPercent: 67,
+        isCharging: true,
+        virtualBatteryPercent: 67.42,
+        remainingHours: 24.2,
+        remainingHoursActive: 16.5,
+        currentDrawMa: 5.4,
+        sensorPowerState: 'RUN 8K·20K',
+        batteryHealthPct: 99.1,
+        batteryHealthStatus: 'Calibrated',
+        estimatedCapacityMah: 297,
+        internalResistanceMohm: 184,
+        equivalentCycles: 4.1,
+        bmsConfidence: 'Locked',
+        estimatedChargeMinutes: 36,
+        estimatedChargeMinutesToTarget: 14,
+        chargeStatus: 'Estimating',
+        chargePauseReason: null,
+        chargeConfidencePct: 94,
+      },
+      profiles: {
+        1: makeProfile(1, 'プロファイル 1', 800, 4000),
+        2: makeProfile(2, 'プロファイル 2', 1600, 8000),
+        3: makeProfile(3, 'プロファイル 3', 3200, 2000),
+      },
+      settings: {
+        ...mergedSettings,
+        mouseFwVersion: 'v2.04.11 (BEAST X V2)',
+        dongleFwVersion: 'v2.01.04 (8K Cat Dongle)',
+      },
+    };
+  }
+
+  if (deviceKind === 'attack-shark-x11') {
+    const makeProfile = (
+      id: ProfileId,
+      name: string,
+      primaryDpi: number
+    ): ProfileConfig => ({
+      ...createDefaultProfile(id, name, primaryDpi, 1000),
+      performance: {
+        pollingRateWireless: 1000,
+        pollingRateWired: 1000,
+        lod: '1mm',
+        debounceMs: 4,
+        angleTuneDeg: 0,
+        sleepTime: '5min',
+        hyperMode: false,
+        fps20k: false,
+        motionSync: false,
+        angleSnap: false,
+        rippleControl: false,
+      },
+    });
+    return {
+      ...base,
+      deviceSpec: DEFAULT_ATTACK_SHARK_X11_SPEC,
+      telemetry: {
+        ...base.telemetry,
+        deviceKind: 'attack-shark-x11',
+        deviceName: 'ATTACK SHARK X11',
+        vid: 0x1d57,
+        pid: 0xfa60,
+        connectionMode: '2.4GHz',
+        dongleConnected: true,
+        wiredConnected: false,
+        batteryPercent: 42,
+        isCharging: false,
+        virtualBatteryPercent: 42.15,
+        remainingHours: 22.8,
+        remainingHoursActive: 16.0,
+        currentDrawMa: 3.1,
+        sensorPowerState: 'RUN',
+        batteryHealthPct: null,
+        batteryHealthStatus: 'Uncalibrated',
+        estimatedCapacityMah: 300,
+        internalResistanceMohm: 215,
+        equivalentCycles: 2.3,
+        bmsConfidence: 'Calibrating',
+        estimatedChargeMinutes: null,
+        estimatedChargeMinutesToTarget: null,
+        chargeStatus: 'Inactive',
+        chargePauseReason: null,
+        chargeConfidencePct: null,
+      },
+      profiles: {
+        1: makeProfile(1, 'プロファイル 1', 800),
+        2: makeProfile(2, 'プロファイル 2', 1600),
+        3: makeProfile(3, 'プロファイル 3', 3200),
+      },
+      settings: {
+        ...mergedSettings,
+        mouseFwVersion: 'v1.08.00 (X11)',
+        dongleFwVersion: 'v1.04.00 (2.4GHz)',
+      },
+    };
+  }
+
+  return {
+    ...base,
+    deviceSpec: DEFAULT_LAMZU_MAYA_SPEC,
+    telemetry: {
+      ...base.telemetry,
+      deviceKind: 'lamzu-maya',
+      deviceName: 'LAMZU MAYA',
+      vid: 0x3554,
+      pid: 0xf52a,
+    },
+    settings: mergedSettings,
   };
 }
 
@@ -590,14 +847,14 @@ export const mouseApi = {
             fallback: ProfileConfig
           ): ProfileConfig => {
             const rawCount = raw?.stageCount ?? fallback.stageCount;
-            const clampedCount = Math.min(5, Math.max(1, rawCount)) as 1 | 2 | 3 | 4 | 5;
+            const clampedCount = Math.min(6, Math.max(1, rawCount)) as 1 | 2 | 3 | 4 | 5 | 6;
             const rawActiveIdx = raw?.activeStageIndex ?? fallback.activeStageIndex;
             return {
               ...fallback,
               ...raw,
               stageCount: clampedCount,
               activeStageIndex: Math.min(clampedCount - 1, Math.max(0, rawActiveIdx)),
-              stages: ensureFiveStages(raw?.stages, fallback.stages),
+              stages: ensureStages(raw?.stages, fallback.stages, Math.max(5, clampedCount)),
             };
           };
 
@@ -789,6 +1046,20 @@ export const mouseApi = {
               osdEnabled: boolOrDefault(
                 parsed.settings?.osdEnabled,
                 defaults.settings.osdEnabled
+              ),
+              startupBehavior:
+                parsed.settings?.startupBehavior === 'collection' ||
+                parsed.settings?.startupBehavior === 'last_active' ||
+                parsed.settings?.startupBehavior === 'favorite'
+                  ? (parsed.settings.startupBehavior as StartupBehavior)
+                  : (defaults.settings.startupBehavior ?? 'collection'),
+              collectionGrayOffline: boolOrDefault(
+                parsed.settings?.collectionGrayOffline,
+                defaults.settings.collectionGrayOffline ?? true
+              ),
+              collectionHideOffline: boolOrDefault(
+                parsed.settings?.collectionHideOffline,
+                defaults.settings.collectionHideOffline ?? false
               ),
               overlay: normalizeOverlayConfig(parsed.settings?.overlay),
             },
@@ -1011,16 +1282,6 @@ export const mouseApi = {
     ];
   },
 
-  async setAppLanguage(lang: 'en' | 'ja'): Promise<void> {
-    if (isTauriRuntime()) {
-      try {
-        await invoke<void>('set_app_language', { lang });
-      } catch {
-        // Ignore if backend command is unavailable
-      }
-    }
-  },
-
   async checkAppUpdate(): Promise<AppUpdateInfo> {
     if (isTauriRuntime()) {
       const res = await invoke<AppUpdateInfo>('check_app_update');
@@ -1068,6 +1329,252 @@ export const mouseApi = {
     void hovered;
   },
 
+  async getCollectionState(): Promise<CollectionSnapshot> {
+    if (isTauriRuntime()) {
+      return await invoke<CollectionSnapshot>('get_collection_state');
+    }
+    return cloneDemoCollectionSnapshot();
+  },
+
+  async rescanCollectionDevices(): Promise<CollectionSnapshot> {
+    if (isTauriRuntime()) {
+      return await invoke<CollectionSnapshot>('rescan_collection_devices');
+    }
+    await new Promise((r) => setTimeout(r, 260));
+    return cloneDemoCollectionSnapshot();
+  },
+
+  async selectCollectionDevice(deviceKind: string): Promise<CollectionSnapshot> {
+    if (isTauriRuntime()) {
+      return await invoke<CollectionSnapshot>('select_collection_device', { deviceKind });
+    }
+    await new Promise((r) => setTimeout(r, 120));
+    demoCollectionState.activeDeviceKind = deviceKind;
+    demoCollectionState.inCollectionView = false;
+    demoCollectionState.devices = demoCollectionState.devices.map((d) => ({
+      ...d,
+      isActive: d.deviceKind === deviceKind,
+    }));
+    return cloneDemoCollectionSnapshot();
+  },
+
+  async returnToCollection(): Promise<CollectionSnapshot> {
+    if (isTauriRuntime()) {
+      return await invoke<CollectionSnapshot>('return_to_collection');
+    }
+    demoCollectionState.inCollectionView = true;
+    return cloneDemoCollectionSnapshot();
+  },
+
+  async setFavoriteDevice(deviceKind: string | null): Promise<CollectionSnapshot> {
+    if (isTauriRuntime()) {
+      return await invoke<CollectionSnapshot>('set_favorite_device', { deviceKind });
+    }
+    demoCollectionState.favoriteDeviceKind = deviceKind;
+    demoCollectionState.devices = demoCollectionState.devices.map((d) => ({
+      ...d,
+      isFavorite: deviceKind !== null && d.deviceKind === deviceKind,
+    }));
+    return cloneDemoCollectionSnapshot();
+  },
+
+  async addCollectionDevice(deviceKind: string): Promise<CollectionSnapshot> {
+    if (isTauriRuntime()) {
+      return await invoke<CollectionSnapshot>('add_collection_device', { deviceKind });
+    }
+    const exists = demoCollectionState.devices.some((d) => d.deviceKind === deviceKind);
+    if (!exists) {
+      const cat = DEMO_DEVICE_CATALOG.find((c) => c.deviceKind === deviceKind);
+      if (cat) {
+        demoCollectionState.devices = [
+          ...demoCollectionState.devices,
+          {
+            deviceKind: cat.deviceKind,
+            displayName: cat.displayName,
+            brand: cat.brand,
+            imageUrl: cat.imageUrl,
+            customImageDataUrl: null,
+            online: false,
+            connectionMode: null,
+            batteryPercent: null,
+            virtualBatteryPercent: null,
+            isCharging: false,
+            isFavorite: false,
+            isActive: false,
+            sensor: cat.sensor,
+            maxDpi: cat.maxDpi,
+            maxPollingHzWireless: cat.maxPollingHzWireless,
+          },
+        ];
+      }
+    }
+    return cloneDemoCollectionSnapshot();
+  },
+
+  async removeCollectionDevice(deviceKind: string): Promise<CollectionSnapshot> {
+    if (isTauriRuntime()) {
+      return await invoke<CollectionSnapshot>('remove_collection_device', { deviceKind });
+    }
+    demoCollectionState.devices = demoCollectionState.devices.filter(
+      (d) => d.deviceKind !== deviceKind
+    );
+    if (demoCollectionState.favoriteDeviceKind === deviceKind) {
+      demoCollectionState.favoriteDeviceKind = null;
+    }
+    if (demoCollectionState.activeDeviceKind === deviceKind) {
+      demoCollectionState.activeDeviceKind =
+        demoCollectionState.devices.find((d) => d.online)?.deviceKind ?? null;
+    }
+    return cloneDemoCollectionSnapshot();
+  },
+
+  async pickCollectionDeviceImage(deviceKind: string): Promise<CollectionSnapshot | null> {
+    if (isTauriRuntime()) {
+      return await invoke<CollectionSnapshot | null>('pick_collection_device_image', {
+        deviceKind,
+      });
+    }
+    if (typeof document === 'undefined') return null;
+    return await new Promise<CollectionSnapshot | null>((resolve) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/png,image/jpeg,image/webp,image/svg+xml';
+      let settled = false;
+      const finish = (val: CollectionSnapshot | null) => {
+        if (settled) return;
+        settled = true;
+        resolve(val);
+      };
+      input.onchange = () => {
+        const file = input.files?.[0];
+        if (!file) {
+          finish(null);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = typeof reader.result === 'string' ? reader.result : null;
+          if (!dataUrl) {
+            finish(null);
+            return;
+          }
+          demoCollectionState.devices = demoCollectionState.devices.map((d) =>
+            d.deviceKind === deviceKind ? { ...d, customImageDataUrl: dataUrl } : d
+          );
+          finish(cloneDemoCollectionSnapshot());
+        };
+        reader.onerror = () => finish(null);
+        reader.readAsDataURL(file);
+      };
+      input.oncancel = () => finish(null);
+      input.click();
+    });
+  },
+
+  async clearCollectionDeviceImage(deviceKind: string): Promise<CollectionSnapshot> {
+    if (isTauriRuntime()) {
+      return await invoke<CollectionSnapshot>('clear_collection_device_image', { deviceKind });
+    }
+    const defaultImg = DEMO_DEVICE_CATALOG.find((c) => c.deviceKind === deviceKind)?.imageUrl;
+    demoCollectionState.devices = demoCollectionState.devices.map((d) =>
+      d.deviceKind === deviceKind
+        ? {
+            ...d,
+            customImageDataUrl: null,
+            presetImageUrl: null,
+            hasCustomImage: false,
+            imageUrl: defaultImg ?? d.imageUrl,
+          }
+        : d
+    );
+    return cloneDemoCollectionSnapshot();
+  },
+
+  async setCollectionDevicePresetImage(
+    deviceKind: string,
+    eid: number | null | undefined,
+    presetImageUrl: string | null
+  ): Promise<CollectionSnapshot> {
+    if (isTauriRuntime()) {
+      return await invoke<CollectionSnapshot>('set_collection_device_preset_image', {
+        deviceKind,
+        eid: eid ?? null,
+        presetImageUrl,
+      });
+    }
+    const defaultImg = DEMO_DEVICE_CATALOG.find((c) => c.deviceKind === deviceKind)?.imageUrl;
+    demoCollectionState.devices = demoCollectionState.devices.map((d) => {
+      const matches =
+        d.deviceKind === deviceKind && (eid == null || d.eid == null || d.eid === eid);
+      if (!matches) return d;
+      return {
+        ...d,
+        presetImageUrl,
+        imageUrl: presetImageUrl ?? defaultImg ?? d.imageUrl,
+        hasCustomImage: Boolean(d.customImageDataUrl || presetImageUrl),
+      };
+    });
+    return cloneDemoCollectionSnapshot();
+  },
+
+  async loadColorPresets(): Promise<Record<string, ColorPresetItem[]>> {
+    if (colorPresetsCache) return colorPresetsCache;
+    if (colorPresetsInFlight) return colorPresetsInFlight;
+
+    const REMOTE_PREFIX = 'https://mouse-deck.dr3ko.workers.dev/mouse-images/';
+    const urls = isTauriRuntime()
+      ? [`${REMOTE_PREFIX}color-presets.json`, '/mouse-images/color-presets.json']
+      : ['/mouse-images/color-presets.json'];
+
+    colorPresetsInFlight = (async () => {
+      for (const url of urls) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const raw = (await res.json()) as Record<string, ColorPresetItem[]>;
+          if (raw && typeof raw === 'object') {
+            if (!isTauriRuntime()) {
+              // In browser / local preview, use same-origin relative path for official WebPs
+              const normalized: Record<string, ColorPresetItem[]> = {};
+              for (const [k, list] of Object.entries(raw)) {
+                if (!Array.isArray(list)) continue;
+                normalized[k] = list.map((item) => ({
+                  ...item,
+                  imageUrl: item.imageUrl.startsWith(REMOTE_PREFIX)
+                    ? `/mouse-images/${item.imageUrl.slice(REMOTE_PREFIX.length)}`
+                    : item.imageUrl,
+                }));
+              }
+              colorPresetsCache = normalized;
+              return normalized;
+            }
+            colorPresetsCache = raw;
+            return raw;
+          }
+        } catch {
+          // Try next fallback URL
+        }
+      }
+      return {};
+    })();
+
+    try {
+      return await colorPresetsInFlight;
+    } finally {
+      colorPresetsInFlight = null;
+    }
+  },
+
+  async setAppLanguage(lang: 'en' | 'ja'): Promise<void> {
+    if (isTauriRuntime()) {
+      try {
+        await invoke<void>('set_app_language', { lang });
+      } catch {
+        // Ignore if backend command is unavailable
+      }
+    }
+  },
+
   async disconnectDevice(): Promise<void> {
     if (isTauriRuntime()) {
       try {
@@ -1091,5 +1598,161 @@ export const mouseApi = {
   },
 };
 
+const DEMO_DEVICE_CATALOG: SupportedDeviceCatalogItem[] = [
+  {
+    deviceKind: 'lamzu-maya',
+    displayName: 'LAMZU MAYA',
+    brand: 'LAMZU',
+    imageUrl: '/mouse-images/lamzu-maya.webp',
+    sensor: 'PAW3950',
+    maxDpi: 30000,
+    maxPollingHzWireless: 8000,
+  },
+  {
+    deviceKind: 'lamzu-maya-x',
+    displayName: 'LAMZU MAYA X',
+    brand: 'LAMZU',
+    imageUrl: '/mouse-images/lamzu-maya-x.webp',
+    sensor: 'PAW3950',
+    maxDpi: 30000,
+    maxPollingHzWireless: 8000,
+  },
+  {
+    deviceKind: 'lamzu-atlantis-mini-champion',
+    displayName: 'LAMZU ATLANTIS MINI CHAMPION',
+    brand: 'LAMZU',
+    imageUrl: '/mouse-images/lamzu-atlantis-mini-champion.webp',
+    sensor: 'PAW3950',
+    maxDpi: 30000,
+    maxPollingHzWireless: 8000,
+  },
+  {
+    deviceKind: 'wlmouse-beast-x-v2',
+    displayName: 'WLMOUSE BEAST X V2',
+    brand: 'WLMOUSE',
+    imageUrl: '/mouse-images/wlmouse-beast-x-v2.webp',
+    sensor: 'PAW3955HS',
+    maxDpi: 50000,
+    maxPollingHzWireless: 8000,
+  },
+  {
+    deviceKind: 'wlmouse-beast-mini-pro',
+    displayName: 'WLMOUSE BEAST X MINI PRO',
+    brand: 'WLMOUSE',
+    imageUrl: '/mouse-images/wlmouse-beast-mini-pro.webp',
+    sensor: 'PAW3950HS',
+    maxDpi: 30000,
+    maxPollingHzWireless: 8000,
+  },
+  {
+    deviceKind: 'wlmouse-strider',
+    displayName: 'WLMOUSE STRIDER',
+    brand: 'WLMOUSE',
+    imageUrl: '/mouse-images/wlmouse-strider.webp',
+    sensor: 'PAW3950HS',
+    maxDpi: 30000,
+    maxPollingHzWireless: 8000,
+  },
+  {
+    deviceKind: 'wlmouse-beast-g',
+    displayName: 'WLMOUSE BEAST G',
+    brand: 'WLMOUSE',
+    imageUrl: '/mouse-images/wlmouse-beast-g.webp',
+    sensor: 'PAW3950HS',
+    maxDpi: 30000,
+    maxPollingHzWireless: 8000,
+  },
+  {
+    deviceKind: 'attack-shark-x11',
+    displayName: 'Attack Shark X11',
+    brand: 'Attack Shark',
+    imageUrl: '/mouse-images/attack-shark-x11.webp',
+    sensor: 'PAW3311',
+    maxDpi: 22000,
+    maxPollingHzWireless: 1000,
+  },
+];
+
+const demoCollectionState: {
+  devices: CollectionDeviceView[];
+  activeDeviceKind: DeviceKind | null;
+  favoriteDeviceKind: DeviceKind | null;
+  inCollectionView: boolean;
+} = {
+  devices: [
+    {
+      deviceKind: 'lamzu-maya',
+      displayName: 'LAMZU MAYA',
+      brand: 'LAMZU',
+      imageUrl: '/mouse-images/lamzu-maya.webp',
+      customImageDataUrl: null,
+      online: true,
+      connectionMode: '2.4GHz',
+      batteryPercent: 84,
+      virtualBatteryPercent: 84.0,
+      isCharging: false,
+      isFavorite: true,
+      isActive: true,
+      sensor: 'PAW3950',
+      maxDpi: 30000,
+      maxPollingHzWireless: 8000,
+    },
+    {
+      deviceKind: 'wlmouse-beast-x-v2',
+      displayName: 'WLMOUSE BEAST X V2',
+      brand: 'WLMOUSE',
+      imageUrl: '/mouse-images/wlmouse-beast-x-v2.webp',
+      customImageDataUrl: null,
+      online: true,
+      connectionMode: 'Wired',
+      batteryPercent: 67,
+      virtualBatteryPercent: 67.42,
+      isCharging: true,
+      isFavorite: false,
+      isActive: false,
+      sensor: 'PAW3955HS',
+      maxDpi: 50000,
+      maxPollingHzWireless: 8000,
+    },
+    {
+      deviceKind: 'attack-shark-x11',
+      displayName: 'Attack Shark X11',
+      brand: 'Attack Shark',
+      imageUrl: '/mouse-images/attack-shark-x11.webp',
+      customImageDataUrl: null,
+      online: false,
+      connectionMode: null,
+      batteryPercent: 42,
+      virtualBatteryPercent: 42.15,
+      isCharging: false,
+      isFavorite: false,
+      isActive: false,
+      sensor: 'PAW3311',
+      maxDpi: 22000,
+      maxPollingHzWireless: 1000,
+    },
+  ],
+  activeDeviceKind: 'lamzu-maya',
+  favoriteDeviceKind: 'lamzu-maya',
+  inCollectionView: true,
+};
+
+function cloneDemoCollectionSnapshot(): CollectionSnapshot {
+  const registeredKinds = new Set(demoCollectionState.devices.map((d) => d.deviceKind));
+  return {
+    devices: demoCollectionState.devices.map((d) => ({ ...d })),
+    activeDeviceKind: demoCollectionState.activeDeviceKind,
+    favoriteDeviceKind: demoCollectionState.favoriteDeviceKind,
+    inCollectionView: demoCollectionState.inCollectionView,
+    catalog: DEMO_DEVICE_CATALOG.map((item) => ({
+      ...item,
+      inCollection: registeredKinds.has(item.deviceKind),
+    })),
+  };
+}
+
 const DEFAULT_BMS_LOG_DIR = 'C:\\Users\\Public\\AppData\\Local\\LAMZU\\MayaDeck\\logs';
 let mockBmsLogDir = DEFAULT_BMS_LOG_DIR;
+let colorPresetsCache: Record<string, ColorPresetItem[]> | null = null;
+let colorPresetsInFlight: Promise<Record<string, ColorPresetItem[]>> | null = null;
+

@@ -6,6 +6,7 @@ import {
   MouseTelemetry,
   ProfileConfig,
   ProfileId,
+  StartupBehavior,
 } from '../types/mouse';
 import { APP_VERSION, AppUpdateInfo, isTauriRuntime, mouseApi } from '../services/mouseApi';
 import { extractLocalizedReleaseNotes } from '../utils/releaseNotes';
@@ -43,6 +44,7 @@ interface SettingsViewProps {
     >
   ) => void;
   onFactoryReset: () => Promise<void>;
+  onReturnToCollection?: () => void;
   onDisconnectToGate?: () => void;
   onOpenWelcome?: () => void;
   onOpenGuide?: () => void;
@@ -181,6 +183,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onUpdateSettings,
   onUpdateTelemetryHardware,
   onFactoryReset,
+  onReturnToCollection,
   onDisconnectToGate,
   onOpenWelcome,
   onOpenGuide,
@@ -229,25 +232,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   // Maintenance modals & inline confirmation
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
-  const [showDisconnectModal, setShowDisconnectModal] = useState<boolean>(false);
   const [lockedFeatureName, setLockedFeatureName] = useState<string | null>(null);
   const [sohResetStep, setSohResetStep] = useState<
     'idle' | 'confirm' | 'resetting' | 'done' | 'error'
   >('idle');
 
   useEffect(() => {
-    if (!showDisconnectModal && !lockedFeatureName) return;
+    if (!lockedFeatureName) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (lockedFeatureName) setLockedFeatureName(null);
-        if (showDisconnectModal) setShowDisconnectModal(false);
+        setLockedFeatureName(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [showDisconnectModal, lockedFeatureName]);
+  }, [lockedFeatureName]);
 
   const openWindowsOnlyModal = (featureLabel: string) => {
     setLockedFeatureName(featureLabel);
@@ -510,6 +511,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const isAutoStartExpanded = settings.autoStart && autoStartOpen;
   const isTaskbarExpanded = taskbarMasterEnabled && taskbarOpen;
   const connectedMouseName = deviceSpec?.displayName || telemetry.deviceName;
+  const currentStartupBehavior: StartupBehavior = settings.startupBehavior ?? 'collection';
+  const collectionGrayOfflineEnabled = settings.collectionGrayOffline !== false;
+  const collectionHideOfflineEnabled = settings.collectionHideOffline === true;
+  const handleBackToCollection = onReturnToCollection ?? onDisconnectToGate;
 
   return (
     <section className="py-10 xl:py-12 space-y-12 xl:space-y-14">
@@ -736,6 +741,111 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 </motion.div>
               )}
             </AnimatePresence>
+          </div>
+        </div>
+      </div>
+
+      {/* 1.5. コレクション・起動 (Collection & Startup) */}
+      <div
+        data-testid="settings-section-collection"
+        className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-start"
+      >
+        <div className="lg:col-span-4 xl:col-span-3 pt-1">
+          <h2 className="text-base font-medium text-[#F4F4F6]">
+            {t.settings.sectionCollection}
+          </h2>
+        </div>
+
+        <div className="lg:col-span-8 xl:col-span-9 divide-y divide-white/[0.08]">
+          {/* 起動時の画面 */}
+          <div className="pt-1 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <span className="text-base font-medium text-[#F4F4F6]">
+                {t.settings.startupBehaviorTitle}
+              </span>
+              <HelpTooltip
+                text={t.settings.help.startupBehavior}
+                label={t.settings.startupBehaviorTitle}
+              />
+            </div>
+
+            <div
+              role="radiogroup"
+              aria-label={t.settings.startupBehaviorTitle}
+              className="inline-flex flex-wrap items-center gap-5 text-xs font-medium shrink-0"
+            >
+              {(['collection', 'last_active', 'favorite'] as const).map((behavior) => {
+                const selected = currentStartupBehavior === behavior;
+                return (
+                  <button
+                    key={behavior}
+                    type="button"
+                    role="radio"
+                    data-testid={`startup-behavior-${behavior}`}
+                    aria-checked={selected}
+                    onClick={() => onUpdateSettings({ startupBehavior: behavior })}
+                    className={`relative py-1.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
+                      selected ? 'text-[#FF5500]' : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                    }`}
+                  >
+                    {t.settings.startupBehaviorOptions[behavior]}
+                    {selected && (
+                      <motion.span
+                        layoutId="settings-startup-behavior-indicator"
+                        transition={{ type: 'spring', stiffness: 440, damping: 36 }}
+                        className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#FF5500] pointer-events-none"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* オフラインのマウスをグレー表示 */}
+          <div className="py-5 flex items-center justify-between gap-8">
+            <div className="flex items-center gap-2">
+              <span className="text-base font-medium text-[#F4F4F6]">
+                {t.settings.collectionGrayOfflineTitle}
+              </span>
+              <HelpTooltip
+                text={t.settings.help.collectionGrayOffline}
+                label={t.settings.collectionGrayOfflineTitle}
+              />
+            </div>
+            <SwitchControl
+              checked={collectionGrayOfflineEnabled}
+              label={t.settings.collectionGrayOfflineTitle}
+              onLabel={t.common.on}
+              offLabel={t.common.off}
+              onToggle={() =>
+                onUpdateSettings({ collectionGrayOffline: !collectionGrayOfflineEnabled })
+              }
+              testId="collection-gray-offline-switch"
+            />
+          </div>
+
+          {/* オフラインのマウスを非表示 */}
+          <div className="py-5 flex items-center justify-between gap-8">
+            <div className="flex items-center gap-2">
+              <span className="text-base font-medium text-[#F4F4F6]">
+                {t.settings.collectionHideOfflineTitle}
+              </span>
+              <HelpTooltip
+                text={t.settings.help.collectionHideOffline}
+                label={t.settings.collectionHideOfflineTitle}
+              />
+            </div>
+            <SwitchControl
+              checked={collectionHideOfflineEnabled}
+              label={t.settings.collectionHideOfflineTitle}
+              onLabel={t.common.on}
+              offLabel={t.common.off}
+              onToggle={() =>
+                onUpdateSettings({ collectionHideOffline: !collectionHideOfflineEnabled })
+              }
+              testId="collection-hide-offline-switch"
+            />
           </div>
         </div>
       </div>
@@ -1634,24 +1744,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </AnimatePresence>
           </div>
 
-          {/* マウス接続の解除（接続待機画面へ戻る） */}
-          {typeof onDisconnectToGate === 'function' && (
+          {/* コレクションに戻る（旧・マウス接続の解除を置換） */}
+          {typeof handleBackToCollection === 'function' && (
             <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="text-base font-medium text-[#F4F4F6]">
-                  {t.settings.disconnectMouseTitle}
+                  {t.settings.backToCollectionTitle}
                 </div>
                 <p className="mt-1 text-xs text-[#8E8E96] max-w-[56ch] leading-relaxed">
-                  {t.settings.disconnectMouseDesc}
+                  {t.settings.backToCollectionDesc}
                 </p>
               </div>
               <button
                 type="button"
-                data-testid="settings-disconnect-to-gate-btn"
-                onClick={() => setShowDisconnectModal(true)}
-                className="w-[144px] py-2 text-center border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-xs text-[#F4F4F6] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+                data-testid="settings-back-to-collection-btn"
+                onClick={handleBackToCollection}
+                className="w-[156px] py-2 text-center border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-xs text-[#F4F4F6] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
               >
-                {t.settings.disconnectMouseButton}
+                {t.settings.backToCollectionButton}
               </button>
             </div>
           )}
@@ -1761,8 +1871,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => {
-                          e.preventDefault();
-                          void mouseApi.openExternalUrl(DEVELOPER_X_URL);
+                          if (isTauriRuntime()) {
+                            e.preventDefault();
+                            void mouseApi.openExternalUrl(DEVELOPER_X_URL);
+                          }
                         }}
                         className="inline-flex items-center gap-1.5 text-xs font-mono text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
                       >
@@ -1978,71 +2090,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 >
                   {t.settings.resetDialog.confirm}
                 </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* マウス接続解除 確認モーダル */}
-      <AnimatePresence>
-        {showDisconnectModal && (
-          <motion.div
-            key="disconnect-confirm-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="disconnect-dialog-title"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-            onClick={() => setShowDisconnectModal(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6"
-          >
-            <motion.div
-              data-testid="settings-disconnect-confirm-modal"
-              initial={{ opacity: 0, scale: 0.96, y: 8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 6 }}
-              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[440px] bg-[#18181B] border border-white/[0.1] shadow-2xl overflow-hidden"
-            >
-              <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
-              <div className="p-6 space-y-5">
-                <div className="space-y-2">
-                  <h3
-                    id="disconnect-dialog-title"
-                    className="text-base font-bold tracking-[-0.015em] text-[#F4F4F6]"
-                  >
-                    {t.settings.disconnectDialog.title}
-                  </h3>
-                  <p className="text-xs text-[#A1A1AA] leading-relaxed">
-                    {t.settings.disconnectDialog.body}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-white/[0.08]">
-                  <button
-                    type="button"
-                    data-testid="settings-disconnect-cancel-btn"
-                    onClick={() => setShowDisconnectModal(false)}
-                    className="px-4 py-2 border border-white/[0.12] hover:border-white/25 hover:bg-white/[0.04] text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
-                  >
-                    {t.settings.disconnectDialog.cancel}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="settings-disconnect-confirm-btn"
-                    onClick={() => {
-                      setShowDisconnectModal(false);
-                      onDisconnectToGate?.();
-                    }}
-                    className="px-4 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-xs font-medium text-white active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
-                  >
-                    {t.settings.disconnectDialog.confirm}
-                  </button>
-                </div>
               </div>
             </motion.div>
           </motion.div>

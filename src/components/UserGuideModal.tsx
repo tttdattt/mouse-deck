@@ -75,7 +75,7 @@ function buildGuideContent(lang: Language, spec: MouseSpec): GuideLocaleContent 
   const minDpi = spec.minDpi ?? 50;
   const maxDpi = spec.maxDpi;
   const dpiStep = spec.dpiStep > 0 ? spec.dpiStep : 50;
-  const maxDpiStages = Math.min(5, Math.max(1, spec.maxDpiStages ?? 5));
+  const maxDpiStages = Math.min(6, Math.max(1, spec.maxDpiStages ?? 5));
   const profileCount = Math.min(3, Math.max(1, spec.profileCount ?? 3));
   const macroSlots = spec.onboardMacroSlots ?? (spec.supportsOnboardMacros === false ? 0 : 30);
   const debounceMinMs = spec.debounceMinMs ?? 0;
@@ -216,6 +216,16 @@ function buildGuideContent(lang: Language, spec: MouseSpec): GuideLocaleContent 
         ? spec.lodOptions.join(' / ')
         : '0.7mm / 1mm / 2mm';
     featureBullets.push(ug.featureLabels.lod(lodList));
+  }
+  if (spec.supportsPreciseLod) {
+    const preciseList =
+      spec.preciseLodOptions && spec.preciseLodOptions.length > 0
+        ? `${spec.preciseLodOptions[0]}–${spec.preciseLodOptions[spec.preciseLodOptions.length - 1]}`
+        : '0.7mm–1.7mm';
+    featureBullets.push(ug.featureLabels.preciseLod(preciseList));
+  }
+  if (spec.supportsButtonCombinations) {
+    featureBullets.push(ug.featureLabels.buttonCombinations);
   }
   if (spec.supportsMotionSync) {
     featureBullets.push(ug.featureLabels.motionSync);

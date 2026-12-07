@@ -86,6 +86,7 @@ function inferBrand(id: string, displayName: string, explicitBrand?: unknown): s
   const lowId = id.toLowerCase();
   const upName = displayName.trim().toUpperCase();
   if (lowId.startsWith('lamzu-') || upName.startsWith('LAMZU ')) return 'LAMZU';
+  if (lowId.startsWith('wlmouse-') || upName.startsWith('WLMOUSE ')) return 'WLMOUSE';
   if (lowId.startsWith('attack-shark-') || upName.startsWith('ATTACK SHARK ')) return 'Attack Shark';
   const firstToken = displayName.trim().split(/\s+/)[0];
   return firstToken || 'Other';

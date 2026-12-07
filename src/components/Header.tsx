@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { LayoutGrid } from 'lucide-react';
 import { MouseSpec, MouseTelemetry, ProfileId, SaveStatus, TabId } from '../types/mouse';
 import { isTauriRuntime, resolveDeviceSpec } from '../services/mouseApi';
 import { formatRemainingHours } from '../utils/formatTime';
@@ -15,6 +16,7 @@ interface HeaderProps {
   savePulseKey: number;
   onSelectTab: (tab: TabId) => void;
   onSelectProfile: (profileId: ProfileId) => void;
+  onReturnToCollection?: () => void;
   onToggleDongleConnected?: () => void;
   onCycleSaveStatusPreview?: () => void;
   hasSettingsUpdateBadge?: boolean;
@@ -53,6 +55,7 @@ export const Header: React.FC<HeaderProps> = ({
   savePulseKey,
   onSelectTab,
   onSelectProfile,
+  onReturnToCollection,
   onToggleDongleConnected,
   onCycleSaveStatusPreview,
   hasSettingsUpdateBadge = false,
@@ -197,8 +200,24 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm sticky top-0 z-30">
       {/* 非全画面ウィンドウ（960px〜1200px）でも要素同士が絶対に重ならない flex justify-between レイアウト */}
       <div className="w-full px-6 h-16 flex items-center justify-between gap-4">
-        {/* Zone 1 (左グループ): デバイス名・表示専用接続状態・表示専用バッテリータンク＆残量 */}
+        {/* Zone 1 (左グループ): コレクション復帰・デバイス名・表示専用接続状態・表示専用バッテリータンク＆残量 */}
         <div className="flex items-center gap-3 whitespace-nowrap min-w-0 shrink-0">
+          {typeof onReturnToCollection === 'function' && (
+            <>
+              <button
+                type="button"
+                data-testid="header-back-to-collection-btn"
+                onClick={onReturnToCollection}
+                title={t.header.backToCollection}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-white/[0.12] hover:border-[#FF5500] text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+              >
+                <LayoutGrid className="w-3.5 h-3.5 shrink-0 text-[#FF5500]" strokeWidth={1.75} />
+                <span className="hidden sm:inline">{t.header.backToCollection}</span>
+              </button>
+              <span className="h-4 w-px bg-white/[0.1] shrink-0" aria-hidden="true" />
+            </>
+          )}
+
           {canToggleDongle ? (
             <motion.button
               layout="position"
@@ -206,7 +225,7 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onToggleDongleConnected}
               title={`${displayDeviceName} — ${t.header.simulateDongleTitle}`}
-              className="text-left text-base lg:text-lg font-bold tracking-tight text-[#F4F4F6] hover:text-white transition-colors duration-150 shrink-0 truncate max-w-[260px] xl:max-w-[340px] cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+              className="text-left text-base lg:text-lg font-bold tracking-tight text-[#F4F4F6] hover:text-white transition-colors duration-150 shrink-0 truncate max-w-[190px] xl:max-w-[270px] cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
               {displayDeviceName}
             </motion.button>
@@ -215,7 +234,7 @@ export const Header: React.FC<HeaderProps> = ({
               layout="position"
               transition={{ type: 'spring', stiffness: 420, damping: 34 }}
               title={displayDeviceName}
-              className="text-left text-base lg:text-lg font-bold tracking-tight text-[#F4F4F6] shrink-0 truncate max-w-[260px] xl:max-w-[340px] select-none cursor-default"
+              className="text-left text-base lg:text-lg font-bold tracking-tight text-[#F4F4F6] shrink-0 truncate max-w-[190px] xl:max-w-[270px] select-none cursor-default"
             >
               {displayDeviceName}
             </motion.span>

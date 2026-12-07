@@ -777,7 +777,7 @@ impl X11HidClient {
             if expected == actual {
                 let sleep_min = (raw[9].clamp(1, 60) as f64) * 0.5;
                 sleep_sec = (sleep_min * 60.0).round() as u16;
-                debounce_ms = snap_x11_debounce(raw[10].saturating_mul(2)).min(15);
+                debounce_ms = snap_x11_debounce(raw[10].saturating_mul(2)).min(50);
             }
         }
 
@@ -794,6 +794,8 @@ impl X11HidClient {
                 polling_rate_wireless: hz,
                 polling_rate_wired: hz,
                 lod: "1mm".to_string(),
+                precise_lod_mode: None,
+                button_combinations: None,
                 debounce_ms,
                 angle_tune_deg: 0,
                 sleep_time: sleep_sec_to_label(sleep_sec),

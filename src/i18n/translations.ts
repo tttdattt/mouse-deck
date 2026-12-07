@@ -63,6 +63,7 @@ export interface Translations {
     exitDemo: string;
     downloadApp: string;
     backToSite: string;
+    backToCollection: string;
   };
   connectionGate: {
     brand: string;
@@ -99,6 +100,78 @@ export interface Translations {
       backBtn: string;
     };
   };
+  collection: {
+    title: string;
+    subtitle: string;
+    demoBanner: string;
+    rescanBtn: string;
+    rescanningBtn: string;
+    addDeviceBtn: string;
+    onlineCount: (online: number, total: number) => string;
+    statusOnlineWireless: string;
+    statusOnlineWired: string;
+    statusCharging: string;
+    statusOffline: string;
+    batteryUnknown: string;
+    activeLabel: string;
+    favoriteAria: string;
+    menuAria: (name: string) => string;
+    menuSetFavorite: string;
+    menuUnsetFavorite: string;
+    menuChoosePresetColor: string;
+    menuChangeImage: string;
+    menuResetImage: string;
+    menuRemove: string;
+    allHiddenNotice: string;
+    allHiddenSub: string;
+    emptyTitle: string;
+    emptySub: string;
+    switchDialog: {
+      kicker: string;
+      title: string;
+      body: (name: string) => string;
+      confirm: string;
+      cancel: string;
+    };
+    offlineDialog: {
+      kicker: string;
+      title: (name: string) => string;
+      body: string;
+      waitingHint: string;
+      connectedReady: string;
+      switchNowBtn: string;
+      rescanBtn: string;
+      cancel: string;
+    };
+    removeDialog: {
+      kicker: string;
+      title: string;
+      body: (name: string) => string;
+      confirm: string;
+      cancel: string;
+    };
+    addDialog: {
+      kicker: string;
+      title: string;
+      subtitle: string;
+      searchPlaceholder: string;
+      allBrands: string;
+      addedLabel: string;
+      addBtn: string;
+      noMatches: string;
+      close: string;
+    };
+    colorPresetDialog: {
+      kicker: string;
+      title: (name: string) => string;
+      subtitle: string;
+      searchPlaceholder: string;
+      countLabel: (count: number) => string;
+      noMatches: string;
+      resetDefaultBtn: string;
+      close: string;
+    };
+  };
   home: {
     batteryOverview: string;
     batteryDetailsLink: string;
@@ -117,6 +190,7 @@ export interface Translations {
     xAxis: string;
     yAxis: string;
     stageCountTitle: string;
+    stageCountTitleMax: (max: number) => string;
     stageCountAria: string;
     stageCountOptionAria: (count: number) => string;
     xyIndependentTitle: string;
@@ -143,6 +217,9 @@ export interface Translations {
     lod: string;
     lodSub: string;
     lodAria: string;
+    lodModeStandard: string;
+    lodModePrecise: string;
+    preciseLodAria: string;
     debounce: string;
     debounceAria: string;
     angleTune: string;
@@ -156,7 +233,11 @@ export interface Translations {
       '1min': string;
       '5min': string;
       '10min': string;
+      '15min': string;
+      '20min': string;
+      '25min': string;
       '30min': string;
+      'Off': string;
     };
     sensorSectionKicker: string;
     sensorSectionTitle: string;
@@ -168,6 +249,7 @@ export interface Translations {
     motionSync: string;
     angleSnap: string;
     rippleControl: string;
+    buttonCombinations: string;
     hyperDialog: {
       kicker: string;
       title: string;
@@ -177,6 +259,7 @@ export interface Translations {
     help: {
       pollingRate: string;
       lod: string;
+      preciseLod: string;
       debounce: string;
       angleTune: string;
       sleepTime: string;
@@ -186,6 +269,7 @@ export interface Translations {
       motionSync: string;
       angleSnap: string;
       rippleControl: string;
+      buttonCombinations: string;
     };
   };
   battery: {
@@ -432,12 +516,24 @@ export interface Translations {
   };
   settings: {
     sectionGeneral: string;
+    sectionCollection: string;
     sectionDisplay: string;
     sectionNotifications: string;
     sectionSystem: string;
     languageTitle: string;
     languageJa: string;
     languageEn: string;
+    startupBehaviorTitle: string;
+    startupBehaviorOptions: {
+      collection: string;
+      last_active: string;
+      favorite: string;
+    };
+    collectionGrayOfflineTitle: string;
+    collectionHideOfflineTitle: string;
+    backToCollectionTitle: string;
+    backToCollectionDesc: string;
+    backToCollectionButton: string;
     guidesTitle: string;
     quickGuideButton: string;
     userGuideButton: string;
@@ -538,6 +634,9 @@ export interface Translations {
       telemetryOptIn: string;
       sohReset: string;
       factoryReset: string;
+      startupBehavior: string;
+      collectionGrayOffline: string;
+      collectionHideOffline: string;
     };
   };
   overlay: {
@@ -754,12 +853,14 @@ export interface Translations {
       deviceDockBody: string;
       featureLabels: {
         lod: (options: string) => string;
+        preciseLod: (options: string) => string;
         motionSync: string;
         angleTune: string;
         rippleControl: string;
         angleSnap: string;
         hyperMode: string;
         fps20k: string;
+        buttonCombinations: string;
         xyIndependent: string;
         soh: string;
         bottomDpi: string;
@@ -928,6 +1029,7 @@ export const translations: Record<Language, Translations> = {
       exitDemo: 'デモ終了・接続へ',
       downloadApp: 'Windows 版をダウンロード',
       backToSite: 'サイトへ戻る',
+      backToCollection: 'コレクション',
     },
     connectionGate: {
       brand: 'MOUSE DECK',
@@ -966,6 +1068,79 @@ export const translations: Record<Language, Translations> = {
         backBtn: '戻る',
       },
     },
+    collection: {
+      title: 'マイマウスコレクション',
+      subtitle: '登録済みのマウスから操作するデバイスを選択',
+      demoBanner: 'Web ライブデモ · 3 ブランドのマウスを切り替えて全機能を体験できます',
+      rescanBtn: '再スキャン',
+      rescanningBtn: 'スキャン中...',
+      addDeviceBtn: 'デバイスを追加',
+      onlineCount: (online, total) => `${online} / ${total} オンライン`,
+      statusOnlineWireless: 'オンライン · 2.4GHz',
+      statusOnlineWired: 'オンライン · 有線',
+      statusCharging: '充電中',
+      statusOffline: 'オフライン',
+      batteryUnknown: '--%',
+      activeLabel: '選択中',
+      favoriteAria: 'お気に入りマウス',
+      menuAria: (name) => `${name} のメニューを開く`,
+      menuSetFavorite: 'お気に入りに設定',
+      menuUnsetFavorite: 'お気に入りを解除',
+      menuChoosePresetColor: '公式カラー・コラボを選択',
+      menuChangeImage: '画像を変更',
+      menuResetImage: '画像を初期状態に戻す',
+      menuRemove: 'コレクションから削除',
+      allHiddenNotice: 'オフラインのマウスが非表示になっています',
+      allHiddenSub: 'マウスを接続するか、「設定」または再スキャンから確認してください。',
+      emptyTitle: 'まだマウスが登録されていません',
+      emptySub: '対応マウスを接続すると自動でコレクションに追加されます。',
+      switchDialog: {
+        kicker: 'デバイス切替',
+        title: 'このマウスに切り替えますか？',
+        body: (name) => `${name} の設定画面へ切り替えます。`,
+        confirm: 'はい、切り替える',
+        cancel: 'キャンセル',
+      },
+      offlineDialog: {
+        kicker: 'オフラインデバイス',
+        title: (name) => `${name} はオフラインです`,
+        body: '現在接続されていません。USB ケーブルまたは 2.4GHz レシーバーを接続してください。',
+        waitingHint: '接続を自動で検知しています...',
+        connectedReady: '接続を検出しました。設定画面へ切り替えられます。',
+        switchNowBtn: 'このマウスに切り替える',
+        rescanBtn: '再スキャン',
+        cancel: 'キャンセル',
+      },
+      removeDialog: {
+        kicker: 'コレクション削除',
+        title: 'コレクションから削除しますか？',
+        body: (name) =>
+          `${name} をコレクション一覧から削除します。マウス本体の設定やバッテリー学習データは消えません。`,
+        confirm: '削除する',
+        cancel: 'キャンセル',
+      },
+      addDialog: {
+        kicker: '対応デバイス一覧',
+        title: 'デバイスを手動追加',
+        subtitle: 'まだ接続していない対応マウスを事前にコレクションへ登録できます。',
+        searchPlaceholder: 'モデル名・ブランド名で検索...',
+        allBrands: 'すべて',
+        addedLabel: '登録済み',
+        addBtn: '追加',
+        noMatches: '該当する対応マウスが見つかりません',
+        close: '閉じる',
+      },
+      colorPresetDialog: {
+        kicker: '公式カラー / エディション',
+        title: (name) => `${name} のカラーを選択`,
+        subtitle: '同じハードウェアIDを共有する公式カラー・コラボモデルから外観を選べます。',
+        searchPlaceholder: 'カラー名・コラボ名で絞り込み...',
+        countLabel: (count) => `${count} 種類`,
+        noMatches: '一致するカラーが見つかりません',
+        resetDefaultBtn: 'デフォルトに戻す',
+        close: '閉じる',
+      },
+    },
     home: {
       batteryOverview: 'バッテリー概要',
       batteryDetailsLink: 'バッテリー詳細',
@@ -984,6 +1159,7 @@ export const translations: Record<Language, Translations> = {
       xAxis: 'X軸',
       yAxis: 'Y軸',
       stageCountTitle: 'DPIステージ数 (1〜5段階)',
+      stageCountTitleMax: (max) => `DPIステージ数 (1〜${max}段階)`,
       stageCountAria: 'DPIステージ数選択',
       stageCountOptionAria: (count) => `${count}段階`,
       xyIndependentTitle: 'X / Y 軸の個別DPI設定',
@@ -1028,6 +1204,9 @@ export const translations: Record<Language, Translations> = {
       lod: 'LOD (リフトオフディスタンス)',
       lodSub: '検知高度',
       lodAria: 'LOD選択',
+      lodModeStandard: '標準',
+      lodModePrecise: '精密 (0.1mm)',
+      preciseLodAria: '精密 LOD 選択 (mm)',
       debounce: 'デバウンスタイム',
       debounceAria: 'デバウンスタイム (ms)',
       angleTune: 'センサー角度調整',
@@ -1041,7 +1220,11 @@ export const translations: Record<Language, Translations> = {
         '1min': '1分',
         '5min': '5分',
         '10min': '10分',
+        '15min': '15分',
+        '20min': '20分',
+        '25min': '25分',
         '30min': '30分',
+        'Off': 'オフ',
       },
       sensorSectionKicker: 'センサー＆競技モード設定',
       sensorSectionTitle: 'シグナル処理・トラッキング制御',
@@ -1053,6 +1236,7 @@ export const translations: Record<Language, Translations> = {
       motionSync: 'モーションシンク',
       angleSnap: 'アングルスナップ',
       rippleControl: 'リップルコントロール',
+      buttonCombinations: 'ボタン組み合わせ操作',
       hyperDialog: {
         kicker: '競技モード有効化の確認',
         title: '競技モードを有効にしますか？',
@@ -1063,6 +1247,8 @@ export const translations: Record<Language, Translations> = {
         pollingRate:
           '1秒間にPCへ位置情報を送信する回数です。高いほど入力遅延が減り滑らかになりますが、バッテリー消費とCPU負荷が増加します。',
         lod: 'マウスをデスクから持ち上げた際、センサーが反応を止める高さ（0.7 / 1 / 2mm）です。低くするほど持ち直し時のカーソルブレを防げます。',
+        preciseLod:
+          '対応センサーでは 0.7mm〜1.7mm の範囲を 0.1mm 刻みで細かく設定できます。マウスパッドの厚みや表面素材に合わせて最適化できます。',
         debounce:
           'クリック時のチャタリング（意図しない二重入力）を防ぐ待機時間（0〜15ms）です。低いほど応答が速く、高いほど誤入力を防ぎます。',
         angleTune:
@@ -1081,6 +1267,8 @@ export const translations: Record<Language, Translations> = {
           '水平・垂直方向の微細な手ブレを自動で直線に補正します。FPSなど精密なエイム操作ではオフが推奨されます。',
         rippleControl:
           '高DPI設定時（9,000 DPI以上）に発生しやすい微細な波形ジッターを平滑化し、カーソルのふらつきを抑えます。',
+        buttonCombinations:
+          'オンにすると、マウス本体のボタン同時押しで DPI やポーリングレートをアプリを開かずに切り替えられます。誤操作を防ぎたい場合はオフにしてください。',
       },
     },
     battery: {
@@ -1397,12 +1585,24 @@ export const translations: Record<Language, Translations> = {
     },
     settings: {
       sectionGeneral: '一般',
+      sectionCollection: 'コレクション・起動',
       sectionDisplay: '表示',
       sectionNotifications: '通知',
       sectionSystem: 'システム',
       languageTitle: '表示言語',
       languageJa: '日本語',
       languageEn: 'English',
+      startupBehaviorTitle: '起動時の画面',
+      startupBehaviorOptions: {
+        collection: 'コレクション画面',
+        last_active: '前回のマウス',
+        favorite: 'お気に入りマウス',
+      },
+      collectionGrayOfflineTitle: 'オフラインのマウスをグレー表示',
+      collectionHideOfflineTitle: 'オフラインのマウスを非表示',
+      backToCollectionTitle: 'マイマウスコレクション',
+      backToCollectionDesc: '登録済みのマウス一覧画面へ戻り、別のマウスへ切り替えたり管理したりできます。',
+      backToCollectionButton: 'コレクションに戻る',
       guidesTitle: 'ガイド',
       quickGuideButton: 'クイックガイド',
       userGuideButton: 'ユーザーガイド',
@@ -1511,6 +1711,12 @@ export const translations: Record<Language, Translations> = {
           'バッテリー寿命（SOH）の推定が大きくずれた場合のみ学習データを初期化します。設定やログは消えません。',
         factoryReset:
           '全プロファイル・DPI・ボタン割り当て・登録マクロを工場出荷時設定へ戻します。',
+        startupBehavior:
+          'アプリ起動時に最初に開く画面を選びます。「前回のマウス」または「お気に入りマウス」が未接続の場合はコレクション画面を表示します。',
+        collectionGrayOffline:
+          'オンにすると、コレクション画面で未接続のマウスカードをグレースケールで控えめに表示します。',
+        collectionHideOffline:
+          'オンにすると、接続中（オンライン）のマウスだけをコレクション画面に表示します。',
       },
     },
     overlay: {
@@ -1613,15 +1819,15 @@ export const translations: Record<Language, Translations> = {
       welcome: {
         title: 'MOUSE DECK へようこそ',
         langSwitchAria: 'ガイドの表示言語',
-        unconnectedTitle: '対応マウス（自動判別）',
+        unconnectedTitle: 'マイマウスコレクション（自動判別）',
         unconnectedBody:
-          '接続した対応マウスのハードウェア仕様を自動判別し、DPI・ポーリングレート・センサー設定・バッテリー診断およびガイド内容を最適化します。',
+          'LAMZU・WLMOUSE・Attack Shark などの対応マウスをコレクションで一括管理し、複数台の接続状態やバッテリー残量をひと目で確認しながらワンクリックで切り替えられます。',
         connectedTitle: (deviceName) => `接続中：${deviceName}`,
         connectedBody: ({ deviceName, specSummary, bmsTier }) =>
           `${deviceName}（${specSummary}）を検出しました。${bmsTier} による Virtual BMS と機種仕様に合わせた設定項目を利用できます。`,
-        bmsHighlightTitle: 'バッテリー診断 ＆ デスクトップオーバーレイ',
+        bmsHighlightTitle: 'コレクション一括管理 ＆ Virtual BMS',
         bmsHighlightBody:
-          '普段使いで残り時間や充電時間を自動学習し、画面上の好きな位置へ自由配置できるカスタムオーバーレイも搭載しています。',
+          '複数マウスのバッテリー残量を一覧表示しつつ、普段使いで残り時間や充電時間を自動学習。自由配置できるデスクトップオーバーレイも搭載しています。',
         trayHighlightTitle: 'トレイ常駐・タスクバー・自動更新',
         trayHighlightBody:
           'ウィンドウを閉じてもトレイ常駐でき、タスクバー表示や最新バージョンの更新通知にも対応しています。',
@@ -1641,11 +1847,11 @@ export const translations: Record<Language, Translations> = {
         overviewNav: 'アプリ概要',
         overviewTitle: 'アプリ概要・基本操作',
         overviewLead: (deviceName) =>
-          `MOUSE DECK は、接続中の ${deviceName} を軽量かつ快適に管理できるデスクトップハブです。`,
-        overviewAutoDetectHeading: '対応マウスの自動判別 ＆ スペック駆動 UI',
-        overviewAutoDetectTag: '自動判別 · マルチマウス対応',
+          `MOUSE DECK は、接続中の ${deviceName} をはじめ複数の対応マウスを一括管理できる軽量デスクトップハブです。`,
+        overviewAutoDetectHeading: 'マイマウスコレクション ＆ スペック駆動 UI',
+        overviewAutoDetectTag: 'LAMZU · WLMOUSE · Attack Shark',
         overviewAutoDetectBody:
-          '接続されたマウスのスペック定義を自動で読み込み、DPI 範囲・ポーリングレート選択肢・対応センサー機能・専用ハードウェアガイドを自動的に最適化します。',
+          '接続した対応マウスは自動で「マイマウスコレクション」へ登録され、複数台のオンライン状態とバッテリー残量を一覧で確認できます。ヘッダー左上の「コレクション」からいつでも切り替えられ、機種ごとの DPI 範囲・精密 LOD・ボタン組み合わせ等のスペックに応じて UI が自動最適化されます。',
         overviewTabsHeading: '5 タブ構成と統合ホーム画面',
         overviewTabsTag: 'ホーム | ボタン | マクロ | バッテリー | 設定',
         overviewTabsBody:
@@ -1764,12 +1970,14 @@ export const translations: Record<Language, Translations> = {
           '使用後に専用充電ドックへ置くだけで手軽に充電できます。外付けドック充電後でも Virtual BMS が残量変化を検知して自動で仮想残量を再同期します。',
         featureLabels: {
           lod: (options) => `LOD 調整（${options}）：マウス持ち上げ時のトラッキング切断高度`,
+          preciseLod: (options) => `精密 LOD（${options}）：0.1mm 刻みでの検知高度微調整`,
           motionSync: 'Motion Sync：センサー読み取りを USB ポーリング周期へ同期',
           angleTune: 'Angle Tune（角度調整 -30°〜+30°）：持ち方の傾き補正',
           rippleControl: 'Ripple Control：高 DPI 時の微細なジッターを抑制',
           angleSnap: 'Angle Snapping：直線移動の補正',
           hyperMode: 'Hyper Mode：センサー ＆ MCU 最高クロック維持',
           fps20k: '20K FPS スキャン：センサー読取レート 20,000 FPS 固定',
+          buttonCombinations: 'ボタン組み合わせ操作：ボタン同時押しでの DPI・Hz 切替',
           xyIndependent: 'X / Y 軸独立 DPI：横方向・縦方向を個別に感度設定',
           soh: 'バッテリー寿命（SoH）学習：実効容量・内部抵抗の自動推定',
           bottomDpi: '底面 DPI スイッチ割り当て：底面物理ボタンの機能変更',
@@ -1963,6 +2171,7 @@ export const translations: Record<Language, Translations> = {
       exitDemo: 'Exit Demo',
       downloadApp: 'Download App',
       backToSite: 'Back to Site',
+      backToCollection: 'Collection',
     },
     connectionGate: {
       brand: 'MOUSE DECK',
@@ -2001,6 +2210,79 @@ export const translations: Record<Language, Translations> = {
         backBtn: 'Back',
       },
     },
+    collection: {
+      title: 'My Mouse Collection',
+      subtitle: 'Select a registered mouse to configure or monitor',
+      demoBanner: 'Web Live Demo · Switch across 3 mouse brands and test every feature live',
+      rescanBtn: 'Rescan',
+      rescanningBtn: 'Scanning...',
+      addDeviceBtn: 'Add Device',
+      onlineCount: (online, total) => `${online} / ${total} Online`,
+      statusOnlineWireless: 'Online · 2.4GHz',
+      statusOnlineWired: 'Online · Wired',
+      statusCharging: 'Charging',
+      statusOffline: 'Offline',
+      batteryUnknown: '--%',
+      activeLabel: 'Active',
+      favoriteAria: 'Favorite mouse',
+      menuAria: (name) => `Open menu for ${name}`,
+      menuSetFavorite: 'Set as Favorite',
+      menuUnsetFavorite: 'Remove Favorite',
+      menuChoosePresetColor: 'Choose Official Color / Edition',
+      menuChangeImage: 'Change Image',
+      menuResetImage: 'Reset to Default Image',
+      menuRemove: 'Remove from Collection',
+      allHiddenNotice: 'Offline mice are currently hidden',
+      allHiddenSub: 'Connect a mouse, rescan, or adjust visibility in Settings.',
+      emptyTitle: 'No Mice Registered Yet',
+      emptySub: 'Connect any supported mouse and it will be added to your collection automatically.',
+      switchDialog: {
+        kicker: 'Switch Device',
+        title: 'Switch to this mouse?',
+        body: (name) => `Open the control hub for ${name}.`,
+        confirm: 'Yes, Switch',
+        cancel: 'Cancel',
+      },
+      offlineDialog: {
+        kicker: 'Offline Device',
+        title: (name) => `${name} is offline`,
+        body: 'This mouse is currently disconnected. Please connect its USB cable or 2.4GHz receiver.',
+        waitingHint: 'Waiting for connection automatically...',
+        connectedReady: 'Connection detected. Ready to switch.',
+        switchNowBtn: 'Switch to This Mouse',
+        rescanBtn: 'Rescan',
+        cancel: 'Cancel',
+      },
+      removeDialog: {
+        kicker: 'Remove Device',
+        title: 'Remove from collection?',
+        body: (name) =>
+          `Remove ${name} from your collection list. Onboard mouse settings and battery learning data will remain intact.`,
+        confirm: 'Remove',
+        cancel: 'Cancel',
+      },
+      addDialog: {
+        kicker: 'Supported Catalog',
+        title: 'Add Device Manually',
+        subtitle: 'Pre-register a supported mouse into your collection before connecting it.',
+        searchPlaceholder: 'Search by model or brand...',
+        allBrands: 'All',
+        addedLabel: 'Added',
+        addBtn: 'Add',
+        noMatches: 'No matching supported mice found',
+        close: 'Close',
+      },
+      colorPresetDialog: {
+        kicker: 'Official Color / Edition',
+        title: (name) => `Choose ${name} Color`,
+        subtitle: 'Select an official colorway or collaboration edition for this mouse.',
+        searchPlaceholder: 'Filter by color or edition...',
+        countLabel: (count) => `${count} editions`,
+        noMatches: 'No matching colors found',
+        resetDefaultBtn: 'Reset to Default',
+        close: 'Close',
+      },
+    },
     home: {
       batteryOverview: 'Battery Overview',
       batteryDetailsLink: 'Battery Details',
@@ -2019,6 +2301,7 @@ export const translations: Record<Language, Translations> = {
       xAxis: 'X',
       yAxis: 'Y',
       stageCountTitle: 'DPI Stages (1–5)',
+      stageCountTitleMax: (max) => `DPI Stages (1–${max})`,
       stageCountAria: 'Select DPI stage count',
       stageCountOptionAria: (count) => `${count} stages`,
       xyIndependentTitle: 'Independent X / Y DPI',
@@ -2063,6 +2346,9 @@ export const translations: Record<Language, Translations> = {
       lod: 'LOD (Lift-Off Distance)',
       lodSub: 'Cutoff Height',
       lodAria: 'Select lift-off distance',
+      lodModeStandard: 'Standard',
+      lodModePrecise: 'Precise (0.1mm)',
+      preciseLodAria: 'Select precise lift-off distance (mm)',
       debounce: 'Debounce Time',
       debounceAria: 'Debounce time (ms)',
       angleTune: 'Angle Tuning',
@@ -2076,7 +2362,11 @@ export const translations: Record<Language, Translations> = {
         '1min': '1m',
         '5min': '5m',
         '10min': '10m',
+        '15min': '15m',
+        '20min': '20m',
+        '25min': '25m',
         '30min': '30m',
+        'Off': 'Off',
       },
       sensorSectionKicker: 'Sensor & Competitive Modes',
       sensorSectionTitle: 'Signal Processing & Tracking',
@@ -2088,6 +2378,7 @@ export const translations: Record<Language, Translations> = {
       motionSync: 'Motion Sync',
       angleSnap: 'Angle Snapping',
       rippleControl: 'Ripple Control',
+      buttonCombinations: 'Button Combinations',
       hyperDialog: {
         kicker: 'Confirm Hyper Mode',
         title: 'Enable Hyper Mode?',
@@ -2098,6 +2389,8 @@ export const translations: Record<Language, Translations> = {
         pollingRate:
           'How often the mouse reports position to your PC per second. Higher Hz lowers latency and improves smoothness, at the cost of higher battery drain and CPU load.',
         lod: 'The height (0.7 / 1 / 2mm) at which the optical sensor stops tracking when lifted. Lower LOD reduces cursor drift during mouse repositioning.',
+        preciseLod:
+          'Fine-tunes lift-off cutoff height from 0.7mm to 1.7mm in 0.1mm increments on supported sensors, ideal for matching specific mousepad surfaces.',
         debounce:
           'Click response filter (0–15ms) that suppresses accidental double-clicks. Lower values respond faster; higher values prevent switch chatter.',
         angleTune:
@@ -2116,6 +2409,8 @@ export const translations: Record<Language, Translations> = {
           'Smooths minor horizontal and vertical deviations into straight lines. Recommended OFF for competitive FPS aim.',
         rippleControl:
           'Applies high-DPI smoothing (9,000+ DPI) to reduce micro-jitter and wave artifacts in cursor movement.',
+        buttonCombinations:
+          'Allows switching DPI or polling rate directly using hardware button combinations on the mouse. Turn off to prevent accidental triggers.',
       },
     },
     battery: {
@@ -2431,12 +2726,24 @@ export const translations: Record<Language, Translations> = {
     },
     settings: {
       sectionGeneral: 'General',
+      sectionCollection: 'Collection & Startup',
       sectionDisplay: 'Display',
       sectionNotifications: 'Notifications',
       sectionSystem: 'System',
       languageTitle: 'Language',
       languageJa: '日本語',
       languageEn: 'English',
+      startupBehaviorTitle: 'Startup Screen',
+      startupBehaviorOptions: {
+        collection: 'Collection',
+        last_active: 'Last Active',
+        favorite: 'Favorite Mouse',
+      },
+      collectionGrayOfflineTitle: 'Gray Out Offline Mice',
+      collectionHideOfflineTitle: 'Hide Offline Mice',
+      backToCollectionTitle: 'My Mouse Collection',
+      backToCollectionDesc: 'Return to your registered mice overview to switch devices or manage your collection.',
+      backToCollectionButton: 'Back to Collection',
       guidesTitle: 'Guides',
       quickGuideButton: 'Quick Guide',
       userGuideButton: 'User Guide',
@@ -2545,6 +2852,12 @@ export const translations: Record<Language, Translations> = {
           'Resets only Battery Health (SOH) learning data if estimates drift significantly. Settings and CSV logs are preserved.',
         factoryReset:
           'Resets all profiles, DPI stages, button bindings, and macro slots back to factory defaults.',
+        startupBehavior:
+          'Choose which screen opens when launching MOUSE DECK. Falls back to the Collection screen if your last active or favorite mouse is offline.',
+        collectionGrayOffline:
+          'Applies a subtle grayscale treatment to disconnected mouse cards in My Mouse Collection.',
+        collectionHideOffline:
+          'Shows only currently connected (online) mice on the My Mouse Collection screen.',
       },
     },
     overlay: {
@@ -2647,15 +2960,15 @@ export const translations: Record<Language, Translations> = {
       welcome: {
         title: 'Welcome to MOUSE DECK',
         langSwitchAria: 'Guide display language',
-        unconnectedTitle: 'Supported Mice (Auto-Detect)',
+        unconnectedTitle: 'My Mouse Collection (Auto-Detect)',
         unconnectedBody:
-          'Automatically detects your connected mouse specification and tailors DPI, polling rates, sensor controls, battery diagnostics, and hardware guides accordingly.',
+          'Manage LAMZU, WLMOUSE, Attack Shark, and other supported mice together in one collection—monitor battery levels side by side and switch with a single click.',
         connectedTitle: (deviceName) => `Connected: ${deviceName}`,
         connectedBody: ({ deviceName, specSummary, bmsTier }) =>
           `Detected ${deviceName} (${specSummary}). Controls and Virtual BMS (${bmsTier}) are automatically tailored to your mouse.`,
-        bmsHighlightTitle: 'Battery Diagnostics & Desktop Overlay',
+        bmsHighlightTitle: 'Multi-Mouse Collection & Virtual BMS',
         bmsHighlightBody:
-          'Automatically learns remaining runtime and charge ETA through daily use, paired with a customizable desktop overlay you can place anywhere.',
+          'Track battery levels across your collection while automatically learning runtime and charge ETA, paired with a customizable desktop overlay.',
         trayHighlightTitle: 'Tray Resident, Taskbar & Updates',
         trayHighlightBody:
           'Stay resident in the system tray when closed, show live telemetry on your taskbar, and receive notifications when new versions release.',
@@ -2675,11 +2988,11 @@ export const translations: Record<Language, Translations> = {
         overviewNav: 'App Overview',
         overviewTitle: 'App Overview & Setup',
         overviewLead: (deviceName) =>
-          `MOUSE DECK is a lightweight desktop hub tailored for managing your connected ${deviceName} mouse.`,
-        overviewAutoDetectHeading: 'Automatic Mouse Detection & Spec-Driven UI',
-        overviewAutoDetectTag: 'Auto-Detect · Multi-Mouse Ready',
+          `MOUSE DECK is a lightweight desktop hub for managing your ${deviceName} and all your supported mice in one place.`,
+        overviewAutoDetectHeading: 'My Mouse Collection & Spec-Driven UI',
+        overviewAutoDetectTag: 'LAMZU · WLMOUSE · Attack Shark',
         overviewAutoDetectBody:
-          'Automatically loads the hardware spec definition for your connected mouse, adapting DPI ranges, polling options, supported sensor controls, and this hardware guide.',
+          'Connected mice are added automatically to My Mouse Collection so you can see online status and battery levels at a glance. Click Collection in the top-left header anytime to switch devices, and the UI automatically adapts to each model’s DPI range, Precise LOD, and Button Combinations.',
         overviewTabsHeading: '5-Tab Layout & Unified Home',
         overviewTabsTag: 'Home | Buttons | Macros | Battery | Settings',
         overviewTabsBody:
@@ -2799,12 +3112,14 @@ export const translations: Record<Language, Translations> = {
           'Set the mouse on its dedicated charging dock between sessions to top up effortlessly. When lifted off the dock, Virtual BMS detects the state jump and resynchronizes virtual battery level automatically.',
         featureLabels: {
           lod: (options) => `Lift-Off Distance (${options}): Tracking cut-off height when lifted`,
+          preciseLod: (options) => `Precise LOD (${options}): Fine 0.1mm lift-off height tuning`,
           motionSync: 'Motion Sync: Aligns optical sensor reads to USB polling intervals',
           angleTune: 'Angle Tuning (-30° to +30°): Compensates for natural grip rotation',
           rippleControl: 'Ripple Control: Reduces high-DPI micro-jitter',
           angleSnap: 'Angle Snapping: Smooths straight-line cursor movement',
           hyperMode: 'Hyper Mode: Peak sensor & wireless MCU clock for minimal latency',
           fps20k: '20K FPS Scan: Locks optical sensor scan rate to 20,000 FPS',
+          buttonCombinations: 'Button Combinations: Hardware button combos to switch DPI / polling rate',
           xyIndependent: 'Independent X / Y DPI: Separate horizontal and vertical sensitivity',
           soh: 'Battery Health (SoH): Automatic effective capacity & internal resistance learning',
           bottomDpi: 'Bottom DPI Switch: Remappable underside hardware button',
