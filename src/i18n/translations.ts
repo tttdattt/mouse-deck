@@ -986,6 +986,7 @@ export interface Translations {
     specPolling: string;
     specBattery: string;
     viewSpecs: string;
+    variationsCount: (count: number) => string;
     requestHeading: string;
     requestBody: string;
     downloadWindowsBtn: string;
@@ -993,6 +994,9 @@ export interface Translations {
   hardwareSpecs: {
     modalKicker: string;
     empty: string;
+    variationsTitle: string;
+    variationsCount: (count: number) => string;
+    variationResetToDefault: string;
     edition: string;
     brand: string;
     sensor: string;
@@ -2203,6 +2207,7 @@ export const translations: Record<Language, Translations> = {
       specPolling: '無線 / 有線 Hz',
       specBattery: 'バッテリー',
       viewSpecs: '詳細スペック',
+      variationsCount: (count) => `${count} バリエーション`,
       requestHeading: 'お探しのマウスが一覧にない場合',
       requestBody:
         '未対応の機種でも、X または Discord からご連絡いただければ対応リクエストを受け付けています。',
@@ -2211,6 +2216,9 @@ export const translations: Record<Language, Translations> = {
     hardwareSpecs: {
       modalKicker: '詳細スペック',
       empty: '表示可能なハードウェアスペック情報がありません。',
+      variationsTitle: 'カラー / エディション バリエーション',
+      variationsCount: (count) => `${count} 件`,
+      variationResetToDefault: '標準写真に戻す',
       edition: 'エディション / カラー',
       brand: 'ブランド',
       sensor: 'センサー',
@@ -3419,6 +3427,7 @@ export const translations: Record<Language, Translations> = {
       specPolling: '2.4G / Wired Hz',
       specBattery: 'Battery',
       viewSpecs: 'View Specs',
+      variationsCount: (count) => `${count} Variations`,
       requestHeading: "Don't see your mouse listed?",
       requestBody:
         'You can request support for additional mice anytime via X or Discord.',
@@ -3427,6 +3436,9 @@ export const translations: Record<Language, Translations> = {
     hardwareSpecs: {
       modalKicker: 'HARDWARE SPECS',
       empty: 'No detailed hardware specifications available.',
+      variationsTitle: 'Color / Edition Variations',
+      variationsCount: (count) => `${count} variants`,
+      variationResetToDefault: 'Default photo',
       edition: 'Edition / Color',
       brand: 'Brand',
       sensor: 'Sensor',

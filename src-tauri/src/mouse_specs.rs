@@ -403,10 +403,7 @@ impl MouseSpec {
                 return u.clone();
             }
         }
-        format!(
-            "https://mouse-deck.dr3ko.workers.dev/mouse-images/{}.webp",
-            self.device_kind
-        )
+        format!("/mouse-images/{}.webp", self.device_kind)
     }
 
     /// Resolves the official edition / colorway label for a hardware EID from `spec.editions`.

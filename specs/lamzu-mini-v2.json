@@ -116,5 +116,10 @@
   "bluetoothVersion": null,
   "bluetoothDeviceNames": [],
   "includedDongle": "Orbiter 8K Receiver",
-  "releaseYear": 2026
+  "releaseYear": 2026,
+  "imageUrl": "/mouse-images/lamzu-mini-v2.webp",
+  "editions": {
+    "1": "Panda White",
+    "2": "Light Pink"
+  }
 }

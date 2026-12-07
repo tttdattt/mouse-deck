@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Language, useI18n } from '../i18n';
-import { MouseDimensionsMm } from '../types/mouse';
+import { ColorPresetItem, MouseDimensionsMm } from '../types/mouse';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
 import { DeviceSpecsModal } from './HardwareSpecsView';
 
@@ -38,6 +38,7 @@ export interface SupportedDeviceItem {
   includedDongle?: string | null;
   releaseYear?: number | null;
   bmsCalibrationTier?: 'empirical' | 'spec_baseline' | string;
+  variations?: ColorPresetItem[];
 }
 
 export interface WebDevicesPageProps {
@@ -115,6 +116,29 @@ function asStringArray(val: unknown): string[] | null {
   return items.length > 0 ? items : null;
 }
 
+function asVariations(val: unknown): ColorPresetItem[] | undefined {
+  if (!Array.isArray(val)) return undefined;
+  const items: ColorPresetItem[] = [];
+  for (const entry of val) {
+    if (!entry || typeof entry !== 'object') continue;
+    const obj = entry as Record<string, unknown>;
+    const id = asTrimmedString(obj.id);
+    const label = asTrimmedString(obj.label);
+    const imageUrl = asTrimmedString(obj.imageUrl);
+    if (!id || !label || !imageUrl) continue;
+    const colorHex = asTrimmedString(obj.colorHex) ?? '#52525B';
+    const autoDetected = typeof obj.autoDetected === 'boolean' ? obj.autoDetected : undefined;
+    items.push({
+      id,
+      label,
+      colorHex,
+      imageUrl,
+      ...(autoDetected !== undefined ? { autoDetected } : {}),
+    });
+  }
+  return items.length > 0 ? items : undefined;
+}
+
 function normalizeDeviceItem(raw: unknown): SupportedDeviceItem | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
@@ -162,6 +186,7 @@ function normalizeDeviceItem(raw: unknown): SupportedDeviceItem | null {
     includedDongle: asTrimmedString(obj.includedDongle),
     releaseYear: asFiniteNumber(obj.releaseYear),
     bmsCalibrationTier,
+    variations: asVariations(obj.variations),
   };
 }
 
@@ -939,8 +964,27 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                             </div>
                           </dl>
 
-                          <div className="pt-2.5 border-t border-white/[0.06] flex items-center justify-end">
-                            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#8E8E96] group-hover:text-[#FF5500] transition-colors">
+                          <div className="pt-2.5 border-t border-white/[0.06] flex items-center justify-between gap-2">
+                            {dev.variations && dev.variations.length >= 2 ? (
+                              <div className="flex items-center gap-2 min-w-0">
+                                <div className="flex items-center -space-x-0.5 shrink-0" aria-hidden="true">
+                                  {dev.variations.slice(0, 5).map((v) => (
+                                    <span
+                                      key={v.id}
+                                      className="w-2.5 h-2.5 rounded-full border border-[#111113] ring-1 ring-white/20"
+                                      style={{ backgroundColor: v.colorHex || '#52525B' }}
+                                    />
+                                  ))}
+                                </div>
+                                <span className="font-mono tabular-nums text-[11px] text-[#71717A] truncate">
+                                  {t.webDevices.variationsCount(dev.variations.length)}
+                                </span>
+                              </div>
+                            ) : (
+                              <span />
+                            )}
+
+                            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#8E8E96] group-hover:text-[#FF5500] shrink-0 transition-colors">
                               <span>{t.webDevices.viewSpecs}</span>
                               <span aria-hidden="true">→</span>
                             </span>
@@ -1083,6 +1127,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
         brand={selectedSpecsDevice?.brand}
         imageUrl={selectedSpecsDevice?.imageUrl}
         spec={selectedSpecsDevice}
+        variations={selectedSpecsDevice?.variations}
         onClose={() => setSelectedSpecsDevice(null)}
       />
     </div>

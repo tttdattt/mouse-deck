@@ -6,7 +6,7 @@
   "shortDisplayName": "WLMOUSE Huan",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
-  "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-huan.webp",
+  "imageUrl": "/mouse-images/wlmouse-huan.webp",
   "vendorId": "0x36A7",
   "sensor": "PixArt PAW3950HS",
   "batteryCapacityMah": 300,

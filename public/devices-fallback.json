@@ -5,6 +5,29 @@
       "displayName": "LAMZU MAYA 8K",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-maya.webp",
+      "variations": [
+        {
+          "id": "eid1",
+          "label": "Light Pink",
+          "colorHex": "#edd5d9",
+          "imageUrl": "/mouse-images/lamzu-maya-eid1.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid2",
+          "label": "REJECT SPECIAL EDITION",
+          "colorHex": "#d4d3e9",
+          "imageUrl": "/mouse-images/lamzu-maya-eid2.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid4",
+          "label": "Purple Shadow",
+          "colorHex": "#4c3a69",
+          "imageUrl": "/mouse-images/lamzu-maya-eid4.webp",
+          "autoDetected": true
+        }
+      ],
       "sensor": "PixArt PAW3950",
       "mcu": "Nordic nRF52840",
       "maxIps": 750,
@@ -46,6 +69,29 @@
       "displayName": "ATTACK SHARK X11",
       "brand": "Attack Shark",
       "imageUrl": "/mouse-images/attack-shark-x11.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/attack-shark-x11-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/attack-shark-x11-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "colorHex": "#dc2626",
+          "imageUrl": "/mouse-images/attack-shark-x11-red.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3311",
       "mcu": "BK3633",
       "maxIps": 400,
@@ -88,6 +134,22 @@
       "displayName": "LAMZU Atlantis Mini",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-atlantis-mini-bk.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Charcoal Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/lamzu-atlantis-mini-pro-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "Polar White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-atlantis-mini-pro-white.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3395",
       "mcu": "CompX CX52850",
       "maxIps": 650,
@@ -129,6 +191,22 @@
       "displayName": "LAMZU Atlantis Mini Champion Edition",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-atlantis-mini-champion.webp",
+      "variations": [
+        {
+          "id": "panda",
+          "label": "Panda White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-atlantis-mini-champion.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Light Pink",
+          "colorHex": "#e6cbd0",
+          "imageUrl": "/mouse-images/lamzu-mini-v2-eid2.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3950",
       "mcu": "Nordic nRF52840",
       "maxIps": 750,
@@ -170,6 +248,22 @@
       "displayName": "LAMZU Atlantis Mini Champion Edition (Aurora)",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-atlantis-mini-aurora.webp",
+      "variations": [
+        {
+          "id": "eid1",
+          "label": "Panda White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-atlantis-mini-aurora-eid1.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Light Pink",
+          "colorHex": "#e6cbd0",
+          "imageUrl": "/mouse-images/lamzu-mini-v2-eid2.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3950",
       "mcu": "Nordic nRF52840",
       "maxIps": 750,
@@ -197,7 +291,7 @@
       "supportsBluetooth": false,
       "bluetoothVersion": null,
       "includedDongle": null,
-      "releaseYear": null,
+      "releaseYear": 2024,
       "maxDpi": 30000,
       "dpiStep": 50,
       "maxPollingHzWireless": 8000,
@@ -211,6 +305,43 @@
       "displayName": "LAMZU Atlantis Mini Pro",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-atlantis-mini-pro.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Charcoal Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/lamzu-atlantis-mini-pro-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "Polar White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-atlantis-mini-pro-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "matcha",
+          "label": "Matcha Green",
+          "colorHex": "#84a98c",
+          "imageUrl": "/mouse-images/lamzu-atlantis-mini-pro-matcha.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "miami",
+          "label": "Miami Blue",
+          "colorHex": "#38bdf8",
+          "imageUrl": "/mouse-images/lamzu-atlantis-mini-pro-miami.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "blue",
+          "label": "Elegant Blue",
+          "colorHex": "#60a5fa",
+          "imageUrl": "/mouse-images/lamzu-atlantis-mini-pro-blue.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3395",
       "mcu": "Nordic nRF52840",
       "maxIps": 650,
@@ -252,6 +383,22 @@
       "displayName": "LAMZU Atlantis Mini V2",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-mini-v2.webp",
+      "variations": [
+        {
+          "id": "eid1",
+          "label": "Panda White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-mini-v2-eid1.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid2",
+          "label": "Light Pink",
+          "colorHex": "#e6cbd0",
+          "imageUrl": "/mouse-images/lamzu-mini-v2-eid2.webp",
+          "autoDetected": true
+        }
+      ],
       "sensor": "PixArt PAW NEXT I",
       "mcu": "Nordic nRF54LM20",
       "maxIps": 880,
@@ -293,6 +440,22 @@
       "displayName": "LAMZU Atlantis OG",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-atlantis-og-bk.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Charcoal Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/lamzu-atlantis-og-v2-pro-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "Polar White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-atlantis-og-v2-pro-white.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3395",
       "mcu": "CompX CX52850",
       "maxIps": 650,
@@ -334,6 +497,43 @@
       "displayName": "LAMZU Atlantis OG V2 Pro",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-atlantis-og-v2-pro.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Charcoal Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/lamzu-atlantis-og-v2-pro-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "Polar White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-atlantis-og-v2-pro-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "matcha",
+          "label": "Matcha Green",
+          "colorHex": "#84a98c",
+          "imageUrl": "/mouse-images/lamzu-atlantis-og-v2-pro-matcha.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "miami",
+          "label": "Miami Blue",
+          "colorHex": "#38bdf8",
+          "imageUrl": "/mouse-images/lamzu-atlantis-og-v2-pro-miami.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "blue",
+          "label": "Elegant Blue",
+          "colorHex": "#60a5fa",
+          "imageUrl": "/mouse-images/lamzu-atlantis-og-v2-pro-blue.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3395",
       "mcu": "Nordic nRF52840",
       "maxIps": 650,
@@ -375,6 +575,29 @@
       "displayName": "LAMZU INCA",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-inca.webp",
+      "variations": [
+        {
+          "id": "eid1",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/lamzu-inca-eid1.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid2",
+          "label": "Black (Alt)",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/lamzu-inca-eid2.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid3",
+          "label": "White",
+          "colorHex": "#ececec",
+          "imageUrl": "/mouse-images/lamzu-inca-eid3.webp",
+          "autoDetected": true
+        }
+      ],
       "sensor": "PixArt PAW3950",
       "mcu": "Nordic nRF52840",
       "maxIps": 750,
@@ -416,6 +639,36 @@
       "displayName": "LAMZU MAYA 4K",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-maya-4k.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Charcoal Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/lamzu-maya-4k-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "gray",
+          "label": "Cloud Gray",
+          "colorHex": "#a7aaa4",
+          "imageUrl": "/mouse-images/lamzu-maya-4k-gray.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-maya-4k-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "red",
+          "label": "Imperial Red",
+          "colorHex": "#b91c1c",
+          "imageUrl": "/mouse-images/lamzu-maya-4k-red.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3395",
       "mcu": "Nordic nRF52840",
       "maxIps": 650,
@@ -457,6 +710,29 @@
       "displayName": "LAMZU MAYA 8K (CRYSTAL)",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-maya-crystal.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Charcoal Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/lamzu-maya-4k-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "fnatic",
+          "label": "FNATIC SPECIAL EDITION",
+          "colorHex": "#ff5900",
+          "imageUrl": "/mouse-images/lamzu-maya-crystal-fnatic.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "doodle",
+          "label": "Doodle",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/lamzu-maya-crystal-doodle.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3950",
       "mcu": "Nordic nRF52840",
       "maxIps": 750,
@@ -498,6 +774,43 @@
       "displayName": "LAMZU MAYA S V2",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-maya-s-v2.webp",
+      "variations": [
+        {
+          "id": "eid1",
+          "label": "Charcoal Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/lamzu-maya-s-v2-eid1.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid2",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-maya-s-v2-eid2.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid3",
+          "label": "Light Pink",
+          "colorHex": "#e6cbd0",
+          "imageUrl": "/mouse-images/lamzu-maya-s-v2-eid3.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid4",
+          "label": "Arctic Blue",
+          "colorHex": "#b4c2c7",
+          "imageUrl": "/mouse-images/lamzu-maya-s-v2-eid4.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid5",
+          "label": "Purple Shadow",
+          "colorHex": "#4c3a69",
+          "imageUrl": "/mouse-images/lamzu-maya-s-v2-eid5.webp",
+          "autoDetected": true
+        }
+      ],
       "sensor": "PixArt PAW NEXT I",
       "mcu": "Nordic nRF54LM20",
       "maxIps": 880,
@@ -539,6 +852,92 @@
       "displayName": "LAMZU MAYA X",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-maya-x.webp",
+      "variations": [
+        {
+          "id": "eid1",
+          "label": "Charcoal Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/lamzu-maya-x-eid1.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid2",
+          "label": "Cloud Gray",
+          "colorHex": "#a7aaa4",
+          "imageUrl": "/mouse-images/lamzu-maya-x-eid2.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid3",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-maya-x-eid3.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid4",
+          "label": "Purple Shadow",
+          "colorHex": "#4c3a69",
+          "imageUrl": "/mouse-images/lamzu-maya-x-eid4.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid5",
+          "label": "Light Pink",
+          "colorHex": "#e6cbd0",
+          "imageUrl": "/mouse-images/lamzu-maya-x-eid5.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid6",
+          "label": "Aimlabs Edition",
+          "colorHex": "#76a29e",
+          "imageUrl": "/mouse-images/lamzu-maya-x-eid6.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid7",
+          "label": "REJECT SPECIAL EDITION",
+          "colorHex": "#e8e8e8",
+          "imageUrl": "/mouse-images/lamzu-maya-x-eid7.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid8",
+          "label": "Cyber Edition",
+          "colorHex": "#0ea5e9",
+          "imageUrl": "/mouse-images/lamzu-maya-x-eid8.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid9",
+          "label": "Arctic Blue",
+          "colorHex": "#b4c2c7",
+          "imageUrl": "/mouse-images/lamzu-maya-x-eid9.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid10",
+          "label": "EDG Edition",
+          "colorHex": "#d4af37",
+          "imageUrl": "/mouse-images/lamzu-maya-x-eid10.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid11",
+          "label": "TYLOO Edition",
+          "colorHex": "#810713",
+          "imageUrl": "/mouse-images/lamzu-maya-x-eid11.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid255",
+          "label": "FNATIC SPECIAL EDITION",
+          "colorHex": "#ff5900",
+          "imageUrl": "/mouse-images/lamzu-maya-x-eid255.webp",
+          "autoDetected": true
+        }
+      ],
       "sensor": "PixArt PAW3950",
       "mcu": "Nordic nRF52840",
       "maxIps": 750,
@@ -580,6 +979,85 @@
       "displayName": "LAMZU MAYA X V2",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-maya-x-v2.webp",
+      "variations": [
+        {
+          "id": "eid1",
+          "label": "Charcoal Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid1.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid2",
+          "label": "Cloud Gray",
+          "colorHex": "#a7aaa4",
+          "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid2.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid3",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid3.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid4",
+          "label": "Purple Shadow",
+          "colorHex": "#4c3a69",
+          "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid4.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid5",
+          "label": "Light Pink",
+          "colorHex": "#e6cbd0",
+          "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid5.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid6",
+          "label": "Aimlabs Edition",
+          "colorHex": "#76a29e",
+          "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid6.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid7",
+          "label": "REJECT SPECIAL EDITION",
+          "colorHex": "#e8e8e8",
+          "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid7.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid8",
+          "label": "Cyber Edition",
+          "colorHex": "#0ea5e9",
+          "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid8.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid9",
+          "label": "Arctic Blue",
+          "colorHex": "#b4c2c7",
+          "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid9.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid10",
+          "label": "EDG Edition",
+          "colorHex": "#d4af37",
+          "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid10.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid11",
+          "label": "TYLOO Edition",
+          "colorHex": "#810713",
+          "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid11.webp",
+          "autoDetected": true
+        }
+      ],
       "sensor": "PixArt PAW NEXT I",
       "mcu": "Nordic nRF54LM20",
       "maxIps": 880,
@@ -621,6 +1099,22 @@
       "displayName": "LAMZU ORCUS",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-orcus.webp",
+      "variations": [
+        {
+          "id": "eid1",
+          "label": "Orange",
+          "colorHex": "#c25e2c",
+          "imageUrl": "/mouse-images/lamzu-orcus-eid1.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid2",
+          "label": "Purple",
+          "colorHex": "#a78bfa",
+          "imageUrl": "/mouse-images/lamzu-orcus-eid2.webp",
+          "autoDetected": true
+        }
+      ],
       "sensor": "PixArt PAW NEXT I",
       "mcu": "Nordic nRF54H20",
       "maxIps": 880,
@@ -662,6 +1156,22 @@
       "displayName": "LAMZU PARO",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-paro-crystal.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Charcoal Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/lamzu-paro-crystal-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "Polar White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-paro-crystal-white.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3395",
       "mcu": "Nordic nRF52840",
       "maxIps": 650,
@@ -703,6 +1213,29 @@
       "displayName": "LAMZU PARO Aurora",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-paro-aurora.webp",
+      "variations": [
+        {
+          "id": "eid1",
+          "label": "Charcoal Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/lamzu-paro-aurora-eid1.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid3",
+          "label": "Polar White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-paro-aurora-eid3.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid4",
+          "label": "REJECT SPECIAL EDITION",
+          "colorHex": "#27272a",
+          "imageUrl": "/mouse-images/lamzu-paro-aurora-eid4.webp",
+          "autoDetected": true
+        }
+      ],
       "sensor": "PixArt PAW3950",
       "mcu": "Nordic nRF52840",
       "maxIps": 750,
@@ -744,6 +1277,29 @@
       "displayName": "LAMZU TACHI",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-tachi.webp",
+      "variations": [
+        {
+          "id": "eid1",
+          "label": "Warrior Black",
+          "colorHex": "#41373a",
+          "imageUrl": "/mouse-images/lamzu-tachi-eid1.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid2",
+          "label": "Warrior Black (Alt)",
+          "colorHex": "#41373a",
+          "imageUrl": "/mouse-images/lamzu-tachi-eid2.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid3",
+          "label": "Warrior White",
+          "colorHex": "#faf9f9",
+          "imageUrl": "/mouse-images/lamzu-tachi-eid3.webp",
+          "autoDetected": true
+        }
+      ],
       "sensor": "PixArt PAW3950",
       "mcu": "Nordic nRF52840",
       "maxIps": 750,
@@ -785,6 +1341,22 @@
       "displayName": "LAMZU Thorn (Aurora)",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-thorn-aurora.webp",
+      "variations": [
+        {
+          "id": "eid1",
+          "label": "Charcoal Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/lamzu-thorn-aurora-eid1.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid3",
+          "label": "Polar White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-thorn-aurora-eid3.webp",
+          "autoDetected": true
+        }
+      ],
       "sensor": "PixArt PAW3950",
       "mcu": null,
       "maxIps": 750,
@@ -812,7 +1384,7 @@
       "supportsBluetooth": false,
       "bluetoothVersion": null,
       "includedDongle": null,
-      "releaseYear": null,
+      "releaseYear": 2024,
       "maxDpi": 30000,
       "dpiStep": 50,
       "maxPollingHzWireless": 8000,
@@ -826,6 +1398,29 @@
       "displayName": "LAMZU Thorn 4K",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-thorn-4k.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Charcoal Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/lamzu-thorn-4k-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "Polar White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-thorn-4k-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "fnatic",
+          "label": "FNATIC SPECIAL EDITION",
+          "colorHex": "#ff5900",
+          "imageUrl": "/mouse-images/lamzu-thorn-4k-fnatic.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3395",
       "mcu": "Nordic nRF52840",
       "maxIps": 650,
@@ -867,6 +1462,36 @@
       "displayName": "LAMZU Thorn V2",
       "brand": "LAMZU",
       "imageUrl": "/mouse-images/lamzu-thorn-v2.webp",
+      "variations": [
+        {
+          "id": "eid1",
+          "label": "Black-Red",
+          "colorHex": "#373133",
+          "imageUrl": "/mouse-images/lamzu-thorn-v2-eid1.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid2",
+          "label": "Purple",
+          "colorHex": "#9990a1",
+          "imageUrl": "/mouse-images/lamzu-thorn-v2-eid2.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid3",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/lamzu-thorn-v2-eid3.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid4",
+          "label": "Orange",
+          "colorHex": "#da733d",
+          "imageUrl": "/mouse-images/lamzu-thorn-v2-eid4.webp",
+          "autoDetected": true
+        }
+      ],
       "sensor": "PixArt PAW NEXT I",
       "mcu": "Nordic nRF54H20",
       "maxIps": 880,
@@ -907,7 +1532,79 @@
       "id": "wlmouse-beast-g",
       "displayName": "WLMOUSE Beast G",
       "brand": "WLMOUSE",
-      "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-beast-g.webp",
+      "imageUrl": "/mouse-images/wlmouse-beast-g.webp",
+      "variations": [
+        {
+          "id": "c0",
+          "label": "White 1",
+          "colorHex": "#e4e2df",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-g-c0.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c1",
+          "label": "Charcoal",
+          "colorHex": "#434343",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-g-c1.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c2",
+          "label": "Silver",
+          "colorHex": "#cecece",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-g-c2.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c3",
+          "label": "White 2",
+          "colorHex": "#eceef0",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-g-c3.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c4",
+          "label": "Pink 1",
+          "colorHex": "#e3a8ad",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-g-c4.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c5",
+          "label": "Lavender",
+          "colorHex": "#c2c1dc",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-g-c5.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c6",
+          "label": "Gold",
+          "colorHex": "#e1d0b5",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-g-c6.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c7",
+          "label": "Pink 2",
+          "colorHex": "#f0dee4",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-g-c7.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c8",
+          "label": "Pink 3",
+          "colorHex": "#dfb8c0",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-g-c8.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c9",
+          "label": "Black",
+          "colorHex": "#272521",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-g-c9.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3950HS",
       "mcu": "Nordic nRF54L15",
       "maxIps": 750,
@@ -948,7 +1645,65 @@
       "id": "wlmouse-beast-miao",
       "displayName": "WLMOUSE Beast Miao",
       "brand": "WLMOUSE",
-      "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-beast-miao.webp",
+      "imageUrl": "/mouse-images/wlmouse-beast-miao.webp",
+      "variations": [
+        {
+          "id": "c1",
+          "label": "Lavender",
+          "colorHex": "#bec9dc",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-miao-c1.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c2",
+          "label": "Pink 1",
+          "colorHex": "#f7bbb6",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-miao-c2.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c3",
+          "label": "Charcoal",
+          "colorHex": "#353435",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-miao-c3.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c4",
+          "label": "White",
+          "colorHex": "#e9e9e9",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-miao-c4.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c5",
+          "label": "Pink 2",
+          "colorHex": "#ebd9e6",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-miao-c5.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c6",
+          "label": "Purple",
+          "colorHex": "#997fb7",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-miao-c6.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c7",
+          "label": "Pink 3",
+          "colorHex": "#fcf8f7",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-miao-c7.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c8",
+          "label": "Black",
+          "colorHex": "#141313",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-miao-c8.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3950HS",
       "mcu": "Nordic nRF52840",
       "maxIps": 750,
@@ -981,7 +1736,7 @@
       "dpiStep": 50,
       "maxPollingHzWireless": 8000,
       "maxPollingHzWired": 1000,
-      "batteryCapacityMah": 300,
+      "batteryCapacityMah": 220,
       "officialMaxHours1000Hz": 80,
       "bmsCalibrationTier": "spec_baseline"
     },
@@ -989,7 +1744,156 @@
       "id": "wlmouse-beast-x",
       "displayName": "WLMOUSE Beast X 8K",
       "brand": "WLMOUSE",
-      "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-beast-x.webp",
+      "imageUrl": "/mouse-images/wlmouse-beast-x.webp",
+      "variations": [
+        {
+          "id": "c0",
+          "label": "Charcoal",
+          "colorHex": "#2b2a2a",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-c0.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c1",
+          "label": "Red 1",
+          "colorHex": "#c07670",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-c1.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c2",
+          "label": "Grey 1",
+          "colorHex": "#4c4c51",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-c2.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c3",
+          "label": "Blue 1",
+          "colorHex": "#6e6898",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-c3.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c4",
+          "label": "Ice Blue",
+          "colorHex": "#96cdd5",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-c4.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c5",
+          "label": "Orange",
+          "colorHex": "#d8a367",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-c5.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c6",
+          "label": "Pink 1",
+          "colorHex": "#e8afc5",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-c6.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c7",
+          "label": "Grey 2",
+          "colorHex": "#9d9fa0",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-c7.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c8",
+          "label": "Gold 1",
+          "colorHex": "#b8a64e",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-c8.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c9",
+          "label": "Blue 2",
+          "colorHex": "#427cab",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-c9.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c10",
+          "label": "White",
+          "colorHex": "#e2e2e2",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-c10.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c11",
+          "label": "Gold 2",
+          "colorHex": "#eae5df",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-c11.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c12",
+          "label": "Purple",
+          "colorHex": "#5d489b",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-c12.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c13",
+          "label": "Pink 2",
+          "colorHex": "#dac9d2",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-c13.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c14",
+          "label": "Red 2",
+          "colorHex": "#a53236",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-c14.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "eid1",
+          "label": "Fabulous Beasts — Edition 1",
+          "colorHex": "#e65c3a",
+          "imageUrl": "/mouse-images/wlmouse-beast-x-eid1.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid2",
+          "label": "Fabulous Beasts — Edition 2",
+          "colorHex": "#d97736",
+          "imageUrl": "/mouse-images/wlmouse-beast-x-eid2.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid3",
+          "label": "Fabulous Beasts — Edition 3",
+          "colorHex": "#3b82f6",
+          "imageUrl": "/mouse-images/wlmouse-beast-x-eid3.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid4",
+          "label": "Fabulous Beasts — Edition 4",
+          "colorHex": "#a855f7",
+          "imageUrl": "/mouse-images/wlmouse-beast-x-eid4.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid5",
+          "label": "Fabulous Beasts — Edition 5",
+          "colorHex": "#10b981",
+          "imageUrl": "/mouse-images/wlmouse-beast-x-eid5.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid6",
+          "label": "Fabulous Beasts — Edition 6",
+          "colorHex": "#f59e0b",
+          "imageUrl": "/mouse-images/wlmouse-beast-x-eid6.webp",
+          "autoDetected": true
+        }
+      ],
       "sensor": "PixArt PAW3395",
       "mcu": "Nordic nRF52840",
       "maxIps": 650,
@@ -1030,7 +1934,289 @@
       "id": "wlmouse-beast-max",
       "displayName": "WLMOUSE Beast X Max",
       "brand": "WLMOUSE",
-      "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-beast-max.webp",
+      "imageUrl": "/mouse-images/wlmouse-beast-max.webp",
+      "variations": [
+        {
+          "id": "c39",
+          "label": "Black 1",
+          "colorHex": "#242020",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c39.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c40",
+          "label": "Ice Blue 1",
+          "colorHex": "#9fced3",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c40.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c1",
+          "label": "White 1",
+          "colorHex": "#ece9e6",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c1.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c2",
+          "label": "Silver 1",
+          "colorHex": "#cdcdcd",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c2.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c3",
+          "label": "Black 2",
+          "colorHex": "#1a1c1a",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c3.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c4",
+          "label": "Blue 1",
+          "colorHex": "#496786",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c4.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c5",
+          "label": "Blue 2",
+          "colorHex": "#33465c",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c5.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c6",
+          "label": "Red 1",
+          "colorHex": "#f65431",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c6.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c7",
+          "label": "Magenta 1",
+          "colorHex": "#df2d6e",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c7.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c8",
+          "label": "Silver 2",
+          "colorHex": "#d2d3ce",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c8.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c9",
+          "label": "Gold",
+          "colorHex": "#baa84d",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c9.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c10",
+          "label": "Orange",
+          "colorHex": "#7e6854",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c10.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c11",
+          "label": "Magenta 2",
+          "colorHex": "#ce6c85",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c11.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c12",
+          "label": "Pink 1",
+          "colorHex": "#ede5e8",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c12.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c13",
+          "label": "Grey 1",
+          "colorHex": "#474e49",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c13.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c14",
+          "label": "Grey 2",
+          "colorHex": "#636f7b",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c14.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c15",
+          "label": "Blue 3",
+          "colorHex": "#0d5da2",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c15.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c16",
+          "label": "Blue 4",
+          "colorHex": "#417dae",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c16.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c17",
+          "label": "Silver 3",
+          "colorHex": "#dfdfdf",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c17.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c18",
+          "label": "Lilac 1",
+          "colorHex": "#b59bc5",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c18.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c19",
+          "label": "Lilac 2",
+          "colorHex": "#b9a6d3",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c19.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c20",
+          "label": "Black 3",
+          "colorHex": "#1d1d1d",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c20.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c21",
+          "label": "Black 4",
+          "colorHex": "#252525",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c21.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c22",
+          "label": "Pink 2",
+          "colorHex": "#d2b5c0",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c22.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c23",
+          "label": "Pink 3",
+          "colorHex": "#d1b5c0",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c23.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c24",
+          "label": "Charcoal 1",
+          "colorHex": "#44372f",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c24.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c25",
+          "label": "Purple 1",
+          "colorHex": "#5e489d",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c25.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c26",
+          "label": "Purple 2",
+          "colorHex": "#8c65cf",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c26.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c27",
+          "label": "White 2",
+          "colorHex": "#f6f6f6",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c27.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c28",
+          "label": "Grey 3",
+          "colorHex": "#8c8c8d",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c28.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c29",
+          "label": "Black 5",
+          "colorHex": "#2a1818",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c29.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c30",
+          "label": "Red 2",
+          "colorHex": "#a63b3b",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c30.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c31",
+          "label": "Red 3",
+          "colorHex": "#ac514f",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c31.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c32",
+          "label": "Charcoal 2",
+          "colorHex": "#383838",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c32.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c33",
+          "label": "Charcoal 3",
+          "colorHex": "#373737",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c33.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c34",
+          "label": "Cyan 1",
+          "colorHex": "#02a485",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c34.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c35",
+          "label": "Cyan 2",
+          "colorHex": "#02a385",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c35.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c36",
+          "label": "Silver 4",
+          "colorHex": "#d3d5d2",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c36.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c37",
+          "label": "Silver 5",
+          "colorHex": "#d5d6d4",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c37.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c38",
+          "label": "Ice Blue 2",
+          "colorHex": "#99b5b5",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-max-c38.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3950HS",
       "mcu": "Nordic nRF52840",
       "maxIps": 750,
@@ -1071,7 +2257,93 @@
       "id": "wlmouse-beast-mini",
       "displayName": "WLMOUSE Beast X Mini",
       "brand": "WLMOUSE",
-      "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-beast-mini.webp",
+      "imageUrl": "/mouse-images/wlmouse-beast-mini.webp",
+      "variations": [
+        {
+          "id": "c1",
+          "label": "Cyan",
+          "colorHex": "#85b7ae",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-c1.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c2",
+          "label": "Lilac 1",
+          "colorHex": "#d7cfec",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-c2.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c3",
+          "label": "Gold",
+          "colorHex": "#baa850",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-c3.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c4",
+          "label": "Blue",
+          "colorHex": "#427cac",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-c4.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c5",
+          "label": "Pink",
+          "colorHex": "#f4977e",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-c5.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c6",
+          "label": "Silver 1",
+          "colorHex": "#b8b6b8",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-c6.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c7",
+          "label": "Black",
+          "colorHex": "#252526",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-c7.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c8",
+          "label": "Lavender",
+          "colorHex": "#cad9ec",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-c8.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c9",
+          "label": "Silver 2",
+          "colorHex": "#adb7c1",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-c9.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c10",
+          "label": "Lilac 2",
+          "colorHex": "#e6d8e5",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-c10.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c11",
+          "label": "Silver 3",
+          "colorHex": "#d9d9da",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-c11.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c12",
+          "label": "Charcoal",
+          "colorHex": "#343434",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-c12.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3395",
       "mcu": "Nordic nRF52840",
       "maxIps": 650,
@@ -1112,7 +2384,233 @@
       "id": "wlmouse-beast-mini-pro",
       "displayName": "WLMOUSE Beast X Mini Pro",
       "brand": "WLMOUSE",
-      "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-beast-mini-pro.webp",
+      "imageUrl": "/mouse-images/wlmouse-beast-mini-pro.webp",
+      "variations": [
+        {
+          "id": "c30",
+          "label": "Black 1",
+          "colorHex": "#272222",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c30.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c31",
+          "label": "Ice Blue",
+          "colorHex": "#9ecbcf",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c31.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c0",
+          "label": "Blue 1",
+          "colorHex": "#4b6784",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c0.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c1",
+          "label": "Blue 2",
+          "colorHex": "#34485c",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c1.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c2",
+          "label": "Silver 1",
+          "colorHex": "#adb7c1",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c2.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c3",
+          "label": "White 1",
+          "colorHex": "#f1f1f1",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c3.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c4",
+          "label": "White 2",
+          "colorHex": "#fdfdfd",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c4.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c5",
+          "label": "Red 1",
+          "colorHex": "#f8613a",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c5.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c6",
+          "label": "Magenta",
+          "colorHex": "#e24f7c",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c6.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c7",
+          "label": "Pink 1",
+          "colorHex": "#eee5e8",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c7.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c8",
+          "label": "Pink 2",
+          "colorHex": "#eee5e8",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c8.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c9",
+          "label": "Blue 3",
+          "colorHex": "#1c4c7a",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c9.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c10",
+          "label": "Lilac 1",
+          "colorHex": "#b6a2cc",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c10.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c11",
+          "label": "Lilac 2",
+          "colorHex": "#bba7d5",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c11.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c12",
+          "label": "Purple 1",
+          "colorHex": "#7c5fc0",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c12.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c13",
+          "label": "Purple 2",
+          "colorHex": "#634b9c",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c13.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c14",
+          "label": "Pink 3",
+          "colorHex": "#d0b0bd",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c14.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c15",
+          "label": "Pink 4",
+          "colorHex": "#ceb1bd",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c15.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c16",
+          "label": "Grey 1",
+          "colorHex": "#797a7a",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c16.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c17",
+          "label": "Grey 2",
+          "colorHex": "#98999a",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c17.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c18",
+          "label": "Charcoal 1",
+          "colorHex": "#4b3d38",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c18.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c19",
+          "label": "Charcoal 2",
+          "colorHex": "#343434",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c19.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c20",
+          "label": "Black 2",
+          "colorHex": "#1f1f1f",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c20.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c21",
+          "label": "Red 2",
+          "colorHex": "#a33a39",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c21.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c22",
+          "label": "Red 3",
+          "colorHex": "#d66361",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c22.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c23",
+          "label": "Charcoal 3",
+          "colorHex": "#363737",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c23.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c24",
+          "label": "Charcoal 4",
+          "colorHex": "#363737",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c24.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c25",
+          "label": "Cyan 1",
+          "colorHex": "#02a384",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c25.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c26",
+          "label": "Cyan 2",
+          "colorHex": "#02a284",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c26.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c27",
+          "label": "Silver 2",
+          "colorHex": "#d1d4cf",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c27.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c28",
+          "label": "White 3",
+          "colorHex": "#ebebeb",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c28.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c29",
+          "label": "Cyan 3",
+          "colorHex": "#98b3b3",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-mini-pro-c29.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3950HS",
       "mcu": "Nordic nRF52840",
       "maxIps": 750,
@@ -1153,7 +2651,240 @@
       "id": "wlmouse-beast-x-pro",
       "displayName": "WLMOUSE Beast X Pro",
       "brand": "WLMOUSE",
-      "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-beast-x-pro.webp",
+      "imageUrl": "/mouse-images/wlmouse-beast-x-pro.webp",
+      "variations": [
+        {
+          "id": "c31",
+          "label": "Red 1",
+          "colorHex": "#6c4c4d",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c31.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c32",
+          "label": "Ice Blue",
+          "colorHex": "#bff4f8",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c32.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c0",
+          "label": "White",
+          "colorHex": "#efeeee",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c0.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c1",
+          "label": "Silver 1",
+          "colorHex": "#cdcdcd",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c1.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c2",
+          "label": "Grey 1",
+          "colorHex": "#9c9ea0",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c2.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c3",
+          "label": "Grey 2",
+          "colorHex": "#858585",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c3.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c4",
+          "label": "Blue 1",
+          "colorHex": "#35455a",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c4.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c5",
+          "label": "Blue 2",
+          "colorHex": "#4b6686",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c5.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c6",
+          "label": "Red 2",
+          "colorHex": "#fc5d2e",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c6.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c7",
+          "label": "Red 3",
+          "colorHex": "#ec5533",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c7.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c8",
+          "label": "Magenta 1",
+          "colorHex": "#df4e7a",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c8.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c9",
+          "label": "Magenta 2",
+          "colorHex": "#f03a77",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c9.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c10",
+          "label": "Magenta 3",
+          "colorHex": "#ce6c85",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c10.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c11",
+          "label": "Pink 1",
+          "colorHex": "#eee6e8",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c11.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c12",
+          "label": "Black",
+          "colorHex": "#171d37",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c12.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c13",
+          "label": "Blue 3",
+          "colorHex": "#174975",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c13.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c14",
+          "label": "Charcoal 1",
+          "colorHex": "#2a2a2a",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c14.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c15",
+          "label": "Charcoal 2",
+          "colorHex": "#292929",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c15.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c16",
+          "label": "Lilac",
+          "colorHex": "#bca8d5",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c16.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c17",
+          "label": "Purple 1",
+          "colorHex": "#5d479b",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c17.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c18",
+          "label": "Purple 2",
+          "colorHex": "#5e469b",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c18.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c19",
+          "label": "Pink 2",
+          "colorHex": "#d0b1be",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c19.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c20",
+          "label": "Pink 3",
+          "colorHex": "#dac9d2",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c20.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c21",
+          "label": "Charcoal 3",
+          "colorHex": "#483b36",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c21.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c22",
+          "label": "Red 4",
+          "colorHex": "#a53236",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c22.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c23",
+          "label": "Red 5",
+          "colorHex": "#d35f5c",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c23.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c24",
+          "label": "Charcoal 4",
+          "colorHex": "#373737",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c24.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c25",
+          "label": "Charcoal 5",
+          "colorHex": "#373737",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c25.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c26",
+          "label": "Cyan 1",
+          "colorHex": "#02a485",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c26.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c27",
+          "label": "Cyan 2",
+          "colorHex": "#02a485",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c27.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c28",
+          "label": "Silver 2",
+          "colorHex": "#d2d4d1",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c28.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c29",
+          "label": "Silver 3",
+          "colorHex": "#d4d6d3",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c29.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c30",
+          "label": "Cyan 3",
+          "colorHex": "#97b2b2",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-pro-c30.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3950HS",
       "mcu": "Nordic nRF52840",
       "maxIps": 750,
@@ -1194,11 +2925,48 @@
       "id": "wlmouse-beast-x-v2",
       "displayName": "WLMOUSE Beast X V2",
       "brand": "WLMOUSE",
-      "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-beast-x-v2.webp",
+      "imageUrl": "/mouse-images/wlmouse-beast-x-v2.webp",
+      "variations": [
+        {
+          "id": "c0",
+          "label": "Black",
+          "colorHex": "#1e1e1e",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-v2-c0.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c1",
+          "label": "Pink",
+          "colorHex": "#f0e9ea",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-v2-c1.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c2",
+          "label": "Charcoal",
+          "colorHex": "#323231",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-v2-c2.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c3",
+          "label": "Silver",
+          "colorHex": "#cccfd0",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-v2-c3.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c4",
+          "label": "Grey",
+          "colorHex": "#707071",
+          "imageUrl": "/mouse-images/colors/wlmouse-beast-x-v2-c4.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3955HS",
       "mcu": "Nordic nRF54LM20",
       "maxIps": 800,
-      "maxAccelG": null,
+      "maxAccelG": 60,
       "mainSwitch": "Omron Optical",
       "sideSwitch": null,
       "encoder": "RAESHA Optical",
@@ -1235,7 +3003,114 @@
       "id": "wlmouse-huan",
       "displayName": "WLMOUSE Huan",
       "brand": "WLMOUSE",
-      "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-huan.webp",
+      "imageUrl": "/mouse-images/wlmouse-huan.webp",
+      "variations": [
+        {
+          "id": "c1",
+          "label": "White 1",
+          "colorHex": "#e6dedd",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-c1.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c2",
+          "label": "Pink 1",
+          "colorHex": "#fac1cd",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-c2.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c3",
+          "label": "Grey 1",
+          "colorHex": "#565657",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-c3.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c4",
+          "label": "Grey 2",
+          "colorHex": "#a2a2a5",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-c4.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c5",
+          "label": "Pink 2",
+          "colorHex": "#f6eced",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-c5.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c6",
+          "label": "White 2",
+          "colorHex": "#ebe4e9",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-c6.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c7",
+          "label": "Black",
+          "colorHex": "#1b1a1a",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-c7.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c8",
+          "label": "Lavender",
+          "colorHex": "#c6c5dc",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-c8.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c9",
+          "label": "Red",
+          "colorHex": "#a51611",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-c9.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c10",
+          "label": "Ice Blue",
+          "colorHex": "#d0dddf",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-c10.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c11",
+          "label": "Pink 3",
+          "colorHex": "#e6d7db",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-c11.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c12",
+          "label": "Pink 4",
+          "colorHex": "#ecd4d9",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-c12.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c13",
+          "label": "White 3",
+          "colorHex": "#ececec",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-c13.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c14",
+          "label": "Charcoal",
+          "colorHex": "#292929",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-c14.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c15",
+          "label": "Pink 5",
+          "colorHex": "#efd6e4",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-c15.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3950HS",
       "mcu": "Nordic nRF54H20",
       "maxIps": 750,
@@ -1276,11 +3151,62 @@
       "id": "wlmouse-huan-m",
       "displayName": "WLMOUSE Huan M",
       "brand": "WLMOUSE",
-      "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-huan-m.webp",
+      "imageUrl": "/mouse-images/wlmouse-huan-m.webp",
+      "variations": [
+        {
+          "id": "c1",
+          "label": "White",
+          "colorHex": "#e9e9e9",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-m-c1.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c2",
+          "label": "Black",
+          "colorHex": "#333333",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-m-c2.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c3",
+          "label": "Gold Tiger Tally",
+          "colorHex": "#f8f8f8",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-m-c3.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c4",
+          "label": "Gilded Dragon",
+          "colorHex": "#201f20",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-m-c4.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c5",
+          "label": "Endless Summer",
+          "colorHex": "#cef4fa",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-m-c5.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c6",
+          "label": "Silver",
+          "colorHex": "#c6c6c5",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-m-c6.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c7",
+          "label": "Purple",
+          "colorHex": "#4b306a",
+          "imageUrl": "/mouse-images/colors/wlmouse-huan-m-c7.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3955HS",
       "mcu": "Nordic nRF54H20",
       "maxIps": 800,
-      "maxAccelG": 50,
+      "maxAccelG": 60,
       "mainSwitch": "Omron Optical",
       "sideSwitch": null,
       "encoder": "TTC Dust-Proof Silver",
@@ -1317,7 +3243,72 @@
       "id": "wlmouse-strider",
       "displayName": "WLMOUSE Strider",
       "brand": "WLMOUSE",
-      "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-strider.webp",
+      "imageUrl": "/mouse-images/wlmouse-strider.webp",
+      "variations": [
+        {
+          "id": "c0",
+          "label": "Silver 1",
+          "colorHex": "#dfe0de",
+          "imageUrl": "/mouse-images/colors/wlmouse-strider-c0.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c1",
+          "label": "Silver 2",
+          "colorHex": "#dedcd9",
+          "imageUrl": "/mouse-images/colors/wlmouse-strider-c1.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c2",
+          "label": "Charcoal",
+          "colorHex": "#292929",
+          "imageUrl": "/mouse-images/colors/wlmouse-strider-c2.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c3",
+          "label": "Orange",
+          "colorHex": "#85643a",
+          "imageUrl": "/mouse-images/colors/wlmouse-strider-c3.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c4",
+          "label": "Grey 1",
+          "colorHex": "#a4a4a4",
+          "imageUrl": "/mouse-images/colors/wlmouse-strider-c4.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c5",
+          "label": "Lilac",
+          "colorHex": "#bd94c2",
+          "imageUrl": "/mouse-images/colors/wlmouse-strider-c5.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c6",
+          "label": "Ice Blue",
+          "colorHex": "#a5c1ba",
+          "imageUrl": "/mouse-images/colors/wlmouse-strider-c6.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c7",
+          "label": "Grey 2",
+          "colorHex": "#4e4e4e",
+          "imageUrl": "/mouse-images/colors/wlmouse-strider-c7.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c8",
+          "label": "Magenta",
+          "colorHex": "#77486e",
+          "imageUrl": "/mouse-images/colors/wlmouse-strider-c8.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3950HS",
       "mcu": "Nordic nRF52840",
       "maxIps": 750,
@@ -1358,7 +3349,149 @@
       "id": "wlmouse-sword-x",
       "displayName": "WLMOUSE Sword X",
       "brand": "WLMOUSE",
-      "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-sword-x.webp",
+      "imageUrl": "/mouse-images/wlmouse-sword-x.webp",
+      "variations": [
+        {
+          "id": "c0",
+          "label": "Lavender",
+          "colorHex": "#aab9cf",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c0.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c1",
+          "label": "Grey 1",
+          "colorHex": "#869896",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c1.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c2",
+          "label": "Grey 2",
+          "colorHex": "#92a4a7",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c2.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c3",
+          "label": "Silver 1",
+          "colorHex": "#c1c1c1",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c3.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c4",
+          "label": "Red",
+          "colorHex": "#772d33",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c4.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c5",
+          "label": "Grey 3",
+          "colorHex": "#918b85",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c5.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c6",
+          "label": "Grey 4",
+          "colorHex": "#797a7e",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c6.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c7",
+          "label": "Black",
+          "colorHex": "#1a1a1c",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c7.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c8",
+          "label": "Silver 2",
+          "colorHex": "#b1ada6",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c8.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c9",
+          "label": "Pink",
+          "colorHex": "#edb6bd",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c9.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c10",
+          "label": "Blue",
+          "colorHex": "#554489",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c10.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c11",
+          "label": "Grey 5",
+          "colorHex": "#ac9998",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c11.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c12",
+          "label": "Grey 6",
+          "colorHex": "#9b92a9",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c12.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c13",
+          "label": "Silver 3",
+          "colorHex": "#c4c2c4",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c13.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c14",
+          "label": "Mint",
+          "colorHex": "#bfd2ba",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c14.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c15",
+          "label": "Charcoal",
+          "colorHex": "#2b2a2a",
+          "imageUrl": "/mouse-images/colors/wlmouse-sword-x-c15.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "eid1",
+          "label": "Sword of Coming — Qi Jingchun",
+          "colorHex": "#2c3e50",
+          "imageUrl": "/mouse-images/wlmouse-sword-x-eid1.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid2",
+          "label": "Sword of Coming — Chen Pingan",
+          "colorHex": "#d4d4d8",
+          "imageUrl": "/mouse-images/wlmouse-sword-x-eid2.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid3",
+          "label": "Sword of Coming — Sword Spirit",
+          "colorHex": "#60a5fa",
+          "imageUrl": "/mouse-images/wlmouse-sword-x-eid3.webp",
+          "autoDetected": true
+        },
+        {
+          "id": "eid4",
+          "label": "Sword of Coming — Ning Yao",
+          "colorHex": "#c084fc",
+          "imageUrl": "/mouse-images/wlmouse-sword-x-eid4.webp",
+          "autoDetected": true
+        }
+      ],
       "sensor": "PixArt PAW3950HS",
       "mcu": "Nordic nRF52840",
       "maxIps": 750,
@@ -1399,7 +3532,86 @@
       "id": "wlmouse-ying",
       "displayName": "WLMOUSE Ying",
       "brand": "WLMOUSE",
-      "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-ying.webp",
+      "imageUrl": "/mouse-images/wlmouse-ying.webp",
+      "variations": [
+        {
+          "id": "c0",
+          "label": "Charcoal 1",
+          "colorHex": "#362e2e",
+          "imageUrl": "/mouse-images/colors/wlmouse-ying-c0.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c1",
+          "label": "Charcoal 2",
+          "colorHex": "#2e3134",
+          "imageUrl": "/mouse-images/colors/wlmouse-ying-c1.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c2",
+          "label": "Charcoal 3",
+          "colorHex": "#313131",
+          "imageUrl": "/mouse-images/colors/wlmouse-ying-c2.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c3",
+          "label": "Black 1",
+          "colorHex": "#242827",
+          "imageUrl": "/mouse-images/colors/wlmouse-ying-c3.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c4",
+          "label": "White",
+          "colorHex": "#f8f8f8",
+          "imageUrl": "/mouse-images/colors/wlmouse-ying-c4.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c5",
+          "label": "Black 2",
+          "colorHex": "#262626",
+          "imageUrl": "/mouse-images/colors/wlmouse-ying-c5.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c6",
+          "label": "Grey",
+          "colorHex": "#9f9f9f",
+          "imageUrl": "/mouse-images/colors/wlmouse-ying-c6.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c7",
+          "label": "Purple",
+          "colorHex": "#4b2d67",
+          "imageUrl": "/mouse-images/colors/wlmouse-ying-c7.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c8",
+          "label": "Red",
+          "colorHex": "#ea5d63",
+          "imageUrl": "/mouse-images/colors/wlmouse-ying-c8.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c9",
+          "label": "Ice Blue",
+          "colorHex": "#d8e9e9",
+          "imageUrl": "/mouse-images/colors/wlmouse-ying-c9.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "c10",
+          "label": "Silver",
+          "colorHex": "#cfcfcf",
+          "imageUrl": "/mouse-images/colors/wlmouse-ying-c10.webp",
+          "autoDetected": false
+        }
+      ],
       "sensor": "PixArt PAW3950HS",
       "mcu": "Nordic nRF52840",
       "maxIps": 750,
@@ -1437,5 +3649,5 @@
       "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-07T18:22:00.441Z"
+  "updatedAt": "2026-12-07T19:14:39.957Z"
 }

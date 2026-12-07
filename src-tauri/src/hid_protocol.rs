@@ -199,7 +199,7 @@ fn parse_paired_device_vid_pid(dongle_vid: u16, resp: &[u8; 64]) -> Option<(u16,
 }
 
 /// Parses a `getEID` (opcode `0x82`) response packet.
-/// - LAMZU (`is_wlmouse == false`): 1-byte EID in `resp[6]` (`1..=254`).
+/// - LAMZU (`is_wlmouse == false`): 1-byte EID in `resp[6]` (`1..=255`; note `255` is used by Fnatic MAYA X).
 /// - WLMOUSE (`is_wlmouse == true`): matches `wlmouse-webhub/hid_driver_raw.js`:
 ///   if `resp[7]` is `0` or `255`, returns `resp[6]` (when `1..=254`);
 ///   otherwise returns big-endian `((resp[6] as u16) << 8) | (resp[7] as u16)` (e.g. `0xFF01..=0xFF04`).
@@ -209,7 +209,7 @@ fn parse_eid_response(is_wlmouse: bool, resp: &[u8; 64]) -> Option<u16> {
     }
     let b1 = resp[6];
     if !is_wlmouse {
-        return if b1 == 0 || b1 == 255 {
+        return if b1 == 0 {
             None
         } else {
             Some(b1 as u16)
@@ -1669,11 +1669,11 @@ mod tests {
         resp[7] = 0x99;
         assert_eq!(parse_eid_response(false, &resp), Some(4));
 
-        // LAMZU 0 and 255 return None
+        // LAMZU 0 returns None; 255 is valid (e.g. Fnatic MAYA X Device_255)
         resp[6] = 0;
         assert_eq!(parse_eid_response(false, &resp), None);
         resp[6] = 255;
-        assert_eq!(parse_eid_response(false, &resp), None);
+        assert_eq!(parse_eid_response(false, &resp), Some(255));
 
         // WLMOUSE 1-byte EID with resp[7] == 0 or 255
         resp[6] = 3;

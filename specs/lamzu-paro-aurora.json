@@ -117,8 +117,9 @@
   "includedDongle": "8K Dongle",
   "releaseYear": 2025,
   "editions": {
-    "1": "Black",
-    "3": "White",
+    "1": "Charcoal Black",
+    "3": "Polar White",
     "4": "REJECT SPECIAL EDITION"
-  }
+  },
+  "imageUrl": "/mouse-images/lamzu-paro-aurora.webp"
 }

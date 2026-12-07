@@ -6,7 +6,7 @@
   "shortDisplayName": "WLMOUSE Beast X Mini",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
-  "imageUrl": "https://mouse-deck.dr3ko.workers.dev/mouse-images/wlmouse-beast-mini.webp",
+  "imageUrl": "/mouse-images/wlmouse-beast-mini.webp",
   "vendorId": "0x36A7",
   "sensor": "PixArt PAW3395",
   "batteryCapacityMah": 300,

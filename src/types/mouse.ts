@@ -404,6 +404,7 @@ export interface ColorPresetItem {
   label: string;
   colorHex: string;
   imageUrl: string;
+  autoDetected?: boolean;
 }
 
 export interface CollectionDeviceView {

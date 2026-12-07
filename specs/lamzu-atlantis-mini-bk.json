@@ -109,5 +109,6 @@
   "bluetoothVersion": null,
   "bluetoothDeviceNames": [],
   "includedDongle": "1K 2.4GHz Receiver",
-  "releaseYear": 2023
+  "releaseYear": 2023,
+  "imageUrl": "/mouse-images/lamzu-atlantis-mini-bk.webp"
 }

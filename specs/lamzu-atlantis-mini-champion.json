@@ -117,5 +117,6 @@
   "bluetoothVersion": null,
   "bluetoothDeviceNames": [],
   "includedDongle": "1K Receiver (8K Compatible)",
-  "releaseYear": 2024
+  "releaseYear": 2024,
+  "imageUrl": "/mouse-images/lamzu-atlantis-mini-champion.webp"
 }

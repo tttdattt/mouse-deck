@@ -5,7 +5,11 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const specsDir = path.join(rootDir, 'specs');
+const presetsFile = path.join(rootDir, 'public', 'mouse-images', 'color-presets.json');
 const outFile = path.join(rootDir, 'public', 'devices-fallback.json');
+const colorPresets = fs.existsSync(presetsFile)
+  ? JSON.parse(fs.readFileSync(presetsFile, 'utf8'))
+  : {};
 
 function inferBrand(id, displayName, explicitBrand) {
   if (typeof explicitBrand === 'string' && explicitBrand.trim().length > 0) {
@@ -72,12 +76,28 @@ const devices = files
       ? raw.connectivity.filter((x) => typeof x === 'string')
       : ['wired', 'wireless24g'];
     const imageUrl = strOrNull(raw.imageUrl) ?? `/mouse-images/${id}.webp`;
+    const editionKeys = new Set(
+      raw.editions && typeof raw.editions === 'object' ? Object.keys(raw.editions) : []
+    );
+    const variations = Array.isArray(colorPresets[id])
+      ? colorPresets[id].map((v) => ({
+          id: String(v.id ?? ''),
+          label: String(v.label ?? ''),
+          colorHex: String(v.colorHex ?? '#8E8E96'),
+          imageUrl: String(v.imageUrl ?? imageUrl),
+          autoDetected:
+            typeof v.id === 'string' &&
+            v.id.startsWith('eid') &&
+            editionKeys.has(v.id.slice(3)),
+        }))
+      : [];
 
     return {
       id,
       displayName,
       brand: inferBrand(id, displayName, raw.brand),
       imageUrl,
+      variations,
       sensor,
       mcu: strOrNull(raw.mcu),
       maxIps: numOrNull(raw.maxIps),
