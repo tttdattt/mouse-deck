@@ -482,14 +482,36 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
   const [imgFailed, setImgFailed] = useState(false);
   const [selectedVariationId, setSelectedVariationId] = useState<string | null>(null);
 
-  const validVariations = useMemo(
-    () => (Array.isArray(variations) ? variations.filter((v) => v && v.id && v.label) : []),
-    [variations]
-  );
-
   const effectiveBrand = nonEmpty(brand) ?? nonEmpty(spec?.brand);
   const effectiveEdition = nonEmpty(editionLabel) ?? nonEmpty(spec?.editionLabel);
   const baseImage = nonEmpty(imageUrl) ?? nonEmpty(spec?.imageUrl);
+
+  const validVariations = useMemo(() => {
+    const filtered = Array.isArray(variations)
+      ? variations.filter((v) => v && v.id && v.label)
+      : [];
+    if (filtered.length <= 1) return filtered;
+
+    let defaultIdx = -1;
+    if (baseImage) {
+      defaultIdx = filtered.findIndex((v) => v.imageUrl === baseImage);
+    }
+    if (defaultIdx === -1 && effectiveEdition) {
+      const target = effectiveEdition.toLowerCase();
+      defaultIdx = filtered.findIndex((v) => v.label.trim().toLowerCase() === target);
+    }
+
+    if (defaultIdx > 0) {
+      return [
+        filtered[defaultIdx],
+        ...filtered.slice(0, defaultIdx),
+        ...filtered.slice(defaultIdx + 1),
+      ];
+    }
+    return filtered;
+  }, [variations, baseImage, effectiveEdition]);
+
+  const defaultVariationId = validVariations[0]?.id ?? null;
 
   // Initialize selected variation when modal opens or device changes
   useEffect(() => {
@@ -499,25 +521,12 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
         initialVariationId && validVariations.some((v) => v.id === initialVariationId)
           ? initialVariationId
           : null;
-      if (matchedByInitial) {
-        setSelectedVariationId(matchedByInitial);
-      } else {
-        const matchedByImg = baseImage
-          ? validVariations.find((v) => v.imageUrl === baseImage) ?? null
-          : null;
-        const matchedByLabel =
-          !matchedByImg && effectiveEdition
-            ? validVariations.find(
-                (v) => v.label.trim().toLowerCase() === effectiveEdition.toLowerCase()
-              ) ?? null
-            : null;
-        setSelectedVariationId((matchedByImg ?? matchedByLabel)?.id ?? null);
-      }
+      setSelectedVariationId(matchedByInitial ?? defaultVariationId);
     } else {
       setSelectedVariationId(null);
     }
     setImgFailed(false);
-  }, [open, displayName, baseImage, effectiveEdition, initialVariationId, validVariations]);
+  }, [open, displayName, baseImage, initialVariationId, validVariations, defaultVariationId]);
 
   const selectedVariation = useMemo(
     () =>
@@ -552,10 +561,9 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose]);
 
-  const canResetToDefault =
-    Boolean(selectedVariation) &&
-    (Boolean(activeOfficialName) ||
-      (Boolean(baseImage) && selectedVariation?.imageUrl !== baseImage));
+  const canResetToDefault = Boolean(
+    defaultVariationId && selectedVariationId && selectedVariationId !== defaultVariationId
+  );
 
   const showHeaderSubLabel =
     !activeOfficialName &&
@@ -704,7 +712,7 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                       <button
                         type="button"
                         data-testid="device-specs-variation-reset"
-                        onClick={() => setSelectedVariationId(null)}
+                        onClick={() => setSelectedVariationId(defaultVariationId)}
                         className="inline-flex items-center gap-1 text-[11px] text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
                       >
                         <RotateCcw className="w-3 h-3 shrink-0" strokeWidth={1.75} />

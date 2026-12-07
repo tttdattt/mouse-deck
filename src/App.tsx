@@ -27,7 +27,8 @@ import { HomeView } from './components/HomeView';
 import { BatteryView } from './components/BatteryView';
 import { ButtonsView } from './components/ButtonsView';
 import { MacroView } from './components/MacroView';
-import { AppUpdateViewState, SettingsView } from './components/SettingsView';
+import { SettingsView } from './components/SettingsView';
+import { AppUpdateViewState, UpdateConfirmModal } from './components/UpdateConfirmModal';
 import {
   WelcomeModal,
   hasCompletedOnboarding,
@@ -327,6 +328,12 @@ export default function App() {
     lastCheckedAt: null,
     upToDateAnimKey: 0,
   });
+  const [showUpdateConfirmModal, setShowUpdateConfirmModal] = useState<boolean>(false);
+  const appUpdateInfoRef = useRef<AppUpdateInfo | null>(null);
+  const runAppUpdateCheckRef = useRef<((options?: { manual?: boolean }) => Promise<void>) | null>(
+    null
+  );
+  appUpdateInfoRef.current = appUpdate.info;
 
   // Sync trigger states (incremented only by local user actions, never by Tauri events)
   const [profileSyncSignal, setProfileSyncSignal] = useState<{
@@ -663,6 +670,22 @@ export default function App() {
               lastCheckedAt: checkedAt,
             }));
           }
+        }),
+        listenTauriEvent<unknown>('navigate-to-app-update', (payload) => {
+          if (cancelled || !mountedRef.current) return;
+          const info = normalizeAppUpdatePayload(payload);
+          if (info) {
+            const checkedAt = formatClockHHMM();
+            setAppUpdate((prev) => ({
+              ...prev,
+              status: info.available ? 'available' : prev.status,
+              info,
+              lastCheckedAt: checkedAt,
+            }));
+          } else if (!appUpdateInfoRef.current) {
+            void runAppUpdateCheckRef.current?.({ manual: true });
+          }
+          setShowUpdateConfirmModal(true);
         }),
       ]);
 
@@ -1233,9 +1256,7 @@ export default function App() {
     }
   }, []);
 
-  const handleCheckAppUpdate = useCallback(async () => {
-    await runAppUpdateCheck({ manual: true });
-  }, [runAppUpdateCheck]);
+  runAppUpdateCheckRef.current = runAppUpdateCheck;
 
   useEffect(() => {
     if (!isTauri || !postUpdateTransition || fetchedPostUpdateNotesRef.current) return;
@@ -1265,8 +1286,17 @@ export default function App() {
     }
   }, []);
 
-  const hasSettingsUpdateBadge =
-    appUpdate.status === 'available' && hubState.settings.updateNotify !== false;
+  const handleOpenUpdateModal = useCallback(() => {
+    if (!appUpdateInfoRef.current) {
+      void runAppUpdateCheck({ manual: true });
+    }
+    setShowUpdateConfirmModal(true);
+  }, [runAppUpdateCheck]);
+
+  const hasUpdateAvailable =
+    appUpdate.status === 'available' ||
+    (Boolean(appUpdate.info?.available) &&
+      (appUpdate.status === 'installing' || appUpdate.status === 'error'));
 
   const activeDeviceKind = resolveDeviceKind(hubState.telemetry);
 
@@ -1519,6 +1549,8 @@ export default function App() {
               snapshot={collectionSnapshot}
               settings={hubState.settings}
               isWebDemo={isWebDemo}
+              hasUpdateAvailable={hasUpdateAvailable}
+              onOpenUpdateModal={handleOpenUpdateModal}
               onNavigateLanding={isWebDemo ? navigateToWebLanding : undefined}
               onSelectDevice={handleSelectCollectionDevice}
               onRescan={handleRescanCollection}
@@ -1593,7 +1625,8 @@ export default function App() {
               onSelectProfile={handleSelectProfile}
               onToggleDongleConnected={isTauri ? undefined : handleToggleDongleConnected}
               onCycleSaveStatusPreview={isTauri ? undefined : handleCycleSaveStatusPreview}
-              hasSettingsUpdateBadge={hasSettingsUpdateBadge}
+              hasUpdateAvailable={hasUpdateAvailable}
+              onOpenUpdateModal={handleOpenUpdateModal}
               isWebDemo={isWebDemo}
               onNavigateDownload={isWebDemo ? navigateToWebLanding : undefined}
               onReturnToCollection={
@@ -1655,9 +1688,6 @@ export default function App() {
                       onUpdateSettings={handleUpdateSettings}
                       onUpdateTelemetryHardware={handleUpdateTelemetryHardware}
                       onFactoryReset={handleFactoryReset}
-                      onReturnToCollection={
-                        collectionSnapshot ? handleRequestReturnToCollection : undefined
-                      }
                       onDisconnectToGate={
                         collectionSnapshot
                           ? handleRequestReturnToCollection
@@ -1668,9 +1698,6 @@ export default function App() {
                         setGuideInitialLang(undefined);
                         setShowGuideModal(true);
                       }}
-                      appUpdate={appUpdate}
-                      onCheckAppUpdate={handleCheckAppUpdate}
-                      onInstallAppUpdate={handleInstallAppUpdate}
                       isWebDemo={isWebDemo}
                       onNavigateDownload={isWebDemo ? navigateToWebLanding : undefined}
                     />
@@ -1716,6 +1743,13 @@ export default function App() {
         currentVersion={postUpdateTransition?.currentVersion ?? APP_VERSION}
         releaseNotes={extractLocalizedReleaseNotes(appUpdate.info?.releaseNotes, lang, 1200)}
         onClose={handleCloseUpdateCompleted}
+      />
+
+      <UpdateConfirmModal
+        open={showUpdateConfirmModal}
+        updateState={appUpdate}
+        onInstall={handleInstallAppUpdate}
+        onClose={() => setShowUpdateConfirmModal(false)}
       />
 
       {/* Return to Collection Confirmation Modal */}

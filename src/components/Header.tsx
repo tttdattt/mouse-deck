@@ -19,7 +19,8 @@ interface HeaderProps {
   onReturnToCollection?: () => void;
   onToggleDongleConnected?: () => void;
   onCycleSaveStatusPreview?: () => void;
-  hasSettingsUpdateBadge?: boolean;
+  hasUpdateAvailable?: boolean;
+  onOpenUpdateModal?: () => void;
   isDemoMode?: boolean;
   onExitDemo?: () => void;
   isWebDemo?: boolean;
@@ -58,7 +59,8 @@ export const Header: React.FC<HeaderProps> = ({
   onReturnToCollection,
   onToggleDongleConnected,
   onCycleSaveStatusPreview,
-  hasSettingsUpdateBadge = false,
+  hasUpdateAvailable = false,
+  onOpenUpdateModal,
   isDemoMode = false,
   onExitDemo,
   isWebDemo = false,
@@ -350,20 +352,6 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <span className="relative inline-flex items-center">
                   {t.header.tabs[tabId]}
-                  <AnimatePresence initial={false}>
-                    {tabId === 'Settings' && hasSettingsUpdateBadge && (
-                      <motion.span
-                        key="settings-update-dot"
-                        data-testid="header-settings-update-dot"
-                        aria-hidden="true"
-                        initial={{ opacity: 0, scale: 0.6 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.6 }}
-                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute -top-0.5 -right-2 w-[5px] h-[5px] rounded-full bg-[#FF5500] pointer-events-none"
-                      />
-                    )}
-                  </AnimatePresence>
                 </span>
                 {isActive && (
                   <motion.span
@@ -438,7 +426,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* アプリ更新あり時のみ表示する控えめなオレンジピルボタン */}
           <AnimatePresence initial={false}>
-            {hasSettingsUpdateBadge && (
+            {hasUpdateAvailable && (
               <motion.button
                 key="header-update-available-pill"
                 data-testid="header-update-available-pill"
@@ -447,7 +435,7 @@ export const Header: React.FC<HeaderProps> = ({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                onClick={() => onSelectTab('Settings')}
+                onClick={() => onOpenUpdateModal?.()}
                 className="inline-flex items-center gap-1.5 bg-[#FF5500]/15 border border-[#FF5500]/40 text-[#FF5500] hover:bg-[#FF5500]/25 text-[11px] font-sans font-medium px-2.5 py-1 rounded-full transition-colors duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
               >
                 <span

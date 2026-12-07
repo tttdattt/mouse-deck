@@ -185,6 +185,7 @@ export interface Translations {
     addWizard: {
       step1Kicker: string;
       step1Title: string;
+      step1Methods: [string, string, string];
       step1Guide: string;
       detectBtn: string;
       detectingBtn: string;
@@ -1039,6 +1040,18 @@ export interface Translations {
     confirmBtn: string;
     closeAria: string;
   };
+  updateConfirmModal: {
+    title: string;
+    description: string;
+    whatsNewLabel: string;
+    fallbackNotes: string;
+    cancelBtn: string;
+    updateBtn: string;
+    updatingBtn: string;
+    retryBtn: string;
+    errorMessage: string;
+    closeAria: string;
+  };
 }
 
 export const translations: Record<Language, Translations> = {
@@ -1181,7 +1194,7 @@ export const translations: Record<Language, Translations> = {
         title: 'コレクションに戻りますか？',
         body: '現在のマウス監視（オーバーレイ・タスクバー表示・バッテリー通知）は一時停止されます。',
         cancel: 'キャンセル',
-        confirm: 'はい、戻る',
+        confirm: '戻る',
       },
       colorPresetDialog: {
         kicker: '公式カラー・コラボ',
@@ -1196,7 +1209,7 @@ export const translations: Record<Language, Translations> = {
         kicker: 'デバイス選択',
         title: 'このマウスを使いますか？',
         body: (name) => `${name} の設定画面を開きます。`,
-        confirm: 'はい、使う',
+        confirm: '使う',
         cancel: 'キャンセル',
       },
       offlineDialog: {
@@ -1231,8 +1244,8 @@ export const translations: Record<Language, Translations> = {
       addWizard: {
         step1Kicker: 'STEP 1 / 2 · 未登録デバイスの検出',
         step1Title: '新しいマウスを追加',
-        step1Guide:
-          '新しく追加するマウスを USB / 2.4GHz レシーバー / Bluetooth で接続してください。',
+        step1Methods: ['USB 有線', '2.4GHz レシーバー', 'Bluetooth'],
+        step1Guide: 'のいずれかの方法でマウスを接続してください。',
         detectBtn: 'マウスを検出',
         detectingBtn: '検出中...',
         rescanHintBtn: 'もう一度検出する',
@@ -1951,7 +1964,7 @@ export const translations: Record<Language, Translations> = {
           '複数マウスのバッテリー残量を一覧表示しつつ、普段使いで残り時間や充電時間を自動学習。自由配置できるデスクトップオーバーレイも搭載しています。',
         trayHighlightTitle: 'トレイ常駐・タスクバー・自動更新',
         trayHighlightBody:
-          'ウィンドウを閉じてもトレイ常駐でき、タスクバー表示や最新バージョンの更新通知にも対応しています。',
+          'ウィンドウを閉じてもトレイ常駐でき、タスクバー表示や上部バーからのワンクリック更新にも対応しています。',
         footerNote:
           'アプリ本体の言語変更やこの案内の再表示は、いつでも「設定 → 一般」から行えます。',
         openFullGuide: '詳しいガイドを見る',
@@ -1972,7 +1985,7 @@ export const translations: Record<Language, Translations> = {
         overviewAutoDetectHeading: 'マイマウスコレクション ＆ スペック駆動 UI',
         overviewAutoDetectTag: 'LAMZU · WLMOUSE · Attack Shark',
         overviewAutoDetectBody:
-          '接続した対応マウスは自動で「マイマウスコレクション」へ登録され、複数台のオンライン状態とバッテリー残量を一覧で確認できます。ヘッダー左上の「コレクション」からいつでも切り替えられ、機種ごとの DPI 範囲・精密 LOD・ボタン組み合わせ等のスペックに応じて UI が自動最適化されます。',
+          '「+ デバイスを追加」の 2 ステップウィザード（USB 有線・2.4GHz レシーバー・Bluetooth での検出 → エディション／カラー選択）で簡単にコレクションへ登録でき、複数台の接続状態やバッテリー残量を一覧で確認できます。詳細スペック閲覧やエディション名での検索にも対応し、ヘッダー左上のアイコンからいつでもコレクションへ戻れます。',
         overviewTabsHeading: '5 タブ構成と統合ホーム画面',
         overviewTabsTag: 'ホーム | ボタン | マクロ | バッテリー | 設定',
         overviewTabsBody:
@@ -1984,9 +1997,9 @@ export const translations: Record<Language, Translations> = {
             ? `変更した設定は接続中のマウスへ自動で同期され、ヘッダー右上の保存ステータスから同期状態を確認できます。最大 ${profileCount} つのオンボードプロファイルを切り替えて用途ごとに使い分けられます。`
             : '変更した設定は接続中のマウスへ自動で同期され、ヘッダー右上の保存ステータスから同期状態を確認できます。',
         overviewLangHeading: '表示言語・ガイド・アップデート',
-        overviewLangTag: '設定 → 一般 / システム',
+        overviewLangTag: '設定 → 一般 / 上部バー',
         overviewLangBody:
-          'アプリ全体の表示言語とガイド再表示は「設定 → 一般」から操作できます。Git タグ連動のバージョン確認・ワンクリック更新は「設定 → システム」、起動時のアップデート通知は「設定 → 通知」から管理できます。',
+          'アプリ全体の表示言語とガイド再表示は「設定 → 一般」から操作できます。新しいバージョンがあるときは通常画面・コレクション画面どちらの上部バーにも「アプリの更新があります」が表示され、クリックして変更点を確認したうえですぐに自動再起動つきでアップデートできます。起動時のアップデート通知は「設定 → 通知」から管理できます。',
         bmsNav: 'バッテリー診断',
         bmsTitle: 'Virtual BMS・バッテリー診断',
         bmsLead: (bmsTier) =>
@@ -2180,7 +2193,7 @@ export const translations: Record<Language, Translations> = {
       kicker: 'SUPPORTED HARDWARE',
       title: '対応デバイス一覧',
       subtitle:
-        'MOUSE DECK に対応しているゲーミングマウスの一覧です。モデル名やメーカーから検索できます。',
+        'MOUSE DECK に対応しているゲーミングマウスの一覧です。モデル名・ブランド・エディション名から検索できます。',
       searchPlaceholder: 'モデル名・ブランド・エディション名で検索...',
       searchClearAria: '検索キーワードをクリア',
       brandFilterLabel: 'メーカー',
@@ -2259,6 +2272,18 @@ export const translations: Record<Language, Translations> = {
       whatsNewLabel: '主な変更点',
       fallbackNotes: '最新バージョンへの更新が正常に適用されました。',
       confirmBtn: 'OK',
+      closeAria: '閉じる',
+    },
+    updateConfirmModal: {
+      title: 'アップデートしますか？',
+      description: 'アップデートを適用すると、アプリは自動的に再起動されます。',
+      whatsNewLabel: '主な変更点',
+      fallbackNotes: '最新バージョンの機能改善・不具合修正が含まれます。',
+      cancelBtn: 'キャンセル',
+      updateBtn: 'アップデート',
+      updatingBtn: 'アップデート中...',
+      retryBtn: '再試行',
+      errorMessage: 'アップデートの適用に失敗しました。ネットワーク環境を確認して再試行してください。',
       closeAria: '閉じる',
     },
   },
@@ -2402,7 +2427,7 @@ export const translations: Record<Language, Translations> = {
         title: 'Return to Collection?',
         body: 'Active mouse monitoring (overlay, taskbar widget, and battery notifications) will be paused.',
         cancel: 'Cancel',
-        confirm: 'Yes, Return',
+        confirm: 'Return',
       },
       colorPresetDialog: {
         kicker: 'Official Colors & Editions',
@@ -2417,7 +2442,7 @@ export const translations: Record<Language, Translations> = {
         kicker: 'Select Device',
         title: 'Use this mouse?',
         body: (name) => `Open settings for ${name}.`,
-        confirm: 'Yes, Use This Mouse',
+        confirm: 'Use',
         cancel: 'Cancel',
       },
       offlineDialog: {
@@ -2452,8 +2477,8 @@ export const translations: Record<Language, Translations> = {
       addWizard: {
         step1Kicker: 'STEP 1 / 2 · DETECT NEW DEVICE',
         step1Title: 'Add a New Mouse',
-        step1Guide:
-          'Connect the mouse you want to add via USB cable, 2.4GHz receiver, or Bluetooth.',
+        step1Methods: ['USB Wired', '2.4GHz Receiver', 'Bluetooth'],
+        step1Guide: 'Connect your mouse using any of the methods above.',
         detectBtn: 'Detect Mouse',
         detectingBtn: 'Detecting...',
         rescanHintBtn: 'Detect Again',
@@ -3171,7 +3196,7 @@ export const translations: Record<Language, Translations> = {
           'Track battery levels across your collection while automatically learning runtime and charge ETA, paired with a customizable desktop overlay.',
         trayHighlightTitle: 'Tray Resident, Taskbar & Updates',
         trayHighlightBody:
-          'Stay resident in the system tray when closed, show live telemetry on your taskbar, and receive notifications when new versions release.',
+          'Stay resident in the system tray when closed, show live telemetry on your taskbar, and install new releases in one click right from the top bar.',
         footerNote:
           'You can change the app language or reopen this guide anytime under Settings → General.',
         openFullGuide: 'Open Full Guide',
@@ -3192,7 +3217,7 @@ export const translations: Record<Language, Translations> = {
         overviewAutoDetectHeading: 'My Mouse Collection & Spec-Driven UI',
         overviewAutoDetectTag: 'LAMZU · WLMOUSE · Attack Shark',
         overviewAutoDetectBody:
-          'Connected mice are added automatically to My Mouse Collection so you can see online status and battery levels at a glance. Click Collection in the top-left header anytime to switch devices, and the UI automatically adapts to each model’s DPI range, Precise LOD, and Button Combinations.',
+          'Register new mice in two steps via "+ Add Device" (detect over USB Wired, 2.4GHz Receiver, or Bluetooth, then choose your edition or color) and monitor online status and battery levels side by side. Inspect full hardware specs, search supported mice by edition name, and return to your collection anytime from the top-left header icon.',
         overviewTabsHeading: '5-Tab Layout & Unified Home',
         overviewTabsTag: 'Home | Buttons | Macros | Battery | Settings',
         overviewTabsBody:
@@ -3204,9 +3229,9 @@ export const translations: Record<Language, Translations> = {
             ? `Changes synchronize automatically to your mouse onboard memory. Verify live sync status from the top-right header indicator and switch across up to ${profileCount} onboard profiles anytime.`
             : 'Changes synchronize automatically to your mouse onboard memory. You can verify live sync status from the top-right header indicator anytime.',
         overviewLangHeading: 'Language, Guides & Updates',
-        overviewLangTag: 'Settings → General / System',
+        overviewLangTag: 'Settings → General / Top Bar',
         overviewLangBody:
-          'Switch between English and Japanese or reopen Guides under Settings → General. Check for Git tag-synced releases and install one-click updates under Settings → System, and manage update notifications under Settings → Notifications.',
+          'Switch between English and Japanese or reopen guides under Settings → General. Whenever a new version is available, an "Update Available" button appears in the top bar on both the main hub and collection screen—click it to review release notes and update with automatic restart. Manage startup update notifications under Settings → Notifications.',
         bmsNav: 'Virtual BMS',
         bmsTitle: 'Virtual BMS & Battery Diagnostics',
         bmsLead: (bmsTier) =>
@@ -3400,7 +3425,7 @@ export const translations: Record<Language, Translations> = {
       backToHome: 'Back',
       kicker: 'SUPPORTED HARDWARE',
       title: 'Supported Devices',
-      subtitle: 'Browse gaming mice supported by MOUSE DECK by brand, model, or sensor.',
+      subtitle: 'Browse gaming mice supported by MOUSE DECK by model, brand, or edition.',
       searchPlaceholder: 'Search by model, brand, or edition...',
       searchClearAria: 'Clear search query',
       brandFilterLabel: 'Brand',
@@ -3480,6 +3505,18 @@ export const translations: Record<Language, Translations> = {
       whatsNewLabel: "What's New",
       fallbackNotes: 'The latest version has been successfully applied.',
       confirmBtn: 'Got it',
+      closeAria: 'Close',
+    },
+    updateConfirmModal: {
+      title: 'Update MOUSE DECK?',
+      description: 'The app will automatically restart after installing the update.',
+      whatsNewLabel: "What's New",
+      fallbackNotes: 'Includes stability improvements and the latest hardware support.',
+      cancelBtn: 'Cancel',
+      updateBtn: 'Update',
+      updatingBtn: 'Updating...',
+      retryBtn: 'Retry',
+      errorMessage: 'Failed to install the update. Please check your connection and try again.',
       closeAria: 'Close',
     },
   },
