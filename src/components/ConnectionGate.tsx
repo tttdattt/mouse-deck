@@ -30,7 +30,11 @@ import {
 import { mouseApi } from '../services/mouseApi';
 import { useI18n } from '../i18n';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
-import { DeviceSpecsModal, HardwareSpecData } from './HardwareSpecsView';
+import {
+  DeviceSpecsModal,
+  findMatchingVariationId,
+  HardwareSpecData,
+} from './HardwareSpecsView';
 
 export const CONFIRMED_DEVICES_STORAGE_KEY = 'mouse_deck_confirmed_devices_v1';
 
@@ -105,6 +109,7 @@ interface SpecsModalTarget {
   imageUrl?: string | null;
   spec: HardwareSpecData;
   variations?: ColorPresetItem[];
+  initialVariationId?: string | null;
 }
 
 type AddWizardView = 'step1' | 'catalog' | 'step2';
@@ -188,10 +193,16 @@ function buildSpecsTargetFromCollectionDevice(
 
 function buildSpecsTargetFromCatalogItem(
   item: SupportedDeviceCatalogItem,
-  presetsMap: Record<string, ColorPresetItem[]>
+  presetsMap: Record<string, ColorPresetItem[]>,
+  searchQuery?: string
 ): SpecsModalTarget {
   const resolvedImage = item.imageUrl || item.spec?.imageUrl || null;
   const resolvedBrand = getBrandLabel(item.brand, item.spec?.brand) || null;
+  const variations = presetsMap[item.deviceKind];
+  const baseHaystack = `${item.displayName} ${item.brand} ${item.sensor ?? ''} ${item.deviceKind}`;
+  const initialVariationId = searchQuery
+    ? findMatchingVariationId(searchQuery, variations, baseHaystack)
+    : null;
   const specData: HardwareSpecData = {
     ...(item.spec ?? {}),
     brand: resolvedBrand,
@@ -211,7 +222,8 @@ function buildSpecsTargetFromCatalogItem(
     editionLabel: null,
     imageUrl: resolvedImage,
     spec: specData,
-    variations: presetsMap[item.deviceKind],
+    variations,
+    initialVariationId,
   };
 }
 
@@ -563,16 +575,25 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   }, [catalogItems]);
 
   const filteredCatalog = useMemo(() => {
-    const q = catalogSearch.trim().toLowerCase();
+    const tokens = catalogSearch
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
     return catalogItems.filter((item) => {
       if (catalogBrand !== 'ALL' && item.brand !== catalogBrand) return false;
-      if (q.length > 0) {
-        const hay = `${item.displayName} ${item.brand} ${item.sensor ?? ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+      if (tokens.length > 0) {
+        const variationText = (colorPresetsMap[item.deviceKind] ?? [])
+          .map((v) => `${v.label} ${v.officialName ?? ''}`)
+          .join(' ');
+        const hay = `${item.displayName} ${item.brand} ${item.sensor ?? ''} ${item.deviceKind} ${variationText}`.toLowerCase();
+        for (const token of tokens) {
+          if (!hay.includes(token)) return false;
+        }
       }
       return true;
     });
-  }, [catalogItems, catalogBrand, catalogSearch]);
+  }, [catalogItems, catalogBrand, catalogSearch, colorPresetsMap]);
 
   // Dynamic portrait-friendly grid & card density based on count
   const count = visibleDevices.length;
@@ -1658,7 +1679,11 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                 data-testid={`add-wizard-catalog-item-${item.deviceKind}`}
                                 onClick={() =>
                                   setSpecsModalTarget(
-                                    buildSpecsTargetFromCatalogItem(item, colorPresetsMap)
+                                    buildSpecsTargetFromCatalogItem(
+                                      item,
+                                      colorPresetsMap,
+                                      catalogSearch
+                                    )
                                   )
                                 }
                                 className="group flex flex-col text-left bg-[#111113] hover:bg-[#151519] border border-white/[0.08] hover:border-white/25 transition-[border-color,background-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
@@ -2197,6 +2222,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
         imageUrl={specsModalTarget?.imageUrl}
         spec={specsModalTarget?.spec}
         variations={specsModalTarget?.variations}
+        initialVariationId={specsModalTarget?.initialVariationId}
         onClose={() => setSpecsModalTarget(null)}
       />
     </div>

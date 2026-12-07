@@ -58,6 +58,69 @@ function finitePos(val: number | null | undefined): number | null {
   return typeof val === 'number' && Number.isFinite(val) && val > 0 ? val : null;
 }
 
+function formatPollingRate(hz: number): string {
+  if (hz >= 1000) {
+    if (hz % 1000 === 0) {
+      return `${hz / 1000}K`;
+    }
+    return `${Number((hz / 1000).toFixed(1))}K`;
+  }
+  return `${Math.round(hz)} Hz`;
+}
+
+/**
+ * Given a user search query and a device's variations, return the variation ID
+ * that specifically matched the query (by `label` or `officialName`), or `null`
+ * if the query only matched the device's base metadata (model/brand/sensor).
+ */
+export function findMatchingVariationId(
+  query: string,
+  variations: ColorPresetItem[] | null | undefined,
+  baseHaystack?: string
+): string | null {
+  if (!variations || variations.length === 0) return null;
+  const tokens = query
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (tokens.length === 0) return null;
+
+  const baseLower = (baseHaystack ?? '').toLowerCase();
+  const specificTokens = baseLower
+    ? tokens.filter((tok) => !baseLower.includes(tok))
+    : tokens;
+
+  if (specificTokens.length === 0) return null;
+
+  let bestAllMatch: { id: string; totalMatches: number } | null = null;
+  let bestPartialMatch: { id: string; specificMatches: number; totalMatches: number } | null =
+    null;
+
+  for (const v of variations) {
+    const text = `${v.label} ${v.officialName ?? ''}`.toLowerCase();
+    const specificMatches = specificTokens.filter((tok) => text.includes(tok)).length;
+    if (specificMatches === 0) continue;
+
+    const totalMatches = tokens.filter((tok) => text.includes(tok)).length;
+
+    if (specificMatches === specificTokens.length) {
+      if (!bestAllMatch || totalMatches > bestAllMatch.totalMatches) {
+        bestAllMatch = { id: v.id, totalMatches };
+      }
+    } else if (
+      !bestPartialMatch ||
+      specificMatches > bestPartialMatch.specificMatches ||
+      (specificMatches === bestPartialMatch.specificMatches &&
+        totalMatches > bestPartialMatch.totalMatches)
+    ) {
+      bestPartialMatch = { id: v.id, specificMatches, totalMatches };
+    }
+  }
+
+  return bestAllMatch?.id ?? bestPartialMatch?.id ?? null;
+}
+
 function formatConnectivityValue(
   connectivity: string[] | null | undefined,
   supportsBluetooth: boolean | null | undefined,
@@ -277,10 +340,10 @@ export function buildHardwareSpecRows(
   if (maxWirelessHz !== null || maxWiredHz !== null) {
     const parts: string[] = [];
     if (maxWirelessHz !== null) {
-      parts.push(`${labels.wirelessShort} ${maxWirelessHz.toLocaleString('en-US')} Hz`);
+      parts.push(`${labels.wirelessShort} ${formatPollingRate(maxWirelessHz)}`);
     }
     if (maxWiredHz !== null) {
-      parts.push(`${labels.wiredShort} ${maxWiredHz.toLocaleString('en-US')} Hz`);
+      parts.push(`${labels.wiredShort} ${formatPollingRate(maxWiredHz)}`);
     }
     rows.push({
       key: 'maxPolling',
@@ -400,6 +463,7 @@ export interface DeviceSpecsModalProps {
   imageUrl?: string | null;
   spec: HardwareSpecData | null | undefined;
   variations?: ColorPresetItem[] | null;
+  initialVariationId?: string | null;
   onClose: () => void;
 }
 
@@ -411,6 +475,7 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
   imageUrl,
   spec,
   variations,
+  initialVariationId,
   onClose,
 }) => {
   const { t } = useI18n();
@@ -430,21 +495,29 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
   useEffect(() => {
     if (!open) return;
     if (validVariations.length > 0) {
-      const matchedByImg = baseImage
-        ? validVariations.find((v) => v.imageUrl === baseImage) ?? null
-        : null;
-      const matchedByLabel =
-        !matchedByImg && effectiveEdition
-          ? validVariations.find(
-              (v) => v.label.trim().toLowerCase() === effectiveEdition.toLowerCase()
-            ) ?? null
+      const matchedByInitial =
+        initialVariationId && validVariations.some((v) => v.id === initialVariationId)
+          ? initialVariationId
           : null;
-      setSelectedVariationId((matchedByImg ?? matchedByLabel)?.id ?? null);
+      if (matchedByInitial) {
+        setSelectedVariationId(matchedByInitial);
+      } else {
+        const matchedByImg = baseImage
+          ? validVariations.find((v) => v.imageUrl === baseImage) ?? null
+          : null;
+        const matchedByLabel =
+          !matchedByImg && effectiveEdition
+            ? validVariations.find(
+                (v) => v.label.trim().toLowerCase() === effectiveEdition.toLowerCase()
+              ) ?? null
+            : null;
+        setSelectedVariationId((matchedByImg ?? matchedByLabel)?.id ?? null);
+      }
     } else {
       setSelectedVariationId(null);
     }
     setImgFailed(false);
-  }, [open, displayName, baseImage, effectiveEdition, validVariations]);
+  }, [open, displayName, baseImage, effectiveEdition, initialVariationId, validVariations]);
 
   const selectedVariation = useMemo(
     () =>
@@ -456,6 +529,13 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
 
   const activeImage = nonEmpty(selectedVariation?.imageUrl) ?? baseImage;
   const activeVariationLabel = selectedVariation?.label ?? null;
+  const activeOfficialName = nonEmpty(selectedVariation?.officialName);
+  const activeDisplayName = activeOfficialName ?? displayName;
+  const activeImageAlt = activeOfficialName
+    ? activeOfficialName
+    : activeVariationLabel
+      ? `${displayName} — ${activeVariationLabel}`
+      : displayName;
 
   useEffect(() => {
     setImgFailed(false);
@@ -474,8 +554,12 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
 
   const canResetToDefault =
     Boolean(selectedVariation) &&
-    Boolean(baseImage) &&
-    selectedVariation?.imageUrl !== baseImage;
+    (Boolean(activeOfficialName) ||
+      (Boolean(baseImage) && selectedVariation?.imageUrl !== baseImage));
+
+  const showHeaderSubLabel =
+    !activeOfficialName &&
+    Boolean(activeVariationLabel || (effectiveEdition && !displayName.includes(effectiveEdition)));
 
   return (
     <AnimatePresence>
@@ -517,12 +601,12 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                 </div>
                 <h3
                   id="device-specs-modal-title"
-                  title={displayName}
+                  title={activeDisplayName}
                   className="text-base sm:text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6] truncate"
                 >
-                  {displayName}
+                  {activeDisplayName}
                 </h3>
-                {(activeVariationLabel || (effectiveEdition && !displayName.includes(effectiveEdition))) && (
+                {showHeaderSubLabel && (
                   <div className="flex items-center gap-2 min-w-0">
                     {selectedVariation?.colorHex && (
                       <span
@@ -568,11 +652,7 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                     {activeImage && !imgFailed ? (
                       <img
                         src={activeImage}
-                        alt={
-                          activeVariationLabel
-                            ? `${displayName} — ${activeVariationLabel}`
-                            : displayName
-                        }
+                        alt={activeImageAlt}
                         referrerPolicy="no-referrer"
                         draggable={false}
                         onError={() => setImgFailed(true)}

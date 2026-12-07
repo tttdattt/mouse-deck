@@ -83,6 +83,9 @@ const devices = files
       ? colorPresets[id].map((v) => ({
           id: String(v.id ?? ''),
           label: String(v.label ?? ''),
+          ...(typeof v.officialName === 'string' && v.officialName.trim()
+            ? { officialName: v.officialName.trim() }
+            : {}),
           colorHex: String(v.colorHex ?? '#8E8E96'),
           imageUrl: String(v.imageUrl ?? imageUrl),
           autoDetected:

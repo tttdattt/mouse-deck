@@ -16,6 +16,7 @@
         {
           "id": "eid2",
           "label": "REJECT SPECIAL EDITION",
+          "officialName": "REJECT x LAMZU MAYA 8K",
           "colorHex": "#d4d3e9",
           "imageUrl": "/mouse-images/lamzu-maya-eid2.webp",
           "autoDetected": true
@@ -721,6 +722,7 @@
         {
           "id": "fnatic",
           "label": "FNATIC SPECIAL EDITION",
+          "officialName": "Fnatic x LAMZU MAYA 8K",
           "colorHex": "#ff5900",
           "imageUrl": "/mouse-images/lamzu-maya-crystal-fnatic.webp",
           "autoDetected": false
@@ -728,6 +730,7 @@
         {
           "id": "doodle",
           "label": "Doodle",
+          "officialName": "LAMZU MAYA DOODLE",
           "colorHex": "#f4f4f5",
           "imageUrl": "/mouse-images/lamzu-maya-crystal-doodle.webp",
           "autoDetected": false
@@ -891,6 +894,7 @@
         {
           "id": "eid6",
           "label": "Aimlabs Edition",
+          "officialName": "LAMZU MAYA X AIMLABS",
           "colorHex": "#76a29e",
           "imageUrl": "/mouse-images/lamzu-maya-x-eid6.webp",
           "autoDetected": true
@@ -898,6 +902,7 @@
         {
           "id": "eid7",
           "label": "REJECT SPECIAL EDITION",
+          "officialName": "REJECT x LAMZU MAYA X",
           "colorHex": "#e8e8e8",
           "imageUrl": "/mouse-images/lamzu-maya-x-eid7.webp",
           "autoDetected": true
@@ -905,6 +910,7 @@
         {
           "id": "eid8",
           "label": "Cyber Edition",
+          "officialName": "LAMZU MAYA X CYBER EDITION",
           "colorHex": "#0ea5e9",
           "imageUrl": "/mouse-images/lamzu-maya-x-eid8.webp",
           "autoDetected": true
@@ -919,6 +925,7 @@
         {
           "id": "eid10",
           "label": "EDG Edition",
+          "officialName": "EDG x LAMZU MAYA X",
           "colorHex": "#d4af37",
           "imageUrl": "/mouse-images/lamzu-maya-x-eid10.webp",
           "autoDetected": true
@@ -926,6 +933,7 @@
         {
           "id": "eid11",
           "label": "TYLOO Edition",
+          "officialName": "TYLOO x LAMZU MAYA X",
           "colorHex": "#810713",
           "imageUrl": "/mouse-images/lamzu-maya-x-eid11.webp",
           "autoDetected": true
@@ -933,6 +941,7 @@
         {
           "id": "eid255",
           "label": "FNATIC SPECIAL EDITION",
+          "officialName": "Fnatic x LAMZU MAYA X 8K",
           "colorHex": "#ff5900",
           "imageUrl": "/mouse-images/lamzu-maya-x-eid255.webp",
           "autoDetected": true
@@ -1018,6 +1027,7 @@
         {
           "id": "eid6",
           "label": "Aimlabs Edition",
+          "officialName": "LAMZU MAYA X V2 AIMLABS",
           "colorHex": "#76a29e",
           "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid6.webp",
           "autoDetected": true
@@ -1025,6 +1035,7 @@
         {
           "id": "eid7",
           "label": "REJECT SPECIAL EDITION",
+          "officialName": "REJECT x LAMZU MAYA X V2",
           "colorHex": "#e8e8e8",
           "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid7.webp",
           "autoDetected": true
@@ -1032,6 +1043,7 @@
         {
           "id": "eid8",
           "label": "Cyber Edition",
+          "officialName": "LAMZU MAYA X V2 CYBER EDITION",
           "colorHex": "#0ea5e9",
           "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid8.webp",
           "autoDetected": true
@@ -1046,6 +1058,7 @@
         {
           "id": "eid10",
           "label": "EDG Edition",
+          "officialName": "EDG x LAMZU MAYA X V2",
           "colorHex": "#d4af37",
           "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid10.webp",
           "autoDetected": true
@@ -1053,6 +1066,7 @@
         {
           "id": "eid11",
           "label": "TYLOO Edition",
+          "officialName": "TYLOO x LAMZU MAYA X V2",
           "colorHex": "#810713",
           "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid11.webp",
           "autoDetected": true
@@ -1231,6 +1245,7 @@
         {
           "id": "eid4",
           "label": "REJECT SPECIAL EDITION",
+          "officialName": "REJECT x LAMZU PARO AURORA",
           "colorHex": "#27272a",
           "imageUrl": "/mouse-images/lamzu-paro-aurora-eid4.webp",
           "autoDetected": true
@@ -1416,6 +1431,7 @@
         {
           "id": "fnatic",
           "label": "FNATIC SPECIAL EDITION",
+          "officialName": "Fnatic x LAMZU THORN 4K",
           "colorHex": "#ff5900",
           "imageUrl": "/mouse-images/lamzu-thorn-4k-fnatic.webp",
           "autoDetected": false
@@ -1854,6 +1870,7 @@
         {
           "id": "eid1",
           "label": "Fabulous Beasts — Edition 1",
+          "officialName": "WLMOUSE Beast X — Fabulous Beasts",
           "colorHex": "#e65c3a",
           "imageUrl": "/mouse-images/wlmouse-beast-x-eid1.webp",
           "autoDetected": true
@@ -1861,6 +1878,7 @@
         {
           "id": "eid2",
           "label": "Fabulous Beasts — Edition 2",
+          "officialName": "WLMOUSE Beast X — Fabulous Beasts",
           "colorHex": "#d97736",
           "imageUrl": "/mouse-images/wlmouse-beast-x-eid2.webp",
           "autoDetected": true
@@ -1868,6 +1886,7 @@
         {
           "id": "eid3",
           "label": "Fabulous Beasts — Edition 3",
+          "officialName": "WLMOUSE Beast X — Fabulous Beasts",
           "colorHex": "#3b82f6",
           "imageUrl": "/mouse-images/wlmouse-beast-x-eid3.webp",
           "autoDetected": true
@@ -1875,6 +1894,7 @@
         {
           "id": "eid4",
           "label": "Fabulous Beasts — Edition 4",
+          "officialName": "WLMOUSE Beast X — Fabulous Beasts",
           "colorHex": "#a855f7",
           "imageUrl": "/mouse-images/wlmouse-beast-x-eid4.webp",
           "autoDetected": true
@@ -1882,6 +1902,7 @@
         {
           "id": "eid5",
           "label": "Fabulous Beasts — Edition 5",
+          "officialName": "WLMOUSE Beast X — Fabulous Beasts",
           "colorHex": "#10b981",
           "imageUrl": "/mouse-images/wlmouse-beast-x-eid5.webp",
           "autoDetected": true
@@ -1889,6 +1910,7 @@
         {
           "id": "eid6",
           "label": "Fabulous Beasts — Edition 6",
+          "officialName": "WLMOUSE Beast X — Fabulous Beasts",
           "colorHex": "#f59e0b",
           "imageUrl": "/mouse-images/wlmouse-beast-x-eid6.webp",
           "autoDetected": true
@@ -3466,6 +3488,7 @@
         {
           "id": "eid1",
           "label": "Sword of Coming — Qi Jingchun",
+          "officialName": "WLMOUSE Sword X — Sword of Coming (Qi Jingchun)",
           "colorHex": "#2c3e50",
           "imageUrl": "/mouse-images/wlmouse-sword-x-eid1.webp",
           "autoDetected": true
@@ -3473,6 +3496,7 @@
         {
           "id": "eid2",
           "label": "Sword of Coming — Chen Pingan",
+          "officialName": "WLMOUSE Sword X — Sword of Coming (Chen Pingan)",
           "colorHex": "#d4d4d8",
           "imageUrl": "/mouse-images/wlmouse-sword-x-eid2.webp",
           "autoDetected": true
@@ -3480,6 +3504,7 @@
         {
           "id": "eid3",
           "label": "Sword of Coming — Sword Spirit",
+          "officialName": "WLMOUSE Sword X — Sword of Coming (Sword Spirit)",
           "colorHex": "#60a5fa",
           "imageUrl": "/mouse-images/wlmouse-sword-x-eid3.webp",
           "autoDetected": true
@@ -3487,6 +3512,7 @@
         {
           "id": "eid4",
           "label": "Sword of Coming — Ning Yao",
+          "officialName": "WLMOUSE Sword X — Sword of Coming (Ning Yao)",
           "colorHex": "#c084fc",
           "imageUrl": "/mouse-images/wlmouse-sword-x-eid4.webp",
           "autoDetected": true
@@ -3649,5 +3675,5 @@
       "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-07T19:28:04.296Z"
+  "updatedAt": "2026-12-07T19:55:08.656Z"
 }
