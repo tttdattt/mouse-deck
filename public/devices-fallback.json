@@ -3488,7 +3488,7 @@
         {
           "id": "eid1",
           "label": "Sword of Coming — Qi Jingchun",
-          "officialName": "WLMOUSE Sword X — Sword of Coming (Qi Jingchun)",
+          "officialName": "WLMOUSE Sword X — Sword of Coming",
           "colorHex": "#2c3e50",
           "imageUrl": "/mouse-images/wlmouse-sword-x-eid1.webp",
           "autoDetected": true
@@ -3496,7 +3496,7 @@
         {
           "id": "eid2",
           "label": "Sword of Coming — Chen Pingan",
-          "officialName": "WLMOUSE Sword X — Sword of Coming (Chen Pingan)",
+          "officialName": "WLMOUSE Sword X — Sword of Coming",
           "colorHex": "#d4d4d8",
           "imageUrl": "/mouse-images/wlmouse-sword-x-eid2.webp",
           "autoDetected": true
@@ -3504,7 +3504,7 @@
         {
           "id": "eid3",
           "label": "Sword of Coming — Sword Spirit",
-          "officialName": "WLMOUSE Sword X — Sword of Coming (Sword Spirit)",
+          "officialName": "WLMOUSE Sword X — Sword of Coming",
           "colorHex": "#60a5fa",
           "imageUrl": "/mouse-images/wlmouse-sword-x-eid3.webp",
           "autoDetected": true
@@ -3512,7 +3512,7 @@
         {
           "id": "eid4",
           "label": "Sword of Coming — Ning Yao",
-          "officialName": "WLMOUSE Sword X — Sword of Coming (Ning Yao)",
+          "officialName": "WLMOUSE Sword X — Sword of Coming",
           "colorHex": "#c084fc",
           "imageUrl": "/mouse-images/wlmouse-sword-x-eid4.webp",
           "autoDetected": true
@@ -3675,5 +3675,5 @@
       "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-07T20:54:48.260Z"
+  "updatedAt": "2026-12-08T11:27:33.697Z"
 }

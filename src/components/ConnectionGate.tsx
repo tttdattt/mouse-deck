@@ -25,16 +25,11 @@ import {
   ConnectionMode,
   DetectedUnregisteredDevice,
   DeviceSettings,
-  SupportedDeviceCatalogItem,
 } from '../types/mouse';
-import { mouseApi } from '../services/mouseApi';
+import { APP_VERSION, mouseApi } from '../services/mouseApi';
 import { useI18n } from '../i18n';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
-import {
-  DeviceSpecsModal,
-  findMatchingVariationId,
-  HardwareSpecData,
-} from './HardwareSpecsView';
+import { DeviceSpecsModal, HardwareSpecData } from './HardwareSpecsView';
 
 export const CONFIRMED_DEVICES_STORAGE_KEY = 'mouse_deck_confirmed_devices_v1';
 
@@ -81,6 +76,7 @@ export interface ConnectionGateProps {
   isWebDemo?: boolean;
   hasUpdateAvailable?: boolean;
   onOpenUpdateModal?: () => void;
+  onOpenSupportedDevices?: () => void;
   onNavigateLanding?: () => void;
   onSelectDevice: (deviceKind: string) => Promise<void>;
   onRescan?: () => Promise<void>;
@@ -114,7 +110,7 @@ interface SpecsModalTarget {
   initialVariationId?: string | null;
 }
 
-type AddWizardView = 'step1' | 'catalog' | 'step2';
+type AddWizardView = 'step1' | 'step2';
 
 function getDeviceCardKey(device: Pick<CollectionDeviceView, 'deviceKind' | 'eid'>): string {
   return `${device.deviceKind}:${device.eid ?? 'default'}`;
@@ -207,48 +203,13 @@ function buildSpecsTargetFromCollectionDevice(
   };
 }
 
-function buildSpecsTargetFromCatalogItem(
-  item: SupportedDeviceCatalogItem,
-  presetsMap: Record<string, ColorPresetItem[]>,
-  searchQuery?: string
-): SpecsModalTarget {
-  const resolvedImage = item.imageUrl || item.spec?.imageUrl || null;
-  const resolvedBrand = getBrandLabel(item.brand, item.spec?.brand) || null;
-  const variations = presetsMap[item.deviceKind];
-  const baseHaystack = `${item.displayName} ${item.brand} ${item.sensor ?? ''} ${item.deviceKind}`;
-  const initialVariationId = searchQuery
-    ? findMatchingVariationId(searchQuery, variations, baseHaystack)
-    : null;
-  const specData: HardwareSpecData = {
-    ...(item.spec ?? {}),
-    brand: resolvedBrand,
-    displayName: item.displayName,
-    imageUrl: resolvedImage,
-    sensor: item.spec?.sensor ?? item.sensor ?? null,
-    maxDpi: item.spec?.maxDpi ?? item.maxDpi ?? null,
-    maxPollingHzWireless:
-      item.spec?.maxPollingHzWireless ?? item.maxPollingHzWireless ?? null,
-    maxPollingHzWired: item.spec?.maxPollingHzWired ?? item.maxPollingHzWired ?? null,
-    batteryCapacityMah: item.spec?.batteryCapacityMah ?? null,
-  };
-
-  return {
-    displayName: item.displayName,
-    brand: resolvedBrand,
-    editionLabel: null,
-    imageUrl: resolvedImage,
-    spec: specData,
-    variations,
-    initialVariationId,
-  };
-}
-
 export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   snapshot,
   settings,
   isWebDemo = false,
   hasUpdateAvailable = false,
   onOpenUpdateModal,
+  onOpenSupportedDevices,
   onNavigateLanding,
   onSelectDevice,
   onSetFavorite,
@@ -288,10 +249,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   const [selectedWizardPreset, setSelectedWizardPreset] = useState<ColorPresetItem | null>(null);
   const [wizardPresetSearch, setWizardPresetSearch] = useState<string>('');
   const [isRegistering, setIsRegistering] = useState(false);
-
-  // Read-only Supported Devices Catalog filters (inside wizard)
-  const [catalogBrand, setCatalogBrand] = useState<string>('ALL');
-  const [catalogSearch, setCatalogSearch] = useState<string>('');
 
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -431,8 +388,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
     setSelectedCandidate(null);
     setSelectedWizardPreset(null);
     setWizardPresetSearch('');
-    setCatalogBrand('ALL');
-    setCatalogSearch('');
     setShowAddModal(true);
   };
 
@@ -580,38 +535,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
       setIsApplyingPreset(false);
     }
   };
-
-  // Catalog filtering (read-only view inside Add Wizard)
-  const catalogItems: SupportedDeviceCatalogItem[] = useMemo(
-    () => snapshot.catalog ?? [],
-    [snapshot.catalog]
-  );
-
-  const catalogBrands = useMemo(() => {
-    const unique = Array.from(new Set(catalogItems.map((c) => c.brand).filter(Boolean)));
-    return ['ALL', ...unique];
-  }, [catalogItems]);
-
-  const filteredCatalog = useMemo(() => {
-    const tokens = catalogSearch
-      .trim()
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean);
-    return catalogItems.filter((item) => {
-      if (catalogBrand !== 'ALL' && item.brand !== catalogBrand) return false;
-      if (tokens.length > 0) {
-        const variationText = (colorPresetsMap[item.deviceKind] ?? [])
-          .map((v) => `${v.label} ${v.officialName ?? ''}`)
-          .join(' ');
-        const hay = `${item.displayName} ${item.brand} ${item.sensor ?? ''} ${item.deviceKind} ${variationText}`.toLowerCase();
-        for (const token of tokens) {
-          if (!hay.includes(token)) return false;
-        }
-      }
-      return true;
-    });
-  }, [catalogItems, catalogBrand, catalogSearch, colorPresetsMap]);
 
   // Dynamic portrait-friendly grid & card density based on count
   const count = visibleDevices.length;
@@ -1174,6 +1097,16 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
         )}
       </main>
 
+      {/* Quiet Version-Only Footer */}
+      <footer
+        data-testid="collection-version-footer"
+        className="w-full px-6 md:px-10 py-5 flex items-center justify-center shrink-0 select-none"
+      >
+        <span className="font-mono tabular-nums text-[11px] tracking-[0.12em] text-[#52525B]">
+          MOUSE DECK v{APP_VERSION.replace(/^v/i, '')}
+        </span>
+      </footer>
+
       {/* Online Switch Confirmation Modal */}
       <AnimatePresence>
         {confirmSwitchDevice && (
@@ -1431,9 +1364,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#FF5500]">
                     {wizardView === 'step1'
                       ? t.collection.addWizard.step1Kicker
-                      : wizardView === 'step2'
-                        ? t.collection.addWizard.step2Kicker
-                        : t.collection.addWizard.catalogKicker}
+                      : t.collection.addWizard.step2Kicker}
                   </div>
                   <h3
                     id="collection-add-title"
@@ -1441,13 +1372,8 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   >
                     {wizardView === 'step1'
                       ? t.collection.addWizard.step1Title
-                      : wizardView === 'step2'
-                        ? t.collection.addWizard.step2Title
-                        : t.collection.addWizard.catalogTitle}
+                      : t.collection.addWizard.step2Title}
                   </h3>
-                  {wizardView === 'catalog' && (
-                    <p className="text-xs text-[#8E8E96]">{t.collection.addWizard.catalogSubtitle}</p>
-                  )}
                   {wizardView === 'step2' && (
                     <p className="text-xs text-[#8E8E96]">{t.collection.addWizard.step2Subtitle}</p>
                   )}
@@ -1642,198 +1568,21 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                     </div>
 
                     {/* Step 1 Bottom Subtle Text-Only Link */}
-                    <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-center shrink-0">
-                      <button
-                        type="button"
-                        data-testid="add-wizard-view-supported-link"
-                        onClick={() => {
-                          setCatalogBrand('ALL');
-                          setCatalogSearch('');
-                          setWizardView('catalog');
-                        }}
-                        className="border-0 bg-transparent p-0 text-xs text-[#8E8E96] hover:text-[#F4F4F6] hover:underline underline-offset-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
-                      >
-                        {t.collection.addWizard.viewSupportedLink}
-                      </button>
-                    </div>
-                  </motion.div>
-                ) : wizardView === 'catalog' ? (
-                  <motion.div
-                    key="wizard-catalog"
-                    data-testid="add-wizard-catalog"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                    className="flex-1 flex flex-col overflow-hidden"
-                  >
-                    {/* Search & Dynamic Brand Tabs */}
-                    <div className="px-6 py-3.5 border-b border-white/[0.08] space-y-3 shrink-0">
-                      <div className="relative">
-                        <Search
-                          className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                          strokeWidth={1.75}
-                        />
-                        <input
-                          type="text"
-                          value={catalogSearch}
-                          onChange={(e) => setCatalogSearch(e.target.value)}
-                          placeholder={t.collection.addDialog.searchPlaceholder}
-                          className="w-full pl-9 pr-3 py-2 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-xs text-[#F4F4F6] placeholder:text-[#71717A] focus:outline-none transition-colors"
-                        />
+                    {onOpenSupportedDevices && (
+                      <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-center shrink-0">
+                        <button
+                          type="button"
+                          data-testid="add-wizard-view-supported-link"
+                          onClick={() => {
+                            setShowAddModal(false);
+                            onOpenSupportedDevices();
+                          }}
+                          className="border-0 bg-transparent p-0 text-xs text-[#8E8E96] hover:text-[#F4F4F6] hover:underline underline-offset-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                        >
+                          {t.collection.addWizard.viewSupportedLink}
+                        </button>
                       </div>
-
-                      <div className="flex items-center gap-5 overflow-x-auto text-xs font-medium">
-                        {catalogBrands.map((brand) => {
-                          const active = catalogBrand === brand;
-                          return (
-                            <button
-                              key={brand}
-                              type="button"
-                              onClick={() => setCatalogBrand(brand)}
-                              className={`relative py-1.5 whitespace-nowrap transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
-                                active ? 'text-[#FF5500]' : 'text-[#8E8E96] hover:text-[#F4F4F6]'
-                              }`}
-                            >
-                              {brand === 'ALL' ? t.collection.addDialog.allBrands : brand}
-                              {active && (
-                                <motion.span
-                                  layoutId="collection-catalog-brand-tab"
-                                  transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                                  className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#FF5500]"
-                                />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Read-only Supported Devices Photo Grid (ZERO "+ Add" buttons) */}
-                    <div className="flex-1 overflow-y-auto subtle-scrollbar p-6">
-                      {filteredCatalog.length === 0 ? (
-                        <div className="py-12 text-center text-xs text-[#8E8E96]">
-                          {t.collection.addDialog.noMatches}
-                        </div>
-                      ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {filteredCatalog.map((item) => {
-                            const itemImg = item.imageUrl || item.spec?.imageUrl || null;
-                            const itemImgKey = `cat:${item.deviceKind}:${itemImg ?? ''}`;
-                            const showItemImg = Boolean(itemImg) && !failedImages[itemImgKey];
-                            const itemVariations = colorPresetsMap[item.deviceKind] ?? [];
-
-                            return (
-                              <button
-                                key={item.deviceKind}
-                                type="button"
-                                data-testid={`add-wizard-catalog-item-${item.deviceKind}`}
-                                onClick={() =>
-                                  setSpecsModalTarget(
-                                    buildSpecsTargetFromCatalogItem(
-                                      item,
-                                      colorPresetsMap,
-                                      catalogSearch
-                                    )
-                                  )
-                                }
-                                className="group flex flex-col text-left bg-[#111113] hover:bg-[#151519] border border-white/[0.08] hover:border-white/25 transition-[border-color,background-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
-                              >
-                                <div className="h-32 w-full bg-[#0D0D10] border-b border-white/[0.06] flex items-center justify-center p-3">
-                                  {showItemImg && itemImg ? (
-                                    <img
-                                      src={itemImg}
-                                      alt={item.displayName}
-                                      referrerPolicy="no-referrer"
-                                      draggable={false}
-                                      onError={() =>
-                                        setFailedImages((prev) => ({
-                                          ...prev,
-                                          [itemImgKey]: true,
-                                        }))
-                                      }
-                                      className="max-h-full max-w-full object-contain transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
-                                    />
-                                  ) : (
-                                    <TopDownMouseSilhouette online={true} size="thumb" />
-                                  )}
-                                </div>
-
-                                <div className="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
-                                  <div className="min-w-0 space-y-1">
-                                    <div className="font-mono text-[10px] tracking-[0.12em] uppercase text-[#8E8E96] truncate">
-                                      {item.brand}
-                                    </div>
-                                    <div
-                                      title={item.displayName}
-                                      className="text-xs font-semibold text-[#F4F4F6] truncate group-hover:text-white"
-                                    >
-                                      {item.displayName}
-                                    </div>
-                                    {itemVariations.length >= 2 && (
-                                      <div className="flex items-center gap-1.5 pt-0.5">
-                                        <div
-                                          className="flex items-center -space-x-0.5 shrink-0"
-                                          aria-hidden="true"
-                                        >
-                                          {itemVariations.slice(0, 5).map((v) => (
-                                            <span
-                                              key={v.id}
-                                              className="w-2 h-2 rounded-full border border-[#111113] ring-1 ring-white/20"
-                                              style={{ backgroundColor: v.colorHex || '#52525B' }}
-                                            />
-                                          ))}
-                                        </div>
-                                        <span className="font-mono tabular-nums text-[10px] text-[#71717A] truncate">
-                                          {t.webDevices.variationsCount(itemVariations.length)}
-                                        </span>
-                                      </div>
-                                    )}
-                                  </div>
-
-                                  <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2 text-[11px] font-mono">
-                                    <span className="text-[#71717A] truncate">
-                                      {[
-                                        item.sensor,
-                                        item.maxDpi
-                                          ? `${item.maxDpi.toLocaleString('en-US')} DPI`
-                                          : null,
-                                      ]
-                                        .filter(Boolean)
-                                        .join(' · ') || '—'}
-                                    </span>
-                                    <span className="text-[#A1A1AA] group-hover:text-[#FF5500] shrink-0 transition-colors">
-                                      {t.collection.addWizard.catalogViewSpecsHint} →
-                                    </span>
-                                  </div>
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Catalog Footer */}
-                    <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-between shrink-0">
-                      <button
-                        type="button"
-                        data-testid="add-wizard-catalog-back-btn"
-                        onClick={() => setWizardView('step1')}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 border border-white/[0.14] hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#E4E4E7] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
-                      >
-                        <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                        <span>{t.collection.addWizard.catalogBackToStep1}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setShowAddModal(false)}
-                        className="px-4 py-1.5 border border-white/[0.12] hover:border-white/25 text-xs text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
-                      >
-                        {t.collection.addDialog.close}
-                      </button>
-                    </div>
+                    )}
                   </motion.div>
                 ) : (
                   /* Step 2: Edition / Color Selection & Registration */

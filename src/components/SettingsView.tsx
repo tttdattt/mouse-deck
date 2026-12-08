@@ -1698,6 +1698,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
       </div>
 
+      {/* Quiet Version-Only Footer */}
+      <footer
+        data-testid="settings-version-footer"
+        className="pt-8 border-t border-white/[0.06] flex items-center justify-center select-none"
+      >
+        <span className="font-mono tabular-nums text-[11px] tracking-[0.12em] text-[#52525B]">
+          MOUSE DECK v{APP_VERSION.replace(/^v/i, '')}
+        </span>
+      </footer>
+
       {/* ファクトリーリセット確認モーダル */}
       <AnimatePresence>
         {showResetModal && (

@@ -6,6 +6,7 @@ import { Language, useI18n } from '../i18n';
 export interface WebLandingPageProps {
   onEnterDemo: () => void;
   onOpenDevices: () => void;
+  onOpenAbout?: () => void;
   onSelectLang?: (nextLang: Language) => void;
 }
 
@@ -224,10 +225,22 @@ const FeatureIcon: React.FC<{ id: string }> = ({ id }) => {
 export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   onEnterDemo,
   onOpenDevices,
+  onOpenAbout,
   onSelectLang,
 }) => {
   const { lang, setLang, t } = useI18n();
   const devicesHref = lang === 'ja' ? '/jp/devices' : '/en/devices';
+  const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
+
+  const handleAboutLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenAbout) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenAbout();
+    },
+    [onOpenAbout]
+  );
   const handleDevicesClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -1071,10 +1084,6 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                 ·
               </span>
               <span>{t.webLanding.metaOs}</span>
-              <span aria-hidden="true" className="text-white/20">
-                ·
-              </span>
-              <span>{t.webLanding.metaPortable}</span>
             </div>
           </motion.div>
 
@@ -1418,10 +1427,24 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
       <footer className="w-full border-t border-white/[0.08] bg-[#0D0D0F]">
         <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.18em] text-[#F4F4F6] uppercase">
-              <span className="w-1.5 h-1.5 bg-[#FF5500]" aria-hidden="true" />
-              <span>MOUSE DECK</span>
-            </div>
+            <a
+              href={aboutHref}
+              data-testid="landing-footer-about-link"
+              aria-label={t.webLanding.footerAboutLinkAria}
+              onClick={handleAboutLinkClick}
+              className="group inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.18em] text-[#F4F4F6] hover:text-[#FF5500] uppercase transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
+            >
+              <span className="w-1.5 h-1.5 bg-[#FF5500] shrink-0" aria-hidden="true" />
+              <span className="underline decoration-white/25 underline-offset-4 group-hover:decoration-[#FF5500] transition-colors duration-150">
+                MOUSE DECK
+              </span>
+              <span
+                aria-hidden="true"
+                className="text-[#71717A] group-hover:text-[#FF5500] group-hover:translate-x-0.5 transition-[color,transform] duration-150 font-sans tracking-normal"
+              >
+                →
+              </span>
+            </a>
             <p className="text-xs text-[#8E8E96] max-w-[52ch] leading-relaxed">
               {t.webLanding.footerAbout}
             </p>
@@ -1681,7 +1704,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
             </button>
 
             {/* Floating Bottom Center Dot Indicators */}
-            <div className="fixed bottom-16 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 h-9 px-3 bg-[#111113]/85 backdrop-blur-sm border border-white/[0.12] flex items-center justify-center gap-1.5">
+            <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 h-9 px-3 bg-[#111113]/85 backdrop-blur-sm border border-white/[0.12] flex items-center justify-center gap-1.5">
               {SCREENSHOT_SLIDES.map((slide, idx) => {
                 const isActive = idx === activeSlide;
                 const slideLabel = t.header.tabs[slide.tabKey];
