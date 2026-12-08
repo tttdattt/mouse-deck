@@ -140,19 +140,10 @@ export const Header: React.FC<HeaderProps> = ({
       : '--';
   const drawMaText =
     typeof drawMa === 'number' && Number.isFinite(drawMa) ? `${drawMa}mA` : '--';
-  const healthPct = telemetry.batteryHealthPct;
-  const healthStatus = telemetry.batteryHealthStatus ?? 'Uncalibrated';
-  const healthTooltipText =
-    typeof healthPct === 'number' &&
-    Number.isFinite(healthPct) &&
-    healthStatus !== 'Uncalibrated'
-      ? `${healthPct.toFixed(1)}%${healthStatus === 'Provisional' ? t.header.battery.provisionalSuffix : ''}`
-      : t.common.measuring;
   const batteryRemainingTitle = t.header.battery.tooltipRemaining(
     remHoursText,
     remActiveText,
-    drawMaText,
-    healthTooltipText
+    drawMaText
   );
 
   const canToggleDongle = !isTauri && typeof onToggleDongleConnected === 'function';

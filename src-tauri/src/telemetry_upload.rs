@@ -195,7 +195,7 @@ pub fn build_anonymous_sample(
         overlay_enabled: ctx.overlay_enabled,
         taskbar_enabled: ctx.taskbar_enabled,
         hid_errors: HID_ERROR_COUNT.load(Ordering::Relaxed),
-        battery_health_pct: tel.battery_health_pct,
+        battery_health_pct: None,
         active_ratio: current_active_ratio(),
     })
 }
@@ -409,12 +409,11 @@ mod tests {
             remaining_hours_active: Some(40.0),
             current_draw_ma: Some(5.1),
             sensor_power_state: Some("RUN".to_string()),
-            battery_health_pct: None,
-            battery_health_status: None,
             estimated_capacity_mah: Some(300.0),
-            internal_resistance_mohm: None,
             equivalent_cycles: None,
             bms_confidence: Some("Calibrating".to_string()),
+            today_usage_seconds: Some(3600),
+            today_battery_drain_pct: Some(2.5),
             estimated_charge_minutes: None,
             estimated_charge_minutes_to_target: None,
             charge_status: None,

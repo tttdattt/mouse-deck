@@ -46,7 +46,7 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.8.9';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.8.10';
 
 export interface AppUpdateInfo {
   available: boolean;
@@ -574,12 +574,11 @@ export function getInitialHubState(): MouseHubState {
       remainingHoursActive: 13.8,
       currentDrawMa: 4.85,
       sensorPowerState: 'RUN',
-      batteryHealthPct: null,
-      batteryHealthStatus: 'Uncalibrated',
       estimatedCapacityMah: 288,
-      internalResistanceMohm: 198,
       equivalentCycles: 6.4,
       bmsConfidence: 'Locked',
+      todayUsageSeconds: 13500,
+      todayBatteryDrainPct: 7.2,
       estimatedChargeMinutes: 28,
       estimatedChargeMinutesToTarget: 0,
       chargeStatus: 'Inactive',
@@ -683,12 +682,11 @@ export function getDemoHubStateForDevice(
         remainingHoursActive: 16.5,
         currentDrawMa: 5.4,
         sensorPowerState: 'RUN 8K·20K',
-        batteryHealthPct: 99.1,
-        batteryHealthStatus: 'Calibrated',
         estimatedCapacityMah: 297,
-        internalResistanceMohm: 184,
         equivalentCycles: 4.1,
         bmsConfidence: 'Locked',
+        todayUsageSeconds: 9840,
+        todayBatteryDrainPct: 11.4,
         estimatedChargeMinutes: 36,
         estimatedChargeMinutesToTarget: 14,
         chargeStatus: 'Estimating',
@@ -748,12 +746,11 @@ export function getDemoHubStateForDevice(
         remainingHoursActive: 16.0,
         currentDrawMa: 3.1,
         sensorPowerState: 'RUN',
-        batteryHealthPct: null,
-        batteryHealthStatus: 'Uncalibrated',
         estimatedCapacityMah: 300,
-        internalResistanceMohm: 215,
         equivalentCycles: 2.3,
         bmsConfidence: 'Calibrating',
+        todayUsageSeconds: 5400,
+        todayBatteryDrainPct: 3.8,
         estimatedChargeMinutes: null,
         estimatedChargeMinutesToTarget: null,
         chargeStatus: 'Inactive',
@@ -885,15 +882,6 @@ export const mouseApi = {
               ? rawConfidence
               : defaults.telemetry.bmsConfidence;
 
-          const rawHealthStatus = parsed.telemetry?.batteryHealthStatus;
-          const batteryHealthStatus =
-            rawHealthStatus === null ||
-            rawHealthStatus === 'Uncalibrated' ||
-            rawHealthStatus === 'Provisional' ||
-            rawHealthStatus === 'Calibrated'
-              ? rawHealthStatus
-              : defaults.telemetry.batteryHealthStatus;
-
           const rawChargeStatus = parsed.telemetry?.chargeStatus;
           const chargeStatus =
             rawChargeStatus === null ||
@@ -965,24 +953,23 @@ export const mouseApi = {
                       parsed.telemetry.sensorPowerState.trim().length > 0
                     ? parsed.telemetry.sensorPowerState
                     : defaults.telemetry.sensorPowerState,
-              batteryHealthPct: nullableNumOrDefault(
-                parsed.telemetry?.batteryHealthPct,
-                defaults.telemetry.batteryHealthPct
-              ),
-              batteryHealthStatus,
               estimatedCapacityMah: nullableNumOrDefault(
                 parsed.telemetry?.estimatedCapacityMah,
                 defaults.telemetry.estimatedCapacityMah
-              ),
-              internalResistanceMohm: nullableNumOrDefault(
-                parsed.telemetry?.internalResistanceMohm,
-                defaults.telemetry.internalResistanceMohm
               ),
               equivalentCycles: nullableNumOrDefault(
                 parsed.telemetry?.equivalentCycles,
                 defaults.telemetry.equivalentCycles
               ),
               bmsConfidence,
+              todayUsageSeconds: nullableNumOrDefault(
+                parsed.telemetry?.todayUsageSeconds,
+                defaults.telemetry.todayUsageSeconds
+              ),
+              todayBatteryDrainPct: nullableNumOrDefault(
+                parsed.telemetry?.todayBatteryDrainPct,
+                defaults.telemetry.todayBatteryDrainPct
+              ),
               estimatedChargeMinutes: nullableNumOrDefault(
                 parsed.telemetry?.estimatedChargeMinutes,
                 defaults.telemetry.estimatedChargeMinutes
@@ -1263,14 +1250,6 @@ export const mouseApi = {
         ? 'D:\\LAMZU\\MayaDeck\\CustomLogs'
         : DEFAULT_BMS_LOG_DIR;
     return mockBmsLogDir;
-  },
-
-  async resetSohLearningState(): Promise<boolean> {
-    if (isTauriRuntime()) {
-      return await invoke<boolean>('reset_soh_learning_state');
-    }
-    await new Promise((r) => setTimeout(r, 120));
-    return true;
   },
 
   async listMonitors(): Promise<MonitorInfo[]> {

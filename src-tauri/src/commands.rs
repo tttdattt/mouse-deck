@@ -426,12 +426,11 @@ pub fn build_telemetry_ex(
         remaining_hours_active: None,
         current_draw_ma: None,
         sensor_power_state: None,
-        battery_health_pct: None,
-        battery_health_status: None,
         estimated_capacity_mah: None,
-        internal_resistance_mohm: None,
         equivalent_cycles: None,
         bms_confidence: None,
+        today_usage_seconds: None,
+        today_battery_drain_pct: None,
         estimated_charge_minutes: None,
         estimated_charge_minutes_to_target: None,
         charge_status: None,
@@ -2297,12 +2296,6 @@ pub async fn get_bms_usage_snapshot() -> Result<Option<crate::bms::BmsUsageSnaps
 #[tauri::command]
 pub async fn log_user_label(label: String) -> Result<bool, String> {
     Ok(crate::bms::log_user_label(&label))
-}
-
-#[tauri::command]
-pub async fn reset_soh_learning_state() -> Result<bool, String> {
-    crate::bms::reset_soh_learning_state()?;
-    Ok(true)
 }
 
 #[tauri::command]

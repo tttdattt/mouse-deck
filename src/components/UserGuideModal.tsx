@@ -135,9 +135,9 @@ function buildGuideContent(lang: Language, spec: MouseSpec): GuideLocaleContent 
           body: ug.bmsRuntimeBody,
         },
         {
-          heading: ug.bmsHealthHeading,
-          tag: ug.bmsHealthTag,
-          body: ug.bmsHealthBody,
+          heading: ug.bmsTodayUsageHeading,
+          tag: ug.bmsTodayUsageTag,
+          body: ug.bmsTodayUsageBody,
         },
         {
           heading: ug.bmsChargeHeading,
@@ -247,9 +247,6 @@ function buildGuideContent(lang: Language, spec: MouseSpec): GuideLocaleContent 
   }
   if (spec.supportsXyIndependent ?? true) {
     featureBullets.push(ug.featureLabels.xyIndependent);
-  }
-  if (spec.supportsSoh !== false) {
-    featureBullets.push(ug.featureLabels.soh);
   }
   if (spec.supportsBottomDpiSwitch) {
     featureBullets.push(ug.featureLabels.bottomDpi);

@@ -44,8 +44,7 @@ export interface Translations {
       charging: string;
       discharging: string;
       ariaPrefix: string;
-      tooltipRemaining: (rem: string, active: string, draw: string, health: string) => string;
-      provisionalSuffix: string;
+      tooltipRemaining: (rem: string, active: string, draw: string) => string;
     };
     saveStatus: {
       saved: string;
@@ -335,14 +334,8 @@ export interface Translations {
     realtimeDraw: string;
     powerState: string;
     averageDraw: string;
-    batteryHealth: string;
-    sohStatus: {
-      Calibrated: string;
-      Provisional: string;
-      Uncalibrated: string;
-    };
-    effectiveCapacity: string;
-    internalResistance: string;
+    todayUsage: string;
+    todayDrain: (value: string) => string;
     sectionUsage: string;
     todayLog: string;
     logDir: string;
@@ -383,7 +376,7 @@ export interface Translations {
       remainingChargeTime: string;
       precisionBattery: string;
       realtimeDraw: string;
-      batteryHealth: string;
+      todayUsage: string;
       mouseUsage: string;
       activityRate: string;
       perModeLearning: string;
@@ -635,12 +628,6 @@ export interface Translations {
     hardwareSpecsTitle: string;
     simulateDongleTitle: string;
     maintenanceTitle: string;
-    sohResetTitle: string;
-    sohResetDone: string;
-    sohResetError: string;
-    sohResetConfirmPrompt: string;
-    sohResetButton: string;
-    sohResetting: string;
     disconnectMouseTitle: string;
     disconnectMouseDesc: string;
     disconnectMouseButton: string;
@@ -674,7 +661,6 @@ export interface Translations {
       taskbarSettings: string;
       chargeTarget: string;
       telemetryOptIn: string;
-      sohReset: string;
       factoryReset: string;
       startupBehavior: string;
       collectionGrayOffline: string;
@@ -826,9 +812,9 @@ export interface Translations {
       bmsRuntimeHeading: string;
       bmsRuntimeTag: string;
       bmsRuntimeBody: string;
-      bmsHealthHeading: string;
-      bmsHealthTag: string;
-      bmsHealthBody: string;
+      bmsTodayUsageHeading: string;
+      bmsTodayUsageTag: string;
+      bmsTodayUsageBody: string;
       bmsChargeHeading: string;
       bmsChargeTag: string;
       bmsChargeBody: string;
@@ -905,7 +891,6 @@ export interface Translations {
         fps20k: string;
         buttonCombinations: string;
         xyIndependent: string;
-        soh: string;
         bottomDpi: string;
         onboardMacros: (slots: number) => string;
         profiles: (count: number) => string;
@@ -1139,9 +1124,8 @@ export const translations: Record<Language, Translations> = {
         charging: '充電中',
         discharging: '放電中',
         ariaPrefix: 'バッテリー残量',
-        tooltipRemaining: (rem, active, draw, health) =>
-          `残り${rem} (連続操作 ${active}) · 消費 ${draw} · バッテリー寿命 ${health}`,
-        provisionalSuffix: ' (暫定)',
+        tooltipRemaining: (rem, active, draw) =>
+          `残り${rem} (連続操作 ${active}) · 消費 ${draw}`,
       },
       saveStatus: {
         saved: '最新を保存済み',
@@ -1465,14 +1449,8 @@ export const translations: Record<Language, Translations> = {
       realtimeDraw: 'リアルタイム消費電流',
       powerState: '状態',
       averageDraw: '平均',
-      batteryHealth: 'バッテリー寿命',
-      sohStatus: {
-        Calibrated: '校正済み',
-        Provisional: '暫定値',
-        Uncalibrated: '計測中',
-      },
-      effectiveCapacity: '実効容量',
-      internalResistance: '内部抵抗',
+      todayUsage: '今日の使用時間',
+      todayDrain: (value) => `今日の消費 ${value}`,
       sectionUsage: 'マウスの使用状況',
       todayLog: '本日のログ',
       logDir: '保存先',
@@ -1509,7 +1487,7 @@ export const translations: Record<Language, Translations> = {
       fullBatteryNotify: '充電完了時の Windows 通知',
       help: {
         virtualBms:
-          'マウスの実使用データと本体からのバッテリー情報を組み合わせて学習し、残り駆動時間・精密残量・健康状態をリアルタイムに解析する仮想バッテリー管理システムです。',
+          'マウスの実使用データと本体からのバッテリー情報を組み合わせて学習し、残り駆動時間・精密残量・消費状況をリアルタイムに解析する仮想バッテリー管理システムです。',
         confidenceLow:
           '設定変更や充放電パターンの変化を検知したため、消費モデルを再学習しています。使い続けることで精度が安定します。',
         confidenceCalibrating:
@@ -1528,8 +1506,8 @@ export const translations: Record<Language, Translations> = {
           '本体から取得する1%刻みの残量を、消費電流と放電カーブで0.01%単位に補間した精密残量です。',
         realtimeDraw:
           '現在の動作モード・センサー状態から推定した瞬間消費電流（mA）と移動平均値です。',
-        batteryHealth:
-          'バッテリーの劣化度（SOH）です。充放電サイクルの蓄積により実効容量と内部抵抗を推定し、「計測中 → 暫定値 → 校正済み」と精度が上がります。',
+        todayUsage:
+          '今日マウスを操作した累計時間と、放電によるバッテリー消費量の合計を表示します。日付が変わると自動でリセットされます。',
         mouseUsage:
           '普段のマウス稼働量やモードごとの電池消費特性を自動記録・学習した統計データです。',
         activityRate:
@@ -1836,12 +1814,6 @@ export const translations: Record<Language, Translations> = {
       hardwareSpecsTitle: 'ハードウェアスペック',
       simulateDongleTitle: 'クリックで 2.4GHz レシーバー接続状態を切替',
       maintenanceTitle: 'メンテナンス',
-      sohResetTitle: 'SOH 学習データのリセット',
-      sohResetDone: 'リセット完了',
-      sohResetError: 'リセットに失敗しました',
-      sohResetConfirmPrompt: 'リセットしますか？',
-      sohResetButton: '学習をリセット',
-      sohResetting: 'リセット中...',
       disconnectMouseTitle: 'マウス接続の解除',
       disconnectMouseDesc: '現在のマウスとの接続を切り、最初の接続待機画面へ戻ります。',
       disconnectMouseButton: '接続を切る',
@@ -1880,8 +1852,6 @@ export const translations: Record<Language, Translations> = {
           '有線充電中、満充電とは別に指定した目標残量（50〜99%）までの予測残り時間と到達通知を有効にします。',
         telemetryOptIn:
           '機種ごとのバッテリー予測精度を上げるため、匿名統計（機種ID・ポーリングレート・動作モード（通常 / Hyper / 20K）・学習容量mAh・平均消費電流mA・残り時間・FW版・表示言語（EN / JA））のみを送信します。PC名・ユーザー名・IP・キー入力などの個人情報は一切送信せず、いつでもオフにできます。',
-        sohReset:
-          'バッテリー寿命（SOH）の推定が大きくずれた場合のみ学習データを初期化します。設定やログは消えません。',
         factoryReset:
           '全プロファイル・DPI・ボタン割り当て・登録マクロを工場出荷時設定へ戻します。',
         startupBehavior:
@@ -2043,7 +2013,7 @@ export const translations: Record<Language, Translations> = {
         bmsNav: 'バッテリー診断',
         bmsTitle: 'Virtual BMS・バッテリー診断',
         bmsLead: (bmsTier) =>
-          `${bmsTier} を搭載。ホームタブ上部のバッテリー概要で残り時間と精密残量をすぐ確認でき、バッテリータブでは消費電流・寿命・使用状況ログまで詳しく確認できます。`,
+          `${bmsTier} を搭載。ホームタブ上部のバッテリー概要で残り時間と精密残量をすぐ確認でき、バッテリータブでは消費電流・今日の使用時間と消費量・使用状況ログまで詳しく確認できます。`,
         bmsPrecisionHeading: '精密バッテリー残量と本体表示の違い',
         bmsPrecisionTag: (bmsTier) => `${bmsTier} · ホーム ＆ バッテリー`,
         bmsPrecisionBody: (bmsTier) =>
@@ -2052,10 +2022,10 @@ export const translations: Record<Language, Translations> = {
         bmsRuntimeTag: '短期・長期の稼働率',
         bmsRuntimeBody:
           '直近の短期稼働率と普段の長期稼働率にモード別の消費電力モデルを組み合わせ、「普段使いペースの残り時間」と「連続操作ベース予測」を算出します。残り 1 時間未満になると自動的に分表示へ切り替わります。',
-        bmsHealthHeading: 'バッテリー寿命と学習リセット',
-        bmsHealthTag: '計測中 → 確定',
-        bmsHealthBody:
-          '充放電サイクルを通じて実効容量と内部抵抗を自動学習します。初期状態は「計測中」、学習が進むと「暫定値」、十分なデータが揃うと「校正済み」へ移行します。推定が大きくずれた場合のみ、「設定 → システム → メンテナンス」から学習データを初期化できます。',
+        bmsTodayUsageHeading: '今日の使用時間とバッテリー消費',
+        bmsTodayUsageTag: '日次トラッキング',
+        bmsTodayUsageBody:
+          'バッテリータブでは、今日マウスを操作した累計時間と放電によるバッテリー消費量の合計を確認できます。日々の使用時間や消費ペースの目安として活用でき、日付が変わると自動でリセットされます。',
         bmsChargeHeading: '充電時間予測・通知・目標充電',
         bmsChargeTag: '設定 → 通知',
         bmsChargeBody:
@@ -2153,7 +2123,6 @@ export const translations: Record<Language, Translations> = {
           fps20k: '20K FPS スキャン：センサー読取レート 20,000 FPS 固定',
           buttonCombinations: 'ボタン組み合わせ操作：ボタン同時押しでの DPI・Hz 切替',
           xyIndependent: 'X / Y 軸独立 DPI：横方向・縦方向を個別に感度設定',
-          soh: 'バッテリー寿命（SoH）学習：実効容量・内部抵抗の自動推定',
           bottomDpi: '底面 DPI スイッチ割り当て：底面物理ボタンの機能変更',
           onboardMacros: (slots) => `オンボードマクロ：最大 ${slots} スロット保存対応`,
           profiles: (count) => `オンボードプロファイル：${count} プロファイル切替対応`,
@@ -2195,7 +2164,7 @@ export const translations: Record<Language, Translations> = {
           id: 'bms',
           tag: 'BATTERY',
           title: 'あと何時間使えるかを高精度に予測',
-          body: '普段の使い方をもとに、残り使用時間・充電完了までの目安・バッテリーの劣化具合までリアルタイムに表示。試合の途中で電池切れになる不安をなくします。',
+          body: '普段の使い方をもとに、残り使用時間・充電完了までの目安・今日の使用時間と消費量までリアルタイムに表示。試合の途中で電池切れになる不安をなくします。',
         },
         {
           id: 'overlay',
@@ -2431,9 +2400,8 @@ export const translations: Record<Language, Translations> = {
         charging: 'Charging',
         discharging: 'Discharging',
         ariaPrefix: 'Battery level',
-        tooltipRemaining: (rem, active, draw, health) =>
-          `Est. ${rem} (Active ${active}) · Draw ${draw} · Health ${health}`,
-        provisionalSuffix: ' (Provisional)',
+        tooltipRemaining: (rem, active, draw) =>
+          `Est. ${rem} (Active ${active}) · Draw ${draw}`,
       },
       saveStatus: {
         saved: 'Saved',
@@ -2757,14 +2725,8 @@ export const translations: Record<Language, Translations> = {
       realtimeDraw: 'Real-Time Power Draw',
       powerState: 'State',
       averageDraw: 'Avg',
-      batteryHealth: 'Battery Health (SOH)',
-      sohStatus: {
-        Calibrated: 'Calibrated',
-        Provisional: 'Provisional',
-        Uncalibrated: 'Measuring',
-      },
-      effectiveCapacity: 'Effective Cap.',
-      internalResistance: 'Internal Res.',
+      todayUsage: "Today's Usage",
+      todayDrain: (value) => `Today's drain ${value}`,
       sectionUsage: 'Mouse Usage Telemetry',
       todayLog: "Today's log",
       logDir: 'Directory',
@@ -2801,7 +2763,7 @@ export const translations: Record<Language, Translations> = {
       fullBatteryNotify: 'Full Charge Windows Notification',
       help: {
         virtualBms:
-          'Virtual Battery Management System that combines real mouse activity with hardware battery telemetry to estimate runtime, precision SoC, and battery health in real time.',
+          'Virtual Battery Management System that combines real mouse activity with hardware battery telemetry to estimate runtime, precision SoC, and power usage in real time.',
         confidenceLow:
           'Re-learning the power model after a settings or discharge pattern change. Accuracy will stabilize with normal use.',
         confidenceCalibrating:
@@ -2820,8 +2782,8 @@ export const translations: Record<Language, Translations> = {
           'Interpolates the mouse hardware 1% battery steps to 0.01% precision using real-time power draw and discharge curve modeling.',
         realtimeDraw:
           'Estimated instantaneous current draw (mA) from the active polling/sensor mode alongside the moving average.',
-        batteryHealth:
-          'Estimated State of Health (SOH), effective capacity (mAh), and internal resistance (mΩ). Progresses from Measuring → Provisional → Calibrated over charge cycles.',
+        todayUsage:
+          'Shows cumulative active mouse usage time today and total battery percentage consumed by discharge. Resets automatically each day.',
         mouseUsage:
           'Automatically logged usage statistics and per-mode battery drain characteristics.',
         activityRate:
@@ -3127,12 +3089,6 @@ export const translations: Record<Language, Translations> = {
       hardwareSpecsTitle: 'Hardware Specifications',
       simulateDongleTitle: 'Click to toggle simulated 2.4GHz receiver connection',
       maintenanceTitle: 'Maintenance',
-      sohResetTitle: 'Reset SOH Learning Data',
-      sohResetDone: 'Reset complete',
-      sohResetError: 'Reset failed',
-      sohResetConfirmPrompt: 'Reset SOH data?',
-      sohResetButton: 'Reset Learning',
-      sohResetting: 'Resetting...',
       disconnectMouseTitle: 'Disconnect Mouse',
       disconnectMouseDesc: 'Disconnect the current mouse session and return to the connection screen.',
       disconnectMouseButton: 'Disconnect',
@@ -3171,8 +3127,6 @@ export const translations: Record<Language, Translations> = {
           'During wired charging, shows an extra ETA and alert for reaching a custom target charge level (50%–99%).',
         telemetryOptIn:
           'To improve battery prediction accuracy per mouse model, only anonymous statistics (model ID, polling rate, operating mode (Standard / Hyper / 20K), learned capacity in mAh, average current draw in mA, remaining runtime, firmware version, and display language (EN / JA)) are sent. No personal information such as PC name, username, IP address, or keystrokes is ever transmitted, and you can turn this off anytime.',
-        sohReset:
-          'Resets only Battery Health (SOH) learning data if estimates drift significantly. Settings and CSV logs are preserved.',
         factoryReset:
           'Resets all profiles, DPI stages, button bindings, and macro slots back to factory defaults.',
         startupBehavior:
@@ -3334,7 +3288,7 @@ export const translations: Record<Language, Translations> = {
         bmsNav: 'Virtual BMS',
         bmsTitle: 'Virtual BMS & Battery Diagnostics',
         bmsLead: (bmsTier) =>
-          `Powered by ${bmsTier}. Monitor remaining runtime and precision battery level right at the top of Home, or open Battery for power draw, health, and usage telemetry.`,
+          `Powered by ${bmsTier}. Monitor remaining runtime and precision battery level right at the top of Home, or open Battery for power draw, today's usage & drain, and usage telemetry.`,
         bmsPrecisionHeading: 'Precision Battery Level vs. Hardware %',
         bmsPrecisionTag: (bmsTier) => `${bmsTier} · Home & Battery`,
         bmsPrecisionBody: (bmsTier) =>
@@ -3343,10 +3297,10 @@ export const translations: Record<Language, Translations> = {
         bmsRuntimeTag: 'Short & Long-Term Duty',
         bmsRuntimeBody:
           'Combines your short-term and long-term activity rates with per-mode power models to forecast both typical mixed-use runtime and continuous active runtime. Durations under 1 hour display in minutes.',
-        bmsHealthHeading: 'Battery Health & Learning Reset',
-        bmsHealthTag: 'Measuring → Calibrated',
-        bmsHealthBody:
-          'Tracks effective capacity and internal resistance across charge cycles, progressing from Measuring to Provisional and Calibrated. If estimates ever drift, reset only the learning data under Settings → System → Maintenance.',
+        bmsTodayUsageHeading: "Today's Usage & Battery Drain",
+        bmsTodayUsageTag: 'Daily Tracking',
+        bmsTodayUsageBody:
+          'Track your cumulative mouse usage time today alongside total battery percentage consumed by discharge directly in the Battery tab. Totals reset automatically at midnight each day.',
         bmsChargeHeading: 'Wired Charge ETA, Alerts & Target Charge',
         bmsChargeTag: 'Settings → Notifications',
         bmsChargeBody:
@@ -3445,7 +3399,6 @@ export const translations: Record<Language, Translations> = {
           fps20k: '20K FPS Scan: Locks optical sensor scan rate to 20,000 FPS',
           buttonCombinations: 'Button Combinations: Hardware button combos to switch DPI / polling rate',
           xyIndependent: 'Independent X / Y DPI: Separate horizontal and vertical sensitivity',
-          soh: 'Battery Health (SoH): Automatic effective capacity & internal resistance learning',
           bottomDpi: 'Bottom DPI Switch: Remappable underside hardware button',
           onboardMacros: (slots) => `Onboard Macros: Up to ${slots} hardware slots`,
           profiles: (count) => `Onboard Profiles: Switch across ${count} stored profiles`,
@@ -3487,7 +3440,7 @@ export const translations: Record<Language, Translations> = {
           id: 'bms',
           tag: 'BATTERY',
           title: 'Accurate Remaining Battery Time',
-          body: 'Learns from your actual usage to estimate remaining hours, time until full charge, and long-term battery health in real time—no more mid-match battery surprises.',
+          body: 'Learns from your actual usage to estimate remaining hours, time until full charge, and today’s usage & battery drain in real time—no more mid-match battery surprises.',
         },
         {
           id: 'overlay',

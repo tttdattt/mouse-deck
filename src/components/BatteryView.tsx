@@ -117,23 +117,25 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
       ? rawSensorPowerState.replace(/\s*(8K|20K|HYPER|·)+/gi, '').trim() || '--'
       : rawSensorPowerState
     : '--';
-  const batteryHealthPct = telemetry.batteryHealthPct;
-  const batteryHealthStatus = telemetry.batteryHealthStatus ?? 'Uncalibrated';
-  const hasValidSoh =
-    isFiniteNum(batteryHealthPct) && batteryHealthStatus !== 'Uncalibrated';
-  const batteryHealthValueText = hasValidSoh ? `${batteryHealthPct.toFixed(1)}%` : '--';
-  const batteryHealthStatusLabel =
-    batteryHealthStatus === 'Calibrated'
-      ? t.battery.sohStatus.Calibrated
-      : batteryHealthStatus === 'Provisional'
-        ? t.battery.sohStatus.Provisional
-        : t.battery.sohStatus.Uncalibrated;
-  const estimatedCapacityMahText = isFiniteNum(telemetry.estimatedCapacityMah)
-    ? `${telemetry.estimatedCapacityMah} mAh`
-    : '--';
-  const internalResistanceMohmText = isFiniteNum(telemetry.internalResistanceMohm)
-    ? `${telemetry.internalResistanceMohm} mΩ`
-    : '--';
+  const formatTodayUsage = (seconds: number | null | undefined): string => {
+    if (!isFiniteNum(seconds) || seconds < 0) return '--';
+    const totalMins = Math.floor(seconds / 60);
+    if (totalMins >= 60) {
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      return lang === 'ja' ? `${hrs}時間 ${mins}分` : `${hrs}h ${mins}m`;
+    }
+    return lang === 'ja' ? `${totalMins}分` : `${totalMins}m`;
+  };
+  const todayUsageText = formatTodayUsage(telemetry.todayUsageSeconds);
+  const todayDrainValueText =
+    !isFiniteNum(telemetry.todayBatteryDrainPct) || telemetry.todayBatteryDrainPct < 0
+      ? '--'
+      : telemetry.todayBatteryDrainPct === 0 ||
+          Number(telemetry.todayBatteryDrainPct.toFixed(1)) === 0
+        ? '0%'
+        : `-${telemetry.todayBatteryDrainPct.toFixed(1)}%`;
+  const todayDrainText = t.battery.todayDrain(todayDrainValueText);
   const bmsConfidence = telemetry.bmsConfidence;
 
   const confidenceMeta =
@@ -373,26 +375,20 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
             </div>
           </div>
 
-          {/* 4) バッテリー寿命 (SOH) */}
+          {/* 4) 今日の使用時間 */}
           <div className="pb-6 border-b border-white/[0.08] space-y-1.5">
-            <div className="flex items-center justify-between gap-2 text-xs text-[#8E8E96]">
-              <div className="flex items-center gap-1.5">
-                <span>{t.battery.batteryHealth}</span>
-                <HelpTooltip
-                  text={t.battery.help.batteryHealth}
-                  label={t.battery.batteryHealth}
-                />
-              </div>
-              <span className="font-mono tabular-nums text-[11px] text-[#8E8E96]">
-                {batteryHealthStatusLabel}
-              </span>
+            <div className="flex items-center gap-1.5 text-xs text-[#8E8E96]">
+              <span>{t.battery.todayUsage}</span>
+              <HelpTooltip
+                text={t.battery.help.todayUsage}
+                label={t.battery.todayUsage}
+              />
             </div>
             <div className="font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
-              {batteryHealthValueText}
+              {todayUsageText}
             </div>
             <div className="font-mono tabular-nums text-xs text-[#8E8E96]">
-              {t.battery.effectiveCapacity}: {estimatedCapacityMahText} ·{' '}
-              {t.battery.internalResistance}: {internalResistanceMohmText}
+              {todayDrainText}
             </div>
           </div>
         </div>
