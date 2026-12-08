@@ -950,6 +950,7 @@ export interface Translations {
     smartScreenBody: string;
     smartScreenSteps: string;
     footerAbout: string;
+    footerAboutLinkAria: string;
     footerX: string;
     footerDiscord: string;
     footerGithub: string;
@@ -959,6 +960,7 @@ export interface Translations {
   };
   webDevices: {
     backToHome: string;
+    backToCollection: string;
     kicker: string;
     title: string;
     subtitle: string;
@@ -966,6 +968,27 @@ export interface Translations {
     searchClearAria: string;
     brandFilterLabel: string;
     brandAll: string;
+    filterButton: string;
+    filterDrawerTitle: string;
+    filterDrawerCloseAria: string;
+    filterDrawerReset: string;
+    filterDrawerApply: (count: number) => string;
+    clearAllFilters: string;
+    removeFilterAria: (label: string) => string;
+    filterPollingTitle: string;
+    filterPollingWireless: string;
+    filterPollingWired: string;
+    filterSensorTitle: string;
+    filterMainSwitchTitle: string;
+    filterConnectivityTitle: string;
+    connectivityWired: string;
+    connectivityWireless: string;
+    connectivityBluetooth: string;
+    filterMaxDpiTitle: string;
+    filterBatteryTitle: string;
+    filterReleaseYearTitle: string;
+    rangeMinAria: (label: string) => string;
+    rangeMaxAria: (label: string) => string;
     featureFilterLabel: string;
     filter8k: string;
     filterDual8k: string;
@@ -991,6 +1014,23 @@ export interface Translations {
     requestHeading: string;
     requestBody: string;
     downloadWindowsBtn: string;
+  };
+  webAbout: {
+    kicker: string;
+    title: string;
+    backToHome: string;
+    developerHeading: string;
+    developerBody: string;
+    backgroundHeading: string;
+    backgroundBody: string;
+    valuesHeading: string;
+    values: Array<{
+      id: 'lightweight' | 'clean' | 'accurate' | 'transparent';
+      title: string;
+      body: string;
+    }>;
+    linksHeading: string;
+    linksBody: string;
   };
   hardwareSpecs: {
     modalKicker: string;
@@ -2181,6 +2221,7 @@ export const translations: Record<Language, Translations> = {
         '未署名のオープンソースアプリのため、初回起動時に Windows の保護警告が表示される場合があります。警告画面内の「詳細情報」をクリックし、続けて「実行」を押して起動してください。',
       smartScreenSteps: '詳細情報 → 実行',
       footerAbout: '趣味で AI を活用しながら開発している個人オープンソースプロジェクトです。',
+      footerAboutLinkAria: 'MOUSE DECK について（開発者紹介・作った経緯）を見る',
       footerX: 'X (Twitter)',
       footerDiscord: 'Discord',
       footerGithub: 'GitHub',
@@ -2190,6 +2231,7 @@ export const translations: Record<Language, Translations> = {
     },
     webDevices: {
       backToHome: 'トップへ戻る',
+      backToCollection: 'コレクションへ戻る',
       kicker: 'SUPPORTED HARDWARE',
       title: '対応デバイス一覧',
       subtitle:
@@ -2198,6 +2240,27 @@ export const translations: Record<Language, Translations> = {
       searchClearAria: '検索キーワードをクリア',
       brandFilterLabel: 'メーカー',
       brandAll: 'すべて',
+      filterButton: '絞り込み',
+      filterDrawerTitle: '絞り込み条件',
+      filterDrawerCloseAria: '絞り込みパネルを閉じる',
+      filterDrawerReset: '条件をリセット',
+      filterDrawerApply: (count) => `適用（${count}件表示）`,
+      clearAllFilters: 'すべてクリア',
+      removeFilterAria: (label) => `${label} を解除`,
+      filterPollingTitle: '最大ポーリングレート',
+      filterPollingWireless: '無線',
+      filterPollingWired: '有線',
+      filterSensorTitle: 'センサー',
+      filterMainSwitchTitle: 'メインスイッチ',
+      filterConnectivityTitle: '接続方式',
+      connectivityWired: 'USB 有線',
+      connectivityWireless: '2.4GHz 無線',
+      connectivityBluetooth: 'Bluetooth',
+      filterMaxDpiTitle: '最大 DPI',
+      filterBatteryTitle: 'バッテリー容量 (mAh)',
+      filterReleaseYearTitle: '発売年',
+      rangeMinAria: (label) => `${label} の最小値`,
+      rangeMaxAria: (label) => `${label} の最大値`,
       featureFilterLabel: '特徴',
       filter8k: '8K 対応',
       filterDual8k: 'Dual-8K',
@@ -2225,6 +2288,42 @@ export const translations: Record<Language, Translations> = {
       requestBody:
         '未対応の機種でも、X または Discord からご連絡いただければ対応リクエストを受け付けています。',
       downloadWindowsBtn: 'Windows 版をダウンロード',
+    },
+    webAbout: {
+      kicker: 'ABOUT',
+      title: 'MOUSE DECK について',
+      backToHome: 'トップへ戻る',
+      developerHeading: '開発者について',
+      developerBody:
+        '専門知識のない個人が、趣味で AI を使いながら開発しています。プロの開発ではないので至らない点もありますが、自分が普段使いする道具として気になるところをコツコツ直しながら作っています。',
+      backgroundHeading: '作った経緯',
+      backgroundBody:
+        'もともとは自分が使っていた LAMZU MAYA 専用（旧名：MAYA DECK）として作り始めました。公式ソフトが重かったり、メーカーごとに別々のアプリを入れるのが面倒だったり、バッテリー残量が大雑把で「あとどれくらい使えるか」分かりにくいのが気になっていたのがきっかけです。実機での計測をもとにバッテリーの残り時間を推定する仕組みを作り、そのあと「他のマウスもまとめて 1 つで管理できたほうが楽だな」と思って名前を MOUSE DECK に変え、今の複数メーカー対応の形になりました。',
+      valuesHeading: '意識していること',
+      values: [
+        {
+          id: 'lightweight',
+          title: '軽くて邪魔にならないこと',
+          body: '常駐しても重くならず、画面の端やタスクバーに静かに収まること。',
+        },
+        {
+          id: 'clean',
+          title: '余計なものを置かないこと',
+          body: '不要なボタンや紛らわしい表示をなるべく減らし、すぐ触れるシンプルな UI にすること。',
+        },
+        {
+          id: 'accurate',
+          title: 'できるだけ正確に',
+          body: '対応機種のスペックや名称、写真などは公式情報をもとに揃え、アプリと Web で同じ体験にすること。',
+        },
+        {
+          id: 'transparent',
+          title: 'オープンで透明に',
+          body: 'コードは GitHub で公開しており、匿名バッテリー計測も個人情報は含めず、設定からいつでもオフにできます。',
+        },
+      ],
+      linksHeading: 'リンク',
+      linksBody: '不具合の報告や対応マウスの要望などがあれば、お気軽にご連絡ください。',
     },
     hardwareSpecs: {
       modalKicker: '詳細スペック',
@@ -3414,6 +3513,7 @@ export const translations: Record<Language, Translations> = {
         'Because MOUSE DECK is an unsigned open-source app, Windows Defender SmartScreen may display a warning on first launch. Click "More info" and then "Run anyway" to open the app.',
       smartScreenSteps: 'More info → Run anyway',
       footerAbout: 'An independent open-source project built as a hobby with AI.',
+      footerAboutLinkAria: 'About MOUSE DECK',
       footerX: 'X (Twitter)',
       footerDiscord: 'Discord',
       footerGithub: 'GitHub',
@@ -3423,6 +3523,7 @@ export const translations: Record<Language, Translations> = {
     },
     webDevices: {
       backToHome: 'Back',
+      backToCollection: 'Back to Collection',
       kicker: 'SUPPORTED HARDWARE',
       title: 'Supported Devices',
       subtitle: 'Browse gaming mice supported by MOUSE DECK by model, brand, or edition.',
@@ -3430,6 +3531,27 @@ export const translations: Record<Language, Translations> = {
       searchClearAria: 'Clear search query',
       brandFilterLabel: 'Brand',
       brandAll: 'All',
+      filterButton: 'Filters',
+      filterDrawerTitle: 'Filter Devices',
+      filterDrawerCloseAria: 'Close filters',
+      filterDrawerReset: 'Reset',
+      filterDrawerApply: (count) => `Apply (${count} shown)`,
+      clearAllFilters: 'Clear all',
+      removeFilterAria: (label) => `Remove ${label}`,
+      filterPollingTitle: 'Max Polling Rate',
+      filterPollingWireless: 'Wireless',
+      filterPollingWired: 'Wired',
+      filterSensorTitle: 'Sensor',
+      filterMainSwitchTitle: 'Main Switch',
+      filterConnectivityTitle: 'Connectivity',
+      connectivityWired: 'USB Wired',
+      connectivityWireless: '2.4GHz Wireless',
+      connectivityBluetooth: 'Bluetooth',
+      filterMaxDpiTitle: 'Max DPI',
+      filterBatteryTitle: 'Battery Capacity (mAh)',
+      filterReleaseYearTitle: 'Release Year',
+      rangeMinAria: (label) => `Minimum ${label}`,
+      rangeMaxAria: (label) => `Maximum ${label}`,
       featureFilterLabel: 'Features',
       filter8k: '8K Capable',
       filterDual8k: 'Dual-8K',
@@ -3457,6 +3579,42 @@ export const translations: Record<Language, Translations> = {
       requestBody:
         'You can request support for additional mice anytime via X or Discord.',
       downloadWindowsBtn: 'Download for Windows',
+    },
+    webAbout: {
+      kicker: 'ABOUT',
+      title: 'About MOUSE DECK',
+      backToHome: 'Back to Home',
+      developerHeading: 'About',
+      developerBody:
+        'Built as a hobby by an independent developer without a formal programming background, working alongside AI. It may have rough edges here and there, so I keep refining the little details that matter to me as an everyday tool.',
+      backgroundHeading: 'Background',
+      backgroundBody:
+        'MOUSE DECK originally started as "MAYA DECK", a small personal tool built just for my own LAMZU MAYA. Official drivers felt heavy, juggling separate apps per brand was tedious, and rough battery percentages never really told me how many hours were left. After building a hardware-calibrated battery estimator to solve that, I wanted to manage my other mice in the same lightweight app — so it became MOUSE DECK, supporting multiple brands in one place.',
+      valuesHeading: 'What I Care About',
+      values: [
+        {
+          id: 'lightweight',
+          title: 'Lightweight & unobtrusive',
+          body: 'Stays light even while resident in the background, sitting quietly on the edge of your screen or taskbar.',
+        },
+        {
+          id: 'clean',
+          title: 'Clean & clutter-free',
+          body: 'Minimizes unnecessary buttons and noisy indicators so the controls you actually need stay simple and immediate.',
+        },
+        {
+          id: 'accurate',
+          title: 'Accurate & consistent',
+          body: 'Hardware specs, model names, and photos are aligned with official data for a unified experience across the desktop app and web.',
+        },
+        {
+          id: 'transparent',
+          title: 'Open & transparent',
+          body: 'Source code is open on GitHub, and anonymous battery telemetry never includes personal data and can be turned off anytime in Settings.',
+        },
+      ],
+      linksHeading: 'Links',
+      linksBody: 'Bug reports, feedback, and mouse support requests are always welcome.',
     },
     hardwareSpecs: {
       modalKicker: 'HARDWARE SPECS',

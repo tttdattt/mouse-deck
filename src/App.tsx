@@ -45,6 +45,7 @@ import {
 import { ConnectionGate } from './components/ConnectionGate';
 import { WebLandingPage } from './components/WebLandingPage';
 import { WebDevicesPage } from './components/WebDevicesPage';
+import { WebAboutPage } from './components/WebAboutPage';
 import { Language, useI18n } from './i18n';
 
 const PROFILE_SYNC_DEBOUNCE_MS = 180;
@@ -106,7 +107,7 @@ function normalizeAppUpdatePayload(raw: unknown): AppUpdateInfo | null {
   };
 }
 
-type WebRoute = 'landing' | 'devices' | 'demo';
+type WebRoute = 'landing' | 'devices' | 'about' | 'demo';
 
 interface ParsedWebUrl {
   route: WebRoute;
@@ -122,6 +123,7 @@ function buildWebPath(language: Language, route: WebRoute): string {
   const seg = langToUrlSegment(language);
   if (route === 'demo') return `/${seg}/demo`;
   if (route === 'devices') return `/${seg}/devices`;
+  if (route === 'about') return `/${seg}/about`;
   return `/${seg}`;
 }
 
@@ -143,6 +145,9 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
     if (second === 'devices') {
       return { route: 'devices', lang: urlLang, canonicalNeeded: false };
     }
+    if (second === 'about') {
+      return { route: 'about', lang: urlLang, canonicalNeeded: false };
+    }
     if (second === 'demo') {
       return { route: 'demo', lang: urlLang, canonicalNeeded: false };
     }
@@ -151,6 +156,10 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
 
   if (first === 'devices') {
     return { route: 'devices', lang: null, canonicalNeeded: true };
+  }
+
+  if (first === 'about') {
+    return { route: 'about', lang: null, canonicalNeeded: true };
   }
 
   if (first === 'demo') {
@@ -196,6 +205,7 @@ export default function App() {
   const prevInCollectionRef = useRef<boolean | null>(null);
   const [showReturnCollectionModal, setShowReturnCollectionModal] = useState<boolean>(false);
   const [isReturningToCollection, setIsReturningToCollection] = useState<boolean>(false);
+  const [showAppDevicesScreen, setShowAppDevicesScreen] = useState<boolean>(false);
 
   const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(
     () => isTauri && !hasCompletedOnboarding()
@@ -313,6 +323,16 @@ export default function App() {
       window.history.pushState({}, '', targetPath);
     }
     setWebRoute('devices');
+    window.scrollTo(0, 0);
+  }, [isTauri, lang]);
+
+  const navigateToWebAbout = useCallback(() => {
+    if (isTauri) return;
+    const targetPath = buildWebPath(lang, 'about');
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setWebRoute('about');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
@@ -1458,6 +1478,7 @@ export default function App() {
 
   const isWebLanding = !isTauri && webRoute === 'landing';
   const isWebDevices = !isTauri && webRoute === 'devices';
+  const isWebAbout = !isTauri && webRoute === 'about';
   const isWebDemo = !isTauri && webRoute === 'demo';
   const effectiveDemoMode = isWebDemo;
 
@@ -1470,8 +1491,15 @@ export default function App() {
   const showConnectionGate =
     !isWebLanding &&
     !isWebDevices &&
+    !isWebAbout &&
     !showInitialHydrationLoading &&
     Boolean(collectionSnapshot?.inCollectionView);
+
+  useEffect(() => {
+    if (!showConnectionGate && showAppDevicesScreen) {
+      setShowAppDevicesScreen(false);
+    }
+  }, [showConnectionGate, showAppDevicesScreen]);
 
   // Provide realistic display telemetry when browsing Demo mode with no physical mouse attached
   const viewTelemetry: MouseTelemetry =
@@ -1503,6 +1531,7 @@ export default function App() {
             <WebLandingPage
               onEnterDemo={navigateToWebDemo}
               onOpenDevices={navigateToWebDevices}
+              onOpenAbout={navigateToWebAbout}
               onSelectLang={handleSelectWebLang}
             />
           </motion.div>
@@ -1516,6 +1545,22 @@ export default function App() {
             className="flex-1 min-h-screen w-full"
           >
             <WebDevicesPage
+              mode="web"
+              onBackToHome={navigateToWebLanding}
+              onOpenAbout={navigateToWebAbout}
+              onSelectLang={handleSelectWebLang}
+            />
+          </motion.div>
+        ) : isWebAbout ? (
+          <motion.div
+            key="web-about-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebAboutPage
               onBackToHome={navigateToWebLanding}
               onSelectLang={handleSelectWebLang}
             />
@@ -1536,6 +1581,21 @@ export default function App() {
               {t.app.loadingSub}
             </p>
           </motion.div>
+        ) : showConnectionGate && collectionSnapshot && showAppDevicesScreen ? (
+          <motion.div
+            key="app-devices-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebDevicesPage
+              mode="app"
+              appCatalogItems={collectionSnapshot.catalog ?? []}
+              onBack={() => setShowAppDevicesScreen(false)}
+            />
+          </motion.div>
         ) : showConnectionGate && collectionSnapshot ? (
           <motion.div
             key="connection-gate-screen"
@@ -1551,6 +1611,7 @@ export default function App() {
               isWebDemo={isWebDemo}
               hasUpdateAvailable={hasUpdateAvailable}
               onOpenUpdateModal={handleOpenUpdateModal}
+              onOpenSupportedDevices={() => setShowAppDevicesScreen(true)}
               onNavigateLanding={isWebDemo ? navigateToWebLanding : undefined}
               onSelectDevice={handleSelectCollectionDevice}
               onRescan={handleRescanCollection}

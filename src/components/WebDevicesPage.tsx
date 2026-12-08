@@ -1,52 +1,74 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeft, ArrowRight, SlidersHorizontal, X } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
-import { ColorPresetItem, MouseDimensionsMm } from '../types/mouse';
+import {
+  ColorPresetItem,
+  MouseDimensionsMm,
+  SupportedDeviceCatalogItem,
+} from '../types/mouse';
+import { mouseApi } from '../services/mouseApi';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
 import { DeviceSpecsModal, findMatchingVariationId } from './HardwareSpecsView';
+import { DualRangeSlider } from './DualRangeSlider';
+import {
+  ConnectivityFilterKey,
+  SupportedDeviceItem,
+  catalogItemToSupportedDevice,
+  expandDevicesWithEditions,
+  extractConnectivityModes,
+} from '../utils/expandDevices';
 
-export interface SupportedDeviceItem {
-  id: string;
-  displayName: string;
-  brand: string;
-  imageUrl?: string | null;
-  sensor?: string | null;
-  maxIps?: number | null;
-  maxAccelG?: number | null;
-  mcu?: string | null;
-  mainSwitch?: string | null;
-  encoder?: string | null;
-  weightGrams?: number | null;
-  weightLabel?: string | null;
-  dimensionsMm?: MouseDimensionsMm | null;
-  shape?: string | null;
-  sizeClass?: string | null;
-  shellMaterial?: string | null;
-  coating?: string | null;
-  feet?: string | null;
-  buttonCount?: number | null;
-  connectivity?: string[] | null;
-  supportsBluetooth?: boolean | null;
-  bluetoothVersion?: string | null;
-  minDpi?: number | null;
-  maxDpi: number;
-  dpiStep?: number | null;
-  maxPollingHzWireless: number;
-  maxPollingHzWired?: number | null;
-  batteryCapacityMah?: number | null;
-  officialMaxHours1000Hz?: number | null;
-  includedDongle?: string | null;
-  releaseYear?: number | null;
-  bmsCalibrationTier?: 'empirical' | 'spec_baseline' | string;
-  variations?: ColorPresetItem[];
-}
+export type { SupportedDeviceItem } from '../utils/expandDevices';
 
 export interface WebDevicesPageProps {
-  onBackToHome: () => void;
+  mode?: 'web' | 'app';
+  onBackToHome?: () => void;
+  onBack?: () => void;
+  onOpenAbout?: () => void;
   onSelectLang?: (nextLang: Language) => void;
+  appCatalogItems?: SupportedDeviceCatalogItem[];
+  colorPresetsMap?: Record<string, ColorPresetItem[]>;
 }
 
-type FeatureFilterKey = 'has8k' | 'dual8k' | 'empirical';
+interface DrawerFilterState {
+  wirelessPollingHz: number[];
+  wiredPollingHz: number[];
+  sensors: string[];
+  mainSwitches: string[];
+  connectivity: ConnectivityFilterKey[];
+  dpiRange: [number, number] | null;
+  batteryRange: [number, number] | null;
+  yearRange: [number, number] | null;
+}
+
+const EMPTY_DRAWER_FILTERS: DrawerFilterState = {
+  wirelessPollingHz: [],
+  wiredPollingHz: [],
+  sensors: [],
+  mainSwitches: [],
+  connectivity: [],
+  dpiRange: null,
+  batteryRange: null,
+  yearRange: null,
+};
+
+interface RangeBounds {
+  min: number;
+  max: number;
+  step: number;
+}
+
+interface FilterMetadata {
+  wirelessPollingOptions: number[];
+  wiredPollingOptions: number[];
+  sensorOptions: string[];
+  mainSwitchOptions: string[];
+  connectivityOptions: ConnectivityFilterKey[];
+  dpiBounds: RangeBounds | null;
+  batteryBounds: RangeBounds | null;
+  yearBounds: RangeBounds | null;
+}
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const DEVICES_API_URL = '/api/devices';
@@ -67,7 +89,7 @@ function formatHzCompact(hz: number | null | undefined): string {
     return `${hz / 1000}K`;
   }
   if (hz >= 1000) {
-    return `${(hz / 1000).toFixed(1)}K`;
+    return `${Number((hz / 1000).toFixed(1))}K`;
   }
   return `${Math.round(hz)}Hz`;
 }
@@ -232,22 +254,268 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
   }
 }
 
+function computeFilterMetadata(devices: SupportedDeviceItem[]): FilterMetadata {
+  const wirelessSet = new Set<number>();
+  const wiredSet = new Set<number>();
+  const sensorSet = new Set<string>();
+  const switchSet = new Set<string>();
+  const connectivitySet = new Set<ConnectivityFilterKey>();
+
+  let minDpi = Number.POSITIVE_INFINITY;
+  let maxDpi = Number.NEGATIVE_INFINITY;
+  let minBattery = Number.POSITIVE_INFINITY;
+  let maxBattery = Number.NEGATIVE_INFINITY;
+  let minYear = Number.POSITIVE_INFINITY;
+  let maxYear = Number.NEGATIVE_INFINITY;
+
+  for (const dev of devices) {
+    if (
+      typeof dev.maxPollingHzWireless === 'number' &&
+      Number.isFinite(dev.maxPollingHzWireless) &&
+      dev.maxPollingHzWireless > 0
+    ) {
+      wirelessSet.add(dev.maxPollingHzWireless);
+    }
+    if (
+      typeof dev.maxPollingHzWired === 'number' &&
+      Number.isFinite(dev.maxPollingHzWired) &&
+      dev.maxPollingHzWired > 0
+    ) {
+      wiredSet.add(dev.maxPollingHzWired);
+    }
+    if (dev.sensor && dev.sensor.trim()) {
+      sensorSet.add(dev.sensor.trim());
+    }
+    if (dev.mainSwitch && dev.mainSwitch.trim()) {
+      switchSet.add(dev.mainSwitch.trim());
+    }
+    for (const mode of extractConnectivityModes(dev)) {
+      connectivitySet.add(mode);
+    }
+    if (typeof dev.maxDpi === 'number' && Number.isFinite(dev.maxDpi) && dev.maxDpi > 0) {
+      if (dev.maxDpi < minDpi) minDpi = dev.maxDpi;
+      if (dev.maxDpi > maxDpi) maxDpi = dev.maxDpi;
+    }
+    if (
+      typeof dev.batteryCapacityMah === 'number' &&
+      Number.isFinite(dev.batteryCapacityMah) &&
+      dev.batteryCapacityMah > 0
+    ) {
+      if (dev.batteryCapacityMah < minBattery) minBattery = dev.batteryCapacityMah;
+      if (dev.batteryCapacityMah > maxBattery) maxBattery = dev.batteryCapacityMah;
+    }
+    if (
+      typeof dev.releaseYear === 'number' &&
+      Number.isFinite(dev.releaseYear) &&
+      dev.releaseYear > 1990
+    ) {
+      if (dev.releaseYear < minYear) minYear = dev.releaseYear;
+      if (dev.releaseYear > maxYear) maxYear = dev.releaseYear;
+    }
+  }
+
+  const connectivityOrder: ConnectivityFilterKey[] = ['wired', 'wireless', 'bluetooth'];
+  const connectivityOptions = connectivityOrder.filter((k) => connectivitySet.has(k));
+
+  const dpiBounds: RangeBounds | null =
+    Number.isFinite(minDpi) && Number.isFinite(maxDpi)
+      ? {
+          min: minDpi,
+          max: maxDpi,
+          step: maxDpi - minDpi >= 2000 ? 1000 : maxDpi - minDpi >= 500 ? 100 : 50,
+        }
+      : null;
+
+  const batteryBounds: RangeBounds | null =
+    Number.isFinite(minBattery) && Number.isFinite(maxBattery)
+      ? {
+          min: minBattery,
+          max: maxBattery,
+          step: maxBattery - minBattery >= 100 ? 10 : 5,
+        }
+      : null;
+
+  const yearBounds: RangeBounds | null =
+    Number.isFinite(minYear) && Number.isFinite(maxYear)
+      ? { min: minYear, max: maxYear, step: 1 }
+      : null;
+
+  return {
+    wirelessPollingOptions: Array.from(wirelessSet).sort((a, b) => a - b),
+    wiredPollingOptions: Array.from(wiredSet).sort((a, b) => a - b),
+    sensorOptions: Array.from(sensorSet).sort((a, b) => a.localeCompare(b)),
+    mainSwitchOptions: Array.from(switchSet).sort((a, b) => a.localeCompare(b)),
+    connectivityOptions,
+    dpiBounds,
+    batteryBounds,
+    yearBounds,
+  };
+}
+
+function isRangeActive(
+  range: [number, number] | null,
+  bounds: RangeBounds | null
+): range is [number, number] {
+  if (!range || !bounds || bounds.max <= bounds.min) return false;
+  return range[0] > bounds.min || range[1] < bounds.max;
+}
+
+function normalizeRange(
+  next: [number, number],
+  bounds: RangeBounds | null
+): [number, number] | null {
+  if (!bounds || bounds.max <= bounds.min) return null;
+  if (next[0] <= bounds.min && next[1] >= bounds.max) return null;
+  return next;
+}
+
+function countActiveDrawerFilters(filters: DrawerFilterState, meta: FilterMetadata): number {
+  let count = 0;
+  count += filters.wirelessPollingHz.length;
+  count += filters.wiredPollingHz.length;
+  count += filters.sensors.length;
+  count += filters.mainSwitches.length;
+  count += filters.connectivity.length;
+  if (isRangeActive(filters.dpiRange, meta.dpiBounds)) count += 1;
+  if (isRangeActive(filters.batteryRange, meta.batteryBounds)) count += 1;
+  if (isRangeActive(filters.yearRange, meta.yearBounds)) count += 1;
+  return count;
+}
+
+function filterDevicesList(
+  devices: SupportedDeviceItem[],
+  searchQuery: string,
+  selectedBrand: string | null,
+  drawerFilters: DrawerFilterState,
+  meta: FilterMetadata
+): SupportedDeviceItem[] {
+  const tokens = searchQuery
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  const dpiActive = isRangeActive(drawerFilters.dpiRange, meta.dpiBounds);
+  const batteryActive = isRangeActive(drawerFilters.batteryRange, meta.batteryBounds);
+  const yearActive = isRangeActive(drawerFilters.yearRange, meta.yearBounds);
+
+  return devices.filter((dev) => {
+    if (selectedBrand && dev.brand !== selectedBrand) return false;
+
+    if (
+      drawerFilters.wirelessPollingHz.length > 0 &&
+      !drawerFilters.wirelessPollingHz.includes(dev.maxPollingHzWireless)
+    ) {
+      return false;
+    }
+
+    if (
+      drawerFilters.wiredPollingHz.length > 0 &&
+      (dev.maxPollingHzWired == null ||
+        !drawerFilters.wiredPollingHz.includes(dev.maxPollingHzWired))
+    ) {
+      return false;
+    }
+
+    if (
+      drawerFilters.sensors.length > 0 &&
+      (!dev.sensor || !drawerFilters.sensors.includes(dev.sensor.trim()))
+    ) {
+      return false;
+    }
+
+    if (
+      drawerFilters.mainSwitches.length > 0 &&
+      (!dev.mainSwitch || !drawerFilters.mainSwitches.includes(dev.mainSwitch.trim()))
+    ) {
+      return false;
+    }
+
+    if (drawerFilters.connectivity.length > 0) {
+      const modes = extractConnectivityModes(dev);
+      const matchesAny = drawerFilters.connectivity.some((req) => modes.includes(req));
+      if (!matchesAny) return false;
+    }
+
+    if (dpiActive && drawerFilters.dpiRange) {
+      if (
+        typeof dev.maxDpi !== 'number' ||
+        !Number.isFinite(dev.maxDpi) ||
+        dev.maxDpi < drawerFilters.dpiRange[0] ||
+        dev.maxDpi > drawerFilters.dpiRange[1]
+      ) {
+        return false;
+      }
+    }
+
+    if (batteryActive && drawerFilters.batteryRange) {
+      if (
+        typeof dev.batteryCapacityMah !== 'number' ||
+        !Number.isFinite(dev.batteryCapacityMah) ||
+        dev.batteryCapacityMah < drawerFilters.batteryRange[0] ||
+        dev.batteryCapacityMah > drawerFilters.batteryRange[1]
+      ) {
+        return false;
+      }
+    }
+
+    if (yearActive && drawerFilters.yearRange) {
+      if (
+        typeof dev.releaseYear !== 'number' ||
+        !Number.isFinite(dev.releaseYear) ||
+        dev.releaseYear < drawerFilters.yearRange[0] ||
+        dev.releaseYear > drawerFilters.yearRange[1]
+      ) {
+        return false;
+      }
+    }
+
+    if (tokens.length > 0) {
+      const variationText = (dev.variations ?? [])
+        .map((v) => `${v.label} ${v.officialName ?? ''}`)
+        .join(' ');
+      const haystack = `${dev.displayName} ${dev.brand} ${dev.sensor ?? ''} ${dev.mainSwitch ?? ''} ${dev.id} ${variationText}`.toLowerCase();
+      for (const token of tokens) {
+        if (!haystack.includes(token)) return false;
+      }
+    }
+
+    return true;
+  });
+}
+
+function toggleArrayValue<T>(list: T[], value: T): T[] {
+  return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
+}
+
 export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
+  mode = 'web',
   onBackToHome,
+  onBack,
+  onOpenAbout,
   onSelectLang,
+  appCatalogItems,
+  colorPresetsMap: externalColorPresetsMap,
 }) => {
   const { lang, setLang, t } = useI18n();
-  const [devices, setDevices] = useState<SupportedDeviceItem[]>([]);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const isAppMode = mode === 'app';
+
+  const [webDevices, setWebDevices] = useState<SupportedDeviceItem[]>([]);
+  const [webStatus, setWebStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [fetchNonce, setFetchNonce] = useState<number>(0);
+
+  const [loadedColorPresets, setLoadedColorPresets] = useState<
+    Record<string, ColorPresetItem[]>
+  >({});
+  const [appPresetsLoaded, setAppPresetsLoaded] = useState<boolean>(
+    Boolean(externalColorPresetsMap)
+  );
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
-  const [featureFilters, setFeatureFilters] = useState<Record<FeatureFilterKey, boolean>>({
-    has8k: false,
-    dual8k: false,
-    empirical: false,
-  });
+  const [appliedFilters, setAppliedFilters] = useState<DrawerFilterState>(EMPTY_DRAWER_FILTERS);
+  const [draftFilters, setDraftFilters] = useState<DrawerFilterState>(EMPTY_DRAWER_FILTERS);
+  const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState<boolean>(false);
 
   const [copiedDiscord, setCopiedDiscord] = useState<boolean>(false);
   const [selectedSpecsModal, setSelectedSpecsModal] = useState<{
@@ -260,6 +528,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const homeHref = lang === 'ja' ? '/jp' : '/en';
+  const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
 
   useEffect(() => {
     mountedRef.current = true;
@@ -271,9 +540,37 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     };
   }, []);
 
+  // Load color presets when in app mode and no external map was provided
   useEffect(() => {
+    if (!isAppMode) return;
+    if (externalColorPresetsMap) {
+      setAppPresetsLoaded(true);
+      return;
+    }
+    let cancelled = false;
+    void mouseApi
+      .loadColorPresets()
+      .then((map) => {
+        if (!cancelled && map && typeof map === 'object') {
+          setLoadedColorPresets(map);
+        }
+      })
+      .catch(() => {
+        // Ignore preset fetch failure gracefully
+      })
+      .finally(() => {
+        if (!cancelled) setAppPresetsLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAppMode, externalColorPresetsMap]);
+
+  // Fetch /api/devices when in web mode
+  useEffect(() => {
+    if (isAppMode) return;
     const controller = new AbortController();
-    setStatus('loading');
+    setWebStatus('loading');
 
     const loadDevices = async () => {
       try {
@@ -287,18 +584,75 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
         const json: unknown = await res.json();
         const parsed = parseDevicesPayload(json);
         if (!mountedRef.current) return;
-        setDevices(parsed);
-        setStatus('ready');
+        setWebDevices(expandDevicesWithEditions(parsed));
+        setWebStatus('ready');
       } catch (err) {
         if ((err as { name?: string })?.name === 'AbortError') return;
         if (!mountedRef.current) return;
-        setStatus('error');
+        setWebStatus('error');
       }
     };
 
     void loadDevices();
     return () => controller.abort();
-  }, [fetchNonce]);
+  }, [isAppMode, fetchNonce]);
+
+  const effectiveColorPresetsMap = externalColorPresetsMap ?? loadedColorPresets;
+
+  const appDevices = useMemo(() => {
+    if (!isAppMode) return [];
+    const rawItems = Array.isArray(appCatalogItems) ? appCatalogItems : [];
+    const converted = rawItems.map((item) =>
+      catalogItemToSupportedDevice(item, effectiveColorPresetsMap)
+    );
+    return expandDevicesWithEditions(converted);
+  }, [isAppMode, appCatalogItems, effectiveColorPresetsMap]);
+
+  const devices = isAppMode ? appDevices : webDevices;
+  const status: 'loading' | 'ready' | 'error' = isAppMode
+    ? appPresetsLoaded
+      ? 'ready'
+      : 'loading'
+    : webStatus;
+
+  const filterMeta = useMemo(() => computeFilterMetadata(devices), [devices]);
+
+  // Dynamically extract unique brands and counts from expanded dataset (never hardcoded)
+  const brandStats = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const dev of devices) {
+      const key = dev.brand.trim();
+      if (!key) continue;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([brand, count]) => ({ brand, count }))
+      .sort((a, b) => b.count - a.count || a.brand.localeCompare(b.brand));
+  }, [devices]);
+
+  useEffect(() => {
+    if (selectedBrand && !brandStats.some((b) => b.brand === selectedBrand)) {
+      setSelectedBrand(null);
+    }
+  }, [brandStats, selectedBrand]);
+
+  // Close filter drawer on Escape & lock background scroll when open
+  useEffect(() => {
+    if (!isFilterDrawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsFilterDrawerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFilterDrawerOpen]);
 
   const handleChangeLang = useCallback(
     (nextLang: Language) => {
@@ -315,30 +669,49 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     (e: React.MouseEvent<HTMLAnchorElement>) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
-      onBackToHome();
+      onBackToHome?.();
     },
     [onBackToHome]
+  );
+
+  const handleAboutLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenAbout) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenAbout();
+    },
+    [onOpenAbout]
   );
 
   const handleRetry = useCallback(() => {
     setFetchNonce((n) => n + 1);
   }, []);
 
-  const handleToggleFeature = useCallback((key: FeatureFilterKey) => {
-    setFeatureFilters((prev) => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
+  const handleOpenDrawer = useCallback(() => {
+    setDraftFilters(appliedFilters);
+    setIsFilterDrawerOpen(true);
+  }, [appliedFilters]);
+
+  const handleApplyDrawer = useCallback(() => {
+    setAppliedFilters(draftFilters);
+    setIsFilterDrawerOpen(false);
+  }, [draftFilters]);
+
+  const handleResetDraft = useCallback(() => {
+    setDraftFilters(EMPTY_DRAWER_FILTERS);
   }, []);
 
-  const handleResetFilters = useCallback(() => {
+  const handleClearDrawerFilters = useCallback(() => {
+    setAppliedFilters(EMPTY_DRAWER_FILTERS);
+    setDraftFilters(EMPTY_DRAWER_FILTERS);
+  }, []);
+
+  const handleResetAllFilters = useCallback(() => {
     setSearchQuery('');
     setSelectedBrand(null);
-    setFeatureFilters({
-      has8k: false,
-      dual8k: false,
-      empirical: false,
-    });
+    setAppliedFilters(EMPTY_DRAWER_FILTERS);
+    setDraftFilters(EMPTY_DRAWER_FILTERS);
   }, []);
 
   const handleCopyDiscord = useCallback(async () => {
@@ -354,69 +727,153 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     }, 2200);
   }, []);
 
-  // Dynamically extract unique brands and counts from API response (never hardcoded)
-  const brandStats = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const dev of devices) {
-      const key = dev.brand.trim();
-      if (!key) continue;
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-    return Array.from(counts.entries())
-      .map(([brand, count]) => ({ brand, count }))
-      .sort((a, b) => b.count - a.count || a.brand.localeCompare(b.brand));
-  }, [devices]);
+  const activeDrawerFilterCount = useMemo(
+    () => countActiveDrawerFilters(appliedFilters, filterMeta),
+    [appliedFilters, filterMeta]
+  );
 
-  // Clear selectedBrand automatically if refreshed dataset no longer contains it
-  useEffect(() => {
-    if (selectedBrand && !brandStats.some((b) => b.brand === selectedBrand)) {
-      setSelectedBrand(null);
-    }
-  }, [brandStats, selectedBrand]);
+  const draftActiveCount = useMemo(
+    () => countActiveDrawerFilters(draftFilters, filterMeta),
+    [draftFilters, filterMeta]
+  );
 
   const hasActiveFilters =
-    searchQuery.trim().length > 0 ||
-    selectedBrand !== null ||
-    featureFilters.has8k ||
-    featureFilters.dual8k ||
-    featureFilters.empirical;
+    searchQuery.trim().length > 0 || selectedBrand !== null || activeDrawerFilterCount > 0;
 
-  const filteredDevices = useMemo(() => {
-    const tokens = searchQuery
-      .trim()
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean);
+  const filteredDevices = useMemo(
+    () => filterDevicesList(devices, searchQuery, selectedBrand, appliedFilters, filterMeta),
+    [devices, searchQuery, selectedBrand, appliedFilters, filterMeta]
+  );
 
-    return devices.filter((dev) => {
-      if (selectedBrand && dev.brand !== selectedBrand) return false;
+  const draftMatchCount = useMemo(
+    () =>
+      isFilterDrawerOpen
+        ? filterDevicesList(devices, searchQuery, selectedBrand, draftFilters, filterMeta).length
+        : filteredDevices.length,
+    [
+      isFilterDrawerOpen,
+      devices,
+      searchQuery,
+      selectedBrand,
+      draftFilters,
+      filterMeta,
+      filteredDevices.length,
+    ]
+  );
 
-      const wirelessHz = dev.maxPollingHzWireless;
-      const wiredHz = dev.maxPollingHzWired ?? 0;
+  const connectivityLabel = useCallback(
+    (key: ConnectivityFilterKey): string => {
+      if (key === 'wired') return t.webDevices.connectivityWired;
+      if (key === 'wireless') return t.webDevices.connectivityWireless;
+      return t.webDevices.connectivityBluetooth;
+    },
+    [
+      t.webDevices.connectivityWired,
+      t.webDevices.connectivityWireless,
+      t.webDevices.connectivityBluetooth,
+    ]
+  );
 
-      if (featureFilters.has8k && wirelessHz < 8000 && wiredHz < 8000) {
-        return false;
-      }
-      if (featureFilters.dual8k && (wirelessHz < 8000 || wiredHz < 8000)) {
-        return false;
-      }
-      if (featureFilters.empirical && dev.bmsCalibrationTier !== 'empirical') {
-        return false;
-      }
+  // Build removable active filter chips for display beneath the search bar
+  const activeFilterChips = useMemo(() => {
+    const chips: Array<{ key: string; label: string; onRemove: () => void }> = [];
 
-      if (tokens.length > 0) {
-        const variationText = (dev.variations ?? [])
-          .map((v) => `${v.label} ${v.officialName ?? ''}`)
-          .join(' ');
-        const haystack = `${dev.displayName} ${dev.brand} ${dev.sensor ?? ''} ${dev.id} ${variationText}`.toLowerCase();
-        for (const token of tokens) {
-          if (!haystack.includes(token)) return false;
-        }
-      }
+    for (const hz of appliedFilters.wirelessPollingHz) {
+      chips.push({
+        key: `w-hz-${hz}`,
+        label: `${t.webDevices.filterPollingWireless} ${formatHzCompact(hz)}`,
+        onRemove: () =>
+          setAppliedFilters((prev) => ({
+            ...prev,
+            wirelessPollingHz: prev.wirelessPollingHz.filter((v) => v !== hz),
+          })),
+      });
+    }
 
-      return true;
-    });
-  }, [devices, searchQuery, selectedBrand, featureFilters]);
+    for (const hz of appliedFilters.wiredPollingHz) {
+      chips.push({
+        key: `c-hz-${hz}`,
+        label: `${t.webDevices.filterPollingWired} ${formatHzCompact(hz)}`,
+        onRemove: () =>
+          setAppliedFilters((prev) => ({
+            ...prev,
+            wiredPollingHz: prev.wiredPollingHz.filter((v) => v !== hz),
+          })),
+      });
+    }
+
+    for (const sensor of appliedFilters.sensors) {
+      chips.push({
+        key: `sensor-${sensor}`,
+        label: sensor,
+        onRemove: () =>
+          setAppliedFilters((prev) => ({
+            ...prev,
+            sensors: prev.sensors.filter((v) => v !== sensor),
+          })),
+      });
+    }
+
+    for (const sw of appliedFilters.mainSwitches) {
+      chips.push({
+        key: `switch-${sw}`,
+        label: sw,
+        onRemove: () =>
+          setAppliedFilters((prev) => ({
+            ...prev,
+            mainSwitches: prev.mainSwitches.filter((v) => v !== sw),
+          })),
+      });
+    }
+
+    for (const conn of appliedFilters.connectivity) {
+      chips.push({
+        key: `conn-${conn}`,
+        label: connectivityLabel(conn),
+        onRemove: () =>
+          setAppliedFilters((prev) => ({
+            ...prev,
+            connectivity: prev.connectivity.filter((v) => v !== conn),
+          })),
+      });
+    }
+
+    if (isRangeActive(appliedFilters.dpiRange, filterMeta.dpiBounds)) {
+      const [lo, hi] = appliedFilters.dpiRange;
+      chips.push({
+        key: 'dpi-range',
+        label: `DPI: ${lo.toLocaleString('en-US')}–${hi.toLocaleString('en-US')}`,
+        onRemove: () => setAppliedFilters((prev) => ({ ...prev, dpiRange: null })),
+      });
+    }
+
+    if (isRangeActive(appliedFilters.batteryRange, filterMeta.batteryBounds)) {
+      const [lo, hi] = appliedFilters.batteryRange;
+      chips.push({
+        key: 'battery-range',
+        label: `${lo}–${hi} mAh`,
+        onRemove: () => setAppliedFilters((prev) => ({ ...prev, batteryRange: null })),
+      });
+    }
+
+    if (isRangeActive(appliedFilters.yearRange, filterMeta.yearBounds)) {
+      const [lo, hi] = appliedFilters.yearRange;
+      chips.push({
+        key: 'year-range',
+        label: `${t.webDevices.filterReleaseYearTitle}: ${lo}–${hi}`,
+        onRemove: () => setAppliedFilters((prev) => ({ ...prev, yearRange: null })),
+      });
+    }
+
+    return chips;
+  }, [
+    appliedFilters,
+    filterMeta,
+    connectivityLabel,
+    t.webDevices.filterPollingWireless,
+    t.webDevices.filterPollingWired,
+    t.webDevices.filterReleaseYearTitle,
+  ]);
 
   const handleOpenDeviceSpecs = useCallback(
     (dev: SupportedDeviceItem) => {
@@ -431,59 +888,73 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     [searchQuery]
   );
 
-  const featureToggleOptions: Array<{ key: FeatureFilterKey; label: string }> = useMemo(
-    () => [
-      { key: 'has8k', label: t.webDevices.filter8k },
-      { key: 'dual8k', label: t.webDevices.filterDual8k },
-      { key: 'empirical', label: t.webDevices.filterEmpirical },
-    ],
-    [t.webDevices.filter8k, t.webDevices.filterDual8k, t.webDevices.filterEmpirical]
-  );
+  const hasAnyDrawerFilterOptions =
+    filterMeta.wirelessPollingOptions.length > 0 ||
+    filterMeta.wiredPollingOptions.length > 0 ||
+    filterMeta.sensorOptions.length > 0 ||
+    filterMeta.mainSwitchOptions.length > 0 ||
+    filterMeta.connectivityOptions.length > 0 ||
+    Boolean(filterMeta.dpiBounds && filterMeta.dpiBounds.max > filterMeta.dpiBounds.min) ||
+    Boolean(
+      filterMeta.batteryBounds && filterMeta.batteryBounds.max > filterMeta.batteryBounds.min
+    ) ||
+    Boolean(filterMeta.yearBounds && filterMeta.yearBounds.max > filterMeta.yearBounds.min);
 
   return (
     <div
-      data-testid="web-devices-page"
+      data-testid={isAppMode ? 'app-devices-page' : 'web-devices-page'}
       className="min-h-screen w-full bg-[#111113] text-[#F4F4F6] flex flex-col selection:bg-[#FF5500]/30 selection:text-white"
     >
       {/* Top Bar */}
       <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm">
         <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
-          <a
-            href={homeHref}
-            data-testid="devices-brand-home-link"
-            onClick={handleHomeLinkClick}
-            className="inline-flex items-center gap-2.5 select-none whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
-          >
-            <span className="w-2 h-2 bg-[#FF5500] shrink-0" aria-hidden="true" />
-            <span className="font-mono text-sm font-bold tracking-[0.2em] text-[#F4F4F6] hover:text-white uppercase transition-colors duration-150">
-              MOUSE DECK
-            </span>
-          </a>
+          {isAppMode ? (
+            <div className="flex items-center gap-4 min-w-0">
+              <button
+                type="button"
+                data-testid="app-devices-back-btn"
+                onClick={() => onBack?.()}
+                className="inline-flex items-center gap-2 px-3 py-1.5 border border-white/[0.12] hover:border-[#FF5500] text-xs sm:text-[13px] font-medium text-[#E4E4E7] hover:text-[#FF5500] active:scale-[0.97] transition-[border-color,color,transform] duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                <span>{t.webDevices.backToCollection}</span>
+              </button>
 
-          <div className="flex items-center gap-4 sm:gap-5 shrink-0">
+              <span className="h-4 w-px bg-white/[0.12] hidden sm:inline-block" aria-hidden="true" />
+
+              <div className="hidden sm:inline-flex items-center gap-2 select-none whitespace-nowrap shrink-0">
+                <span className="w-2 h-2 bg-[#FF5500] shrink-0" aria-hidden="true" />
+                <span className="font-mono text-xs font-bold tracking-[0.18em] text-[#A1A1AA] uppercase">
+                  MOUSE DECK
+                </span>
+              </div>
+            </div>
+          ) : (
             <a
               href={homeHref}
-              data-testid="devices-back-home-link"
+              data-testid="devices-brand-home-link"
               onClick={handleHomeLinkClick}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+              className="inline-flex items-center gap-2.5 select-none whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0"
-              >
-                <path
-                  d="M13 8H3.5M3.5 8L7.5 4M3.5 8L7.5 12"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="square"
-                />
-              </svg>
-              <span>{t.webDevices.backToHome}</span>
+              <span className="w-2 h-2 bg-[#FF5500] shrink-0" aria-hidden="true" />
+              <span className="font-mono text-sm font-bold tracking-[0.2em] text-[#F4F4F6] hover:text-white uppercase transition-colors duration-150">
+                MOUSE DECK
+              </span>
             </a>
+          )}
+
+          <div className="flex items-center gap-4 sm:gap-5 shrink-0">
+            {!isAppMode && (
+              <a
+                href={homeHref}
+                data-testid="devices-back-home-link"
+                onClick={handleHomeLinkClick}
+                className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                <span>{t.webDevices.backToHome}</span>
+              </a>
+            )}
 
             <div
               role="group"
@@ -521,7 +992,11 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
       <main className="flex-1 w-full">
         {/* Page Title & Summary */}
-        <section className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 pt-12 lg:pt-16 pb-8">
+        <section
+          className={`w-full max-w-[1360px] mx-auto px-6 lg:px-10 ${
+            isAppMode ? 'pt-8 lg:pt-10 pb-6' : 'pt-12 lg:pt-16 pb-8'
+          }`}
+        >
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -543,8 +1018,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
         {/* Search & Filter Controls */}
         <section className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 pb-6">
           <div className="border border-white/[0.08] bg-[#18181B]/60 p-4 sm:p-5 space-y-4">
-            {/* Search Box + Feature Filters Row */}
-            <div className="flex flex-col lg:flex-row lg:items-center gap-3.5">
+            {/* Search Box + Filter Drawer Trigger Button */}
+            <div className="flex items-center gap-3">
               {/* Keyword Search */}
               <div className="relative flex-1 min-w-0">
                 <svg
@@ -589,68 +1064,83 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                       }}
                       className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 cursor-pointer focus-visible:outline-none"
                     >
-                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                        <path
-                          d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5"
-                          stroke="currentColor"
-                          strokeWidth="1.4"
-                          strokeLinecap="square"
-                        />
-                      </svg>
+                      <X className="w-3.5 h-3.5" strokeWidth={1.75} />
                     </motion.button>
                   )}
                 </AnimatePresence>
               </div>
 
-              {/* Feature Toggles */}
-              <div
-                role="group"
-                aria-label={t.webDevices.featureFilterLabel}
-                className="flex flex-wrap items-center gap-2 shrink-0"
-              >
-                <span className="font-mono text-[11px] text-[#71717A] uppercase tracking-[0.08em] mr-1 hidden sm:inline">
-                  {t.webDevices.featureFilterLabel}
-                </span>
-                {featureToggleOptions.map((opt) => {
-                  const active = featureFilters[opt.key];
-                  return (
-                    <button
-                      key={opt.key}
-                      type="button"
-                      data-testid={`devices-feature-filter-${opt.key}`}
-                      aria-pressed={active}
-                      onClick={() => handleToggleFeature(opt.key)}
-                      className={`inline-flex items-center gap-1.5 h-10 px-3 text-xs font-medium border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                        active
-                          ? 'border-[#FF5500]/75 bg-[#FF5500]/14 text-[#FF5500]'
-                          : 'border-white/[0.1] bg-[#111113] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
-                      }`}
+              {/* Filter Drawer Trigger */}
+              {status === 'ready' && hasAnyDrawerFilterOptions && (
+                <button
+                  type="button"
+                  data-testid="devices-open-filter-drawer-btn"
+                  aria-expanded={isFilterDrawerOpen}
+                  aria-controls="devices-filter-drawer"
+                  onClick={handleOpenDrawer}
+                  className={`inline-flex items-center gap-2 h-10 px-3.5 sm:px-4 text-xs sm:text-[13px] font-medium border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                    activeDrawerFilterCount > 0
+                      ? 'border-[#FF5500]/75 bg-[#FF5500]/14 text-[#FF5500]'
+                      : 'border-white/[0.12] bg-[#111113] text-[#E4E4E7] hover:text-white hover:border-white/30'
+                  }`}
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                  <span>{t.webDevices.filterButton}</span>
+                  {activeDrawerFilterCount > 0 && (
+                    <span
+                      data-testid="devices-filter-count-badge"
+                      className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 bg-[#FF5500] text-[#111113] font-mono tabular-nums text-[10px] font-bold"
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`w-3.5 h-3.5 border flex items-center justify-center transition-colors duration-150 ${
-                          active
-                            ? 'border-[#FF5500] bg-[#FF5500] text-white'
-                            : 'border-white/25 bg-transparent text-transparent'
-                        }`}
-                      >
-                        <svg width="9" height="9" viewBox="0 0 10 10" fill="none">
-                          <path
-                            d="M2 5.2L4.2 7.4L8.2 2.8"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            strokeLinecap="square"
-                          />
-                        </svg>
-                      </span>
-                      <span>{opt.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+                      {activeDrawerFilterCount}
+                    </span>
+                  )}
+                </button>
+              )}
             </div>
 
-            {/* Dynamic Brand Filter Row (Populated strictly from API data) */}
+            {/* Active Filter Chips Row (shown beneath search bar when any drawer filter is applied) */}
+            <AnimatePresence initial={false}>
+              {activeFilterChips.length > 0 && (
+                <motion.div
+                  key="active-filter-chips"
+                  data-testid="devices-active-filter-chips"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                  className="flex flex-wrap items-center gap-2 pt-0.5"
+                >
+                  {activeFilterChips.map((chip) => (
+                    <span
+                      key={chip.key}
+                      data-testid={`active-filter-chip-${chip.key}`}
+                      className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 border border-[#FF5500]/45 bg-[#FF5500]/10 text-xs font-mono text-[#F4F4F6]"
+                    >
+                      <span>{chip.label}</span>
+                      <button
+                        type="button"
+                        aria-label={t.webDevices.removeFilterAria(chip.label)}
+                        onClick={chip.onRemove}
+                        className="p-0.5 text-[#FF5500] hover:text-white transition-colors cursor-pointer focus-visible:outline-none"
+                      >
+                        <X className="w-3 h-3" strokeWidth={2} />
+                      </button>
+                    </span>
+                  ))}
+
+                  <button
+                    type="button"
+                    data-testid="devices-clear-all-chips-btn"
+                    onClick={handleClearDrawerFilters}
+                    className="ml-1 text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] underline underline-offset-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none"
+                  >
+                    {t.webDevices.clearAllFilters}
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Dynamic Brand Filter Row (Always visible, populated strictly from dataset) */}
             {status === 'ready' && brandStats.length > 0 && (
               <div className="pt-3.5 border-t border-white/[0.06] flex flex-wrap items-center gap-2">
                 <span className="font-mono text-[11px] text-[#71717A] uppercase tracking-[0.08em] mr-1">
@@ -716,7 +1206,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
-                    onClick={handleResetFilters}
+                    onClick={handleResetAllFilters}
                     className="text-xs font-medium text-[#FF5500] hover:text-[#ff7029] transition-colors duration-150 cursor-pointer focus-visible:outline-none underline underline-offset-4"
                   >
                     {t.webDevices.resetFilters}
@@ -852,7 +1342,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                   <button
                     type="button"
                     data-testid="devices-reset-filters-empty"
-                    onClick={handleResetFilters}
+                    onClick={handleResetAllFilters}
                     className="mt-5 inline-flex items-center justify-center px-4 py-2 border border-white/[0.16] hover:border-white/35 hover:bg-white/[0.04] text-xs font-medium text-[#F4F4F6] transition-[border-color,background-color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none"
                   >
                     {t.webDevices.resetFilters}
@@ -927,17 +1417,19 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                             <span className="font-mono text-[11px] font-medium tracking-[0.08em] text-[#A1A1AA] uppercase truncate">
                               {dev.brand}
                             </span>
-                            <span
-                              className={`px-2 py-0.5 text-[10px] font-mono whitespace-nowrap shrink-0 border ${
-                                isEmpirical
-                                  ? 'border-[#FF5500]/45 bg-[#FF5500]/10 text-[#FF5500]'
-                                  : 'border-white/[0.1] bg-white/[0.02] text-[#8E8E96]'
-                              }`}
-                            >
-                              {isEmpirical
-                                ? t.webDevices.tierEmpirical
-                                : t.webDevices.tierSpecBaseline}
-                            </span>
+                            {dev.bmsCalibrationTier && (
+                              <span
+                                className={`px-2 py-0.5 text-[10px] font-mono whitespace-nowrap shrink-0 border ${
+                                  isEmpirical
+                                    ? 'border-[#FF5500]/45 bg-[#FF5500]/10 text-[#FF5500]'
+                                    : 'border-white/[0.1] bg-white/[0.02] text-[#8E8E96]'
+                                }`}
+                              >
+                                {isEmpirical
+                                  ? t.webDevices.tierEmpirical
+                                  : t.webDevices.tierSpecBaseline}
+                              </span>
+                            )}
                           </div>
 
                           <h2
@@ -988,7 +1480,10 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                           <div className="pt-2.5 border-t border-white/[0.06] flex items-center justify-between gap-2">
                             {dev.variations && dev.variations.length >= 2 ? (
                               <div className="flex items-center gap-2 min-w-0">
-                                <div className="flex items-center -space-x-0.5 shrink-0" aria-hidden="true">
+                                <div
+                                  className="flex items-center -space-x-0.5 shrink-0"
+                                  aria-hidden="true"
+                                >
                                   {dev.variations.slice(0, 5).map((v) => (
                                     <span
                                       key={v.id}
@@ -1020,126 +1515,514 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
           </AnimatePresence>
         </section>
 
-        {/* Bottom Support Request & Download Strip */}
-        <section className="w-full border-t border-white/[0.08]">
-          <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-12 lg:py-14">
-            <div className="border border-white/[0.08] bg-[#18181B]/70 p-6 lg:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-2 min-w-0">
-                <h2 className="text-sm sm:text-base font-semibold text-[#F4F4F6]">
-                  {t.webDevices.requestHeading}
-                </h2>
-                <p className="text-xs sm:text-[13px] text-[#A1A1AA] max-w-[65ch] leading-relaxed">
-                  {t.webDevices.requestBody}
-                </p>
+        {/* Bottom Support Request & Download Strip (Web mode only) */}
+        {!isAppMode && (
+          <section className="w-full border-t border-white/[0.08]">
+            <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-12 lg:py-14">
+              <div className="border border-white/[0.08] bg-[#18181B]/70 p-6 lg:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="space-y-2 min-w-0">
+                  <h2 className="text-sm sm:text-base font-semibold text-[#F4F4F6]">
+                    {t.webDevices.requestHeading}
+                  </h2>
+                  <p className="text-xs sm:text-[13px] text-[#A1A1AA] max-w-[65ch] leading-relaxed">
+                    {t.webDevices.requestBody}
+                  </p>
 
-                <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono">
-                  <a
-                    href={DEVELOPER_X_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150"
-                  >
-                    <span className="text-[#71717A]">{t.webLanding.footerX}:</span>
-                    <span className="text-[#F4F4F6] hover:text-[#FF5500]">
-                      {DEVELOPER_X_HANDLE}
-                    </span>
-                    <svg
-                      width="10"
-                      height="10"
-                      viewBox="0 0 12 12"
-                      fill="none"
-                      aria-hidden="true"
-                      className="shrink-0 opacity-75"
+                  <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono">
+                    <a
+                      href={DEVELOPER_X_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150"
                     >
-                      <path
-                        d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
-                        stroke="currentColor"
-                        strokeWidth="1.3"
-                        strokeLinecap="square"
-                      />
-                    </svg>
-                  </a>
+                      <span className="text-[#71717A]">{t.webLanding.footerX}:</span>
+                      <span className="text-[#F4F4F6] hover:text-[#FF5500]">
+                        {DEVELOPER_X_HANDLE}
+                      </span>
+                      <svg
+                        width="10"
+                        height="10"
+                        viewBox="0 0 12 12"
+                        fill="none"
+                        aria-hidden="true"
+                        className="shrink-0 opacity-75"
+                      >
+                        <path
+                          d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
+                          stroke="currentColor"
+                          strokeWidth="1.3"
+                          strokeLinecap="square"
+                        />
+                      </svg>
+                    </a>
 
-                  <div className="inline-flex items-center gap-2">
-                    <span className="text-[#71717A]">{t.webLanding.footerDiscord}:</span>
-                    <span className="text-[#F4F4F6]">{DEVELOPER_DISCORD_ID}</span>
-                    <button
-                      type="button"
-                      data-testid="devices-copy-discord-btn"
-                      aria-label={t.webLanding.copyDiscordAria}
-                      onClick={() => void handleCopyDiscord()}
-                      className={`px-2 py-0.5 border text-[11px] transition-colors duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none ${
-                        copiedDiscord
-                          ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
-                          : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
-                      }`}
-                    >
-                      {copiedDiscord ? t.webLanding.copiedBtn : t.webLanding.copyBtn}
-                    </button>
+                    <div className="inline-flex items-center gap-2">
+                      <span className="text-[#71717A]">{t.webLanding.footerDiscord}:</span>
+                      <span className="text-[#F4F4F6]">{DEVELOPER_DISCORD_ID}</span>
+                      <button
+                        type="button"
+                        data-testid="devices-copy-discord-btn"
+                        aria-label={t.webLanding.copyDiscordAria}
+                        onClick={() => void handleCopyDiscord()}
+                        className={`px-2 py-0.5 border text-[11px] transition-colors duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none ${
+                          copiedDiscord
+                            ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
+                            : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
+                        }`}
+                      >
+                        {copiedDiscord ? t.webLanding.copiedBtn : t.webLanding.copyBtn}
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <a
-                href={DOWNLOAD_LATEST_URL}
-                data-testid="devices-download-cta"
-                className="inline-flex items-center justify-center gap-2.5 px-6 py-3 bg-[#FF5500] hover:bg-[#ff661a] text-white text-sm font-semibold tracking-tight transition-[background-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 self-start lg:self-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60"
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  aria-hidden="true"
-                  className="shrink-0"
+                <a
+                  href={DOWNLOAD_LATEST_URL}
+                  data-testid="devices-download-cta"
+                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3 bg-[#FF5500] hover:bg-[#ff661a] text-white text-sm font-semibold tracking-tight transition-[background-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 self-start lg:self-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60"
                 >
-                  <path
-                    d="M8 2.2V10.5M8 10.5L4.8 7.3M8 10.5L11.2 7.3M2.5 13.3H13.5"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="square"
-                  />
-                </svg>
-                <span>{t.webDevices.downloadWindowsBtn}</span>
-              </a>
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                    className="shrink-0"
+                  >
+                    <path
+                      d="M8 2.2V10.5M8 10.5L4.8 7.3M8 10.5L11.2 7.3M2.5 13.3H13.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="square"
+                    />
+                  </svg>
+                  <span>{t.webDevices.downloadWindowsBtn}</span>
+                </a>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
 
-      {/* Quiet Footer */}
-      <footer className="w-full border-t border-white/[0.08] bg-[#0D0D0F]">
-        <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.18em] text-[#F4F4F6] uppercase">
-            <span className="w-1.5 h-1.5 bg-[#FF5500]" aria-hidden="true" />
-            <span>MOUSE DECK</span>
-          </div>
-
-          <a
-            href={GITHUB_REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150"
-          >
-            <span>{t.webLanding.footerGithub}</span>
-            <svg
-              width="10"
-              height="10"
-              viewBox="0 0 12 12"
-              fill="none"
-              aria-hidden="true"
-              className="shrink-0 opacity-75"
+      {/* Quiet Footer (Web mode only) */}
+      {!isAppMode && (
+        <footer className="w-full border-t border-white/[0.08] bg-[#0D0D0F]">
+          <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <a
+              href={aboutHref}
+              data-testid="devices-footer-about-link"
+              aria-label={t.webLanding.footerAboutLinkAria}
+              onClick={handleAboutLinkClick}
+              className="group inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.18em] text-[#F4F4F6] hover:text-[#FF5500] uppercase transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              <path
-                d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                strokeLinecap="square"
+              <span className="w-1.5 h-1.5 bg-[#FF5500] shrink-0" aria-hidden="true" />
+              <span className="underline decoration-white/25 underline-offset-4 group-hover:decoration-[#FF5500] transition-colors duration-150">
+                MOUSE DECK
+              </span>
+              <ArrowRight
+                className="w-3 h-3 text-[#71717A] group-hover:text-[#FF5500] group-hover:translate-x-0.5 transition-[color,transform] duration-150 shrink-0"
+                strokeWidth={2}
+                aria-hidden="true"
               />
-            </svg>
-          </a>
-        </div>
-      </footer>
+            </a>
+
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150"
+            >
+              <span>{t.webLanding.footerGithub}</span>
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 12 12"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0 opacity-75"
+              >
+                <path
+                  d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinecap="square"
+                />
+              </svg>
+            </a>
+          </div>
+        </footer>
+      )}
+
+      {/* Slide-in Right Filter Drawer */}
+      <AnimatePresence>
+        {isFilterDrawerOpen && (
+          <motion.div
+            key="devices-filter-drawer-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="devices-filter-drawer-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+            onClick={() => setIsFilterDrawerOpen(false)}
+            className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-[1px]"
+          >
+            <motion.aside
+              id="devices-filter-drawer"
+              data-testid="devices-filter-drawer"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[420px] h-full bg-[#161619] border-l border-white/[0.12] flex flex-col shadow-2xl"
+            >
+              {/* Accent Top Hairline */}
+              <div className="h-[2px] w-full bg-[#FF5500] shrink-0" aria-hidden="true" />
+
+              {/* Drawer Header */}
+              <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <SlidersHorizontal
+                    className="w-4 h-4 text-[#FF5500] shrink-0"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <h2
+                    id="devices-filter-drawer-title"
+                    className="text-sm font-semibold tracking-tight text-[#F4F4F6] truncate"
+                  >
+                    {t.webDevices.filterDrawerTitle}
+                  </h2>
+                  {draftActiveCount > 0 && (
+                    <span className="px-1.5 py-0.5 bg-[#FF5500]/15 border border-[#FF5500]/45 font-mono tabular-nums text-[10px] font-semibold text-[#FF5500]">
+                      {draftActiveCount}
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  data-testid="devices-filter-drawer-close"
+                  aria-label={t.webDevices.filterDrawerCloseAria}
+                  onClick={() => setIsFilterDrawerOpen(false)}
+                  className="p-1.5 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.75} />
+                </button>
+              </div>
+
+              {/* Scrollable Filter Sections */}
+              <div className="flex-1 overflow-y-auto subtle-scrollbar divide-y divide-white/[0.08]">
+                {/* 1. Max Polling Rate (Wireless & Wired separate) */}
+                {(filterMeta.wirelessPollingOptions.length > 0 ||
+                  filterMeta.wiredPollingOptions.length > 0) && (
+                  <div className="px-6 py-5 space-y-4">
+                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA]">
+                      {t.webDevices.filterPollingTitle}
+                    </h3>
+
+                    {filterMeta.wirelessPollingOptions.length > 0 && (
+                      <div className="space-y-2">
+                        <div className="text-xs text-[#8E8E96]">
+                          {t.webDevices.filterPollingWireless}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {filterMeta.wirelessPollingOptions.map((hz) => {
+                            const active = draftFilters.wirelessPollingHz.includes(hz);
+                            return (
+                              <button
+                                key={`w-${hz}`}
+                                type="button"
+                                data-testid={`filter-wireless-hz-${hz}`}
+                                aria-pressed={active}
+                                onClick={() =>
+                                  setDraftFilters((prev) => ({
+                                    ...prev,
+                                    wirelessPollingHz: toggleArrayValue(
+                                      prev.wirelessPollingHz,
+                                      hz
+                                    ),
+                                  }))
+                                }
+                                className={`px-3 py-1.5 text-xs font-mono tabular-nums border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                  active
+                                    ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
+                                    : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white'
+                                }`}
+                              >
+                                {formatHzCompact(hz)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {filterMeta.wiredPollingOptions.length > 0 && (
+                      <div className="space-y-2">
+                        <div className="text-xs text-[#8E8E96]">
+                          {t.webDevices.filterPollingWired}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {filterMeta.wiredPollingOptions.map((hz) => {
+                            const active = draftFilters.wiredPollingHz.includes(hz);
+                            return (
+                              <button
+                                key={`c-${hz}`}
+                                type="button"
+                                data-testid={`filter-wired-hz-${hz}`}
+                                aria-pressed={active}
+                                onClick={() =>
+                                  setDraftFilters((prev) => ({
+                                    ...prev,
+                                    wiredPollingHz: toggleArrayValue(prev.wiredPollingHz, hz),
+                                  }))
+                                }
+                                className={`px-3 py-1.5 text-xs font-mono tabular-nums border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                  active
+                                    ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
+                                    : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white'
+                                }`}
+                              >
+                                {formatHzCompact(hz)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* 2. Sensor */}
+                {filterMeta.sensorOptions.length > 0 && (
+                  <div className="px-6 py-5 space-y-3">
+                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA]">
+                      {t.webDevices.filterSensorTitle}
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {filterMeta.sensorOptions.map((sensor) => {
+                        const active = draftFilters.sensors.includes(sensor);
+                        return (
+                          <button
+                            key={sensor}
+                            type="button"
+                            data-testid={`filter-sensor-${sensor}`}
+                            aria-pressed={active}
+                            onClick={() =>
+                              setDraftFilters((prev) => ({
+                                ...prev,
+                                sensors: toggleArrayValue(prev.sensors, sensor),
+                              }))
+                            }
+                            className={`px-3 py-1.5 text-xs font-mono border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                              active
+                                ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
+                                : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white'
+                            }`}
+                          >
+                            {sensor}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* 3. Main Switch */}
+                {filterMeta.mainSwitchOptions.length > 0 && (
+                  <div className="px-6 py-5 space-y-3">
+                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA]">
+                      {t.webDevices.filterMainSwitchTitle}
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {filterMeta.mainSwitchOptions.map((sw) => {
+                        const active = draftFilters.mainSwitches.includes(sw);
+                        return (
+                          <button
+                            key={sw}
+                            type="button"
+                            data-testid={`filter-switch-${sw}`}
+                            aria-pressed={active}
+                            onClick={() =>
+                              setDraftFilters((prev) => ({
+                                ...prev,
+                                mainSwitches: toggleArrayValue(prev.mainSwitches, sw),
+                              }))
+                            }
+                            className={`px-3 py-1.5 text-xs border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                              active
+                                ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
+                                : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white'
+                            }`}
+                          >
+                            {sw}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* 4. Connectivity */}
+                {filterMeta.connectivityOptions.length > 0 && (
+                  <div className="px-6 py-5 space-y-3">
+                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA]">
+                      {t.webDevices.filterConnectivityTitle}
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {filterMeta.connectivityOptions.map((conn) => {
+                        const active = draftFilters.connectivity.includes(conn);
+                        return (
+                          <button
+                            key={conn}
+                            type="button"
+                            data-testid={`filter-connectivity-${conn}`}
+                            aria-pressed={active}
+                            onClick={() =>
+                              setDraftFilters((prev) => ({
+                                ...prev,
+                                connectivity: toggleArrayValue(prev.connectivity, conn),
+                              }))
+                            }
+                            className={`px-3 py-1.5 text-xs border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                              active
+                                ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
+                                : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white'
+                            }`}
+                          >
+                            {connectivityLabel(conn)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* 5. Max DPI (Dual Range Slider) */}
+                {filterMeta.dpiBounds && filterMeta.dpiBounds.max > filterMeta.dpiBounds.min && (
+                  <div className="px-6 py-5 space-y-3.5">
+                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA]">
+                      {t.webDevices.filterMaxDpiTitle}
+                    </h3>
+                    <DualRangeSlider
+                      min={filterMeta.dpiBounds.min}
+                      max={filterMeta.dpiBounds.max}
+                      step={filterMeta.dpiBounds.step}
+                      value={
+                        draftFilters.dpiRange ?? [
+                          filterMeta.dpiBounds.min,
+                          filterMeta.dpiBounds.max,
+                        ]
+                      }
+                      onChange={(next) =>
+                        setDraftFilters((prev) => ({
+                          ...prev,
+                          dpiRange: normalizeRange(next, filterMeta.dpiBounds),
+                        }))
+                      }
+                      formatValue={(v) => `${v.toLocaleString('en-US')} DPI`}
+                      minAriaLabel={t.webDevices.rangeMinAria(t.webDevices.filterMaxDpiTitle)}
+                      maxAriaLabel={t.webDevices.rangeMaxAria(t.webDevices.filterMaxDpiTitle)}
+                      testIdPrefix="filter-dpi"
+                    />
+                  </div>
+                )}
+
+                {/* 6. Battery Capacity (mAh) (Dual Range Slider) */}
+                {filterMeta.batteryBounds &&
+                  filterMeta.batteryBounds.max > filterMeta.batteryBounds.min && (
+                    <div className="px-6 py-5 space-y-3.5">
+                      <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA]">
+                        {t.webDevices.filterBatteryTitle}
+                      </h3>
+                      <DualRangeSlider
+                        min={filterMeta.batteryBounds.min}
+                        max={filterMeta.batteryBounds.max}
+                        step={filterMeta.batteryBounds.step}
+                        value={
+                          draftFilters.batteryRange ?? [
+                            filterMeta.batteryBounds.min,
+                            filterMeta.batteryBounds.max,
+                          ]
+                        }
+                        onChange={(next) =>
+                          setDraftFilters((prev) => ({
+                            ...prev,
+                            batteryRange: normalizeRange(next, filterMeta.batteryBounds),
+                          }))
+                        }
+                        formatValue={(v) => `${v} mAh`}
+                        minAriaLabel={t.webDevices.rangeMinAria(t.webDevices.filterBatteryTitle)}
+                        maxAriaLabel={t.webDevices.rangeMaxAria(t.webDevices.filterBatteryTitle)}
+                        testIdPrefix="filter-battery"
+                      />
+                    </div>
+                  )}
+
+                {/* 7. Release Year (Dual Range Slider) */}
+                {filterMeta.yearBounds &&
+                  filterMeta.yearBounds.max > filterMeta.yearBounds.min && (
+                    <div className="px-6 py-5 space-y-3.5">
+                      <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA]">
+                        {t.webDevices.filterReleaseYearTitle}
+                      </h3>
+                      <DualRangeSlider
+                        min={filterMeta.yearBounds.min}
+                        max={filterMeta.yearBounds.max}
+                        step={1}
+                        value={
+                          draftFilters.yearRange ?? [
+                            filterMeta.yearBounds.min,
+                            filterMeta.yearBounds.max,
+                          ]
+                        }
+                        onChange={(next) =>
+                          setDraftFilters((prev) => ({
+                            ...prev,
+                            yearRange: normalizeRange(next, filterMeta.yearBounds),
+                          }))
+                        }
+                        formatValue={(v) => String(v)}
+                        minAriaLabel={t.webDevices.rangeMinAria(
+                          t.webDevices.filterReleaseYearTitle
+                        )}
+                        maxAriaLabel={t.webDevices.rangeMaxAria(
+                          t.webDevices.filterReleaseYearTitle
+                        )}
+                        testIdPrefix="filter-year"
+                      />
+                    </div>
+                  )}
+              </div>
+
+              {/* Sticky Drawer Footer */}
+              <div className="px-6 py-4 border-t border-white/[0.08] bg-[#131316] flex items-center justify-between gap-3 shrink-0">
+                <button
+                  type="button"
+                  data-testid="devices-filter-drawer-reset"
+                  disabled={draftActiveCount === 0}
+                  onClick={handleResetDraft}
+                  className="px-3.5 py-2.5 border border-white/[0.12] hover:border-white/30 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none"
+                >
+                  {t.webDevices.filterDrawerReset}
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="devices-filter-drawer-apply"
+                  onClick={handleApplyDrawer}
+                  className="flex-1 px-5 py-2.5 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs font-semibold font-mono tabular-nums active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60"
+                >
+                  {t.webDevices.filterDrawerApply(draftMatchCount)}
+                </button>
+              </div>
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Shared Hardware Specs Modal */}
       <DeviceSpecsModal
