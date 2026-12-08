@@ -39,6 +39,7 @@ export interface HardwareSpecData {
   officialMaxHours1000Hz?: number | null;
   includedDongle?: string | null;
   releaseYear?: number | null;
+  bmsCalibrationTier?: 'empirical' | 'spec_baseline' | string | null;
 }
 
 export interface SpecRow {
@@ -66,6 +67,83 @@ function formatPollingRate(hz: number): string {
     return `${Number((hz / 1000).toFixed(1))}K`;
   }
   return `${Math.round(hz)} Hz`;
+}
+
+export function formatMouseShape(shape: string | null | undefined, lang: Language): string | null {
+  const raw = nonEmpty(shape);
+  if (!raw) return null;
+  const key = raw.toLowerCase().replace(/[\s_-]+/g, '');
+  if (
+    key === 'symmetrical' ||
+    key === 'symmetric' ||
+    key === 'ambidextrous' ||
+    key === '左右対称' ||
+    key === '対称'
+  ) {
+    return lang === 'ja' ? '左右対称' : 'Symmetrical';
+  }
+  if (
+    key === 'ergonomic' ||
+    key === 'ergo' ||
+    key === 'asymmetrical' ||
+    key === 'asymmetric' ||
+    key === 'righthanded' ||
+    key === 'エルゴノミクス' ||
+    key === 'エルゴ' ||
+    key === '非対称' ||
+    key === '右手用'
+  ) {
+    return lang === 'ja' ? 'エルゴノミクス' : 'Ergonomic';
+  }
+  if (key === 'fingertip' || key === 'つまみ持ち専用' || key === 'つまみ持ち') {
+    return lang === 'ja' ? 'つまみ持ち専用' : 'Fingertip';
+  }
+  return raw;
+}
+
+export function formatMouseSizeClass(
+  sizeClass: string | null | undefined,
+  lang: Language
+): string | null {
+  const raw = nonEmpty(sizeClass);
+  if (!raw) return null;
+  const key = raw.toLowerCase().replace(/[\s_/-]+/g, '');
+  if (
+    key === 'mini' ||
+    key === 'xs' ||
+    key === 'extrasmall' ||
+    key === 'ultrasmall' ||
+    key === '超小型'
+  ) {
+    return lang === 'ja' ? '超小型' : 'Mini';
+  }
+  if (key === 'small' || key === 's' || key === 'compact' || key === '小型') {
+    return lang === 'ja' ? '小型' : 'Small';
+  }
+  if (key === 'smallmedium' || key === 'sm' || key === '小中型' || key === '小〜中型') {
+    return lang === 'ja' ? '小〜中型' : 'Small–Medium';
+  }
+  if (key === 'medium' || key === 'm' || key === 'mid' || key === '中型') {
+    return lang === 'ja' ? '中型' : 'Medium';
+  }
+  if (key === 'mediumlarge' || key === 'ml' || key === '中大型' || key === '中〜大型') {
+    return lang === 'ja' ? '中〜大型' : 'Medium–Large';
+  }
+  if (key === 'large' || key === 'l' || key === '大型') {
+    return lang === 'ja' ? '大型' : 'Large';
+  }
+  return raw;
+}
+
+export function formatShapeSize(
+  shape: string | null | undefined,
+  sizeClass: string | null | undefined,
+  lang: Language
+): string | null {
+  const parts = [formatMouseShape(shape, lang), formatMouseSizeClass(sizeClass, lang)].filter(
+    (v): v is string => Boolean(v)
+  );
+  return parts.length > 0 ? parts.join(' / ') : null;
 }
 
 /**
@@ -290,13 +368,12 @@ export function buildHardwareSpecRows(
     });
   }
 
-  const shape = nonEmpty(spec?.shape);
-  const sizeClass = nonEmpty(spec?.sizeClass);
-  if (shape || sizeClass) {
+  const shapeSizeValue = formatShapeSize(spec?.shape, spec?.sizeClass, lang);
+  if (shapeSizeValue) {
     rows.push({
       key: 'shapeSize',
       label: labels.shapeSize,
-      value: [shape, sizeClass].filter(Boolean).join(' / '),
+      value: shapeSizeValue,
     });
   }
 
@@ -461,6 +538,7 @@ export interface DeviceSpecsModalProps {
   brand?: string | null;
   editionLabel?: string | null;
   imageUrl?: string | null;
+  bmsCalibrationTier?: 'empirical' | 'spec_baseline' | string | null;
   spec: HardwareSpecData | null | undefined;
   variations?: ColorPresetItem[] | null;
   initialVariationId?: string | null;
@@ -473,6 +551,7 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
   brand,
   editionLabel,
   imageUrl,
+  bmsCalibrationTier,
   spec,
   variations,
   initialVariationId,
@@ -485,6 +564,14 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
   const effectiveBrand = nonEmpty(brand) ?? nonEmpty(spec?.brand);
   const effectiveEdition = nonEmpty(editionLabel) ?? nonEmpty(spec?.editionLabel);
   const baseImage = nonEmpty(imageUrl) ?? nonEmpty(spec?.imageUrl);
+  const effectiveCalibrationTier =
+    nonEmpty(bmsCalibrationTier) ?? nonEmpty(spec?.bmsCalibrationTier);
+  const isEmpiricalTier = effectiveCalibrationTier === 'empirical';
+  const calibrationTierLabel = effectiveCalibrationTier
+    ? isEmpiricalTier
+      ? t.hardwareSpecs.tierEmpirical
+      : t.hardwareSpecs.tierSpecBaseline
+    : null;
 
   const validVariations = useMemo(() => {
     const filtered = Array.isArray(variations)
@@ -607,13 +694,27 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                     </>
                   )}
                 </div>
-                <h3
-                  id="device-specs-modal-title"
-                  title={activeDisplayName}
-                  className="text-base sm:text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6] truncate"
-                >
-                  {activeDisplayName}
-                </h3>
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 min-w-0">
+                  <h3
+                    id="device-specs-modal-title"
+                    title={activeDisplayName}
+                    className="text-base sm:text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6] leading-snug break-words"
+                  >
+                    {activeDisplayName}
+                  </h3>
+                  {calibrationTierLabel && (
+                    <span
+                      data-testid="device-specs-calibration-badge"
+                      className={`inline-flex items-center px-2 py-0.5 text-[10px] font-mono tracking-[0.04em] whitespace-nowrap shrink-0 border ${
+                        isEmpiricalTier
+                          ? 'border-[#FF5500]/45 bg-[#FF5500]/10 text-[#FF5500]'
+                          : 'border-white/[0.12] bg-white/[0.03] text-[#A1A1AA]'
+                      }`}
+                    >
+                      {calibrationTierLabel}
+                    </span>
+                  )}
+                </div>
                 {showHeaderSubLabel && (
                   <div className="flex items-center gap-2 min-w-0">
                     {selectedVariation?.colorHex && (
