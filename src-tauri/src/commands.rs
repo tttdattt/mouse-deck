@@ -1585,9 +1585,26 @@ pub async fn sync_profile_to_device(
 ) -> Result<SyncResult, String> {
     state.mark_user_write();
     let active_kind_opt = state.active_device_kind();
-    let (kind, _, _) = detect_any_connected_hardware_for_active(active_kind_opt.as_deref());
-    let is_x11 = kind == Some("attack-shark-x11");
-    let device_kind = kind.unwrap_or("lamzu-maya");
+    // Fast-path: if we already have an active device_kind and a live connected client,
+    // skip the slow 150-300ms full Windows USB HID enumeration on every DPI/setting change!
+    let cached_kind: Option<String> = active_kind_opt.as_deref().and_then(|ak| {
+        if is_compx_or_bk_device_kind(ak) {
+            state.compx_client.lock().ok().and_then(|g| if g.is_some() { Some(ak.to_string()) } else { None })
+        } else if crate::x11_protocol::is_beken_x11_device_kind(ak) {
+            state.x11_client.lock().ok().and_then(|g| if g.is_some() { Some(ak.to_string()) } else { None })
+        } else {
+            state.client.lock().ok().and_then(|g| if g.is_some() { Some(ak.to_string()) } else { None })
+        }
+    });
+    let resolved_kind_str: String = match cached_kind {
+        Some(k) => k,
+        None => {
+            let (kind, _, _) = detect_any_connected_hardware_for_active(active_kind_opt.as_deref());
+            kind.unwrap_or("lamzu-maya").to_string()
+        }
+    };
+    let device_kind = resolved_kind_str.as_str();
+    let is_x11 = crate::x11_protocol::is_beken_x11_device_kind(device_kind);
     let spec = crate::mouse_specs::get_spec_for_device(device_kind);
     let profile = normalize_profile_config_for_spec(profile, &spec);
 

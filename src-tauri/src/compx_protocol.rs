@@ -21,6 +21,10 @@ pub const COMPX_WIRED_PID: u16 = 0xF50F;
 pub const COMPX_1K_DONGLE_PID: u16 = 0xF50D;
 pub const COMPX_4K_DONGLE_PID: u16 = 0xF510;
 pub const COMPX_8K_CRYSTAL_PID: u16 = 0xF517;
+// Attack Shark CompX (cid = 124 / 0x7C) additional PIDs from controlhub.top/AttackShark/cfg.json
+pub const ATTACK_SHARK_COMPX_CID: u8 = 124;
+pub const COMPX_AS_WIRED_PIDS: &[u16] = &[0xF5F6, 0xF515, 0xF50E, 0xF516];
+pub const COMPX_AS_WIRELESS_PIDS: &[u16] = &[0xFB43, 0xFB44];
 
 pub const BK_VID: u16 = 0x25A7;
 pub const BK_WIRED_PID: u16 = 0xFA7B;
@@ -68,7 +72,46 @@ pub fn is_compx_or_bk_device_kind(kind: &str) -> bool {
             | "lamzu-maya-crystal"
             | "lamzu-atlantis-og-bk"
             | "lamzu-atlantis-mini-bk"
+            | "attack-shark-r2"
+            | "attack-shark-r3"
+            | "attack-shark-r5-ultra"
+            | "attack-shark-r5-turbo"
+            | "attack-shark-r6"
+            | "attack-shark-r11-ultra"
+            | "attack-shark-rs3-ultra"
+            | "attack-shark-rs6-ultra"
+            | "attack-shark-v2-air"
+            | "attack-shark-v5"
+            | "attack-shark-v8"
+            | "attack-shark-f1-air"
+            | "attack-shark-x11-ultra"
+            | "attack-shark-x8-ultra"
+            | "attack-shark-x8-ultimate"
+            | "attack-shark-mega-b2"
     )
+}
+
+/// Maps Attack Shark ControlHub CompX (`cid == 124`) `mid` to `device_kind`.
+pub fn attack_shark_device_kind_from_mid(mid: u8) -> &'static str {
+    match mid {
+        1 => "attack-shark-r2",
+        2 => "attack-shark-r3",
+        3 => "attack-shark-r5-ultra",
+        4 => "attack-shark-r6",
+        5 => "attack-shark-v8",
+        10 => "attack-shark-r11-ultra",
+        12 => "attack-shark-v5",
+        13 => "attack-shark-x11-ultra",
+        14 => "attack-shark-rs3-ultra",
+        15 => "attack-shark-x8-ultra",
+        16 | 17 => "attack-shark-rs6-ultra",
+        18 => "attack-shark-x8-ultimate",
+        19 => "attack-shark-v2-air",
+        20 => "attack-shark-f1-air",
+        23 => "attack-shark-mega-b2",
+        24 => "attack-shark-r5-turbo",
+        _ => "attack-shark-r5-ultra",
+    }
 }
 
 /// Maps official `Config.ini` / `Cfg.ini` Model ID (`MID`) to `device_kind`.
@@ -435,16 +478,16 @@ impl CompxHidClient {
             let vid = d.vendor_id();
             let pid = d.product_id();
             if vid == COMPX_VID {
-                match pid {
-                    COMPX_WIRED_PID => {
-                        wired_connected = true;
-                        primary_vid_pid = Some((vid, pid));
-                    }
-                    COMPX_1K_DONGLE_PID | COMPX_4K_DONGLE_PID | COMPX_8K_CRYSTAL_PID => {
-                        dongle_connected = true;
-                        primary_vid_pid.get_or_insert((vid, pid));
-                    }
-                    _ => {}
+                if pid == COMPX_WIRED_PID || COMPX_AS_WIRED_PIDS.contains(&pid) {
+                    wired_connected = true;
+                    primary_vid_pid = Some((vid, pid));
+                } else if matches!(
+                    pid,
+                    COMPX_1K_DONGLE_PID | COMPX_4K_DONGLE_PID | COMPX_8K_CRYSTAL_PID
+                ) || COMPX_AS_WIRELESS_PIDS.contains(&pid)
+                {
+                    dongle_connected = true;
+                    primary_vid_pid.get_or_insert((vid, pid));
                 }
             } else if vid == BK_VID {
                 match pid {
@@ -483,20 +526,32 @@ impl CompxHidClient {
         let candidates_list: Vec<(u16, u16, bool)> = match preferred {
             Some(ConnectionMode::Wired) => vec![
                 (COMPX_VID, COMPX_WIRED_PID, true),
+                (COMPX_VID, 0xF5F6, true),
+                (COMPX_VID, 0xF515, true),
+                (COMPX_VID, 0xF50E, true),
+                (COMPX_VID, 0xF516, true),
                 (BK_VID, BK_WIRED_PID, true),
             ],
             Some(ConnectionMode::Wireless24G) => vec![
                 (COMPX_VID, COMPX_8K_CRYSTAL_PID, false),
                 (COMPX_VID, COMPX_4K_DONGLE_PID, false),
                 (COMPX_VID, COMPX_1K_DONGLE_PID, false),
+                (COMPX_VID, 0xFB43, false),
+                (COMPX_VID, 0xFB44, false),
                 (BK_VID, BK_DONGLE_PID, false),
             ],
             Some(ConnectionMode::Bluetooth) => return Err("Bluetooth mode does not use CompX USB HID".to_string()),
             None => vec![
                 (COMPX_VID, COMPX_WIRED_PID, true),
+                (COMPX_VID, 0xF5F6, true),
+                (COMPX_VID, 0xF515, true),
+                (COMPX_VID, 0xF50E, true),
+                (COMPX_VID, 0xF516, true),
                 (COMPX_VID, COMPX_8K_CRYSTAL_PID, false),
                 (COMPX_VID, COMPX_4K_DONGLE_PID, false),
                 (COMPX_VID, COMPX_1K_DONGLE_PID, false),
+                (COMPX_VID, 0xFB43, false),
+                (COMPX_VID, 0xFB44, false),
                 (BK_VID, BK_WIRED_PID, true),
                 (BK_VID, BK_DONGLE_PID, false),
             ],
@@ -544,8 +599,14 @@ impl CompxHidClient {
                         || client.get_firmware_version().is_ok();
                     if probe_ok {
                         let resolved = client
-                            .query_model_id()
-                            .map(|mid| device_kind_from_mid(vid, mid))
+                            .query_cid_and_mid()
+                            .map(|(cid, mid)| {
+                                if cid == ATTACK_SHARK_COMPX_CID {
+                                    attack_shark_device_kind_from_mid(mid)
+                                } else {
+                                    device_kind_from_mid(vid, mid)
+                                }
+                            })
                             .or_else(|| {
                                 last_compx_kind_lock().lock().ok().and_then(|g| {
                                     g.and_then(|(cv, cp, k)| {
@@ -602,20 +663,29 @@ impl CompxHidClient {
         None
     }
 
-    /// Queries the device's `MID` (Model ID) via CompX command `0x03` (online/model status) or `0x01`.
-    pub fn query_model_id(&self) -> Option<u8> {
-        for cmd in [0x03u8, 0x01u8] {
+    /// Queries `(CID, MID)` via CompX command `0x01` (EncryptionData) or `0x03`.
+    pub fn query_cid_and_mid(&self) -> Option<(u8, u8)> {
+        for cmd in [0x01u8, 0x03u8] {
             let pkt = build_cmd_frame(cmd);
             if let Some(resp) = self.send_and_query(&pkt, cmd, 120) {
-                // In CompX status replies, CID/MID sit in payload bytes 6..10; accept valid LAMZU MID 1..=9
+                // Attack Shark CompX EncryptionData puts CID=124 at resp[10] and MID at resp[11]
+                if resp[10] == ATTACK_SHARK_COMPX_CID && (1..=24).contains(&resp[11]) {
+                    return Some((ATTACK_SHARK_COMPX_CID, resp[11]));
+                }
+                // LAMZU CompX status replies put MID 1..=9 in payload bytes 6..10
                 for &b in &resp[6..10] {
                     if (1..=9).contains(&b) {
-                        return Some(b);
+                        return Some((0, b));
                     }
                 }
             }
         }
         None
+    }
+
+    /// Queries the device's `MID` (Model ID) via CompX command `0x03` (online/model status) or `0x01`.
+    pub fn query_model_id(&self) -> Option<u8> {
+        self.query_cid_and_mid().map(|(_, mid)| mid)
     }
 
     /// Reads battery percentage (`0..=100`) and charging flag via CompX command `0x04`.

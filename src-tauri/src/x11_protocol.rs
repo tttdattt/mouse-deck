@@ -25,7 +25,33 @@ use crate::models::{
 
 pub const X11_VENDOR_ID: u16 = 0x1D57;
 pub const X11_PID_DONGLE: u16 = 0xFA60;
+pub const X11_PID_DONGLE_4K: u16 = 0xFA65;
 pub const X11_PID_WIRED: u16 = 0xFA55;
+
+/// Returns true for all Attack Shark Beken-OEM (`VID 0x1D57`) models sharing the X11 HID protocol.
+pub fn is_beken_x11_device_kind(kind: &str) -> bool {
+    matches!(
+        kind,
+        "attack-shark-x11"
+            | "attack-shark-x11-se"
+            | "attack-shark-x11-pro-v2"
+            | "attack-shark-x1"
+            | "attack-shark-x3"
+            | "attack-shark-x3-pro"
+            | "attack-shark-x3-max"
+            | "attack-shark-x6"
+            | "attack-shark-x8-se"
+            | "attack-shark-x8-plus"
+            | "attack-shark-x8-pro"
+            | "attack-shark-r1"
+            | "attack-shark-v3"
+            | "attack-shark-v3-pro"
+            | "attack-shark-v6"
+            | "attack-shark-g3"
+            | "attack-shark-g3-pro"
+            | "attack-shark-f1"
+    )
+}
 
 // Feature Report IDs
 pub const RID_DPI: u8 = 0x04;
@@ -520,7 +546,7 @@ impl X11HidClient {
         let mut wired = false;
         for d in api.device_list() {
             if d.vendor_id() == X11_VENDOR_ID {
-                if d.product_id() == X11_PID_DONGLE {
+                if d.product_id() == X11_PID_DONGLE || d.product_id() == X11_PID_DONGLE_4K {
                     dongle = true;
                 } else if d.product_id() == X11_PID_WIRED {
                     wired = true;
@@ -534,10 +560,14 @@ impl X11HidClient {
         let api = HidApi::new().map_err(|e| format!("HID init failed: {e}"))?;
         let target_pids: Vec<(u16, ConnectionMode)> = match preferred {
             Some(ConnectionMode::Wired) => vec![(X11_PID_WIRED, ConnectionMode::Wired)],
-            Some(ConnectionMode::Wireless24G) => vec![(X11_PID_DONGLE, ConnectionMode::Wireless24G)],
+            Some(ConnectionMode::Wireless24G) => vec![
+                (X11_PID_DONGLE_4K, ConnectionMode::Wireless24G),
+                (X11_PID_DONGLE, ConnectionMode::Wireless24G),
+            ],
             Some(ConnectionMode::Bluetooth) => return Err("Bluetooth mode does not use X11 USB HID".to_string()),
             None => vec![
                 (X11_PID_WIRED, ConnectionMode::Wired),
+                (X11_PID_DONGLE_4K, ConnectionMode::Wireless24G),
                 (X11_PID_DONGLE, ConnectionMode::Wireless24G),
             ],
         };
