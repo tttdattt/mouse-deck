@@ -298,13 +298,79 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "wlmouse-beast-x-v2",
     "wlmouse-huan",
     "wlmouse-huan-m",
-    // Attack Shark
+    // Attack Shark (CompX Report-8 + Beken-OEM)
     "attack-shark-x11",
+    "attack-shark-x11-se",
+    "attack-shark-x11-pro-v2",
+    "attack-shark-x11-ultra",
+    "attack-shark-x1",
+    "attack-shark-x3",
+    "attack-shark-x3-pro",
+    "attack-shark-x3-max",
+    "attack-shark-x6",
+    "attack-shark-x8-se",
+    "attack-shark-x8-plus",
+    "attack-shark-x8-pro",
+    "attack-shark-x8-ultra",
+    "attack-shark-x8-ultimate",
+    "attack-shark-r1",
+    "attack-shark-r2",
+    "attack-shark-r3",
+    "attack-shark-r5-ultra",
+    "attack-shark-r5-turbo",
+    "attack-shark-r6",
+    "attack-shark-r11-ultra",
+    "attack-shark-rs3-ultra",
+    "attack-shark-rs6-ultra",
+    "attack-shark-v2-air",
+    "attack-shark-v3",
+    "attack-shark-v3-pro",
+    "attack-shark-v5",
+    "attack-shark-v6",
+    "attack-shark-v8",
+    "attack-shark-f1",
+    "attack-shark-f1-air",
+    "attack-shark-g3",
+    "attack-shark-g3-pro",
+    "attack-shark-mega-b2",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
     match device_kind {
         "attack-shark-x11" => include_str!("../../specs/attack-shark-x11.json"),
+        "attack-shark-x11-se" => include_str!("../../specs/attack-shark-x11-se.json"),
+        "attack-shark-x11-pro-v2" => include_str!("../../specs/attack-shark-x11-pro-v2.json"),
+        "attack-shark-x11-ultra" => include_str!("../../specs/attack-shark-x11-ultra.json"),
+        "attack-shark-x1" => include_str!("../../specs/attack-shark-x1.json"),
+        "attack-shark-x3" => include_str!("../../specs/attack-shark-x3.json"),
+        "attack-shark-x3-pro" => include_str!("../../specs/attack-shark-x3-pro.json"),
+        "attack-shark-x3-max" => include_str!("../../specs/attack-shark-x3-max.json"),
+        "attack-shark-x6" => include_str!("../../specs/attack-shark-x6.json"),
+        "attack-shark-x8-se" => include_str!("../../specs/attack-shark-x8-se.json"),
+        "attack-shark-x8-plus" => include_str!("../../specs/attack-shark-x8-plus.json"),
+        "attack-shark-x8-pro" => include_str!("../../specs/attack-shark-x8-pro.json"),
+        "attack-shark-x8-ultra" => include_str!("../../specs/attack-shark-x8-ultra.json"),
+        "attack-shark-x8-ultimate" => include_str!("../../specs/attack-shark-x8-ultimate.json"),
+        "attack-shark-r1" => include_str!("../../specs/attack-shark-r1.json"),
+        "attack-shark-r2" => include_str!("../../specs/attack-shark-r2.json"),
+        "attack-shark-r3" => include_str!("../../specs/attack-shark-r3.json"),
+        "attack-shark-r5-ultra" => include_str!("../../specs/attack-shark-r5-ultra.json"),
+        "attack-shark-r5-turbo" => include_str!("../../specs/attack-shark-r5-turbo.json"),
+        "attack-shark-r6" => include_str!("../../specs/attack-shark-r6.json"),
+        "attack-shark-r11-ultra" => include_str!("../../specs/attack-shark-r11-ultra.json"),
+        "attack-shark-rs3-ultra" => include_str!("../../specs/attack-shark-rs3-ultra.json"),
+        "attack-shark-rs6-ultra" => include_str!("../../specs/attack-shark-rs6-ultra.json"),
+        "attack-shark-v2-air" => include_str!("../../specs/attack-shark-v2-air.json"),
+        "attack-shark-v3" => include_str!("../../specs/attack-shark-v3.json"),
+        "attack-shark-v3-pro" => include_str!("../../specs/attack-shark-v3-pro.json"),
+        "attack-shark-v5" => include_str!("../../specs/attack-shark-v5.json"),
+        "attack-shark-v6" => include_str!("../../specs/attack-shark-v6.json"),
+        "attack-shark-v8" => include_str!("../../specs/attack-shark-v8.json"),
+        "attack-shark-f1" => include_str!("../../specs/attack-shark-f1.json"),
+        "attack-shark-f1-air" => include_str!("../../specs/attack-shark-f1-air.json"),
+        "attack-shark-g3" => include_str!("../../specs/attack-shark-g3.json"),
+        "attack-shark-g3-pro" => include_str!("../../specs/attack-shark-g3-pro.json"),
+        "attack-shark-mega-b2" => include_str!("../../specs/attack-shark-mega-b2.json"),
         "lamzu-maya-x" => include_str!("../../specs/lamzu-maya-x.json"),
         "lamzu-paro-aurora" => include_str!("../../specs/lamzu-paro-aurora.json"),
         "lamzu-inca" => include_str!("../../specs/lamzu-inca.json"),
@@ -488,8 +554,8 @@ pub fn validate_remote_spec(spec: &MouseSpec, expected_kind: &str) -> bool {
     if spec.schema_version < 4 || spec.device_kind != expected_kind {
         return false;
     }
-    if !(50..=50_000).contains(&spec.min_dpi)
-        || !(50..=50_000).contains(&spec.max_dpi)
+    if !(50..=100_000).contains(&spec.min_dpi)
+        || !(50..=100_000).contains(&spec.max_dpi)
         || spec.min_dpi > spec.max_dpi
         || !(1..=1000).contains(&spec.dpi_step)
     {

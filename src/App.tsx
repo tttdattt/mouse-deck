@@ -48,7 +48,7 @@ import { WebDevicesPage } from './components/WebDevicesPage';
 import { WebAboutPage } from './components/WebAboutPage';
 import { Language, useI18n } from './i18n';
 
-const PROFILE_SYNC_DEBOUNCE_MS = 180;
+const PROFILE_SYNC_DEBOUNCE_MS = 50;
 const SETTINGS_SYNC_DEBOUNCE_MS = 150;
 const HYDRATION_RETRY_MS = 2500;
 

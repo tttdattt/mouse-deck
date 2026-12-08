@@ -28,7 +28,7 @@ Because this is a personal, non-professional project, there may be rough edges o
 
 ---
 
-## Supported Mice (35 Models · Auto-Detected)
+## Supported Mice (68 Models · Auto-Detected)
 
 - **All LAMZU Lineups (21 Models · Aurora · NORDIC 4K · CRYSTAL WIRELESS · BK)**:
   - **Original LAMZU MAYA (OG / V1 · 8K Receiver & Wired USB)** *(Real-hardware calibrated Virtual BMS V16)*
@@ -41,8 +41,9 @@ Because this is a personal, non-professional project, there may be rough edges o
   - **Beast X Series**: **Beast X**, **Beast X Mini**, **Beast X Max**, **Beast X Pro**, **Beast X Mini Pro**, **Beast X V2**, **Beast Miao**, **Beast G**
   - **Other WLMOUSE Flagships**: **Sword X**, **Strider**, **Ying**, **Huan**, **Huan M**
   - *Includes official color preset / EID image matching and CompX Report-8 protocol support.*
-- **Attack Shark X11 (1 Model · Standard · PAW3311 · 2.4GHz Receiver & Wired USB-C)**:
-  - PAW3311 DPI codec (`50–22,000 DPI`, per-stage RGB colors), `125–1,000 Hz` wireless/wired polling rate, Angle Snapping, Ripple Control, `4–50 ms` Debounce, Sleep Timer, main button remapping, and live Interrupt-IN (`0x03`) battery & DPI events
+- **Attack Shark Lineup (34 Models · CompX Report-8 8K & Beken-OEM Tri-Mode)**:
+  - **CompX Report-8 8K / PAW3950 & PAW3955MAX Generation (`0x3554`, `cid = 124`)**: **R2**, **R3**, **R5 ULTRA**, **R5 TURBO** (& Dune Edition), **R6**, **R11 ULTRA**, **RS3 ULTRA**, **RS6 ULTRA**, **V2 AIR**, **V5**, **V8**, **F1 AIR**, **X11 ULTRA**, **X8 ULTRA**, **X8 ULTIMATE**, **MEGA B2** (& Knight-Errant Edition)
+  - **Beken-OEM Tri-Mode Generation (`0x1D57` · 1K/4K Dongle & Wired USB-C)**: **X11**, **X11 SE**, **X11 PRO V2**, **X1**, **X3**, **X3 PRO**, **X3 MAX**, **X6**, **X8 SE**, **X8 PLUS**, **X8 PRO**, **R1**, **V3**, **V3 PRO**, **V6**, **G3**, **G3 PRO**, **F1**
 
 ---
 
@@ -131,7 +132,7 @@ Released under the [MIT License](./LICENSE).
 
 ---
 
-## 対応マウス（全 35 機種 · 接続するだけで自動判別）
+## 対応マウス（全 68 機種 · 接続するだけで自動判別）
 
 - **LAMZU 全ラインナップ（21 機種 · Aurora・NORDIC 4K・CRYSTAL WIRELESS・BK 全 4 系統）**:
   - **初代 LAMZU MAYA（無印 OG / V1 · 8K レシーバー＆有線 USB）** *（実機キャリブレーション済み仮想 BMS V16 対応）*
@@ -144,8 +145,9 @@ Released under the [MIT License](./LICENSE).
   - **Beast X シリーズ**: **Beast X**、**Beast X Mini**、**Beast X Max**、**Beast X Pro**、**Beast X Mini Pro**、**Beast X V2**、**Beast Miao**、**Beast G**
   - **その他フラッグシップ**: **Sword X**、**Strider**、**Ying**、**Huan**、**Huan M**
   - *公式カラープリセット・EID 自動画像マッチングおよび CompX Report-8 通信に対応。*
-- **Attack Shark X11（1 機種 · 無印 · PAW3311 · 2.4GHz レシーバー＆有線 USB-C）**:
-  - PAW3311 DPI コーデック（`50〜22,000 DPI`、ステージ別 RGB カラー）、無線/有線 `125〜1,000 Hz` ポーリングレート、アングルスナップ、リップル制御、`4〜50 ms` デバウンス、スリープタイマー、主要ボタン割り当て、Interrupt-IN（`0x03`）によるリアルタイムバッテリー＆DPI イベント受信
+- **Attack Shark ラインナップ（34 機種 · CompX Report-8 8K ＆ Beken-OEM トライモード）**:
+  - **CompX Report-8 8K / PAW3950・PAW3955MAX 世代（`0x3554`・`cid = 124`）**: **R2**、**R3**、**R5 ULTRA**、**R5 TURBO**（Dune 版含む）、**R6**、**R11 ULTRA**、**RS3 ULTRA**、**RS6 ULTRA**、**V2 AIR**、**V5**、**V8**、**F1 AIR**、**X11 ULTRA**、**X8 ULTRA**、**X8 ULTIMATE**、**MEGA B2**（Knight-Errant 版含む）
+  - **Beken-OEM トライモード世代（`0x1D57` · 1K/4K レシーバー＆有線 USB-C）**: **X11**、**X11 SE**、**X11 PRO V2**、**X1**、**X3**、**X3 PRO**、**X3 MAX**、**X6**、**X8 SE**、**X8 PLUS**、**X8 PRO**、**R1**、**V3**、**V3 PRO**、**V6**、**G3**、**G3 PRO**、**F1**
 
 ---
 
