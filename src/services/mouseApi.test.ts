@@ -142,7 +142,7 @@ test('non-Tauri browser fallback supports fetchHubState, fetchTelemetry, and lis
   const unlisten = await listenTauriEvent('telemetry-updated', () => {});
   assert.equal(typeof unlisten, 'function');
   unlisten();
-  assert.equal(APP_VERSION, 'v1.8.11');
+  assert.equal(APP_VERSION, 'v1.8.12');
   await mouseApi.setOverlayBatteryHover(true);
   await mouseApi.setOverlayBatteryHover(false);
 });
