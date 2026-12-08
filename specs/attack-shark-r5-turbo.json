@@ -13,7 +13,11 @@
   "encoder": null,
   "weightGrams": 39,
   "weightLabel": "39g (±2g)",
-  "dimensionsMm": null,
+  "dimensionsMm": {
+    "length": 119.5,
+    "width": 61.0,
+    "height": 36.3
+  },
   "shape": "Symmetrical",
   "sizeClass": "Medium",
   "shellMaterial": "Carbon Fiber Composite",

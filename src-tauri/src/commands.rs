@@ -2996,9 +2996,10 @@ mod tests {
             "LAMZU MAYA X V2"
         );
         assert_eq!(
-            format_connected_device_name(&maya_x_v2, maya_x_v2.edition_label_for_eid(Some(6))),
-            "LAMZU MAYA X V2 — Aimlabs Edition"
+            format_connected_device_name(&maya_x_v2, maya_x_v2.edition_label_for_eid(Some(11))),
+            "LAMZU MAYA X V2 — TYLOO Edition"
         );
+        assert_eq!(maya_x_v2.edition_label_for_eid(Some(6)), None);
         // Generic spec-driven Bluetooth device name detection
         assert_eq!(
             crate::mouse_specs::find_spec_for_bluetooth_device("X11"),
