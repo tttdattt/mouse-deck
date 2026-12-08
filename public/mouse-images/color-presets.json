@@ -11,6 +11,12 @@
       "label": "White",
       "colorHex": "#f4f4f5",
       "imageUrl": "/mouse-images/attack-shark-f1-white.webp"
+    },
+    {
+      "id": "white-black",
+      "label": "White & Black",
+      "colorHex": "#d4d4d8",
+      "imageUrl": "/mouse-images/attack-shark-f1-white-black.webp"
     }
   ],
   "attack-shark-f1-air": [
@@ -25,6 +31,12 @@
       "label": "White",
       "colorHex": "#f4f4f5",
       "imageUrl": "/mouse-images/attack-shark-f1-air-white.webp"
+    },
+    {
+      "id": "white-black",
+      "label": "White & Black",
+      "colorHex": "#d4d4d8",
+      "imageUrl": "/mouse-images/attack-shark-f1-air-white-black.webp"
     }
   ],
   "attack-shark-g3": [
@@ -41,10 +53,10 @@
       "imageUrl": "/mouse-images/attack-shark-g3-white.webp"
     },
     {
-      "id": "red",
-      "label": "Red",
-      "colorHex": "#dc2626",
-      "imageUrl": "/mouse-images/attack-shark-g3-red.webp"
+      "id": "berry-red",
+      "label": "Berry Red",
+      "colorHex": "#be123c",
+      "imageUrl": "/mouse-images/attack-shark-g3-berry-red.webp"
     }
   ],
   "attack-shark-g3-pro": [
@@ -61,10 +73,10 @@
       "imageUrl": "/mouse-images/attack-shark-g3-pro-white.webp"
     },
     {
-      "id": "red",
-      "label": "Red",
-      "colorHex": "#dc2626",
-      "imageUrl": "/mouse-images/attack-shark-g3-pro-red.webp"
+      "id": "berry-red",
+      "label": "Berry Red",
+      "colorHex": "#be123c",
+      "imageUrl": "/mouse-images/attack-shark-g3-pro-berry-red.webp"
     }
   ],
   "attack-shark-mega-b2": [
@@ -79,6 +91,12 @@
       "label": "White",
       "colorHex": "#f4f4f5",
       "imageUrl": "/mouse-images/attack-shark-mega-b2-white.webp"
+    },
+    {
+      "id": "white-black",
+      "label": "White & Black",
+      "colorHex": "#d4d4d8",
+      "imageUrl": "/mouse-images/attack-shark-mega-b2-white-black.webp"
     },
     {
       "id": "knight-errant",
@@ -110,10 +128,16 @@
   ],
   "attack-shark-r11-ultra": [
     {
-      "id": "black",
-      "label": "Black",
-      "colorHex": "#171717",
-      "imageUrl": "/mouse-images/attack-shark-r11-ultra-black.webp"
+      "id": "forged-black",
+      "label": "Forged Black",
+      "colorHex": "#1c1917",
+      "imageUrl": "/mouse-images/attack-shark-r11-ultra-forged-black.webp"
+    },
+    {
+      "id": "weave-black",
+      "label": "Weave Black",
+      "colorHex": "#27272a",
+      "imageUrl": "/mouse-images/attack-shark-r11-ultra-weave-black.webp"
     }
   ],
   "attack-shark-r2": [
@@ -136,10 +160,10 @@
       "imageUrl": "/mouse-images/attack-shark-r2-grey.webp"
     },
     {
-      "id": "blue",
-      "label": "Blue",
-      "colorHex": "#2563eb",
-      "imageUrl": "/mouse-images/attack-shark-r2-blue.webp"
+      "id": "purple",
+      "label": "Purple",
+      "colorHex": "#7c3aed",
+      "imageUrl": "/mouse-images/attack-shark-r2-purple.webp"
     }
   ],
   "attack-shark-r3": [
@@ -275,6 +299,12 @@
       "label": "White",
       "colorHex": "#f4f4f5",
       "imageUrl": "/mouse-images/attack-shark-v2-air-white.webp"
+    },
+    {
+      "id": "white-black",
+      "label": "White & Black",
+      "colorHex": "#d4d4d8",
+      "imageUrl": "/mouse-images/attack-shark-v2-air-white-black.webp"
     }
   ],
   "attack-shark-v3": [
@@ -345,10 +375,10 @@
       "imageUrl": "/mouse-images/attack-shark-v6-white.webp"
     },
     {
-      "id": "red",
-      "label": "Red",
-      "colorHex": "#dc2626",
-      "imageUrl": "/mouse-images/attack-shark-v6-red.webp"
+      "id": "berry-red",
+      "label": "Berry Red",
+      "colorHex": "#be123c",
+      "imageUrl": "/mouse-images/attack-shark-v6-berry-red.webp"
     }
   ],
   "attack-shark-v8": [
@@ -370,7 +400,19 @@
       "id": "black",
       "label": "Black",
       "colorHex": "#171717",
-      "imageUrl": "/mouse-images/attack-shark-x1.webp"
+      "imageUrl": "/mouse-images/attack-shark-x1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#f4f4f5",
+      "imageUrl": "/mouse-images/attack-shark-x1-white.webp"
+    },
+    {
+      "id": "red",
+      "label": "Red",
+      "colorHex": "#dc2626",
+      "imageUrl": "/mouse-images/attack-shark-x1-red.webp"
     }
   ],
   "attack-shark-x11": [
@@ -383,7 +425,7 @@
     {
       "id": "white",
       "label": "White",
-      "colorHex": "#e4e4e4",
+      "colorHex": "#f4f4f5",
       "imageUrl": "/mouse-images/attack-shark-x11-white.webp"
     },
     {
@@ -398,7 +440,19 @@
       "id": "black",
       "label": "Black",
       "colorHex": "#171717",
-      "imageUrl": "/mouse-images/attack-shark-x11-pro-v2.webp"
+      "imageUrl": "/mouse-images/attack-shark-x11-pro-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#f4f4f5",
+      "imageUrl": "/mouse-images/attack-shark-x11-pro-v2-white.webp"
+    },
+    {
+      "id": "white-black",
+      "label": "White & Black",
+      "colorHex": "#d4d4d8",
+      "imageUrl": "/mouse-images/attack-shark-x11-pro-v2-white-black.webp"
     }
   ],
   "attack-shark-x11-se": [
@@ -419,6 +473,12 @@
       "label": "Red",
       "colorHex": "#dc2626",
       "imageUrl": "/mouse-images/attack-shark-x11-se-red.webp"
+    },
+    {
+      "id": "berry-red",
+      "label": "Berry Red",
+      "colorHex": "#be123c",
+      "imageUrl": "/mouse-images/attack-shark-x11-se-berry-red.webp"
     }
   ],
   "attack-shark-x11-ultra": [
@@ -461,10 +521,22 @@
       "imageUrl": "/mouse-images/attack-shark-x3-red.webp"
     },
     {
+      "id": "purple",
+      "label": "Purple",
+      "colorHex": "#7c3aed",
+      "imageUrl": "/mouse-images/attack-shark-x3-purple.webp"
+    },
+    {
       "id": "orange",
       "label": "Orange",
       "colorHex": "#f97316",
       "imageUrl": "/mouse-images/attack-shark-x3-orange.webp"
+    },
+    {
+      "id": "berry-red",
+      "label": "Berry Red",
+      "colorHex": "#be123c",
+      "imageUrl": "/mouse-images/attack-shark-x3-berry-red.webp"
     }
   ],
   "attack-shark-x3-max": [
@@ -506,7 +578,19 @@
       "id": "black",
       "label": "Black",
       "colorHex": "#171717",
-      "imageUrl": "/mouse-images/attack-shark-x6.webp"
+      "imageUrl": "/mouse-images/attack-shark-x6-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#f4f4f5",
+      "imageUrl": "/mouse-images/attack-shark-x6-white.webp"
+    },
+    {
+      "id": "red",
+      "label": "Red",
+      "colorHex": "#dc2626",
+      "imageUrl": "/mouse-images/attack-shark-x6-red.webp"
     }
   ],
   "attack-shark-x8-plus": [
@@ -523,10 +607,10 @@
       "imageUrl": "/mouse-images/attack-shark-x8-plus-white.webp"
     },
     {
-      "id": "red",
-      "label": "Red",
-      "colorHex": "#dc2626",
-      "imageUrl": "/mouse-images/attack-shark-x8-plus-red.webp"
+      "id": "berry-red",
+      "label": "Berry Red",
+      "colorHex": "#be123c",
+      "imageUrl": "/mouse-images/attack-shark-x8-plus-berry-red.webp"
     }
   ],
   "attack-shark-x8-pro": [
@@ -543,10 +627,10 @@
       "imageUrl": "/mouse-images/attack-shark-x8-pro-white.webp"
     },
     {
-      "id": "red",
-      "label": "Red",
-      "colorHex": "#dc2626",
-      "imageUrl": "/mouse-images/attack-shark-x8-pro-red.webp"
+      "id": "berry-red",
+      "label": "Berry Red",
+      "colorHex": "#be123c",
+      "imageUrl": "/mouse-images/attack-shark-x8-pro-berry-red.webp"
     }
   ],
   "attack-shark-x8-se": [
@@ -563,10 +647,10 @@
       "imageUrl": "/mouse-images/attack-shark-x8-se-white.webp"
     },
     {
-      "id": "red",
-      "label": "Red",
-      "colorHex": "#dc2626",
-      "imageUrl": "/mouse-images/attack-shark-x8-se-red.webp"
+      "id": "berry-red",
+      "label": "Berry Red",
+      "colorHex": "#be123c",
+      "imageUrl": "/mouse-images/attack-shark-x8-se-berry-red.webp"
     }
   ],
   "attack-shark-x8-ultimate": [
@@ -583,10 +667,10 @@
       "imageUrl": "/mouse-images/attack-shark-x8-ultimate-white.webp"
     },
     {
-      "id": "red",
-      "label": "Red",
-      "colorHex": "#dc2626",
-      "imageUrl": "/mouse-images/attack-shark-x8-ultimate-red.webp"
+      "id": "berry-red",
+      "label": "Berry Red",
+      "colorHex": "#be123c",
+      "imageUrl": "/mouse-images/attack-shark-x8-ultimate-berry-red.webp"
     }
   ],
   "attack-shark-x8-ultra": [
@@ -603,10 +687,10 @@
       "imageUrl": "/mouse-images/attack-shark-x8-ultra-white.webp"
     },
     {
-      "id": "red",
-      "label": "Red",
-      "colorHex": "#dc2626",
-      "imageUrl": "/mouse-images/attack-shark-x8-ultra-red.webp"
+      "id": "berry-red",
+      "label": "Berry Red",
+      "colorHex": "#be123c",
+      "imageUrl": "/mouse-images/attack-shark-x8-ultra-berry-red.webp"
     }
   ],
   "lamzu-atlantis-mini-aurora": [
