@@ -479,17 +479,15 @@ pub struct MouseTelemetry {
     #[serde(default)]
     pub sensor_power_state: Option<String>,
     #[serde(default)]
-    pub battery_health_pct: Option<f64>,
-    #[serde(default)]
-    pub battery_health_status: Option<String>,
-    #[serde(default)]
     pub estimated_capacity_mah: Option<f64>,
-    #[serde(default)]
-    pub internal_resistance_mohm: Option<f64>,
     #[serde(default)]
     pub equivalent_cycles: Option<f64>,
     #[serde(default)]
     pub bms_confidence: Option<String>,
+    #[serde(default)]
+    pub today_usage_seconds: Option<u64>,
+    #[serde(default)]
+    pub today_battery_drain_pct: Option<f64>,
     #[serde(default)]
     pub estimated_charge_minutes: Option<u32>,
     #[serde(default)]

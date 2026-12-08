@@ -1970,7 +1970,6 @@ pub fn run() {
             commands::open_external_url,
             commands::get_bms_usage_snapshot,
             commands::log_user_label,
-            commands::reset_soh_learning_state,
             commands::select_bms_log_dir,
             commands::list_monitors,
             commands::set_overlay_battery_hover,

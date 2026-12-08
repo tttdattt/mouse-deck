@@ -693,7 +693,7 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
               </div>
 
               {/* Color / Edition Variations Switcher */}
-              {validVariations.length > 0 && (
+              {validVariations.length >= 2 && (
                 <section
                   data-testid="device-specs-variations"
                   className="space-y-2.5"

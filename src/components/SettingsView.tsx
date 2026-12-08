@@ -192,9 +192,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   // Maintenance modals & inline confirmation
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
   const [lockedFeatureName, setLockedFeatureName] = useState<string | null>(null);
-  const [sohResetStep, setSohResetStep] = useState<
-    'idle' | 'confirm' | 'resetting' | 'done' | 'error'
-  >('idle');
 
   useEffect(() => {
     if (!lockedFeatureName) return;
@@ -353,23 +350,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const handleConfirmReset = async () => {
     await onFactoryReset();
     setShowResetModal(false);
-  };
-
-  const handleResetSohLearning = async () => {
-    setSohResetStep('resetting');
-    try {
-      const ok = await mouseApi.resetSohLearningState();
-      if (ok) {
-        setSohResetStep('done');
-        window.setTimeout(() => {
-          setSohResetStep((curr) => (curr === 'done' ? 'idle' : curr));
-        }, 2500);
-      } else {
-        setSohResetStep('error');
-      }
-    } catch {
-      setSohResetStep('error');
-    }
   };
 
   const updateNotifyEnabled = settings.updateNotify !== false;
@@ -1220,7 +1200,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </h2>
         </div>
 
-        <div className="lg:col-span-8 xl:col-span-9 divide-y divide-white/[0.08]">
+        <div className="lg:col-span-8 xl:col-span-9">
+          <div className="divide-y divide-white/[0.08]">
           {/* 匿名バッテリーデータの提供（デフォルト ON） */}
           <div className="pt-1 pb-5 flex items-center justify-between gap-8">
             <div className="flex items-center gap-2">
@@ -1614,65 +1595,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
                   className="overflow-hidden"
                 >
-                  <div className="mt-4 pl-4 border-l border-white/[0.1] divide-y divide-white/[0.06]">
-                    {/* SOH 学習データのリセット */}
-                    <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-[#F4F4F6]">
-                            {t.settings.sohResetTitle}
-                          </span>
-                          <HelpTooltip
-                            text={t.settings.help.sohReset}
-                            label={t.settings.sohResetTitle}
-                          />
-                        </div>
-                        {sohResetStep === 'done' && (
-                          <p className="text-xs font-mono text-[#8E8E96] mt-1.5">
-                            {t.settings.sohResetDone}
-                          </p>
-                        )}
-                        {sohResetStep === 'error' && (
-                          <p className="text-xs font-mono text-[#EF4444] mt-1.5">
-                            {t.settings.sohResetError}
-                          </p>
-                        )}
-                      </div>
-
-                      {sohResetStep === 'confirm' ? (
-                        <div className="flex items-center gap-2 text-xs font-mono shrink-0">
-                          <span className="text-[#8E8E96]">{t.settings.sohResetConfirmPrompt}</span>
-                          <button
-                            type="button"
-                            onClick={() => void handleResetSohLearning()}
-                            className="px-2.5 py-1.5 border border-white/15 hover:border-white/30 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
-                          >
-                            {t.common.execute}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setSohResetStep('idle')}
-                            className="px-2.5 py-1.5 border border-white/10 hover:border-white/25 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
-                          >
-                            {t.common.cancel}
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={sohResetStep === 'resetting'}
-                          onClick={() => setSohResetStep('confirm')}
-                          className="w-[144px] py-2 text-center border border-white/15 hover:border-white/35 hover:text-[#F4F4F6] active:scale-[0.98] text-xs text-[#8E8E96] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer disabled:opacity-50"
-                        >
-                          {sohResetStep === 'resetting'
-                            ? t.settings.sohResetting
-                            : t.settings.sohResetButton}
-                        </button>
-                      )}
-                    </div>
-
+                  <div className="mt-4 pl-4 border-l border-white/[0.1]">
                     {/* 工場出荷時リセット */}
-                    <div className="pt-3.5 pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium text-[#F4F4F6]">
                           {t.settings.factoryResetTitle}
@@ -1695,18 +1620,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               )}
             </AnimatePresence>
           </div>
+          </div>
+          <div
+            data-testid="settings-version-footer"
+            className="pt-3 flex justify-end select-none"
+          >
+            <span className="font-mono tabular-nums text-[11px] text-[#52525B]">
+              MOUSE DECK v{APP_VERSION.replace(/^v/i, '')}
+            </span>
+          </div>
         </div>
       </div>
-
-      {/* Quiet Version-Only Footer */}
-      <footer
-        data-testid="settings-version-footer"
-        className="pt-8 border-t border-white/[0.06] flex items-center justify-center select-none"
-      >
-        <span className="font-mono tabular-nums text-[11px] tracking-[0.12em] text-[#52525B]">
-          MOUSE DECK v{APP_VERSION.replace(/^v/i, '')}
-        </span>
-      </footer>
 
       {/* ファクトリーリセット確認モーダル */}
       <AnimatePresence>

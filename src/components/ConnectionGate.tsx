@@ -166,6 +166,50 @@ function canChooseColorPreset(
   return device.eid == null;
 }
 
+function resolveMatchedPresetForCollectionDevice(
+  device: CollectionDeviceView,
+  presets: ColorPresetItem[] | undefined
+): ColorPresetItem | null {
+  if (!Array.isArray(presets) || presets.length === 0) return null;
+
+  if (device.eid != null) {
+    const byEid = presets.find(
+      (p) =>
+        (typeof p.eid === 'number' && p.eid === device.eid) ||
+        p.id.trim().toLowerCase() === String(device.eid)
+    );
+    if (byEid) return byEid;
+  }
+
+  const editionCandidates = [
+    device.editionLabel?.trim(),
+    splitDisplayName(device.displayName).edition?.trim(),
+  ].filter((v): v is string => Boolean(v));
+
+  for (const candidate of editionCandidates) {
+    const target = candidate.toLowerCase();
+    const byEdition = presets.find(
+      (p) =>
+        p.label.trim().toLowerCase() === target ||
+        p.id.trim().toLowerCase() === target ||
+        (typeof p.officialName === 'string' && p.officialName.trim().toLowerCase() === target)
+    );
+    if (byEdition) return byEdition;
+  }
+
+  if (device.presetImageUrl) {
+    const byPresetImg = presets.find((p) => p.imageUrl === device.presetImageUrl);
+    if (byPresetImg) return byPresetImg;
+  }
+
+  if (device.imageUrl && (device.eid != null || editionCandidates.length > 0)) {
+    const byImg = presets.find((p) => p.imageUrl === device.imageUrl);
+    if (byImg) return byImg;
+  }
+
+  return null;
+}
+
 function buildSpecsTargetFromCollectionDevice(
   device: CollectionDeviceView,
   presetsMap: Record<string, ColorPresetItem[]>
@@ -177,10 +221,20 @@ function buildSpecsTargetFromCollectionDevice(
     device.spec?.imageUrl ||
     null;
   const resolvedBrand = getBrandLabel(device.brand, device.spec?.brand) || null;
+  const matchedPreset = resolveMatchedPresetForCollectionDevice(
+    device,
+    presetsMap[device.deviceKind]
+  );
+  const officialName =
+    typeof matchedPreset?.officialName === 'string' && matchedPreset.officialName.trim().length > 0
+      ? matchedPreset.officialName.trim()
+      : null;
+  const resolvedDisplayName = officialName ?? device.displayName;
+
   const specData: HardwareSpecData = {
     ...(device.spec ?? {}),
     brand: resolvedBrand,
-    displayName: device.displayName,
+    displayName: resolvedDisplayName,
     imageUrl: resolvedImage,
     editionLabel: device.editionLabel ?? null,
     sensor: device.spec?.sensor ?? device.sensor ?? null,
@@ -194,12 +248,12 @@ function buildSpecsTargetFromCollectionDevice(
   };
 
   return {
-    displayName: device.displayName,
+    displayName: resolvedDisplayName,
     brand: resolvedBrand,
     editionLabel: device.editionLabel ?? null,
     imageUrl: resolvedImage,
     spec: specData,
-    variations: presetsMap[device.deviceKind],
+    variations: undefined,
   };
 }
 
@@ -1095,17 +1149,16 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             })}
           </div>
         )}
-      </main>
 
-      {/* Quiet Version-Only Footer */}
-      <footer
-        data-testid="collection-version-footer"
-        className="w-full px-6 md:px-10 py-5 flex items-center justify-center shrink-0 select-none"
-      >
-        <span className="font-mono tabular-nums text-[11px] tracking-[0.12em] text-[#52525B]">
-          MOUSE DECK v{APP_VERSION.replace(/^v/i, '')}
-        </span>
-      </footer>
+        <div
+          data-testid="collection-version-footer"
+          className="mt-auto pt-4 flex justify-end select-none"
+        >
+          <span className="font-mono tabular-nums text-[11px] text-[#52525B]">
+            MOUSE DECK v{APP_VERSION.replace(/^v/i, '')}
+          </span>
+        </div>
+      </main>
 
       {/* Online Switch Confirmation Modal */}
       <AnimatePresence>

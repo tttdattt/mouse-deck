@@ -93,12 +93,11 @@ test('getInitialHubState includes 8K receiver detection flags, Virtual BMS telem
   assert.equal(initial.telemetry.remainingHoursActive, 13.8);
   assert.equal(initial.telemetry.currentDrawMa, 4.85);
   assert.equal(initial.telemetry.sensorPowerState, 'RUN');
-  assert.equal(initial.telemetry.batteryHealthPct, null);
-  assert.equal(initial.telemetry.batteryHealthStatus, 'Uncalibrated');
   assert.equal(initial.telemetry.estimatedCapacityMah, 288);
-  assert.equal(initial.telemetry.internalResistanceMohm, 198);
   assert.equal(initial.telemetry.equivalentCycles, 6.4);
   assert.equal(initial.telemetry.bmsConfidence, 'Locked');
+  assert.equal(initial.telemetry.todayUsageSeconds, 13500);
+  assert.equal(initial.telemetry.todayBatteryDrainPct, 7.2);
   assert.equal(initial.telemetry.estimatedChargeMinutes, 28);
   assert.equal(initial.telemetry.estimatedChargeMinutesToTarget, 0);
   assert.equal(initial.telemetry.chargeStatus, 'Inactive');
@@ -143,7 +142,7 @@ test('non-Tauri browser fallback supports fetchHubState, fetchTelemetry, and lis
   const unlisten = await listenTauriEvent('telemetry-updated', () => {});
   assert.equal(typeof unlisten, 'function');
   unlisten();
-  assert.equal(APP_VERSION, 'v1.8.9');
+  assert.equal(APP_VERSION, 'v1.8.10');
   await mouseApi.setOverlayBatteryHover(true);
   await mouseApi.setOverlayBatteryHover(false);
 });
@@ -207,8 +206,6 @@ test('Tauri runtime routes all mouseApi commands through window.__TAURI_INTERNAL
             return true;
           case 'select_bms_log_dir':
             return 'C:\\Logs';
-          case 'reset_soh_learning_state':
-            return true;
           case 'set_overlay_battery_hover':
             return undefined;
           default:
@@ -238,7 +235,6 @@ test('Tauri runtime routes all mouseApi commands through window.__TAURI_INTERNAL
     assert.equal(await mouseApi.getBmsUsageSnapshot(), null);
     assert.equal(await mouseApi.logUserLabel('test'), true);
     assert.equal(await mouseApi.selectBmsLogDir(), 'C:\\Logs');
-    assert.equal(await mouseApi.resetSohLearningState(), true);
     await mouseApi.setOverlayBatteryHover(true);
 
     assert.deepEqual(
@@ -253,7 +249,6 @@ test('Tauri runtime routes all mouseApi commands through window.__TAURI_INTERNAL
         'get_bms_usage_snapshot',
         'log_user_label',
         'select_bms_log_dir',
-        'reset_soh_learning_state',
         'set_overlay_battery_hover',
       ]
     );

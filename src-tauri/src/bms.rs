@@ -157,6 +157,107 @@ struct PersistedBmsFile {
     pending_tk_drops: u64,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct DailyUsageState {
+    date: String,
+    usage_seconds: f64,
+    battery_drain_pct: f64,
+    #[serde(skip)]
+    last_soc_pct: Option<f64>,
+}
+
+impl DailyUsageState {
+    fn new_for_date(date: String) -> Self {
+        Self {
+            date,
+            usage_seconds: 0.0,
+            battery_drain_pct: 0.0,
+            last_soc_pct: None,
+        }
+    }
+
+    /// Updates today's active usage seconds and discharging battery drain %.
+    /// Returns `true` if a date rollover occurred (caller should persist immediately).
+    fn record_tick(
+        &mut self,
+        today: &str,
+        dt_ms: u64,
+        is_online: bool,
+        is_sleeping: bool,
+        is_charging_or_wired: bool,
+        soc_pct: Option<f64>,
+    ) -> bool {
+        let mut rolled_over = false;
+        if self.date != today {
+            self.date = today.to_string();
+            self.usage_seconds = 0.0;
+            self.battery_drain_pct = 0.0;
+            self.last_soc_pct = None;
+            rolled_over = true;
+        }
+
+        if is_online && !is_sleeping && dt_ms > 0 && dt_ms <= 15_000 {
+            self.usage_seconds += (dt_ms as f64) / 1000.0;
+        }
+
+        if is_online && !is_charging_or_wired {
+            if let Some(cur) = soc_pct.filter(|v| v.is_finite() && (0.0..=100.0).contains(v)) {
+                if let Some(prev) = self.last_soc_pct {
+                    let drop = prev - cur;
+                    if drop > 0.0 && drop <= 10.0 {
+                        self.battery_drain_pct += drop;
+                    }
+                }
+                self.last_soc_pct = Some(cur);
+            }
+        } else {
+            self.last_soc_pct = None;
+        }
+
+        rolled_over
+    }
+}
+
+fn daily_usage_path_for_device(app_data_dir: &Path, device_kind: &str) -> PathBuf {
+    let safe: String = device_kind
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    app_data_dir.join(format!("daily_usage_{safe}.json"))
+}
+
+fn load_daily_usage(path: &Path, today: &str) -> DailyUsageState {
+    if let Ok(raw) = fs::read_to_string(path) {
+        if let Ok(mut parsed) = serde_json::from_str::<DailyUsageState>(&raw) {
+            if parsed.date == today
+                && parsed.usage_seconds.is_finite()
+                && parsed.usage_seconds >= 0.0
+                && parsed.battery_drain_pct.is_finite()
+                && parsed.battery_drain_pct >= 0.0
+            {
+                parsed.last_soc_pct = None;
+                return parsed;
+            }
+        }
+    }
+    DailyUsageState::new_for_date(today.to_string())
+}
+
+fn save_daily_usage_atomic(path: &Path, state: &DailyUsageState) {
+    if let Ok(json) = serde_json::to_string(state) {
+        let tmp = path.with_extension("json.tmp");
+        if fs::write(&tmp, json).is_ok() {
+            let _ = fs::rename(&tmp, path);
+        }
+    }
+}
+
 struct BmsRuntime {
     active_device_kind: String,
     state: BmsState,
@@ -164,6 +265,9 @@ struct BmsRuntime {
     app_data_dir: PathBuf,
     storage_path: PathBuf,
     charge_model_path: PathBuf,
+    daily_usage_path: PathBuf,
+    daily_usage: DailyUsageState,
+    last_daily_usage_save: Instant,
     charge_diag_date: String,
     log_dir: PathBuf,
     logger: BmsLogger,
@@ -581,6 +685,9 @@ pub fn init_bms(app_data_dir: &Path) {
     let init_cc_cv = params.flags.enable_cc_cv_charge;
     let init_load_comp = params.flags.enable_charge_load_comp;
 
+    let daily_usage_path = daily_usage_path_for_device(app_data_dir, initial_kind);
+    let daily_usage = load_daily_usage(&daily_usage_path, &init_date);
+
     let _ = BMS_RUNTIME.set(Mutex::new(BmsRuntime {
         active_device_kind: initial_kind.to_string(),
         state: loaded.state,
@@ -588,6 +695,9 @@ pub fn init_bms(app_data_dir: &Path) {
         app_data_dir: app_data_dir.to_path_buf(),
         storage_path,
         charge_model_path,
+        daily_usage_path,
+        daily_usage,
+        last_daily_usage_save: Instant::now(),
         charge_diag_date: init_date,
         log_dir,
         logger,
@@ -606,81 +716,6 @@ pub fn init_bms(app_data_dir: &Path) {
     }));
 }
 
-/// Explicit user/maintenance-only SOH & band learning reset (§2.3-1).
-/// Resets all 4 bands' learning state and 5 SOH display fields atomically, persists to disk,
-/// and emits a `STATE_SNAPSHOT` to keep logs consistent. Never called from ticks/sanitize/replay.
-pub fn reset_soh_learning_state() -> Result<(), String> {
-    let Some(mutex) = BMS_RUNTIME.get() else {
-        return Err("BMS runtime not initialized".to_string());
-    };
-    let mut rt = mutex.lock().map_err(|e| e.to_string())?;
-    let params_clone = rt.params.clone();
-    crate::bms_core::reset_soh_learning_state(&mut rt.state, &params_clone);
-
-    let (pending_ev_drops, pending_tk_drops) = rt.logger.pending_drops();
-    let file = PersistedBmsFile {
-        state: rt.state.clone(),
-        pending_ev_drops,
-        pending_tk_drops,
-    };
-    save_bms_atomic(&rt.storage_path, &file);
-    rt.last_disk_save = Instant::now();
-
-    let mono_ms = monotonic_ms();
-    let epoch_ms = current_epoch_ms();
-    let cur_date = crate::bms_logger::current_local_date_str();
-    let base_row = LogRow {
-        sample_sequence: 0,
-        boot_id: rt.logger.boot_id(),
-        session_id: rt.logger.session_id(),
-        mono_ms,
-        epoch_ms,
-        dt_ms: 0,
-        event_type: "LOG_GAP".to_string(),
-        hid_sample_arrived: false,
-        hid_ok: false,
-        raw_hw_pct: rt.state.session_min_hw_pct,
-        is_charging: rt.state.prev_is_charging,
-        is_wired: rt.state.prev_is_wired,
-        is_connected: rt.state.prev_is_connected,
-        raw_hid_hex: String::new(),
-        cum_pkts: rt.prev_cum_pkts,
-        cum_l1_counts: rt.prev_cum_l1,
-        cum_clicks: rt.prev_cum_clicks,
-        cum_scrolls: rt.prev_cum_scrolls,
-        cum_active_us: rt.prev_cum_active_us,
-        gaps: GapHistogram::default(),
-        idle_gap_ms: 0,
-        active_dpi: rt.prev_dpi,
-        cfg_hz: rt.prev_profile.cfg_hz,
-        obs_hz: rt.prev_profile.cfg_hz,
-        hyper: rt.prev_profile.hyper,
-        fps20k: rt.prev_profile.fps20k,
-        lod_code: rt.prev_profile.lod_code,
-        msync: rt.prev_profile.msync,
-        sleep_sec: rt.prev_profile.sleep_sec,
-        notify_threshold_pct: rt.prev_profile.notify_threshold_pct,
-        live_output_digest: 0,
-        high_prio_dropped: 0,
-        tick_dropped: 0,
-        detail: "soh_reset".to_string(),
-    };
-    // Emit existing LOG_GAP marker followed by post-reset STATE_SNAPSHOT so replay_from_csv
-    // re-seeds cleanly without introducing any non-rev17 event types (§2.5-3).
-    let mut gap_row = base_row.clone();
-    gap_row.sample_sequence = rt.logger.next_seq();
-    rt.logger.send_event_for_date(&cur_date, &gap_row);
-
-    let mut snap_row = base_row;
-    snap_row.sample_sequence = rt.logger.next_seq();
-    snap_row.event_type = "STATE_SNAPSHOT".to_string();
-    snap_row.detail = String::new();
-    rt.logger
-        .send_state_snapshot_for_date(&cur_date, &snap_row, &rt.state, &rt.params);
-    rt.last_snapshot_mono_ms = mono_ms;
-    Ok(())
-}
-
 pub fn shutdown_bms() {
     if let Some(mutex) = BMS_RUNTIME.get() {
         if let Ok(mut rt) = mutex.lock() {
@@ -691,6 +726,7 @@ pub fn shutdown_bms() {
                 pending_tk_drops: tk_d,
             };
             save_bms_atomic(&rt.storage_path, &file);
+            save_daily_usage_atomic(&rt.daily_usage_path, &rt.daily_usage);
             crate::charge_eta::save_charge_model_atomic(
                 &rt.charge_model_path,
                 &rt.state.charge_eta.to_persisted(),
@@ -888,6 +924,7 @@ pub fn enrich_telemetry_with_bms_ex(
                 pending_tk_drops,
             };
             save_bms_atomic(&rt.storage_path, &prev_file);
+            save_daily_usage_atomic(&rt.daily_usage_path, &rt.daily_usage);
             crate::charge_eta::save_charge_model_atomic(
                 &rt.charge_model_path,
                 &rt.state.charge_eta.to_persisted(),
@@ -897,6 +934,8 @@ pub fn enrich_telemetry_with_bms_ex(
             let next_params = bms_params_for_spec(&next_spec);
             let next_path = bms_state_path_for_device(&rt.app_data_dir, resolved_kind);
             let next_charge_path = charge_model_path_for_device(&rt.app_data_dir, resolved_kind);
+            let next_daily_path = daily_usage_path_for_device(&rt.app_data_dir, resolved_kind);
+            let today_str = crate::bms_logger::current_local_date_str();
             if let Ok(mut next_loaded) = load_bms_file(&next_path, prof, &next_params) {
                 let charge_model = crate::charge_eta::load_charge_model_for_spec(
                     &next_charge_path,
@@ -909,6 +948,9 @@ pub fn enrich_telemetry_with_bms_ex(
                 rt.params = next_params;
                 rt.storage_path = next_path;
                 rt.charge_model_path = next_charge_path;
+                rt.daily_usage_path = next_daily_path.clone();
+                rt.daily_usage = load_daily_usage(&next_daily_path, &today_str);
+                rt.last_daily_usage_save = Instant::now();
                 rt.active_device_kind = resolved_kind.to_string();
                 rt.last_disk_save = Instant::now();
             }
@@ -1299,12 +1341,28 @@ pub fn enrich_telemetry_with_bms_ex(
     tel.remaining_hours_active = out.raw_remaining_hours.map(clamp_for_device);
     tel.current_draw_ma = Some((out.avg_current_ma * 100.0).round() / 100.0);
     tel.sensor_power_state = Some(state_label.to_string());
-    tel.battery_health_pct = out.battery_health_pct.map(|v| (v * 10.0).round() / 10.0);
-    tel.battery_health_status = Some(out.battery_health_status.as_str().to_string());
     tel.estimated_capacity_mah = Some(out.q_eff_active_band_mah.round());
-    tel.internal_resistance_mohm = Some(198.0);
     tel.equivalent_cycles = Some(0.0);
     tel.bms_confidence = Some(conf_label.to_string());
+
+    let is_online_now = tel.wired_connected || tel.dongle_connected || tel.bluetooth_connected;
+    let is_sleeping_now = state_label == "SLEEP";
+    let is_charging_or_wired_now = tel.is_charging || tel.wired_connected;
+    let today_date = crate::bms_logger::current_local_date_str();
+    let rolled_over = rt.daily_usage.record_tick(
+        &today_date,
+        dt_ms,
+        is_online_now,
+        is_sleeping_now,
+        is_charging_or_wired_now,
+        Some(out.virtual_soc_pct),
+    );
+    if rolled_over || rt.last_daily_usage_save.elapsed() >= Duration::from_secs(60) {
+        save_daily_usage_atomic(&rt.daily_usage_path, &rt.daily_usage);
+        rt.last_daily_usage_save = Instant::now();
+    }
+    tel.today_usage_seconds = Some(rt.daily_usage.usage_seconds.round() as u64);
+    tel.today_battery_drain_pct = Some((rt.daily_usage.battery_drain_pct * 10.0).round() / 10.0);
     if let Some(chg) = out.charge_eta {
         tel.estimated_charge_minutes = chg.estimated_charge_minutes;
         tel.charge_status = Some(chg.status.as_str().to_string());
@@ -2145,5 +2203,25 @@ mod tests {
         assert_eq!(actual_x11.q_eff_init_mah, 300.0);
         assert!(!actual_x11.flags.enable_lipo_knots);
         assert_eq!(actual_x11.soh_enabled_profile_mask, 0);
+    }
+
+    #[test]
+    fn daily_usage_tracker_accumulates_usage_and_drain_and_resets_on_new_date() {
+        let mut tracker = DailyUsageState::new_for_date("2026-12-08".to_string());
+        // Online, active, discharging from 80.0% -> 78.5% -> 77.0%
+        assert!(!tracker.record_tick("2026-12-08", 5_000, true, false, false, Some(80.0)));
+        assert!(!tracker.record_tick("2026-12-08", 5_000, true, false, false, Some(78.5)));
+        assert!(!tracker.record_tick("2026-12-08", 5_000, true, false, false, Some(77.0)));
+        // Sleeping tick should not add usage seconds
+        assert!(!tracker.record_tick("2026-12-08", 5_000, true, true, false, Some(77.0)));
+        // Charging tick should not add drain
+        assert!(!tracker.record_tick("2026-12-08", 5_000, true, false, true, Some(95.0)));
+        assert!((tracker.usage_seconds - 20.0).abs() < 1e-6);
+        assert!((tracker.battery_drain_pct - 3.0).abs() < 1e-6);
+
+        // Date rollover resets both counters
+        assert!(tracker.record_tick("2026-12-09", 2_000, true, false, false, Some(95.0)));
+        assert!((tracker.usage_seconds - 2.0).abs() < 1e-6);
+        assert!((tracker.battery_drain_pct - 0.0).abs() < 1e-6);
     }
 }
