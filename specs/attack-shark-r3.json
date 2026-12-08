@@ -13,7 +13,11 @@
   "encoder": null,
   "weightGrams": 46,
   "weightLabel": "46g (±2g)",
-  "dimensionsMm": null,
+  "dimensionsMm": {
+    "length": 119.5,
+    "width": 61.0,
+    "height": 36.0
+  },
   "shape": "Symmetrical",
   "sizeClass": "Medium",
   "shellMaterial": "Magnesium Alloy",

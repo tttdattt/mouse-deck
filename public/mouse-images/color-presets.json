@@ -821,12 +821,6 @@
       "imageUrl": "/mouse-images/lamzu-inca-eid1.webp"
     },
     {
-      "id": "eid2",
-      "label": "Black (Alt)",
-      "colorHex": "#1a1a1a",
-      "imageUrl": "/mouse-images/lamzu-inca-eid2.webp"
-    },
-    {
       "id": "eid3",
       "label": "White",
       "colorHex": "#ececec",
@@ -980,33 +974,6 @@
       "imageUrl": "/mouse-images/lamzu-maya-x-eid7.webp"
     },
     {
-      "id": "eid8",
-      "label": "Cyber Edition",
-      "officialName": "LAMZU MAYA X CYBER EDITION",
-      "colorHex": "#0ea5e9",
-      "imageUrl": "/mouse-images/lamzu-maya-x-eid8.webp"
-    },
-    {
-      "id": "eid9",
-      "label": "Arctic Blue",
-      "colorHex": "#b4c2c7",
-      "imageUrl": "/mouse-images/lamzu-maya-x-eid9.webp"
-    },
-    {
-      "id": "eid10",
-      "label": "EDG Edition",
-      "officialName": "EDG x LAMZU MAYA X",
-      "colorHex": "#d4af37",
-      "imageUrl": "/mouse-images/lamzu-maya-x-eid10.webp"
-    },
-    {
-      "id": "eid11",
-      "label": "TYLOO Edition",
-      "officialName": "TYLOO x LAMZU MAYA X",
-      "colorHex": "#810713",
-      "imageUrl": "/mouse-images/lamzu-maya-x-eid11.webp"
-    },
-    {
       "id": "eid255",
       "label": "FNATIC SPECIAL EDITION",
       "officialName": "Fnatic x LAMZU MAYA X 8K",
@@ -1020,12 +987,6 @@
       "label": "Charcoal Black",
       "colorHex": "#171717",
       "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid1.webp"
-    },
-    {
-      "id": "eid2",
-      "label": "Cloud Gray",
-      "colorHex": "#a7aaa4",
-      "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid2.webp"
     },
     {
       "id": "eid3",
@@ -1044,27 +1005,6 @@
       "label": "Light Pink",
       "colorHex": "#e6cbd0",
       "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid5.webp"
-    },
-    {
-      "id": "eid6",
-      "label": "Aimlabs Edition",
-      "officialName": "LAMZU MAYA X V2 AIMLABS",
-      "colorHex": "#76a29e",
-      "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid6.webp"
-    },
-    {
-      "id": "eid7",
-      "label": "REJECT SPECIAL EDITION",
-      "officialName": "REJECT x LAMZU MAYA X V2",
-      "colorHex": "#e8e8e8",
-      "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid7.webp"
-    },
-    {
-      "id": "eid8",
-      "label": "Cyber Edition",
-      "officialName": "LAMZU MAYA X V2 CYBER EDITION",
-      "colorHex": "#0ea5e9",
-      "imageUrl": "/mouse-images/lamzu-maya-x-v2-eid8.webp"
     },
     {
       "id": "eid9",
@@ -1156,12 +1096,6 @@
       "label": "Warrior Black",
       "colorHex": "#41373a",
       "imageUrl": "/mouse-images/lamzu-tachi-eid1.webp"
-    },
-    {
-      "id": "eid2",
-      "label": "Warrior Black (Alt)",
-      "colorHex": "#41373a",
-      "imageUrl": "/mouse-images/lamzu-tachi-eid2.webp"
     },
     {
       "id": "eid3",

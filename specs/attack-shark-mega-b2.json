@@ -13,7 +13,11 @@
   "encoder": null,
   "weightGrams": 63,
   "weightLabel": "63g (±3g)",
-  "dimensionsMm": null,
+  "dimensionsMm": {
+    "length": 128.0,
+    "width": 64.0,
+    "height": 40.0
+  },
   "shape": "Symmetrical",
   "sizeClass": "Medium",
   "shellMaterial": "ABS",
