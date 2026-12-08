@@ -9,7 +9,11 @@ import {
 } from '../types/mouse';
 import { mouseApi } from '../services/mouseApi';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
-import { DeviceSpecsModal, findMatchingVariationId } from './HardwareSpecsView';
+import {
+  DeviceSpecsModal,
+  findMatchingVariationId,
+  formatShapeSize,
+} from './HardwareSpecsView';
 import { DualRangeSlider } from './DualRangeSlider';
 import {
   ConnectivityFilterKey,
@@ -1235,33 +1239,31 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                   {Array.from({ length: 6 }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="bg-[#111113] border border-white/[0.08] overflow-hidden animate-pulse"
+                      className="relative min-h-[396px] sm:min-h-[412px] bg-[#0D0D10] border border-white/[0.08] flex flex-col justify-end overflow-hidden animate-pulse"
                     >
-                      <div className="h-40 w-full bg-[#0D0D10] border-b border-white/[0.06]" />
-                      <div className="p-5 space-y-5">
-                        <div className="space-y-2.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="h-3 w-20 bg-white/[0.08]" />
-                            <div className="h-4 w-24 bg-white/[0.06]" />
-                          </div>
-                          <div className="h-5 w-44 bg-white/[0.1]" />
+                      <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
+                        <div className="w-[248px] h-[248px] sm:w-[264px] sm:h-[264px] flex items-center justify-center">
+                          <div className="w-24 h-40 rounded-full bg-white/[0.035]" />
                         </div>
-                        <div className="pt-3.5 border-t border-white/[0.06] grid grid-cols-2 gap-3">
+                      </div>
+                      <div className="relative z-10 px-5 pb-5 space-y-3.5">
+                        <div className="h-5 w-48 bg-white/[0.1]" />
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
                           <div className="space-y-1.5">
                             <div className="h-2.5 w-14 bg-white/[0.06]" />
                             <div className="h-3.5 w-20 bg-white/[0.09]" />
                           </div>
                           <div className="space-y-1.5">
-                            <div className="h-2.5 w-14 bg-white/[0.06]" />
-                            <div className="h-3.5 w-16 bg-white/[0.09]" />
-                          </div>
-                          <div className="space-y-1.5">
-                            <div className="h-2.5 w-20 bg-white/[0.06]" />
-                            <div className="h-3.5 w-16 bg-white/[0.09]" />
-                          </div>
-                          <div className="space-y-1.5">
                             <div className="h-2.5 w-16 bg-white/[0.06]" />
+                            <div className="h-3.5 w-24 bg-white/[0.09]" />
+                          </div>
+                          <div className="space-y-1.5">
+                            <div className="h-2.5 w-24 bg-white/[0.06]" />
                             <div className="h-3.5 w-16 bg-white/[0.09]" />
+                          </div>
+                          <div className="space-y-1.5">
+                            <div className="h-2.5 w-14 bg-white/[0.06]" />
+                            <div className="h-3.5 w-20 bg-white/[0.09]" />
                           </div>
                         </div>
                       </div>
@@ -1360,11 +1362,12 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"
               >
                 {filteredDevices.map((dev, index) => {
-                  const isEmpirical = dev.bmsCalibrationTier === 'empirical';
                   const pollingPair = formatPollingPair(
                     dev.maxPollingHzWireless,
                     dev.maxPollingHzWired
                   );
+                  const shapeSizeText =
+                    formatShapeSize(dev.shape, dev.sizeClass, lang) ?? '—';
                   const imageKey = `${dev.id}:${dev.imageUrl ?? ''}`;
                   const showImage = Boolean(dev.imageUrl) && !failedImages[imageKey];
 
@@ -1388,123 +1391,113 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                         delay: Math.min(index * 0.02, 0.24),
                         ease: EASE_OUT_EXPO,
                       }}
-                      className="group bg-[#111113] hover:bg-[#151518] border border-white/[0.08] hover:border-[#FF5500]/65 transition-[background-color,border-color,transform] duration-150 active:scale-[0.995] flex flex-col justify-between overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+                      className="group relative min-h-[396px] sm:min-h-[412px] bg-[#0D0D10] border border-white/[0.08] hover:border-[#FF5500]/65 transition-[border-color,transform] duration-150 active:scale-[0.995] flex flex-col justify-end overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
                     >
-                      {/* Official Mouse Photo Stage */}
-                      <div className="h-40 w-full bg-[#0D0D10] border-b border-white/[0.06] flex items-center justify-center p-4">
-                        {showImage && dev.imageUrl ? (
-                          <img
-                            src={dev.imageUrl}
-                            alt={dev.displayName}
-                            referrerPolicy="no-referrer"
-                            draggable={false}
-                            onError={() =>
-                              setFailedImages((prev) => ({
-                                ...prev,
-                                [imageKey]: true,
-                              }))
-                            }
-                            className="max-h-full max-w-full object-contain transition-transform duration-300 ease-out group-hover:-translate-y-1"
-                          />
-                        ) : (
-                          <TopDownMouseSilhouette online={true} size="compact" />
-                        )}
+                      {/* Subtle Ambient Stage Glow (no box or divider) */}
+                      <div
+                        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_34%,rgba(255,255,255,0.038),transparent_70%)]"
+                        aria-hidden="true"
+                      />
+
+                      {/* Fixed-Scale Mouse Photo Stage (identical dimensions across all tiles for 1cm = 32px visual comparison) */}
+                      <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
+                        <div className="w-[248px] h-[248px] sm:w-[264px] sm:h-[264px] flex items-center justify-center shrink-0">
+                          {showImage && dev.imageUrl ? (
+                            <img
+                              src={dev.imageUrl}
+                              alt={dev.displayName}
+                              referrerPolicy="no-referrer"
+                              draggable={false}
+                              onError={() =>
+                                setFailedImages((prev) => ({
+                                  ...prev,
+                                  [imageKey]: true,
+                                }))
+                              }
+                              className="w-full h-full object-contain transition-transform duration-200 ease-out group-hover:-translate-y-1.5 drop-shadow-[0_18px_22px_rgba(0,0,0,0.65)]"
+                            />
+                          ) : (
+                            <TopDownMouseSilhouette online={true} size="normal" />
+                          )}
+                        </div>
                       </div>
 
-                      <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                        <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[11px] font-medium tracking-[0.08em] text-[#A1A1AA] uppercase truncate">
-                              {dev.brand}
-                            </span>
-                            {dev.bmsCalibrationTier && (
-                              <span
-                                className={`px-2 py-0.5 text-[10px] font-mono whitespace-nowrap shrink-0 border ${
-                                  isEmpirical
-                                    ? 'border-[#FF5500]/45 bg-[#FF5500]/10 text-[#FF5500]'
-                                    : 'border-white/[0.1] bg-white/[0.02] text-[#8E8E96]'
-                                }`}
-                              >
-                                {isEmpirical
-                                  ? t.webDevices.tierEmpirical
-                                  : t.webDevices.tierSpecBaseline}
-                              </span>
-                            )}
-                          </div>
-
+                      {/* Transparent Foreground Overlay (Model Name + 4 Specs + Variations) */}
+                      <div className="relative z-10 mt-auto pt-[208px] sm:pt-[220px]">
+                        <div className="bg-gradient-to-t from-[#0D0D10] via-[#0D0D10]/78 via-72% to-transparent px-5 pt-7 pb-5 space-y-3">
                           <h2
                             title={dev.displayName}
-                            className="mt-2.5 text-base font-semibold tracking-[-0.015em] text-[#F4F4F6] group-hover:text-white leading-snug truncate transition-colors"
+                            className="text-[15px] sm:text-base font-semibold tracking-[-0.015em] text-[#F4F4F6] group-hover:text-white leading-snug break-words [text-wrap:balance] [text-shadow:0_1px_10px_rgba(13,13,16,0.9)] transition-colors duration-150"
                           >
                             {dev.displayName}
                           </h2>
-                        </div>
 
-                        <div className="space-y-3.5">
-                          <dl className="pt-3.5 border-t border-white/[0.06] grid grid-cols-2 gap-x-4 gap-y-2.5 font-mono tabular-nums">
+                          <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 [text-shadow:0_1px_8px_rgba(13,13,16,0.9)]">
                             <div className="min-w-0">
-                              <dt className="text-[10px] text-[#71717A] uppercase tracking-[0.06em]">
-                                {t.webDevices.specSensor}
+                              <dt className="text-[10px] font-mono text-[#8E8E96] tracking-[0.04em]">
+                                {t.webDevices.specBrand}
                               </dt>
-                              <dd className="mt-0.5 text-xs text-[#E4E4E7] truncate">
-                                {dev.sensor ?? '—'}
+                              <dd
+                                title={dev.brand}
+                                className="mt-0.5 text-xs font-medium text-[#E4E4E7] truncate"
+                              >
+                                {dev.brand || '—'}
                               </dd>
                             </div>
 
                             <div className="min-w-0">
-                              <dt className="text-[10px] text-[#71717A] uppercase tracking-[0.06em]">
-                                {t.webDevices.specMaxDpi}
+                              <dt className="text-[10px] font-mono text-[#8E8E96] tracking-[0.04em]">
+                                {t.webDevices.specShapeSize}
                               </dt>
-                              <dd className="mt-0.5 text-xs text-[#E4E4E7]">
-                                {dev.maxDpi > 0 ? dev.maxDpi.toLocaleString() : '—'}
+                              <dd
+                                title={shapeSizeText}
+                                className="mt-0.5 text-xs font-medium text-[#E4E4E7] truncate"
+                              >
+                                {shapeSizeText}
                               </dd>
                             </div>
 
                             <div className="min-w-0">
-                              <dt className="text-[10px] text-[#71717A] uppercase tracking-[0.06em]">
+                              <dt className="text-[10px] font-mono text-[#8E8E96] tracking-[0.04em]">
                                 {t.webDevices.specPolling}
                               </dt>
-                              <dd className="mt-0.5 text-xs text-[#E4E4E7]">{pollingPair}</dd>
+                              <dd className="mt-0.5 text-xs font-mono tabular-nums text-[#E4E4E7] truncate">
+                                {pollingPair}
+                              </dd>
                             </div>
 
                             <div className="min-w-0">
-                              <dt className="text-[10px] text-[#71717A] uppercase tracking-[0.06em]">
-                                {t.webDevices.specBattery}
+                              <dt className="text-[10px] font-mono text-[#8E8E96] tracking-[0.04em]">
+                                {t.webDevices.specSensor}
                               </dt>
-                              <dd className="mt-0.5 text-xs text-[#E4E4E7]">
-                                {dev.batteryCapacityMah ? `${dev.batteryCapacityMah} mAh` : '—'}
+                              <dd
+                                title={dev.sensor ?? undefined}
+                                className="mt-0.5 text-xs font-mono text-[#E4E4E7] truncate"
+                              >
+                                {dev.sensor ?? '—'}
                               </dd>
                             </div>
                           </dl>
 
-                          <div className="pt-2.5 border-t border-white/[0.06] flex items-center justify-between gap-2">
-                            {dev.variations && dev.variations.length >= 2 ? (
-                              <div className="flex items-center gap-2 min-w-0">
-                                <div
-                                  className="flex items-center -space-x-0.5 shrink-0"
-                                  aria-hidden="true"
-                                >
-                                  {dev.variations.slice(0, 5).map((v) => (
-                                    <span
-                                      key={v.id}
-                                      className="w-2.5 h-2.5 rounded-full border border-[#111113] ring-1 ring-white/20"
-                                      style={{ backgroundColor: v.colorHex || '#52525B' }}
-                                    />
-                                  ))}
-                                </div>
-                                <span className="font-mono tabular-nums text-[11px] text-[#71717A] truncate">
-                                  {t.webDevices.variationsCount(dev.variations.length)}
-                                </span>
+                          {dev.variations && dev.variations.length >= 2 && (
+                            <div className="pt-1 flex items-center gap-2 min-w-0">
+                              <div
+                                className="flex items-center -space-x-0.5 shrink-0"
+                                aria-hidden="true"
+                              >
+                                {dev.variations.slice(0, 5).map((v) => (
+                                  <span
+                                    key={v.id}
+                                    className="w-2.5 h-2.5 rounded-full border border-[#0D0D10] ring-1 ring-white/25"
+                                    style={{ backgroundColor: v.colorHex || '#52525B' }}
+                                  />
+                                ))}
                               </div>
-                            ) : (
-                              <span />
-                            )}
-
-                            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#8E8E96] group-hover:text-[#FF5500] shrink-0 transition-colors">
-                              <span>{t.webDevices.viewSpecs}</span>
-                              <span aria-hidden="true">→</span>
-                            </span>
-                          </div>
+                              <span className="font-mono tabular-nums text-[11px] text-[#A1A1AA] truncate">
+                                {t.webDevices.variationsCount(dev.variations.length)}
+                              </span>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </motion.article>
@@ -2030,6 +2023,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
         displayName={selectedSpecsModal?.device.displayName ?? ''}
         brand={selectedSpecsModal?.device.brand}
         imageUrl={selectedSpecsModal?.device.imageUrl}
+        bmsCalibrationTier={selectedSpecsModal?.device.bmsCalibrationTier}
         spec={selectedSpecsModal?.device}
         variations={selectedSpecsModal?.device.variations}
         initialVariationId={selectedSpecsModal?.initialVariationId}

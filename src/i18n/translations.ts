@@ -988,13 +988,10 @@ export interface Translations {
     emptyDescription: string;
     emptyDatasetTitle: string;
     emptyDatasetDescription: string;
-    tierEmpirical: string;
-    tierSpecBaseline: string;
-    specSensor: string;
-    specMaxDpi: string;
+    specBrand: string;
+    specShapeSize: string;
     specPolling: string;
-    specBattery: string;
-    viewSpecs: string;
+    specSensor: string;
     variationsCount: (count: number) => string;
     requestHeading: string;
     requestBody: string;
@@ -1019,6 +1016,8 @@ export interface Translations {
   };
   hardwareSpecs: {
     modalKicker: string;
+    tierEmpirical: string;
+    tierSpecBaseline: string;
     empty: string;
     variationsTitle: string;
     variationsCount: (count: number) => string;
@@ -2245,13 +2244,10 @@ export const translations: Record<Language, Translations> = {
       emptyDescription: '検索キーワードや絞り込み条件を変更するか、フィルタをリセットしてください。',
       emptyDatasetTitle: '対応デバイス情報がまだ公開されていません',
       emptyDatasetDescription: 'しばらくしてから再度ご確認ください。',
-      tierEmpirical: '実機検証済み',
-      tierSpecBaseline: '公式ドライバ準拠',
+      specBrand: 'メーカー',
+      specShapeSize: '形状 / サイズ感',
+      specPolling: '最大ポーリングレート',
       specSensor: 'センサー',
-      specMaxDpi: '最大 DPI',
-      specPolling: '無線 / 有線 Hz',
-      specBattery: 'バッテリー',
-      viewSpecs: '詳細スペック',
       variationsCount: (count) => `${count} バリエーション`,
       requestHeading: 'お探しのマウスが一覧にない場合',
       requestBody:
@@ -2296,6 +2292,8 @@ export const translations: Record<Language, Translations> = {
     },
     hardwareSpecs: {
       modalKicker: '詳細スペック',
+      tierEmpirical: '実機検証済み',
+      tierSpecBaseline: '公式ドライバ準拠',
       empty: '表示可能なハードウェアスペック情報がありません。',
       variationsTitle: 'カラー / エディション バリエーション',
       variationsCount: (count) => `${count} 件`,
@@ -3520,13 +3518,10 @@ export const translations: Record<Language, Translations> = {
       emptyDescription: 'Try adjusting your search or filter selections, or reset all filters.',
       emptyDatasetTitle: 'No devices published yet',
       emptyDatasetDescription: 'Please check back shortly.',
-      tierEmpirical: 'Verified on Hardware',
-      tierSpecBaseline: 'Spec & Driver Based',
+      specBrand: 'Brand',
+      specShapeSize: 'Shape / Size',
+      specPolling: 'Max Polling Rate',
       specSensor: 'Sensor',
-      specMaxDpi: 'Max DPI',
-      specPolling: '2.4G / Wired Hz',
-      specBattery: 'Battery',
-      viewSpecs: 'View Specs',
       variationsCount: (count) => `${count} Variations`,
       requestHeading: "Don't see your mouse listed?",
       requestBody:
@@ -3571,6 +3566,8 @@ export const translations: Record<Language, Translations> = {
     },
     hardwareSpecs: {
       modalKicker: 'HARDWARE SPECS',
+      tierEmpirical: 'Hardware Verified',
+      tierSpecBaseline: 'Official Driver Baseline',
       empty: 'No detailed hardware specifications available.',
       variationsTitle: 'Color / Edition Variations',
       variationsCount: (count) => `${count} variants`,
