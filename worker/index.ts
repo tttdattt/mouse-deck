@@ -53,12 +53,10 @@ interface LatestReleaseInfo {
 
 const GITHUB_LATEST_API = 'https://api.github.com/repos/tttdattt/mouse-deck/releases/latest';
 const GITHUB_RELEASES_FALLBACK = 'https://github.com/tttdattt/mouse-deck/releases/latest';
-const GITHUB_SPECS_DIR_API = 'https://api.github.com/repos/tttdattt/mouse-deck/contents/specs?ref=main';
-const GITHUB_SPECS_RAW_BASE = 'https://raw.githubusercontent.com/tttdattt/mouse-deck/main/specs/';
 const GITHUB_DEVICES_RAW_FALLBACK =
   'https://raw.githubusercontent.com/tttdattt/mouse-deck/main/public/devices-fallback.json';
 const CACHE_KEY_URL = 'https://mouse-deck.internal/cache/latest-release-v1';
-const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v8';
+const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v9';
 const CACHE_TTL_SECONDS = 300;
 const DEVICES_CACHE_TTL_SECONDS = 600;
 
@@ -148,180 +146,20 @@ async function fetchSupportedDevices(
 
   let payload: SupportedDevicesResponse | null = null;
 
-  // Tier 1: Live GitHub contents/specs API + raw spec JSONs
+  // Tier 1: Bundled edge-local devices-fallback.json (always complete, 0 subrequests, avoids Cloudflare's 50-subrequest limit)
   try {
-    const dirRes = await fetch(GITHUB_SPECS_DIR_API, {
-      headers: {
-        'User-Agent': 'MOUSE-DECK-Web/1.0',
-        Accept: 'application/vnd.github+json',
-      },
-    });
-    if (dirRes.ok) {
-      const entries = (await dirRes.json()) as Array<{ name?: string; type?: string }>;
-      const jsonFiles = entries
-        .filter((e) => e.type === 'file' && typeof e.name === 'string' && e.name.endsWith('.json'))
-        .map((e) => e.name as string);
-
-      let presetsMap: Record<string, Array<{ id?: string; label?: string; officialName?: string; colorHex?: string; imageUrl?: string }>> = {};
-      try {
-        const presetsRes = await env.ASSETS.fetch(
-          new Request('https://mouse-deck.internal/mouse-images/color-presets.json')
-        );
-        if (presetsRes.ok) {
-          presetsMap = (await presetsRes.json()) as typeof presetsMap;
-        }
-      } catch {
-        // Ignore if presets asset is unavailable
-      }
-
-      const fetched = await Promise.all(
-        jsonFiles.map(async (filename): Promise<SupportedDeviceItem | null> => {
-          try {
-            const res = await fetch(`${GITHUB_SPECS_RAW_BASE}${encodeURIComponent(filename)}`, {
-              headers: { 'User-Agent': 'MOUSE-DECK-Web/1.0' },
-            });
-            if (!res.ok) return null;
-            const spec = (await res.json()) as Record<string, unknown>;
-            const id =
-              typeof spec.deviceKind === 'string' && spec.deviceKind.trim()
-                ? spec.deviceKind.trim()
-                : typeof spec.id === 'string' && spec.id.trim()
-                  ? spec.id.trim()
-                  : filename.replace(/\.json$/i, '');
-            const displayName =
-              typeof spec.displayName === 'string' && spec.displayName.trim()
-                ? spec.displayName.trim()
-                : id;
-            const maxDpi =
-              typeof spec.maxDpi === 'number' && Number.isFinite(spec.maxDpi) ? spec.maxDpi : 0;
-            const maxPollingHzWireless =
-              typeof spec.maxPollingHzWireless === 'number' &&
-              Number.isFinite(spec.maxPollingHzWireless)
-                ? spec.maxPollingHzWireless
-                : 1000;
-            const maxPollingHzWired =
-              typeof spec.maxPollingHzWired === 'number' && Number.isFinite(spec.maxPollingHzWired)
-                ? spec.maxPollingHzWired
-                : Array.isArray(spec.wiredPollingRates) && spec.wiredPollingRates.length > 0
-                  ? Math.max(
-                      ...(spec.wiredPollingRates as number[]).filter((n) => typeof n === 'number')
-                    )
-                  : 1000;
-            const batteryCapacityMah =
-              typeof spec.batteryCapacityMah === 'number' &&
-              Number.isFinite(spec.batteryCapacityMah)
-                ? spec.batteryCapacityMah
-                : null;
-            const sensor =
-              typeof spec.sensor === 'string' && spec.sensor.trim().length > 0
-                ? spec.sensor.trim()
-                : null;
-            const bmsCalibrationTier =
-              typeof spec.bmsCalibrationTier === 'string' &&
-              spec.bmsCalibrationTier.trim().length > 0
-                ? spec.bmsCalibrationTier.trim()
-                : 'spec_baseline';
-
-            const strOrNull = (v: unknown): string | null =>
-              typeof v === 'string' && v.trim().length > 0 ? v.trim() : null;
-            const numOrNull = (v: unknown): number | null =>
-              typeof v === 'number' && Number.isFinite(v) ? v : null;
-            const rawDim = spec.dimensionsMm as Record<string, unknown> | undefined;
-            const dimensionsMm: DimensionsMm | null =
-              rawDim &&
-              typeof rawDim.length === 'number' &&
-              typeof rawDim.width === 'number' &&
-              typeof rawDim.height === 'number'
-                ? { length: rawDim.length, width: rawDim.width, height: rawDim.height }
-                : null;
-            const connectivity = Array.isArray(spec.connectivity)
-              ? (spec.connectivity as unknown[]).filter((x): x is string => typeof x === 'string')
-              : ['wired', 'wireless24g'];
-
-            const imageUrl =
-              strOrNull(spec.imageUrl) ?? `/mouse-images/${id}.webp`;
-            const rawEditions =
-              spec.editions && typeof spec.editions === 'object'
-                ? (spec.editions as Record<string, unknown>)
-                : {};
-            const editionKeys = new Set(Object.keys(rawEditions));
-            const variations: DeviceVariationItem[] = Array.isArray(presetsMap[id])
-              ? presetsMap[id].map((v) => ({
-                  id: String(v.id ?? ''),
-                  label: String(v.label ?? ''),
-                  ...(typeof v.officialName === 'string' && v.officialName.trim()
-                    ? { officialName: v.officialName.trim() }
-                    : {}),
-                  colorHex: String(v.colorHex ?? '#8E8E96'),
-                  imageUrl: String(v.imageUrl ?? imageUrl),
-                  autoDetected:
-                    typeof v.id === 'string' &&
-                    v.id.startsWith('eid') &&
-                    editionKeys.has(v.id.slice(3)),
-                }))
-              : [];
-
-            return {
-              id,
-              displayName,
-              brand: inferBrand(id, displayName, spec.brand),
-              imageUrl,
-              variations,
-              sensor,
-              mcu: strOrNull(spec.mcu),
-              maxIps: numOrNull(spec.maxIps),
-              maxAccelG: numOrNull(spec.maxAccelG),
-              mainSwitch: strOrNull(spec.mainSwitch),
-              sideSwitch: strOrNull(spec.sideSwitch),
-              encoder: strOrNull(spec.encoder),
-              weightGrams: numOrNull(spec.weightGrams),
-              weightLabel: strOrNull(spec.weightLabel),
-              dimensionsMm,
-              shape: strOrNull(spec.shape),
-              sizeClass: strOrNull(spec.sizeClass),
-              shellMaterial: strOrNull(spec.shellMaterial),
-              coating: strOrNull(spec.coating),
-              feet: strOrNull(spec.feet),
-              buttonCount: numOrNull(spec.buttonCount),
-              connectivity,
-              supportsBluetooth: Boolean(spec.supportsBluetooth),
-              bluetoothVersion: strOrNull(spec.bluetoothVersion),
-              includedDongle: strOrNull(spec.includedDongle),
-              releaseYear: numOrNull(spec.releaseYear),
-              maxDpi,
-              dpiStep: numOrNull(spec.dpiStep),
-              maxPollingHzWireless,
-              maxPollingHzWired,
-              batteryCapacityMah,
-              officialMaxHours1000Hz: numOrNull(spec.officialMaxHours1000Hz),
-              bmsCalibrationTier,
-            };
-          } catch {
-            return null;
-          }
-        })
-      );
-
-      const devices = fetched
-        .filter((d): d is SupportedDeviceItem => d !== null)
-        .sort((a, b) => {
-          const aEmp = a.bmsCalibrationTier === 'empirical' ? 0 : 1;
-          const bEmp = b.bmsCalibrationTier === 'empirical' ? 0 : 1;
-          if (aEmp !== bEmp) return aEmp - bEmp;
-          const brandCmp = a.brand.localeCompare(b.brand);
-          if (brandCmp !== 0) return brandCmp;
-          return a.displayName.localeCompare(b.displayName);
-        });
-
-      if (devices.length > 0) {
-        payload = { devices, updatedAt: new Date().toISOString() };
+    const assetRes = await env.ASSETS.fetch(new Request('https://assets.local/devices-fallback.json'));
+    if (assetRes.ok) {
+      const parsed = (await assetRes.json()) as SupportedDevicesResponse;
+      if (Array.isArray(parsed.devices) && parsed.devices.length > 0) {
+        payload = parsed;
       }
     }
   } catch {
     // Fall through to Tier 2
   }
 
-  // Tier 2: GitHub raw devices-fallback.json (CDN, no GitHub API rate limit)
+  // Tier 2: GitHub raw devices-fallback.json (single subrequest CDN fallback)
   if (!payload) {
     try {
       const rawRes = await fetch(GITHUB_DEVICES_RAW_FALLBACK, {
@@ -329,21 +167,6 @@ async function fetchSupportedDevices(
       });
       if (rawRes.ok) {
         const parsed = (await rawRes.json()) as SupportedDevicesResponse;
-        if (Array.isArray(parsed.devices) && parsed.devices.length > 0) {
-          payload = parsed;
-        }
-      }
-    } catch {
-      // Fall through to Tier 3
-    }
-  }
-
-  // Tier 3: Bundled edge-local asset fallback (always available, 0ms)
-  if (!payload) {
-    try {
-      const assetRes = await env.ASSETS.fetch(new Request('https://assets.local/devices-fallback.json'));
-      if (assetRes.ok) {
-        const parsed = (await assetRes.json()) as SupportedDevicesResponse;
         if (Array.isArray(parsed.devices) && parsed.devices.length > 0) {
           payload = parsed;
         }
