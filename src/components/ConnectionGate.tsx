@@ -34,6 +34,7 @@ import { useI18n } from '../i18n';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
 import { DeviceSpecsModal, HardwareSpecData } from './HardwareSpecsView';
 import { GalleryCard3D } from './GalleryCard3D';
+import { getBrandLogoPath } from '../utils/brandLogos';
 
 export const CONFIRMED_DEVICES_STORAGE_KEY = 'mouse_deck_confirmed_devices_v1';
 
@@ -280,12 +281,13 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   onScanUnregisteredDevices,
   onRegisterDetectedDevice,
 }) => {
-  const { lang, setLang, t } = useI18n();
+  const { t } = useI18n();
 
   const [isSelecting, setIsSelecting] = useState(false);
   const [openMenuKey, setOpenMenuKey] = useState<string | null>(null);
   const [logoFailed, setLogoFailed] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [failedBrandLogos, setFailedBrandLogos] = useState<Record<string, boolean>>({});
   const [failedPresetThumbs, setFailedPresetThumbs] = useState<Record<string, boolean>>({});
   const [colorPresetsMap, setColorPresetsMap] = useState<Record<string, ColorPresetItem[]>>({});
 
@@ -718,7 +720,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
           data-testid="collection-header-controls"
           className={`flex items-center gap-2 sm:gap-3 shrink-0 ${
             galleryMode
-              ? 'py-3 -my-3 pl-4 -ml-4 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200'
+              ? 'py-3 -my-3 pl-4 -ml-4 opacity-0 hover:opacity-100 has-[:focus-visible]:opacity-100 transition-opacity duration-200'
               : ''
           }`}
         >
@@ -763,31 +765,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               {t.header.backToSite}
             </button>
           )}
-
-          <div
-            role="group"
-            aria-label={t.connectionGate.langSwitchAria}
-            className="inline-flex items-center border border-white/[0.12] text-[11px] font-mono ml-1"
-          >
-            {(['en', 'ja'] as const).map((code) => {
-              const active = lang === code;
-              return (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setLang(code)}
-                  aria-pressed={active}
-                  className={`px-2 py-1 transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
-                    active
-                      ? 'bg-[#FF5500] text-[#111113] font-semibold'
-                      : 'text-[#8E8E96] hover:text-[#F4F4F6]'
-                  }`}
-                >
-                  {code.toUpperCase()}
-                </button>
-              );
-            })}
-          </div>
         </div>
       </header>
 
@@ -814,7 +791,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               data-testid="collection-subtitle"
               className={`text-sm text-[#8E8E96] ${
                 galleryMode
-                  ? 'inline-block py-1 -my-1 pr-6 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200'
+                  ? 'inline-block py-1 -my-1 pr-6 opacity-0 hover:opacity-100 has-[:focus-visible]:opacity-100 transition-opacity duration-200'
                   : ''
               }`}
             >
@@ -932,11 +909,31 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        {brandLabel && (
-                          <span className="font-mono text-[11px] font-medium tracking-[0.14em] uppercase text-[#8E8E96] truncate">
-                            {brandLabel}
-                          </span>
-                        )}
+                        {brandLabel && (() => {
+                          const fullLogoSrc = galleryMode ? getBrandLogoPath(brandLabel, 'full') : null;
+                          const showBrandLogo = Boolean(fullLogoSrc) && !failedBrandLogos[fullLogoSrc!];
+                          if (showBrandLogo && fullLogoSrc) {
+                            return (
+                              <img
+                                src={fullLogoSrc}
+                                alt={brandLabel}
+                                draggable={false}
+                                onError={() =>
+                                  setFailedBrandLogos((prev) => ({
+                                    ...prev,
+                                    [fullLogoSrc]: true,
+                                  }))
+                                }
+                                className="h-3.5 sm:h-4 max-w-[120px] w-auto object-contain opacity-75 group-hover:opacity-95 transition-opacity duration-200 select-none"
+                              />
+                            );
+                          }
+                          return (
+                            <span className="font-mono text-[11px] font-medium tracking-[0.14em] uppercase text-[#8E8E96] truncate">
+                              {brandLabel}
+                            </span>
+                          );
+                        })()}
                         {!galleryMode && device.isFavorite && (
                           <Star
                             aria-label={t.collection.favoriteAria}
@@ -1147,16 +1144,25 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                       <div className="space-y-1.5">
                         {(() => {
                           const { model, edition } = splitDisplayName(device.displayName);
+                          const titleSizeClass = galleryMode
+                            ? isCompactGrid
+                              ? 'text-xl'
+                              : 'text-2xl'
+                            : isCompactGrid
+                              ? 'text-base'
+                              : 'text-lg';
                           return (
                             <h2
                               title={device.displayName}
-                              className={`${
-                                isCompactGrid ? 'text-base' : 'text-lg'
-                              } font-semibold tracking-[-0.02em] leading-snug text-[#F4F4F6] group-hover:text-white transition-colors whitespace-normal break-words`}
+                              className={`${titleSizeClass} font-semibold tracking-[-0.02em] leading-snug text-[#F4F4F6] group-hover:text-white transition-colors whitespace-normal break-words`}
                             >
                               <span className="block">{model}</span>
                               {edition && (
-                                <span className="block mt-0.5 text-xs font-medium tracking-[-0.005em] text-[#A1A1AA] group-hover:text-[#D4D4D8] transition-colors">
+                                <span
+                                  className={`block mt-0.5 ${
+                                    galleryMode ? 'text-sm' : 'text-xs'
+                                  } font-medium tracking-[-0.005em] text-[#A1A1AA] group-hover:text-[#D4D4D8] transition-colors`}
+                                >
                                   {edition}
                                 </span>
                               )}
@@ -1218,7 +1224,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
           <span
             className={`font-mono tabular-nums text-[11px] text-[#52525B] ${
               galleryMode
-                ? 'px-3 py-2 -mr-3 -mb-2 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200'
+                ? 'px-3 py-2 -mr-3 -mb-2 opacity-0 hover:opacity-100 has-[:focus-visible]:opacity-100 transition-opacity duration-200'
                 : ''
             }`}
           >
@@ -1230,7 +1236,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
       {/* Bottom-Left Secret Hover Toggle for Gallery Mode */}
       {onUpdateSettings && (
         <div
-          className="fixed bottom-2 left-2 z-40 p-2 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200"
+          className="fixed bottom-2 left-2 z-40 p-2 opacity-0 hover:opacity-100 has-[:focus-visible]:opacity-100 transition-opacity duration-200"
           data-testid="collection-gallery-mode-secret-zone"
         >
           <button
@@ -1238,7 +1244,10 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             data-testid="collection-gallery-mode-secret-btn"
             aria-pressed={galleryMode}
             aria-label={t.collection.galleryModeToggleAria}
-            onClick={() => onUpdateSettings({ collectionGalleryMode: !galleryMode })}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              onUpdateSettings({ collectionGalleryMode: !galleryMode });
+            }}
             className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium border bg-[#141417]/95 shadow-lg transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none ${
               galleryMode
                 ? 'border-white/50 text-[#F4F4F6] hover:border-white'

@@ -274,6 +274,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   const [lightboxPan, setLightboxPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isLightboxPanning, setIsLightboxPanning] = useState<boolean>(false);
   const [copiedDiscord, setCopiedDiscord] = useState<boolean>(false);
+  const [heroLogoFailed, setHeroLogoFailed] = useState<boolean>(false);
   const discordTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
   const carouselViewportRef = useRef<HTMLDivElement | null>(null);
@@ -941,83 +942,84 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
       data-testid="web-landing-page"
       className="min-h-screen w-full bg-[#111113] text-[#F4F4F6] flex flex-col selection:bg-[#FF5500]/30 selection:text-white"
     >
-      {/* Top Bar */}
-      <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm">
-        <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-2.5 select-none">
-            <span className="w-2 h-2 bg-[#FF5500] shrink-0" aria-hidden="true" />
-            <span className="font-mono text-sm font-bold tracking-[0.2em] text-[#F4F4F6] uppercase">
-              MOUSE DECK
-            </span>
-          </div>
-
-          <div className="flex items-center gap-5 sm:gap-6 shrink-0">
-            <a
-              href={devicesHref}
-              data-testid="landing-nav-devices"
-              onClick={handleDevicesClick}
-              className="text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
-            >
-              {t.webLanding.navDevices}
-            </a>
-
-            <div
-              role="group"
-              aria-label={t.webLanding.langSwitchAria}
-              className="inline-flex items-center border border-white/[0.08] bg-[#18181B] p-0.5 shrink-0"
-            >
-              {LANG_OPTIONS.map((opt) => {
-                const active = lang === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => handleChangeLang(opt.value)}
-                    className={`relative px-2.5 py-1 text-[11px] font-mono tracking-wide transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
-                      active ? 'text-[#F4F4F6]' : 'text-[#8E8E96] hover:text-[#D4D4D8]'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="landing-lang-active"
-                        transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                        className="absolute inset-0 bg-white/[0.08]"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="relative z-10">{opt.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </header>
-
       <main className="flex-1 w-full">
         {/* Hero Section */}
-        <section className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 pt-14 lg:pt-20 pb-16 lg:pb-20">
+        <section className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 pt-8 sm:pt-10 lg:pt-12 pb-16 lg:pb-20">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-            className="max-w-[920px]"
           >
-            <div className="font-mono text-[11px] tracking-[0.2em] text-[#FF5500] uppercase">
-              {t.webLanding.heroKicker}
+            {/* Integrated Top Row: Hero Kicker + Supported Devices Link & Language Switch */}
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="font-mono text-[11px] tracking-[0.2em] text-[#FF5500] uppercase">
+                {t.webLanding.heroKicker}
+              </div>
+
+              <div className="flex items-center gap-5 sm:gap-6 shrink-0">
+                <a
+                  href={devicesHref}
+                  data-testid="landing-nav-devices"
+                  onClick={handleDevicesClick}
+                  className="text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                >
+                  {t.webLanding.navDevices}
+                </a>
+
+                <div
+                  role="group"
+                  aria-label={t.webLanding.langSwitchAria}
+                  className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wide shrink-0"
+                >
+                  {LANG_OPTIONS.map((opt, idx) => {
+                    const active = lang === opt.value;
+                    return (
+                      <React.Fragment key={opt.value}>
+                        {idx > 0 && (
+                          <span className="text-white/25 select-none" aria-hidden="true">
+                            /
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => handleChangeLang(opt.value)}
+                          className={`px-0.5 py-0.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
+                            active
+                              ? 'text-[#F4F4F6] font-medium'
+                              : 'text-[#71717A] hover:text-[#D4D4D8]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
-            <h1 className="mt-4 text-4xl sm:text-6xl font-bold tracking-[-0.03em] leading-[1.04] text-[#F4F4F6]">
-              {t.webLanding.heroTitle}
-            </h1>
+            <div className="max-w-[920px]">
+              <h1 className="mt-5 sm:mt-6 inline-flex items-center gap-3.5 sm:gap-5 text-4xl sm:text-6xl font-bold tracking-[-0.03em] leading-[1.04] text-[#F4F4F6]">
+                <span>{t.webLanding.heroTitle}</span>
+                {!heroLogoFailed && (
+                  <img
+                    src="/apple-touch-icon.png"
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    onError={() => setHeroLogoFailed(true)}
+                    className="w-10 h-10 sm:w-14 sm:h-14 object-contain shrink-0 rounded-xl select-none"
+                  />
+                )}
+              </h1>
 
-            <p className="mt-5 text-sm sm:text-base text-[#A1A1AA] max-w-[62ch] leading-relaxed">
-              {t.webLanding.heroSub}
-            </p>
+              <p className="mt-5 text-sm sm:text-base text-[#A1A1AA] max-w-[62ch] leading-relaxed">
+                {t.webLanding.heroSub}
+              </p>
 
-            {/* Primary & Secondary CTAs */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              {/* Primary & Secondary CTAs */}
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <a
                 href={DOWNLOAD_LATEST_URL}
                 data-testid="landing-download-cta"
@@ -1084,6 +1086,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                 ·
               </span>
               <span>{t.webLanding.metaOs}</span>
+            </div>
             </div>
           </motion.div>
 
