@@ -324,7 +324,7 @@ export default {
           status: 200,
           headers: {
             'Content-Type': 'application/json; charset=utf-8',
-            'Cache-Control': `public, max-age=${DEVICES_CACHE_TTL_SECONDS}`,
+            'Cache-Control': 'no-cache, must-revalidate',
           },
         })
       );
