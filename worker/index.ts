@@ -25,6 +25,8 @@ interface CloudflareRequestCf {
 interface Env {
   DB?: D1DatabaseBinding;
   WEB3FORMS_ACCESS_KEY?: string;
+  CONTACT_GAS_URL?: string;
+  CONTACT_GAS_SECRET?: string;
   ASSETS: {
     fetch(request: Request): Promise<Response>;
   };
@@ -469,13 +471,141 @@ async function recordDownloadEvent(
   },
 };
 
-const CONTACT_CATEGORY_LABELS: Record<string, string> = {
-  bug: '不具合報告 / Bug Report',
-  feature: '機能要望 / Feature Request',
-  device: '対応マウスリクエスト / Device Request',
-  legal: '規約・プライバシー / Terms & Privacy',
-  other: 'その他 / Other',
+const CONTACT_CATEGORY_LABELS_JA: Record<string, string> = {
+  bug: '不具合報告',
+  feature: '機能要望',
+  device: '対応デバイスの追加要望',
+  legal: '規約・プライバシー',
+  other: 'その他',
 };
+
+const CONTACT_CATEGORY_LABELS_EN: Record<string, string> = {
+  bug: 'Bug Report',
+  feature: 'Feature Request',
+  device: 'Device Support Request',
+  legal: 'Terms & Privacy',
+  other: 'Other',
+};
+
+function buildContactEmails(params: {
+  lang: string;
+  category: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  diagnostics: string;
+}): {
+  adminSubject: string;
+  adminBody: string;
+  userSubject: string;
+  userBody: string;
+} {
+  const isEn = params.lang.startsWith('en');
+  const categoryLabel = isEn
+    ? (CONTACT_CATEGORY_LABELS_EN[params.category] ?? 'Other')
+    : (CONTACT_CATEGORY_LABELS_JA[params.category] ?? 'その他');
+
+  if (isEn) {
+    const adminSubject = params.subject
+      ? `[MOUSE DECK] ${categoryLabel}: ${params.subject}`
+      : `[MOUSE DECK] ${categoryLabel}${params.name ? ` — ${params.name}` : ''}`;
+
+    const adminLines = [
+      ...(params.name ? [`Name: ${params.name}`] : []),
+      `Email: ${params.email}`,
+      `Category: ${categoryLabel}`,
+      ...(params.subject ? [`Subject: ${params.subject}`] : []),
+      '',
+      'Message:',
+      params.message,
+    ];
+    if (params.diagnostics) {
+      adminLines.push('', '--- Diagnostics ---', params.diagnostics);
+    }
+
+    const greeting = params.name ? `Hi ${params.name},` : 'Hi there,';
+    const userLines = [
+      greeting,
+      '',
+      'Thank you for contacting MOUSE DECK.',
+      'We have received your inquiry with the details below.',
+      '',
+      'We typically review and reply in order within 48 hours.',
+      '',
+      '----------------------------------------',
+      `Category: ${categoryLabel}`,
+      ...(params.subject ? [`Subject: ${params.subject}`] : []),
+      'Message:',
+      params.message,
+      '----------------------------------------',
+      '',
+      '* This is an automated confirmation email.',
+      '* If you have any additional details to share, you can reply directly to this email.',
+      '* If you did not submit this inquiry, please disregard this message.',
+      '',
+      '--',
+      'MOUSE DECK',
+      'https://mouse-deck.dr3ko.workers.dev',
+    ];
+
+    return {
+      adminSubject,
+      adminBody: adminLines.join('\n'),
+      userSubject: '[MOUSE DECK] We have received your inquiry',
+      userBody: userLines.join('\n'),
+    };
+  }
+
+  // Japanese
+  const adminSubject = params.subject
+    ? `[MOUSE DECK] ${categoryLabel}：${params.subject}`
+    : `[MOUSE DECK] ${categoryLabel}${params.name ? `（${params.name}）` : ''}`;
+
+  const adminLines = [
+    ...(params.name ? [`お名前：${params.name}`] : []),
+    `メールアドレス：${params.email}`,
+    `カテゴリ：${categoryLabel}`,
+    ...(params.subject ? [`件名：${params.subject}`] : []),
+    '',
+    'お問い合わせ内容：',
+    params.message,
+  ];
+  if (params.diagnostics) {
+    adminLines.push('', '--- 診断情報 ---', params.diagnostics);
+  }
+
+  const userLines = [
+    ...(params.name ? [`${params.name} 様`, ''] : []),
+    'MOUSE DECK へお問い合わせいただきありがとうございます。',
+    '以下の内容でお問い合わせを受け付けました。',
+    '',
+    '内容を確認のうえ、通常48時間以内に順次ご返信いたします。',
+    '今しばらくお待ちくださいますようお願いいたします。',
+    '',
+    '────────────────────────',
+    `カテゴリ：${categoryLabel}`,
+    ...(params.subject ? [`件名：${params.subject}`] : []),
+    'お問い合わせ内容：',
+    params.message,
+    '────────────────────────',
+    '',
+    '※ このメールは自動送信されています。',
+    '※ 追加でお伝えしたいことがある場合は、このままご返信いただけます。',
+    '※ お心当たりのない場合は、お手数ですが本メールを破棄してください。',
+    '',
+    '--',
+    'MOUSE DECK',
+    'https://mouse-deck.dr3ko.workers.dev',
+  ];
+
+  return {
+    adminSubject,
+    adminBody: adminLines.join('\n'),
+    userSubject: '[MOUSE DECK] お問い合わせを受け付けました',
+    userBody: userLines.join('\n'),
+  };
+}
 
 async function sha256ShortHex(input: string): Promise<string> {
   const bytes = new TextEncoder().encode(input);
@@ -554,7 +684,7 @@ async function handleContactRequest(env: Env, request: Request): Promise<Respons
     .trim()
     .toLowerCase()
     .slice(0, 40);
-  const category = CONTACT_CATEGORY_LABELS[categoryRaw] ? categoryRaw : 'other';
+  const category = CONTACT_CATEGORY_LABELS_JA[categoryRaw] ? categoryRaw : 'other';
   const message = (typeof body.message === 'string' ? body.message : '').trim();
   const diagnostics = (typeof body.diagnostics === 'string' ? body.diagnostics : '')
     .trim()
@@ -618,27 +748,54 @@ async function handleContactRequest(env: Env, request: Request): Promise<Respons
     }
   }
 
-  let deliveredEmail = false;
-  const accessKey = env.WEB3FORMS_ACCESS_KEY?.trim();
-  if (accessKey) {
-    const categoryLabel = CONTACT_CATEGORY_LABELS[category] ?? category;
-    const bodyParts = [
-      `Category: ${categoryLabel}`,
-      ...(subject ? [`Subject: ${subject}`] : []),
-      `From: ${name || '(Not specified)'} <${email}>`,
-      `Source: ${source.toUpperCase()} | Language: ${lang} | Country: ${country}`,
-      `Sent At (UTC): ${nowIso}`,
-      '----------------------------------------',
-      message,
-    ];
-    if (diagnostics) {
-      bodyParts.push('', '--- Diagnostics ---', diagnostics);
-    }
-    const formattedBody = bodyParts.join('\n');
-    const mailSubject = subject
-      ? `[MOUSE DECK] ${categoryLabel}: ${subject}`
-      : `[MOUSE DECK] ${categoryLabel}${name ? ` — ${name}` : ''}`;
+  const emails = buildContactEmails({
+    lang,
+    category,
+    name,
+    email,
+    subject,
+    message,
+    diagnostics,
+  });
 
+  let deliveredEmail = false;
+  const gasUrl = env.CONTACT_GAS_URL?.trim();
+  const gasSecret = env.CONTACT_GAS_SECRET?.trim();
+  const accessKey = env.WEB3FORMS_ACCESS_KEY?.trim();
+  const hasEmailProvider = Boolean((gasUrl && gasSecret) || accessKey);
+
+  if (gasUrl && gasSecret) {
+    try {
+      const res = await fetch(gasUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          secret: gasSecret,
+          adminSubject: emails.adminSubject,
+          adminBody: emails.adminBody,
+          replyTo: email,
+          userEmail: email,
+          userSubject: emails.userSubject,
+          userBody: emails.userBody,
+        }),
+      });
+      if (res.ok) {
+        const text = await res.text();
+        try {
+          const data = JSON.parse(text) as { ok?: boolean };
+          deliveredEmail = Boolean(data?.ok);
+        } catch {
+          deliveredEmail = false;
+        }
+      }
+    } catch {
+      deliveredEmail = false;
+    }
+  } else if (accessKey) {
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
@@ -648,12 +805,12 @@ async function handleContactRequest(env: Env, request: Request): Promise<Respons
         },
         body: JSON.stringify({
           access_key: accessKey,
-          from_name: 'MOUSE DECK Contact Form',
-          subject: mailSubject,
+          from_name: 'MOUSE DECK',
+          subject: emails.adminSubject,
           name: name || 'Anonymous',
           email,
           replyto: email,
-          message: formattedBody,
+          message: emails.adminBody,
         }),
       });
       if (res.ok) {
@@ -696,14 +853,14 @@ async function handleContactRequest(env: Env, request: Request): Promise<Respons
     }
   }
 
-  if (accessKey && !deliveredEmail) {
+  if (hasEmailProvider && !deliveredEmail) {
     return jsonError(
       502,
       'delivery_failed',
       'Failed to send email notification. Please try again or email mousedeck.app@gmail.com directly.'
     );
   }
-  if (!accessKey && !savedToDb) {
+  if (!hasEmailProvider && !savedToDb) {
     return jsonError(500, 'storage_unavailable', 'Contact service is temporarily unavailable.');
   }
 
