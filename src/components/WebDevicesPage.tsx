@@ -1393,12 +1393,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                       }}
                       className="group relative min-h-[396px] sm:min-h-[412px] bg-[#0D0D10] border border-white/[0.08] hover:border-[#FF5500]/65 transition-[border-color,transform] duration-150 active:scale-[0.995] flex flex-col justify-end overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
                     >
-                      {/* Subtle Ambient Stage Glow (no box or divider) */}
-                      <div
-                        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_34%,rgba(255,255,255,0.038),transparent_70%)]"
-                        aria-hidden="true"
-                      />
-
                       {/* Fixed-Scale Mouse Photo Stage (identical dimensions across all tiles for 1cm = 32px visual comparison) */}
                       <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
                         <div className="w-[248px] h-[248px] sm:w-[264px] sm:h-[264px] flex items-center justify-center shrink-0">

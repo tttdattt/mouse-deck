@@ -34,6 +34,10 @@ import {
   hasCompletedOnboarding,
   markOnboardingCompleted,
 } from './components/WelcomeModal';
+import {
+  LanguageWelcomeModal,
+  hasSelectedInitialLanguage,
+} from './components/LanguageWelcomeModal';
 import { UserGuideModal } from './components/UserGuideModal';
 import { UpdateCompletedModal } from './components/UpdateCompletedModal';
 import {
@@ -207,6 +211,9 @@ export default function App() {
   const [isReturningToCollection, setIsReturningToCollection] = useState<boolean>(false);
   const [showAppDevicesScreen, setShowAppDevicesScreen] = useState<boolean>(false);
 
+  const [showLanguageWelcomeModal, setShowLanguageWelcomeModal] = useState<boolean>(
+    () => isTauri && !hasSelectedInitialLanguage()
+  );
   const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(
     () => isTauri && !hasCompletedOnboarding()
   );
@@ -1176,6 +1183,23 @@ export default function App() {
     [isTauri]
   );
 
+  const handleSelectInitialLanguage = useCallback(
+    (nextLang: Language) => {
+      setLang(nextLang);
+      handleUpdateSettings({ language: nextLang });
+    },
+    [setLang, handleUpdateSettings]
+  );
+
+  const handleConfirmInitialLanguage = useCallback(
+    (nextLang: Language) => {
+      setLang(nextLang);
+      handleUpdateSettings({ language: nextLang });
+      setShowLanguageWelcomeModal(false);
+    },
+    [setLang, handleUpdateSettings]
+  );
+
   const handleFactoryReset = useCallback(async () => {
     if (isTauri && !isHydratedRef.current) return;
 
@@ -1613,6 +1637,7 @@ export default function App() {
               onOpenUpdateModal={handleOpenUpdateModal}
               onOpenSupportedDevices={() => setShowAppDevicesScreen(true)}
               onNavigateLanding={isWebDemo ? navigateToWebLanding : undefined}
+              onUpdateSettings={handleUpdateSettings}
               onSelectDevice={handleSelectCollectionDevice}
               onRescan={handleRescanCollection}
               onSetFavorite={handleSetFavoriteDevice}
@@ -1770,9 +1795,20 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      <LanguageWelcomeModal
+        open={
+          showLanguageWelcomeModal &&
+          !isWebLanding &&
+          !showInitialHydrationLoading
+        }
+        onSelectLanguage={handleSelectInitialLanguage}
+        onConfirm={handleConfirmInitialLanguage}
+      />
+
       <WelcomeModal
         open={
           showWelcomeModal &&
+          !showLanguageWelcomeModal &&
           !isWebLanding &&
           !showInitialHydrationLoading &&
           !showConnectionGate
@@ -1795,6 +1831,7 @@ export default function App() {
       <UpdateCompletedModal
         open={
           Boolean(postUpdateTransition) &&
+          !showLanguageWelcomeModal &&
           !isWebLanding &&
           !showInitialHydrationLoading &&
           !showConnectionGate &&

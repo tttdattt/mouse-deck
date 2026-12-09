@@ -4,8 +4,11 @@ import {
   ArrowLeft,
   Check,
   ChevronRight,
+  Eye,
+  EyeOff,
   Image as ImageIcon,
   Info,
+  LayoutGrid,
   MoreVertical,
   Palette,
   Plus,
@@ -30,6 +33,7 @@ import { APP_VERSION, mouseApi } from '../services/mouseApi';
 import { useI18n } from '../i18n';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
 import { DeviceSpecsModal, HardwareSpecData } from './HardwareSpecsView';
+import { GalleryCard3D } from './GalleryCard3D';
 
 export const CONFIRMED_DEVICES_STORAGE_KEY = 'mouse_deck_confirmed_devices_v1';
 
@@ -78,6 +82,7 @@ export interface ConnectionGateProps {
   onOpenUpdateModal?: () => void;
   onOpenSupportedDevices?: () => void;
   onNavigateLanding?: () => void;
+  onUpdateSettings?: (patch: Partial<DeviceSettings>) => void;
   onSelectDevice: (deviceKind: string) => Promise<void>;
   onRescan?: () => Promise<void>;
   onSetFavorite: (deviceKind: string | null) => Promise<void>;
@@ -265,6 +270,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   onOpenUpdateModal,
   onOpenSupportedDevices,
   onNavigateLanding,
+  onUpdateSettings,
   onSelectDevice,
   onSetFavorite,
   onRemoveDevice,
@@ -278,6 +284,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
 
   const [isSelecting, setIsSelecting] = useState(false);
   const [openMenuKey, setOpenMenuKey] = useState<string | null>(null);
+  const [logoFailed, setLogoFailed] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [failedPresetThumbs, setFailedPresetThumbs] = useState<Record<string, boolean>>({});
   const [colorPresetsMap, setColorPresetsMap] = useState<Record<string, ColorPresetItem[]>>({});
@@ -326,9 +333,15 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
 
   const grayOffline = settings.collectionGrayOffline !== false;
   const hideOffline = settings.collectionHideOffline === true;
+  const galleryMode = settings.collectionGalleryMode === true;
+
+  useEffect(() => {
+    if (galleryMode) {
+      setOpenMenuKey(null);
+    }
+  }, [galleryMode]);
 
   const allDevices = snapshot.devices ?? [];
-  const onlineCount = useMemo(() => allDevices.filter((d) => d.online).length, [allDevices]);
 
   const visibleDevices = useMemo(() => {
     const filtered = hideOffline ? allDevices.filter((d) => d.online) : allDevices;
@@ -595,13 +608,13 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   const isSingleHero = count === 1;
   const isCompactGrid = count >= 6;
   const gridClass = isSingleHero
-    ? 'grid-cols-1 max-w-[356px] mx-auto w-full'
+    ? 'grid-cols-1 max-w-[420px] mx-auto w-full'
     : count === 2
-      ? 'grid-cols-1 sm:grid-cols-2 max-w-[740px] mx-auto w-full gap-5'
+      ? 'grid-cols-1 sm:grid-cols-2 max-w-[820px] mx-auto w-full gap-5'
       : count <= 3
-        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-[1120px] mx-auto w-full gap-5'
+        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-[1200px] mx-auto w-full gap-5'
         : count <= 5
-          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-[1120px] mx-auto w-full gap-4'
+          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-[1200px] mx-auto w-full gap-4'
           : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 w-full gap-4';
 
   const formatModeShort = (
@@ -677,29 +690,38 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
     >
       {/* Top Bar */}
       <header className="w-full h-16 px-6 md:px-10 border-b border-white/[0.08] flex items-center justify-between gap-4 shrink-0">
-        <div className="flex items-center gap-4 min-w-0">
-          <div className="flex items-center gap-2.5 shrink-0">
-            <span className="inline-block w-2 h-2 bg-[#FF5500]" aria-hidden="true" />
-            <span className="font-mono text-xs font-semibold tracking-[0.18em] text-[#F4F4F6] uppercase select-none">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            {!logoFailed ? (
+              <img
+                src="/apple-touch-icon.png"
+                alt={t.connectionGate.brand}
+                draggable={false}
+                onError={() => setLogoFailed(true)}
+                className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0 select-none"
+              />
+            ) : (
+              <span
+                className="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 bg-[#FF5500]/15 border border-[#FF5500]/50 text-[#FF5500] font-mono text-xs font-bold shrink-0 select-none"
+                aria-hidden="true"
+              >
+                M
+              </span>
+            )}
+            <span className="font-mono text-base sm:text-lg font-bold tracking-[0.14em] text-[#F4F4F6] uppercase select-none">
               {t.connectionGate.brand}
             </span>
           </div>
-
-          {allDevices.length > 1 && (
-            <>
-              <span className="h-4 w-px bg-white/[0.12] hidden sm:inline-block" aria-hidden="true" />
-
-              <span
-                data-testid="collection-online-count"
-                className="hidden sm:inline-block font-mono tabular-nums text-xs text-[#8E8E96]"
-              >
-                {t.collection.onlineCount(onlineCount, allDevices.length)}
-              </span>
-            </>
-          )}
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div
+          data-testid="collection-header-controls"
+          className={`flex items-center gap-2 sm:gap-3 shrink-0 ${
+            galleryMode
+              ? 'py-3 -my-3 pl-4 -ml-4 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200'
+              : ''
+          }`}
+        >
           <AnimatePresence initial={false}>
             {hasUpdateAvailable && (
               <motion.button
@@ -780,10 +802,24 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
       <main className="flex-1 w-full px-6 md:px-10 py-8 md:py-10 flex flex-col">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div className="space-y-1.5">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F6]">
-              {t.collection.title}
+            <h1 className="flex items-center gap-3 text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-[#F4F4F6]">
+              <LayoutGrid
+                className="w-6 h-6 sm:w-7 sm:h-7 text-[#FF5500] shrink-0"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>{t.collection.title}</span>
             </h1>
-            <p className="text-sm text-[#8E8E96]">{t.collection.subtitle}</p>
+            <p
+              data-testid="collection-subtitle"
+              className={`text-sm text-[#8E8E96] ${
+                galleryMode
+                  ? 'inline-block py-1 -my-1 pr-6 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200'
+                  : ''
+              }`}
+            >
+              {t.collection.subtitle}
+            </p>
           </div>
         </div>
 
@@ -862,289 +898,314 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               );
 
               return (
-                <motion.div
-                  key={cardKey}
-                  data-testid={`collection-card-${device.deviceKind}`}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.22,
-                    delay: Math.min(index * 0.035, 0.2),
-                    ease: EASE_OUT_EXPO,
-                  }}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => handleCardClick(device)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleCardClick(device);
-                    }
-                  }}
-                  className={`group relative flex flex-col justify-between bg-[#18181B] border transition-[border-color,background-color,opacity,filter,transform] duration-200 cursor-pointer select-none focus-visible:outline-none focus-visible:border-[#FF5500] ${
-                    device.online
-                      ? 'border-white/[0.09] hover:border-[#FF5500]/75 hover:bg-[#1C1C20]'
-                      : 'border-white/[0.06] hover:border-white/20'
-                  } ${applyOfflineMute ? 'grayscale opacity-55 hover:opacity-80' : ''}`}
-                >
-                  {/* Card Top Row: Brand + Favorite + Info Specs + Overflow Menu */}
-                  <div
-                    className={`flex items-center justify-between gap-2 ${
-                      isCompactGrid ? 'px-4 pt-3.5' : 'px-5 pt-4'
-                    }`}
+                <GalleryCard3D key={cardKey} enabled={galleryMode}>
+                  <motion.div
+                    data-testid={`collection-card-${device.deviceKind}`}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.22,
+                      delay: Math.min(index * 0.035, 0.2),
+                      ease: EASE_OUT_EXPO,
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleCardClick(device)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleCardClick(device);
+                      }
+                    }}
+                    className={`group relative h-full flex flex-col justify-between bg-[#18181B] border transition-[border-color,background-color,opacity,filter,transform] duration-200 cursor-pointer select-none focus-visible:outline-none ${
+                      galleryMode
+                        ? 'border-white/[0.08] hover:border-white/80 hover:bg-[#1B1B1F] focus-visible:border-white'
+                        : device.online
+                          ? 'border-white/[0.09] hover:border-[#FF5500]/75 hover:bg-[#1C1C20] focus-visible:border-[#FF5500]'
+                          : 'border-white/[0.06] hover:border-white/20 focus-visible:border-[#FF5500]'
+                    } ${applyOfflineMute ? 'grayscale opacity-55 hover:opacity-80' : ''}`}
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      {brandLabel && (
-                        <span className="font-mono text-[11px] font-medium tracking-[0.14em] uppercase text-[#8E8E96] truncate">
-                          {brandLabel}
-                        </span>
-                      )}
-                      {device.isFavorite && (
-                        <Star
-                          aria-label={t.collection.favoriteAria}
-                          className="w-3.5 h-3.5 shrink-0 text-[#FF5500] fill-[#FF5500]"
-                          strokeWidth={1.75}
-                        />
-                      )}
-                      {device.isActive && device.online && (
-                        <span className="font-mono text-[10px] tracking-wider uppercase text-[#FF5500] shrink-0">
-                          · {t.collection.activeLabel}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Top-right action: ⋮ menu */}
-                    <div className="flex items-center shrink-0" onClick={(e) => e.stopPropagation()}>
-                      <div
-                        className="relative shrink-0"
-                        ref={isMenuOpen ? menuContainerRef : undefined}
-                      >
-                        <button
-                          type="button"
-                          data-testid={`collection-menu-btn-${device.deviceKind}`}
-                          aria-label={t.collection.menuAria(device.displayName)}
-                          aria-expanded={isMenuOpen}
-                          aria-haspopup="menu"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setOpenMenuKey((prev) => (prev === cardKey ? null : cardKey));
-                          }}
-                          className="p-1.5 -mr-1.5 text-[#71717A] hover:text-[#F4F4F6] active:scale-[0.94] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
-                        >
-                          <MoreVertical className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-                        </button>
-
-                        <AnimatePresence>
-                          {isMenuOpen && (
-                            <motion.div
-                              role="menu"
-                              data-testid={`collection-menu-${device.deviceKind}`}
-                              initial={{ opacity: 0, scale: 0.96, y: -4 }}
-                              animate={{ opacity: 1, scale: 1, y: 0 }}
-                              exit={{ opacity: 0, scale: 0.96, y: -4 }}
-                              transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                              style={{ transformOrigin: 'top right' }}
-                              className="absolute right-0 top-full mt-1 z-30 w-56 bg-[#141417] border border-white/[0.14] py-1 shadow-2xl"
-                            >
-                              <button
-                                type="button"
-                                role="menuitem"
-                                data-testid={`collection-specs-menu-item-${device.deviceKind}`}
-                                onClick={() => {
-                                  setOpenMenuKey(null);
-                                  setSpecsModalTarget(
-                                    buildSpecsTargetFromCollectionDevice(device, colorPresetsMap)
-                                  );
-                                }}
-                                className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
-                              >
-                                <Info className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />
-                                <span>{t.collection.menuViewSpecs}</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setOpenMenuKey(null);
-                                  void onSetFavorite(device.isFavorite ? null : device.deviceKind);
-                                }}
-                                className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
-                              >
-                                <Star
-                                  className={`w-3.5 h-3.5 shrink-0 ${
-                                    device.isFavorite ? 'text-[#FF5500] fill-[#FF5500]' : ''
-                                  }`}
-                                  strokeWidth={1.75}
-                                />
-                                <span>
-                                  {device.isFavorite
-                                    ? t.collection.menuUnsetFavorite
-                                    : t.collection.menuSetFavorite}
-                                </span>
-                              </button>
-
-                              {showPresetOption && (
-                                <button
-                                  type="button"
-                                  role="menuitem"
-                                  data-testid={`collection-preset-menu-item-${device.deviceKind}`}
-                                  onClick={() => {
-                                    setOpenMenuKey(null);
-                                    setPresetSearch('');
-                                    setPresetPickerDeviceKey(cardKey);
-                                  }}
-                                  className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
-                                >
-                                  <Palette className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />
-                                  <span>{t.collection.menuChooseColorPreset}</span>
-                                </button>
-                              )}
-
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setOpenMenuKey(null);
-                                  void onPickImage(device.deviceKind);
-                                }}
-                                className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
-                              >
-                                <ImageIcon className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />
-                                <span>{t.collection.menuChangeImage}</span>
-                              </button>
-
-                              {hasResettableImage && (
-                                <button
-                                  type="button"
-                                  role="menuitem"
-                                  onClick={() => {
-                                    setOpenMenuKey(null);
-                                    void handleResetDeviceImage(device);
-                                  }}
-                                  className="w-full px-3.5 py-2 text-left text-xs text-[#A1A1AA] hover:bg-white/[0.06] hover:text-[#F4F4F6] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
-                                >
-                                  <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                                  <span>{t.collection.menuResetImage}</span>
-                                </button>
-                              )}
-
-                              <div className="my-1 border-t border-white/[0.08]" />
-
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setOpenMenuKey(null);
-                                  setConfirmRemoveDevice(device);
-                                }}
-                                className="w-full px-3.5 py-2 text-left text-xs text-[#F87171] hover:bg-[#EF4444]/10 flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                                <span>{t.collection.menuRemove}</span>
-                              </button>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
+                    {/* Card Top Row: Brand (+ Favorite + Active + Overflow Menu when not in Gallery Mode) */}
+                    <div
+                      className={`flex items-center justify-between gap-2 ${
+                        isCompactGrid ? 'px-4 pt-3.5' : 'px-5 pt-4'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        {brandLabel && (
+                          <span className="font-mono text-[11px] font-medium tracking-[0.14em] uppercase text-[#8E8E96] truncate">
+                            {brandLabel}
+                          </span>
+                        )}
+                        {!galleryMode && device.isFavorite && (
+                          <Star
+                            aria-label={t.collection.favoriteAria}
+                            className="w-3.5 h-3.5 shrink-0 text-[#FF5500] fill-[#FF5500]"
+                            strokeWidth={1.75}
+                          />
+                        )}
+                        {!galleryMode && device.isActive && device.online && (
+                          <span className="font-mono text-[10px] tracking-wider uppercase text-[#FF5500] shrink-0">
+                            · {t.collection.activeLabel}
+                          </span>
+                        )}
                       </div>
-                    </div>
-                  </div>
 
-                  {/* Center Mouse Visual Stage */}
-                  <div
-                    className={`flex items-center justify-center ${
-                      isSingleHero
-                        ? 'h-64 sm:h-72 px-6 py-6'
-                        : isCompactGrid
-                          ? 'h-40 sm:h-44 px-4 py-3.5'
-                          : count === 2
-                            ? 'h-56 sm:h-64 px-5 py-5'
-                            : count <= 3
-                              ? 'h-52 sm:h-60 px-5 py-5'
-                              : 'h-48 sm:h-52 px-4 py-4'
-                    }`}
-                  >
-                    {showImage && imageSrc ? (
-                      <img
-                        src={imageSrc}
-                        alt={device.displayName}
-                        referrerPolicy="no-referrer"
-                        draggable={false}
-                        onError={() =>
-                          setFailedImages((prev) => ({
-                            ...prev,
-                            [imageKey]: true,
-                          }))
-                        }
-                        className="max-h-full max-w-full object-contain transition-transform duration-300 ease-out group-hover:-translate-y-1"
-                      />
-                    ) : (
-                      <TopDownMouseSilhouette
-                        online={device.online}
-                        size={isSingleHero ? 'hero' : isCompactGrid ? 'compact' : 'normal'}
-                      />
-                    )}
-                  </div>
-
-                  {/* Bottom Telemetry & Identity Footer */}
-                  <div className={`${isCompactGrid ? 'px-4 pb-4' : 'px-5 pb-5'} space-y-3`}>
-                    <div className="space-y-1.5">
-                      {(() => {
-                        const { model, edition } = splitDisplayName(device.displayName);
-                        return (
-                          <h2
-                            title={device.displayName}
-                            className={`${
-                              isCompactGrid ? 'text-base' : 'text-lg'
-                            } font-semibold tracking-[-0.02em] leading-snug text-[#F4F4F6] group-hover:text-white transition-colors whitespace-normal break-words`}
+                      {/* Top-right action: ⋮ menu (hidden in Gallery Mode) */}
+                      {!galleryMode && (
+                        <div className="flex items-center shrink-0" onClick={(e) => e.stopPropagation()}>
+                          <div
+                            className="relative shrink-0"
+                            ref={isMenuOpen ? menuContainerRef : undefined}
                           >
-                            <span className="block">{model}</span>
-                            {edition && (
-                              <span className="block mt-0.5 text-xs font-medium tracking-[-0.005em] text-[#A1A1AA] group-hover:text-[#D4D4D8] transition-colors">
-                                {edition}
-                              </span>
-                            )}
-                          </h2>
-                        );
-                      })()}
+                            <button
+                              type="button"
+                              data-testid={`collection-menu-btn-${device.deviceKind}`}
+                              aria-label={t.collection.menuAria(device.displayName)}
+                              aria-expanded={isMenuOpen}
+                              aria-haspopup="menu"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setOpenMenuKey((prev) => (prev === cardKey ? null : cardKey));
+                              }}
+                              className="p-1.5 -mr-1.5 text-[#71717A] hover:text-[#F4F4F6] active:scale-[0.94] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                            >
+                              <MoreVertical className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                            </button>
 
-                      <div className="flex items-center justify-between gap-3 text-xs">
-                        <span className={`inline-flex items-center gap-1.5 min-w-0 truncate ${status.textClass}`}>
-                          {status.charging ? (
-                            <Zap className="w-3 h-3 shrink-0 text-[#FF5500] fill-[#FF5500]" strokeWidth={2} />
-                          ) : (
-                            <span
-                              className={`w-1.5 h-1.5 shrink-0 ${status.dotClass}`}
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="truncate">{status.label}</span>
-                        </span>
+                            <AnimatePresence>
+                              {isMenuOpen && (
+                                <motion.div
+                                  role="menu"
+                                  data-testid={`collection-menu-${device.deviceKind}`}
+                                  initial={{ opacity: 0, scale: 0.96, y: -4 }}
+                                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                                  exit={{ opacity: 0, scale: 0.96, y: -4 }}
+                                  transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                                  style={{ transformOrigin: 'top right' }}
+                                  className="absolute right-0 top-full mt-1 z-30 w-56 bg-[#141417] border border-white/[0.14] py-1 shadow-2xl"
+                                >
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    data-testid={`collection-specs-menu-item-${device.deviceKind}`}
+                                    onClick={() => {
+                                      setOpenMenuKey(null);
+                                      setSpecsModalTarget(
+                                        buildSpecsTargetFromCollectionDevice(device, colorPresetsMap)
+                                      );
+                                    }}
+                                    className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
+                                  >
+                                    <Info className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />
+                                    <span>{t.collection.menuViewSpecs}</span>
+                                  </button>
 
-                        <span
-                          className={`font-mono tabular-nums font-medium shrink-0 ${
-                            batteryPct !== null && device.online
-                              ? 'text-[#F4F4F6]'
-                              : 'text-[#71717A]'
-                          }`}
-                        >
-                          {batteryPct !== null ? `${batteryPct}%` : t.collection.batteryUnknown}
-                        </span>
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenMenuKey(null);
+                                      void onSetFavorite(device.isFavorite ? null : device.deviceKind);
+                                    }}
+                                    className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
+                                  >
+                                    <Star
+                                      className={`w-3.5 h-3.5 shrink-0 ${
+                                        device.isFavorite ? 'text-[#FF5500] fill-[#FF5500]' : ''
+                                      }`}
+                                      strokeWidth={1.75}
+                                    />
+                                    <span>
+                                      {device.isFavorite
+                                        ? t.collection.menuUnsetFavorite
+                                        : t.collection.menuSetFavorite}
+                                    </span>
+                                  </button>
+
+                                  {showPresetOption && (
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      data-testid={`collection-preset-menu-item-${device.deviceKind}`}
+                                      onClick={() => {
+                                        setOpenMenuKey(null);
+                                        setPresetSearch('');
+                                        setPresetPickerDeviceKey(cardKey);
+                                      }}
+                                      className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
+                                    >
+                                      <Palette className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />
+                                      <span>{t.collection.menuChooseColorPreset}</span>
+                                    </button>
+                                  )}
+
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenMenuKey(null);
+                                      void onPickImage(device.deviceKind);
+                                    }}
+                                    className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
+                                  >
+                                    <ImageIcon className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />
+                                    <span>{t.collection.menuChangeImage}</span>
+                                  </button>
+
+                                  {hasResettableImage && (
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      onClick={() => {
+                                        setOpenMenuKey(null);
+                                        void handleResetDeviceImage(device);
+                                      }}
+                                      className="w-full px-3.5 py-2 text-left text-xs text-[#A1A1AA] hover:bg-white/[0.06] hover:text-[#F4F4F6] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
+                                    >
+                                      <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                                      <span>{t.collection.menuResetImage}</span>
+                                    </button>
+                                  )}
+
+                                  <div className="my-1 border-t border-white/[0.08]" />
+
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenMenuKey(null);
+                                      setConfirmRemoveDevice(device);
+                                    }}
+                                    className="w-full px-3.5 py-2 text-left text-xs text-[#F87171] hover:bg-[#EF4444]/10 flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                                    <span>{t.collection.menuRemove}</span>
+                                  </button>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Center Mouse Visual Stage (Enlarged across all card densities) */}
+                    <div
+                      className={`flex items-center justify-center ${
+                        isSingleHero
+                          ? 'h-80 sm:h-[384px] px-3 py-2'
+                          : isCompactGrid
+                            ? 'h-56 sm:h-64 px-2 py-2'
+                            : count === 2
+                              ? 'h-72 sm:h-[336px] px-3 py-2'
+                              : count <= 3
+                                ? 'h-64 sm:h-[304px] px-3 py-2'
+                                : 'h-60 sm:h-[272px] px-2.5 py-2'
+                      }`}
+                    >
+                      <div
+                        className="w-full h-full flex items-center justify-center will-change-transform"
+                        style={
+                          galleryMode
+                            ? {
+                                transform:
+                                  'translate3d(var(--gallery-px, 0px), var(--gallery-py, 0px), 24px)',
+                              }
+                            : undefined
+                        }
+                      >
+                        {showImage && imageSrc ? (
+                          <img
+                            src={imageSrc}
+                            alt={device.displayName}
+                            referrerPolicy="no-referrer"
+                            draggable={false}
+                            onError={() =>
+                              setFailedImages((prev) => ({
+                                ...prev,
+                                [imageKey]: true,
+                              }))
+                            }
+                            className={`max-h-full max-w-full object-contain transition-transform duration-300 ease-out ${
+                              galleryMode
+                                ? 'drop-shadow-[0_22px_28px_rgba(0,0,0,0.7)]'
+                                : 'group-hover:-translate-y-1'
+                            }`}
+                          />
+                        ) : (
+                          <TopDownMouseSilhouette
+                            online={device.online}
+                            size={isSingleHero ? 'hero' : isCompactGrid ? 'compact' : 'normal'}
+                          />
+                        )}
                       </div>
                     </div>
 
-                    {/* Precision Battery Bar */}
-                    <div className="w-full h-[2px] bg-white/[0.08] overflow-hidden">
-                      <div
-                        className="h-full transition-[width,background-color] duration-300 ease-out"
-                        style={{
-                          width: `${batteryPct !== null ? batteryPct : 0}%`,
-                          backgroundColor: barColor,
-                        }}
-                      />
+                    {/* Bottom Telemetry & Identity Footer */}
+                    <div className={`${isCompactGrid ? 'px-4 pb-4' : 'px-5 pb-5'} space-y-3`}>
+                      <div className="space-y-1.5">
+                        {(() => {
+                          const { model, edition } = splitDisplayName(device.displayName);
+                          return (
+                            <h2
+                              title={device.displayName}
+                              className={`${
+                                isCompactGrid ? 'text-base' : 'text-lg'
+                              } font-semibold tracking-[-0.02em] leading-snug text-[#F4F4F6] group-hover:text-white transition-colors whitespace-normal break-words`}
+                            >
+                              <span className="block">{model}</span>
+                              {edition && (
+                                <span className="block mt-0.5 text-xs font-medium tracking-[-0.005em] text-[#A1A1AA] group-hover:text-[#D4D4D8] transition-colors">
+                                  {edition}
+                                </span>
+                              )}
+                            </h2>
+                          );
+                        })()}
+
+                        {!galleryMode && (
+                          <div className="flex items-center justify-between gap-3 text-xs">
+                            <span className={`inline-flex items-center gap-1.5 min-w-0 truncate ${status.textClass}`}>
+                              {status.charging ? (
+                                <Zap className="w-3 h-3 shrink-0 text-[#FF5500] fill-[#FF5500]" strokeWidth={2} />
+                              ) : (
+                                <span
+                                  className={`w-1.5 h-1.5 shrink-0 ${status.dotClass}`}
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <span className="truncate">{status.label}</span>
+                            </span>
+
+                            <span
+                              className={`font-mono tabular-nums font-medium shrink-0 ${
+                                batteryPct !== null && device.online
+                                  ? 'text-[#F4F4F6]'
+                                  : 'text-[#71717A]'
+                              }`}
+                            >
+                              {batteryPct !== null ? `${batteryPct}%` : t.collection.batteryUnknown}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Precision Battery Bar (hidden in Gallery Mode) */}
+                      {!galleryMode && (
+                        <div className="w-full h-[2px] bg-white/[0.08] overflow-hidden">
+                          <div
+                            className="h-full transition-[width,background-color] duration-300 ease-out"
+                            style={{
+                              width: `${batteryPct !== null ? batteryPct : 0}%`,
+                              backgroundColor: barColor,
+                            }}
+                          />
+                        </div>
+                      )}
                     </div>
-                  </div>
-                </motion.div>
+                  </motion.div>
+                </GalleryCard3D>
               );
             })}
           </div>
@@ -1154,11 +1215,45 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
           data-testid="collection-version-footer"
           className="mt-auto pt-4 flex justify-end select-none"
         >
-          <span className="font-mono tabular-nums text-[11px] text-[#52525B]">
+          <span
+            className={`font-mono tabular-nums text-[11px] text-[#52525B] ${
+              galleryMode
+                ? 'px-3 py-2 -mr-3 -mb-2 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200'
+                : ''
+            }`}
+          >
             MOUSE DECK v{APP_VERSION.replace(/^v/i, '')}
           </span>
         </div>
       </main>
+
+      {/* Bottom-Left Secret Hover Toggle for Gallery Mode */}
+      {onUpdateSettings && (
+        <div
+          className="fixed bottom-2 left-2 z-40 p-2 opacity-0 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200"
+          data-testid="collection-gallery-mode-secret-zone"
+        >
+          <button
+            type="button"
+            data-testid="collection-gallery-mode-secret-btn"
+            aria-pressed={galleryMode}
+            aria-label={t.collection.galleryModeToggleAria}
+            onClick={() => onUpdateSettings({ collectionGalleryMode: !galleryMode })}
+            className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium border bg-[#141417]/95 shadow-lg transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none ${
+              galleryMode
+                ? 'border-white/50 text-[#F4F4F6] hover:border-white'
+                : 'border-white/[0.14] text-[#A1A1AA] hover:border-[#FF5500] hover:text-[#F4F4F6]'
+            }`}
+          >
+            {galleryMode ? (
+              <EyeOff className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+            ) : (
+              <Eye className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+            )}
+            <span>{galleryMode ? t.collection.galleryModeOn : t.collection.galleryModeOff}</span>
+          </button>
+        </div>
+      )}
 
       {/* Online Switch Confirmation Modal */}
       <AnimatePresence>

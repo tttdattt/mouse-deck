@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { DeviceKind, MouseSpec } from '../types/mouse';
 import { resolveDeviceSpec } from '../services/mouseApi';
@@ -37,7 +37,6 @@ const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 interface WelcomeCopy {
   title: string;
-  langSwitchAria: string;
   highlights: Array<{
     key: 'device' | 'bms-tooltips' | 'tray-taskbar';
     title: string;
@@ -97,7 +96,6 @@ function buildWelcomeCopy(
 
   return {
     title: w.title,
-    langSwitchAria: w.langSwitchAria,
     highlights: [
       deviceHighlight,
       {
@@ -236,12 +234,6 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
   isDisconnected = false,
 }) => {
   const { lang: appLang } = useI18n();
-  const [modalLang, setModalLang] = useState<Language>(() => appLang);
-
-  // Sync modal display language to current app language whenever app language changes or modal reopens
-  useEffect(() => {
-    setModalLang(appLang);
-  }, [open, appLang]);
 
   useEffect(() => {
     if (!open) return;
@@ -262,7 +254,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
         )
       : null;
 
-  const copy = buildWelcomeCopy(modalLang, resolvedSpec, isDisconnected);
+  const copy = buildWelcomeCopy(appLang, resolvedSpec, isDisconnected);
 
   return (
     <AnimatePresence>
@@ -284,89 +276,34 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
             transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
             className="w-full max-w-[540px] bg-[#141417] border border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden"
           >
-            {/* Header: Single-language title + modal-only English / 日本語 segmented toggle */}
+            {/* Header */}
             <div className="px-6 py-5 border-b border-white/[0.08] flex items-center justify-between gap-4">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.h2
-                  key={`welcome-title-${modalLang}`}
-                  id="welcome-modal-title"
-                  initial={{ opacity: 0, y: 3 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -3 }}
-                  transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
-                  className="text-lg font-semibold tracking-tight text-[#F4F4F6] leading-tight"
-                >
-                  {copy.title}
-                </motion.h2>
-              </AnimatePresence>
-
-              <div
-                role="radiogroup"
-                aria-label={copy.langSwitchAria}
-                className="inline-flex items-center border border-white/15 bg-[#111113] p-0.5 shrink-0"
+              <h2
+                id="welcome-modal-title"
+                className="text-lg font-semibold tracking-tight text-[#F4F4F6] leading-tight"
               >
-                {(
-                  [
-                    { code: 'en', label: 'English' },
-                    { code: 'ja', label: '日本語' },
-                  ] as const
-                ).map((option) => {
-                  const selected = modalLang === option.code;
-                  return (
-                    <button
-                      key={option.code}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => setModalLang(option.code)}
-                      className={`relative px-3 py-1 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
-                        selected
-                          ? 'text-[#111113]'
-                          : 'text-[#8E8E96] hover:text-[#F4F4F6]'
-                      }`}
-                    >
-                      {selected && (
-                        <motion.span
-                          layoutId="welcome-lang-segment"
-                          transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                          className="absolute inset-0 bg-[#FF5500]"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span className="relative z-10">{option.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+                {copy.title}
+              </h2>
             </div>
 
             {/* Body: 3 compact single-language points separated by crisp 1px rules */}
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={`welcome-body-${modalLang}`}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.15, ease: EASE_OUT_EXPO }}
-                className="px-6 py-2 divide-y divide-white/[0.07]"
-              >
-                {copy.highlights.map((item) => (
-                  <div key={item.key} className="py-4 flex items-start gap-4">
-                    <div className="mt-0.5 w-9 h-9 border border-white/10 bg-white/[0.02] flex items-center justify-center shrink-0">
-                      {HIGHLIGHT_ICONS[item.key]}
-                    </div>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <h3 className="text-sm font-medium text-[#F4F4F6]">
-                        {item.title}
-                      </h3>
-                      <p className="text-xs text-[#A1A1AA] leading-relaxed">
-                        {item.body}
-                      </p>
-                    </div>
+            <div className="px-6 py-2 divide-y divide-white/[0.07]">
+              {copy.highlights.map((item) => (
+                <div key={item.key} className="py-4 flex items-start gap-4">
+                  <div className="mt-0.5 w-9 h-9 border border-white/10 bg-white/[0.02] flex items-center justify-center shrink-0">
+                    {HIGHLIGHT_ICONS[item.key]}
                   </div>
-                ))}
-              </motion.div>
-            </AnimatePresence>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <h3 className="text-sm font-medium text-[#F4F4F6]">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                      {item.body}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
 
             {/* Footer: Settings language & Quick Guide note + Open Full Guide + single-language CTA */}
             <div className="px-6 py-4 border-t border-white/[0.08] bg-[#111113]/60 space-y-3.5">
@@ -377,7 +314,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
                 {onOpenFullGuide ? (
                   <button
                     type="button"
-                    onClick={() => onOpenFullGuide(modalLang)}
+                    onClick={() => onOpenFullGuide(appLang)}
                     className="text-xs text-[#D4D4D8] hover:text-[#FF5500] underline underline-offset-4 decoration-white/25 hover:decoration-[#FF5500] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                   >
                     {copy.openFullGuide} →

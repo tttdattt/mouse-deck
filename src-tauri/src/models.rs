@@ -412,6 +412,8 @@ pub struct DeviceSettings {
     #[serde(default)]
     pub collection_hide_offline: bool,
     #[serde(default)]
+    pub collection_gallery_mode: bool,
+    #[serde(default)]
     pub overlay: Option<OverlayConfig>,
     pub mouse_fw_version: String,
     pub dongle_fw_version: String,
@@ -442,6 +444,7 @@ impl Default for DeviceSettings {
             startup_behavior: default_startup_behavior(),
             collection_gray_offline: true,
             collection_hide_offline: false,
+            collection_gallery_mode: false,
             overlay: Some(OverlayConfig::default()),
             mouse_fw_version: "0.0.0.0".to_string(),
             dongle_fw_version: "0.0.0.0".to_string(),

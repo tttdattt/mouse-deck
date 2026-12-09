@@ -386,6 +386,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const currentStartupBehavior: StartupBehavior = settings.startupBehavior ?? 'last_active';
   const collectionGrayOfflineEnabled = settings.collectionGrayOffline !== false;
   const collectionHideOfflineEnabled = settings.collectionHideOffline === true;
+  const collectionGalleryModeEnabled = settings.collectionGalleryMode === true;
 
   return (
     <section className="py-10 xl:py-12 space-y-12 xl:space-y-14">
@@ -1184,6 +1185,29 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onUpdateSettings({ collectionHideOffline: !collectionHideOfflineEnabled })
               }
               testId="collection-hide-offline-switch"
+            />
+          </div>
+
+          {/* 閲覧モード */}
+          <div className="py-5 flex items-center justify-between gap-8">
+            <div className="flex items-center gap-2">
+              <span className="text-base font-medium text-[#F4F4F6]">
+                {t.settings.collectionGalleryModeTitle}
+              </span>
+              <HelpTooltip
+                text={t.settings.help.collectionGalleryMode}
+                label={t.settings.collectionGalleryModeTitle}
+              />
+            </div>
+            <SwitchControl
+              checked={collectionGalleryModeEnabled}
+              label={t.settings.collectionGalleryModeTitle}
+              onLabel={t.common.on}
+              offLabel={t.common.off}
+              onToggle={() =>
+                onUpdateSettings({ collectionGalleryMode: !collectionGalleryModeEnabled })
+              }
+              testId="collection-gallery-mode-switch"
             />
           </div>
         </div>
