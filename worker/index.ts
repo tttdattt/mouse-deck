@@ -9,6 +9,7 @@ interface CloudflareCacheStorage {
 interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
   run(): Promise<unknown>;
+  first<T = Record<string, unknown>>(): Promise<T | null>;
 }
 
 interface D1DatabaseBinding {
@@ -23,6 +24,7 @@ interface CloudflareRequestCf {
 
 interface Env {
   DB?: D1DatabaseBinding;
+  WEB3FORMS_ACCESS_KEY?: string;
   ASSETS: {
     fetch(request: Request): Promise<Response>;
   };
@@ -441,6 +443,10 @@ async function recordDownloadEvent(
   }
 }
 
+    if (url.pathname === '/api/contact') {
+      return withSecurityHeaders(await handleContactRequest(env, request));
+    }
+
     if (url.pathname === '/api/download/latest') {
       const info = await fetchLatestRelease(ctx);
       if (request.method === 'GET') {
@@ -462,3 +468,223 @@ async function recordDownloadEvent(
     return withSecurityHeaders(assetRes);
   },
 };
+
+const CONTACT_CATEGORY_LABELS: Record<string, string> = {
+  bug: '不具合報告 / Bug Report',
+  feature: '機能要望 / Feature Request',
+  device: '対応マウスリクエスト / Device Request',
+  legal: '規約・プライバシー / Terms & Privacy',
+  other: 'その他 / Other',
+};
+
+async function sha256ShortHex(input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .slice(0, 8)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function jsonError(status: number, code: string, message: string): Response {
+  return new Response(JSON.stringify({ ok: false, code, error: message }), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
+async function handleContactRequest(env: Env, request: Request): Promise<Response> {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        Allow: 'POST, OPTIONS',
+        'Cache-Control': 'no-store',
+      },
+    });
+  }
+
+  if (request.method !== 'POST') {
+    return jsonError(405, 'method_not_allowed', 'Method not allowed');
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    const raw = await request.text();
+    if (raw.length > 20_000) {
+      return jsonError(413, 'payload_too_large', 'Message payload is too large.');
+    }
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return jsonError(400, 'invalid_json', 'Invalid request body.');
+    }
+    body = parsed as Record<string, unknown>;
+  } catch {
+    return jsonError(400, 'invalid_json', 'Invalid JSON body.');
+  }
+
+  // Silent honeypot check for spam bots
+  const honeypot = typeof body.website === 'string' ? body.website.trim() : '';
+  if (honeypot.length > 0) {
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+      },
+    });
+  }
+
+  const name = (typeof body.name === 'string' ? body.name : '').trim().slice(0, 100);
+  const email = (typeof body.email === 'string' ? body.email : '').trim().slice(0, 200);
+  const categoryRaw = (typeof body.category === 'string' ? body.category : 'other')
+    .trim()
+    .toLowerCase()
+    .slice(0, 40);
+  const category = CONTACT_CATEGORY_LABELS[categoryRaw] ? categoryRaw : 'other';
+  const message = (typeof body.message === 'string' ? body.message : '').trim();
+  const lang = (typeof body.lang === 'string' ? body.lang : 'ja').trim().toLowerCase().slice(0, 10) || 'ja';
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return jsonError(400, 'invalid_email', 'Please enter a valid email address.');
+  }
+  if (message.length < 5) {
+    return jsonError(400, 'message_too_short', 'Please enter at least 5 characters.');
+  }
+  if (message.length > 5000) {
+    return jsonError(400, 'message_too_long', 'Message must be 5000 characters or fewer.');
+  }
+
+  const cf = (request as Request & { cf?: CloudflareRequestCf }).cf;
+  const country = (cf?.country ?? 'unknown').slice(0, 16);
+  const clientIp =
+    request.headers.get('cf-connecting-ip') ??
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    'unknown';
+  const ipHash = await sha256ShortHex(`mouse-deck-contact:${clientIp}`);
+  const nowIso = new Date().toISOString();
+
+  // Ensure table & check per-IP rate limit (max 5 submissions per 10 minutes)
+  if (env.DB) {
+    try {
+      await env.DB.prepare(
+        `CREATE TABLE IF NOT EXISTS contact_messages (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          received_at TEXT NOT NULL,
+          ip_hash TEXT NOT NULL,
+          name TEXT NOT NULL,
+          email TEXT NOT NULL,
+          category TEXT NOT NULL,
+          message TEXT NOT NULL,
+          lang TEXT NOT NULL,
+          country TEXT NOT NULL,
+          delivered_email INTEGER NOT NULL DEFAULT 0
+        )`
+      ).run();
+
+      const tenMinAgoIso = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      const rateRow = await env.DB.prepare(
+        `SELECT COUNT(*) AS cnt FROM contact_messages WHERE ip_hash = ? AND received_at >= ?`
+      )
+        .bind(ipHash, tenMinAgoIso)
+        .first<{ cnt?: number }>();
+
+      if (typeof rateRow?.cnt === 'number' && rateRow.cnt >= 5) {
+        return jsonError(
+          429,
+          'rate_limited',
+          'Too many submissions. Please wait a few minutes and try again.'
+        );
+      }
+    } catch {
+      // Continue even if D1 rate check fails
+    }
+  }
+
+  let deliveredEmail = false;
+  const accessKey = env.WEB3FORMS_ACCESS_KEY?.trim();
+  if (accessKey) {
+    const categoryLabel = CONTACT_CATEGORY_LABELS[category] ?? category;
+    const formattedBody = [
+      `Category: ${categoryLabel}`,
+      `From: ${name || '(Not specified)'} <${email}>`,
+      `Language: ${lang} | Country: ${country}`,
+      `Sent At (UTC): ${nowIso}`,
+      '----------------------------------------',
+      message,
+    ].join('\n');
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          from_name: 'MOUSE DECK Contact Form',
+          subject: `[MOUSE DECK] ${categoryLabel}${name ? ` — ${name}` : ''}`,
+          name: name || 'Anonymous',
+          email,
+          replyto: email,
+          message: formattedBody,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { success?: boolean };
+        deliveredEmail = Boolean(data?.success);
+      }
+    } catch {
+      deliveredEmail = false;
+    }
+  }
+
+  let savedToDb = false;
+  if (env.DB) {
+    try {
+      await env.DB.prepare(
+        `INSERT INTO contact_messages (
+          received_at, ip_hash, name, email, category, message, lang, country, delivered_email
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+        .bind(
+          nowIso,
+          ipHash,
+          name || 'Anonymous',
+          email,
+          category,
+          message,
+          lang,
+          country,
+          deliveredEmail ? 1 : 0
+        )
+        .run();
+      savedToDb = true;
+    } catch {
+      savedToDb = false;
+    }
+  }
+
+  if (accessKey && !deliveredEmail) {
+    return jsonError(
+      502,
+      'delivery_failed',
+      'Failed to send email notification. Please try again or email mousedeck.app@gmail.com directly.'
+    );
+  }
+  if (!accessKey && !savedToDb) {
+    return jsonError(500, 'storage_unavailable', 'Contact service is temporarily unavailable.');
+  }
+
+  return new Response(JSON.stringify({ ok: true }), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+    },
+  });
+}
