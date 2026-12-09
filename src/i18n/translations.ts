@@ -1010,9 +1010,7 @@ export interface Translations {
     specPolling: string;
     specSensor: string;
     variationsCount: (count: number) => string;
-    requestHeading: string;
-    requestBody: string;
-    downloadWindowsBtn: string;
+    footerRequestHint: string;
   };
   webAbout: {
     kicker: string;
@@ -2431,10 +2429,7 @@ export const translations: Record<Language, Translations> = {
       specPolling: '最大ポーリングレート',
       specSensor: 'センサー',
       variationsCount: (count) => `${count} バリエーション`,
-      requestHeading: 'お探しのマウスが一覧にない場合',
-      requestBody:
-        '未対応の機種でも、X または Discord からご連絡いただければ対応リクエストを受け付けています。',
-      downloadWindowsBtn: 'Windows 版をダウンロード',
+      footerRequestHint: 'お探しのマウスがない場合は →',
     },
     webAbout: {
       kicker: 'ABOUT',
@@ -3931,10 +3926,7 @@ export const translations: Record<Language, Translations> = {
       specPolling: 'Max Polling Rate',
       specSensor: 'Sensor',
       variationsCount: (count) => `${count} Variations`,
-      requestHeading: "Don't see your mouse listed?",
-      requestBody:
-        'You can request support for additional mice anytime via X or Discord.',
-      downloadWindowsBtn: 'Download for Windows',
+      footerRequestHint: 'Missing a mouse? →',
     },
     webAbout: {
       kicker: 'ABOUT',
