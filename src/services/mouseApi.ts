@@ -46,7 +46,7 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.8.15';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.9.0';
 
 export interface AppUpdateInfo {
   available: boolean;
@@ -614,6 +614,7 @@ export function getInitialHubState(): MouseHubState {
       startupBehavior: 'last_active',
       collectionGrayOffline: true,
       collectionHideOffline: false,
+      collectionGalleryMode: false,
       overlay: getDefaultOverlayConfig(),
     },
   };
@@ -1056,6 +1057,10 @@ export const mouseApi = {
               collectionHideOffline: boolOrDefault(
                 parsed.settings?.collectionHideOffline,
                 defaults.settings.collectionHideOffline ?? false
+              ),
+              collectionGalleryMode: boolOrDefault(
+                parsed.settings?.collectionGalleryMode,
+                defaults.settings.collectionGalleryMode ?? false
               ),
               overlay: normalizeOverlayConfig(parsed.settings?.overlay),
             },

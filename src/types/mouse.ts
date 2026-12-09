@@ -323,6 +323,8 @@ export interface DeviceSettings {
   startupBehavior?: StartupBehavior; // default: 'last_active'
   collectionGrayOffline?: boolean; // default: true
   collectionHideOffline?: boolean; // default: false
+  collectionGalleryMode?: boolean; // default: false
+  language?: 'ja' | 'en';
   overlay?: OverlayConfig;
 }
 
@@ -343,16 +345,19 @@ export interface MouseTelemetry {
   remainingHoursActive?: number | null;  // 連続ゲーム操作時の推定残り時間 (例: 12.6)
   currentDrawMa?: number | null;         // リアルタイム推定消費電流 mA (例: 6.24)
   sensorPowerState?: string | null;      // 例: "RUN 8K·20K" | "RUN" | "REST1" | "SLEEP"
+  batteryHealthPct?: number | null;      // バッテリー寿命 SOH % (例: 98.4, 未学習時は null)
+  batteryHealthStatus?: 'Uncalibrated' | 'Provisional' | 'Calibrated' | null;
   estimatedCapacityMah?: number | null;  // 推定実効容量 mAh (例: 285)
+  internalResistanceMohm?: number | null;// 推定内部抵抗 mΩ (例: 205)
   equivalentCycles?: number | null;      // 等価充電サイクル回数 (例: 14.2)
   bmsConfidence?: 'Calibrating' | 'Locked' | 'Low' | null;
-  todayUsageSeconds?: number | null;     // 今日の使用時間（秒）
-  todayBatteryDrainPct?: number | null;  // 今日のバッテリー消費量（%）
   estimatedChargeMinutes?: number | null;         // 満タン 100% までの残り時間・分単位
   estimatedChargeMinutesToTarget?: number | null; // 任意設定した目標%までの残り時間・分単位。到達済みは 0
   chargeStatus?: 'Inactive' | 'Calibrating' | 'Estimating' | 'Finishing' | 'Done' | 'Paused' | null;
   chargePauseReason?: 'Contradiction' | 'NotCharging' | 'Suspended' | 'Stalled' | null;
   chargeConfidencePct?: number | null;
+  todayUsageSeconds?: number | null;    // 今日の累計マウス使用時間（秒）
+  todayBatteryDrainPct?: number | null; // 今日の放電によるバッテリー消費量（%）
 }
 
 export interface BmsBandInfo {
@@ -401,11 +406,11 @@ export interface MouseHubState {
 export interface ColorPresetItem {
   id: string;
   label: string;
-  officialName?: string;
-  eid?: number | null;
   colorHex: string;
   imageUrl: string;
   autoDetected?: boolean;
+  officialName?: string;
+  eid?: number | null;
 }
 
 export interface CollectionDeviceView {

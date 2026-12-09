@@ -2099,6 +2099,7 @@ pub async fn update_device_settings(
         };
         guard.collection_gray_offline = settings.collection_gray_offline;
         guard.collection_hide_offline = settings.collection_hide_offline;
+        guard.collection_gallery_mode = settings.collection_gallery_mode;
         // Preserve guard.anon_id and guard.language (managed exclusively in Rust so omitting
         // them in frontend DeviceSettings never overwrites the persisted values).
         if let Some(ov) = settings.overlay {

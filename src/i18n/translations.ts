@@ -130,6 +130,9 @@ export interface Translations {
     allHiddenSub: string;
     emptyTitle: string;
     emptySub: string;
+    galleryModeOn: string;
+    galleryModeOff: string;
+    galleryModeToggleAria: string;
     returnConfirmDialog: {
       kicker: string;
       title: string;
@@ -563,6 +566,7 @@ export interface Translations {
     };
     collectionGrayOfflineTitle: string;
     collectionHideOfflineTitle: string;
+    collectionGalleryModeTitle: string;
     backToCollectionTitle: string;
     backToCollectionDesc: string;
     backToCollectionButton: string;
@@ -665,6 +669,7 @@ export interface Translations {
       startupBehavior: string;
       collectionGrayOffline: string;
       collectionHideOffline: string;
+      collectionGalleryMode: string;
     };
   };
   overlay: {
@@ -1212,6 +1217,9 @@ export const translations: Record<Language, Translations> = {
       allHiddenSub: 'マウスを接続するか、「設定」または再スキャンから確認してください。',
       emptyTitle: 'まだマウスが登録されていません',
       emptySub: '対応マウスを接続すると自動でコレクションに追加されます。',
+      galleryModeOn: '閲覧モード ON',
+      galleryModeOff: '閲覧モード OFF',
+      galleryModeToggleAria: '閲覧モードを切り替え',
       returnConfirmDialog: {
         kicker: 'コレクションへ戻る',
         title: 'コレクションに戻りますか？',
@@ -1747,6 +1755,7 @@ export const translations: Record<Language, Translations> = {
       },
       collectionGrayOfflineTitle: 'オフラインのマウスをグレー表示',
       collectionHideOfflineTitle: 'オフラインのマウスを非表示',
+      collectionGalleryModeTitle: '閲覧モード',
       backToCollectionTitle: 'マイマウスコレクション',
       backToCollectionDesc: '登録済みのマウス一覧画面へ戻り、別のマウスへ切り替えたり管理したりできます。',
       backToCollectionButton: 'コレクションに戻る',
@@ -1859,6 +1868,8 @@ export const translations: Record<Language, Translations> = {
           'オンにすると、コレクション画面で未接続のマウスカードをグレースケールで控えめに表示します。',
         collectionHideOffline:
           'オンにすると、接続中（オンライン）のマウスだけをコレクション画面に表示します。',
+        collectionGalleryMode:
+          'コレクション画面の余計な表示を省き、マウスを綺麗に鑑賞できます。コレクション画面でも左画面端にカーソルを合わせると閲覧モードのオン／オフができます。',
       },
     },
     overlay: {
@@ -2487,6 +2498,9 @@ export const translations: Record<Language, Translations> = {
       allHiddenSub: 'Connect a mouse, rescan, or adjust visibility in Settings.',
       emptyTitle: 'No Mice Registered Yet',
       emptySub: 'Connect any supported mouse and it will be added to your collection automatically.',
+      galleryModeOn: 'Gallery Mode ON',
+      galleryModeOff: 'Gallery Mode OFF',
+      galleryModeToggleAria: 'Toggle Gallery Mode',
       returnConfirmDialog: {
         kicker: 'Return to Collection',
         title: 'Return to Collection?',
@@ -3021,6 +3035,7 @@ export const translations: Record<Language, Translations> = {
       },
       collectionGrayOfflineTitle: 'Gray Out Offline Mice',
       collectionHideOfflineTitle: 'Hide Offline Mice',
+      collectionGalleryModeTitle: 'Gallery Mode',
       backToCollectionTitle: 'My Mouse Collection',
       backToCollectionDesc: 'Return to your registered mice overview to switch devices or manage your collection.',
       backToCollectionButton: 'Back to Collection',
@@ -3133,6 +3148,8 @@ export const translations: Record<Language, Translations> = {
           'Applies a subtle grayscale treatment to disconnected mouse cards in My Mouse Collection.',
         collectionHideOffline:
           'Shows only currently connected (online) mice on the My Mouse Collection screen.',
+        collectionGalleryMode:
+          'Hides extra UI on the Collection screen so you can admire your mice cleanly. You can also toggle Gallery Mode by hovering near the bottom-left edge of the Collection screen.',
       },
     },
     overlay: {
