@@ -52,7 +52,9 @@ import { WebDevicesPage } from './components/WebDevicesPage';
 import { WebAboutPage } from './components/WebAboutPage';
 import { WebTermsPage } from './components/WebTermsPage';
 import { WebPrivacyPage } from './components/WebPrivacyPage';
+import { WebContactPage } from './components/WebContactPage';
 import { Language, useI18n } from './i18n';
+import { buildAppDiagnostics } from './utils/diagnostics';
 
 const PROFILE_SYNC_DEBOUNCE_MS = 50;
 const SETTINGS_SYNC_DEBOUNCE_MS = 150;
@@ -113,7 +115,7 @@ function normalizeAppUpdatePayload(raw: unknown): AppUpdateInfo | null {
   };
 }
 
-type WebRoute = 'landing' | 'devices' | 'about' | 'terms' | 'privacy' | 'demo';
+type WebRoute = 'landing' | 'devices' | 'about' | 'contact' | 'terms' | 'privacy' | 'demo';
 
 interface ParsedWebUrl {
   route: WebRoute;
@@ -130,6 +132,7 @@ function buildWebPath(language: Language, route: WebRoute): string {
   if (route === 'demo') return `/${seg}/demo`;
   if (route === 'devices') return `/${seg}/devices`;
   if (route === 'about') return `/${seg}/about`;
+  if (route === 'contact') return `/${seg}/contact`;
   if (route === 'terms') return `/${seg}/terms`;
   if (route === 'privacy') return `/${seg}/privacy`;
   return `/${seg}`;
@@ -156,6 +159,9 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
     if (second === 'about') {
       return { route: 'about', lang: urlLang, canonicalNeeded: false };
     }
+    if (second === 'contact') {
+      return { route: 'contact', lang: urlLang, canonicalNeeded: false };
+    }
     if (second === 'terms') {
       return { route: 'terms', lang: urlLang, canonicalNeeded: false };
     }
@@ -177,6 +183,10 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
 
   if (first === 'about') {
     return { route: 'about', lang: null, canonicalNeeded: true };
+  }
+
+  if (first === 'contact') {
+    return { route: 'contact', lang: null, canonicalNeeded: true };
   }
 
   if (first === 'terms' || first === 'legal') {
@@ -231,6 +241,7 @@ export default function App() {
   const [showReturnCollectionModal, setShowReturnCollectionModal] = useState<boolean>(false);
   const [isReturningToCollection, setIsReturningToCollection] = useState<boolean>(false);
   const [showAppDevicesScreen, setShowAppDevicesScreen] = useState<boolean>(false);
+  const [showAppContactScreen, setShowAppContactScreen] = useState<boolean>(false);
 
   const [showLanguageWelcomeModal, setShowLanguageWelcomeModal] = useState<boolean>(
     () => isTauri && !hasSelectedInitialLanguage()
@@ -361,6 +372,16 @@ export default function App() {
       window.history.pushState({}, '', targetPath);
     }
     setWebRoute('about');
+    window.scrollTo(0, 0);
+  }, [isTauri, lang]);
+
+  const navigateToWebContact = useCallback(() => {
+    if (isTauri) return;
+    const targetPath = buildWebPath(lang, 'contact');
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setWebRoute('contact');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
 
@@ -1544,6 +1565,7 @@ export default function App() {
   const isWebLanding = !isTauri && webRoute === 'landing';
   const isWebDevices = !isTauri && webRoute === 'devices';
   const isWebAbout = !isTauri && webRoute === 'about';
+  const isWebContact = !isTauri && webRoute === 'contact';
   const isWebTerms = !isTauri && webRoute === 'terms';
   const isWebPrivacy = !isTauri && webRoute === 'privacy';
   const isWebDemo = !isTauri && webRoute === 'demo';
@@ -1559,6 +1581,7 @@ export default function App() {
     !isWebLanding &&
     !isWebDevices &&
     !isWebAbout &&
+    !isWebContact &&
     !isWebTerms &&
     !isWebPrivacy &&
     !showInitialHydrationLoading &&
@@ -1569,6 +1592,30 @@ export default function App() {
       setShowAppDevicesScreen(false);
     }
   }, [showConnectionGate, showAppDevicesScreen]);
+
+  useEffect(() => {
+    if (
+      (showConnectionGate ||
+        isWebLanding ||
+        isWebDevices ||
+        isWebAbout ||
+        isWebContact ||
+        isWebTerms ||
+        isWebPrivacy) &&
+      showAppContactScreen
+    ) {
+      setShowAppContactScreen(false);
+    }
+  }, [
+    showConnectionGate,
+    isWebLanding,
+    isWebDevices,
+    isWebAbout,
+    isWebContact,
+    isWebTerms,
+    isWebPrivacy,
+    showAppContactScreen,
+  ]);
 
   // Provide realistic display telemetry when browsing Demo mode with no physical mouse attached
   const viewTelemetry: MouseTelemetry =
@@ -1601,6 +1648,7 @@ export default function App() {
               onEnterDemo={navigateToWebDemo}
               onOpenDevices={navigateToWebDevices}
               onOpenAbout={navigateToWebAbout}
+              onOpenContact={navigateToWebContact}
               onOpenTerms={navigateToWebTerms}
               onOpenPrivacy={navigateToWebPrivacy}
               onSelectLang={handleSelectWebLang}
@@ -1619,6 +1667,7 @@ export default function App() {
               mode="web"
               onBackToHome={navigateToWebLanding}
               onOpenAbout={navigateToWebAbout}
+              onOpenContact={navigateToWebContact}
               onOpenTerms={navigateToWebTerms}
               onOpenPrivacy={navigateToWebPrivacy}
               onSelectLang={handleSelectWebLang}
@@ -1635,6 +1684,25 @@ export default function App() {
           >
             <WebAboutPage
               onBackToHome={navigateToWebLanding}
+              onOpenContact={navigateToWebContact}
+              onOpenTerms={navigateToWebTerms}
+              onOpenPrivacy={navigateToWebPrivacy}
+              onSelectLang={handleSelectWebLang}
+            />
+          </motion.div>
+        ) : isWebContact ? (
+          <motion.div
+            key="web-contact-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebContactPage
+              mode="web"
+              onBackToHome={navigateToWebLanding}
+              onOpenContact={navigateToWebContact}
               onOpenTerms={navigateToWebTerms}
               onOpenPrivacy={navigateToWebPrivacy}
               onSelectLang={handleSelectWebLang}
@@ -1651,6 +1719,7 @@ export default function App() {
           >
             <WebTermsPage
               onBackToHome={navigateToWebLanding}
+              onOpenContact={navigateToWebContact}
               onOpenTerms={navigateToWebTerms}
               onOpenPrivacy={navigateToWebPrivacy}
               onSelectLang={handleSelectWebLang}
@@ -1667,6 +1736,7 @@ export default function App() {
           >
             <WebPrivacyPage
               onBackToHome={navigateToWebLanding}
+              onOpenContact={navigateToWebContact}
               onOpenTerms={navigateToWebTerms}
               onOpenPrivacy={navigateToWebPrivacy}
               onSelectLang={handleSelectWebLang}
@@ -1773,6 +1843,21 @@ export default function App() {
               </button>
             )}
           </motion.div>
+        ) : showAppContactScreen ? (
+          <motion.div
+            key="app-contact-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebContactPage
+              mode="app"
+              appDiagnosticsText={buildAppDiagnostics(viewTelemetry, hubState.settings)}
+              onBack={() => setShowAppContactScreen(false)}
+            />
+          </motion.div>
         ) : (
           <motion.div
             key="device-connected-hub"
@@ -1867,6 +1952,7 @@ export default function App() {
                         setGuideInitialLang(undefined);
                         setShowGuideModal(true);
                       }}
+                      onOpenContact={() => setShowAppContactScreen(true)}
                       isWebDemo={isWebDemo}
                       onNavigateDownload={isWebDemo ? navigateToWebLanding : undefined}
                     />
@@ -1894,7 +1980,8 @@ export default function App() {
           !showLanguageWelcomeModal &&
           !isWebLanding &&
           !showInitialHydrationLoading &&
-          !showConnectionGate
+          !showConnectionGate &&
+          !showAppContactScreen
         }
         deviceKind={activeDeviceKind}
         deviceSpec={deviceSpec}

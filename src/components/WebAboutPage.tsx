@@ -5,6 +5,7 @@ import { Language, useI18n } from '../i18n';
 
 export interface WebAboutPageProps {
   onBackToHome: () => void;
+  onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
   onSelectLang?: (nextLang: Language) => void;
@@ -65,6 +66,7 @@ function renderValueIcon(id: string) {
 
 export const WebAboutPage: React.FC<WebAboutPageProps> = ({
   onBackToHome,
+  onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
   onSelectLang,
@@ -75,6 +77,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
   const mountedRef = useRef<boolean>(true);
 
   const homeHref = lang === 'ja' ? '/jp' : '/en';
+  const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
   const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
 
@@ -106,6 +109,16 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
       onBackToHome();
     },
     [onBackToHome]
+  );
+
+  const handleContactLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenContact) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenContact();
+    },
+    [onOpenContact]
   );
 
   const handleTermsLinkClick = useCallback(
@@ -416,6 +429,15 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
           </a>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+            <a
+              href={contactHref}
+              data-testid="about-footer-contact-link"
+              onClick={handleContactLinkClick}
+              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+            >
+              {t.webLanding.footerContact}
+            </a>
+
             <a
               href={termsHref}
               data-testid="about-footer-terms-link"

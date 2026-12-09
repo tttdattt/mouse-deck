@@ -8,6 +8,7 @@ export interface WebLandingPageProps {
   onEnterDemo: () => void;
   onOpenDevices: () => void;
   onOpenAbout?: () => void;
+  onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
   onSelectLang?: (nextLang: Language) => void;
@@ -215,6 +216,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   onEnterDemo,
   onOpenDevices,
   onOpenAbout,
+  onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
   onSelectLang,
@@ -222,6 +224,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   const { lang, setLang, t } = useI18n();
   const devicesHref = lang === 'ja' ? '/jp/devices' : '/en/devices';
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
+  const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
   const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
 
@@ -233,6 +236,15 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
       onOpenAbout();
     },
     [onOpenAbout]
+  );
+  const handleContactLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenContact) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenContact();
+    },
+    [onOpenContact]
   );
   const handleTermsLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -1564,6 +1576,15 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+            <a
+              href={contactHref}
+              data-testid="landing-footer-contact-link"
+              onClick={handleContactLinkClick}
+              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+            >
+              {t.webLanding.footerContact}
+            </a>
+
             <a
               href={termsHref}
               data-testid="landing-footer-terms-link"

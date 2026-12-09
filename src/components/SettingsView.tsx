@@ -10,6 +10,7 @@ import {
 } from '../types/mouse';
 import { APP_VERSION, isTauriRuntime, mouseApi } from '../services/mouseApi';
 import { useI18n } from '../i18n';
+import { buildAppDiagnostics } from '../utils/diagnostics';
 import { HelpTooltip } from './HelpTooltip';
 import { OverlaySettingsSection } from './OverlaySettingsSection';
 import { HardwareSpecsList } from './HardwareSpecsView';
@@ -32,6 +33,7 @@ interface SettingsViewProps {
   onDisconnectToGate?: () => void;
   onOpenWelcome?: () => void;
   onOpenGuide?: () => void;
+  onOpenContact?: () => void;
   isWebDemo?: boolean;
   onNavigateDownload?: () => void;
 }
@@ -47,13 +49,7 @@ const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const DEVELOPER_X_URL = 'https://x.com/3koN0u9a';
 const DEVELOPER_X_HANDLE = '@3koN0u9a';
 const DEVELOPER_DISCORD_ID = 'dr.3ko_';
-
-function formatHexId(value: number | undefined): string {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
-    return 'N/A';
-  }
-  return `0x${value.toString(16).toUpperCase().padStart(4, '0')}`;
-}
+const CONTACT_EMAIL = 'mousedeck.app@gmail.com';
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
   try {
@@ -166,6 +162,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onFactoryReset,
   onOpenWelcome,
   onOpenGuide,
+  onOpenContact,
   isWebDemo = false,
   onNavigateDownload,
 }) => {
@@ -241,7 +238,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   }, []);
 
   const handleCopyDiagnostics = async () => {
-    const diagnostics = `MOUSE DECK Diagnostics | App: ${APP_VERSION} | User ID: ${settings.anonId ?? 'N/A'} | Device: ${telemetry.deviceName} | Kind: ${telemetry.deviceKind ?? 'unknown'} | Mode: ${telemetry.connectionMode} | VID: ${formatHexId(telemetry.vid)} | PID: ${formatHexId(telemetry.pid)}`;
+    const diagnostics = buildAppDiagnostics(telemetry, settings);
     const ok = await copyTextToClipboard(diagnostics);
     if (!ok || !supportMountedRef.current) return;
     setCopiedDiagnostics(true);
@@ -1528,6 +1525,47 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         </span>
                       </button>
                     </div>
+
+                    {/* メールでお問い合わせ（専用フル画面を開く） */}
+                    {onOpenContact && (
+                      <div
+                        data-testid="settings-support-email-row"
+                        className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="text-sm font-medium text-[#F4F4F6]">
+                            {t.settings.supportEmailLabel}
+                          </div>
+                          <div className="text-xs font-mono text-[#8E8E96] truncate">
+                            {CONTACT_EMAIL}
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          data-testid="settings-open-contact-btn"
+                          onClick={onOpenContact}
+                          className="min-w-[144px] px-3 py-2 border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-xs font-medium text-[#F4F4F6] inline-flex items-center justify-center gap-1.5 transition-[border-color,color,transform] duration-150 shrink-0 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+                        >
+                          <span>{t.settings.supportOpenContactBtn}</span>
+                          <svg
+                            width="11"
+                            height="11"
+                            viewBox="0 0 12 12"
+                            fill="none"
+                            aria-hidden="true"
+                            className="shrink-0"
+                          >
+                            <path
+                              d="M2.5 6H9.5M9.5 6L6.5 3M9.5 6L6.5 9"
+                              stroke="currentColor"
+                              strokeWidth="1.35"
+                              strokeLinecap="square"
+                            />
+                          </svg>
+                        </button>
+                      </div>
+                    )}
 
                     {/* X (Twitter) */}
                     <div className="py-2.5 flex items-center justify-between gap-4">
