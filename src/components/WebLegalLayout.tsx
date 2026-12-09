@@ -31,6 +31,8 @@ export interface WebLegalLayoutProps {
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
   onSelectLang?: (nextLang: Language) => void;
+  headerMaxWidthClass?: string;
+  headerBottomPaddingClass?: string;
   children: React.ReactNode;
 }
 
@@ -49,6 +51,8 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
   onOpenTerms,
   onOpenPrivacy,
   onSelectLang,
+  headerMaxWidthClass = 'max-w-[920px]',
+  headerBottomPaddingClass = 'pb-10',
   children,
 }) => {
   const { lang, setLang, t } = useI18n();
@@ -185,7 +189,9 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
 
       <main className="flex-1 w-full">
         {/* Page Header + Optional In-Page Anchor Navigation */}
-        <section className="w-full max-w-[920px] mx-auto px-6 lg:px-10 pt-14 lg:pt-20 pb-10">
+        <section
+          className={`w-full ${headerMaxWidthClass} mx-auto px-6 lg:px-10 pt-14 lg:pt-20 ${headerBottomPaddingClass}`}
+        >
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
