@@ -3,7 +3,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
   ArrowLeft,
+  Check,
   CheckCircle2,
+  ChevronDown,
   Loader2,
   Plus,
   Send,
@@ -71,7 +73,7 @@ const CATEGORY_KEYS: readonly ContactCategory[] = [
   'other',
 ] as const;
 
-const DIAGNOSTICS_CATEGORIES: readonly ContactCategory[] = ['bug', 'device'] as const;
+const DIAGNOSTICS_CATEGORIES: readonly ContactCategory[] = ['bug', 'other'] as const;
 
 const SIMPLE_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -214,6 +216,10 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
   const [diagnostics, setDiagnostics] = useState<string>(initialDraft.diagnostics);
   const [website, setWebsite] = useState<string>('');
 
+  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState<boolean>(false);
+  const categoryDropdownRef = useRef<HTMLDivElement | null>(null);
+  const categoryTriggerRef = useRef<HTMLButtonElement | null>(null);
+
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submitState, setSubmitState] = useState<
     { kind: 'idle' } | { kind: 'success' } | { kind: 'error'; code: ContactErrorCode }
@@ -245,6 +251,31 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
     saveDraft(mode, { category, name, email, subject, message, diagnostics });
   }, [mode, category, name, email, subject, message, diagnostics]);
 
+  // Close category dropdown on outside click or Escape
+  useEffect(() => {
+    if (!categoryDropdownOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (
+        categoryDropdownRef.current &&
+        !categoryDropdownRef.current.contains(e.target as Node)
+      ) {
+        setCategoryDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setCategoryDropdownOpen(false);
+        categoryTriggerRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [categoryDropdownOpen]);
+
   // Escape key closes the leave-confirmation modal
   useEffect(() => {
     if (!showLeaveModal) return;
@@ -275,7 +306,36 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
     setMessage('');
     setDiagnostics('');
     setWebsite('');
+    setCategoryDropdownOpen(false);
   }, [mode]);
+
+  const handleSelectCategory = useCallback(
+    (nextCat: ContactCategory) => {
+      setCategory(nextCat);
+      setCategoryDropdownOpen(false);
+      if (submitState.kind === 'success') setSubmitState({ kind: 'idle' });
+      categoryTriggerRef.current?.focus();
+    },
+    [submitState.kind]
+  );
+
+  const handleCategoryTriggerKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLButtonElement>) => {
+      if (isSubmitting) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const curIdx = CATEGORY_KEYS.indexOf(category);
+        const delta = e.key === 'ArrowDown' ? 1 : -1;
+        const nextIdx = (curIdx + delta + CATEGORY_KEYS.length) % CATEGORY_KEYS.length;
+        setCategory(CATEGORY_KEYS[nextIdx]);
+        if (submitState.kind === 'success') setSubmitState({ kind: 'idle' });
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setCategoryDropdownOpen((prev) => !prev);
+      }
+    },
+    [isSubmitting, category, submitState.kind]
+  );
 
   const handleRequestAppBack = useCallback(() => {
     if (hasDraftInput) {
@@ -383,6 +443,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
         isAppMode && isTauriRuntime() ? APP_CONTACT_API_URL : WEB_CONTACT_API_URL;
 
       setIsSubmitting(true);
+      setCategoryDropdownOpen(false);
       setSubmitState({ kind: 'idle' });
 
       try {
@@ -518,43 +579,83 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
           />
         </div>
 
-        {/* 1. Category Selector */}
-        <div className="space-y-2.5">
-          <div
+        {/* 1. Category Dropdown */}
+        <div className="space-y-2" ref={categoryDropdownRef}>
+          <label
             id="contact-category-label"
-            className="text-xs sm:text-[13px] font-medium text-[#E4E4E7]"
+            htmlFor="contact-category-trigger"
+            className="block text-xs sm:text-[13px] font-medium text-[#E4E4E7]"
           >
             {contact.fieldCategoryLabel}
-          </div>
-          <div
-            role="group"
-            aria-labelledby="contact-category-label"
-            data-testid="contact-category-group"
-            className="flex flex-wrap gap-2"
-          >
-            {CATEGORY_KEYS.map((catKey) => {
-              const active = category === catKey;
-              return (
-                <button
-                  key={catKey}
-                  type="button"
-                  disabled={isSubmitting}
-                  aria-pressed={active}
-                  data-testid={`contact-category-${catKey}`}
-                  onClick={() => {
-                    setCategory(catKey);
-                    if (submitState.kind === 'success') setSubmitState({ kind: 'idle' });
-                  }}
-                  className={`px-3 py-2 text-xs font-medium border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                    active
-                      ? 'border-[#FF5500] bg-[#FF5500]/14 text-[#FF5500]'
-                      : 'border-white/[0.1] bg-[#111113] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
-                  }`}
+          </label>
+          <div className="relative">
+            <button
+              ref={categoryTriggerRef}
+              id="contact-category-trigger"
+              type="button"
+              disabled={isSubmitting}
+              aria-haspopup="listbox"
+              aria-expanded={categoryDropdownOpen}
+              aria-labelledby="contact-category-label contact-category-trigger"
+              data-testid="contact-category-select"
+              onClick={() => setCategoryDropdownOpen((prev) => !prev)}
+              onKeyDown={handleCategoryTriggerKeyDown}
+              className={`w-full h-11 px-3.5 bg-[#111113] border text-sm text-[#F4F4F6] flex items-center justify-between gap-3 transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none ${
+                categoryDropdownOpen
+                  ? 'border-[#FF5500]'
+                  : 'border-white/[0.1] hover:border-white/25 focus:border-[#FF5500]'
+              }`}
+            >
+              <span className="truncate">{contact.categories[category]}</span>
+              <ChevronDown
+                className={`w-4 h-4 text-[#8E8E96] shrink-0 transition-transform duration-150 ${
+                  categoryDropdownOpen ? 'rotate-180 text-[#FF5500]' : ''
+                }`}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </button>
+
+            <AnimatePresence>
+              {categoryDropdownOpen && (
+                <motion.ul
+                  key="contact-category-listbox"
+                  role="listbox"
+                  aria-labelledby="contact-category-label"
+                  data-testid="contact-category-listbox"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
+                  className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 border border-white/[0.14] bg-[#141417] shadow-2xl py-1"
                 >
-                  {contact.categories[catKey]}
-                </button>
-              );
-            })}
+                  {CATEGORY_KEYS.map((catKey) => {
+                    const selected = category === catKey;
+                    return (
+                      <li key={catKey} role="presentation">
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={selected}
+                          data-testid={`contact-category-${catKey}`}
+                          onClick={() => handleSelectCategory(catKey)}
+                          className={`w-full px-3.5 py-2.5 text-left text-sm flex items-center justify-between gap-3 transition-colors duration-100 cursor-pointer focus-visible:outline-none focus-visible:bg-white/[0.06] ${
+                            selected
+                              ? 'bg-[#FF5500]/12 text-[#FF5500] font-medium'
+                              : 'text-[#E4E4E7] hover:bg-white/[0.05] hover:text-white'
+                          }`}
+                        >
+                          <span className="truncate">{contact.categories[catKey]}</span>
+                          {selected && (
+                            <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </motion.ul>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
@@ -705,7 +806,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
           </div>
         </div>
 
-        {/* 6. Diagnostics Field (shown for Bug Report & Device Support Request) */}
+        {/* 6. Diagnostics Field (shown ONLY for Bug Report & Other) */}
         <AnimatePresence initial={false}>
           {showDiagnosticsSection && (
             <motion.div
@@ -717,11 +818,11 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
               transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
               className="overflow-hidden"
             >
-              <div className="pt-1 space-y-2">
+              <div className="pt-1 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-baseline gap-2">
                     <label
-                      htmlFor="contact-diagnostics"
+                      htmlFor={isAppMode && !hasAppDiagnosticsAttached ? undefined : 'contact-diagnostics'}
                       className="text-xs sm:text-[13px] font-medium text-[#E4E4E7]"
                     >
                       {contact.fieldDiagnosticsLabel}
@@ -735,6 +836,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
                     <button
                       type="button"
                       disabled={isSubmitting}
+                      aria-pressed={hasAppDiagnosticsAttached}
                       data-testid="contact-toggle-diagnostics-btn"
                       onClick={handleToggleAppDiagnostics}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-xs font-medium transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
@@ -759,58 +861,69 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
                 </div>
 
                 {isAppMode ? (
-                  <textarea
-                    id="contact-diagnostics"
-                    name="diagnostics"
-                    readOnly
-                    rows={3}
-                    data-testid="contact-input-diagnostics"
-                    value={diagnostics}
-                    placeholder={contact.fieldDiagnosticsAppPlaceholder}
-                    className={`w-full px-3.5 py-2.5 bg-[#0D0D0F] border text-xs font-mono leading-relaxed resize-none focus:outline-none select-text cursor-default ${
-                      hasAppDiagnosticsAttached
-                        ? 'border-white/[0.14] text-[#D4D4D8]'
-                        : 'border-white/[0.08] text-[#71717A] placeholder:text-[#52525B]'
-                    }`}
-                  />
-                ) : (
-                  <textarea
-                    id="contact-diagnostics"
-                    name="diagnostics"
-                    maxLength={DIAGNOSTICS_MAX_LEN}
-                    rows={3}
-                    disabled={isSubmitting}
-                    data-testid="contact-input-diagnostics"
-                    value={diagnostics}
-                    onChange={(e) => {
-                      setDiagnostics(e.target.value);
-                      if (submitState.kind !== 'idle') setSubmitState({ kind: 'idle' });
-                    }}
-                    placeholder={contact.fieldDiagnosticsWebPlaceholder}
-                    className="w-full px-3.5 py-2.5 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-xs font-mono text-[#F4F4F6] placeholder:text-[#52525B] leading-relaxed resize-y min-h-[84px] transition-colors duration-150 focus:outline-none disabled:opacity-50"
-                  />
-                )}
+                  <>
+                    <AnimatePresence initial={false}>
+                      {hasAppDiagnosticsAttached && (
+                        <motion.div
+                          key="app-diagnostics-preview"
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                          className="overflow-hidden"
+                        >
+                          <textarea
+                            id="contact-diagnostics"
+                            name="diagnostics"
+                            readOnly
+                            rows={3}
+                            data-testid="contact-input-diagnostics"
+                            value={diagnostics}
+                            className="w-full px-3.5 py-2.5 bg-[#0D0D0F] border border-white/[0.14] text-xs font-mono text-[#D4D4D8] leading-relaxed resize-none focus:outline-none select-text cursor-default"
+                          />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
 
-                <div className="flex items-center justify-between gap-3 text-[11px] text-[#71717A]">
-                  <span>
-                    {isAppMode
-                      ? contact.fieldDiagnosticsAppHint
-                      : contact.fieldDiagnosticsWebHint}
-                  </span>
-                  {!isAppMode && (
-                    <span
-                      data-testid="contact-diagnostics-count"
-                      className={`font-mono tabular-nums shrink-0 ${
-                        diagnostics.length > DIAGNOSTICS_MAX_LEN
-                          ? 'text-[#F87171]'
-                          : 'text-[#71717A]'
-                      }`}
-                    >
-                      {diagnostics.length.toLocaleString('en-US')} /{' '}
-                      {DIAGNOSTICS_MAX_LEN.toLocaleString('en-US')}
-                    </span>
-                  )}
-                </div>
+                    <p className="text-[11px] text-[#71717A] leading-relaxed">
+                      {hasAppDiagnosticsAttached
+                        ? contact.fieldDiagnosticsAppHint
+                        : contact.fieldDiagnosticsAppIdleHint}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <textarea
+                      id="contact-diagnostics"
+                      name="diagnostics"
+                      maxLength={DIAGNOSTICS_MAX_LEN}
+                      rows={3}
+                      disabled={isSubmitting}
+                      data-testid="contact-input-diagnostics"
+                      value={diagnostics}
+                      onChange={(e) => {
+                        setDiagnostics(e.target.value);
+                        if (submitState.kind !== 'idle') setSubmitState({ kind: 'idle' });
+                      }}
+                      placeholder={contact.fieldDiagnosticsWebPlaceholder}
+                      className="w-full px-3.5 py-2.5 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-xs font-mono text-[#F4F4F6] placeholder:text-[#52525B] leading-relaxed resize-y min-h-[84px] transition-colors duration-150 focus:outline-none disabled:opacity-50"
+                    />
+                    <div className="flex items-center justify-between gap-3 text-[11px] text-[#71717A]">
+                      <span>{contact.fieldDiagnosticsWebHint}</span>
+                      <span
+                        data-testid="contact-diagnostics-count"
+                        className={`font-mono tabular-nums shrink-0 ${
+                          diagnostics.length > DIAGNOSTICS_MAX_LEN
+                            ? 'text-[#F87171]'
+                            : 'text-[#71717A]'
+                        }`}
+                      >
+                        {diagnostics.length.toLocaleString('en-US')} /{' '}
+                        {DIAGNOSTICS_MAX_LEN.toLocaleString('en-US')}
+                      </span>
+                    </div>
+                  </>
+                )}
               </div>
             </motion.div>
           )}
@@ -958,11 +1071,6 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
     );
   }
 
-  const anchors = [
-    { id: 'form', num: '01', label: contact.section1Nav },
-    { id: 'direct', num: '02', label: contact.section2Nav },
-  ];
-
   return (
     <WebLegalLayout
       pageId="contact"
@@ -970,40 +1078,23 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
       title={contact.title}
       subtitle={contact.subtitle}
       backToHomeLabel={contact.backToHome}
-      navAriaLabel={contact.navAria}
-      anchors={anchors}
+      headerMaxWidthClass="max-w-[780px]"
+      headerBottomPaddingClass="pb-7"
       onBackToHome={onBackToHome ?? (() => onBack?.())}
       onOpenContact={onOpenContact}
       onOpenTerms={onOpenTerms}
       onOpenPrivacy={onOpenPrivacy}
       onSelectLang={onSelectLang}
     >
-      {/* 01. Email Inquiry Form */}
-      <section id="form" className="w-full border-t border-white/[0.08] scroll-mt-20">
-        <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-14 grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10">
-          <div className="md:col-span-4 space-y-2.5">
-            <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
-              01
-            </div>
-            <h2 className="text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
-              {contact.formHeading}
-            </h2>
-            <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
-              {contact.formLead}
-            </p>
-          </div>
-
-          <div className="md:col-span-8">{formContent}</div>
-        </div>
+      {/* Unified Single-Column Centered Email Form */}
+      <section id="form" className="w-full max-w-[780px] mx-auto px-6 lg:px-10 pb-12">
+        {formContent}
       </section>
 
-      {/* 02. Direct Channels (Web Mode Only: X / Discord / Email) */}
-      <section id="direct" className="w-full border-t border-white/[0.08] scroll-mt-20">
-        <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-12 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10">
-          <div className="md:col-span-4 space-y-2.5">
-            <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
-              02
-            </div>
+      {/* Direct Channels (Web Mode Only: X / Discord / Email, same max-w-[780px] column) */}
+      <section id="direct" className="w-full max-w-[780px] mx-auto px-6 lg:px-10 pb-16">
+        <div className="border-t border-white/[0.08] pt-10 space-y-5">
+          <div className="space-y-1.5">
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
               {contact.directHeading}
             </h2>
@@ -1012,95 +1103,93 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
             </p>
           </div>
 
-          <div className="md:col-span-8">
-            <div
-              data-testid="contact-direct-list"
-              className="border border-white/[0.08] bg-[#18181B]/60 divide-y divide-white/[0.08] font-mono text-xs"
+          <div
+            data-testid="contact-direct-list"
+            className="border border-white/[0.08] bg-[#18181B]/60 divide-y divide-white/[0.08] font-mono text-xs"
+          >
+            {/* X (Twitter) */}
+            <a
+              href={DEVELOPER_X_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="contact-direct-x"
+              className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-white/[0.03] transition-colors duration-150 group focus-visible:outline-none focus-visible:bg-white/[0.04]"
             >
-              {/* X (Twitter) */}
-              <a
-                href={DEVELOPER_X_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-testid="contact-direct-x"
-                className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-white/[0.03] transition-colors duration-150 group focus-visible:outline-none focus-visible:bg-white/[0.04]"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="text-[#71717A] w-24 shrink-0">{contact.directXLabel}</span>
-                  <span className="text-[#F4F4F6] group-hover:text-[#FF5500] transition-colors truncate">
-                    {DEVELOPER_X_HANDLE}
-                  </span>
-                </div>
-                <svg
-                  width="11"
-                  height="11"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  aria-hidden="true"
-                  className="shrink-0 text-[#71717A] group-hover:text-[#FF5500] transition-colors"
-                >
-                  <path
-                    d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                    strokeLinecap="square"
-                  />
-                </svg>
-              </a>
-
-              {/* Discord (click-to-copy) */}
-              <div
-                data-testid="contact-direct-discord"
-                className="px-5 py-4 flex items-center justify-between gap-4"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="text-[#71717A] w-24 shrink-0">{contact.directDiscordLabel}</span>
-                  <span className="text-[#F4F4F6] truncate">{DEVELOPER_DISCORD_ID}</span>
-                </div>
-                <button
-                  type="button"
-                  data-testid="contact-copy-discord-btn"
-                  aria-label={t.webLanding.copyDiscordAria}
-                  onClick={() => void handleCopyDiscord()}
-                  className={`px-2.5 py-1 border text-[11px] transition-colors duration-150 active:scale-[0.96] cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                    copiedDiscord
-                      ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
-                      : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
-                  }`}
-                >
-                  {copiedDiscord ? t.webLanding.copiedBtn : t.webLanding.copyBtn}
-                </button>
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="text-[#71717A] w-24 shrink-0">{contact.directXLabel}</span>
+                <span className="text-[#F4F4F6] group-hover:text-[#FF5500] transition-colors truncate">
+                  {DEVELOPER_X_HANDLE}
+                </span>
               </div>
-
-              {/* Email (mailto link + click-to-copy) */}
-              <div
-                data-testid="contact-direct-email"
-                className="px-5 py-4 flex items-center justify-between gap-4"
+              <svg
+                width="11"
+                height="11"
+                viewBox="0 0 12 12"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0 text-[#71717A] group-hover:text-[#FF5500] transition-colors"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="text-[#71717A] w-24 shrink-0">{contact.directEmailLabel}</span>
-                  <a
-                    href={CONTACT_EMAIL_MAILTO}
-                    data-testid="contact-direct-email-link"
-                    className="text-[#F4F4F6] hover:text-[#FF5500] transition-colors truncate focus-visible:outline-none focus-visible:text-[#FF5500]"
-                  >
-                    {CONTACT_EMAIL}
-                  </a>
-                </div>
-                <button
-                  type="button"
-                  data-testid="contact-copy-email-btn"
-                  aria-label={contact.copyEmailAria}
-                  onClick={() => void handleCopyEmail()}
-                  className={`px-2.5 py-1 border text-[11px] transition-colors duration-150 active:scale-[0.96] cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                    copiedEmail
-                      ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
-                      : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
-                  }`}
-                >
-                  {copiedEmail ? t.webLanding.copiedBtn : t.webLanding.copyBtn}
-                </button>
+                <path
+                  d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinecap="square"
+                />
+              </svg>
+            </a>
+
+            {/* Discord (click-to-copy) */}
+            <div
+              data-testid="contact-direct-discord"
+              className="px-5 py-4 flex items-center justify-between gap-4"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="text-[#71717A] w-24 shrink-0">{contact.directDiscordLabel}</span>
+                <span className="text-[#F4F4F6] truncate">{DEVELOPER_DISCORD_ID}</span>
               </div>
+              <button
+                type="button"
+                data-testid="contact-copy-discord-btn"
+                aria-label={t.webLanding.copyDiscordAria}
+                onClick={() => void handleCopyDiscord()}
+                className={`px-2.5 py-1 border text-[11px] transition-colors duration-150 active:scale-[0.96] cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                  copiedDiscord
+                    ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
+                    : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
+                }`}
+              >
+                {copiedDiscord ? t.webLanding.copiedBtn : t.webLanding.copyBtn}
+              </button>
+            </div>
+
+            {/* Email (mailto link + click-to-copy) */}
+            <div
+              data-testid="contact-direct-email"
+              className="px-5 py-4 flex items-center justify-between gap-4"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="text-[#71717A] w-24 shrink-0">{contact.directEmailLabel}</span>
+                <a
+                  href={CONTACT_EMAIL_MAILTO}
+                  data-testid="contact-direct-email-link"
+                  className="text-[#F4F4F6] hover:text-[#FF5500] transition-colors truncate focus-visible:outline-none focus-visible:text-[#FF5500]"
+                >
+                  {CONTACT_EMAIL}
+                </a>
+              </div>
+              <button
+                type="button"
+                data-testid="contact-copy-email-btn"
+                aria-label={contact.copyEmailAria}
+                onClick={() => void handleCopyEmail()}
+                className={`px-2.5 py-1 border text-[11px] transition-colors duration-150 active:scale-[0.96] cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                  copiedEmail
+                    ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
+                    : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
+                }`}
+              >
+                {copiedEmail ? t.webLanding.copiedBtn : t.webLanding.copyBtn}
+              </button>
             </div>
           </div>
         </div>

@@ -1143,6 +1143,7 @@ export interface Translations {
     fieldDiagnosticsWebPlaceholder: string;
     fieldDiagnosticsWebHint: string;
     fieldDiagnosticsAppPlaceholder: string;
+    fieldDiagnosticsAppIdleHint: string;
     fieldDiagnosticsAppHint: string;
     addDiagnosticsBtn: string;
     removeDiagnosticsBtn: string;
@@ -2603,7 +2604,7 @@ export const translations: Record<Language, Translations> = {
       kicker: 'CONTACT',
       title: 'お問い合わせ',
       subtitle:
-        '不具合の報告、対応デバイスの追加要望、機能要望、規約やプライバシーに関するご質問はこちらからお送りください。',
+        '不具合の報告、対応デバイスの追加要望、機能要望、規約やプライバシーに関するご質問はこちらからお送りください。（通常48時間以内に、内容を確認のうえ順次ご返信いたします）',
       backToHome: 'トップへ戻る',
       backToSettings: '設定に戻る',
       navAria: 'ページ内ナビゲーション',
@@ -2617,7 +2618,7 @@ export const translations: Record<Language, Translations> = {
       fieldEmailLabel: '返信先メールアドレス',
       fieldEmailRequired: '必須',
       fieldEmailPlaceholder: 'you@example.com',
-      fieldCategoryLabel: 'お問い合わせ種別',
+      fieldCategoryLabel: 'カテゴリ',
       categories: {
         bug: '不具合報告',
         device: '対応デバイスの追加要望',
@@ -2641,9 +2642,11 @@ export const translations: Record<Language, Translations> = {
         '不具合の調査やデバイス対応の確認に役立ちます（任意・最大 4,000 文字）',
       fieldDiagnosticsAppPlaceholder:
         '「診断情報を追加」を押すと、現在のアプリ・接続デバイス情報が自動で入力されます。',
+      fieldDiagnosticsAppIdleHint:
+        'ボタンを押すと現在のアプリ・接続デバイス情報が添付されます。もう一度押すと解除できます。',
       fieldDiagnosticsAppHint: '自動取得された診断情報のため手動編集はできません。',
       addDiagnosticsBtn: '診断情報を追加',
-      removeDiagnosticsBtn: '診断情報を外す',
+      removeDiagnosticsBtn: '診断情報を解除',
       submitBtn: '送信する',
       submittingBtn: '送信中...',
       successTitle: '送信しました',
@@ -4101,7 +4104,7 @@ export const translations: Record<Language, Translations> = {
       kicker: 'CONTACT',
       title: 'Contact',
       subtitle:
-        'Send us bug reports, device support requests, feature suggestions, or questions about our terms and privacy policy.',
+        'Send us bug reports, device support requests, feature suggestions, or questions about our terms and privacy policy. (We typically review and reply in order within 48 hours.)',
       backToHome: 'Back to Home',
       backToSettings: 'Back to Settings',
       navAria: 'On-page navigation',
@@ -4140,6 +4143,8 @@ export const translations: Record<Language, Translations> = {
         'Helpful for troubleshooting bugs or checking hardware support (optional, up to 4,000 characters).',
       fieldDiagnosticsAppPlaceholder:
         'Click "Add Diagnostics" to automatically attach your current app and device info.',
+      fieldDiagnosticsAppIdleHint:
+        'Click to attach current app & device diagnostics. Click again to remove.',
       fieldDiagnosticsAppHint: 'Auto-populated from the app (read-only).',
       addDiagnosticsBtn: 'Add Diagnostics',
       removeDiagnosticsBtn: 'Remove Diagnostics',
