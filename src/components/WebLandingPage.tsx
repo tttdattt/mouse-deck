@@ -8,7 +8,8 @@ export interface WebLandingPageProps {
   onEnterDemo: () => void;
   onOpenDevices: () => void;
   onOpenAbout?: () => void;
-  onOpenLegal?: () => void;
+  onOpenTerms?: () => void;
+  onOpenPrivacy?: () => void;
   onSelectLang?: (nextLang: Language) => void;
 }
 
@@ -20,10 +21,6 @@ interface ReleaseMeta {
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const DOWNLOAD_LATEST_URL = '/api/download/latest';
 const LATEST_RELEASE_API = '/api/latest-release';
-const DEVELOPER_X_URL = 'https://x.com/3koN0u9a';
-const DEVELOPER_X_HANDLE = '@3koN0u9a';
-const DEVELOPER_DISCORD_ID = 'dr.3ko_';
-const GITHUB_REPO_URL = 'https://github.com/tttdattt/mouse-deck';
 
 const LANG_OPTIONS: Array<{ value: Language; label: string }> = [
   { value: 'ja', label: '日本語' },
@@ -170,33 +167,6 @@ function parseReleasePayload(raw: unknown): ReleaseMeta | null {
   };
 }
 
-async function copyTextToClipboard(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Fall back below
-  }
-
-  try {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    textarea.style.pointerEvents = 'none';
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
-}
-
 const FeatureIcon: React.FC<{ id: string }> = ({ id }) => {
   switch (id) {
     case 'multi-mouse':
@@ -245,13 +215,15 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   onEnterDemo,
   onOpenDevices,
   onOpenAbout,
-  onOpenLegal,
+  onOpenTerms,
+  onOpenPrivacy,
   onSelectLang,
 }) => {
   const { lang, setLang, t } = useI18n();
   const devicesHref = lang === 'ja' ? '/jp/devices' : '/en/devices';
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
-  const legalHref = lang === 'ja' ? '/jp/legal' : '/en/legal';
+  const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
+  const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
 
   const handleAboutLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -262,14 +234,23 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     },
     [onOpenAbout]
   );
-  const handleLegalLinkClick = useCallback(
+  const handleTermsLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (!onOpenLegal) return;
+      if (!onOpenTerms) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
-      onOpenLegal();
+      onOpenTerms();
     },
-    [onOpenLegal]
+    [onOpenTerms]
+  );
+  const handlePrivacyLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenPrivacy) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenPrivacy();
+    },
+    [onOpenPrivacy]
   );
   const handleDevicesClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -304,9 +285,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   const [lightboxZoom, setLightboxZoom] = useState<number>(1);
   const [lightboxPan, setLightboxPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isLightboxPanning, setIsLightboxPanning] = useState<boolean>(false);
-  const [copiedDiscord, setCopiedDiscord] = useState<boolean>(false);
   const [heroLogoFailed, setHeroLogoFailed] = useState<boolean>(false);
-  const discordTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
   const carouselViewportRef = useRef<HTMLDivElement | null>(null);
   const lightboxViewportRef = useRef<HTMLDivElement | null>(null);
@@ -397,9 +376,6 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      if (discordTimerRef.current !== null) {
-        window.clearTimeout(discordTimerRef.current);
-      }
       if (enteredNativeFullscreenRef.current && document.fullscreenElement) {
         enteredNativeFullscreenRef.current = false;
         try {
@@ -1027,19 +1003,6 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     return () => controller.abort();
   }, []);
 
-  const handleCopyDiscord = useCallback(async () => {
-    const ok = await copyTextToClipboard(DEVELOPER_DISCORD_ID);
-    if (!ok || !mountedRef.current) return;
-    setCopiedDiscord(true);
-    if (discordTimerRef.current !== null) {
-      window.clearTimeout(discordTimerRef.current);
-    }
-    discordTimerRef.current = window.setTimeout(() => {
-      discordTimerRef.current = null;
-      if (mountedRef.current) setCopiedDiscord(false);
-    }, 2200);
-  }, []);
-
   const getSlideLabel = useCallback(
     (slide: LandingSlide): string => {
       if ('labelKey' in slide) {
@@ -1600,81 +1563,23 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-mono">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
             <a
-              href={DEVELOPER_X_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150"
+              href={termsHref}
+              data-testid="landing-footer-terms-link"
+              onClick={handleTermsLinkClick}
+              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              <span className="text-[#71717A]">{t.webLanding.footerX}:</span>
-              <span className="text-[#F4F4F6] hover:text-[#FF5500]">{DEVELOPER_X_HANDLE}</span>
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 12 12"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0 opacity-75"
-              >
-                <path
-                  d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                  strokeLinecap="square"
-                />
-              </svg>
-            </a>
-
-            <div className="inline-flex items-center gap-2">
-              <span className="text-[#71717A]">{t.webLanding.footerDiscord}:</span>
-              <span className="text-[#F4F4F6]">{DEVELOPER_DISCORD_ID}</span>
-              <button
-                type="button"
-                data-testid="landing-copy-discord-btn"
-                aria-label={t.webLanding.copyDiscordAria}
-                onClick={() => void handleCopyDiscord()}
-                className={`px-2 py-0.5 border text-[11px] transition-colors duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none ${
-                  copiedDiscord
-                    ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
-                    : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
-                }`}
-              >
-                {copiedDiscord ? t.webLanding.copiedBtn : t.webLanding.copyBtn}
-              </button>
-            </div>
-
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150"
-            >
-              <span>{t.webLanding.footerGithub}</span>
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 12 12"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0 opacity-75"
-              >
-                <path
-                  d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                  strokeLinecap="square"
-                />
-              </svg>
+              {t.webLanding.footerTerms}
             </a>
 
             <a
-              href={legalHref}
-              data-testid="landing-footer-legal-link"
-              onClick={handleLegalLinkClick}
-              className="font-sans text-xs text-[#71717A] hover:text-[#D4D4D8] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+              href={privacyHref}
+              data-testid="landing-footer-privacy-link"
+              onClick={handlePrivacyLinkClick}
+              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              {t.webLanding.footerLegal}
+              {t.webLanding.footerPrivacy}
             </a>
           </div>
         </div>
