@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useCallback } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
-import { WebLegalContactBox, WebLegalLayout } from './WebLegalLayout';
+import { WebLegalLayout } from './WebLegalLayout';
 
 export interface WebPrivacyPageProps {
   onBackToHome: () => void;
+  onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
   onSelectLang?: (nextLang: Language) => void;
@@ -11,12 +13,24 @@ export interface WebPrivacyPageProps {
 
 export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
   onBackToHome,
+  onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
   onSelectLang,
 }) => {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const privacy = t.webPrivacy;
+  const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
+
+  const handleContactLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenContact) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenContact();
+    },
+    [onOpenContact]
+  );
 
   const anchors = [
     { id: 'collection', num: '01', label: privacy.section1Nav },
@@ -37,6 +51,7 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
       navAriaLabel={privacy.navAria}
       anchors={anchors}
       onBackToHome={onBackToHome}
+      onOpenContact={onOpenContact}
       onOpenTerms={onOpenTerms}
       onOpenPrivacy={onOpenPrivacy}
       onSelectLang={onSelectLang}
@@ -241,7 +256,7 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
               </p>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6]">
                 {privacy.section4ContactTitle}
               </h3>
@@ -249,11 +264,21 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
                 {privacy.section4ContactBody}
               </p>
 
-              <WebLegalContactBox
-                testIdPrefix="privacy"
-                githubIssuesLabel={privacy.contactGithubIssuesLabel}
-                discordLabel={privacy.contactDiscordLabel}
-              />
+              <div className="pt-0.5">
+                <a
+                  href={contactHref}
+                  data-testid="privacy-contact-page-link"
+                  onClick={handleContactLinkClick}
+                  className="group inline-flex items-center gap-2 px-4 py-2.5 border border-white/[0.14] hover:border-[#FF5500] hover:bg-[#FF5500]/[0.06] text-xs sm:text-[13px] font-medium text-[#F4F4F6] hover:text-[#FF5500] transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+                >
+                  <span>{privacy.section4ContactLinkLabel}</span>
+                  <ArrowRight
+                    className="w-3.5 h-3.5 text-[#8E8E96] group-hover:text-[#FF5500] group-hover:translate-x-0.5 transition-[color,transform] duration-150 shrink-0"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
             </div>
           </div>
         </div>

@@ -31,6 +31,7 @@ export interface WebDevicesPageProps {
   onBackToHome?: () => void;
   onBack?: () => void;
   onOpenAbout?: () => void;
+  onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
   onSelectLang?: (nextLang: Language) => void;
@@ -499,6 +500,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   onBackToHome,
   onBack,
   onOpenAbout,
+  onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
   onSelectLang,
@@ -555,6 +557,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
   const homeHref = lang === 'ja' ? '/jp' : '/en';
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
+  const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
   const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
 
@@ -794,6 +797,16 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       onOpenAbout();
     },
     [onOpenAbout]
+  );
+
+  const handleContactLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenContact) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenContact();
+    },
+    [onOpenContact]
   );
 
   const handleTermsLinkClick = useCallback(
@@ -1041,26 +1054,15 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm">
         <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
           {isAppMode ? (
-            <div className="flex items-center gap-4 min-w-0">
-              <button
-                type="button"
-                data-testid="app-devices-back-btn"
-                onClick={() => onBack?.()}
-                className="inline-flex items-center gap-2 px-3 py-1.5 border border-white/[0.12] hover:border-[#FF5500] text-xs sm:text-[13px] font-medium text-[#E4E4E7] hover:text-[#FF5500] active:scale-[0.97] transition-[border-color,color,transform] duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                <span>{t.webDevices.backToCollection}</span>
-              </button>
-
-              <span className="h-4 w-px bg-white/[0.12] hidden sm:inline-block" aria-hidden="true" />
-
-              <div className="hidden sm:inline-flex items-center gap-2 select-none whitespace-nowrap shrink-0">
-                <span className="w-2 h-2 bg-[#FF5500] shrink-0" aria-hidden="true" />
-                <span className="font-mono text-xs font-bold tracking-[0.18em] text-[#A1A1AA] uppercase">
-                  MOUSE DECK
-                </span>
-              </div>
-            </div>
+            <button
+              type="button"
+              data-testid="app-devices-back-btn"
+              onClick={() => onBack?.()}
+              className="inline-flex items-center gap-2 px-3 py-1.5 border border-white/[0.12] hover:border-[#FF5500] text-xs sm:text-[13px] font-medium text-[#E4E4E7] hover:text-[#FF5500] active:scale-[0.97] transition-[border-color,color,transform] duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+              <span>{t.webDevices.backToCollection}</span>
+            </button>
           ) : (
             <a
               href={homeHref}
@@ -1135,10 +1137,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
             transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
             className="w-full"
           >
-            <div className="font-mono text-[11px] tracking-[0.2em] text-[#FF5500] uppercase">
-              {t.webDevices.kicker}
-            </div>
-            <h1 className="mt-3 text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.12] text-[#F4F4F6]">
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.12] text-[#F4F4F6]">
               {t.webDevices.title}
             </h1>
             <p className="mt-3 text-[13px] sm:text-sm text-[#A1A1AA] leading-relaxed">
@@ -1286,14 +1285,13 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     data-testid="devices-brand-filter-all"
                     aria-pressed={selectedBrand === null}
                     onClick={() => setSelectedBrand(null)}
-                    className={`inline-flex items-center gap-1 h-[26px] px-2 text-[11px] leading-none font-mono tabular-nums border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                    className={`inline-flex items-center justify-center h-[26px] px-2.5 text-[11px] leading-none border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                       selectedBrand === null
                         ? 'border-white/40 bg-white/[0.1] text-[#F4F4F6]'
                         : 'border-white/[0.08] bg-[#111113] text-[#8E8E96] hover:text-[#F4F4F6] hover:border-white/20'
                     }`}
                   >
                     <span className="font-sans font-medium">{t.webDevices.brandAll}</span>
-                    <span className="text-[10px] opacity-75">({devices.length})</span>
                   </button>
 
                   <span
@@ -1333,7 +1331,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                           : ''
                     }`}
                   >
-                    {brandStats.map(({ brand, count }) => {
+                    {brandStats.map(({ brand }) => {
                       const active = selectedBrand === brand;
                       const wordmarkSrc = getBrandLogoPath(brand, 'wordmark');
                       const showWordmark =
@@ -1344,13 +1342,13 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                           key={brand}
                           type="button"
                           data-testid={`devices-brand-filter-${brand}`}
-                          aria-label={`${brand} (${count})`}
+                          aria-label={brand}
                           aria-pressed={active}
                           onClick={() => {
                             if (suppressBrandClickRef.current) return;
                             setSelectedBrand((prev) => (prev === brand ? null : brand));
                           }}
-                          className={`group/brand inline-flex items-center gap-1.5 h-8 px-3 text-xs font-mono tabular-nums border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                          className={`group/brand inline-flex items-center justify-center h-8 px-3 text-xs font-mono border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                             isDraggingBrands ? 'cursor-grabbing' : 'cursor-pointer'
                           } ${
                             active
@@ -1378,7 +1376,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                           ) : (
                             <span>{brand}</span>
                           )}
-                          <span className="text-[11px] opacity-70">({count})</span>
                         </button>
                       );
                     })}
@@ -1435,7 +1432,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 data-testid="devices-result-count"
                 className="font-mono tabular-nums text-[#A1A1AA]"
               >
-                {t.webDevices.showingCount(filteredDevices.length, devices.length)}
+                {t.webDevices.showingCount(filteredDevices.length)}
               </div>
 
               <AnimatePresence>
@@ -1853,6 +1850,15 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
               <a
+                href={contactHref}
+                data-testid="devices-footer-contact-link"
+                onClick={handleContactLinkClick}
+                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                {t.webLanding.footerContact}
+              </a>
+
+              <a
                 href={termsHref}
                 data-testid="devices-footer-terms-link"
                 onClick={handleTermsLinkClick}
@@ -2251,9 +2257,9 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
         displayName={selectedSpecsModal?.device.displayName ?? ''}
         brand={selectedSpecsModal?.device.brand}
         imageUrl={selectedSpecsModal?.device.imageUrl}
-        bmsCalibrationTier={selectedSpecsModal?.device.bmsCalibrationTier}
         spec={selectedSpecsModal?.device}
         variations={selectedSpecsModal?.device.variations}
+        isEdition={selectedSpecsModal?.device.isEdition}
         initialVariationId={selectedSpecsModal?.initialVariationId}
         onClose={() => setSelectedSpecsModal(null)}
       />

@@ -38,6 +38,7 @@ export interface SupportedDeviceItem {
   releaseYear?: number | null;
   bmsCalibrationTier?: 'empirical' | 'spec_baseline' | string;
   variations?: ColorPresetItem[];
+  isEdition?: boolean;
 }
 
 export type ConnectivityFilterKey = 'wired' | 'wireless' | 'bluetooth';
@@ -93,6 +94,7 @@ export function expandDevicesWithEditions(
       ...device,
       imageUrl: baseImageUrl,
       variations: standardVariations.length > 0 ? standardVariations : undefined,
+      isEdition: false,
     });
 
     // 2. Independent cards for each officialName group
@@ -105,6 +107,7 @@ export function expandDevicesWithEditions(
         displayName: group.officialName,
         imageUrl: trimOrNull(first.imageUrl) ?? baseImageUrl,
         variations: group.items,
+        isEdition: true,
       });
     }
   }

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { RotateCcw, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { ColorPresetItem, MouseDimensionsMm } from '../types/mouse';
 import { Language, useI18n } from '../i18n';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
@@ -541,6 +541,7 @@ export interface DeviceSpecsModalProps {
   bmsCalibrationTier?: 'empirical' | 'spec_baseline' | string | null;
   spec: HardwareSpecData | null | undefined;
   variations?: ColorPresetItem[] | null;
+  isEdition?: boolean;
   initialVariationId?: string | null;
   onClose: () => void;
 }
@@ -551,9 +552,9 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
   brand,
   editionLabel,
   imageUrl,
-  bmsCalibrationTier,
   spec,
   variations,
+  isEdition,
   initialVariationId,
   onClose,
 }) => {
@@ -564,14 +565,6 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
   const effectiveBrand = nonEmpty(brand) ?? nonEmpty(spec?.brand);
   const effectiveEdition = nonEmpty(editionLabel) ?? nonEmpty(spec?.editionLabel);
   const baseImage = nonEmpty(imageUrl) ?? nonEmpty(spec?.imageUrl);
-  const effectiveCalibrationTier =
-    nonEmpty(bmsCalibrationTier) ?? nonEmpty(spec?.bmsCalibrationTier);
-  const isEmpiricalTier = effectiveCalibrationTier === 'empirical';
-  const calibrationTierLabel = effectiveCalibrationTier
-    ? isEmpiricalTier
-      ? t.hardwareSpecs.tierEmpirical
-      : t.hardwareSpecs.tierSpecBaseline
-    : null;
 
   const validVariations = useMemo(() => {
     const filtered = Array.isArray(variations)
@@ -648,9 +641,11 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose]);
 
-  const canResetToDefault = Boolean(
-    defaultVariationId && selectedVariationId && selectedVariationId !== defaultVariationId
-  );
+  const isEditionVariations =
+    typeof isEdition === 'boolean'
+      ? isEdition
+      : validVariations.length > 0 &&
+        validVariations.every((v) => Boolean(nonEmpty(v.officialName)));
 
   const showHeaderSubLabel =
     !activeOfficialName &&
@@ -694,27 +689,13 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                     </>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 min-w-0">
-                  <h3
-                    id="device-specs-modal-title"
-                    title={activeDisplayName}
-                    className="text-base sm:text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6] leading-snug break-words"
-                  >
-                    {activeDisplayName}
-                  </h3>
-                  {calibrationTierLabel && (
-                    <span
-                      data-testid="device-specs-calibration-badge"
-                      className={`inline-flex items-center px-2 py-0.5 text-[10px] font-mono tracking-[0.04em] whitespace-nowrap shrink-0 border ${
-                        isEmpiricalTier
-                          ? 'border-[#FF5500]/45 bg-[#FF5500]/10 text-[#FF5500]'
-                          : 'border-white/[0.12] bg-white/[0.03] text-[#A1A1AA]'
-                      }`}
-                    >
-                      {calibrationTierLabel}
-                    </span>
-                  )}
-                </div>
+                <h3
+                  id="device-specs-modal-title"
+                  title={activeDisplayName}
+                  className="text-base sm:text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6] leading-snug break-words"
+                >
+                  {activeDisplayName}
+                </h3>
                 {showHeaderSubLabel && (
                   <div className="flex items-center gap-2 min-w-0">
                     {selectedVariation?.colorHex && (
@@ -748,7 +729,7 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
             {/* Scrollable Body */}
             <div className="flex-1 overflow-y-auto subtle-scrollbar px-6 py-5 space-y-5">
               {/* Visual Preview Banner */}
-              <div className="relative w-full h-44 sm:h-52 bg-[#111113] border border-white/[0.06] flex flex-col items-center justify-center p-5 overflow-hidden">
+              <div className="relative w-full h-56 sm:h-72 bg-[#111113] border border-white/[0.06] flex items-center justify-center p-2.5 sm:p-3 overflow-hidden">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={activeImage ?? `silhouette:${selectedVariation?.id ?? 'default'}`}
@@ -765,7 +746,7 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                         referrerPolicy="no-referrer"
                         draggable={false}
                         onError={() => setImgFailed(true)}
-                        className="max-h-full max-w-full object-contain"
+                        className="w-full h-full object-contain"
                       />
                     ) : (
                       <TopDownMouseSilhouette
@@ -776,51 +757,22 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                     )}
                   </motion.div>
                 </AnimatePresence>
-
-                {activeVariationLabel && (
-                  <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-center pointer-events-none">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-[#18181B]/90 border border-white/[0.1] text-[11px] font-mono text-[#E4E4E7] max-w-full truncate">
-                      {selectedVariation?.colorHex && (
-                        <span
-                          className="w-2 h-2 rounded-full border border-white/25 shrink-0"
-                          style={{ backgroundColor: selectedVariation.colorHex }}
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span className="truncate">{activeVariationLabel}</span>
-                    </span>
-                  </div>
-                )}
               </div>
 
-              {/* Color / Edition Variations Switcher */}
+              {/* Color or Edition Variations Switcher */}
               {validVariations.length >= 2 && (
                 <section
                   data-testid="device-specs-variations"
                   className="space-y-2.5"
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <h4 className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A1A1AA] truncate">
-                        {t.hardwareSpecs.variationsTitle}
-                      </h4>
-                      <span className="font-mono tabular-nums text-[11px] text-[#71717A] shrink-0">
-                        ({t.hardwareSpecs.variationsCount(validVariations.length)})
-                      </span>
-                    </div>
-
-                    {canResetToDefault && (
-                      <button
-                        type="button"
-                        data-testid="device-specs-variation-reset"
-                        onClick={() => setSelectedVariationId(defaultVariationId)}
-                        className="inline-flex items-center gap-1 text-[11px] text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
-                      >
-                        <RotateCcw className="w-3 h-3 shrink-0" strokeWidth={1.75} />
-                        <span>{t.hardwareSpecs.variationResetToDefault}</span>
-                      </button>
-                    )}
-                  </div>
+                  <h4
+                    data-testid="device-specs-variations-heading"
+                    className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A1A1AA]"
+                  >
+                    {isEditionVariations
+                      ? t.hardwareSpecs.variationsEditionTitle
+                      : t.hardwareSpecs.variationsColorTitle}
+                  </h4>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-40 overflow-y-auto subtle-scrollbar pr-0.5">
                     {validVariations.map((variation) => {

@@ -643,6 +643,8 @@ export interface Translations {
     supportXLabel: string;
     supportDiscordLabel: string;
     supportCopyDiscordAria: string;
+    supportEmailLabel: string;
+    supportOpenContactBtn: string;
     factoryResetTitle: string;
     factoryResetButton: string;
     accordionOpen: string;
@@ -948,6 +950,7 @@ export interface Translations {
     smartScreenNote: string;
     footerAbout: string;
     footerAboutLinkAria: string;
+    footerContact: string;
     footerTerms: string;
     footerPrivacy: string;
     footerX: string;
@@ -992,7 +995,7 @@ export interface Translations {
     filter8k: string;
     filterDual8k: string;
     filterEmpirical: string;
-    showingCount: (shown: number, total: number) => string;
+    showingCount: (shown: number) => string;
     resetFilters: string;
     loadingText: string;
     errorTitle: string;
@@ -1056,8 +1059,7 @@ export interface Translations {
     section4AmendmentBody: string;
     section4ContactTitle: string;
     section4ContactBody: string;
-    contactGithubIssuesLabel: string;
-    contactDiscordLabel: string;
+    section4ContactLinkLabel: string;
   };
   webPrivacy: {
     kicker: string;
@@ -1102,17 +1104,87 @@ export interface Translations {
     section4AmendmentBody: string;
     section4ContactTitle: string;
     section4ContactBody: string;
-    contactGithubIssuesLabel: string;
-    contactDiscordLabel: string;
+    section4ContactLinkLabel: string;
+  };
+  webContact: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    backToHome: string;
+    backToSettings: string;
+    navAria: string;
+    section1Nav: string;
+    section2Nav: string;
+    formHeading: string;
+    formLead: string;
+    fieldNameLabel: string;
+    fieldNameOptional: string;
+    fieldNamePlaceholder: string;
+    fieldEmailLabel: string;
+    fieldEmailRequired: string;
+    fieldEmailPlaceholder: string;
+    fieldCategoryLabel: string;
+    categories: {
+      bug: string;
+      device: string;
+      feature: string;
+      legal: string;
+      other: string;
+    };
+    fieldSubjectLabel: string;
+    fieldSubjectRequired: string;
+    fieldSubjectPlaceholder: string;
+    fieldMessageLabel: string;
+    fieldMessageRequired: string;
+    fieldMessagePlaceholder: string;
+    fieldMessageHint: string;
+    fieldDiagnosticsLabel: string;
+    fieldDiagnosticsOptional: string;
+    fieldDiagnosticsWebPlaceholder: string;
+    fieldDiagnosticsWebHint: string;
+    fieldDiagnosticsAppPlaceholder: string;
+    fieldDiagnosticsAppHint: string;
+    addDiagnosticsBtn: string;
+    removeDiagnosticsBtn: string;
+    submitBtn: string;
+    submittingBtn: string;
+    successTitle: string;
+    successBody: string;
+    sendAnotherBtn: string;
+    errorTitle: string;
+    errorDirectEmailNote: string;
+    errors: {
+      invalid_email: string;
+      subject_required: string;
+      subject_too_long: string;
+      message_too_short: string;
+      message_too_long: string;
+      diagnostics_too_long: string;
+      rate_limited: string;
+      delivery_failed: string;
+      network_error: string;
+      unknown: string;
+    };
+    leaveConfirm: {
+      title: string;
+      body: string;
+      discardBtn: string;
+      backBtn: string;
+    };
+    directHeading: string;
+    directLead: string;
+    directXLabel: string;
+    directDiscordLabel: string;
+    directEmailLabel: string;
+    copyEmailAria: string;
   };
   hardwareSpecs: {
     modalKicker: string;
     tierEmpirical: string;
     tierSpecBaseline: string;
     empty: string;
-    variationsTitle: string;
-    variationsCount: (count: number) => string;
-    variationResetToDefault: string;
+    variationsColorTitle: string;
+    variationsEditionTitle: string;
     edition: string;
     brand: string;
     sensor: string;
@@ -1919,6 +1991,8 @@ export const translations: Record<Language, Translations> = {
       supportXLabel: 'X (Twitter)',
       supportDiscordLabel: 'Discord',
       supportCopyDiscordAria: 'Discord ID をコピー',
+      supportEmailLabel: 'メールでお問い合わせ',
+      supportOpenContactBtn: 'お問い合わせを開く',
       factoryResetTitle: '工場出荷時リセット',
       factoryResetButton: '初期化を実行',
       accordionOpen: '詳細設定を開く',
@@ -2295,6 +2369,7 @@ export const translations: Record<Language, Translations> = {
         '初回起動時に Windows の保護警告が出た場合は「詳細情報」→「実行」から起動してください。',
       footerAbout: '趣味で AI を活用しながら開発している個人オープンソースプロジェクトです。',
       footerAboutLinkAria: 'MOUSE DECK について（開発者紹介・作った経緯）を見る',
+      footerContact: 'お問い合わせ',
       footerTerms: '利用規約',
       footerPrivacy: 'プライバシーポリシー',
       footerX: 'X (Twitter)',
@@ -2306,7 +2381,7 @@ export const translations: Record<Language, Translations> = {
     },
     webDevices: {
       backToHome: 'トップへ戻る',
-      backToCollection: 'コレクションへ戻る',
+      backToCollection: 'コレクションに戻る',
       kicker: 'SUPPORTED HARDWARE',
       title: '対応デバイス一覧',
       subtitle:
@@ -2340,8 +2415,7 @@ export const translations: Record<Language, Translations> = {
       filter8k: '8K 対応',
       filterDual8k: 'Dual-8K',
       filterEmpirical: '実機検証済み',
-      showingCount: (shown, total) =>
-        shown === total ? `${total} 機種を表示中` : `${shown} / ${total} 機種を表示中`,
+      showingCount: (shown) => `${shown} 機種`,
       resetFilters: 'フィルタをリセット',
       loadingText: '最新の対応デバイス一覧を読み込んでいます...',
       errorTitle: '対応デバイス一覧を取得できませんでした',
@@ -2439,11 +2513,10 @@ export const translations: Record<Language, Translations> = {
       section4AmendmentTitle: '規約の変更',
       section4AmendmentBody:
         '開発者は、機能変更や法令上の要請等に応じて、本規約の内容を随時変更できるものとします。変更後の規約は、本ページに掲載された時点から効力を生じます。',
-      section4ContactTitle: 'お問い合わせ窓口',
+      section4ContactTitle: 'お問い合わせ',
       section4ContactBody:
-        '本規約に関するご質問、不具合・セキュリティ報告、権利者様からのご連絡は、以下の窓口よりお知らせください。',
-      contactGithubIssuesLabel: 'GitHub Issues',
-      contactDiscordLabel: '開発者 Discord',
+        '本規約に関するご質問、不具合・セキュリティ報告、権利者様からのご連絡は、お問い合わせページよりご連絡ください。',
+      section4ContactLinkLabel: 'お問い合わせページへ',
     },
     webPrivacy: {
       kicker: 'PRIVACY POLICY',
@@ -2521,20 +2594,97 @@ export const translations: Record<Language, Translations> = {
       section4AmendmentTitle: 'プライバシーポリシーの変更',
       section4AmendmentBody:
         '開発者は、機能変更や法令上の要請等に応じて、本ポリシーを随時改定できるものとします。改定後の内容は、本ページに掲載された時点から効力を生じます。',
-      section4ContactTitle: 'お問い合わせ窓口',
+      section4ContactTitle: 'お問い合わせ',
       section4ContactBody:
-        '本ポリシーやデータの取り扱いに関するご質問・ご要望は、以下の窓口よりお知らせください。',
-      contactGithubIssuesLabel: 'GitHub Issues',
-      contactDiscordLabel: '開発者 Discord',
+        '本ポリシーやデータの取り扱いに関するご質問・ご要望は、お問い合わせページよりご連絡ください。',
+      section4ContactLinkLabel: 'お問い合わせページへ',
+    },
+    webContact: {
+      kicker: 'CONTACT',
+      title: 'お問い合わせ',
+      subtitle:
+        '不具合の報告、対応デバイスの追加要望、機能要望、規約やプライバシーに関するご質問はこちらからお送りください。',
+      backToHome: 'トップへ戻る',
+      backToSettings: '設定に戻る',
+      navAria: 'ページ内ナビゲーション',
+      section1Nav: 'メールフォーム',
+      section2Nav: 'その他の連絡先',
+      formHeading: 'メールお問い合わせ',
+      formLead: '内容を確認のうえ、必要に応じてご入力いただいたメールアドレスへ返信します。',
+      fieldNameLabel: 'お名前 / ハンドルネーム',
+      fieldNameOptional: '任意',
+      fieldNamePlaceholder: '例：Taro / @handle',
+      fieldEmailLabel: '返信先メールアドレス',
+      fieldEmailRequired: '必須',
+      fieldEmailPlaceholder: 'you@example.com',
+      fieldCategoryLabel: 'お問い合わせ種別',
+      categories: {
+        bug: '不具合報告',
+        device: '対応デバイスの追加要望',
+        feature: '機能要望',
+        legal: '規約・プライバシー',
+        other: 'その他',
+      },
+      fieldSubjectLabel: '件名',
+      fieldSubjectRequired: '必須',
+      fieldSubjectPlaceholder: '例：〇〇マウスのバッテリー残量が正しく表示されない',
+      fieldMessageLabel: 'お問い合わせ内容',
+      fieldMessageRequired: '必須',
+      fieldMessagePlaceholder:
+        'ご利用中のマウス機種名や発生状況、ご要望の内容などを簡潔にご記入ください。',
+      fieldMessageHint: '5〜300 文字で入力してください',
+      fieldDiagnosticsLabel: '診断情報',
+      fieldDiagnosticsOptional: '任意',
+      fieldDiagnosticsWebPlaceholder:
+        'アプリの設定 → サポート・お問い合わせ からコピーした診断情報を貼り付けてください。',
+      fieldDiagnosticsWebHint:
+        '不具合の調査やデバイス対応の確認に役立ちます（任意・最大 4,000 文字）',
+      fieldDiagnosticsAppPlaceholder:
+        '「診断情報を追加」を押すと、現在のアプリ・接続デバイス情報が自動で入力されます。',
+      fieldDiagnosticsAppHint: '自動取得された診断情報のため手動編集はできません。',
+      addDiagnosticsBtn: '診断情報を追加',
+      removeDiagnosticsBtn: '診断情報を外す',
+      submitBtn: '送信する',
+      submittingBtn: '送信中...',
+      successTitle: '送信しました',
+      successBody:
+        'お問い合わせを受け付けました。内容を確認のうえ、必要に応じてご入力いただいたメールアドレスへ返信します。',
+      sendAnotherBtn: '別のお問い合わせを送る',
+      errorTitle: '送信できませんでした',
+      errorDirectEmailNote: '問題が解消しない場合は、以下のメールアドレスへ直接お送りください：',
+      errors: {
+        invalid_email: '有効なメールアドレスを入力してください。',
+        subject_required: '件名を入力してください。',
+        subject_too_long: '件名は 300 文字以内で入力してください。',
+        message_too_short: 'お問い合わせ内容は 5 文字以上で入力してください。',
+        message_too_long: 'お問い合わせ内容は 300 文字以内で入力してください。',
+        diagnostics_too_long: '診断情報は 4,000 文字以内で入力してください。',
+        rate_limited: '短時間に送信が集中しています。しばらく時間をおいてから再度お試しください。',
+        delivery_failed: 'メールの送信処理に失敗しました。しばらくしてから再度お試しください。',
+        network_error:
+          '送信サーバーへ接続できませんでした。通信状況をご確認のうえ再度お試しください。',
+        unknown: '送信中に予期しないエラーが発生しました。時間をおいて再度お試しください。',
+      },
+      leaveConfirm: {
+        title: '設定画面に戻りますか？',
+        body: '入力中の内容はそのまま保持されます。またこの画面に戻れば続きから入力できます。',
+        discardBtn: '破棄',
+        backBtn: '戻る',
+      },
+      directHeading: 'その他の連絡先',
+      directLead: 'SNS やメールから直接ご連絡いただくことも可能です。',
+      directXLabel: 'X (Twitter)',
+      directDiscordLabel: 'Discord',
+      directEmailLabel: 'Email',
+      copyEmailAria: 'メールアドレスをコピー',
     },
     hardwareSpecs: {
       modalKicker: '詳細スペック',
       tierEmpirical: '実機検証済み',
       tierSpecBaseline: '公式ドライバ準拠',
       empty: '表示可能なハードウェアスペック情報がありません。',
-      variationsTitle: 'カラー / エディション バリエーション',
-      variationsCount: (count) => `${count} 件`,
-      variationResetToDefault: '標準写真に戻す',
+      variationsColorTitle: 'カラー',
+      variationsEditionTitle: 'エディション',
       edition: 'エディション / カラー',
       brand: 'ブランド',
       sensor: 'センサー',
@@ -3339,6 +3489,8 @@ export const translations: Record<Language, Translations> = {
       supportXLabel: 'X (Twitter)',
       supportDiscordLabel: 'Discord',
       supportCopyDiscordAria: 'Copy Discord ID',
+      supportEmailLabel: 'Email Inquiry',
+      supportOpenContactBtn: 'Open Contact Form',
       factoryResetTitle: 'Factory Reset',
       factoryResetButton: 'Factory Reset',
       accordionOpen: 'Open Details',
@@ -3716,6 +3868,7 @@ export const translations: Record<Language, Translations> = {
         'If Windows Defender SmartScreen appears on first launch, click "More info" → "Run anyway".',
       footerAbout: 'An independent open-source project built as a hobby with AI.',
       footerAboutLinkAria: 'About MOUSE DECK',
+      footerContact: 'Contact',
       footerTerms: 'Terms of Use',
       footerPrivacy: 'Privacy Policy',
       footerX: 'X (Twitter)',
@@ -3760,8 +3913,7 @@ export const translations: Record<Language, Translations> = {
       filter8k: '8K Capable',
       filterDual8k: 'Dual-8K',
       filterEmpirical: 'Verified on Hardware',
-      showingCount: (shown, total) =>
-        shown === total ? `Showing ${total} devices` : `Showing ${shown} of ${total} devices`,
+      showingCount: (shown) => (shown === 1 ? '1 model' : `${shown} models`),
       resetFilters: 'Reset filters',
       loadingText: 'Loading supported devices...',
       errorTitle: 'Unable to load supported devices',
@@ -3861,9 +4013,8 @@ export const translations: Record<Language, Translations> = {
         'The developer may update these Terms of Use as needed to reflect functional changes or legal requirements. Revised terms take effect upon publication on this page.',
       section4ContactTitle: 'Contact',
       section4ContactBody:
-        'For questions regarding these terms, bug or security reports, or rights-holder inquiries, please reach out through either of the following channels:',
-      contactGithubIssuesLabel: 'GitHub Issues',
-      contactDiscordLabel: 'Developer Discord',
+        'For questions regarding these terms, bug or security reports, or rights-holder inquiries, please reach out via our Contact page.',
+      section4ContactLinkLabel: 'Go to Contact Page',
     },
     webPrivacy: {
       kicker: 'PRIVACY POLICY',
@@ -3943,18 +4094,96 @@ export const translations: Record<Language, Translations> = {
         'The developer may update this Privacy Policy as needed to reflect functional changes or legal requirements. Revised terms take effect upon publication on this page.',
       section4ContactTitle: 'Contact',
       section4ContactBody:
-        'For questions or requests regarding this Privacy Policy or data handling practices, please reach out through either of the following channels:',
-      contactGithubIssuesLabel: 'GitHub Issues',
-      contactDiscordLabel: 'Developer Discord',
+        'For questions or requests regarding this Privacy Policy or data handling practices, please reach out via our Contact page.',
+      section4ContactLinkLabel: 'Go to Contact Page',
+    },
+    webContact: {
+      kicker: 'CONTACT',
+      title: 'Contact',
+      subtitle:
+        'Send us bug reports, device support requests, feature suggestions, or questions about our terms and privacy policy.',
+      backToHome: 'Back to Home',
+      backToSettings: 'Back to Settings',
+      navAria: 'On-page navigation',
+      section1Nav: 'Email Form',
+      section2Nav: 'Direct Channels',
+      formHeading: 'Email Inquiry Form',
+      formLead:
+        'We will review your message and reply to the email address you provided if needed.',
+      fieldNameLabel: 'Name / Handle',
+      fieldNameOptional: 'Optional',
+      fieldNamePlaceholder: 'e.g. Alex / @handle',
+      fieldEmailLabel: 'Reply Email Address',
+      fieldEmailRequired: 'Required',
+      fieldEmailPlaceholder: 'you@example.com',
+      fieldCategoryLabel: 'Category',
+      categories: {
+        bug: 'Bug Report',
+        device: 'Device Support Request',
+        feature: 'Feature Request',
+        legal: 'Terms & Privacy',
+        other: 'Other',
+      },
+      fieldSubjectLabel: 'Subject',
+      fieldSubjectRequired: 'Required',
+      fieldSubjectPlaceholder: 'e.g. Battery percentage not updating on [mouse model]',
+      fieldMessageLabel: 'Message',
+      fieldMessageRequired: 'Required',
+      fieldMessagePlaceholder:
+        'Briefly describe your mouse model, steps to reproduce, or details about your request.',
+      fieldMessageHint: '5 to 300 characters',
+      fieldDiagnosticsLabel: 'Diagnostics',
+      fieldDiagnosticsOptional: 'Optional',
+      fieldDiagnosticsWebPlaceholder:
+        'Paste diagnostics copied from Settings → Support & Feedback in the desktop app.',
+      fieldDiagnosticsWebHint:
+        'Helpful for troubleshooting bugs or checking hardware support (optional, up to 4,000 characters).',
+      fieldDiagnosticsAppPlaceholder:
+        'Click "Add Diagnostics" to automatically attach your current app and device info.',
+      fieldDiagnosticsAppHint: 'Auto-populated from the app (read-only).',
+      addDiagnosticsBtn: 'Add Diagnostics',
+      removeDiagnosticsBtn: 'Remove Diagnostics',
+      submitBtn: 'Send Message',
+      submittingBtn: 'Sending...',
+      successTitle: 'Message Sent',
+      successBody:
+        'Your inquiry has been sent. We will review it and reply to the email address you provided if needed.',
+      sendAnotherBtn: 'Send Another Message',
+      errorTitle: 'Unable to Send',
+      errorDirectEmailNote: 'If the issue persists, you can email us directly at:',
+      errors: {
+        invalid_email: 'Please enter a valid email address.',
+        subject_required: 'Please enter a subject.',
+        subject_too_long: 'Please keep the subject within 300 characters.',
+        message_too_short: 'Please enter at least 5 characters in your message.',
+        message_too_long: 'Please keep your message within 300 characters.',
+        diagnostics_too_long: 'Please keep diagnostics within 4,000 characters.',
+        rate_limited: 'Too many requests in a short period. Please wait a moment and try again.',
+        delivery_failed: 'Failed to deliver your message. Please try again shortly.',
+        network_error:
+          'Could not reach the contact server. Please check your connection and try again.',
+        unknown: 'An unexpected error occurred while sending. Please try again later.',
+      },
+      leaveConfirm: {
+        title: 'Return to Settings?',
+        body: 'Your draft will be kept as is. You can return to this screen anytime to continue where you left off.',
+        discardBtn: 'Discard',
+        backBtn: 'Back',
+      },
+      directHeading: 'Direct Channels',
+      directLead: 'You can also reach out directly via social channels or email.',
+      directXLabel: 'X (Twitter)',
+      directDiscordLabel: 'Discord',
+      directEmailLabel: 'Email',
+      copyEmailAria: 'Copy email address',
     },
     hardwareSpecs: {
       modalKicker: 'HARDWARE SPECS',
       tierEmpirical: 'Hardware Verified',
       tierSpecBaseline: 'Official Driver Baseline',
       empty: 'No detailed hardware specifications available.',
-      variationsTitle: 'Color / Edition Variations',
-      variationsCount: (count) => `${count} variants`,
-      variationResetToDefault: 'Default photo',
+      variationsColorTitle: 'Color',
+      variationsEditionTitle: 'Edition',
       edition: 'Edition / Color',
       brand: 'Brand',
       sensor: 'Sensor',
