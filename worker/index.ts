@@ -486,12 +486,19 @@ async function sha256ShortHex(input: string): Promise<string> {
     .join('');
 }
 
+const CONTACT_CORS_HEADERS: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+
 function jsonError(status: number, code: string, message: string): Response {
   return new Response(JSON.stringify({ ok: false, code, error: message }), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
+      ...CONTACT_CORS_HEADERS,
     },
   });
 }
@@ -503,6 +510,7 @@ async function handleContactRequest(env: Env, request: Request): Promise<Respons
       headers: {
         Allow: 'POST, OPTIONS',
         'Cache-Control': 'no-store',
+        ...CONTACT_CORS_HEADERS,
       },
     });
   }
@@ -514,7 +522,7 @@ async function handleContactRequest(env: Env, request: Request): Promise<Respons
   let body: Record<string, unknown>;
   try {
     const raw = await request.text();
-    if (raw.length > 20_000) {
+    if (raw.length > 24_000) {
       return jsonError(413, 'payload_too_large', 'Message payload is too large.');
     }
     const parsed = JSON.parse(raw);
@@ -534,18 +542,24 @@ async function handleContactRequest(env: Env, request: Request): Promise<Respons
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
+        ...CONTACT_CORS_HEADERS,
       },
     });
   }
 
   const name = (typeof body.name === 'string' ? body.name : '').trim().slice(0, 100);
   const email = (typeof body.email === 'string' ? body.email : '').trim().slice(0, 200);
+  const subject = (typeof body.subject === 'string' ? body.subject : '').trim().slice(0, 300);
   const categoryRaw = (typeof body.category === 'string' ? body.category : 'other')
     .trim()
     .toLowerCase()
     .slice(0, 40);
   const category = CONTACT_CATEGORY_LABELS[categoryRaw] ? categoryRaw : 'other';
   const message = (typeof body.message === 'string' ? body.message : '').trim();
+  const diagnostics = (typeof body.diagnostics === 'string' ? body.diagnostics : '')
+    .trim()
+    .slice(0, 8000);
+  const source = body.source === 'app' ? 'app' : 'web';
   const lang = (typeof body.lang === 'string' ? body.lang : 'ja').trim().toLowerCase().slice(0, 10) || 'ja';
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -608,14 +622,22 @@ async function handleContactRequest(env: Env, request: Request): Promise<Respons
   const accessKey = env.WEB3FORMS_ACCESS_KEY?.trim();
   if (accessKey) {
     const categoryLabel = CONTACT_CATEGORY_LABELS[category] ?? category;
-    const formattedBody = [
+    const bodyParts = [
       `Category: ${categoryLabel}`,
+      ...(subject ? [`Subject: ${subject}`] : []),
       `From: ${name || '(Not specified)'} <${email}>`,
-      `Language: ${lang} | Country: ${country}`,
+      `Source: ${source.toUpperCase()} | Language: ${lang} | Country: ${country}`,
       `Sent At (UTC): ${nowIso}`,
       '----------------------------------------',
       message,
-    ].join('\n');
+    ];
+    if (diagnostics) {
+      bodyParts.push('', '--- Diagnostics ---', diagnostics);
+    }
+    const formattedBody = bodyParts.join('\n');
+    const mailSubject = subject
+      ? `[MOUSE DECK] ${categoryLabel}: ${subject}`
+      : `[MOUSE DECK] ${categoryLabel}${name ? ` — ${name}` : ''}`;
 
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
@@ -627,7 +649,7 @@ async function handleContactRequest(env: Env, request: Request): Promise<Respons
         body: JSON.stringify({
           access_key: accessKey,
           from_name: 'MOUSE DECK Contact Form',
-          subject: `[MOUSE DECK] ${categoryLabel}${name ? ` — ${name}` : ''}`,
+          subject: mailSubject,
           name: name || 'Anonymous',
           email,
           replyto: email,
@@ -646,6 +668,11 @@ async function handleContactRequest(env: Env, request: Request): Promise<Respons
   let savedToDb = false;
   if (env.DB) {
     try {
+      const storedMessage = [
+        ...(subject ? [`[Subject] ${subject}`] : []),
+        message,
+        ...(diagnostics ? ['', '[Diagnostics]', diagnostics] : []),
+      ].join('\n');
       await env.DB.prepare(
         `INSERT INTO contact_messages (
           received_at, ip_hash, name, email, category, message, lang, country, delivered_email
@@ -657,8 +684,8 @@ async function handleContactRequest(env: Env, request: Request): Promise<Respons
           name || 'Anonymous',
           email,
           category,
-          message,
-          lang,
+          storedMessage,
+          `${lang}:${source}`,
           country,
           deliveredEmail ? 1 : 0
         )
@@ -685,6 +712,7 @@ async function handleContactRequest(env: Env, request: Request): Promise<Respons
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
+      ...CONTACT_CORS_HEADERS,
     },
   });
 }
