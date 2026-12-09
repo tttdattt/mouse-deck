@@ -1261,18 +1261,18 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     data-testid="devices-brand-filter-all"
                     aria-pressed={selectedBrand === null}
                     onClick={() => setSelectedBrand(null)}
-                    className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs font-mono tabular-nums border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                    className={`inline-flex items-center gap-1 h-[26px] px-2 text-[11px] leading-none font-mono tabular-nums border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                       selectedBrand === null
                         ? 'border-white/40 bg-white/[0.1] text-[#F4F4F6]'
                         : 'border-white/[0.08] bg-[#111113] text-[#8E8E96] hover:text-[#F4F4F6] hover:border-white/20'
                     }`}
                   >
                     <span className="font-sans font-medium">{t.webDevices.brandAll}</span>
-                    <span className="text-[11px] opacity-75">({devices.length})</span>
+                    <span className="text-[10px] opacity-75">({devices.length})</span>
                   </button>
 
                   <span
-                    className="h-5 w-px bg-white/[0.10] shrink-0 ml-0.5"
+                    className="h-4 w-px bg-white/[0.10] shrink-0 ml-0.5"
                     aria-hidden="true"
                   />
                 </div>
