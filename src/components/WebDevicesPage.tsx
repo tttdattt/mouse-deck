@@ -80,10 +80,6 @@ interface FilterMetadata {
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const DEVICES_API_URL = '/api/devices';
-const DOWNLOAD_LATEST_URL = '/api/download/latest';
-const DEVELOPER_X_URL = 'https://x.com/3koN0u9a';
-const DEVELOPER_X_HANDLE = '@3koN0u9a';
-const DEVELOPER_DISCORD_ID = 'dr.3ko_';
 
 const LANG_OPTIONS: Array<{ value: Language; label: string }> = [
   { value: 'ja', label: '日本語' },
@@ -232,33 +228,6 @@ function parseDevicesPayload(raw: unknown): SupportedDeviceItem[] {
   return obj.devices
     .map(normalizeDeviceItem)
     .filter((item): item is SupportedDeviceItem => item !== null);
-}
-
-async function copyTextToClipboard(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Fall back below
-  }
-
-  try {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    textarea.style.pointerEvents = 'none';
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
 }
 
 function computeFilterMetadata(devices: SupportedDeviceItem[]): FilterMetadata {
@@ -527,7 +496,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   const [draftFilters, setDraftFilters] = useState<DrawerFilterState>(EMPTY_DRAWER_FILTERS);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState<boolean>(false);
 
-  const [copiedDiscord, setCopiedDiscord] = useState<boolean>(false);
   const [selectedSpecsModal, setSelectedSpecsModal] = useState<{
     device: SupportedDeviceItem;
     initialVariationId: string | null;
@@ -536,7 +504,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   const [failedBrandLogos, setFailedBrandLogos] = useState<Record<string, boolean>>({});
   const [canScrollBrands, setCanScrollBrands] = useState<boolean>(false);
   const [isDraggingBrands, setIsDraggingBrands] = useState<boolean>(false);
-  const discordTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const brandScrollRef = useRef<HTMLDivElement | null>(null);
@@ -565,9 +532,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      if (discordTimerRef.current !== null) {
-        window.clearTimeout(discordTimerRef.current);
-      }
     };
   }, []);
 
@@ -857,19 +821,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     setSelectedBrand(null);
     setAppliedFilters(EMPTY_DRAWER_FILTERS);
     setDraftFilters(EMPTY_DRAWER_FILTERS);
-  }, []);
-
-  const handleCopyDiscord = useCallback(async () => {
-    const ok = await copyTextToClipboard(DEVELOPER_DISCORD_ID);
-    if (!ok || !mountedRef.current) return;
-    setCopiedDiscord(true);
-    if (discordTimerRef.current !== null) {
-      window.clearTimeout(discordTimerRef.current);
-    }
-    discordTimerRef.current = window.setTimeout(() => {
-      discordTimerRef.current = null;
-      if (mountedRef.current) setCopiedDiscord(false);
-    }, 2200);
   }, []);
 
   const activeDrawerFilterCount = useMemo(
@@ -1736,94 +1687,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
             )}
           </AnimatePresence>
         </section>
-
-        {/* Bottom Support Request & Download Strip (Web mode only) */}
-        {!isAppMode && (
-          <section className="w-full border-t border-white/[0.08]">
-            <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-12 lg:py-14">
-              <div className="border border-white/[0.08] bg-[#18181B]/70 p-6 lg:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div className="space-y-2 min-w-0">
-                  <h2 className="text-sm sm:text-base font-semibold text-[#F4F4F6]">
-                    {t.webDevices.requestHeading}
-                  </h2>
-                  <p className="text-xs sm:text-[13px] text-[#A1A1AA] max-w-[65ch] leading-relaxed">
-                    {t.webDevices.requestBody}
-                  </p>
-
-                  <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono">
-                    <a
-                      href={DEVELOPER_X_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150"
-                    >
-                      <span className="text-[#71717A]">{t.webLanding.footerX}:</span>
-                      <span className="text-[#F4F4F6] hover:text-[#FF5500]">
-                        {DEVELOPER_X_HANDLE}
-                      </span>
-                      <svg
-                        width="10"
-                        height="10"
-                        viewBox="0 0 12 12"
-                        fill="none"
-                        aria-hidden="true"
-                        className="shrink-0 opacity-75"
-                      >
-                        <path
-                          d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
-                          stroke="currentColor"
-                          strokeWidth="1.3"
-                          strokeLinecap="square"
-                        />
-                      </svg>
-                    </a>
-
-                    <div className="inline-flex items-center gap-2">
-                      <span className="text-[#71717A]">{t.webLanding.footerDiscord}:</span>
-                      <span className="text-[#F4F4F6]">{DEVELOPER_DISCORD_ID}</span>
-                      <button
-                        type="button"
-                        data-testid="devices-copy-discord-btn"
-                        aria-label={t.webLanding.copyDiscordAria}
-                        onClick={() => void handleCopyDiscord()}
-                        className={`px-2 py-0.5 border text-[11px] transition-colors duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none ${
-                          copiedDiscord
-                            ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
-                            : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
-                        }`}
-                      >
-                        {copiedDiscord ? t.webLanding.copiedBtn : t.webLanding.copyBtn}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <a
-                  href={DOWNLOAD_LATEST_URL}
-                  data-testid="devices-download-cta"
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3 bg-[#FF5500] hover:bg-[#ff661a] text-white text-sm font-semibold tracking-tight transition-[background-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 self-start lg:self-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60"
-                >
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    aria-hidden="true"
-                    className="shrink-0"
-                  >
-                    <path
-                      d="M8 2.2V10.5M8 10.5L4.8 7.3M8 10.5L11.2 7.3M2.5 13.3H13.5"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="square"
-                    />
-                  </svg>
-                  <span>{t.webDevices.downloadWindowsBtn}</span>
-                </a>
-              </div>
-            </div>
-          </section>
-        )}
       </main>
 
       {/* Quiet Footer (Web mode only) */}
@@ -1849,14 +1712,22 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
             </a>
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
-              <a
-                href={contactHref}
-                data-testid="devices-footer-contact-link"
-                onClick={handleContactLinkClick}
-                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
-              >
-                {t.webLanding.footerContact}
-              </a>
+              <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span
+                  data-testid="devices-footer-request-hint"
+                  className="text-xs text-[#71717A]"
+                >
+                  {t.webDevices.footerRequestHint}
+                </span>
+                <a
+                  href={contactHref}
+                  data-testid="devices-footer-contact-link"
+                  onClick={handleContactLinkClick}
+                  className="text-[#D4D4D8] hover:text-[#FF5500] underline decoration-white/25 underline-offset-4 hover:decoration-[#FF5500] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+                >
+                  {t.webLanding.footerContact}
+                </a>
+              </span>
 
               <a
                 href={termsHref}
