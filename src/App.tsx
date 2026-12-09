@@ -50,6 +50,7 @@ import { ConnectionGate } from './components/ConnectionGate';
 import { WebLandingPage } from './components/WebLandingPage';
 import { WebDevicesPage } from './components/WebDevicesPage';
 import { WebAboutPage } from './components/WebAboutPage';
+import { WebLegalPage } from './components/WebLegalPage';
 import { Language, useI18n } from './i18n';
 
 const PROFILE_SYNC_DEBOUNCE_MS = 50;
@@ -111,7 +112,7 @@ function normalizeAppUpdatePayload(raw: unknown): AppUpdateInfo | null {
   };
 }
 
-type WebRoute = 'landing' | 'devices' | 'about' | 'demo';
+type WebRoute = 'landing' | 'devices' | 'about' | 'legal' | 'demo';
 
 interface ParsedWebUrl {
   route: WebRoute;
@@ -128,6 +129,7 @@ function buildWebPath(language: Language, route: WebRoute): string {
   if (route === 'demo') return `/${seg}/demo`;
   if (route === 'devices') return `/${seg}/devices`;
   if (route === 'about') return `/${seg}/about`;
+  if (route === 'legal') return `/${seg}/legal`;
   return `/${seg}`;
 }
 
@@ -152,6 +154,9 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
     if (second === 'about') {
       return { route: 'about', lang: urlLang, canonicalNeeded: false };
     }
+    if (second === 'legal') {
+      return { route: 'legal', lang: urlLang, canonicalNeeded: false };
+    }
     if (second === 'demo') {
       return { route: 'demo', lang: urlLang, canonicalNeeded: false };
     }
@@ -164,6 +169,10 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
 
   if (first === 'about') {
     return { route: 'about', lang: null, canonicalNeeded: true };
+  }
+
+  if (first === 'legal') {
+    return { route: 'legal', lang: null, canonicalNeeded: true };
   }
 
   if (first === 'demo') {
@@ -340,6 +349,16 @@ export default function App() {
       window.history.pushState({}, '', targetPath);
     }
     setWebRoute('about');
+    window.scrollTo(0, 0);
+  }, [isTauri, lang]);
+
+  const navigateToWebLegal = useCallback(() => {
+    if (isTauri) return;
+    const targetPath = buildWebPath(lang, 'legal');
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setWebRoute('legal');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
@@ -1503,6 +1522,7 @@ export default function App() {
   const isWebLanding = !isTauri && webRoute === 'landing';
   const isWebDevices = !isTauri && webRoute === 'devices';
   const isWebAbout = !isTauri && webRoute === 'about';
+  const isWebLegal = !isTauri && webRoute === 'legal';
   const isWebDemo = !isTauri && webRoute === 'demo';
   const effectiveDemoMode = isWebDemo;
 
@@ -1516,6 +1536,7 @@ export default function App() {
     !isWebLanding &&
     !isWebDevices &&
     !isWebAbout &&
+    !isWebLegal &&
     !showInitialHydrationLoading &&
     Boolean(collectionSnapshot?.inCollectionView);
 
@@ -1556,6 +1577,7 @@ export default function App() {
               onEnterDemo={navigateToWebDemo}
               onOpenDevices={navigateToWebDevices}
               onOpenAbout={navigateToWebAbout}
+              onOpenLegal={navigateToWebLegal}
               onSelectLang={handleSelectWebLang}
             />
           </motion.div>
@@ -1572,6 +1594,7 @@ export default function App() {
               mode="web"
               onBackToHome={navigateToWebLanding}
               onOpenAbout={navigateToWebAbout}
+              onOpenLegal={navigateToWebLegal}
               onSelectLang={handleSelectWebLang}
             />
           </motion.div>
@@ -1585,6 +1608,21 @@ export default function App() {
             className="flex-1 min-h-screen w-full"
           >
             <WebAboutPage
+              onBackToHome={navigateToWebLanding}
+              onOpenLegal={navigateToWebLegal}
+              onSelectLang={handleSelectWebLang}
+            />
+          </motion.div>
+        ) : isWebLegal ? (
+          <motion.div
+            key="web-legal-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebLegalPage
               onBackToHome={navigateToWebLanding}
               onSelectLang={handleSelectWebLang}
             />

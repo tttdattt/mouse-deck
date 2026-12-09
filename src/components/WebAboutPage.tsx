@@ -5,6 +5,7 @@ import { Language, useI18n } from '../i18n';
 
 export interface WebAboutPageProps {
   onBackToHome: () => void;
+  onOpenLegal?: () => void;
   onSelectLang?: (nextLang: Language) => void;
 }
 
@@ -61,13 +62,18 @@ function renderValueIcon(id: string) {
   }
 }
 
-export const WebAboutPage: React.FC<WebAboutPageProps> = ({ onBackToHome, onSelectLang }) => {
+export const WebAboutPage: React.FC<WebAboutPageProps> = ({
+  onBackToHome,
+  onOpenLegal,
+  onSelectLang,
+}) => {
   const { lang, setLang, t } = useI18n();
   const [copiedDiscord, setCopiedDiscord] = useState<boolean>(false);
   const discordTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
 
   const homeHref = lang === 'ja' ? '/jp' : '/en';
+  const legalHref = lang === 'ja' ? '/jp/legal' : '/en/legal';
 
   useEffect(() => {
     mountedRef.current = true;
@@ -97,6 +103,16 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({ onBackToHome, onSele
       onBackToHome();
     },
     [onBackToHome]
+  );
+
+  const handleLegalLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenLegal) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenLegal();
+    },
+    [onOpenLegal]
   );
 
   const handleCopyDiscord = useCallback(async () => {
@@ -386,29 +402,40 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({ onBackToHome, onSele
             <span>MOUSE DECK</span>
           </a>
 
-          <a
-            href={GITHUB_REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150"
-          >
-            <span>{t.webLanding.footerGithub}</span>
-            <svg
-              width="10"
-              height="10"
-              viewBox="0 0 12 12"
-              fill="none"
-              aria-hidden="true"
-              className="shrink-0 opacity-75"
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150"
             >
-              <path
-                d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
-                stroke="currentColor"
-                strokeWidth="1.3"
-                strokeLinecap="square"
-              />
-            </svg>
-          </a>
+              <span>{t.webLanding.footerGithub}</span>
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 12 12"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0 opacity-75"
+              >
+                <path
+                  d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinecap="square"
+                />
+              </svg>
+            </a>
+
+            <a
+              href={legalHref}
+              data-testid="about-footer-legal-link"
+              onClick={handleLegalLinkClick}
+              className="text-xs text-[#71717A] hover:text-[#D4D4D8] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+            >
+              {t.webLanding.footerLegal}
+            </a>
+          </div>
         </div>
       </footer>
     </div>

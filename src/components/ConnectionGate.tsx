@@ -128,6 +128,42 @@ function getBatteryDisplayPct(device: CollectionDeviceView): number | null {
   return Math.max(0, Math.min(100, Math.round(raw)));
 }
 
+function isWiredOnlyDevice(device: CollectionDeviceView): boolean {
+  const spec = device.spec;
+  if (!spec) return false;
+
+  const connectivity = Array.isArray(spec.connectivity)
+    ? spec.connectivity
+        .filter((entry): entry is string => typeof entry === 'string')
+        .map((entry) => entry.trim().toLowerCase())
+        .filter((entry) => entry.length > 0)
+    : [];
+
+  if (connectivity.length > 0) {
+    const allWired = connectivity.every(
+      (entry) =>
+        (entry === 'wired' ||
+          entry.includes('wired') ||
+          entry.includes('usb') ||
+          entry === '有線') &&
+        !entry.includes('wireless') &&
+        !entry.includes('2.4') &&
+        !entry.includes('bluetooth') &&
+        !entry.includes('dongle') &&
+        !entry.includes('無線')
+    );
+    if (allWired && !spec.supportsBluetooth) {
+      return true;
+    }
+  }
+
+  if (Array.isArray(spec.wirelessPollingRates) && spec.wirelessPollingRates.length === 0) {
+    return true;
+  }
+
+  return false;
+}
+
 function getBatteryBarColor(pct: number | null, online: boolean, isCharging?: boolean): string {
   if (!online || pct === null) return '#3F3F46';
   if (isCharging) return '#FF5500';
@@ -638,36 +674,53 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
         charging: false,
       };
     }
+
+    const wiredOnly = isWiredOnlyDevice(device);
+    const isWired = device.connectionMode === 'Wired';
     const isBluetooth =
       device.connectionMode === 'Bluetooth' ||
       (!device.connectionMode && Boolean(device.bluetoothConnected));
 
+    if (wiredOnly) {
+      return {
+        label: t.collection.statusOnlineWired,
+        dotClass: 'bg-[#22C55E]',
+        textClass: 'text-[#D4D4D8]',
+        charging: false,
+      };
+    }
+
     if (device.isCharging) {
-      const modeSuffix =
-        device.connectionMode === 'Wired'
-          ? t.header.connection.wired
-          : isBluetooth
-            ? t.header.connection.bluetooth
-            : device.connectionMode === '2.4GHz'
-              ? t.header.connection.wireless
-              : null;
+      const modeSuffix = isWired
+        ? t.collection.statusOnlineWired
+        : isBluetooth
+          ? t.collection.statusOnlineBluetooth
+          : device.connectionMode === '2.4GHz'
+            ? t.collection.statusOnlineWireless
+            : null;
       return {
         label: modeSuffix
           ? `${t.collection.statusCharging} · ${modeSuffix}`
           : t.collection.statusCharging,
-        dotClass: 'bg-[#FF5500]',
-        textClass: 'text-[#FF8547]',
+        dotClass: 'bg-[#EAB308]',
+        textClass: 'text-[#E5C158]',
         charging: true,
       };
     }
 
+    if (isWired) {
+      return {
+        label: t.collection.statusOnlineWired,
+        dotClass: 'bg-[#EAB308]',
+        textClass: 'text-[#D4D4D8]',
+        charging: false,
+      };
+    }
+
     return {
-      label:
-        device.connectionMode === 'Wired'
-          ? t.collection.statusOnlineWired
-          : isBluetooth
-            ? t.collection.statusOnlineBluetooth
-            : t.collection.statusOnlineWireless,
+      label: isBluetooth
+        ? t.collection.statusOnlineBluetooth
+        : t.collection.statusOnlineWireless,
       dotClass: 'bg-[#22C55E]',
       textClass: 'text-[#D4D4D8]',
       charging: false,
@@ -1174,7 +1227,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                           <div className="flex items-center justify-between gap-3 text-xs">
                             <span className={`inline-flex items-center gap-1.5 min-w-0 truncate ${status.textClass}`}>
                               {status.charging ? (
-                                <Zap className="w-3 h-3 shrink-0 text-[#FF5500] fill-[#FF5500]" strokeWidth={2} />
+                                <Zap className="w-3 h-3 shrink-0 text-[#EAB308] fill-[#EAB308]" strokeWidth={2} />
                               ) : (
                                 <span
                                   className={`w-1.5 h-1.5 shrink-0 ${status.dotClass}`}

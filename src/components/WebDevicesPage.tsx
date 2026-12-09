@@ -31,6 +31,7 @@ export interface WebDevicesPageProps {
   onBackToHome?: () => void;
   onBack?: () => void;
   onOpenAbout?: () => void;
+  onOpenLegal?: () => void;
   onSelectLang?: (nextLang: Language) => void;
   appCatalogItems?: SupportedDeviceCatalogItem[];
   colorPresetsMap?: Record<string, ColorPresetItem[]>;
@@ -498,6 +499,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   onBackToHome,
   onBack,
   onOpenAbout,
+  onOpenLegal,
   onSelectLang,
   appCatalogItems,
   colorPresetsMap: externalColorPresetsMap,
@@ -552,6 +554,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
   const homeHref = lang === 'ja' ? '/jp' : '/en';
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
+  const legalHref = lang === 'ja' ? '/jp/legal' : '/en/legal';
 
   useEffect(() => {
     mountedRef.current = true;
@@ -789,6 +792,16 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       onOpenAbout();
     },
     [onOpenAbout]
+  );
+
+  const handleLegalLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenLegal) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenLegal();
+    },
+    [onOpenLegal]
   );
 
   const handleRetry = useCallback(() => {
@@ -1826,29 +1839,40 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
               />
             </a>
 
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150"
-            >
-              <span>{t.webLanding.footerGithub}</span>
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 12 12"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0 opacity-75"
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150"
               >
-                <path
-                  d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                  strokeLinecap="square"
-                />
-              </svg>
-            </a>
+                <span>{t.webLanding.footerGithub}</span>
+                <svg
+                  width="10"
+                  height="10"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  aria-hidden="true"
+                  className="shrink-0 opacity-75"
+                >
+                  <path
+                    d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
+                    stroke="currentColor"
+                    strokeWidth="1.3"
+                    strokeLinecap="square"
+                  />
+                </svg>
+              </a>
+
+              <a
+                href={legalHref}
+                data-testid="devices-footer-legal-link"
+                onClick={handleLegalLinkClick}
+                className="text-xs text-[#71717A] hover:text-[#D4D4D8] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                {t.webLanding.footerLegal}
+              </a>
+            </div>
           </div>
         </footer>
       )}
