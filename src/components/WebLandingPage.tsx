@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { Pause, Play, ShieldAlert } from 'lucide-react';
 import { APP_VERSION } from '../services/mouseApi';
 import { Language, useI18n } from '../i18n';
 
@@ -7,6 +8,7 @@ export interface WebLandingPageProps {
   onEnterDemo: () => void;
   onOpenDevices: () => void;
   onOpenAbout?: () => void;
+  onOpenLegal?: () => void;
   onSelectLang?: (nextLang: Language) => void;
 }
 
@@ -28,13 +30,30 @@ const LANG_OPTIONS: Array<{ value: Language; label: string }> = [
   { value: 'en', label: 'EN' },
 ];
 
-const SCREENSHOT_SLIDES = [
-  { id: 'home', tabKey: 'Home' },
-  { id: 'buttons', tabKey: 'Buttons' },
-  { id: 'macros', tabKey: 'Macro' },
-  { id: 'battery', tabKey: 'Battery' },
-  { id: 'settings', tabKey: 'Settings' },
+type LandingSlide =
+  | { id: 'preview'; type: 'video'; labelKey: 'preview' }
+  | { id: 'collection'; type: 'image'; labelKey: 'collection' }
+  | {
+      id: 'home' | 'buttons' | 'macros' | 'battery' | 'settings';
+      type: 'image';
+      tabKey: 'Home' | 'Buttons' | 'Macro' | 'Battery' | 'Settings';
+    };
+
+const SCREENSHOT_SLIDES: readonly LandingSlide[] = [
+  { id: 'preview', type: 'video', labelKey: 'preview' },
+  { id: 'collection', type: 'image', labelKey: 'collection' },
+  { id: 'home', type: 'image', tabKey: 'Home' },
+  { id: 'buttons', type: 'image', tabKey: 'Buttons' },
+  { id: 'macros', type: 'image', tabKey: 'Macro' },
+  { id: 'battery', type: 'image', tabKey: 'Battery' },
+  { id: 'settings', type: 'image', tabKey: 'Settings' },
 ] as const;
+
+function getSlideSrc(language: Language, slide: LandingSlide): string {
+  return slide.type === 'video'
+    ? `/screenshots/${language}/${slide.id}.mp4`
+    : `/screenshots/${language}/${slide.id}.png`;
+}
 
 const WHEEL_COOLDOWN_MS = 360;
 const WHEEL_DELTA_THRESHOLD = 18;
@@ -226,11 +245,13 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   onEnterDemo,
   onOpenDevices,
   onOpenAbout,
+  onOpenLegal,
   onSelectLang,
 }) => {
   const { lang, setLang, t } = useI18n();
   const devicesHref = lang === 'ja' ? '/jp/devices' : '/en/devices';
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
+  const legalHref = lang === 'ja' ? '/jp/legal' : '/en/legal';
 
   const handleAboutLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -240,6 +261,15 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
       onOpenAbout();
     },
     [onOpenAbout]
+  );
+  const handleLegalLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenLegal) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenLegal();
+    },
+    [onOpenLegal]
   );
   const handleDevicesClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -264,6 +294,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     sizeText: null,
   });
   const [activeSlide, setActiveSlide] = useState<number>(0);
+  const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(true);
   const [failedSlides, setFailedSlides] = useState<Record<string, boolean>>({});
   const [dragOffsetPx, setDragOffsetPx] = useState<number>(0);
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -279,6 +310,9 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   const mountedRef = useRef<boolean>(true);
   const carouselViewportRef = useRef<HTMLDivElement | null>(null);
   const lightboxViewportRef = useRef<HTMLDivElement | null>(null);
+  const inlineVideoRef = useRef<HTMLVideoElement | null>(null);
+  const lightboxVideoRef = useRef<HTMLVideoElement | null>(null);
+  const pendingLightboxVideoTimeRef = useRef<number | null>(null);
   const enteredNativeFullscreenRef = useRef<boolean>(false);
   const lightboxZoomRef = useRef<number>(1);
   lightboxZoomRef.current = lightboxZoom;
@@ -574,6 +608,9 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
 
   const openLightbox = useCallback(() => {
     resetLightboxTransform();
+    if (inlineVideoRef.current && Number.isFinite(inlineVideoRef.current.currentTime)) {
+      pendingLightboxVideoTimeRef.current = inlineVideoRef.current.currentTime;
+    }
     setIsLightboxOpen(true);
 
     try {
@@ -598,6 +635,17 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   }, [resetLightboxTransform]);
 
   const closeLightbox = useCallback(() => {
+    if (
+      lightboxVideoRef.current &&
+      inlineVideoRef.current &&
+      Number.isFinite(lightboxVideoRef.current.currentTime)
+    ) {
+      try {
+        inlineVideoRef.current.currentTime = lightboxVideoRef.current.currentTime;
+      } catch {
+        // Ignore seek errors before metadata is loaded
+      }
+    }
     setIsLightboxOpen(false);
     resetLightboxTransform();
     enteredNativeFullscreenRef.current = false;
@@ -614,10 +662,68 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     }
   }, [resetLightboxTransform]);
 
-  // Reset zoom and pan whenever active slide changes
+  const toggleVideoPlayback = useCallback(() => {
+    setIsVideoPlaying((prev) => !prev);
+  }, []);
+
+  // Reset zoom and pan whenever active slide changes; auto-resume video when returning to video slide
   useEffect(() => {
     resetLightboxTransform();
+    if (SCREENSHOT_SLIDES[activeSlide].type === 'video') {
+      setIsVideoPlaying(true);
+    }
   }, [activeSlide, resetLightboxTransform]);
+
+  // Synchronize inline & lightbox preview video playback with active slide, play state, and language
+  useEffect(() => {
+    const isVideoActive = SCREENSHOT_SLIDES[activeSlide].type === 'video';
+    const inlineEl = inlineVideoRef.current;
+    const lightboxEl = lightboxVideoRef.current;
+
+    const syncElement = (el: HTMLVideoElement | null, shouldPlay: boolean) => {
+      if (!el) return;
+      if (shouldPlay) {
+        const playPromise = el.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            // Autoplay may be blocked by browser policy
+          });
+        }
+      } else {
+        el.pause();
+      }
+    };
+
+    syncElement(inlineEl, isVideoActive && !isLightboxOpen && isVideoPlaying);
+    syncElement(lightboxEl, isVideoActive && isLightboxOpen && isVideoPlaying);
+  }, [activeSlide, isLightboxOpen, isVideoPlaying, lang]);
+
+  // Spacebar play/pause toggle whenever the preview video slide is active (inline or lightbox)
+  useEffect(() => {
+    if (SCREENSHOT_SLIDES[activeSlide].type !== 'video') return;
+
+    const handleSpaceKeyDown = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' && e.key !== ' ') return;
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const target = e.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
+          return;
+        }
+        if (target.closest('button, a[href], [role="button"]')) {
+          return;
+        }
+      }
+
+      e.preventDefault();
+      setIsVideoPlaying((prev) => !prev);
+    };
+
+    window.addEventListener('keydown', handleSpaceKeyDown);
+    return () => window.removeEventListener('keydown', handleSpaceKeyDown);
+  }, [activeSlide]);
 
   // Close lightbox automatically if user exits native browser fullscreen via Escape
   useEffect(() => {
@@ -934,8 +1040,21 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     }, 2200);
   }, []);
 
+  const getSlideLabel = useCallback(
+    (slide: LandingSlide): string => {
+      if ('labelKey' in slide) {
+        return slide.labelKey === 'preview'
+          ? t.webLanding.carouselSlidePreview
+          : t.webLanding.carouselSlideCollection;
+      }
+      return t.header.tabs[slide.tabKey];
+    },
+    [t]
+  );
+
   const currentSlide = SCREENSHOT_SLIDES[activeSlide];
-  const currentSlideLabel = t.header.tabs[currentSlide.tabKey];
+  const currentSlideLabel = getSlideLabel(currentSlide);
+  const isVideoSlideActive = currentSlide.type === 'video';
 
   return (
     <div
@@ -950,52 +1069,46 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
           >
-            {/* Integrated Top Row: Hero Kicker + Supported Devices Link & Language Switch */}
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="font-mono text-[11px] tracking-[0.2em] text-[#FF5500] uppercase">
-                {t.webLanding.heroKicker}
-              </div>
+            {/* Top-Right Navigation Row: Supported Devices Link & Minimal Language Switch */}
+            <div className="flex items-center justify-end gap-5 sm:gap-6">
+              <a
+                href={devicesHref}
+                data-testid="landing-nav-devices"
+                onClick={handleDevicesClick}
+                className="text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                {t.webLanding.navDevices}
+              </a>
 
-              <div className="flex items-center gap-5 sm:gap-6 shrink-0">
-                <a
-                  href={devicesHref}
-                  data-testid="landing-nav-devices"
-                  onClick={handleDevicesClick}
-                  className="text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
-                >
-                  {t.webLanding.navDevices}
-                </a>
-
-                <div
-                  role="group"
-                  aria-label={t.webLanding.langSwitchAria}
-                  className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wide shrink-0"
-                >
-                  {LANG_OPTIONS.map((opt, idx) => {
-                    const active = lang === opt.value;
-                    return (
-                      <React.Fragment key={opt.value}>
-                        {idx > 0 && (
-                          <span className="text-white/25 select-none" aria-hidden="true">
-                            /
-                          </span>
-                        )}
-                        <button
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => handleChangeLang(opt.value)}
-                          className={`px-0.5 py-0.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
-                            active
-                              ? 'text-[#F4F4F6] font-medium'
-                              : 'text-[#71717A] hover:text-[#D4D4D8]'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      </React.Fragment>
-                    );
-                  })}
-                </div>
+              <div
+                role="group"
+                aria-label={t.webLanding.langSwitchAria}
+                className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wide shrink-0"
+              >
+                {LANG_OPTIONS.map((opt, idx) => {
+                  const active = lang === opt.value;
+                  return (
+                    <React.Fragment key={opt.value}>
+                      {idx > 0 && (
+                        <span className="text-white/25 select-none" aria-hidden="true">
+                          /
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => handleChangeLang(opt.value)}
+                        className={`px-0.5 py-0.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
+                          active
+                            ? 'text-[#F4F4F6] font-medium'
+                            : 'text-[#71717A] hover:text-[#D4D4D8]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
               </div>
             </div>
 
@@ -1014,7 +1127,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                 )}
               </h1>
 
-              <p className="mt-5 text-sm sm:text-base text-[#A1A1AA] max-w-[62ch] leading-relaxed">
+              <p className="mt-5 text-sm sm:text-base text-[#A1A1AA] leading-relaxed whitespace-pre-line">
                 {t.webLanding.heroSub}
               </p>
 
@@ -1090,27 +1203,17 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
             </div>
           </motion.div>
 
-          {/* Language-Synced 5-Slide App Screenshot Carousel */}
+          {/* Language-Synced 7-Slide App Preview Carousel */}
           <motion.div
-            role="region"
-            aria-roledescription="carousel"
-            aria-label={t.webLanding.carouselAria}
-            tabIndex={0}
-            data-testid="landing-screenshot-carousel"
-            onKeyDown={handleCarouselKeyDown}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, delay: 0.06, ease: EASE_OUT_EXPO }}
-            className="mt-12 border border-white/[0.1] bg-[#18181B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+            className="mt-12"
           >
-            {/* Top Frame Header Bar */}
-            <div className="h-9 px-4 border-b border-white/[0.08] bg-[#141417] flex items-center justify-between gap-3 select-none">
-              <div className="flex items-center gap-2 font-mono text-[11px] text-[#8E8E96] min-w-0">
+            {/* Clean Borderless Row Directly Above Preview Frame */}
+            <div className="mb-2.5 flex items-center justify-between gap-3 select-none">
+              <div className="flex items-center gap-2 min-w-0">
                 <span className="w-1.5 h-1.5 bg-[#FF5500] shrink-0" aria-hidden="true" />
-                <span className="shrink-0">MOUSE DECK</span>
-                <span className="text-white/20 shrink-0">/</span>
-                <span className="tabular-nums shrink-0">{releaseMeta.version}</span>
-                <span className="text-white/20 shrink-0">/</span>
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
                     key={`${lang}-${currentSlide.id}`}
@@ -1119,23 +1222,61 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -2 }}
                     transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
-                    className="font-sans text-[11px] font-medium text-[#F4F4F6] truncate"
+                    className="text-xs sm:text-[13px] font-medium text-[#E4E4E7] truncate"
                   >
                     {currentSlideLabel}
                   </motion.span>
                 </AnimatePresence>
               </div>
 
-              <div className="flex items-center gap-2.5 shrink-0">
+              <div className="flex items-center gap-3 shrink-0">
+                {isVideoSlideActive && (
+                  <>
+                    <button
+                      type="button"
+                      data-testid="landing-carousel-video-toggle"
+                      title={
+                        isVideoPlaying
+                          ? t.webLanding.carouselVideoPauseAria
+                          : t.webLanding.carouselVideoPlayAria
+                      }
+                      aria-label={
+                        isVideoPlaying
+                          ? t.webLanding.carouselVideoPauseAria
+                          : t.webLanding.carouselVideoPlayAria
+                      }
+                      aria-pressed={!isVideoPlaying}
+                      onClick={(e) => {
+                        toggleVideoPlayback();
+                        e.currentTarget.blur();
+                      }}
+                      className="inline-flex items-center gap-1.5 text-xs text-[#A1A1AA] hover:text-[#F4F4F6] transition-[color,transform] duration-150 active:scale-[0.96] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                    >
+                      {isVideoPlaying ? (
+                        <Pause className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                      ) : (
+                        <Play className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                      )}
+                      <span>
+                        {isVideoPlaying
+                          ? t.webLanding.carouselVideoPause
+                          : t.webLanding.carouselVideoPlay}
+                      </span>
+                    </button>
+
+                    <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
+                  </>
+                )}
+
                 <div
                   data-testid="landing-carousel-counter"
-                  className="font-mono text-[11px] tabular-nums text-[#71717A] whitespace-nowrap shrink-0"
+                  className="font-mono text-xs tabular-nums text-[#71717A] whitespace-nowrap shrink-0"
                 >
                   <span className="text-[#F4F4F6]">{activeSlide + 1}</span>
                   <span> / {slideCount}</span>
                 </div>
 
-                <span className="w-px h-3.5 bg-white/[0.1] shrink-0" aria-hidden="true" />
+                <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
 
                 <button
                   type="button"
@@ -1164,152 +1305,183 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               </div>
             </div>
 
-            {/* Interactive Slide Viewport (Mouse Drag / Touch Swipe / Horizontal Wheel / Edge Arrows) */}
+            {/* Carousel Frame */}
             <div
-              ref={carouselViewportRef}
-              data-testid="landing-carousel-viewport"
-              onPointerDown={handleCarouselPointerDown}
-              onPointerMove={handleCarouselPointerMove}
-              onPointerUp={finishCarouselDrag}
-              onPointerCancel={finishCarouselDrag}
-              className="relative w-full bg-[#111113] overflow-hidden touch-pan-y select-none cursor-grab active:cursor-grabbing"
+              role="region"
+              aria-roledescription="carousel"
+              aria-label={t.webLanding.carouselAria}
+              tabIndex={0}
+              data-testid="landing-screenshot-carousel"
+              onKeyDown={handleCarouselKeyDown}
+              className="border border-white/[0.1] bg-[#18181B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
             >
+              {/* Interactive Slide Viewport (Mouse Drag / Touch Swipe / Horizontal Wheel / Edge Arrows) */}
               <div
-                style={{
-                  transform: `translate3d(${dragOffsetPx}px, 0, 0)`,
-                  transition: isDragging
-                    ? 'none'
-                    : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-                className="w-full will-change-transform"
+                ref={carouselViewportRef}
+                data-testid="landing-carousel-viewport"
+                onPointerDown={handleCarouselPointerDown}
+                onPointerMove={handleCarouselPointerMove}
+                onPointerUp={finishCarouselDrag}
+                onPointerCancel={finishCarouselDrag}
+                className="relative w-full bg-[#111113] overflow-hidden touch-pan-y select-none cursor-grab active:cursor-grabbing"
               >
-                <motion.div
-                  className="flex w-full will-change-transform"
-                  animate={{ x: `${-activeSlide * 100}%` }}
-                  transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                <div
+                  style={{
+                    transform: `translate3d(${dragOffsetPx}px, 0, 0)`,
+                    transition: isDragging
+                      ? 'none'
+                      : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  }}
+                  className="w-full will-change-transform"
                 >
-                  {SCREENSHOT_SLIDES.map((slide) => {
-                    const slideKey = `${lang}:${slide.id}`;
-                    const slideLabel = t.header.tabs[slide.tabKey];
-                    const slideSrc = `/screenshots/${lang}/${slide.id}.png`;
-                    const isFailed = Boolean(failedSlides[slideKey]);
+                  <motion.div
+                    className="flex w-full will-change-transform"
+                    animate={{ x: `${-activeSlide * 100}%` }}
+                    transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                  >
+                    {SCREENSHOT_SLIDES.map((slide) => {
+                      const slideKey = `${lang}:${slide.id}`;
+                      const slideLabel = getSlideLabel(slide);
+                      const slideSrc = getSlideSrc(lang, slide);
+                      const isFailed = Boolean(failedSlides[slideKey]);
 
-                    return (
-                      <div
-                        key={slide.id}
-                        data-testid={`landing-carousel-slide-${slide.id}`}
-                        aria-hidden={SCREENSHOT_SLIDES[activeSlide].id !== slide.id}
-                        className="w-full shrink-0 bg-[#111113]"
-                      >
-                        {!isFailed ? (
-                          <img
-                            key={slideSrc}
-                            src={slideSrc}
-                            alt={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
-                            draggable={false}
-                            onError={() =>
-                              setFailedSlides((prev) =>
-                                prev[slideKey] ? prev : { ...prev, [slideKey]: true }
-                              )
-                            }
-                            className="w-full h-auto block object-cover pointer-events-none select-none"
-                          />
-                        ) : (
-                          <div
-                            data-testid={`landing-screenshot-fallback-${slide.id}`}
-                            aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
-                            className="w-full aspect-[16/10] bg-[#111113] flex flex-col items-center justify-center gap-2 px-6 text-center select-none"
-                          >
-                            <span className="font-mono text-xs tracking-[0.2em] text-[#71717A] uppercase">
-                              MOUSE DECK · {releaseMeta.version}
-                            </span>
-                            <span className="text-sm font-medium text-[#A1A1AA]">
-                              {slideLabel}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </motion.div>
+                      return (
+                        <div
+                          key={slide.id}
+                          data-testid={`landing-carousel-slide-${slide.id}`}
+                          aria-hidden={SCREENSHOT_SLIDES[activeSlide].id !== slide.id}
+                          className="w-full shrink-0 bg-[#111113]"
+                        >
+                          {!isFailed ? (
+                            slide.type === 'video' ? (
+                              <video
+                                key={slideSrc}
+                                ref={inlineVideoRef}
+                                src={slideSrc}
+                                muted
+                                loop
+                                playsInline
+                                autoPlay={isVideoSlideActive && !isLightboxOpen && isVideoPlaying}
+                                preload="auto"
+                                aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                                onError={() =>
+                                  setFailedSlides((prev) =>
+                                    prev[slideKey] ? prev : { ...prev, [slideKey]: true }
+                                  )
+                                }
+                                className="w-full h-auto block object-cover pointer-events-none select-none"
+                              />
+                            ) : (
+                              <img
+                                key={slideSrc}
+                                src={slideSrc}
+                                alt={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                                draggable={false}
+                                onError={() =>
+                                  setFailedSlides((prev) =>
+                                    prev[slideKey] ? prev : { ...prev, [slideKey]: true }
+                                  )
+                                }
+                                className="w-full h-auto block object-cover pointer-events-none select-none"
+                              />
+                            )
+                          ) : (
+                            <div
+                              data-testid={`landing-screenshot-fallback-${slide.id}`}
+                              aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                              className="w-full aspect-[16/10] bg-[#111113] flex flex-col items-center justify-center gap-2 px-6 text-center select-none"
+                            >
+                              <span className="font-mono text-xs tracking-[0.2em] text-[#71717A] uppercase">
+                                MOUSE DECK · {releaseMeta.version}
+                              </span>
+                              <span className="text-sm font-medium text-[#A1A1AA]">
+                                {slideLabel}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </motion.div>
+                </div>
+
+                {/* Left Edge Arrow */}
+                <button
+                  type="button"
+                  data-testid="landing-carousel-prev"
+                  aria-label={t.webLanding.carouselPrevAria}
+                  onClick={goPrevSlide}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[#111113]/85 border border-white/[0.14] text-[#D4D4D8] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                    className="shrink-0"
+                  >
+                    <path
+                      d="M10 3.5L5.5 8L10 12.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="square"
+                    />
+                  </svg>
+                </button>
+
+                {/* Right Edge Arrow */}
+                <button
+                  type="button"
+                  data-testid="landing-carousel-next"
+                  aria-label={t.webLanding.carouselNextAria}
+                  onClick={goNextSlide}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[#111113]/85 border border-white/[0.14] text-[#D4D4D8] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                    className="shrink-0"
+                  >
+                    <path
+                      d="M6 3.5L10.5 8L6 12.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="square"
+                    />
+                  </svg>
+                </button>
               </div>
 
-              {/* Left Edge Arrow */}
-              <button
-                type="button"
-                data-testid="landing-carousel-prev"
-                aria-label={t.webLanding.carouselPrevAria}
-                onClick={goPrevSlide}
-                className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[#111113]/85 border border-white/[0.14] text-[#D4D4D8] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
-              >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  aria-hidden="true"
-                  className="shrink-0"
-                >
-                  <path
-                    d="M10 3.5L5.5 8L10 12.5"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="square"
-                  />
-                </svg>
-              </button>
-
-              {/* Right Edge Arrow */}
-              <button
-                type="button"
-                data-testid="landing-carousel-next"
-                aria-label={t.webLanding.carouselNextAria}
-                onClick={goNextSlide}
-                className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[#111113]/85 border border-white/[0.14] text-[#D4D4D8] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
-              >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  aria-hidden="true"
-                  className="shrink-0"
-                >
-                  <path
-                    d="M6 3.5L10.5 8L6 12.5"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="square"
-                  />
-                </svg>
-              </button>
-            </div>
-
-            {/* Bottom Dot Indicators */}
-            <div className="h-10 px-4 border-t border-white/[0.08] bg-[#141417] flex items-center justify-center gap-1.5">
-              {SCREENSHOT_SLIDES.map((slide, idx) => {
-                const isActive = idx === activeSlide;
-                const slideLabel = t.header.tabs[slide.tabKey];
-                return (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    data-testid={`landing-carousel-dot-${idx}`}
-                    aria-label={t.webLanding.carouselDotAria(idx + 1, slideCount, slideLabel)}
-                    aria-current={isActive ? 'true' : undefined}
-                    onClick={() => goToSlide(idx)}
-                    className="group py-2 px-1 flex items-center justify-center cursor-pointer focus-visible:outline-none"
-                  >
-                    <span
-                      className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 ${
-                        isActive
-                          ? 'w-6 bg-[#FF5500]'
-                          : 'w-1.5 bg-white/25 group-hover:bg-white/50 group-focus-visible:bg-white/75'
-                      }`}
-                    />
-                  </button>
-                );
-              })}
+              {/* Bottom Dot Indicators */}
+              <div className="h-10 px-4 border-t border-white/[0.08] bg-[#141417] flex items-center justify-center gap-1.5">
+                {SCREENSHOT_SLIDES.map((slide, idx) => {
+                  const isActive = idx === activeSlide;
+                  const slideLabel = getSlideLabel(slide);
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      data-testid={`landing-carousel-dot-${idx}`}
+                      aria-label={t.webLanding.carouselDotAria(idx + 1, slideCount, slideLabel)}
+                      aria-current={isActive ? 'true' : undefined}
+                      onClick={() => goToSlide(idx)}
+                      className="group py-2 px-1 flex items-center justify-center cursor-pointer focus-visible:outline-none"
+                    >
+                      <span
+                        className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 ${
+                          isActive
+                            ? 'w-6 bg-[#FF5500]'
+                            : 'w-1.5 bg-white/25 group-hover:bg-white/50 group-focus-visible:bg-white/75'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </motion.div>
         </section>
@@ -1383,45 +1555,20 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
           </div>
         </section>
 
-        {/* First Launch Guide (Windows Defender SmartScreen) */}
-        <section className="w-full border-t border-white/[0.08]">
-          <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-12 lg:py-14">
-            <div className="border border-white/[0.08] bg-[#18181B]/70 p-6 lg:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="flex items-start gap-4 min-w-0">
-                <span
-                  className="mt-0.5 w-8 h-8 border border-[#FF5500]/40 bg-[#FF5500]/10 text-[#FF5500] flex items-center justify-center shrink-0"
-                  aria-hidden="true"
-                >
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path
-                      d="M8 1.8L13.5 4V8.2C13.5 11.4 11.1 13.7 8 14.6C4.9 13.7 2.5 11.4 2.5 8.2V4L8 1.8Z"
-                      stroke="currentColor"
-                      strokeWidth="1.3"
-                      strokeLinejoin="miter"
-                    />
-                    <path
-                      d="M8 5.6V8.6M8 10.6V11.2"
-                      stroke="currentColor"
-                      strokeWidth="1.4"
-                      strokeLinecap="square"
-                    />
-                  </svg>
-                </span>
-
-                <div className="space-y-1.5 min-w-0">
-                  <h2 className="text-sm sm:text-base font-semibold text-[#F4F4F6]">
-                    {t.webLanding.smartScreenTitle}
-                  </h2>
-                  <p className="text-xs sm:text-[13px] text-[#A1A1AA] max-w-[65ch] leading-relaxed">
-                    {t.webLanding.smartScreenBody}
-                  </p>
-                </div>
-              </div>
-
-              <div className="px-4 py-2 border border-white/[0.12] bg-[#111113] font-mono text-xs text-[#F4F4F6] whitespace-nowrap shrink-0 self-start md:self-center">
-                {t.webLanding.smartScreenSteps}
-              </div>
-            </div>
+        {/* Quiet First-Launch Note (Windows Defender SmartScreen) */}
+        <section className="w-full">
+          <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 pb-10">
+            <p
+              data-testid="landing-smartscreen-note"
+              className="flex items-start sm:items-center gap-2 text-xs text-[#71717A] leading-relaxed"
+            >
+              <ShieldAlert
+                className="w-3.5 h-3.5 mt-0.5 sm:mt-0 text-[#71717A] shrink-0"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>{t.webLanding.smartScreenNote}</span>
+            </p>
           </div>
         </section>
       </main>
@@ -1501,7 +1648,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150"
             >
               <span>{t.webLanding.footerGithub}</span>
               <svg
@@ -1519,6 +1666,15 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                   strokeLinecap="square"
                 />
               </svg>
+            </a>
+
+            <a
+              href={legalHref}
+              data-testid="landing-footer-legal-link"
+              onClick={handleLegalLinkClick}
+              className="font-sans text-xs text-[#71717A] hover:text-[#D4D4D8] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+            >
+              {t.webLanding.footerLegal}
             </a>
           </div>
         </div>
@@ -1570,8 +1726,8 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                 >
                   {SCREENSHOT_SLIDES.map((slide, idx) => {
                     const slideKey = `${lang}:${slide.id}`;
-                    const slideLabel = t.header.tabs[slide.tabKey];
-                    const slideSrc = `/screenshots/${lang}/${slide.id}.png`;
+                    const slideLabel = getSlideLabel(slide);
+                    const slideSrc = getSlideSrc(lang, slide);
                     const isFailed = Boolean(failedSlides[slideKey]);
                     const isCurrent = idx === activeSlide;
 
@@ -1594,18 +1750,49 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                           className="w-full h-full flex items-center justify-center will-change-transform"
                         >
                           {!isFailed ? (
-                            <img
-                              key={`lb-img-${slideSrc}`}
-                              src={slideSrc}
-                              alt={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
-                              draggable={false}
-                              onError={() =>
-                                setFailedSlides((prev) =>
-                                  prev[slideKey] ? prev : { ...prev, [slideKey]: true }
-                                )
-                              }
-                              className="w-full h-full object-contain block pointer-events-none select-none"
-                            />
+                            slide.type === 'video' ? (
+                              <video
+                                key={`lb-video-${slideSrc}`}
+                                ref={lightboxVideoRef}
+                                src={slideSrc}
+                                muted
+                                loop
+                                playsInline
+                                autoPlay={isVideoSlideActive && isLightboxOpen && isVideoPlaying}
+                                preload="auto"
+                                aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                                onLoadedMetadata={(e) => {
+                                  if (pendingLightboxVideoTimeRef.current !== null) {
+                                    try {
+                                      e.currentTarget.currentTime =
+                                        pendingLightboxVideoTimeRef.current;
+                                    } catch {
+                                      // Ignore seek errors
+                                    }
+                                    pendingLightboxVideoTimeRef.current = null;
+                                  }
+                                }}
+                                onError={() =>
+                                  setFailedSlides((prev) =>
+                                    prev[slideKey] ? prev : { ...prev, [slideKey]: true }
+                                  )
+                                }
+                                className="w-full h-full object-contain block pointer-events-none select-none"
+                              />
+                            ) : (
+                              <img
+                                key={`lb-img-${slideSrc}`}
+                                src={slideSrc}
+                                alt={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                                draggable={false}
+                                onError={() =>
+                                  setFailedSlides((prev) =>
+                                    prev[slideKey] ? prev : { ...prev, [slideKey]: true }
+                                  )
+                                }
+                                className="w-full h-full object-contain block pointer-events-none select-none"
+                              />
+                            )
                           ) : (
                             <div
                               data-testid={`landing-lightbox-fallback-${slide.id}`}
@@ -1710,7 +1897,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
             <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 h-9 px-3 bg-[#111113]/85 backdrop-blur-sm border border-white/[0.12] flex items-center justify-center gap-1.5">
               {SCREENSHOT_SLIDES.map((slide, idx) => {
                 const isActive = idx === activeSlide;
-                const slideLabel = t.header.tabs[slide.tabKey];
+                const slideLabel = getSlideLabel(slide);
                 return (
                   <button
                     key={`lb-dot-${slide.id}`}
@@ -1733,11 +1920,47 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               })}
             </div>
 
-            {/* Floating Bottom-Right Control Bar (Zoom Out / % Reset / Zoom In | Exit Fullscreen Icon Only) */}
+            {/* Floating Bottom-Right Control Bar (Play/Pause for Video | Zoom Out / % Reset / Zoom In | Exit Fullscreen) */}
             <div
               data-testid="landing-lightbox-controls"
               className="fixed bottom-5 right-5 z-20 h-9 bg-[#111113]/90 backdrop-blur-sm border border-white/[0.14] flex items-center shadow-2xl"
             >
+              {isVideoSlideActive && (
+                <>
+                  <button
+                    type="button"
+                    data-testid="landing-lightbox-video-toggle"
+                    title={
+                      isVideoPlaying
+                        ? t.webLanding.carouselVideoPauseAria
+                        : t.webLanding.carouselVideoPlayAria
+                    }
+                    aria-label={
+                      isVideoPlaying
+                        ? t.webLanding.carouselVideoPauseAria
+                        : t.webLanding.carouselVideoPlayAria
+                    }
+                    aria-pressed={!isVideoPlaying}
+                    onClick={(e) => {
+                      toggleVideoPlayback();
+                      e.currentTarget.blur();
+                    }}
+                    className="h-9 px-3 inline-flex items-center gap-1.5 text-xs text-[#E4E4E7] hover:text-[#FF5500] hover:bg-white/[0.04] transition-[color,background-color,transform] duration-150 active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                  >
+                    {isVideoPlaying ? (
+                      <Pause className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                    )}
+                    <span>
+                      {isVideoPlaying
+                        ? t.webLanding.carouselVideoPause
+                        : t.webLanding.carouselVideoPlay}
+                    </span>
+                  </button>
+                  <span className="w-px h-5 bg-white/[0.12] shrink-0" aria-hidden="true" />
+                </>
+              )}
               <button
                 type="button"
                 data-testid="landing-lightbox-zoom-out"
