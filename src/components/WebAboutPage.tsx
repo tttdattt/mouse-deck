@@ -146,30 +146,30 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({ onBackToHome, onSele
             <div
               role="group"
               aria-label={t.webLanding.langSwitchAria}
-              className="inline-flex items-center border border-white/[0.08] bg-[#18181B] p-0.5 shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wide shrink-0"
             >
-              {LANG_OPTIONS.map((opt) => {
+              {LANG_OPTIONS.map((opt, idx) => {
                 const active = lang === opt.value;
                 return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => handleChangeLang(opt.value)}
-                    className={`relative px-2.5 py-1 text-[11px] font-mono tracking-wide transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
-                      active ? 'text-[#F4F4F6]' : 'text-[#8E8E96] hover:text-[#D4D4D8]'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="about-lang-active"
-                        transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                        className="absolute inset-0 bg-white/[0.08]"
-                        aria-hidden="true"
-                      />
+                  <React.Fragment key={opt.value}>
+                    {idx > 0 && (
+                      <span className="text-white/25 select-none" aria-hidden="true">
+                        /
+                      </span>
                     )}
-                    <span className="relative z-10">{opt.label}</span>
-                  </button>
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => handleChangeLang(opt.value)}
+                      className={`px-0.5 py-0.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
+                        active
+                          ? 'text-[#F4F4F6] font-medium'
+                          : 'text-[#71717A] hover:text-[#D4D4D8]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  </React.Fragment>
                 );
               })}
             </div>

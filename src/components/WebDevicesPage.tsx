@@ -22,6 +22,7 @@ import {
   expandDevicesWithEditions,
   extractConnectivityModes,
 } from '../utils/expandDevices';
+import { getBrandLogoPath } from '../utils/brandLogos';
 
 export type { SupportedDeviceItem } from '../utils/expandDevices';
 
@@ -527,9 +528,27 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     initialVariationId: string | null;
   } | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [failedBrandLogos, setFailedBrandLogos] = useState<Record<string, boolean>>({});
+  const [canScrollBrands, setCanScrollBrands] = useState<boolean>(false);
+  const [isDraggingBrands, setIsDraggingBrands] = useState<boolean>(false);
   const discordTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const brandScrollRef = useRef<HTMLDivElement | null>(null);
+  const brandDragRef = useRef<{
+    active: boolean;
+    pointerId: number | null;
+    startX: number;
+    startScrollLeft: number;
+    moved: boolean;
+  }>({
+    active: false,
+    pointerId: null,
+    startX: 0,
+    startScrollLeft: 0,
+    moved: false,
+  });
+  const suppressBrandClickRef = useRef<boolean>(false);
 
   const homeHref = lang === 'ja' ? '/jp' : '/en';
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
@@ -639,6 +658,90 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       setSelectedBrand(null);
     }
   }, [brandStats, selectedBrand]);
+
+  // Observe whether the horizontal brand strip overflows so we can show grab cursor only when scrollable
+  useEffect(() => {
+    const el = brandScrollRef.current;
+    if (!el) {
+      setCanScrollBrands(false);
+      return;
+    }
+    const updateScrollable = () => {
+      setCanScrollBrands(el.scrollWidth > el.clientWidth + 1);
+    };
+    updateScrollable();
+
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateScrollable) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', updateScrollable);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', updateScrollable);
+    };
+  }, [brandStats, selectedBrand, status]);
+
+  const handleBrandPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const el = brandScrollRef.current;
+    if (!el) return;
+    suppressBrandClickRef.current = false;
+    brandDragRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startScrollLeft: el.scrollLeft,
+      moved: false,
+    };
+  }, []);
+
+  const handleBrandPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = brandDragRef.current;
+    if (!drag.active) return;
+    const el = brandScrollRef.current;
+    if (!el) return;
+    const deltaX = e.clientX - drag.startX;
+    if (!drag.moved && Math.abs(deltaX) > 4) {
+      drag.moved = true;
+      suppressBrandClickRef.current = true;
+      setIsDraggingBrands(true);
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if pointer capture is unavailable
+      }
+    }
+    if (drag.moved) {
+      el.scrollLeft = drag.startScrollLeft - deltaX;
+    }
+  }, []);
+
+  const finishBrandDrag = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = brandDragRef.current;
+    if (!drag.active) return;
+    const wasMoved = drag.moved;
+    const capturedId = drag.pointerId;
+    drag.active = false;
+    drag.pointerId = null;
+    drag.moved = false;
+    if (wasMoved) {
+      setIsDraggingBrands(false);
+      const el = brandScrollRef.current;
+      if (el && capturedId !== null) {
+        try {
+          if (el.hasPointerCapture(capturedId)) {
+            el.releasePointerCapture(capturedId);
+          }
+        } catch {
+          // Ignore release errors
+        }
+      }
+      // Clear click suppression after the trailing click event fires
+      window.setTimeout(() => {
+        suppressBrandClickRef.current = false;
+      }, 0);
+    }
+  }, []);
 
   // Close filter drawer on Escape & lock background scroll when open
   useEffect(() => {
@@ -947,8 +1050,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
             </a>
           )}
 
-          <div className="flex items-center gap-4 sm:gap-5 shrink-0">
-            {!isAppMode && (
+          {!isAppMode && (
+            <div className="flex items-center gap-4 sm:gap-5 shrink-0">
               <a
                 href={homeHref}
                 data-testid="devices-back-home-link"
@@ -958,39 +1061,39 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                 <span>{t.webDevices.backToHome}</span>
               </a>
-            )}
 
-            <div
-              role="group"
-              aria-label={t.webLanding.langSwitchAria}
-              className="inline-flex items-center border border-white/[0.08] bg-[#18181B] p-0.5 shrink-0"
-            >
-              {LANG_OPTIONS.map((opt) => {
-                const active = lang === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => handleChangeLang(opt.value)}
-                    className={`relative px-2.5 py-1 text-[11px] font-mono tracking-wide transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
-                      active ? 'text-[#F4F4F6]' : 'text-[#8E8E96] hover:text-[#D4D4D8]'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="devices-lang-active"
-                        transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                        className="absolute inset-0 bg-white/[0.08]"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="relative z-10">{opt.label}</span>
-                  </button>
-                );
-              })}
+              <div
+                role="group"
+                aria-label={t.webLanding.langSwitchAria}
+                className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wide shrink-0"
+              >
+                {LANG_OPTIONS.map((opt, idx) => {
+                  const active = lang === opt.value;
+                  return (
+                    <React.Fragment key={opt.value}>
+                      {idx > 0 && (
+                        <span className="text-white/25 select-none" aria-hidden="true">
+                          /
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => handleChangeLang(opt.value)}
+                        className={`px-0.5 py-0.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
+                          active
+                            ? 'text-[#F4F4F6] font-medium'
+                            : 'text-[#71717A] hover:text-[#D4D4D8]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </header>
 
@@ -1005,7 +1108,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-            className="max-w-[780px]"
+            className="w-full"
           >
             <div className="font-mono text-[11px] tracking-[0.2em] text-[#FF5500] uppercase">
               {t.webDevices.kicker}
@@ -1013,7 +1116,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
             <h1 className="mt-3 text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.12] text-[#F4F4F6]">
               {t.webDevices.title}
             </h1>
-            <p className="mt-3 text-sm text-[#A1A1AA] max-w-[64ch] leading-relaxed">
+            <p className="mt-3 text-[13px] sm:text-sm text-[#A1A1AA] leading-relaxed">
               {t.webDevices.subtitle}
             </p>
           </motion.div>
@@ -1144,48 +1247,158 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
               )}
             </AnimatePresence>
 
-            {/* Dynamic Brand Filter Row (Always visible, populated strictly from dataset) */}
+            {/* Dynamic Brand Filter Row: Fixed All + Thin Divider + Drag-Scroll Wordmarks + Right-Edge Selected Full Logo */}
             {status === 'ready' && brandStats.length > 0 && (
-              <div className="pt-3.5 border-t border-white/[0.06] flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[11px] text-[#71717A] uppercase tracking-[0.08em] mr-1">
-                  {t.webDevices.brandFilterLabel}
-                </span>
+              <div className="pt-3.5 border-t border-white/[0.06] flex items-center gap-2.5 min-w-0">
+                {/* Fixed Left Controls: Label + All Button + Thin Vertical Divider */}
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="font-mono text-[11px] text-[#71717A] uppercase tracking-[0.08em] mr-0.5 select-none">
+                    {t.webDevices.brandFilterLabel}
+                  </span>
 
-                <button
-                  type="button"
-                  data-testid="devices-brand-filter-all"
-                  aria-pressed={selectedBrand === null}
-                  onClick={() => setSelectedBrand(null)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono tabular-nums border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                    selectedBrand === null
-                      ? 'border-white/40 bg-white/[0.1] text-[#F4F4F6]'
-                      : 'border-white/[0.08] bg-[#111113] text-[#8E8E96] hover:text-[#F4F4F6] hover:border-white/20'
-                  }`}
-                >
-                  <span className="font-sans font-medium">{t.webDevices.brandAll}</span>
-                  <span className="text-[11px] opacity-75">({devices.length})</span>
-                </button>
+                  <button
+                    type="button"
+                    data-testid="devices-brand-filter-all"
+                    aria-pressed={selectedBrand === null}
+                    onClick={() => setSelectedBrand(null)}
+                    className={`inline-flex items-center gap-1.5 h-8 px-3 text-xs font-mono tabular-nums border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                      selectedBrand === null
+                        ? 'border-white/40 bg-white/[0.1] text-[#F4F4F6]'
+                        : 'border-white/[0.08] bg-[#111113] text-[#8E8E96] hover:text-[#F4F4F6] hover:border-white/20'
+                    }`}
+                  >
+                    <span className="font-sans font-medium">{t.webDevices.brandAll}</span>
+                    <span className="text-[11px] opacity-75">({devices.length})</span>
+                  </button>
 
-                {brandStats.map(({ brand, count }) => {
-                  const active = selectedBrand === brand;
-                  return (
-                    <button
-                      key={brand}
-                      type="button"
-                      data-testid={`devices-brand-filter-${brand}`}
-                      aria-pressed={active}
-                      onClick={() => setSelectedBrand((prev) => (prev === brand ? null : brand))}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono tabular-nums border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                        active
-                          ? 'border-[#FF5500]/75 bg-[#FF5500]/14 text-[#FF5500]'
-                          : 'border-white/[0.08] bg-[#111113] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/20'
-                      }`}
-                    >
-                      <span>{brand}</span>
-                      <span className="text-[11px] opacity-70">({count})</span>
-                    </button>
-                  );
-                })}
+                  <span
+                    className="h-5 w-px bg-white/[0.10] shrink-0 ml-0.5"
+                    aria-hidden="true"
+                  />
+                </div>
+
+                {/* Horizontally Scrollable & Pointer-Draggable Brand Wordmark Strip + Right-Edge Full Logo Overlay */}
+                <div className="relative flex-1 min-w-0 flex items-center">
+                  <div
+                    ref={brandScrollRef}
+                    data-testid="devices-brand-scroll-strip"
+                    onPointerDown={handleBrandPointerDown}
+                    onPointerMove={handleBrandPointerMove}
+                    onPointerUp={finishBrandDrag}
+                    onPointerCancel={finishBrandDrag}
+                    onPointerLeave={(e) => {
+                      if (!brandDragRef.current.moved) {
+                        finishBrandDrag(e);
+                      }
+                    }}
+                    onClickCapture={(e) => {
+                      if (suppressBrandClickRef.current) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        suppressBrandClickRef.current = false;
+                      }
+                    }}
+                    className={`flex items-center gap-2 overflow-x-auto flex-nowrap w-full py-0.5 ${
+                      selectedBrand ? 'pr-44 sm:pr-52' : 'pr-1'
+                    } ${
+                      isDraggingBrands
+                        ? 'cursor-grabbing select-none'
+                        : canScrollBrands
+                          ? 'cursor-grab'
+                          : ''
+                    }`}
+                  >
+                    {brandStats.map(({ brand, count }) => {
+                      const active = selectedBrand === brand;
+                      const wordmarkSrc = getBrandLogoPath(brand, 'wordmark');
+                      const showWordmark =
+                        Boolean(wordmarkSrc) && !failedBrandLogos[wordmarkSrc!];
+
+                      return (
+                        <button
+                          key={brand}
+                          type="button"
+                          data-testid={`devices-brand-filter-${brand}`}
+                          aria-label={`${brand} (${count})`}
+                          aria-pressed={active}
+                          onClick={() => {
+                            if (suppressBrandClickRef.current) return;
+                            setSelectedBrand((prev) => (prev === brand ? null : brand));
+                          }}
+                          className={`group/brand inline-flex items-center gap-1.5 h-8 px-3 text-xs font-mono tabular-nums border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                            isDraggingBrands ? 'cursor-grabbing' : 'cursor-pointer'
+                          } ${
+                            active
+                              ? 'border-[#FF5500]/75 bg-[#FF5500]/14 text-[#FF5500]'
+                              : 'border-white/[0.08] bg-[#111113] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/20'
+                          }`}
+                        >
+                          {showWordmark && wordmarkSrc ? (
+                            <img
+                              src={wordmarkSrc}
+                              alt={brand}
+                              draggable={false}
+                              onError={() =>
+                                setFailedBrandLogos((prev) => ({
+                                  ...prev,
+                                  [wordmarkSrc]: true,
+                                }))
+                              }
+                              className={`h-3 sm:h-3.5 w-auto max-w-[112px] object-contain pointer-events-none select-none transition-opacity duration-150 ${
+                                active
+                                  ? 'opacity-100'
+                                  : 'opacity-65 group-hover/brand:opacity-95'
+                              }`}
+                            />
+                          ) : (
+                            <span>{brand}</span>
+                          )}
+                          <span className="text-[11px] opacity-70">({count})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Right-Edge Selected Brand Full Logo Overlay with Leftward Fade Gradient */}
+                  <AnimatePresence mode="wait" initial={false}>
+                    {selectedBrand && (() => {
+                      const fullLogoSrc = getBrandLogoPath(selectedBrand, 'full');
+                      const showFullLogo =
+                        Boolean(fullLogoSrc) && !failedBrandLogos[fullLogoSrc!];
+
+                      return (
+                        <motion.div
+                          key={selectedBrand}
+                          data-testid="devices-selected-brand-logo"
+                          initial={{ opacity: 0, x: 6 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: 6 }}
+                          transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                          className="pointer-events-none absolute right-0 inset-y-0 z-10 flex items-center bg-gradient-to-l from-[#151518] via-[#151518]/95 via-70% to-transparent pl-14 pr-1 select-none"
+                        >
+                          {showFullLogo && fullLogoSrc ? (
+                            <img
+                              src={fullLogoSrc}
+                              alt={selectedBrand}
+                              draggable={false}
+                              onError={() =>
+                                setFailedBrandLogos((prev) => ({
+                                  ...prev,
+                                  [fullLogoSrc]: true,
+                                }))
+                              }
+                              className="h-5 sm:h-6 max-w-[160px] w-auto object-contain opacity-95 select-none"
+                            />
+                          ) : (
+                            <span className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[#D4D4D8]">
+                              {selectedBrand}
+                            </span>
+                          )}
+                        </motion.div>
+                      );
+                    })()}
+                  </AnimatePresence>
+                </div>
               </div>
             )}
           </div>
