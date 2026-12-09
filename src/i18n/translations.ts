@@ -948,7 +948,8 @@ export interface Translations {
     smartScreenNote: string;
     footerAbout: string;
     footerAboutLinkAria: string;
-    footerLegal: string;
+    footerTerms: string;
+    footerPrivacy: string;
     footerX: string;
     footerDiscord: string;
     footerGithub: string;
@@ -1027,7 +1028,7 @@ export interface Translations {
     linksHeading: string;
     linksBody: string;
   };
-  webLegal: {
+  webTerms: {
     kicker: string;
     title: string;
     subtitle: string;
@@ -1035,9 +1036,10 @@ export interface Translations {
     lastUpdatedDate: string;
     backToHome: string;
     navAria: string;
-    navTerms: string;
-    navPrivacy: string;
-    navExternal: string;
+    section1Nav: string;
+    section2Nav: string;
+    section3Nav: string;
+    section4Nav: string;
     section1Heading: string;
     section1Paragraphs: string[];
     section2Heading: string;
@@ -1045,32 +1047,61 @@ export interface Translations {
     section2AntiCheatTitle: string;
     section2AntiCheatBody: string;
     section3Heading: string;
-    section3Lead: string;
-    section3Items: string[];
+    section3LicenseTitle: string;
+    section3LicenseBody: string;
+    section3ProhibitedTitle: string;
+    section3ProhibitedItems: string[];
     section4Heading: string;
-    section4Lead: string;
-    section4TelemetryTitle: string;
-    section4TelemetryBadge: string;
-    section4TelemetryBody: string;
-    section4TelemetryItems: string[];
-    section4NeverTitle: string;
-    section4NeverBody: string;
-    section4NeverItems: string[];
-    section4LocalTitle: string;
-    section4LocalBody: string;
-    section4WebsiteTitle: string;
-    section4WebsiteBody: string;
-    section5Heading: string;
-    section5EndpointsTitle: string;
-    section5EndpointsLead: string;
-    section5Endpoints: Array<{
+    section4AmendmentTitle: string;
+    section4AmendmentBody: string;
+    section4ContactTitle: string;
+    section4ContactBody: string;
+    contactGithubIssuesLabel: string;
+    contactDiscordLabel: string;
+  };
+  webPrivacy: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    lastUpdatedLabel: string;
+    lastUpdatedDate: string;
+    backToHome: string;
+    navAria: string;
+    section1Nav: string;
+    section2Nav: string;
+    section3Nav: string;
+    section4Nav: string;
+    section1Heading: string;
+    section1Lead: string;
+    section1TelemetryTitle: string;
+    section1TelemetryBadge: string;
+    section1TelemetryBody: string;
+    section1TelemetryItems: string[];
+    section1WebsiteTitle: string;
+    section1WebsiteBody: string;
+    section1NeverTitle: string;
+    section1NeverBody: string;
+    section1NeverItems: string[];
+    section2Heading: string;
+    section2OptOutTitle: string;
+    section2OptOutBody: string;
+    section2OptOutSteps: string[];
+    section2LocalTitle: string;
+    section2LocalBody: string;
+    section2LocalDeleteNote: string;
+    section3Heading: string;
+    section3Lead: string;
+    section3ColService: string;
+    section3ColPurpose: string;
+    section3Endpoints: Array<{
       service: string;
       purpose: string;
     }>;
-    section5AmendmentTitle: string;
-    section5AmendmentBody: string;
-    section5ContactTitle: string;
-    section5ContactBody: string;
+    section4Heading: string;
+    section4AmendmentTitle: string;
+    section4AmendmentBody: string;
+    section4ContactTitle: string;
+    section4ContactBody: string;
     contactGithubIssuesLabel: string;
     contactDiscordLabel: string;
   };
@@ -2264,7 +2295,8 @@ export const translations: Record<Language, Translations> = {
         '初回起動時に Windows の保護警告が出た場合は「詳細情報」→「実行」から起動してください。',
       footerAbout: '趣味で AI を活用しながら開発している個人オープンソースプロジェクトです。',
       footerAboutLinkAria: 'MOUSE DECK について（開発者紹介・作った経緯）を見る',
-      footerLegal: '利用規約・プライバシー',
+      footerTerms: '利用規約',
+      footerPrivacy: 'プライバシーポリシー',
       footerX: 'X (Twitter)',
       footerDiscord: 'Discord',
       footerGithub: 'GitHub',
@@ -2365,90 +2397,133 @@ export const translations: Record<Language, Translations> = {
       linksHeading: 'リンク',
       linksBody: '不具合の報告や対応マウスの要望などがあれば、お気軽にご連絡ください。',
     },
-    webLegal: {
-      kicker: 'LEGAL',
-      title: '利用規約・プライバシーポリシー',
+    webTerms: {
+      kicker: 'TERMS OF USE',
+      title: '利用規約',
       subtitle:
-        'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）のご利用条件、免責事項、およびデータの取り扱いについて定めています。',
+        'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）のご利用条件、免責事項、および禁止事項について定めています。',
       lastUpdatedLabel: '最終更新日',
       lastUpdatedDate: '2026年12月8日',
       backToHome: 'トップへ戻る',
       navAria: 'ページ内ナビゲーション',
-      navTerms: '利用規約・免責事項',
-      navPrivacy: 'プライバシーポリシー',
-      navExternal: '外部通信・お問い合わせ',
-      section1Heading: 'ソフトウェアの位置づけ・商標',
+      section1Nav: '位置づけ・商標',
+      section2Nav: '免責事項',
+      section3Nav: 'ライセンス・禁止事項',
+      section4Nav: '規約の変更・お問い合わせ',
+      section1Heading: '本アプリの位置づけ・商標について',
       section1Paragraphs: [
         'MOUSE DECK（以下「本ソフトウェア」）は、個人が無償で開発・公開している非公式のオープンソースソフトウェアです。',
         '本ソフトウェアおよび公式サイトは、LAMZU・WLMOUSE・Attack Shark その他掲載されているいかなるハードウェアメーカー・ブランドとも提携、公認、または後援関係にありません。',
         '本ソフトウェアおよび公式サイト上に記載されている各メーカー名、製品名、ロゴマーク等の商標権・知的財産権は、すべて各権利者に帰属します。',
       ],
-      section2Heading: '利用規約・免責事項',
+      section2Heading: '免責事項',
       section2Paragraphs: [
         '本ソフトウェアは無償かつ「現状有姿（AS-IS）」で提供されます。開発者は、本ソフトウェアの特定目的への適合性、完全性、正確性、有用性、および継続的な提供・動作について、明示黙示を問わず一切の保証を行いません。',
-        'USB HID 通信によるデバイス設定の書き換え、仮想 BMS によるバッテリー残量・残り時間の推定表示、およびアプリ内自動アップデート機能の利用は、すべて利用者自身の責任において行うものとします。',
+        'USB HID 通信によるハードウェア設定の書き換え、仮想 BMS によるバッテリー残量・残り使用時間の推定表示、バッテリー寿命・劣化への影響、およびアプリ内自動アップデート機能の利用は、すべて利用者自身の責任において行うものとします。',
         '本ソフトウェアの利用または利用不能によって生じたデバイスの不具合、設定の初期化、データの消失、業務やプレイの中断その他一切の直接的・間接的損害について、開発者に故意または重大な過失がある場合を除き、開発者は一切の責任を負いません。',
       ],
-      section2AntiCheatTitle: 'ゲームおよびアンチチート規約に関する注意',
+      section2AntiCheatTitle: 'ゲームおよびアンチチート規約上の注意',
       section2AntiCheatBody:
         'マクロ機能やボタン割り当て変更機能は、プレイするオンラインゲーム・大会レギュレーション・アンチチートシステムの方針により制限または禁止されている場合があります。各ゲームの利用規約およびルールを事前に確認し、利用者自身の責任で適切にご利用ください。',
-      section3Heading: '禁止事項',
-      section3Lead: '本ソフトウェアおよび公式サイトの利用にあたり、以下の行為を禁止します。',
-      section3Items: [
-        '公開 API・ダウンロード配信経路・匿名計測エンドポイントに対する過度な負荷送信、不正アクセス、改ざん、その他サーバー運営を妨害する行為',
-        '本ソフトウェアのバイナリに対する悪意ある改変、公式配布物や開発者になりすました再配布行為',
-        '法令または公序良俗に反する目的での利用、および第三者の権利を侵害する行為',
+      section3Heading: 'ライセンス・禁止事項',
+      section3LicenseTitle: '利用許諾・ライセンス',
+      section3LicenseBody:
+        '本ソフトウェアは個人利用において無料でご利用いただけます。ソースコードの閲覧・改変・再配布等の条件は、GitHub リポジトリに掲載されているオープンソースライセンスに準拠します。',
+      section3ProhibitedTitle: '禁止事項',
+      section3ProhibitedItems: [
+        '本ソフトウェアのバイナリに対する悪意ある改変、および公式配布物や開発者になりすました不正な再配布行為',
+        '公開 API・ダウンロード配信経路・匿名計測エンドポイントに対する過度な負荷送信、不正アクセス、改ざん、その他運営を妨害する行為',
+        'セキュリティ機構の回避や悪用を目的としたリバースエンジニアリング、解析、その他法令・公序良俗または第三者の権利を侵害する行為',
       ],
-      section4Heading: 'プライバシーポリシー',
-      section4Lead:
-        '本ソフトウェアは透明性を重視し、必要最小限の匿名データ以外の取得・外部送信を行いません。取得する情報と取得しない情報の範囲は以下のとおりです。',
-      section4TelemetryTitle: 'アプリ匿名計測データ',
-      section4TelemetryBadge: '設定からいつでもオフ可能',
-      section4TelemetryBody:
-        '対応ハードウェアのプロファイル改善および仮想 BMS のバッテリー予測精度向上を目的として、Windows アプリから以下の匿名統計データを Cloudflare Workers 上の専用エンドポイントへ送信します。この送信はアプリ内の設定画面からいつでも無効化できます。',
-      section4TelemetryItems: [
-        'ランダムに生成された匿名識別 ID（端末や個人を特定しない一時的なランダム値）',
-        '接続デバイスの種別、ポーリングレート、接続モード（有線 / 2.4GHz 無線等）',
+      section4Heading: '規約の変更・お問い合わせ',
+      section4AmendmentTitle: '規約の変更',
+      section4AmendmentBody:
+        '開発者は、機能変更や法令上の要請等に応じて、本規約の内容を随時変更できるものとします。変更後の規約は、本ページに掲載された時点から効力を生じます。',
+      section4ContactTitle: 'お問い合わせ窓口',
+      section4ContactBody:
+        '本規約に関するご質問、不具合・セキュリティ報告、権利者様からのご連絡は、以下の窓口よりお知らせください。',
+      contactGithubIssuesLabel: 'GitHub Issues',
+      contactDiscordLabel: '開発者 Discord',
+    },
+    webPrivacy: {
+      kicker: 'PRIVACY POLICY',
+      title: 'プライバシーポリシー',
+      subtitle:
+        'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）における情報の取り扱い、オプトアウト手順、および外部通信先について定めています。',
+      lastUpdatedLabel: '最終更新日',
+      lastUpdatedDate: '2026年12月8日',
+      backToHome: 'トップへ戻る',
+      navAria: 'ページ内ナビゲーション',
+      section1Nav: '取得する情報と利用目的',
+      section2Nav: 'データの管理とオプトアウト',
+      section3Nav: '外部サービスとの通信先',
+      section4Nav: '変更・お問い合わせ',
+      section1Heading: '取得する情報と利用目的',
+      section1Lead:
+        '本ソフトウェアは透明性を重視し、機能改善に必要な最小限の匿名データ以外の取得・外部送信を行いません。',
+      section1TelemetryTitle: 'デスクトップアプリの匿名利用状況テレメトリ',
+      section1TelemetryBadge: '設定からいつでもオフ可能',
+      section1TelemetryBody:
+        '対応ハードウェアのプロファイル改善および仮想 BMS のバッテリー予測精度向上を目的として、Windows アプリから以下の匿名統計データを Cloudflare Workers へ送信します。',
+      section1TelemetryItems: [
+        'ランダムに生成された匿名識別 ID（端末や個人を特定しないランダム値）',
+        '接続デバイスの種別、ポーリングレート、接続モード（有線 / 2.4GHz 無線 / Bluetooth 等）',
         'バッテリー学習メトリクス（推定容量、消費電流、残り使用時間予測、BMS 信頼度等）',
         'ファームウェアバージョン、アプリバージョン、OS 大区分（Windows 10 / 11 等）',
         '起動・終了時のハートビートおよび HID 通信エラー回数',
       ],
-      section4NeverTitle: '一切収集・外部送信しない情報',
-      section4NeverBody:
-        '個人情報や入力操作に関するデータは、本ソフトウェアのどの機能においても収集・送信・サーバー保存を行いません。',
-      section4NeverItems: [
+      section1WebsiteTitle: '公式サイトのダウンロード計測',
+      section1WebsiteBody:
+        '公式サイトから Windows 版バイナリをダウンロードする際、配布状況の把握を目的として、バージョン、ファイル名、表示言語、国・地域の区分、参照元ドメイン、およびブラウザ・OS 種別を集計記録しています。IP アドレスや個人を特定できる情報は記録・保存しません。',
+      section1NeverTitle: '一切収集・送信しない情報',
+      section1NeverBody:
+        '個人情報や入力操作に関するデータは、本ソフトウェアのどの機能においても収集・外部送信・サーバー保存を行いません。',
+      section1NeverItems: [
         'PC 名、OS ユーザー名、メールアドレス等の個人を特定できる情報',
         'IP アドレス（サーバー側にも一切保存しません）',
         'デバイスのハードウェアシリアル番号',
         'キー入力履歴、ボタン割り当て・マクロの具体的な内容',
         'マウスカーソル座標、画面内容、アクティブウィンドウ情報',
       ],
-      section4LocalTitle: 'ローカル保存のみのデータ',
-      section4LocalBody:
-        '各プロファイルの設定値、マイマウスコレクションの登録内容、ユーザーが追加したカスタム画像、およびバッテリー使用履歴ログは、すべて利用者の PC 内のローカルフォルダにのみ保存されます。これらがクラウドへ自動アップロードされたり、外部へ送信されたりすることはありません。',
-      section4WebsiteTitle: '公式サイトのダウンロード統計',
-      section4WebsiteBody:
-        '公式サイトから Windows 版バイナリをダウンロードする際、配布状況の把握を目的として、バージョン、ファイル名、表示言語、国・地域の区分、参照元ドメイン、およびブラウザ・OS 種別を集計記録しています。IP アドレスや個人を特定できる情報は記録・保存しません。',
-      section5Heading: '外部通信・改定・お問い合わせ',
-      section5EndpointsTitle: '外部通信先の一覧',
-      section5EndpointsLead:
-        '本ソフトウェアおよび公式サイトが行う外部ネットワーク通信は、以下の 2 系統のみに限定されています。',
-      section5Endpoints: [
+      section2Heading: 'データの管理とオプトアウト',
+      section2OptOutTitle: 'テレメトリ送信のオプトアウト手順',
+      section2OptOutBody:
+        'デスクトップアプリからの匿名テレメトリ送信は、アプリ内の設定画面からいつでもオフにできます。無効化した時点から計測データの外部送信は直ちに停止されます。',
+      section2OptOutSteps: [
+        'MOUSE DECK アプリを開き、上部タブから「設定（Settings）」を選択する',
+        '「プライバシー / 匿名テレメトリ」項目のトグルスイッチを OFF に切り替える',
+      ],
+      section2LocalTitle: 'ローカル設定データの保存場所と削除方法',
+      section2LocalBody:
+        'プロファイル設定、マイマウスコレクション、カスタム画像、およびバッテリー使用履歴ログは、すべて利用者の PC 内のローカルデータフォルダ（例：%APPDATA%\\MOUSE DECK\\ または実行ファイルと同一フォルダ内の設定ファイル）にのみ保存されます。クラウドへ自動アップロードされることはありません。',
+      section2LocalDeleteNote:
+        'データを完全に削除したい場合は、アプリを終了したうえで上記ローカルデータフォルダまたはアプリ本体の実行ファイルを削除してください。',
+      section3Heading: '外部サービスとの通信先',
+      section3Lead:
+        '本ソフトウェアおよび公式サイトが行う外部ネットワーク通信は、以下のサービスのみに限定されています。',
+      section3ColService: '通信先サービス',
+      section3ColPurpose: '利用目的',
+      section3Endpoints: [
         {
           service: 'GitHub Releases',
-          purpose: '最新バージョンのアップデート確認およびリリースバイナリの取得',
+          purpose: '最新バージョンのアップデート確認および公式リリースバイナリのダウンロード',
+        },
+        {
+          service: 'GitHub Raw',
+          purpose: '対応デバイスカタログ、ハードウェアスペック定義、カラープリセット等の静的メタデータ取得',
         },
         {
           service: 'Cloudflare Workers',
-          purpose: '公式サイトの配信、ダウンロード統計集計、およびオプトアウト可能な匿名計測データの受信',
+          purpose: '公式サイトの配信、ダウンロード統計集計、およびオプトアウト可能な匿名テレメトリの受信',
         },
       ],
-      section5AmendmentTitle: '規約・ポリシーの改定',
-      section5AmendmentBody:
-        '開発者は、機能変更や法令上の要請等に応じて、本規約およびプライバシーポリシーを随時改定できるものとします。改定後の内容は、本ページに掲載された時点から効力を生じます。',
-      section5ContactTitle: 'お問い合わせ窓口',
-      section5ContactBody:
-        '本規約・プライバシーポリシーに関するご質問、不具合・セキュリティ報告、権利者様からのご連絡は、以下の窓口よりお知らせください。',
+      section4Heading: 'ポリシーの変更・お問い合わせ',
+      section4AmendmentTitle: 'プライバシーポリシーの変更',
+      section4AmendmentBody:
+        '開発者は、機能変更や法令上の要請等に応じて、本ポリシーを随時改定できるものとします。改定後の内容は、本ページに掲載された時点から効力を生じます。',
+      section4ContactTitle: 'お問い合わせ窓口',
+      section4ContactBody:
+        '本ポリシーやデータの取り扱いに関するご質問・ご要望は、以下の窓口よりお知らせください。',
       contactGithubIssuesLabel: 'GitHub Issues',
       contactDiscordLabel: '開発者 Discord',
     },
@@ -3454,7 +3529,7 @@ export const translations: Record<Language, Translations> = {
         bmsNav: 'Virtual BMS',
         bmsTitle: 'Virtual BMS & Battery Diagnostics',
         bmsLead: (bmsTier) =>
-          `Powered by ${bmsTier}. Monitor remaining runtime and precision battery level right at the top of Home, or open Battery for power draw, today's usage & drain, and usage telemetry.`,
+          `Powered by ${bmsTier}. Monitor remaining runtime and precision battery level right at the top of Home, or open Battery for power draw, today's usage and drain, and usage telemetry.`,
         bmsPrecisionHeading: 'Precision Battery Level vs. Hardware %',
         bmsPrecisionTag: (bmsTier) => `${bmsTier} · Home & Battery`,
         bmsPrecisionBody: (bmsTier) =>
@@ -3612,7 +3687,7 @@ export const translations: Record<Language, Translations> = {
           id: 'bms',
           tag: 'BATTERY',
           title: 'Accurate Remaining Battery Time',
-          body: "Learns from your actual usage to estimate remaining hours, time until full charge, and today's usage & battery drain in real time—no more mid-match battery surprises.",
+          body: 'Learns from your actual usage to estimate remaining hours, time until full charge, and today’s usage time and battery drain in real time—no more mid-match battery surprises.',
         },
         {
           id: 'overlay',
@@ -3641,7 +3716,8 @@ export const translations: Record<Language, Translations> = {
         'If Windows Defender SmartScreen appears on first launch, click "More info" → "Run anyway".',
       footerAbout: 'An independent open-source project built as a hobby with AI.',
       footerAboutLinkAria: 'About MOUSE DECK',
-      footerLegal: 'Terms & Privacy',
+      footerTerms: 'Terms of Use',
+      footerPrivacy: 'Privacy Policy',
       footerX: 'X (Twitter)',
       footerDiscord: 'Discord',
       footerGithub: 'GitHub',
@@ -3741,91 +3817,133 @@ export const translations: Record<Language, Translations> = {
       linksHeading: 'Links',
       linksBody: 'Bug reports, feedback, and mouse support requests are always welcome.',
     },
-    webLegal: {
-      kicker: 'LEGAL',
-      title: 'Terms of Use & Privacy Policy',
+    webTerms: {
+      kicker: 'TERMS OF USE',
+      title: 'Terms of Use',
       subtitle:
-        'Governs the terms of use, disclaimers, and data handling practices for the MOUSE DECK Windows desktop application and official website.',
+        'Governs the terms of use, disclaimers, license scope, and prohibited acts for the MOUSE DECK Windows desktop application and official website.',
       lastUpdatedLabel: 'Last updated',
       lastUpdatedDate: 'December 8, 2026',
       backToHome: 'Back to Home',
       navAria: 'On-page navigation',
-      navTerms: 'Terms & Disclaimer',
-      navPrivacy: 'Privacy Policy',
-      navExternal: 'External Connections & Contact',
+      section1Nav: 'Positioning & Trademarks',
+      section2Nav: 'Disclaimer',
+      section3Nav: 'License & Prohibited Acts',
+      section4Nav: 'Amendments & Contact',
       section1Heading: 'Positioning & Trademarks',
       section1Paragraphs: [
         'MOUSE DECK ("the Software") is free, unofficial, open-source software developed and published independently by an individual developer.',
         'Neither the Software nor this website is affiliated with, endorsed by, or sponsored by LAMZU, WLMOUSE, Attack Shark, or any other hardware brand or manufacturer listed.',
         'All brand names, product names, and logos appearing in the Software or on this website are trademarks or registered trademarks of their respective owners.',
       ],
-      section2Heading: 'Terms of Use & Disclaimer',
+      section2Heading: 'Disclaimer',
       section2Paragraphs: [
         'The Software is provided free of charge on an "AS-IS" and "AS-AVAILABLE" basis. The developer makes no express or implied warranties regarding fitness for a particular purpose, completeness, accuracy, reliability, or continued availability.',
-        'Writing device settings over USB HID, relying on Virtual BMS battery and runtime estimates, and applying in-app automatic updates are performed solely at the user\'s own risk.',
-        'Except in cases of willful misconduct or gross negligence by the developer, the developer assumes no liability for any direct, indirect, incidental, or consequential damages arising from the use or inability to use the Software—including device malfunction, unexpected settings resets, data loss, or service interruption.',
+        'Writing hardware settings over USB HID, relying on Virtual BMS battery and runtime estimates, any impact on battery longevity, and applying in-app automatic updates are performed solely at the user\'s own risk.',
+        'Except in cases of willful misconduct or gross negligence by the developer, the developer assumes no liability for any direct, indirect, incidental, or consequential damages arising from the use or inability to use the Software—including device malfunction, unexpected settings resets, data loss, or interruption of use.',
       ],
       section2AntiCheatTitle: 'Notice on Games & Anti-Cheat Policies',
       section2AntiCheatBody:
         'Macro execution and button remapping features may be restricted or prohibited under the terms of service, tournament regulations, or anti-cheat policies of certain games. Users are solely responsible for verifying and complying with applicable game rules before using these features.',
-      section3Heading: 'Prohibited Acts',
-      section3Lead:
-        'When using the Software or the official website, you agree not to engage in any of the following:',
-      section3Items: [
+      section3Heading: 'License & Prohibited Acts',
+      section3LicenseTitle: 'License & Personal Use',
+      section3LicenseBody:
+        'The Software is free for personal use. Viewing, modifying, and redistributing the source code are governed by the open-source license published in the official GitHub repository.',
+      section3ProhibitedTitle: 'Prohibited Acts',
+      section3ProhibitedItems: [
+        'Maliciously modifying binaries of the Software, or redistributing altered builds while impersonating the official distribution or developer',
         'Sending excessive traffic, attempting unauthorized access, tampering, or otherwise disrupting public APIs, download routes, or telemetry endpoints',
-        'Distributing maliciously modified builds of the Software or impersonating the official distribution or developer',
-        'Using the Software for unlawful purposes or in any manner that infringes upon the rights of third parties',
+        'Reverse engineering for abuse or bypassing security controls, using the Software for unlawful purposes, or infringing upon third-party rights',
       ],
-      section4Heading: 'Privacy Policy',
-      section4Lead:
-        'MOUSE DECK is built with transparency in mind and strictly limits external communication to minimal, non-identifying technical data. Below is the exact scope of what is and is not collected.',
-      section4TelemetryTitle: 'Anonymous Desktop App Telemetry',
-      section4TelemetryBadge: 'Opt-out anytime in Settings',
-      section4TelemetryBody:
-        'To improve supported hardware profiles and Virtual BMS battery prediction accuracy, the Windows desktop app sends anonymous technical telemetry exclusively to our Cloudflare Workers endpoint. You can disable telemetry at any time in Settings.',
-      section4TelemetryItems: [
+      section4Heading: 'Amendments & Contact',
+      section4AmendmentTitle: 'Changes to These Terms',
+      section4AmendmentBody:
+        'The developer may update these Terms of Use as needed to reflect functional changes or legal requirements. Revised terms take effect upon publication on this page.',
+      section4ContactTitle: 'Contact',
+      section4ContactBody:
+        'For questions regarding these terms, bug or security reports, or rights-holder inquiries, please reach out through either of the following channels:',
+      contactGithubIssuesLabel: 'GitHub Issues',
+      contactDiscordLabel: 'Developer Discord',
+    },
+    webPrivacy: {
+      kicker: 'PRIVACY POLICY',
+      title: 'Privacy Policy',
+      subtitle:
+        'Explains what data MOUSE DECK (Windows desktop application and official website) collects, how to opt out or delete local data, and which external services are contacted.',
+      lastUpdatedLabel: 'Last updated',
+      lastUpdatedDate: 'December 8, 2026',
+      backToHome: 'Back to Home',
+      navAria: 'On-page navigation',
+      section1Nav: 'Data Collected & Purpose',
+      section2Nav: 'Data Control & Opt-Out',
+      section3Nav: 'External Services',
+      section4Nav: 'Changes & Contact',
+      section1Heading: 'Information Collected & Purpose',
+      section1Lead:
+        'MOUSE DECK is built with transparency in mind and strictly limits external communication to minimal, non-identifying technical data.',
+      section1TelemetryTitle: 'Anonymous Desktop App Telemetry',
+      section1TelemetryBadge: 'Opt-out anytime in Settings',
+      section1TelemetryBody:
+        'To improve supported hardware profiles and Virtual BMS battery prediction accuracy, the Windows desktop app sends anonymous technical telemetry to our Cloudflare Workers endpoint.',
+      section1TelemetryItems: [
         'A randomly generated anonymous identifier (non-personal, non-device-identifying)',
-        'Device kind, polling rate, and connection mode (wired / 2.4GHz wireless, etc.)',
+        'Device kind, polling rate, and connection mode (wired / 2.4GHz wireless / Bluetooth, etc.)',
         'Battery learning metrics (estimated capacity, current draw, remaining runtime estimate, BMS confidence)',
         'Firmware version, app version, and major OS category (e.g., Windows 10 / 11)',
         'Launch and exit heartbeats and HID communication error counts',
       ],
-      section4NeverTitle: 'Information Never Collected or Transmitted',
-      section4NeverBody:
+      section1WebsiteTitle: 'Official Website Download Statistics',
+      section1WebsiteBody:
+        'When downloading release binaries from the official website, aggregate metrics—version, filename, display language, country/region bucket, referrer domain, and browser/OS type—are recorded solely to understand release adoption. IP addresses and personally identifiable information are never stored.',
+      section1NeverTitle: 'Information Never Collected or Transmitted',
+      section1NeverBody:
         'Personal data and user input contents are strictly never collected, transmitted, or stored by the Software or its backend:',
-      section4NeverItems: [
+      section1NeverItems: [
         'PC name, OS username, email address, or any personally identifiable information (PII)',
         'IP addresses (never persisted on the server)',
         'Hardware serial numbers',
         'Keystroke history, button bindings, or macro definitions',
         'Cursor coordinates, screen contents, or active window details',
       ],
-      section4LocalTitle: 'Local-Only Storage',
-      section4LocalBody:
-        'Your device settings, My Mouse Collection entries, custom images, and battery usage logs are stored exclusively in a local folder on your PC. None of this data is uploaded to the cloud or shared with external servers.',
-      section4WebsiteTitle: 'Official Website Download Statistics',
-      section4WebsiteBody:
-        'When downloading release binaries from the official website, aggregate metrics—version, filename, display language, country/region bucket, referrer domain, and browser/OS type—are recorded solely to understand release adoption. IP addresses and personally identifiable information are never stored.',
-      section5Heading: 'External Connections, Amendments & Contact',
-      section5EndpointsTitle: 'External Endpoints',
-      section5EndpointsLead:
-        'All external network communication made by the desktop app and official website is strictly limited to the following two services:',
-      section5Endpoints: [
+      section2Heading: 'Data Management & Opt-Out',
+      section2OptOutTitle: 'How to Opt Out of Telemetry',
+      section2OptOutBody:
+        'You can disable anonymous desktop app telemetry at any time from Settings. Telemetry transmission stops immediately once turned off.',
+      section2OptOutSteps: [
+        'Open MOUSE DECK and navigate to the "Settings" tab in the top bar',
+        'Toggle off the "Privacy / Anonymous Telemetry" option',
+      ],
+      section2LocalTitle: 'Local Storage Location & Deletion',
+      section2LocalBody:
+        'Your device profiles, My Mouse Collection entries, custom images, and battery usage logs are stored exclusively in your local PC data folder (e.g., %APPDATA%\\MOUSE DECK\\ or alongside the standalone executable). None of this data is automatically uploaded to the cloud.',
+      section2LocalDeleteNote:
+        'To permanently remove all local data, close the application and delete the local data folder and standalone executable.',
+      section3Heading: 'External Services & Endpoints',
+      section3Lead:
+        'All external network communication made by the desktop app and official website is strictly limited to the following services:',
+      section3ColService: 'External Service',
+      section3ColPurpose: 'Purpose',
+      section3Endpoints: [
         {
           service: 'GitHub Releases',
           purpose: 'Checking for app updates and downloading official release binaries',
+        },
+        {
+          service: 'GitHub Raw',
+          purpose: 'Fetching static metadata such as supported device catalogs, hardware specs, and color presets',
         },
         {
           service: 'Cloudflare Workers',
           purpose: 'Hosting the official website, aggregate download stats, and opt-out anonymous telemetry ingestion',
         },
       ],
-      section5AmendmentTitle: 'Amendments',
-      section5AmendmentBody:
-        'The developer may update these Terms of Use and Privacy Policy as needed to reflect functional changes or legal requirements. Revised terms take effect upon publication on this page.',
-      section5ContactTitle: 'Contact',
-      section5ContactBody:
-        'For questions regarding these terms or privacy practices, security reports, or rights-holder inquiries, please reach out through either of the following channels:',
+      section4Heading: 'Policy Changes & Contact',
+      section4AmendmentTitle: 'Changes to This Policy',
+      section4AmendmentBody:
+        'The developer may update this Privacy Policy as needed to reflect functional changes or legal requirements. Revised terms take effect upon publication on this page.',
+      section4ContactTitle: 'Contact',
+      section4ContactBody:
+        'For questions or requests regarding this Privacy Policy or data handling practices, please reach out through either of the following channels:',
       contactGithubIssuesLabel: 'GitHub Issues',
       contactDiscordLabel: 'Developer Discord',
     },

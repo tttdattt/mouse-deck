@@ -1,0 +1,179 @@
+import React from 'react';
+import { ShieldAlert } from 'lucide-react';
+import { Language, useI18n } from '../i18n';
+import { WebLegalContactBox, WebLegalLayout } from './WebLegalLayout';
+
+export interface WebTermsPageProps {
+  onBackToHome: () => void;
+  onOpenTerms?: () => void;
+  onOpenPrivacy?: () => void;
+  onSelectLang?: (nextLang: Language) => void;
+}
+
+export const WebTermsPage: React.FC<WebTermsPageProps> = ({
+  onBackToHome,
+  onOpenTerms,
+  onOpenPrivacy,
+  onSelectLang,
+}) => {
+  const { t } = useI18n();
+  const terms = t.webTerms;
+
+  const anchors = [
+    { id: 'positioning', num: '01', label: terms.section1Nav },
+    { id: 'disclaimer', num: '02', label: terms.section2Nav },
+    { id: 'license', num: '03', label: terms.section3Nav },
+    { id: 'contact', num: '04', label: terms.section4Nav },
+  ];
+
+  return (
+    <WebLegalLayout
+      pageId="terms"
+      kicker={terms.kicker}
+      title={terms.title}
+      subtitle={terms.subtitle}
+      lastUpdatedLabel={terms.lastUpdatedLabel}
+      lastUpdatedDate={terms.lastUpdatedDate}
+      backToHomeLabel={terms.backToHome}
+      navAriaLabel={terms.navAria}
+      anchors={anchors}
+      onBackToHome={onBackToHome}
+      onOpenTerms={onOpenTerms}
+      onOpenPrivacy={onOpenPrivacy}
+      onSelectLang={onSelectLang}
+    >
+      {/* 01. Positioning & Trademarks */}
+      <section id="positioning" className="w-full border-t border-white/[0.08] scroll-mt-20">
+        <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
+          <div className="md:col-span-4">
+            <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+              01
+            </div>
+            <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
+              {terms.section1Heading}
+            </h2>
+          </div>
+          <div className="md:col-span-8 space-y-3.5 text-sm sm:text-[15px] text-[#D4D4D8] leading-[1.85]">
+            {terms.section1Paragraphs.map((paragraph, idx) => (
+              <p key={`t1-${idx}`}>{paragraph}</p>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 02. Disclaimer (AS-IS & Anti-Cheat Notice) */}
+      <section id="disclaimer" className="w-full border-t border-white/[0.08] scroll-mt-20">
+        <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
+          <div className="md:col-span-4">
+            <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+              02
+            </div>
+            <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
+              {terms.section2Heading}
+            </h2>
+          </div>
+          <div className="md:col-span-8 space-y-4">
+            <div className="space-y-3.5 text-sm sm:text-[15px] text-[#D4D4D8] leading-[1.85]">
+              {terms.section2Paragraphs.map((paragraph, idx) => (
+                <p key={`t2-${idx}`}>{paragraph}</p>
+              ))}
+            </div>
+
+            <div className="mt-2 border-l-2 border-[#FF5500] bg-[#16161A] px-4 py-3.5 space-y-1.5">
+              <div className="flex items-center gap-2 text-xs sm:text-[13px] font-semibold text-[#F4F4F6]">
+                <ShieldAlert
+                  className="w-3.5 h-3.5 text-[#FF5500] shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span>{terms.section2AntiCheatTitle}</span>
+              </div>
+              <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
+                {terms.section2AntiCheatBody}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 03. License & Prohibited Acts */}
+      <section id="license" className="w-full border-t border-white/[0.08] scroll-mt-20">
+        <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
+          <div className="md:col-span-4">
+            <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+              03
+            </div>
+            <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
+              {terms.section3Heading}
+            </h2>
+          </div>
+          <div className="md:col-span-8 space-y-6">
+            <div className="space-y-2">
+              <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6]">
+                {terms.section3LicenseTitle}
+              </h3>
+              <p className="text-sm text-[#D4D4D8] leading-[1.85]">{terms.section3LicenseBody}</p>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6]">
+                {terms.section3ProhibitedTitle}
+              </h3>
+              <ul className="space-y-2.5 text-sm text-[#D4D4D8] leading-relaxed">
+                {terms.section3ProhibitedItems.map((item, idx) => (
+                  <li key={`t3-${idx}`} className="flex items-start gap-3">
+                    <span
+                      className="mt-2 w-1.5 h-1.5 bg-[#71717A] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 04. Amendments & Contact */}
+      <section id="contact" className="w-full border-t border-white/[0.08] scroll-mt-20">
+        <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-12 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
+          <div className="md:col-span-4">
+            <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+              04
+            </div>
+            <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
+              {terms.section4Heading}
+            </h2>
+          </div>
+
+          <div className="md:col-span-8 space-y-7">
+            <div className="space-y-2">
+              <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6]">
+                {terms.section4AmendmentTitle}
+              </h3>
+              <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
+                {terms.section4AmendmentBody}
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6]">
+                {terms.section4ContactTitle}
+              </h3>
+              <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
+                {terms.section4ContactBody}
+              </p>
+
+              <WebLegalContactBox
+                testIdPrefix="terms"
+                githubIssuesLabel={terms.contactGithubIssuesLabel}
+                discordLabel={terms.contactDiscordLabel}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    </WebLegalLayout>
+  );
+};

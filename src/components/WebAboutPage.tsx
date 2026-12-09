@@ -5,7 +5,8 @@ import { Language, useI18n } from '../i18n';
 
 export interface WebAboutPageProps {
   onBackToHome: () => void;
-  onOpenLegal?: () => void;
+  onOpenTerms?: () => void;
+  onOpenPrivacy?: () => void;
   onSelectLang?: (nextLang: Language) => void;
 }
 
@@ -64,7 +65,8 @@ function renderValueIcon(id: string) {
 
 export const WebAboutPage: React.FC<WebAboutPageProps> = ({
   onBackToHome,
-  onOpenLegal,
+  onOpenTerms,
+  onOpenPrivacy,
   onSelectLang,
 }) => {
   const { lang, setLang, t } = useI18n();
@@ -73,7 +75,8 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
   const mountedRef = useRef<boolean>(true);
 
   const homeHref = lang === 'ja' ? '/jp' : '/en';
-  const legalHref = lang === 'ja' ? '/jp/legal' : '/en/legal';
+  const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
+  const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
 
   useEffect(() => {
     mountedRef.current = true;
@@ -105,14 +108,24 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
     [onBackToHome]
   );
 
-  const handleLegalLinkClick = useCallback(
+  const handleTermsLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (!onOpenLegal) return;
+      if (!onOpenTerms) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
-      onOpenLegal();
+      onOpenTerms();
     },
-    [onOpenLegal]
+    [onOpenTerms]
+  );
+
+  const handlePrivacyLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenPrivacy) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenPrivacy();
+    },
+    [onOpenPrivacy]
   );
 
   const handleCopyDiscord = useCallback(async () => {
@@ -402,38 +415,23 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
             <span>MOUSE DECK</span>
           </a>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
             <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150"
+              href={termsHref}
+              data-testid="about-footer-terms-link"
+              onClick={handleTermsLinkClick}
+              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              <span>{t.webLanding.footerGithub}</span>
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 12 12"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0 opacity-75"
-              >
-                <path
-                  d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                  strokeLinecap="square"
-                />
-              </svg>
+              {t.webLanding.footerTerms}
             </a>
 
             <a
-              href={legalHref}
-              data-testid="about-footer-legal-link"
-              onClick={handleLegalLinkClick}
-              className="text-xs text-[#71717A] hover:text-[#D4D4D8] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+              href={privacyHref}
+              data-testid="about-footer-privacy-link"
+              onClick={handlePrivacyLinkClick}
+              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              {t.webLanding.footerLegal}
+              {t.webLanding.footerPrivacy}
             </a>
           </div>
         </div>

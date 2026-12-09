@@ -50,7 +50,8 @@ import { ConnectionGate } from './components/ConnectionGate';
 import { WebLandingPage } from './components/WebLandingPage';
 import { WebDevicesPage } from './components/WebDevicesPage';
 import { WebAboutPage } from './components/WebAboutPage';
-import { WebLegalPage } from './components/WebLegalPage';
+import { WebTermsPage } from './components/WebTermsPage';
+import { WebPrivacyPage } from './components/WebPrivacyPage';
 import { Language, useI18n } from './i18n';
 
 const PROFILE_SYNC_DEBOUNCE_MS = 50;
@@ -112,7 +113,7 @@ function normalizeAppUpdatePayload(raw: unknown): AppUpdateInfo | null {
   };
 }
 
-type WebRoute = 'landing' | 'devices' | 'about' | 'legal' | 'demo';
+type WebRoute = 'landing' | 'devices' | 'about' | 'terms' | 'privacy' | 'demo';
 
 interface ParsedWebUrl {
   route: WebRoute;
@@ -129,7 +130,8 @@ function buildWebPath(language: Language, route: WebRoute): string {
   if (route === 'demo') return `/${seg}/demo`;
   if (route === 'devices') return `/${seg}/devices`;
   if (route === 'about') return `/${seg}/about`;
-  if (route === 'legal') return `/${seg}/legal`;
+  if (route === 'terms') return `/${seg}/terms`;
+  if (route === 'privacy') return `/${seg}/privacy`;
   return `/${seg}`;
 }
 
@@ -154,8 +156,14 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
     if (second === 'about') {
       return { route: 'about', lang: urlLang, canonicalNeeded: false };
     }
+    if (second === 'terms') {
+      return { route: 'terms', lang: urlLang, canonicalNeeded: false };
+    }
+    if (second === 'privacy') {
+      return { route: 'privacy', lang: urlLang, canonicalNeeded: false };
+    }
     if (second === 'legal') {
-      return { route: 'legal', lang: urlLang, canonicalNeeded: false };
+      return { route: 'terms', lang: urlLang, canonicalNeeded: true };
     }
     if (second === 'demo') {
       return { route: 'demo', lang: urlLang, canonicalNeeded: false };
@@ -171,8 +179,12 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
     return { route: 'about', lang: null, canonicalNeeded: true };
   }
 
-  if (first === 'legal') {
-    return { route: 'legal', lang: null, canonicalNeeded: true };
+  if (first === 'terms' || first === 'legal') {
+    return { route: 'terms', lang: null, canonicalNeeded: true };
+  }
+
+  if (first === 'privacy') {
+    return { route: 'privacy', lang: null, canonicalNeeded: true };
   }
 
   if (first === 'demo') {
@@ -352,13 +364,23 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
 
-  const navigateToWebLegal = useCallback(() => {
+  const navigateToWebTerms = useCallback(() => {
     if (isTauri) return;
-    const targetPath = buildWebPath(lang, 'legal');
+    const targetPath = buildWebPath(lang, 'terms');
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
-    setWebRoute('legal');
+    setWebRoute('terms');
+    window.scrollTo(0, 0);
+  }, [isTauri, lang]);
+
+  const navigateToWebPrivacy = useCallback(() => {
+    if (isTauri) return;
+    const targetPath = buildWebPath(lang, 'privacy');
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setWebRoute('privacy');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
@@ -1522,7 +1544,8 @@ export default function App() {
   const isWebLanding = !isTauri && webRoute === 'landing';
   const isWebDevices = !isTauri && webRoute === 'devices';
   const isWebAbout = !isTauri && webRoute === 'about';
-  const isWebLegal = !isTauri && webRoute === 'legal';
+  const isWebTerms = !isTauri && webRoute === 'terms';
+  const isWebPrivacy = !isTauri && webRoute === 'privacy';
   const isWebDemo = !isTauri && webRoute === 'demo';
   const effectiveDemoMode = isWebDemo;
 
@@ -1536,7 +1559,8 @@ export default function App() {
     !isWebLanding &&
     !isWebDevices &&
     !isWebAbout &&
-    !isWebLegal &&
+    !isWebTerms &&
+    !isWebPrivacy &&
     !showInitialHydrationLoading &&
     Boolean(collectionSnapshot?.inCollectionView);
 
@@ -1577,7 +1601,8 @@ export default function App() {
               onEnterDemo={navigateToWebDemo}
               onOpenDevices={navigateToWebDevices}
               onOpenAbout={navigateToWebAbout}
-              onOpenLegal={navigateToWebLegal}
+              onOpenTerms={navigateToWebTerms}
+              onOpenPrivacy={navigateToWebPrivacy}
               onSelectLang={handleSelectWebLang}
             />
           </motion.div>
@@ -1594,7 +1619,8 @@ export default function App() {
               mode="web"
               onBackToHome={navigateToWebLanding}
               onOpenAbout={navigateToWebAbout}
-              onOpenLegal={navigateToWebLegal}
+              onOpenTerms={navigateToWebTerms}
+              onOpenPrivacy={navigateToWebPrivacy}
               onSelectLang={handleSelectWebLang}
             />
           </motion.div>
@@ -1609,21 +1635,40 @@ export default function App() {
           >
             <WebAboutPage
               onBackToHome={navigateToWebLanding}
-              onOpenLegal={navigateToWebLegal}
+              onOpenTerms={navigateToWebTerms}
+              onOpenPrivacy={navigateToWebPrivacy}
               onSelectLang={handleSelectWebLang}
             />
           </motion.div>
-        ) : isWebLegal ? (
+        ) : isWebTerms ? (
           <motion.div
-            key="web-legal-screen"
+            key="web-terms-screen"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="flex-1 min-h-screen w-full"
           >
-            <WebLegalPage
+            <WebTermsPage
               onBackToHome={navigateToWebLanding}
+              onOpenTerms={navigateToWebTerms}
+              onOpenPrivacy={navigateToWebPrivacy}
+              onSelectLang={handleSelectWebLang}
+            />
+          </motion.div>
+        ) : isWebPrivacy ? (
+          <motion.div
+            key="web-privacy-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebPrivacyPage
+              onBackToHome={navigateToWebLanding}
+              onOpenTerms={navigateToWebTerms}
+              onOpenPrivacy={navigateToWebPrivacy}
               onSelectLang={handleSelectWebLang}
             />
           </motion.div>

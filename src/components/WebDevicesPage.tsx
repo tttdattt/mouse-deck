@@ -31,7 +31,8 @@ export interface WebDevicesPageProps {
   onBackToHome?: () => void;
   onBack?: () => void;
   onOpenAbout?: () => void;
-  onOpenLegal?: () => void;
+  onOpenTerms?: () => void;
+  onOpenPrivacy?: () => void;
   onSelectLang?: (nextLang: Language) => void;
   appCatalogItems?: SupportedDeviceCatalogItem[];
   colorPresetsMap?: Record<string, ColorPresetItem[]>;
@@ -82,7 +83,6 @@ const DOWNLOAD_LATEST_URL = '/api/download/latest';
 const DEVELOPER_X_URL = 'https://x.com/3koN0u9a';
 const DEVELOPER_X_HANDLE = '@3koN0u9a';
 const DEVELOPER_DISCORD_ID = 'dr.3ko_';
-const GITHUB_REPO_URL = 'https://github.com/tttdattt/mouse-deck';
 
 const LANG_OPTIONS: Array<{ value: Language; label: string }> = [
   { value: 'ja', label: '日本語' },
@@ -499,7 +499,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   onBackToHome,
   onBack,
   onOpenAbout,
-  onOpenLegal,
+  onOpenTerms,
+  onOpenPrivacy,
   onSelectLang,
   appCatalogItems,
   colorPresetsMap: externalColorPresetsMap,
@@ -554,7 +555,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
   const homeHref = lang === 'ja' ? '/jp' : '/en';
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
-  const legalHref = lang === 'ja' ? '/jp/legal' : '/en/legal';
+  const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
+  const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
 
   useEffect(() => {
     mountedRef.current = true;
@@ -794,14 +796,24 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     [onOpenAbout]
   );
 
-  const handleLegalLinkClick = useCallback(
+  const handleTermsLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (!onOpenLegal) return;
+      if (!onOpenTerms) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
-      onOpenLegal();
+      onOpenTerms();
     },
-    [onOpenLegal]
+    [onOpenTerms]
+  );
+
+  const handlePrivacyLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenPrivacy) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenPrivacy();
+    },
+    [onOpenPrivacy]
   );
 
   const handleRetry = useCallback(() => {
@@ -1839,38 +1851,23 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
               />
             </a>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
               <a
-                href={GITHUB_REPO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150"
+                href={termsHref}
+                data-testid="devices-footer-terms-link"
+                onClick={handleTermsLinkClick}
+                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                <span>{t.webLanding.footerGithub}</span>
-                <svg
-                  width="10"
-                  height="10"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  aria-hidden="true"
-                  className="shrink-0 opacity-75"
-                >
-                  <path
-                    d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                    strokeLinecap="square"
-                  />
-                </svg>
+                {t.webLanding.footerTerms}
               </a>
 
               <a
-                href={legalHref}
-                data-testid="devices-footer-legal-link"
-                onClick={handleLegalLinkClick}
-                className="text-xs text-[#71717A] hover:text-[#D4D4D8] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+                href={privacyHref}
+                data-testid="devices-footer-privacy-link"
+                onClick={handlePrivacyLinkClick}
+                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerLegal}
+                {t.webLanding.footerPrivacy}
               </a>
             </div>
           </div>
