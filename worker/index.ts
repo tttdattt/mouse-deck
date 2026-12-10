@@ -485,6 +485,7 @@ const KNOWN_OG_BRAND_SLUGS = new Set([
   'wlmouse',
   'endgamegear',
   'atk',
+  'vxe',
 ]);
 
 const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
@@ -493,6 +494,7 @@ const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
   wlmouse: 'WLMOUSE',
   endgamegear: 'Endgame Gear',
   atk: 'ATK',
+  vxe: 'VXE',
 };
 
 function toBrandSlugWorker(brand: string | null | undefined): string {

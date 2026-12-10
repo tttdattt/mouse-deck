@@ -26,6 +26,10 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     full: '/brand-logos/atk.webp',
     wordmark: '/brand-logos/atk-wordmark.webp',
   },
+  vxe: {
+    full: '/brand-logos/vxe.webp',
+    wordmark: '/brand-logos/vxe-wordmark.webp',
+  },
 };
 
 export function toBrandSlug(brand: string | null | undefined): string {
