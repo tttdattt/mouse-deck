@@ -4163,5 +4163,277 @@
       "colorHex": "#343434",
       "imageUrl": "/mouse-images/atk-fierce-x-silver-gray.webp"
     }
+  ],
+  "vxe-r1-s": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#262626",
+      "imageUrl": "/mouse-images/vxe-r1-s-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E0E0E0",
+      "imageUrl": "/mouse-images/vxe-r1-s-white.webp"
+    }
+  ],
+  "vxe-r1-n": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#141313",
+      "imageUrl": "/mouse-images/vxe-r1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E0E0E0",
+      "imageUrl": "/mouse-images/vxe-r1-white.webp"
+    }
+  ],
+  "vxe-r1-se": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#141313",
+      "imageUrl": "/mouse-images/vxe-r1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E0E0E0",
+      "imageUrl": "/mouse-images/vxe-r1-white.webp"
+    }
+  ],
+  "vxe-r1-se-plus": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#141313",
+      "imageUrl": "/mouse-images/vxe-r1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E0E0E0",
+      "imageUrl": "/mouse-images/vxe-r1-white.webp"
+    }
+  ],
+  "vxe-r1": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#262626",
+      "imageUrl": "/mouse-images/vxe-r1-s-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E0E0E0",
+      "imageUrl": "/mouse-images/vxe-r1-s-white.webp"
+    }
+  ],
+  "vxe-r1-pro": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#141313",
+      "imageUrl": "/mouse-images/vxe-r1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E0E0E0",
+      "imageUrl": "/mouse-images/vxe-r1-white.webp"
+    }
+  ],
+  "vxe-r1-pro-max": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#141313",
+      "imageUrl": "/mouse-images/vxe-r1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E0E0E0",
+      "imageUrl": "/mouse-images/vxe-r1-white.webp"
+    },
+    {
+      "id": "lemon-yellow",
+      "label": "Lemon Yellow",
+      "colorHex": "#E2DE37",
+      "imageUrl": "/mouse-images/vxe-r1-lemon-yellow.webp"
+    },
+    {
+      "id": "blush-pink",
+      "label": "Blush Pink",
+      "colorHex": "#CF4B84",
+      "imageUrl": "/mouse-images/vxe-r1-blush-pink.webp"
+    },
+    {
+      "id": "lilac-purple",
+      "label": "Lilac Purple",
+      "colorHex": "#B8AFDD",
+      "imageUrl": "/mouse-images/vxe-r1-lilac-purple.webp"
+    },
+    {
+      "id": "sunset-orange",
+      "label": "Sunset Orange",
+      "colorHex": "#ED7120",
+      "imageUrl": "/mouse-images/vxe-r1-sunset-orange.webp"
+    },
+    {
+      "id": "sakura-pink",
+      "label": "Sakura Pink",
+      "colorHex": "#E5CBC6",
+      "imageUrl": "/mouse-images/vxe-r1-sakura-pink.webp"
+    }
+  ],
+  "vxe-mad-r": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#252525",
+      "imageUrl": "/mouse-images/vxe-mad-r-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#CACACA",
+      "imageUrl": "/mouse-images/vxe-mad-r-white.webp"
+    }
+  ],
+  "vxe-mad-r-plus": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#252525",
+      "imageUrl": "/mouse-images/vxe-mad-r-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#CACACA",
+      "imageUrl": "/mouse-images/vxe-mad-r-white.webp"
+    },
+    {
+      "id": "lemon-yellow",
+      "label": "Lemon Yellow",
+      "colorHex": "#D6CA02",
+      "imageUrl": "/mouse-images/vxe-mad-r-lemon-yellow.webp"
+    }
+  ],
+  "vxe-mad-r-major": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#262626",
+      "imageUrl": "/mouse-images/vxe-mad-r-major-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#CACACA",
+      "imageUrl": "/mouse-images/vxe-mad-r-major-white.webp"
+    },
+    {
+      "id": "red",
+      "label": "Red",
+      "colorHex": "#B32015",
+      "imageUrl": "/mouse-images/vxe-mad-r-major-red.webp"
+    }
+  ],
+  "vxe-mad-r-major-plus": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#262626",
+      "imageUrl": "/mouse-images/vxe-mad-r-major-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#CACACA",
+      "imageUrl": "/mouse-images/vxe-mad-r-major-white.webp"
+    }
+  ],
+  "vxe-v3": [
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E5E4E9",
+      "imageUrl": "/mouse-images/vxe-v3-white.webp"
+    }
+  ],
+  "vxe-v3-pro": [
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E5E4E9",
+      "imageUrl": "/mouse-images/vxe-v3-white.webp"
+    },
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#2D2D2D",
+      "imageUrl": "/mouse-images/vxe-v3-black.webp"
+    },
+    {
+      "id": "purple",
+      "label": "Purple",
+      "colorHex": "#CCCBEA",
+      "imageUrl": "/mouse-images/vxe-v3-purple.webp"
+    }
+  ],
+  "vxe-x3": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#363638",
+      "imageUrl": "/mouse-images/vxe-x3-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#DCDBD9",
+      "imageUrl": "/mouse-images/vxe-x3-white.webp"
+    }
+  ],
+  "vxe-x3-pro": [
+    {
+      "id": "metallic-black",
+      "label": "Metallic Black",
+      "colorHex": "#363638",
+      "imageUrl": "/mouse-images/vxe-x3-black.webp"
+    },
+    {
+      "id": "metallic-silver",
+      "label": "Metallic Silver",
+      "colorHex": "#D1D1D1",
+      "imageUrl": "/mouse-images/vxe-x3-pro-metallic-silver.webp"
+    },
+    {
+      "id": "metallic-red",
+      "label": "Metallic Red",
+      "colorHex": "#D3102D",
+      "imageUrl": "/mouse-images/vxe-x3-pro-metallic-red.webp"
+    }
+  ],
+  "vxe-x3-turbo": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#262626",
+      "imageUrl": "/mouse-images/vxe-x3-turbo-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E6E6E6",
+      "imageUrl": "/mouse-images/vxe-x3-turbo-white.webp"
+    }
   ]
 }

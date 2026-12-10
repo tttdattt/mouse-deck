@@ -4276,6 +4276,984 @@
       "bmsCalibrationTier": "spec_baseline"
     },
     {
+      "id": "vxe-r1",
+      "displayName": "VXE Dragonfly R1",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-r1-s-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#262626",
+          "imageUrl": "/mouse-images/vxe-r1-s-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E0E0E0",
+          "imageUrl": "/mouse-images/vxe-r1-s-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Beken",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Ice Berry Pink Dot",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 51,
+      "weightLabel": "51g (±3g)",
+      "dimensionsMm": {
+        "length": 120.6,
+        "width": 64.1,
+        "height": 37.6
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte Textured",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "1K Nano Dongle (2K Supported)",
+      "releaseYear": 2023,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 2000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 40,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vxe-r1-n",
+      "displayName": "VXE Dragonfly R1 N",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-r1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141313",
+          "imageUrl": "/mouse-images/vxe-r1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E0E0E0",
+          "imageUrl": "/mouse-images/vxe-r1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "Xhero AI",
+      "mcu": "BS20 (NearLink)",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Huano Blue Shell White Dot V2",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 53,
+      "weightLabel": "53g (±3g)",
+      "dimensionsMm": {
+        "length": 120.6,
+        "width": 64.1,
+        "height": 37.6
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte Textured",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "NearLink 1K Nano Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 18000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 520,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vxe-r1-pro",
+      "displayName": "VXE Dragonfly R1 Pro",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-r1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141313",
+          "imageUrl": "/mouse-images/vxe-r1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E0E0E0",
+          "imageUrl": "/mouse-images/vxe-r1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Ice Berry Pink Dot",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 48,
+      "weightLabel": "48g (±3g)",
+      "dimensionsMm": {
+        "length": 120.6,
+        "width": 64.1,
+        "height": 37.6
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle (4K Optional)",
+      "releaseYear": 2023,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 75,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vxe-r1-pro-max",
+      "displayName": "VXE Dragonfly R1 Pro Max",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-r1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141313",
+          "imageUrl": "/mouse-images/vxe-r1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E0E0E0",
+          "imageUrl": "/mouse-images/vxe-r1-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "lemon-yellow",
+          "label": "Lemon Yellow",
+          "colorHex": "#E2DE37",
+          "imageUrl": "/mouse-images/vxe-r1-lemon-yellow.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "blush-pink",
+          "label": "Blush Pink",
+          "colorHex": "#CF4B84",
+          "imageUrl": "/mouse-images/vxe-r1-blush-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "lilac-purple",
+          "label": "Lilac Purple",
+          "colorHex": "#B8AFDD",
+          "imageUrl": "/mouse-images/vxe-r1-lilac-purple.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "sunset-orange",
+          "label": "Sunset Orange",
+          "colorHex": "#ED7120",
+          "imageUrl": "/mouse-images/vxe-r1-sunset-orange.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "sakura-pink",
+          "label": "Sakura Pink",
+          "colorHex": "#E5CBC6",
+          "imageUrl": "/mouse-images/vxe-r1-sakura-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh White Blade",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 54,
+      "weightLabel": "54g (±3g)",
+      "dimensionsMm": {
+        "length": 120.6,
+        "width": 64.1,
+        "height": 37.6
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle (4K Optional)",
+      "releaseYear": 2023,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vxe-r1-s",
+      "displayName": "VXE Dragonfly R1 S",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-r1-s-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#262626",
+          "imageUrl": "/mouse-images/vxe-r1-s-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E0E0E0",
+          "imageUrl": "/mouse-images/vxe-r1-s-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "Xhero AI",
+      "mcu": "BS20",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Huano Blue Shell White Dot V2",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 55,
+      "weightLabel": "55g (±3g)",
+      "dimensionsMm": {
+        "length": 120.6,
+        "width": 64.1,
+        "height": 37.6
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte Textured",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "1K Nano Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 18000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 520,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vxe-r1-se",
+      "displayName": "VXE Dragonfly R1 SE",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-r1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141313",
+          "imageUrl": "/mouse-images/vxe-r1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E0E0E0",
+          "imageUrl": "/mouse-images/vxe-r1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395 SE",
+      "mcu": "Beken",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Huano Blue Glow V2",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 51,
+      "weightLabel": "51g (±3g)",
+      "dimensionsMm": {
+        "length": 120.6,
+        "width": 64.1,
+        "height": 37.6
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte Textured",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "1K Nano Dongle",
+      "releaseYear": 2023,
+      "maxDpi": 18000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 35,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vxe-r1-se-plus",
+      "displayName": "VXE Dragonfly R1 SE+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-r1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141313",
+          "imageUrl": "/mouse-images/vxe-r1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E0E0E0",
+          "imageUrl": "/mouse-images/vxe-r1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395 SE",
+      "mcu": "Beken",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Huano Blue Glow V2",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 55,
+      "weightLabel": "55g (±3g)",
+      "dimensionsMm": {
+        "length": 120.6,
+        "width": 64.1,
+        "height": 37.6
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte Textured",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "1K Nano Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 18000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 520,
+      "officialMaxHours1000Hz": 70,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vxe-v3",
+      "displayName": "VXE Dragonfly V3",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-v3-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E5E4E9",
+          "imageUrl": "/mouse-images/vxe-v3-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "Xhero AI",
+      "mcu": "ATK ONE",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Huano Blue Shell White Dot V2",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10",
+      "weightGrams": 54,
+      "weightLabel": "54g (±3g)",
+      "dimensionsMm": {
+        "length": 116.6,
+        "width": 62.15,
+        "height": 38.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "1K Nano Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 18000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 520,
+      "officialMaxHours1000Hz": 120,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vxe-v3-pro",
+      "displayName": "VXE Dragonfly V3 Pro",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-v3-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E5E4E9",
+          "imageUrl": "/mouse-images/vxe-v3-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#2D2D2D",
+          "imageUrl": "/mouse-images/vxe-v3-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "purple",
+          "label": "Purple",
+          "colorHex": "#CCCBEA",
+          "imageUrl": "/mouse-images/vxe-v3-purple.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395 SE",
+      "mcu": "ATK ONE",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Huano Blue Glow Pink Dot V2",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10",
+      "weightGrams": 49,
+      "weightLabel": "49g (±3g)",
+      "dimensionsMm": {
+        "length": 116.6,
+        "width": 62.15,
+        "height": 38.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "1K Nano Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 18000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 65,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vxe-x3",
+      "displayName": "VXE Dragonfly X3",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-x3-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#363638",
+          "imageUrl": "/mouse-images/vxe-x3-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#DCDBD9",
+          "imageUrl": "/mouse-images/vxe-x3-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3315",
+      "mcu": "Broadcom CX52850SE",
+      "maxIps": 300,
+      "maxAccelG": 35,
+      "mainSwitch": "Omron Mechanical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10",
+      "weightGrams": 51,
+      "weightLabel": "51g (±3g)",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Anti-Slip Textured",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "1K Dongle + Magnetic Charging Dock",
+      "releaseYear": 2026,
+      "maxDpi": 12000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 50,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vxe-x3-pro",
+      "displayName": "VXE Dragonfly X3 Pro",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-x3-black.webp",
+      "variations": [
+        {
+          "id": "metallic-black",
+          "label": "Metallic Black",
+          "colorHex": "#363638",
+          "imageUrl": "/mouse-images/vxe-x3-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "metallic-silver",
+          "label": "Metallic Silver",
+          "colorHex": "#D1D1D1",
+          "imageUrl": "/mouse-images/vxe-x3-pro-metallic-silver.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "metallic-red",
+          "label": "Metallic Red",
+          "colorHex": "#D3102D",
+          "imageUrl": "/mouse-images/vxe-x3-pro-metallic-red.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395 SE",
+      "mcu": "Broadcom CX52850SE",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Omron Mechanical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10",
+      "weightGrams": 51,
+      "weightLabel": "51g (±3g)",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Metallic Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "1K Dongle + Magnetic Charging Dock",
+      "releaseYear": 2026,
+      "maxDpi": 18000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 50,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vxe-x3-turbo",
+      "displayName": "VXE Dragonfly X3 Turbo",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-x3-turbo-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#262626",
+          "imageUrl": "/mouse-images/vxe-x3-turbo-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E6E6E6",
+          "imageUrl": "/mouse-images/vxe-x3-turbo-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395 SE",
+      "mcu": "Broadcom CX52850SE",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Omron Mechanical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10",
+      "weightGrams": 54,
+      "weightLabel": "54g (±3g)",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "Honeycomb ABS Plastic",
+      "coating": "Anti-Slip Textured",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "1K Dongle + Magnetic Charging Dock",
+      "releaseYear": 2026,
+      "maxDpi": 18000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 50,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vxe-mad-r",
+      "displayName": "VXE MAD R",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-mad-r-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#252525",
+          "imageUrl": "/mouse-images/vxe-mad-r-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#CACACA",
+          "imageUrl": "/mouse-images/vxe-mad-r-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 36,
+      "weightLabel": "36g (±3g)",
+      "dimensionsMm": {
+        "length": 120.1,
+        "width": 63.2,
+        "height": 38.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K / 8K Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 200,
+      "officialMaxHours1000Hz": 60,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vxe-mad-r-major",
+      "displayName": "VXE MAD R Major",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-mad-r-major-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#262626",
+          "imageUrl": "/mouse-images/vxe-mad-r-major-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#CACACA",
+          "imageUrl": "/mouse-images/vxe-mad-r-major-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "colorHex": "#B32015",
+          "imageUrl": "/mouse-images/vxe-mad-r-major-red.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 36,
+      "weightLabel": "36g (±3g)",
+      "dimensionsMm": {
+        "length": 120.1,
+        "width": 63.2,
+        "height": 38.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle Included",
+      "releaseYear": 2024,
+      "maxDpi": 36000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 200,
+      "officialMaxHours1000Hz": 60,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vxe-mad-r-major-plus",
+      "displayName": "VXE MAD R Major+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-mad-r-major-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#262626",
+          "imageUrl": "/mouse-images/vxe-mad-r-major-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#CACACA",
+          "imageUrl": "/mouse-images/vxe-mad-r-major-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 42,
+      "weightLabel": "42g (±3g)",
+      "dimensionsMm": {
+        "length": 120.1,
+        "width": 63.2,
+        "height": 38.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle Included",
+      "releaseYear": 2024,
+      "maxDpi": 36000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vxe-mad-r-plus",
+      "displayName": "VXE MAD R+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/vxe-mad-r-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#252525",
+          "imageUrl": "/mouse-images/vxe-mad-r-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#CACACA",
+          "imageUrl": "/mouse-images/vxe-mad-r-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "lemon-yellow",
+          "label": "Lemon Yellow",
+          "colorHex": "#D6CA02",
+          "imageUrl": "/mouse-images/vxe-mad-r-lemon-yellow.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 42,
+      "weightLabel": "42g (±3g)",
+      "dimensionsMm": {
+        "length": 120.1,
+        "width": 63.2,
+        "height": 38.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle Included",
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
       "id": "attack-shark-f1",
       "displayName": "ATTACK SHARK F1",
       "brand": "Attack Shark",
@@ -10990,5 +11968,5 @@
       "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-10T03:53:51.176Z"
+  "updatedAt": "2026-12-10T04:36:55.098Z"
 }
