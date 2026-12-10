@@ -417,6 +417,7 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "atk-ghost-extreme-plus",
     "atk-phantom-ultimate",
     "atk-fierce-x",
+    // VXE
     "vxe-r1-s",
     "vxe-r1-n",
     "vxe-r1-se",
@@ -661,6 +662,8 @@ impl MouseSpec {
             "Endgame Gear"
         } else if self.device_kind.starts_with("atk-") {
             "ATK"
+        } else if self.device_kind.starts_with("vxe-") {
+            "VXE"
         } else {
             "LAMZU"
         }
@@ -958,6 +961,9 @@ mod tests {
         assert_eq!(maya_x_v2.max_dpi, 50000);
         assert_eq!(maya_x_v2.max_polling_hz_wired, 8000);
         assert_eq!(maya_x_v2.max_hours_at_100_pct, 180.0);
+
+        let vxe_r1_pro = builtin_spec("vxe-r1-pro");
+        assert_eq!(vxe_r1_pro.brand_name(), "VXE");
     }
 
     #[test]

@@ -26,6 +26,7 @@ BRANDS = [
     ('wlmouse', 'wlmouse.svg'),
     ('endgamegear', 'endgame-gear.webp'),
     ('atk', 'atk.webp'),
+    ('vxe', 'vxe.webp'),
 ]
 
 
@@ -197,11 +198,12 @@ def main() -> None:
     for slug, filename in BRANDS:
         generate_brand_og(slug, filename)
 
-    # Build a 2x3 preview sheet in scratch for visual QA
+    # Build a 2-column preview sheet in scratch for visual QA
     scratch = Path(r'C:\Users\datto\.gemini\antigravity\brain\0b486749-030b-47ed-b3b6-2a46b999f4c7\scratch')
     cards = ['default.png'] + [f'brand-{s}.png' for s, _ in BRANDS]
     cw, ch = 480, 252
-    sheet = Image.new('RGB', (cw * 2 + 30, ch * 3 + 40), (8, 8, 10))
+    rows = (len(cards) + 1) // 2
+    sheet = Image.new('RGB', (cw * 2 + 30, ch * rows + 10 * (rows + 1)), (8, 8, 10))
     for i, name in enumerate(cards):
         r, c = divmod(i, 2)
         im = Image.open(OG_DIR / name).resize((cw, ch), Image.Resampling.LANCZOS)
