@@ -333,6 +333,23 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "attack-shark-g3",
     "attack-shark-g3-pro",
     "attack-shark-mega-b2",
+    // Endgame Gear
+    "egg-xm1",
+    "egg-xm1-rgb",
+    "egg-xm1r",
+    "egg-xm2we",
+    "egg-xm2-8k",
+    "egg-xm2w-4k",
+    "egg-xm2-8k-v2",
+    "egg-xm2w-4k-v2",
+    "egg-op1",
+    "egg-op1-rgb",
+    "egg-op1we",
+    "egg-op1-8k",
+    "egg-op1w-4k",
+    "egg-op1-8k-v2",
+    "egg-op1w-4k-v2",
+    "egg-el1",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -406,6 +423,22 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "wlmouse-beast-x-v2" => include_str!("../../specs/wlmouse-beast-x-v2.json"),
         "wlmouse-huan" => include_str!("../../specs/wlmouse-huan.json"),
         "wlmouse-huan-m" => include_str!("../../specs/wlmouse-huan-m.json"),
+        "egg-xm1" => include_str!("../../specs/egg-xm1.json"),
+        "egg-xm1-rgb" => include_str!("../../specs/egg-xm1-rgb.json"),
+        "egg-xm1r" => include_str!("../../specs/egg-xm1r.json"),
+        "egg-xm2we" => include_str!("../../specs/egg-xm2we.json"),
+        "egg-xm2-8k" => include_str!("../../specs/egg-xm2-8k.json"),
+        "egg-xm2w-4k" => include_str!("../../specs/egg-xm2w-4k.json"),
+        "egg-xm2-8k-v2" => include_str!("../../specs/egg-xm2-8k-v2.json"),
+        "egg-xm2w-4k-v2" => include_str!("../../specs/egg-xm2w-4k-v2.json"),
+        "egg-op1" => include_str!("../../specs/egg-op1.json"),
+        "egg-op1-rgb" => include_str!("../../specs/egg-op1-rgb.json"),
+        "egg-op1we" => include_str!("../../specs/egg-op1we.json"),
+        "egg-op1-8k" => include_str!("../../specs/egg-op1-8k.json"),
+        "egg-op1w-4k" => include_str!("../../specs/egg-op1w-4k.json"),
+        "egg-op1-8k-v2" => include_str!("../../specs/egg-op1-8k-v2.json"),
+        "egg-op1w-4k-v2" => include_str!("../../specs/egg-op1w-4k-v2.json"),
+        "egg-el1" => include_str!("../../specs/egg-el1.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -554,7 +587,7 @@ pub fn validate_remote_spec(spec: &MouseSpec, expected_kind: &str) -> bool {
     if spec.schema_version < 4 || spec.device_kind != expected_kind {
         return false;
     }
-    if !(50..=100_000).contains(&spec.min_dpi)
+    if !(10..=100_000).contains(&spec.min_dpi)
         || !(50..=100_000).contains(&spec.max_dpi)
         || spec.min_dpi > spec.max_dpi
         || !(1..=1000).contains(&spec.dpi_step)
@@ -570,7 +603,16 @@ pub fn validate_remote_spec(spec: &MouseSpec, expected_kind: &str) -> bool {
     {
         return false;
     }
-    if !(50..=2000).contains(&spec.battery_capacity_mah)
+    let is_wired_only = !spec.supports_bluetooth
+        && !spec.connectivity.iter().any(|c| c == "wireless24g");
+    if is_wired_only {
+        if spec.battery_capacity_mah != 0
+            || !spec.max_hours_at_100_pct.is_finite()
+            || spec.max_hours_at_100_pct < 0.0
+        {
+            return false;
+        }
+    } else if !(50..=2000).contains(&spec.battery_capacity_mah)
         || !spec.max_hours_at_100_pct.is_finite()
         || spec.max_hours_at_100_pct <= 0.0
         || spec.max_hours_at_100_pct > 1000.0
@@ -707,8 +749,14 @@ mod tests {
             let spec = builtin_spec(kind);
             assert_eq!(spec.device_kind, *kind, "mismatch for {kind}");
             assert_eq!(spec.schema_version, 4);
-            assert!(spec.battery_capacity_mah >= 100);
-            assert!(spec.max_hours_at_100_pct > 0.0);
+            let is_wired_only = !spec.supports_bluetooth
+                && !spec.connectivity.iter().any(|c| c == "wireless24g");
+            if is_wired_only {
+                assert_eq!(spec.battery_capacity_mah, 0, "wired-only mouse {kind} should have 0 mAh");
+            } else {
+                assert!(spec.battery_capacity_mah >= 100, "wireless mouse {kind} battery too low");
+                assert!(spec.max_hours_at_100_pct > 0.0, "wireless mouse {kind} hours must be > 0");
+            }
             assert!(validate_remote_spec(&spec, kind), "validate_remote_spec failed for {kind}");
         }
 

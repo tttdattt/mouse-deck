@@ -18,6 +18,10 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     full: '/brand-logos/wlmouse.svg',
     wordmark: '/brand-logos/wlmouse-wordmark.svg',
   },
+  endgamegear: {
+    full: '/brand-logos/endgame-gear.webp',
+    wordmark: '/brand-logos/endgame-gear-wordmark.webp',
+  },
 };
 
 function normalizeBrandKey(brand: string | null | undefined): string {

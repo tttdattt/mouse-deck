@@ -20,6 +20,7 @@ function inferBrand(id, displayName, explicitBrand) {
   if (lowId.startsWith('lamzu-') || upName.startsWith('LAMZU ')) return 'LAMZU';
   if (lowId.startsWith('wlmouse-') || upName.startsWith('WLMOUSE ')) return 'WLMOUSE';
   if (lowId.startsWith('attack-shark-') || upName.startsWith('ATTACK SHARK ')) return 'Attack Shark';
+  if (lowId.startsWith('egg-') || upName.startsWith('ENDGAME GEAR ')) return 'Endgame Gear';
   const firstToken = displayName.trim().split(/\s+/)[0];
   return firstToken || 'Other';
 }
@@ -52,7 +53,9 @@ const devices = files
           ? Math.max(...raw.wiredPollingRates.filter((n) => typeof n === 'number'))
           : 1000;
     const batteryCapacityMah =
-      typeof raw.batteryCapacityMah === 'number' && Number.isFinite(raw.batteryCapacityMah)
+      typeof raw.batteryCapacityMah === 'number' &&
+      Number.isFinite(raw.batteryCapacityMah) &&
+      raw.batteryCapacityMah > 0
         ? raw.batteryCapacityMah
         : null;
     const sensor =
