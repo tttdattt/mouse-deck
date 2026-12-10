@@ -55,6 +55,7 @@ import { WebPrivacyPage } from './components/WebPrivacyPage';
 import { WebContactPage } from './components/WebContactPage';
 import { Language, useI18n } from './i18n';
 import { buildAppDiagnostics } from './utils/diagnostics';
+import { toBrandSlug } from './utils/brandLogos';
 
 const PROFILE_SYNC_DEBOUNCE_MS = 50;
 const SETTINGS_SYNC_DEBOUNCE_MS = 150;
@@ -121,21 +122,43 @@ interface ParsedWebUrl {
   route: WebRoute;
   lang: Language | null;
   canonicalNeeded: boolean;
+  brandSlug?: string | null;
 }
 
 function langToUrlSegment(language: Language): 'jp' | 'en' {
   return language === 'ja' ? 'jp' : 'en';
 }
 
-function buildWebPath(language: Language, route: WebRoute): string {
+function buildWebPath(language: Language, route: WebRoute, brandSlug?: string | null): string {
   const seg = langToUrlSegment(language);
   if (route === 'demo') return `/${seg}/demo`;
-  if (route === 'devices') return `/${seg}/devices`;
+  if (route === 'devices') {
+    const normalizedSlug = brandSlug ? toBrandSlug(brandSlug) : '';
+    return normalizedSlug ? `/${seg}/devices/${normalizedSlug}` : `/${seg}/devices`;
+  }
   if (route === 'about') return `/${seg}/about`;
   if (route === 'contact') return `/${seg}/contact`;
   if (route === 'terms') return `/${seg}/terms`;
   if (route === 'privacy') return `/${seg}/privacy`;
   return `/${seg}`;
+}
+
+function parseBrandSlugSegment(rawSegment: string | undefined): {
+  slug: string | null;
+  changed: boolean;
+} {
+  if (!rawSegment) return { slug: null, changed: false };
+  let decoded = rawSegment;
+  try {
+    decoded = decodeURIComponent(rawSegment);
+  } catch {
+    decoded = rawSegment;
+  }
+  const normalized = toBrandSlug(decoded);
+  if (!normalized) {
+    return { slug: null, changed: true };
+  }
+  return { slug: normalized, changed: rawSegment !== normalized };
 }
 
 function parseWebPathname(pathname: string): ParsedWebUrl {
@@ -154,7 +177,13 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
       return { route: 'landing', lang: urlLang, canonicalNeeded: false };
     }
     if (second === 'devices') {
-      return { route: 'devices', lang: urlLang, canonicalNeeded: false };
+      const { slug, changed } = parseBrandSlugSegment(parts[2]);
+      return {
+        route: 'devices',
+        lang: urlLang,
+        brandSlug: slug,
+        canonicalNeeded: changed || parts.length > 3,
+      };
     }
     if (second === 'about') {
       return { route: 'about', lang: urlLang, canonicalNeeded: false };
@@ -178,7 +207,8 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
   }
 
   if (first === 'devices') {
-    return { route: 'devices', lang: null, canonicalNeeded: true };
+    const { slug } = parseBrandSlugSegment(parts[1]);
+    return { route: 'devices', lang: null, brandSlug: slug, canonicalNeeded: true };
   }
 
   if (first === 'about') {
@@ -213,6 +243,9 @@ export default function App() {
   const isTauri = isTauriRuntime();
   const [webRoute, setWebRoute] = useState<WebRoute>(() =>
     isTauri ? 'demo' : parseWebPathname(window.location.pathname).route
+  );
+  const [webDevicesBrandSlug, setWebDevicesBrandSlug] = useState<string | null>(() =>
+    isTauri ? null : (parseWebPathname(window.location.pathname).brandSlug ?? null)
   );
   const webUrlInitializedRef = useRef<boolean>(false);
   const pendingUrlLangRef = useRef<Language | null>(null);
@@ -259,13 +292,15 @@ export default function App() {
     );
   const fetchedPostUpdateNotesRef = useRef<boolean>(false);
 
-  // Browser-only initial URL normalization (/ -> /jp or /en, /demo -> /jp/demo or /en/demo, explicit /jp|/en syncs app language)
+  // Browser-only initial URL normalization (/ -> /jp or /en, /devices/<brand> -> /jp/devices/<brand>, explicit /jp|/en syncs app language)
   useEffect(() => {
     if (isTauri) return;
 
     const parsed = parseWebPathname(window.location.pathname);
     const effectiveLang = parsed.lang ?? lang;
+    const effectiveBrandSlug = parsed.route === 'devices' ? (parsed.brandSlug ?? null) : null;
     setWebRoute(parsed.route);
+    setWebDevicesBrandSlug(effectiveBrandSlug);
 
     if (parsed.lang && parsed.lang !== lang) {
       pendingUrlLangRef.current = parsed.lang;
@@ -273,7 +308,7 @@ export default function App() {
     }
 
     if (parsed.canonicalNeeded) {
-      const targetPath = buildWebPath(effectiveLang, parsed.route);
+      const targetPath = buildWebPath(effectiveLang, parsed.route, effectiveBrandSlug);
       if (window.location.pathname !== targetPath) {
         window.history.replaceState({}, '', targetPath);
       }
@@ -284,6 +319,7 @@ export default function App() {
     const handlePopState = () => {
       const nextParsed = parseWebPathname(window.location.pathname);
       setWebRoute(nextParsed.route);
+      setWebDevicesBrandSlug(nextParsed.route === 'devices' ? (nextParsed.brandSlug ?? null) : null);
       if (nextParsed.lang) {
         pendingUrlLangRef.current = nextParsed.lang;
         setLang(nextParsed.lang);
@@ -307,25 +343,49 @@ export default function App() {
       return;
     }
     const parsed = parseWebPathname(window.location.pathname);
-    if (parsed.lang !== lang || parsed.route !== webRoute) {
-      const targetPath = buildWebPath(lang, webRoute);
+    const activeBrandSlug = webRoute === 'devices' ? webDevicesBrandSlug : null;
+    const parsedBrandSlug = parsed.route === 'devices' ? (parsed.brandSlug ?? null) : null;
+    if (
+      parsed.lang !== lang ||
+      parsed.route !== webRoute ||
+      parsedBrandSlug !== activeBrandSlug
+    ) {
+      const targetPath = buildWebPath(lang, webRoute, activeBrandSlug);
       if (window.location.pathname !== targetPath) {
         window.history.pushState({}, '', targetPath);
       }
     }
-  }, [isTauri, lang, webRoute]);
+  }, [isTauri, lang, webRoute, webDevicesBrandSlug]);
 
   const handleSelectWebLang = useCallback(
     (nextLang: Language) => {
       if (isTauri) return;
       pendingUrlLangRef.current = null;
       setLang(nextLang);
-      const targetPath = buildWebPath(nextLang, webRoute);
+      const activeBrandSlug = webRoute === 'devices' ? webDevicesBrandSlug : null;
+      const targetPath = buildWebPath(nextLang, webRoute, activeBrandSlug);
       if (window.location.pathname !== targetPath) {
         window.history.pushState({}, '', targetPath);
       }
     },
-    [isTauri, setLang, webRoute]
+    [isTauri, setLang, webRoute, webDevicesBrandSlug]
+  );
+
+  const handleSelectWebDevicesBrandSlug = useCallback(
+    (slug: string | null, options?: { replace?: boolean }) => {
+      if (isTauri) return;
+      const normalizedSlug = slug ? toBrandSlug(slug) || null : null;
+      const targetPath = buildWebPath(lang, 'devices', normalizedSlug);
+      if (window.location.pathname !== targetPath) {
+        if (options?.replace) {
+          window.history.replaceState({}, '', targetPath);
+        } else {
+          window.history.pushState({}, '', targetPath);
+        }
+      }
+      setWebDevicesBrandSlug(normalizedSlug);
+    },
+    [isTauri, lang]
   );
 
   const navigateToWebDemo = useCallback(() => {
@@ -334,6 +394,7 @@ export default function App() {
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
+    setWebDevicesBrandSlug(null);
     setWebRoute('demo');
     void mouseApi.returnToCollection().then((snap) => {
       if (mountedRef.current) {
@@ -351,16 +412,18 @@ export default function App() {
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
+    setWebDevicesBrandSlug(null);
     setWebRoute('landing');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
 
   const navigateToWebDevices = useCallback(() => {
     if (isTauri) return;
-    const targetPath = buildWebPath(lang, 'devices');
+    const targetPath = buildWebPath(lang, 'devices', null);
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
+    setWebDevicesBrandSlug(null);
     setWebRoute('devices');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
@@ -371,6 +434,7 @@ export default function App() {
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
+    setWebDevicesBrandSlug(null);
     setWebRoute('about');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
@@ -381,6 +445,7 @@ export default function App() {
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
+    setWebDevicesBrandSlug(null);
     setWebRoute('contact');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
@@ -391,6 +456,7 @@ export default function App() {
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
+    setWebDevicesBrandSlug(null);
     setWebRoute('terms');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
@@ -401,6 +467,7 @@ export default function App() {
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
+    setWebDevicesBrandSlug(null);
     setWebRoute('privacy');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
@@ -1665,6 +1732,8 @@ export default function App() {
           >
             <WebDevicesPage
               mode="web"
+              selectedBrandSlug={webDevicesBrandSlug}
+              onSelectBrandSlug={handleSelectWebDevicesBrandSlug}
               onBackToHome={navigateToWebLanding}
               onOpenAbout={navigateToWebAbout}
               onOpenContact={navigateToWebContact}
