@@ -2290,6 +2290,1028 @@
       "bmsCalibrationTier": "spec_baseline"
     },
     {
+      "id": "egg-el1",
+      "displayName": "Endgame Gear EL1",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-el1.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/egg-el1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/egg-el1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 U+1F95A",
+      "mcu": "Nuvoton M483",
+      "maxIps": 750,
+      "maxAccelG": 60,
+      "mainSwitch": "Huano GX Evo (Hot-Swappable)",
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 48,
+      "weightLabel": "48g",
+      "dimensionsMm": {
+        "length": 132.5,
+        "width": 68,
+        "height": 38.5
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Dry Grip Matte",
+      "feet": "100% Virgin PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2026,
+      "maxDpi": 40000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "egg-op1",
+      "displayName": "Endgame Gear OP1",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-op1.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/egg-op1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/egg-op1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "ST ARM Cortex M4",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GX (Hot-Swappable)",
+      "sideSwitch": "Kailh GM 2.0",
+      "encoder": "TTC Dustproof Gold",
+      "weightGrams": 50.5,
+      "weightLabel": "50.5g",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 60.5,
+        "height": 37.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Dry Grip",
+      "feet": "Hybrid PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2023,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "egg-op1-8k",
+      "displayName": "Endgame Gear OP1 8k",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-op1-8k.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/egg-op1-8k-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/egg-op1-8k-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nuvoton M483",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GX (Hot-Swappable)",
+      "sideSwitch": "Kailh GM 2.0",
+      "encoder": "TTC Dustproof Gold",
+      "weightGrams": 50.5,
+      "weightLabel": "50.5g",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 60.5,
+        "height": 37.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Dry Grip",
+      "feet": "Hybrid PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "egg-op1-8k-v2",
+      "displayName": "Endgame Gear OP1 8k v2",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-op1-8k-v2.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/egg-op1-8k-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/egg-op1-8k-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "dark-frost",
+          "label": "Dark Frost",
+          "colorHex": "#2c2d32",
+          "imageUrl": "/mouse-images/egg-op1-8k-v2-dark-frost.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "raw-input",
+          "label": "Pink",
+          "officialName": "Endgame Gear OP1 8k v2 — Raw Input Edition",
+          "colorHex": "#f29cb8",
+          "imageUrl": "/mouse-images/egg-op1-8k-v2-raw-input.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 U+1F95A",
+      "mcu": "Nuvoton M483",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GX (Hot-Swappable)",
+      "sideSwitch": "Kailh GM 2.0",
+      "encoder": "Kailh Dustproof",
+      "weightGrams": 49.5,
+      "weightLabel": "49.5g",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 60.5,
+        "height": 37.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Dry Grip Matte",
+      "feet": "Hybrid PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2025,
+      "maxDpi": 30000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "egg-op1-rgb",
+      "displayName": "Endgame Gear OP1 RGB",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-op1-rgb.webp",
+      "variations": [
+        {
+          "id": "dark-frost",
+          "label": "Dark Frost",
+          "colorHex": "#2c2d32",
+          "imageUrl": "/mouse-images/egg-op1-rgb-dark-frost.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white-frost",
+          "label": "White Frost",
+          "colorHex": "#d4d6dc",
+          "imageUrl": "/mouse-images/egg-op1-rgb-white-frost.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "ST ARM Cortex M4",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GX (Hot-Swappable)",
+      "sideSwitch": "Kailh GM 2.0",
+      "encoder": "TTC Dustproof Gold",
+      "weightGrams": 51.5,
+      "weightLabel": "51.5g",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 60.5,
+        "height": 37.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "Translucent ABS (RGB)",
+      "coating": "Frost Matte",
+      "feet": "Hybrid PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2023,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "egg-op1w-4k",
+      "displayName": "Endgame Gear OP1w 4k",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-op1w-4k.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/egg-op1w-4k-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/egg-op1w-4k-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "dark-frost",
+          "label": "Dark Frost",
+          "colorHex": "#2c2d32",
+          "imageUrl": "/mouse-images/egg-op1w-4k-dark-frost.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white-frost",
+          "label": "White Frost",
+          "colorHex": "#d4d6dc",
+          "imageUrl": "/mouse-images/egg-op1w-4k-white-frost.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GX (Hot-Swappable)",
+      "sideSwitch": "Kailh GM 2.0",
+      "encoder": "Kailh Dustproof",
+      "weightGrams": 58.5,
+      "weightLabel": "58.5g",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 60.5,
+        "height": 37.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Dry Grip",
+      "feet": "Hybrid PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "4K Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 335,
+      "officialMaxHours1000Hz": 65,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "egg-op1w-4k-v2",
+      "displayName": "Endgame Gear OP1w 4k v2",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-op1w-4k-v2.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/egg-op1w-4k-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/egg-op1w-4k-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "dark-frost",
+          "label": "Dark Frost",
+          "colorHex": "#2c2d32",
+          "imageUrl": "/mouse-images/egg-op1w-4k-v2-dark-frost.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 U+1F95A",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GX (Hot-Swappable)",
+      "sideSwitch": "Kailh GM 2.0",
+      "encoder": "Kailh Dustproof",
+      "weightGrams": 59,
+      "weightLabel": "59g",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 60.5,
+        "height": 37.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Dry Grip",
+      "feet": "Hybrid PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "4K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 30000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 335,
+      "officialMaxHours1000Hz": 65,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "egg-op1we",
+      "displayName": "Endgame Gear OP1we",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-op1we.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/egg-op1we-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/egg-op1we-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3370",
+      "mcu": "CompX CX52850",
+      "maxIps": 400,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GO Optical",
+      "sideSwitch": "Kailh GM 2.0",
+      "encoder": null,
+      "weightGrams": 58.5,
+      "weightLabel": "58.5g",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 60.5,
+        "height": 37.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Dry Grip Matte",
+      "feet": "Hybrid PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle",
+      "releaseYear": 2023,
+      "maxDpi": 19000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 335,
+      "officialMaxHours1000Hz": 55,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "egg-xm1",
+      "displayName": "Endgame Gear XM1",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-xm1.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/egg-xm1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/egg-xm1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PMW3389",
+      "mcu": null,
+      "maxIps": 450,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron 50M",
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 70,
+      "weightLabel": "70g",
+      "dimensionsMm": {
+        "length": 121.4,
+        "width": 57.1,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Dry Grip Matte",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2019,
+      "maxDpi": 16000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "egg-xm1-rgb",
+      "displayName": "Endgame Gear XM1 RGB",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-xm1-rgb.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/egg-xm1-rgb-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/egg-xm1-rgb-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "dark-frost",
+          "label": "Dark Frost",
+          "colorHex": "#2c2d32",
+          "imageUrl": "/mouse-images/egg-xm1-rgb-dark-frost.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "dark-reflex",
+          "label": "Dark Reflex",
+          "colorHex": "#1f2024",
+          "imageUrl": "/mouse-images/egg-xm1-rgb-dark-reflex.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PMW3389",
+      "mcu": null,
+      "maxIps": 450,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GM 4.0 Red",
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 82,
+      "weightLabel": "82g",
+      "dimensionsMm": {
+        "length": 122.14,
+        "width": 65.81,
+        "height": 38.26
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic (RGB)",
+      "coating": "V2 Dry Grip",
+      "feet": "Large PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2020,
+      "maxDpi": 16000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "egg-xm1r",
+      "displayName": "Endgame Gear XM1r",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-xm1r.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/egg-xm1r-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/egg-xm1r-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "dark-frost",
+          "label": "Dark Frost",
+          "colorHex": "#2c2d32",
+          "imageUrl": "/mouse-images/egg-xm1r-dark-frost.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "dark-reflex",
+          "label": "Dark Reflex",
+          "colorHex": "#1f2024",
+          "imageUrl": "/mouse-images/egg-xm1r-dark-reflex.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3370",
+      "mcu": null,
+      "maxIps": 400,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GM 8.0",
+      "sideSwitch": "TTC Micro",
+      "encoder": null,
+      "weightGrams": 70,
+      "weightLabel": "70g",
+      "dimensionsMm": {
+        "length": 122.14,
+        "width": 65.81,
+        "height": 38.26
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Dry Grip / Glossy",
+      "feet": "0.8mm PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 19000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "egg-xm2-8k",
+      "displayName": "Endgame Gear XM2 8k",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-xm2-8k.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/egg-xm2-8k-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/egg-xm2-8k-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "dark-frost",
+          "label": "Dark Frost",
+          "colorHex": "#2c2d32",
+          "imageUrl": "/mouse-images/egg-xm2-8k-dark-frost.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white-frost",
+          "label": "White Frost",
+          "colorHex": "#d4d6dc",
+          "imageUrl": "/mouse-images/egg-xm2-8k-white-frost.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nuvoton M483",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GX",
+      "sideSwitch": "Kailh GM 2.0",
+      "encoder": "Kailh Dustproof",
+      "weightGrams": 52,
+      "weightLabel": "52g",
+      "dimensionsMm": {
+        "length": 122,
+        "width": 66,
+        "height": 38.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Dry Grip",
+      "feet": "Hybrid PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "egg-xm2-8k-v2",
+      "displayName": "Endgame Gear XM2 8k v2",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-xm2-8k-v2.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/egg-xm2-8k-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/egg-xm2-8k-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "dark-frost",
+          "label": "Dark Frost",
+          "colorHex": "#2c2d32",
+          "imageUrl": "/mouse-images/egg-xm2-8k-v2-dark-frost.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white-frost",
+          "label": "White Frost",
+          "colorHex": "#d4d6dc",
+          "imageUrl": "/mouse-images/egg-xm2-8k-v2-white-frost.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 U+1F95A",
+      "mcu": "Nuvoton M483",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GX",
+      "sideSwitch": "Kailh GM 2.0",
+      "encoder": "Kailh Dustproof",
+      "weightGrams": 51.5,
+      "weightLabel": "51.5g",
+      "dimensionsMm": {
+        "length": 122,
+        "width": 66,
+        "height": 38.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Dry Grip",
+      "feet": "Hybrid PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2025,
+      "maxDpi": 30000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "egg-xm2w-4k",
+      "displayName": "Endgame Gear XM2w 4k",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-xm2w-4k.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/egg-xm2w-4k-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/egg-xm2w-4k-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "dark-frost",
+          "label": "Dark Frost",
+          "colorHex": "#2c2d32",
+          "imageUrl": "/mouse-images/egg-xm2w-4k-dark-frost.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white-frost",
+          "label": "White Frost",
+          "colorHex": "#d4d6dc",
+          "imageUrl": "/mouse-images/egg-xm2w-4k-white-frost.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GX",
+      "sideSwitch": "Kailh GM 2.0",
+      "encoder": "Kailh Dustproof",
+      "weightGrams": 61.5,
+      "weightLabel": "61.5g",
+      "dimensionsMm": {
+        "length": 122,
+        "width": 66,
+        "height": 38.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Dry Grip",
+      "feet": "Hybrid PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "4K Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 335,
+      "officialMaxHours1000Hz": 65,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "egg-xm2w-4k-v2",
+      "displayName": "Endgame Gear XM2w 4k v2",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-xm2w-4k-v2.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/egg-xm2w-4k-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/egg-xm2w-4k-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "dark-frost",
+          "label": "Dark Frost",
+          "colorHex": "#2c2d32",
+          "imageUrl": "/mouse-images/egg-xm2w-4k-v2-dark-frost.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white-frost",
+          "label": "White Frost",
+          "colorHex": "#d4d6dc",
+          "imageUrl": "/mouse-images/egg-xm2w-4k-v2-white-frost.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 U+1F95A",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GX",
+      "sideSwitch": "Kailh GM 2.0",
+      "encoder": "Kailh Black Dustproof",
+      "weightGrams": 61.5,
+      "weightLabel": "61.5g",
+      "dimensionsMm": {
+        "length": 122,
+        "width": 66,
+        "height": 38.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Dry Grip",
+      "feet": "Hybrid PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "4K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 30000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 335,
+      "officialMaxHours1000Hz": 65,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "egg-xm2we",
+      "displayName": "Endgame Gear XM2we",
+      "brand": "Endgame Gear",
+      "imageUrl": "/mouse-images/egg-xm2we.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/egg-xm2we-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#e4e4e4",
+          "imageUrl": "/mouse-images/egg-xm2we-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3370",
+      "mcu": "CompX CX52850",
+      "maxIps": 400,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GO Optical",
+      "sideSwitch": "Kailh GM 2.0",
+      "encoder": null,
+      "weightGrams": 63,
+      "weightLabel": "63g",
+      "dimensionsMm": {
+        "length": 122,
+        "width": 66,
+        "height": 38.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Dry Grip Matte",
+      "feet": "Hybrid PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle",
+      "releaseYear": 2023,
+      "maxDpi": 19000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 410,
+      "officialMaxHours1000Hz": 70,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
       "id": "lamzu-atlantis-mini-bk",
       "displayName": "LAMZU Atlantis Mini",
       "brand": "LAMZU",
@@ -5758,5 +6780,5 @@
       "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-09T04:15:33.423Z"
+  "updatedAt": "2026-12-10T01:23:47.475Z"
 }

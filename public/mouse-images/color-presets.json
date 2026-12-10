@@ -2538,5 +2538,332 @@
       "colorHex": "#cfcfcf",
       "imageUrl": "/mouse-images/colors/wlmouse-ying-c10.webp"
     }
+  ],
+  "egg-xm1": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/egg-xm1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#e4e4e4",
+      "imageUrl": "/mouse-images/egg-xm1-white.webp"
+    }
+  ],
+  "egg-xm1-rgb": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/egg-xm1-rgb-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#e4e4e4",
+      "imageUrl": "/mouse-images/egg-xm1-rgb-white.webp"
+    },
+    {
+      "id": "dark-frost",
+      "label": "Dark Frost",
+      "colorHex": "#2c2d32",
+      "imageUrl": "/mouse-images/egg-xm1-rgb-dark-frost.webp"
+    },
+    {
+      "id": "dark-reflex",
+      "label": "Dark Reflex",
+      "colorHex": "#1f2024",
+      "imageUrl": "/mouse-images/egg-xm1-rgb-dark-reflex.webp"
+    }
+  ],
+  "egg-xm1r": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/egg-xm1r-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#e4e4e4",
+      "imageUrl": "/mouse-images/egg-xm1r-white.webp"
+    },
+    {
+      "id": "dark-frost",
+      "label": "Dark Frost",
+      "colorHex": "#2c2d32",
+      "imageUrl": "/mouse-images/egg-xm1r-dark-frost.webp"
+    },
+    {
+      "id": "dark-reflex",
+      "label": "Dark Reflex",
+      "colorHex": "#1f2024",
+      "imageUrl": "/mouse-images/egg-xm1r-dark-reflex.webp"
+    }
+  ],
+  "egg-xm2we": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/egg-xm2we-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#e4e4e4",
+      "imageUrl": "/mouse-images/egg-xm2we-white.webp"
+    }
+  ],
+  "egg-xm2-8k": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/egg-xm2-8k-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#e4e4e4",
+      "imageUrl": "/mouse-images/egg-xm2-8k-white.webp"
+    },
+    {
+      "id": "dark-frost",
+      "label": "Dark Frost",
+      "colorHex": "#2c2d32",
+      "imageUrl": "/mouse-images/egg-xm2-8k-dark-frost.webp"
+    },
+    {
+      "id": "white-frost",
+      "label": "White Frost",
+      "colorHex": "#d4d6dc",
+      "imageUrl": "/mouse-images/egg-xm2-8k-white-frost.webp"
+    }
+  ],
+  "egg-xm2w-4k": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/egg-xm2w-4k-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#e4e4e4",
+      "imageUrl": "/mouse-images/egg-xm2w-4k-white.webp"
+    },
+    {
+      "id": "dark-frost",
+      "label": "Dark Frost",
+      "colorHex": "#2c2d32",
+      "imageUrl": "/mouse-images/egg-xm2w-4k-dark-frost.webp"
+    },
+    {
+      "id": "white-frost",
+      "label": "White Frost",
+      "colorHex": "#d4d6dc",
+      "imageUrl": "/mouse-images/egg-xm2w-4k-white-frost.webp"
+    }
+  ],
+  "egg-xm2-8k-v2": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/egg-xm2-8k-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#e4e4e4",
+      "imageUrl": "/mouse-images/egg-xm2-8k-v2-white.webp"
+    },
+    {
+      "id": "dark-frost",
+      "label": "Dark Frost",
+      "colorHex": "#2c2d32",
+      "imageUrl": "/mouse-images/egg-xm2-8k-v2-dark-frost.webp"
+    },
+    {
+      "id": "white-frost",
+      "label": "White Frost",
+      "colorHex": "#d4d6dc",
+      "imageUrl": "/mouse-images/egg-xm2-8k-v2-white-frost.webp"
+    }
+  ],
+  "egg-xm2w-4k-v2": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/egg-xm2w-4k-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#e4e4e4",
+      "imageUrl": "/mouse-images/egg-xm2w-4k-v2-white.webp"
+    },
+    {
+      "id": "dark-frost",
+      "label": "Dark Frost",
+      "colorHex": "#2c2d32",
+      "imageUrl": "/mouse-images/egg-xm2w-4k-v2-dark-frost.webp"
+    },
+    {
+      "id": "white-frost",
+      "label": "White Frost",
+      "colorHex": "#d4d6dc",
+      "imageUrl": "/mouse-images/egg-xm2w-4k-v2-white-frost.webp"
+    }
+  ],
+  "egg-op1": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/egg-op1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#e4e4e4",
+      "imageUrl": "/mouse-images/egg-op1-white.webp"
+    }
+  ],
+  "egg-op1-rgb": [
+    {
+      "id": "dark-frost",
+      "label": "Dark Frost",
+      "colorHex": "#2c2d32",
+      "imageUrl": "/mouse-images/egg-op1-rgb-dark-frost.webp"
+    },
+    {
+      "id": "white-frost",
+      "label": "White Frost",
+      "colorHex": "#d4d6dc",
+      "imageUrl": "/mouse-images/egg-op1-rgb-white-frost.webp"
+    }
+  ],
+  "egg-op1we": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/egg-op1we-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#e4e4e4",
+      "imageUrl": "/mouse-images/egg-op1we-white.webp"
+    }
+  ],
+  "egg-op1-8k": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/egg-op1-8k-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#e4e4e4",
+      "imageUrl": "/mouse-images/egg-op1-8k-white.webp"
+    }
+  ],
+  "egg-op1w-4k": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/egg-op1w-4k-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#e4e4e4",
+      "imageUrl": "/mouse-images/egg-op1w-4k-white.webp"
+    },
+    {
+      "id": "dark-frost",
+      "label": "Dark Frost",
+      "colorHex": "#2c2d32",
+      "imageUrl": "/mouse-images/egg-op1w-4k-dark-frost.webp"
+    },
+    {
+      "id": "white-frost",
+      "label": "White Frost",
+      "colorHex": "#d4d6dc",
+      "imageUrl": "/mouse-images/egg-op1w-4k-white-frost.webp"
+    }
+  ],
+  "egg-op1-8k-v2": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/egg-op1-8k-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#e4e4e4",
+      "imageUrl": "/mouse-images/egg-op1-8k-v2-white.webp"
+    },
+    {
+      "id": "dark-frost",
+      "label": "Dark Frost",
+      "colorHex": "#2c2d32",
+      "imageUrl": "/mouse-images/egg-op1-8k-v2-dark-frost.webp"
+    },
+    {
+      "id": "raw-input",
+      "label": "Pink",
+      "officialName": "Endgame Gear OP1 8k v2 — Raw Input Edition",
+      "colorHex": "#f29cb8",
+      "imageUrl": "/mouse-images/egg-op1-8k-v2-raw-input.webp"
+    }
+  ],
+  "egg-op1w-4k-v2": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/egg-op1w-4k-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#e4e4e4",
+      "imageUrl": "/mouse-images/egg-op1w-4k-v2-white.webp"
+    },
+    {
+      "id": "dark-frost",
+      "label": "Dark Frost",
+      "colorHex": "#2c2d32",
+      "imageUrl": "/mouse-images/egg-op1w-4k-v2-dark-frost.webp"
+    }
+  ],
+  "egg-el1": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#171717",
+      "imageUrl": "/mouse-images/egg-el1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#e4e4e4",
+      "imageUrl": "/mouse-images/egg-el1-white.webp"
+    }
   ]
 }
