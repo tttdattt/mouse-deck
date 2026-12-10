@@ -467,9 +467,138 @@ async function recordDownloadEvent(
     }
 
     const assetRes = await env.ASSETS.fetch(request);
+    const contentType = assetRes.headers.get('content-type') ?? '';
+    if (
+      (request.method === 'GET' || request.method === 'HEAD') &&
+      contentType.toLowerCase().includes('text/html')
+    ) {
+      const rewritten = await rewriteHtmlOgp(assetRes, url, env, ctx, request.method === 'HEAD');
+      return withSecurityHeaders(rewritten);
+    }
     return withSecurityHeaders(assetRes);
   },
 };
+
+const KNOWN_OG_BRAND_SLUGS = new Set([
+  'lamzu',
+  'attackshark',
+  'wlmouse',
+  'endgamegear',
+  'atk',
+]);
+
+const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
+  lamzu: 'LAMZU',
+  attackshark: 'Attack Shark',
+  wlmouse: 'WLMOUSE',
+  endgamegear: 'Endgame Gear',
+  atk: 'ATK',
+};
+
+function toBrandSlugWorker(brand: string | null | undefined): string {
+  if (!brand) return '';
+  return brand
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '');
+}
+
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function replaceMetaContent(html: string, attrName: 'name' | 'property', key: string, content: string): string {
+  const escaped = escapeHtmlAttr(content);
+  const pattern = new RegExp(
+    `(<meta\\s+${attrName}="${key}"\\s+content=")([^"]*)(")`,
+    'i'
+  );
+  return html.replace(pattern, `$1${escaped}$3`);
+}
+
+async function rewriteHtmlOgp(
+  assetRes: Response,
+  url: URL,
+  env: Env,
+  ctx: WorkerExecutionContext,
+  isHead: boolean
+): Promise<Response> {
+  const pathname = url.pathname;
+  const origin = url.origin;
+  const isJa = /^\/jp(\/|$)/i.test(pathname);
+  const canonicalUrl = `${origin}${pathname}`;
+
+  let title = 'MOUSE DECK';
+  let description = isJa
+    ? 'ゲーミングマウス向けの軽量 Windows デスクトップハブ。USB HID 直接通信・カスタムオーバーレイ・バーチャル BMS 対応の単体 .exe アプリ。'
+    : 'Lightweight Windows desktop hub, customizable overlay & Virtual BMS for gaming mice. Direct USB HID, portable single .exe.';
+  let ogImage = `${origin}/og/default.png`;
+
+  const brandMatch = pathname.match(/^\/(?:(?:jp|en)\/)?devices\/([a-z0-9-]+)\/?$/i);
+  const devicesRootMatch = !brandMatch && /^\/(?:(?:jp|en)\/)?devices\/?$/i.test(pathname);
+
+  if (brandMatch) {
+    const slug = toBrandSlugWorker(brandMatch[1]);
+    const payload = await fetchSupportedDevices(env, ctx);
+    const matched = payload?.devices?.filter((d) => toBrandSlugWorker(d.brand) === slug) ?? [];
+    const brandName = matched[0]?.brand || BRAND_DISPLAY_FALLBACK[slug] || '';
+
+    if (brandName) {
+      const count = matched.length;
+      title = isJa
+        ? `${brandName} 対応マウス一覧 — MOUSE DECK`
+        : `${brandName} Supported Mice — MOUSE DECK`;
+      description = isJa
+        ? count > 0
+          ? `MOUSE DECK が対応する ${brandName} 製ゲーミングマウス一覧（${count}機種）。センサー・重量・サイズなどの詳細スペックを確認できます。`
+          : `MOUSE DECK が対応する ${brandName} 製ゲーミングマウス一覧。センサー・重量・サイズなどの詳細スペックを確認できます。`
+        : count > 0
+          ? `Browse ${count} supported ${brandName} gaming mice on MOUSE DECK with full hardware specs, sensor details, and real-size comparisons.`
+          : `Browse supported ${brandName} gaming mice on MOUSE DECK with full hardware specs, sensor details, and real-size comparisons.`;
+      if (KNOWN_OG_BRAND_SLUGS.has(slug)) {
+        ogImage = `${origin}/og/brand-${slug}.png`;
+      }
+    }
+  } else if (devicesRootMatch) {
+    const payload = await fetchSupportedDevices(env, ctx);
+    const total = payload?.devices?.length ?? 0;
+    title = isJa ? '対応マウス一覧 — MOUSE DECK' : 'Supported Mice — MOUSE DECK';
+    description = isJa
+      ? total > 0
+        ? `MOUSE DECK が対応するゲーミングマウス一覧（全${total}機種）。メーカー別・センサー・重量・形状で絞り込み検索できます。`
+        : 'MOUSE DECK が対応するゲーミングマウス一覧。メーカー別・センサー・重量・形状で絞り込み検索できます。'
+      : total > 0
+        ? `Browse all ${total} supported gaming mice on MOUSE DECK. Filter by brand, sensor, weight, shape, and polling rate.`
+        : 'Browse all supported gaming mice on MOUSE DECK. Filter by brand, sensor, weight, shape, and polling rate.';
+  }
+
+  let html = await assetRes.text();
+  html = html.replace(/<html\s+lang="[^"]*"/i, `<html lang="${isJa ? 'ja' : 'en'}"`);
+  html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtmlAttr(title)}</title>`);
+  html = replaceMetaContent(html, 'name', 'description', description);
+  html = replaceMetaContent(html, 'property', 'og:title', title);
+  html = replaceMetaContent(html, 'property', 'og:description', description);
+  html = replaceMetaContent(html, 'property', 'og:image', ogImage);
+  html = replaceMetaContent(html, 'property', 'og:url', canonicalUrl);
+  html = replaceMetaContent(html, 'name', 'twitter:title', title);
+  html = replaceMetaContent(html, 'name', 'twitter:description', description);
+  html = replaceMetaContent(html, 'name', 'twitter:image', ogImage);
+
+  const headers = new Headers(assetRes.headers);
+  headers.delete('content-length');
+  headers.set('Content-Type', 'text/html; charset=utf-8');
+  headers.set('Cache-Control', 'public, max-age=300');
+
+  return new Response(isHead ? null : html, {
+    status: assetRes.status,
+    statusText: assetRes.statusText,
+    headers,
+  });
+}
 
 const CONTACT_CATEGORY_LABELS_JA: Record<string, string> = {
   bug: '不具合報告',
