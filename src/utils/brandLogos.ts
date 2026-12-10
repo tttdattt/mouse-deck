@@ -28,12 +28,16 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
   },
 };
 
-function normalizeBrandKey(brand: string | null | undefined): string {
+export function toBrandSlug(brand: string | null | undefined): string {
   if (!brand) return '';
   return brand
     .trim()
     .toLowerCase()
-    .replace(/[\s_-]+/g, '');
+    .replace(/[^a-z0-9]+/g, '');
+}
+
+function normalizeBrandKey(brand: string | null | undefined): string {
+  return toBrandSlug(brand);
 }
 
 /**

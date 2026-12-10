@@ -22,12 +22,14 @@ import {
   expandDevicesWithEditions,
   extractConnectivityModes,
 } from '../utils/expandDevices';
-import { getBrandLogoPath } from '../utils/brandLogos';
+import { getBrandLogoPath, toBrandSlug } from '../utils/brandLogos';
 
 export type { SupportedDeviceItem } from '../utils/expandDevices';
 
 export interface WebDevicesPageProps {
   mode?: 'web' | 'app';
+  selectedBrandSlug?: string | null;
+  onSelectBrandSlug?: (slug: string | null, options?: { replace?: boolean }) => void;
   onBackToHome?: () => void;
   onBack?: () => void;
   onOpenAbout?: () => void;
@@ -472,6 +474,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
+  selectedBrandSlug = null,
+  onSelectBrandSlug,
   onSelectLang,
   appCatalogItems,
   colorPresetsMap: externalColorPresetsMap,
@@ -625,11 +629,47 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       .sort((a, b) => b.count - a.count || a.brand.localeCompare(b.brand));
   }, [devices]);
 
+  const handleSelectBrand = useCallback(
+    (nextBrand: string | null) => {
+      setSelectedBrand(nextBrand);
+      if (!isAppMode && onSelectBrandSlug) {
+        const nextSlug = nextBrand ? toBrandSlug(nextBrand) || null : null;
+        onSelectBrandSlug(nextSlug);
+      }
+    },
+    [isAppMode, onSelectBrandSlug]
+  );
+
+  // App mode: clear selectedBrand if catalog changes and no longer includes it
   useEffect(() => {
+    if (!isAppMode) return;
     if (selectedBrand && !brandStats.some((b) => b.brand === selectedBrand)) {
       setSelectedBrand(null);
     }
-  }, [brandStats, selectedBrand]);
+  }, [isAppMode, brandStats, selectedBrand]);
+
+  // Web mode: sync URL brand slug -> selected brand once devices finish loading
+  useEffect(() => {
+    if (isAppMode || status !== 'ready') return;
+
+    const normalizedTarget = selectedBrandSlug ? toBrandSlug(selectedBrandSlug) : '';
+    if (!normalizedTarget) {
+      setSelectedBrand((prev) => (prev === null ? prev : null));
+      return;
+    }
+
+    const matched = brandStats.find((b) => toBrandSlug(b.brand) === normalizedTarget);
+    if (matched) {
+      setSelectedBrand((prev) => (prev === matched.brand ? prev : matched.brand));
+      return;
+    }
+
+    // Unknown brand slug after dataset loaded: fall back to All and normalize URL with replaceState
+    setSelectedBrand((prev) => (prev === null ? prev : null));
+    if (brandStats.length > 0 && onSelectBrandSlug) {
+      onSelectBrandSlug(null, { replace: true });
+    }
+  }, [isAppMode, status, selectedBrandSlug, brandStats, onSelectBrandSlug]);
 
   // Observe whether the horizontal brand strip overflows so we can show grab cursor only when scrollable
   useEffect(() => {
@@ -818,10 +858,10 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
   const handleResetAllFilters = useCallback(() => {
     setSearchQuery('');
-    setSelectedBrand(null);
+    handleSelectBrand(null);
     setAppliedFilters(EMPTY_DRAWER_FILTERS);
     setDraftFilters(EMPTY_DRAWER_FILTERS);
-  }, []);
+  }, [handleSelectBrand]);
 
   const activeDrawerFilterCount = useMemo(
     () => countActiveDrawerFilters(appliedFilters, filterMeta),
@@ -1235,7 +1275,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     type="button"
                     data-testid="devices-brand-filter-all"
                     aria-pressed={selectedBrand === null}
-                    onClick={() => setSelectedBrand(null)}
+                    onClick={() => handleSelectBrand(null)}
                     className={`inline-flex items-center justify-center h-[26px] px-2.5 text-[11px] leading-none border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                       selectedBrand === null
                         ? 'border-white/40 bg-white/[0.1] text-[#F4F4F6]'
@@ -1297,7 +1337,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                           aria-pressed={active}
                           onClick={() => {
                             if (suppressBrandClickRef.current) return;
-                            setSelectedBrand((prev) => (prev === brand ? null : brand));
+                            handleSelectBrand(selectedBrand === brand ? null : brand);
                           }}
                           className={`group/brand inline-flex items-center justify-center h-8 px-3 text-xs font-mono border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                             isDraggingBrands ? 'cursor-grabbing' : 'cursor-pointer'
