@@ -66,6 +66,4216 @@
       "bmsCalibrationTier": "empirical"
     },
     {
+      "id": "atk-duckbill",
+      "displayName": "ATK Blazing Sky Duckbill Ultra",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-duckbill-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#202023",
+          "imageUrl": "/mouse-images/atk-duckbill-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E5E3E6",
+          "imageUrl": "/mouse-images/atk-duckbill-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "metallic-purple",
+          "label": "Metallic Purple",
+          "colorHex": "#421C65",
+          "imageUrl": "/mouse-images/atk-duckbill-metallic-purple.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54H20",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 46,
+      "weightLabel": "46g (±2g)",
+      "dimensionsMm": {
+        "length": 118,
+        "width": 55,
+        "height": 37.4
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-f1-extreme",
+      "displayName": "ATK Blazing Sky F1 Extreme",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-f1-extreme-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#232323",
+          "imageUrl": "/mouse-images/atk-f1-extreme-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#B8B8B8",
+          "imageUrl": "/mouse-images/atk-f1-extreme-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 35,
+      "weightLabel": "35g (±2g)",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 62.4,
+        "height": 38.8
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 200,
+      "officialMaxHours1000Hz": 60,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-f1-pro",
+      "displayName": "ATK Blazing Sky F1 Pro",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-f1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#181818",
+          "imageUrl": "/mouse-images/atk-f1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D0D0D0",
+          "imageUrl": "/mouse-images/atk-f1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 45,
+      "weightLabel": "45g (±2g)",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 62.4,
+        "height": 38.8
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle (8K Optional)",
+      "releaseYear": 2024,
+      "maxDpi": 36000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 75,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-f1-pro-max",
+      "displayName": "ATK Blazing Sky F1 Pro Max",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-f1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#181818",
+          "imageUrl": "/mouse-images/atk-f1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D0D0D0",
+          "imageUrl": "/mouse-images/atk-f1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 50,
+      "weightLabel": "50g (±2g)",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 62.4,
+        "height": 38.8
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle (8K Optional)",
+      "releaseYear": 2024,
+      "maxDpi": 36000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-f1-ultimate",
+      "displayName": "ATK Blazing Sky F1 Ultimate",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-f1-extreme-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#232323",
+          "imageUrl": "/mouse-images/atk-f1-extreme-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#B8B8B8",
+          "imageUrl": "/mouse-images/atk-f1-extreme-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 38,
+      "weightLabel": "38g (±2g)",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 62.4,
+        "height": 38.8
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 75,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-f1-v2-extreme",
+      "displayName": "ATK Blazing Sky F1 V2 Extreme 2.0",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-f1-v2-coral-pink.webp",
+      "variations": [
+        {
+          "id": "coral-pink",
+          "label": "Coral Pink",
+          "colorHex": "#D8B0AA",
+          "imageUrl": "/mouse-images/atk-f1-v2-coral-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#252525",
+          "imageUrl": "/mouse-images/atk-f1-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E2E2E2",
+          "imageUrl": "/mouse-images/atk-f1-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "leviatan",
+          "label": "LEVIATAN Collab",
+          "officialName": "ATK Blazing Sky F1 V2 Extreme — LEVIATAN Collab",
+          "colorHex": "#83B4E6",
+          "imageUrl": "/mouse-images/atk-f1-v2-leviatan.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 38,
+      "weightLabel": "38g (±2g)",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 62.4,
+        "height": 38.8
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Dual-Layer PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 250,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-f1-v2-ultimate",
+      "displayName": "ATK Blazing Sky F1 V2 Ultimate 2.0",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-f1-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#252525",
+          "imageUrl": "/mouse-images/atk-f1-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E2E2E2",
+          "imageUrl": "/mouse-images/atk-f1-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pearl-blue",
+          "label": "Pearl Blue",
+          "colorHex": "#ADB6C7",
+          "imageUrl": "/mouse-images/atk-f1-v2-pearl-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "coral-pink",
+          "label": "Coral Pink",
+          "colorHex": "#D8B0AA",
+          "imageUrl": "/mouse-images/atk-f1-v2-coral-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 40,
+      "weightLabel": "40g (±2g)",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 62.4,
+        "height": 38.8
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Dual-Layer PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 250,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-f1-v2-ultra-max",
+      "displayName": "ATK Blazing Sky F1 V2 Ultra Max 2.0",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-f1-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#252525",
+          "imageUrl": "/mouse-images/atk-f1-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E2E2E2",
+          "imageUrl": "/mouse-images/atk-f1-v2-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395 Ultra",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Lightblade Mechanical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 54,
+      "weightLabel": "54g (±2g)",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 62.4,
+        "height": 38.8
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Dual-Layer PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 800,
+      "officialMaxHours1000Hz": 600,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-f1-v3-extreme-plus",
+      "displayName": "ATK Blazing Sky F1 V3 Extreme+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-f1-v3-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1A1B1A",
+          "imageUrl": "/mouse-images/atk-f1-v3-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#DDDDDD",
+          "imageUrl": "/mouse-images/atk-f1-v3-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "coral-pink",
+          "label": "Coral Pink",
+          "colorHex": "#EFBEB5",
+          "imageUrl": "/mouse-images/atk-f1-v3-coral-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "leviatan",
+          "label": "LEVIATAN Edition",
+          "officialName": "ATK Blazing Sky F1 V3 Extreme+ — LEVIATAN Edition",
+          "colorHex": "#7EB4FB",
+          "imageUrl": "/mouse-images/atk-f1-v3-leviatan.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54H20",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 36,
+      "weightLabel": "36g (±3g)",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 62.4,
+        "height": 38.8
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Gray Dual-Layer Anti-Indentation PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 200,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-f1-v3-ultimate-plus",
+      "displayName": "ATK Blazing Sky F1 V3 Ultimate+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-f1-v3-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1A1B1A",
+          "imageUrl": "/mouse-images/atk-f1-v3-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#DDDDDD",
+          "imageUrl": "/mouse-images/atk-f1-v3-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pearl-blue",
+          "label": "Pearl Blue",
+          "colorHex": "#99A6C0",
+          "imageUrl": "/mouse-images/atk-f1-v3-pearl-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "coral-pink",
+          "label": "Coral Pink",
+          "colorHex": "#EFBEB5",
+          "imageUrl": "/mouse-images/atk-f1-v3-coral-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "lake-green",
+          "label": "Lake Green",
+          "colorHex": "#BAEAD7",
+          "imageUrl": "/mouse-images/atk-f1-v3-lake-green.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "leviatan",
+          "label": "LEVIATAN Edition",
+          "officialName": "ATK Blazing Sky F1 V3 Ultimate+ — LEVIATAN Edition",
+          "colorHex": "#7EB4FB",
+          "imageUrl": "/mouse-images/atk-f1-v3-leviatan.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pikachu",
+          "label": "Pikachu Edition",
+          "officialName": "ATK × Pokémon F1 V3 — Pikachu Edition",
+          "colorHex": "#D9B21E",
+          "imageUrl": "/mouse-images/atk-f1-v3-pikachu.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54LM20",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 37,
+      "weightLabel": "37g (±3g)",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 62.4,
+        "height": 38.8
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Gray Dual-Layer Anti-Indentation PTFE + 10 White Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-f1-v3-ultimate-plus-frosted",
+      "displayName": "ATK Blazing Sky F1 V3 Ultimate+ (Frosted Edition)",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-f1-v3-frosted-white.webp",
+      "variations": [
+        {
+          "id": "frosted-white",
+          "label": "Frosted White",
+          "colorHex": "#B4AEB9",
+          "imageUrl": "/mouse-images/atk-f1-v3-frosted-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "frosted-red",
+          "label": "Frosted Red",
+          "colorHex": "#AF0024",
+          "imageUrl": "/mouse-images/atk-f1-v3-frosted-red.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "frosted-green",
+          "label": "Frosted Green",
+          "colorHex": "#014826",
+          "imageUrl": "/mouse-images/atk-f1-v3-frosted-green.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54LM20",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 41,
+      "weightLabel": "41g (±3g)",
+      "dimensionsMm": {
+        "length": 118.2,
+        "width": 62.4,
+        "height": 38.8
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "Translucent Frosted PC",
+      "coating": "All-New Nano Coating",
+      "feet": "Gray Dual-Layer Anti-Indentation PTFE + 10 White Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-ghost-extreme",
+      "displayName": "ATK Blazing Sky Ghost Extreme",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-ghost-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#151619",
+          "imageUrl": "/mouse-images/atk-ghost-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "silver",
+          "label": "Silver",
+          "colorHex": "#9B9A9F",
+          "imageUrl": "/mouse-images/atk-ghost-silver.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "purple",
+          "label": "Purple",
+          "colorHex": "#4C105D",
+          "imageUrl": "/mouse-images/atk-ghost-purple.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54H20",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 48,
+      "weightLabel": "48g (±3g)",
+      "dimensionsMm": {
+        "length": 121,
+        "width": 61.3,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Hollow Carbon Fiber Composite",
+      "coating": "All-New Nano Coating",
+      "feet": "White Dual-Layer Anti-Indentation PTFE + Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 130,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-ghost-extreme-plus",
+      "displayName": "ATK Blazing Sky Ghost Extreme+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-ghost-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#151619",
+          "imageUrl": "/mouse-images/atk-ghost-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "silver",
+          "label": "Silver",
+          "colorHex": "#9B9A9F",
+          "imageUrl": "/mouse-images/atk-ghost-silver.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "purple",
+          "label": "Purple",
+          "colorHex": "#4C105D",
+          "imageUrl": "/mouse-images/atk-ghost-purple.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54H20",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 48,
+      "weightLabel": "48g (±3g)",
+      "dimensionsMm": {
+        "length": 121,
+        "width": 61.3,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Hollow Carbon Fiber Composite",
+      "coating": "All-New Nano Coating",
+      "feet": "White Dual-Layer Anti-Indentation PTFE + Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 130,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-ghost-ultimate",
+      "displayName": "ATK Blazing Sky Ghost Ultimate",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-ghost-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#151619",
+          "imageUrl": "/mouse-images/atk-ghost-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "silver",
+          "label": "Silver",
+          "colorHex": "#9B9A9F",
+          "imageUrl": "/mouse-images/atk-ghost-silver.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "colorHex": "#62030C",
+          "imageUrl": "/mouse-images/atk-ghost-red.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Lightblade Mechanical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 48,
+      "weightLabel": "48g (±3g)",
+      "dimensionsMm": {
+        "length": 121,
+        "width": 61.3,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Hollow Carbon Fiber Composite",
+      "coating": "All-New Nano Coating",
+      "feet": "White Dual-Layer Anti-Indentation PTFE + Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 200,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-ghost-ultimate-plus",
+      "displayName": "ATK Blazing Sky Ghost Ultimate+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-ghost-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#151619",
+          "imageUrl": "/mouse-images/atk-ghost-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "silver",
+          "label": "Silver",
+          "colorHex": "#9B9A9F",
+          "imageUrl": "/mouse-images/atk-ghost-silver.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "colorHex": "#62030C",
+          "imageUrl": "/mouse-images/atk-ghost-red.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "ATK Lightblade Mechanical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 48,
+      "weightLabel": "48g (±3g)",
+      "dimensionsMm": {
+        "length": 121,
+        "width": 61.3,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Hollow Carbon Fiber Composite",
+      "coating": "All-New Nano Coating",
+      "feet": "White Dual-Layer Anti-Indentation PTFE + Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 200,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-phantom-ultimate",
+      "displayName": "ATK Blazing Sky Phantom Ultimate",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-phantom-eon-black.webp",
+      "variations": [
+        {
+          "id": "eon-black",
+          "label": "Eon (Black)",
+          "colorHex": "#1B1C1E",
+          "imageUrl": "/mouse-images/atk-phantom-eon-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "prime-white",
+          "label": "Prime (White)",
+          "colorHex": "#D1CFD4",
+          "imageUrl": "/mouse-images/atk-phantom-prime-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "dune-sand",
+          "label": "Dune (Sand)",
+          "colorHex": "#C6BEAD",
+          "imageUrl": "/mouse-images/atk-phantom-dune-sand.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "verge-blue",
+          "label": "Verge (Blue)",
+          "colorHex": "#036384",
+          "imageUrl": "/mouse-images/atk-phantom-verge-blue.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54LM20",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "Raesha Optical Encoder",
+      "weightGrams": 44,
+      "weightLabel": "44g (±3g)",
+      "dimensionsMm": {
+        "length": 119.7,
+        "width": 62.5,
+        "height": 37.3
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "Hollow Carbon Fiber Composite",
+      "coating": "All-New Nano Coating",
+      "feet": "White Translucent + Black UHMWPE + 20 Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K + Nano 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 1,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 200,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-u2-mini",
+      "displayName": "ATK Blazing Sky U2 Mini",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-u2-mini-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#C1BDC0",
+          "imageUrl": "/mouse-images/atk-u2-mini-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#BC054F",
+          "imageUrl": "/mouse-images/atk-u2-mini-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Ice Berry Pink Dot",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 38,
+      "weightLabel": "38g (±2g)",
+      "dimensionsMm": {
+        "length": 119.5,
+        "width": 63,
+        "height": 38.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 36000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 75,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-u2-plus",
+      "displayName": "ATK Blazing Sky U2 Plus",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-u2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#09090B",
+          "imageUrl": "/mouse-images/atk-u2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#C5C3C4",
+          "imageUrl": "/mouse-images/atk-u2-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395 Ultra",
+      "mcu": "ATK ONE",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Ice Berry Pink Dot",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 55,
+      "weightLabel": "55g (±3g)",
+      "dimensionsMm": {
+        "length": 123.7,
+        "width": 64.6,
+        "height": 39.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "Large PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.3",
+      "includedDongle": "1K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 800,
+      "officialMaxHours1000Hz": 240,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-u2-pro",
+      "displayName": "ATK Blazing Sky U2 Pro",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-u2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#09090B",
+          "imageUrl": "/mouse-images/atk-u2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#C5C3C4",
+          "imageUrl": "/mouse-images/atk-u2-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Ice Berry Pink Dot",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 49,
+      "weightLabel": "49g (±2g)",
+      "dimensionsMm": {
+        "length": 123.7,
+        "width": 64.6,
+        "height": 39.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "Large PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-u2-pro-max",
+      "displayName": "ATK Blazing Sky U2 Pro Max",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-u2-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#C5C3C4",
+          "imageUrl": "/mouse-images/atk-u2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#09090B",
+          "imageUrl": "/mouse-images/atk-u2-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Ice Berry Pink Dot",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 49,
+      "weightLabel": "49g (±2g)",
+      "dimensionsMm": {
+        "length": 123.7,
+        "width": 64.6,
+        "height": 39.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "Large PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 36000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 800,
+      "officialMaxHours1000Hz": 240,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-u2-ultimate",
+      "displayName": "ATK Blazing Sky U2 Ultimate",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-u2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#09090B",
+          "imageUrl": "/mouse-images/atk-u2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#C5C3C4",
+          "imageUrl": "/mouse-images/atk-u2-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 49,
+      "weightLabel": "49g (±2g)",
+      "dimensionsMm": {
+        "length": 123.7,
+        "width": 64.6,
+        "height": 39.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "Large PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K RGB Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 800,
+      "officialMaxHours1000Hz": 240,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-u2-ultra",
+      "displayName": "ATK Blazing Sky U2 Ultra",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-u2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#09090B",
+          "imageUrl": "/mouse-images/atk-u2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#C5C3C4",
+          "imageUrl": "/mouse-images/atk-u2-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 49,
+      "weightLabel": "49g (±2g)",
+      "dimensionsMm": {
+        "length": 123.7,
+        "width": 64.6,
+        "height": 39.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "Large PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 800,
+      "officialMaxHours1000Hz": 240,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-u2-v2-mini",
+      "displayName": "ATK Blazing Sky U2 V2 Mini",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-u2-v2-mini-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D4D4D4",
+          "imageUrl": "/mouse-images/atk-u2-v2-mini-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "lake-green",
+          "label": "Lake Green",
+          "colorHex": "#A5E5D4",
+          "imageUrl": "/mouse-images/atk-u2-v2-mini-lake-green.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 39,
+      "weightLabel": "39g (±3g)",
+      "dimensionsMm": {
+        "length": 119.5,
+        "width": 63,
+        "height": 38.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Gray PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 250,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-u2-v2-mini-plus",
+      "displayName": "ATK Blazing Sky U2 V2 Mini+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-u2-v2-mini-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D4D4D4",
+          "imageUrl": "/mouse-images/atk-u2-v2-mini-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "lake-green",
+          "label": "Lake Green",
+          "colorHex": "#A5E5D4",
+          "imageUrl": "/mouse-images/atk-u2-v2-mini-lake-green.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 39,
+      "weightLabel": "39g (±3g)",
+      "dimensionsMm": {
+        "length": 119.5,
+        "width": 63,
+        "height": 38.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Gray PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 250,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-u2-v2-ultimate",
+      "displayName": "ATK Blazing Sky U2 V2 Ultimate",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-u2-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#111111",
+          "imageUrl": "/mouse-images/atk-u2-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D4D4D4",
+          "imageUrl": "/mouse-images/atk-u2-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "lake-green",
+          "label": "Lake Green",
+          "colorHex": "#A5E5D4",
+          "imageUrl": "/mouse-images/atk-u2-v2-lake-green.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#DA3E6F",
+          "imageUrl": "/mouse-images/atk-u2-v2-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 45,
+      "weightLabel": "45g (±3g)",
+      "dimensionsMm": {
+        "length": 123.7,
+        "width": 64.6,
+        "height": 39.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Gray PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 500,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-u2-v2-ultimate-plus",
+      "displayName": "ATK Blazing Sky U2 V2 Ultimate+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-u2-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#111111",
+          "imageUrl": "/mouse-images/atk-u2-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D4D4D4",
+          "imageUrl": "/mouse-images/atk-u2-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "lake-green",
+          "label": "Lake Green",
+          "colorHex": "#A5E5D4",
+          "imageUrl": "/mouse-images/atk-u2-v2-lake-green.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#DA3E6F",
+          "imageUrl": "/mouse-images/atk-u2-v2-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 45,
+      "weightLabel": "45g (±3g)",
+      "dimensionsMm": {
+        "length": 123.7,
+        "width": 64.6,
+        "height": 39.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Gray PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 500,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-x1",
+      "displayName": "ATK Blazing Sky X1",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-x1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#484848",
+          "imageUrl": "/mouse-images/atk-x1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#CECECE",
+          "imageUrl": "/mouse-images/atk-x1-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "metallic-purple",
+          "label": "Metallic Purple",
+          "colorHex": "#4D0668",
+          "imageUrl": "/mouse-images/atk-x1-metallic-purple.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "metallic-red",
+          "label": "Metallic Red",
+          "colorHex": "#751A15",
+          "imageUrl": "/mouse-images/atk-x1-metallic-red.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Holtek",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": null,
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": null,
+      "weightLabel": null,
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-x1-pro",
+      "displayName": "ATK Blazing Sky X1 Pro",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-x1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#484848",
+          "imageUrl": "/mouse-images/atk-x1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#CECECE",
+          "imageUrl": "/mouse-images/atk-x1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 49,
+      "weightLabel": "49g (±3g)",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle (8K Optional)",
+      "releaseYear": 2024,
+      "maxDpi": 36000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 75,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-x1-pro-max",
+      "displayName": "ATK Blazing Sky X1 Pro Max",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-x1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#484848",
+          "imageUrl": "/mouse-images/atk-x1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#CECECE",
+          "imageUrl": "/mouse-images/atk-x1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 54,
+      "weightLabel": "54g (±3g)",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle (8K Optional)",
+      "releaseYear": 2024,
+      "maxDpi": 36000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-x1-s",
+      "displayName": "ATK Blazing Sky X1 S",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-x1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#484848",
+          "imageUrl": "/mouse-images/atk-x1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#CECECE",
+          "imageUrl": "/mouse-images/atk-x1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "HiSilicon NearLink",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": null,
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": null,
+      "weightLabel": null,
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": null,
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "NearLink 1K Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-x1-se",
+      "displayName": "ATK Blazing Sky X1 SE",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-x1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#484848",
+          "imageUrl": "/mouse-images/atk-x1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#CECECE",
+          "imageUrl": "/mouse-images/atk-x1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "HiSilicon NearLink",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": null,
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": null,
+      "weightLabel": null,
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": null,
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "NearLink 1K Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 120,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-x1-ultimate",
+      "displayName": "ATK Blazing Sky X1 Ultimate",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-x1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#484848",
+          "imageUrl": "/mouse-images/atk-x1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#CECECE",
+          "imageUrl": "/mouse-images/atk-x1-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "metallic-purple",
+          "label": "Metallic Purple",
+          "colorHex": "#4D0668",
+          "imageUrl": "/mouse-images/atk-x1-metallic-purple.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "metallic-red",
+          "label": "Metallic Red",
+          "colorHex": "#751A15",
+          "imageUrl": "/mouse-images/atk-x1-metallic-red.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 54,
+      "weightLabel": "54g (±3g)",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-x1-ultra",
+      "displayName": "ATK Blazing Sky X1 Ultra",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-x1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#484848",
+          "imageUrl": "/mouse-images/atk-x1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#CECECE",
+          "imageUrl": "/mouse-images/atk-x1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 54,
+      "weightLabel": "54g (±3g)",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-x1-v2-air-plus",
+      "displayName": "ATK Blazing Sky X1 V2 Air+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-x1-v2-shadow-white.webp",
+      "variations": [
+        {
+          "id": "shadow-white",
+          "label": "Shadow White",
+          "colorHex": "#E0DFE1",
+          "imageUrl": "/mouse-images/atk-x1-v2-shadow-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "blaze-silver",
+          "label": "Blaze Silver",
+          "colorHex": "#DADADA",
+          "imageUrl": "/mouse-images/atk-x1-v2-blaze-silver.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "sunset-orange",
+          "label": "Sunset Orange",
+          "colorHex": "#E8712C",
+          "imageUrl": "/mouse-images/atk-x1-v2-sunset-orange.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "ATK SwiftLight Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 48,
+      "weightLabel": "48g (±3g)",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "PTFE (3 Sets Included)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-x1-v2-extreme",
+      "displayName": "ATK Blazing Sky X1 V2 Extreme 2.0",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-x1-v2-metallic-red.webp",
+      "variations": [
+        {
+          "id": "metallic-red",
+          "label": "Metallic Red",
+          "colorHex": "#7C0B0B",
+          "imageUrl": "/mouse-images/atk-x1-v2-metallic-red.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "metallic-purple",
+          "label": "Metallic Purple",
+          "colorHex": "#4A1457",
+          "imageUrl": "/mouse-images/atk-x1-v2-metallic-purple.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54H20",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK SwiftLight Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 48,
+      "weightLabel": "48g (±3g)",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Dual-Layer Anti-Indentation PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 265,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-x1-v2-extreme-plus",
+      "displayName": "ATK Blazing Sky X1 V2 Extreme 2.0+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-x1-v2-metallic-red.webp",
+      "variations": [
+        {
+          "id": "metallic-red",
+          "label": "Metallic Red",
+          "colorHex": "#7C0B0B",
+          "imageUrl": "/mouse-images/atk-x1-v2-metallic-red.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "metallic-purple",
+          "label": "Metallic Purple",
+          "colorHex": "#4A1457",
+          "imageUrl": "/mouse-images/atk-x1-v2-metallic-purple.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54H20",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "ATK SwiftLight Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 48,
+      "weightLabel": "48g (±3g)",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Dual-Layer Anti-Indentation PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 265,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-x1-v2-ultimate",
+      "displayName": "ATK Blazing Sky X1 V2 Ultimate 2.0",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-x1-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#252324",
+          "imageUrl": "/mouse-images/atk-x1-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E0E0E0",
+          "imageUrl": "/mouse-images/atk-x1-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "metallic-red",
+          "label": "Metallic Red",
+          "colorHex": "#7C0B0B",
+          "imageUrl": "/mouse-images/atk-x1-v2-metallic-red.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "metallic-silver",
+          "label": "Metallic Silver",
+          "colorHex": "#B2B2B2",
+          "imageUrl": "/mouse-images/atk-x1-v2-metallic-silver.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54H20",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 48,
+      "weightLabel": "48g (±3g)",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Dual-Layer Anti-Indentation PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 265,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-x1-v2-ultimate-plus",
+      "displayName": "ATK Blazing Sky X1 V2 Ultimate 2.0+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-x1-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#252324",
+          "imageUrl": "/mouse-images/atk-x1-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E0E0E0",
+          "imageUrl": "/mouse-images/atk-x1-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "metallic-red",
+          "label": "Metallic Red",
+          "colorHex": "#7C0B0B",
+          "imageUrl": "/mouse-images/atk-x1-v2-metallic-red.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "metallic-silver",
+          "label": "Metallic Silver",
+          "colorHex": "#B2B2B2",
+          "imageUrl": "/mouse-images/atk-x1-v2-metallic-silver.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54H20",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 48,
+      "weightLabel": "48g (±3g)",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Dual-Layer Anti-Indentation PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 265,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-x1-v2-ultra-max",
+      "displayName": "ATK Blazing Sky X1 V2 Ultra Max 2.0",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-x1-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#252324",
+          "imageUrl": "/mouse-images/atk-x1-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E0E0E0",
+          "imageUrl": "/mouse-images/atk-x1-v2-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Lightblade Mechanical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 55,
+      "weightLabel": "55g (±3g)",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Dual-Layer Anti-Indentation PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": null,
+      "includedDongle": "Nano 8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 800,
+      "officialMaxHours1000Hz": 800,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-z1-pro",
+      "displayName": "ATK Blazing Sky Z1 Pro",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-z1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#282828",
+          "imageUrl": "/mouse-images/atk-z1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D2D2D2",
+          "imageUrl": "/mouse-images/atk-z1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": "Huano",
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 53,
+      "weightLabel": "53g (±2g)",
+      "dimensionsMm": {
+        "length": 122.5,
+        "width": 66.8,
+        "height": 42.4
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 36000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-z1-pro-max",
+      "displayName": "ATK Blazing Sky Z1 Pro Max",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-z1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#282828",
+          "imageUrl": "/mouse-images/atk-z1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D2D2D2",
+          "imageUrl": "/mouse-images/atk-z1-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": "Huano",
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 57,
+      "weightLabel": "57g (±2g)",
+      "dimensionsMm": {
+        "length": 122.5,
+        "width": 66.8,
+        "height": 42.4
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 36000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 160,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-z1-ultra",
+      "displayName": "ATK Blazing Sky Z1 Ultra",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-z1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#282828",
+          "imageUrl": "/mouse-images/atk-z1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D2D2D2",
+          "imageUrl": "/mouse-images/atk-z1-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "orange",
+          "label": "Orange",
+          "colorHex": "#D65929",
+          "imageUrl": "/mouse-images/atk-z1-orange.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": "Huano",
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 57,
+      "weightLabel": "57g (±2g)",
+      "dimensionsMm": {
+        "length": 122.5,
+        "width": 66.8,
+        "height": 42.4
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "100% PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 160,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-z1-v2-ultimate",
+      "displayName": "ATK Blazing Sky Z1 V2 Ultimate",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-z1-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#0F1115",
+          "imageUrl": "/mouse-images/atk-z1-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#C6C6C6",
+          "imageUrl": "/mouse-images/atk-z1-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "orange",
+          "label": "Orange",
+          "colorHex": "#FA642A",
+          "imageUrl": "/mouse-images/atk-z1-v2-orange.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 54,
+      "weightLabel": "54g (±2g)",
+      "dimensionsMm": {
+        "length": 122.5,
+        "width": 66.8,
+        "height": 42.4
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "High-PTFE Dual-Layer Anti-Indentation",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 500,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-z1-v2-ultimate-plus",
+      "displayName": "ATK Blazing Sky Z1 V2 Ultimate+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-z1-v2-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#C6C6C6",
+          "imageUrl": "/mouse-images/atk-z1-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "orange",
+          "label": "Orange",
+          "colorHex": "#FA642A",
+          "imageUrl": "/mouse-images/atk-z1-v2-orange.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 54,
+      "weightLabel": "54g (±2g)",
+      "dimensionsMm": {
+        "length": 122.5,
+        "width": 66.8,
+        "height": 42.4
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "High-PTFE Dual-Layer Anti-Indentation + 10 Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 500,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-zero",
+      "displayName": "ATK Blazing Sky ZERO",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-zero-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#15151A",
+          "imageUrl": "/mouse-images/atk-zero-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#B8B5C0",
+          "imageUrl": "/mouse-images/atk-zero-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "coral-pink",
+          "label": "Coral Pink",
+          "colorHex": "#D29590",
+          "imageUrl": "/mouse-images/atk-zero-coral-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pearl-blue",
+          "label": "Pearl Blue",
+          "colorHex": "#808EAB",
+          "imageUrl": "/mouse-images/atk-zero-pearl-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "frosted-white",
+          "label": "Frosted White",
+          "colorHex": "#A4919E",
+          "imageUrl": "/mouse-images/atk-zero-frosted-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "frosted-purple",
+          "label": "Frosted Purple",
+          "colorHex": "#7C52BD",
+          "imageUrl": "/mouse-images/atk-zero-frosted-purple.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 39,
+      "weightLabel": "39g (±3g) / Frosted 44g",
+      "dimensionsMm": {
+        "length": 120.1,
+        "width": 63.2,
+        "height": 38.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic / Translucent Frosted PC",
+      "coating": "All-New Nano Coating",
+      "feet": "White Dual-Layer Anti-Indentation PTFE + 8 Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 200,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-zero-extreme",
+      "displayName": "ATK Blazing Sky ZERO Extreme",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-zero-frosted-black.webp",
+      "variations": [
+        {
+          "id": "frosted-black",
+          "label": "Frosted Black",
+          "colorHex": "#1D1F26",
+          "imageUrl": "/mouse-images/atk-zero-frosted-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "frosted-ice",
+          "label": "Frosted Ice",
+          "colorHex": "#888993",
+          "imageUrl": "/mouse-images/atk-zero-frosted-ice.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "frosted-orange",
+          "label": "Frosted Orange",
+          "colorHex": "#C25420",
+          "imageUrl": "/mouse-images/atk-zero-frosted-orange.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 44,
+      "weightLabel": "44g (±3g)",
+      "dimensionsMm": {
+        "length": 120.1,
+        "width": 63.2,
+        "height": 38.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Translucent Frosted PC",
+      "coating": "All-New Nano Coating",
+      "feet": "White Dual-Layer Anti-Indentation PTFE + Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K + Nano 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 200,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-zero-extreme-plus",
+      "displayName": "ATK Blazing Sky ZERO Extreme+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-zero-frosted-black.webp",
+      "variations": [
+        {
+          "id": "frosted-black",
+          "label": "Frosted Black",
+          "colorHex": "#1D1F26",
+          "imageUrl": "/mouse-images/atk-zero-frosted-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "frosted-ice",
+          "label": "Frosted Ice",
+          "colorHex": "#888993",
+          "imageUrl": "/mouse-images/atk-zero-frosted-ice.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "frosted-orange",
+          "label": "Frosted Orange",
+          "colorHex": "#C25420",
+          "imageUrl": "/mouse-images/atk-zero-frosted-orange.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54H20",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 44,
+      "weightLabel": "44g (±3g)",
+      "dimensionsMm": {
+        "length": 120.1,
+        "width": 63.2,
+        "height": 38.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Translucent Frosted PC",
+      "coating": "All-New Nano Coating",
+      "feet": "White Dual-Layer Anti-Indentation PTFE + Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K + Nano 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-zero-plus",
+      "displayName": "ATK Blazing Sky ZERO+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-zero-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#15151A",
+          "imageUrl": "/mouse-images/atk-zero-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "frosted-white",
+          "label": "Frosted White",
+          "colorHex": "#A4919E",
+          "imageUrl": "/mouse-images/atk-zero-frosted-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "frosted-purple",
+          "label": "Frosted Purple",
+          "colorHex": "#7C52BD",
+          "imageUrl": "/mouse-images/atk-zero-frosted-purple.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "gengar",
+          "label": "Gengar Edition",
+          "officialName": "ATK × Pokémon Zero+ — Gengar Edition",
+          "colorHex": "#7919A0",
+          "imageUrl": "/mouse-images/atk-zero-gengar.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54H20",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 44,
+      "weightLabel": "44g (±3g)",
+      "dimensionsMm": {
+        "length": 120.1,
+        "width": 63.2,
+        "height": 38.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Translucent Frosted PC / ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "White Dual-Layer Anti-Indentation PTFE + 8 Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-a9",
+      "displayName": "ATK Dragonfly A9",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-a9-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#C6C1C5",
+          "imageUrl": "/mouse-images/atk-a9-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395 SE",
+      "mcu": "ATK ONE / HiSilicon NearLink",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": null,
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 53,
+      "weightLabel": "53g (±3g)",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": null,
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 18000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 120,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-a9-air",
+      "displayName": "ATK Dragonfly A9 Air",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-a9-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#323137",
+          "imageUrl": "/mouse-images/atk-a9-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D4D2DF",
+          "imageUrl": "/mouse-images/atk-a9-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "shadow-white",
+          "label": "Shadow White",
+          "colorHex": "#C1C0C3",
+          "imageUrl": "/mouse-images/atk-a9-v2-shadow-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "sunset-orange",
+          "label": "Sunset Orange",
+          "colorHex": "#F95B15",
+          "imageUrl": "/mouse-images/atk-a9-v2-sunset-orange.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK SwiftLight Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 47,
+      "weightLabel": "47g (±3g)",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-a9-air-plus",
+      "displayName": "ATK Dragonfly A9 Air+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-a9-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#323137",
+          "imageUrl": "/mouse-images/atk-a9-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D4D2DF",
+          "imageUrl": "/mouse-images/atk-a9-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "shadow-white",
+          "label": "Shadow White",
+          "colorHex": "#C1C0C3",
+          "imageUrl": "/mouse-images/atk-a9-v2-shadow-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "sunset-orange",
+          "label": "Sunset Orange",
+          "colorHex": "#F95B15",
+          "imageUrl": "/mouse-images/atk-a9-v2-sunset-orange.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "leviatan",
+          "label": "LEVIATAN Edition",
+          "officialName": "ATK Dragonfly A9 Air+ — LEVIATAN Edition",
+          "colorHex": "#3897E5",
+          "imageUrl": "/mouse-images/atk-a9-air-leviatan.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "ATK SwiftLight Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 47,
+      "weightLabel": "47g (±3g)",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-a9-mini",
+      "displayName": "ATK Dragonfly A9 Mini",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-a9-mini-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1B1B1B",
+          "imageUrl": "/mouse-images/atk-a9-mini-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D4D4D4",
+          "imageUrl": "/mouse-images/atk-a9-mini-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 39,
+      "weightLabel": "39g (±3g)",
+      "dimensionsMm": {
+        "length": 118.4,
+        "width": 61.2,
+        "height": 38.6
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "2700 mm²+ Low-Friction PTFE + 10 Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 250,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-a9-mini-plus",
+      "displayName": "ATK Dragonfly A9 Mini+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-a9-mini-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1B1B1B",
+          "imageUrl": "/mouse-images/atk-a9-mini-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D4D4D4",
+          "imageUrl": "/mouse-images/atk-a9-mini-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#D92866",
+          "imageUrl": "/mouse-images/atk-a9-mini-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "petal-pink",
+          "label": "Petal Pink",
+          "colorHex": "#F4B1CC",
+          "imageUrl": "/mouse-images/atk-a9-mini-petal-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "lake-green",
+          "label": "Lake Green",
+          "colorHex": "#89D5D1",
+          "imageUrl": "/mouse-images/atk-a9-mini-lake-green.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "chronicle",
+          "label": "Chronicle Edition",
+          "officialName": "ATK Dragonfly A9 Mini+ — Chronicle Edition",
+          "colorHex": "#0B0D0E",
+          "imageUrl": "/mouse-images/atk-a9-mini-chronicle.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "sprigatito",
+          "label": "Sprigatito Edition",
+          "officialName": "ATK × Pokémon A9 Mini+ — Sprigatito Edition",
+          "colorHex": "#CCDFC9",
+          "imageUrl": "/mouse-images/atk-a9-mini-sprigatito.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 39,
+      "weightLabel": "39g (±3g)",
+      "dimensionsMm": {
+        "length": 118.4,
+        "width": 61.2,
+        "height": 38.6
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "2700 mm²+ Low-Friction PTFE + 10 Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 250,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-a9-nb-ultra",
+      "displayName": "ATK Dragonfly A9 NB Ultra",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-a9-nb-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#292931",
+          "imageUrl": "/mouse-images/atk-a9-nb-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#E5E3E4",
+          "imageUrl": "/mouse-images/atk-a9-nb-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#E5005C",
+          "imageUrl": "/mouse-images/atk-a9-nb-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "colorHex": "#CA0126",
+          "imageUrl": "/mouse-images/atk-a9-nb-red.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "BK Custom Esports Chip",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 56,
+      "weightLabel": "56g (±3g)",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "2-in-1 8K Charging Dock",
+      "releaseYear": 2026,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 800,
+      "officialMaxHours1000Hz": 200,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-a9-plus",
+      "displayName": "ATK Dragonfly A9 Plus",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-a9-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#C6C1C5",
+          "imageUrl": "/mouse-images/atk-a9-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#201E20",
+          "imageUrl": "/mouse-images/atk-a9-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#C92C58",
+          "imageUrl": "/mouse-images/atk-a9-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "ATK ONE / HiSilicon NearLink",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Ice Berry Pink Dot",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 57,
+      "weightLabel": "57g (±3g)",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": null,
+      "includedDongle": "1K / NearLink Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 800,
+      "officialMaxHours1000Hz": 240,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-a9-pro",
+      "displayName": "ATK Dragonfly A9 Pro",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-a9-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#C6C1C5",
+          "imageUrl": "/mouse-images/atk-a9-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#C92C58",
+          "imageUrl": "/mouse-images/atk-a9-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": null,
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 53,
+      "weightLabel": "53g (±3g)",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-a9-pro-max",
+      "displayName": "ATK Dragonfly A9 Pro Max",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-a9-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#C6C1C5",
+          "imageUrl": "/mouse-images/atk-a9-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#201E20",
+          "imageUrl": "/mouse-images/atk-a9-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#C92C58",
+          "imageUrl": "/mouse-images/atk-a9-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": null,
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 53,
+      "weightLabel": "53g (±3g)",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Nano Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-a9-se",
+      "displayName": "ATK Dragonfly A9 SE",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-a9-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#C6C1C5",
+          "imageUrl": "/mouse-images/atk-a9-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3311",
+      "mcu": "ATK ONE / HiSilicon Sparkle",
+      "maxIps": 300,
+      "maxAccelG": 35,
+      "mainSwitch": "Huano Blue Glow V2",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 53,
+      "weightLabel": "53g (±3g)",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": null,
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 15000,
+      "dpiStep": 100,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 120,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-a9-ultimate",
+      "displayName": "ATK Dragonfly A9 Ultimate",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-a9-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#323137",
+          "imageUrl": "/mouse-images/atk-a9-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D4D2DF",
+          "imageUrl": "/mouse-images/atk-a9-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#D92866",
+          "imageUrl": "/mouse-images/atk-a9-v2-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "colorHex": "#CA2B3F",
+          "imageUrl": "/mouse-images/atk-a9-v2-red.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 55,
+      "weightLabel": "55g (±3g)",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "2700 mm²+ Low-Friction PTFE + 10 Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 500,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-a9-ultimate-plus",
+      "displayName": "ATK Dragonfly A9 Ultimate+",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-a9-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#323137",
+          "imageUrl": "/mouse-images/atk-a9-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D4D2DF",
+          "imageUrl": "/mouse-images/atk-a9-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#D92866",
+          "imageUrl": "/mouse-images/atk-a9-v2-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "colorHex": "#CA2B3F",
+          "imageUrl": "/mouse-images/atk-a9-v2-red.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "ATK SwiftLight Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 55,
+      "weightLabel": "55g (±3g)",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Gray Anti-Indentation PTFE + Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "GEM 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 1,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 350,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-a9-ultimate-plus-mag",
+      "displayName": "ATK Dragonfly A9 Ultimate+ (Magnetic Charging Edition)",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-a9-mag-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#323137",
+          "imageUrl": "/mouse-images/atk-a9-mag-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D4D2DF",
+          "imageUrl": "/mouse-images/atk-a9-mag-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3955 Master",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 850,
+      "maxAccelG": 75,
+      "mainSwitch": "ATK SwiftLight Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 55,
+      "weightLabel": "55g (±3g)",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "Gray Anti-Indentation PTFE + Dots",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Magnetic Charging Dock",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 1,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 350,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-a9-ultra",
+      "displayName": "ATK Dragonfly A9 Ultra",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-a9-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#C6C1C5",
+          "imageUrl": "/mouse-images/atk-a9-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#201E20",
+          "imageUrl": "/mouse-images/atk-a9-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#C92C58",
+          "imageUrl": "/mouse-images/atk-a9-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": null,
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 53,
+      "weightLabel": "53g (±3g)",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Ice-Feel Coating",
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-a9-ultra-max-2-0",
+      "displayName": "ATK Dragonfly A9 Ultra Max 2.0",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-a9-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#323137",
+          "imageUrl": "/mouse-images/atk-a9-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#D4D2DF",
+          "imageUrl": "/mouse-images/atk-a9-v2-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Lightblade Mechanical",
+      "sideSwitch": "Huano",
+      "encoder": "TTC Gold",
+      "weightGrams": 55,
+      "weightLabel": "55g (±3g)",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "2700 mm²+ Low-Friction PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 800,
+      "officialMaxHours1000Hz": 800,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-y9-pro-max",
+      "displayName": "ATK Dragonfly Y9 Pro Max",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-y9-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#2C2C2C",
+          "imageUrl": "/mouse-images/atk-y9-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#DBDCDE",
+          "imageUrl": "/mouse-images/atk-y9-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#D72B69",
+          "imageUrl": "/mouse-images/atk-y9-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3395 Ultra",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Ice Berry Pink Dot",
+      "sideSwitch": null,
+      "encoder": "F-Switch E10 Flagship",
+      "weightGrams": 55,
+      "weightLabel": "55g (±2g)",
+      "dimensionsMm": {
+        "length": 125.6,
+        "width": 67.5,
+        "height": 43.3
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 800,
+      "officialMaxHours1000Hz": 240,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-y9-ultimate",
+      "displayName": "ATK Dragonfly Y9 Ultimate",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-y9-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#DBDCDE",
+          "imageUrl": "/mouse-images/atk-y9-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#D72B69",
+          "imageUrl": "/mouse-images/atk-y9-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "ATK Custom Optical",
+      "sideSwitch": null,
+      "encoder": "TTC Gold",
+      "weightGrams": 55,
+      "weightLabel": "55g (±2g)",
+      "dimensionsMm": {
+        "length": 125.6,
+        "width": 67.5,
+        "height": 43.3
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "All-New Nano Coating",
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 800,
+      "officialMaxHours1000Hz": 500,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "atk-fierce-x",
+      "displayName": "ATK FIERCE X",
+      "brand": "ATK",
+      "imageUrl": "/mouse-images/atk-fierce-x-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#232323",
+          "imageUrl": "/mouse-images/atk-fierce-x-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#838383",
+          "imageUrl": "/mouse-images/atk-fierce-x-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "silver-gray",
+          "label": "Silver Gray",
+          "colorHex": "#343434",
+          "imageUrl": "/mouse-images/atk-fierce-x-silver-gray.webp",
+          "autoDetected": false
+        }
+      ],
+      "sensor": "PixArt PAW3950 Ultra",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 42,
+      "weightLabel": "42g (±2g)",
+      "dimensionsMm": {
+        "length": 119.57,
+        "width": 60.99,
+        "height": 36.26
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "Magnesium Alloy (Hollow)",
+      "coating": null,
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 42000,
+      "dpiStep": 10,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 70,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
       "id": "attack-shark-f1",
       "displayName": "ATTACK SHARK F1",
       "brand": "Attack Shark",
@@ -6780,5 +10990,5 @@
       "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-10T01:23:47.475Z"
+  "updatedAt": "2026-12-10T02:03:42.325Z"
 }
