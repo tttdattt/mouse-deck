@@ -2865,5 +2865,1303 @@
       "colorHex": "#e4e4e4",
       "imageUrl": "/mouse-images/egg-el1-white.webp"
     }
+  ],
+  "atk-f1-pro": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#181818",
+      "imageUrl": "/mouse-images/atk-f1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D0D0D0",
+      "imageUrl": "/mouse-images/atk-f1-white.webp"
+    }
+  ],
+  "atk-f1-pro-max": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#181818",
+      "imageUrl": "/mouse-images/atk-f1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D0D0D0",
+      "imageUrl": "/mouse-images/atk-f1-white.webp"
+    }
+  ],
+  "atk-f1-ultimate": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#232323",
+      "imageUrl": "/mouse-images/atk-f1-extreme-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#B8B8B8",
+      "imageUrl": "/mouse-images/atk-f1-extreme-white.webp"
+    }
+  ],
+  "atk-f1-extreme": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#232323",
+      "imageUrl": "/mouse-images/atk-f1-extreme-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#B8B8B8",
+      "imageUrl": "/mouse-images/atk-f1-extreme-white.webp"
+    }
+  ],
+  "atk-f1-v2-ultra-max": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#252525",
+      "imageUrl": "/mouse-images/atk-f1-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E2E2E2",
+      "imageUrl": "/mouse-images/atk-f1-v2-white.webp"
+    }
+  ],
+  "atk-f1-v2-ultimate": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#252525",
+      "imageUrl": "/mouse-images/atk-f1-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E2E2E2",
+      "imageUrl": "/mouse-images/atk-f1-v2-white.webp"
+    },
+    {
+      "id": "pearl-blue",
+      "label": "Pearl Blue",
+      "colorHex": "#ADB6C7",
+      "imageUrl": "/mouse-images/atk-f1-v2-pearl-blue.webp"
+    },
+    {
+      "id": "coral-pink",
+      "label": "Coral Pink",
+      "colorHex": "#D8B0AA",
+      "imageUrl": "/mouse-images/atk-f1-v2-coral-pink.webp"
+    }
+  ],
+  "atk-f1-v2-extreme": [
+    {
+      "id": "coral-pink",
+      "label": "Coral Pink",
+      "colorHex": "#D8B0AA",
+      "imageUrl": "/mouse-images/atk-f1-v2-coral-pink.webp"
+    },
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#252525",
+      "imageUrl": "/mouse-images/atk-f1-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E2E2E2",
+      "imageUrl": "/mouse-images/atk-f1-v2-white.webp"
+    },
+    {
+      "id": "leviatan",
+      "label": "LEVIATAN Collab",
+      "colorHex": "#83B4E6",
+      "imageUrl": "/mouse-images/atk-f1-v2-leviatan.webp",
+      "officialName": "ATK Blazing Sky F1 V2 Extreme — LEVIATAN Collab"
+    }
+  ],
+  "atk-f1-v3-ultimate-plus": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#1A1B1A",
+      "imageUrl": "/mouse-images/atk-f1-v3-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#DDDDDD",
+      "imageUrl": "/mouse-images/atk-f1-v3-white.webp"
+    },
+    {
+      "id": "pearl-blue",
+      "label": "Pearl Blue",
+      "colorHex": "#99A6C0",
+      "imageUrl": "/mouse-images/atk-f1-v3-pearl-blue.webp"
+    },
+    {
+      "id": "coral-pink",
+      "label": "Coral Pink",
+      "colorHex": "#EFBEB5",
+      "imageUrl": "/mouse-images/atk-f1-v3-coral-pink.webp"
+    },
+    {
+      "id": "lake-green",
+      "label": "Lake Green",
+      "colorHex": "#BAEAD7",
+      "imageUrl": "/mouse-images/atk-f1-v3-lake-green.webp"
+    },
+    {
+      "id": "leviatan",
+      "label": "LEVIATAN Edition",
+      "colorHex": "#7EB4FB",
+      "imageUrl": "/mouse-images/atk-f1-v3-leviatan.webp",
+      "officialName": "ATK Blazing Sky F1 V3 Ultimate+ — LEVIATAN Edition"
+    },
+    {
+      "id": "pikachu",
+      "label": "Pikachu Edition",
+      "colorHex": "#D9B21E",
+      "imageUrl": "/mouse-images/atk-f1-v3-pikachu.webp",
+      "officialName": "ATK × Pokémon F1 V3 — Pikachu Edition"
+    }
+  ],
+  "atk-f1-v3-ultimate-plus-frosted": [
+    {
+      "id": "frosted-white",
+      "label": "Frosted White",
+      "colorHex": "#B4AEB9",
+      "imageUrl": "/mouse-images/atk-f1-v3-frosted-white.webp"
+    },
+    {
+      "id": "frosted-red",
+      "label": "Frosted Red",
+      "colorHex": "#AF0024",
+      "imageUrl": "/mouse-images/atk-f1-v3-frosted-red.webp"
+    },
+    {
+      "id": "frosted-green",
+      "label": "Frosted Green",
+      "colorHex": "#014826",
+      "imageUrl": "/mouse-images/atk-f1-v3-frosted-green.webp"
+    }
+  ],
+  "atk-f1-v3-extreme-plus": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#1A1B1A",
+      "imageUrl": "/mouse-images/atk-f1-v3-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#DDDDDD",
+      "imageUrl": "/mouse-images/atk-f1-v3-white.webp"
+    },
+    {
+      "id": "coral-pink",
+      "label": "Coral Pink",
+      "colorHex": "#EFBEB5",
+      "imageUrl": "/mouse-images/atk-f1-v3-coral-pink.webp"
+    },
+    {
+      "id": "leviatan",
+      "label": "LEVIATAN Edition",
+      "colorHex": "#7EB4FB",
+      "imageUrl": "/mouse-images/atk-f1-v3-leviatan.webp",
+      "officialName": "ATK Blazing Sky F1 V3 Extreme+ — LEVIATAN Edition"
+    }
+  ],
+  "atk-x1-se": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#484848",
+      "imageUrl": "/mouse-images/atk-x1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#CECECE",
+      "imageUrl": "/mouse-images/atk-x1-white.webp"
+    }
+  ],
+  "atk-x1-s": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#484848",
+      "imageUrl": "/mouse-images/atk-x1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#CECECE",
+      "imageUrl": "/mouse-images/atk-x1-white.webp"
+    }
+  ],
+  "atk-x1": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#484848",
+      "imageUrl": "/mouse-images/atk-x1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#CECECE",
+      "imageUrl": "/mouse-images/atk-x1-white.webp"
+    },
+    {
+      "id": "metallic-purple",
+      "label": "Metallic Purple",
+      "colorHex": "#4D0668",
+      "imageUrl": "/mouse-images/atk-x1-metallic-purple.webp"
+    },
+    {
+      "id": "metallic-red",
+      "label": "Metallic Red",
+      "colorHex": "#751A15",
+      "imageUrl": "/mouse-images/atk-x1-metallic-red.webp"
+    }
+  ],
+  "atk-x1-pro": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#484848",
+      "imageUrl": "/mouse-images/atk-x1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#CECECE",
+      "imageUrl": "/mouse-images/atk-x1-white.webp"
+    }
+  ],
+  "atk-x1-pro-max": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#484848",
+      "imageUrl": "/mouse-images/atk-x1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#CECECE",
+      "imageUrl": "/mouse-images/atk-x1-white.webp"
+    }
+  ],
+  "atk-x1-ultra": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#484848",
+      "imageUrl": "/mouse-images/atk-x1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#CECECE",
+      "imageUrl": "/mouse-images/atk-x1-white.webp"
+    }
+  ],
+  "atk-x1-ultimate": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#484848",
+      "imageUrl": "/mouse-images/atk-x1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#CECECE",
+      "imageUrl": "/mouse-images/atk-x1-white.webp"
+    },
+    {
+      "id": "metallic-purple",
+      "label": "Metallic Purple",
+      "colorHex": "#4D0668",
+      "imageUrl": "/mouse-images/atk-x1-metallic-purple.webp"
+    },
+    {
+      "id": "metallic-red",
+      "label": "Metallic Red",
+      "colorHex": "#751A15",
+      "imageUrl": "/mouse-images/atk-x1-metallic-red.webp"
+    }
+  ],
+  "atk-x1-v2-ultra-max": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#252324",
+      "imageUrl": "/mouse-images/atk-x1-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E0E0E0",
+      "imageUrl": "/mouse-images/atk-x1-v2-white.webp"
+    }
+  ],
+  "atk-x1-v2-ultimate": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#252324",
+      "imageUrl": "/mouse-images/atk-x1-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E0E0E0",
+      "imageUrl": "/mouse-images/atk-x1-v2-white.webp"
+    },
+    {
+      "id": "metallic-red",
+      "label": "Metallic Red",
+      "colorHex": "#7C0B0B",
+      "imageUrl": "/mouse-images/atk-x1-v2-metallic-red.webp"
+    },
+    {
+      "id": "metallic-silver",
+      "label": "Metallic Silver",
+      "colorHex": "#B2B2B2",
+      "imageUrl": "/mouse-images/atk-x1-v2-metallic-silver.webp"
+    }
+  ],
+  "atk-x1-v2-ultimate-plus": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#252324",
+      "imageUrl": "/mouse-images/atk-x1-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E0E0E0",
+      "imageUrl": "/mouse-images/atk-x1-v2-white.webp"
+    },
+    {
+      "id": "metallic-red",
+      "label": "Metallic Red",
+      "colorHex": "#7C0B0B",
+      "imageUrl": "/mouse-images/atk-x1-v2-metallic-red.webp"
+    },
+    {
+      "id": "metallic-silver",
+      "label": "Metallic Silver",
+      "colorHex": "#B2B2B2",
+      "imageUrl": "/mouse-images/atk-x1-v2-metallic-silver.webp"
+    }
+  ],
+  "atk-x1-v2-extreme": [
+    {
+      "id": "metallic-red",
+      "label": "Metallic Red",
+      "colorHex": "#7C0B0B",
+      "imageUrl": "/mouse-images/atk-x1-v2-metallic-red.webp"
+    },
+    {
+      "id": "metallic-purple",
+      "label": "Metallic Purple",
+      "colorHex": "#4A1457",
+      "imageUrl": "/mouse-images/atk-x1-v2-metallic-purple.webp"
+    }
+  ],
+  "atk-x1-v2-extreme-plus": [
+    {
+      "id": "metallic-red",
+      "label": "Metallic Red",
+      "colorHex": "#7C0B0B",
+      "imageUrl": "/mouse-images/atk-x1-v2-metallic-red.webp"
+    },
+    {
+      "id": "metallic-purple",
+      "label": "Metallic Purple",
+      "colorHex": "#4A1457",
+      "imageUrl": "/mouse-images/atk-x1-v2-metallic-purple.webp"
+    }
+  ],
+  "atk-x1-v2-air-plus": [
+    {
+      "id": "shadow-white",
+      "label": "Shadow White",
+      "colorHex": "#E0DFE1",
+      "imageUrl": "/mouse-images/atk-x1-v2-shadow-white.webp"
+    },
+    {
+      "id": "blaze-silver",
+      "label": "Blaze Silver",
+      "colorHex": "#DADADA",
+      "imageUrl": "/mouse-images/atk-x1-v2-blaze-silver.webp"
+    },
+    {
+      "id": "sunset-orange",
+      "label": "Sunset Orange",
+      "colorHex": "#E8712C",
+      "imageUrl": "/mouse-images/atk-x1-v2-sunset-orange.webp"
+    }
+  ],
+  "atk-a9-se": [
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#C6C1C5",
+      "imageUrl": "/mouse-images/atk-a9-white.webp"
+    }
+  ],
+  "atk-a9": [
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#C6C1C5",
+      "imageUrl": "/mouse-images/atk-a9-white.webp"
+    }
+  ],
+  "atk-a9-plus": [
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#C6C1C5",
+      "imageUrl": "/mouse-images/atk-a9-white.webp"
+    },
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#201E20",
+      "imageUrl": "/mouse-images/atk-a9-black.webp"
+    },
+    {
+      "id": "pink",
+      "label": "Pink",
+      "colorHex": "#C92C58",
+      "imageUrl": "/mouse-images/atk-a9-pink.webp"
+    }
+  ],
+  "atk-a9-pro": [
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#C6C1C5",
+      "imageUrl": "/mouse-images/atk-a9-white.webp"
+    },
+    {
+      "id": "pink",
+      "label": "Pink",
+      "colorHex": "#C92C58",
+      "imageUrl": "/mouse-images/atk-a9-pink.webp"
+    }
+  ],
+  "atk-a9-pro-max": [
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#C6C1C5",
+      "imageUrl": "/mouse-images/atk-a9-white.webp"
+    },
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#201E20",
+      "imageUrl": "/mouse-images/atk-a9-black.webp"
+    },
+    {
+      "id": "pink",
+      "label": "Pink",
+      "colorHex": "#C92C58",
+      "imageUrl": "/mouse-images/atk-a9-pink.webp"
+    }
+  ],
+  "atk-a9-ultra": [
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#C6C1C5",
+      "imageUrl": "/mouse-images/atk-a9-white.webp"
+    },
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#201E20",
+      "imageUrl": "/mouse-images/atk-a9-black.webp"
+    },
+    {
+      "id": "pink",
+      "label": "Pink",
+      "colorHex": "#C92C58",
+      "imageUrl": "/mouse-images/atk-a9-pink.webp"
+    }
+  ],
+  "atk-a9-ultra-max-2-0": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#323137",
+      "imageUrl": "/mouse-images/atk-a9-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D4D2DF",
+      "imageUrl": "/mouse-images/atk-a9-v2-white.webp"
+    }
+  ],
+  "atk-a9-ultimate": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#323137",
+      "imageUrl": "/mouse-images/atk-a9-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D4D2DF",
+      "imageUrl": "/mouse-images/atk-a9-v2-white.webp"
+    },
+    {
+      "id": "pink",
+      "label": "Pink",
+      "colorHex": "#D92866",
+      "imageUrl": "/mouse-images/atk-a9-v2-pink.webp"
+    },
+    {
+      "id": "red",
+      "label": "Red",
+      "colorHex": "#CA2B3F",
+      "imageUrl": "/mouse-images/atk-a9-v2-red.webp"
+    }
+  ],
+  "atk-a9-ultimate-plus": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#323137",
+      "imageUrl": "/mouse-images/atk-a9-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D4D2DF",
+      "imageUrl": "/mouse-images/atk-a9-v2-white.webp"
+    },
+    {
+      "id": "pink",
+      "label": "Pink",
+      "colorHex": "#D92866",
+      "imageUrl": "/mouse-images/atk-a9-v2-pink.webp"
+    },
+    {
+      "id": "red",
+      "label": "Red",
+      "colorHex": "#CA2B3F",
+      "imageUrl": "/mouse-images/atk-a9-v2-red.webp"
+    }
+  ],
+  "atk-a9-ultimate-plus-mag": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#323137",
+      "imageUrl": "/mouse-images/atk-a9-mag-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D4D2DF",
+      "imageUrl": "/mouse-images/atk-a9-mag-white.webp"
+    }
+  ],
+  "atk-a9-air": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#323137",
+      "imageUrl": "/mouse-images/atk-a9-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D4D2DF",
+      "imageUrl": "/mouse-images/atk-a9-v2-white.webp"
+    },
+    {
+      "id": "shadow-white",
+      "label": "Shadow White",
+      "colorHex": "#C1C0C3",
+      "imageUrl": "/mouse-images/atk-a9-v2-shadow-white.webp"
+    },
+    {
+      "id": "sunset-orange",
+      "label": "Sunset Orange",
+      "colorHex": "#F95B15",
+      "imageUrl": "/mouse-images/atk-a9-v2-sunset-orange.webp"
+    }
+  ],
+  "atk-a9-air-plus": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#323137",
+      "imageUrl": "/mouse-images/atk-a9-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D4D2DF",
+      "imageUrl": "/mouse-images/atk-a9-v2-white.webp"
+    },
+    {
+      "id": "shadow-white",
+      "label": "Shadow White",
+      "colorHex": "#C1C0C3",
+      "imageUrl": "/mouse-images/atk-a9-v2-shadow-white.webp"
+    },
+    {
+      "id": "sunset-orange",
+      "label": "Sunset Orange",
+      "colorHex": "#F95B15",
+      "imageUrl": "/mouse-images/atk-a9-v2-sunset-orange.webp"
+    },
+    {
+      "id": "leviatan",
+      "label": "LEVIATAN Edition",
+      "colorHex": "#3897E5",
+      "imageUrl": "/mouse-images/atk-a9-air-leviatan.webp",
+      "officialName": "ATK Dragonfly A9 Air+ — LEVIATAN Edition"
+    }
+  ],
+  "atk-a9-mini": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#1B1B1B",
+      "imageUrl": "/mouse-images/atk-a9-mini-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D4D4D4",
+      "imageUrl": "/mouse-images/atk-a9-mini-white.webp"
+    }
+  ],
+  "atk-a9-mini-plus": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#1B1B1B",
+      "imageUrl": "/mouse-images/atk-a9-mini-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D4D4D4",
+      "imageUrl": "/mouse-images/atk-a9-mini-white.webp"
+    },
+    {
+      "id": "pink",
+      "label": "Pink",
+      "colorHex": "#D92866",
+      "imageUrl": "/mouse-images/atk-a9-mini-pink.webp"
+    },
+    {
+      "id": "petal-pink",
+      "label": "Petal Pink",
+      "colorHex": "#F4B1CC",
+      "imageUrl": "/mouse-images/atk-a9-mini-petal-pink.webp"
+    },
+    {
+      "id": "lake-green",
+      "label": "Lake Green",
+      "colorHex": "#89D5D1",
+      "imageUrl": "/mouse-images/atk-a9-mini-lake-green.webp"
+    },
+    {
+      "id": "chronicle",
+      "label": "Chronicle Edition",
+      "colorHex": "#0B0D0E",
+      "imageUrl": "/mouse-images/atk-a9-mini-chronicle.webp",
+      "officialName": "ATK Dragonfly A9 Mini+ — Chronicle Edition"
+    },
+    {
+      "id": "sprigatito",
+      "label": "Sprigatito Edition",
+      "colorHex": "#CCDFC9",
+      "imageUrl": "/mouse-images/atk-a9-mini-sprigatito.webp",
+      "officialName": "ATK × Pokémon A9 Mini+ — Sprigatito Edition"
+    }
+  ],
+  "atk-a9-nb-ultra": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#292931",
+      "imageUrl": "/mouse-images/atk-a9-nb-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E5E3E4",
+      "imageUrl": "/mouse-images/atk-a9-nb-white.webp"
+    },
+    {
+      "id": "pink",
+      "label": "Pink",
+      "colorHex": "#E5005C",
+      "imageUrl": "/mouse-images/atk-a9-nb-pink.webp"
+    },
+    {
+      "id": "red",
+      "label": "Red",
+      "colorHex": "#CA0126",
+      "imageUrl": "/mouse-images/atk-a9-nb-red.webp"
+    }
+  ],
+  "atk-z1-pro": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#282828",
+      "imageUrl": "/mouse-images/atk-z1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D2D2D2",
+      "imageUrl": "/mouse-images/atk-z1-white.webp"
+    }
+  ],
+  "atk-z1-pro-max": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#282828",
+      "imageUrl": "/mouse-images/atk-z1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D2D2D2",
+      "imageUrl": "/mouse-images/atk-z1-white.webp"
+    }
+  ],
+  "atk-z1-ultra": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#282828",
+      "imageUrl": "/mouse-images/atk-z1-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D2D2D2",
+      "imageUrl": "/mouse-images/atk-z1-white.webp"
+    },
+    {
+      "id": "orange",
+      "label": "Orange",
+      "colorHex": "#D65929",
+      "imageUrl": "/mouse-images/atk-z1-orange.webp"
+    }
+  ],
+  "atk-z1-v2-ultimate": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#0F1115",
+      "imageUrl": "/mouse-images/atk-z1-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#C6C6C6",
+      "imageUrl": "/mouse-images/atk-z1-v2-white.webp"
+    },
+    {
+      "id": "orange",
+      "label": "Orange",
+      "colorHex": "#FA642A",
+      "imageUrl": "/mouse-images/atk-z1-v2-orange.webp"
+    }
+  ],
+  "atk-z1-v2-ultimate-plus": [
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#C6C6C6",
+      "imageUrl": "/mouse-images/atk-z1-v2-white.webp"
+    },
+    {
+      "id": "orange",
+      "label": "Orange",
+      "colorHex": "#FA642A",
+      "imageUrl": "/mouse-images/atk-z1-v2-orange.webp"
+    }
+  ],
+  "atk-u2-plus": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#09090B",
+      "imageUrl": "/mouse-images/atk-u2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#C5C3C4",
+      "imageUrl": "/mouse-images/atk-u2-white.webp"
+    }
+  ],
+  "atk-u2-pro": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#09090B",
+      "imageUrl": "/mouse-images/atk-u2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#C5C3C4",
+      "imageUrl": "/mouse-images/atk-u2-white.webp"
+    }
+  ],
+  "atk-u2-pro-max": [
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#C5C3C4",
+      "imageUrl": "/mouse-images/atk-u2-white.webp"
+    },
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#09090B",
+      "imageUrl": "/mouse-images/atk-u2-black.webp"
+    }
+  ],
+  "atk-u2-ultra": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#09090B",
+      "imageUrl": "/mouse-images/atk-u2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#C5C3C4",
+      "imageUrl": "/mouse-images/atk-u2-white.webp"
+    }
+  ],
+  "atk-u2-ultimate": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#09090B",
+      "imageUrl": "/mouse-images/atk-u2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#C5C3C4",
+      "imageUrl": "/mouse-images/atk-u2-white.webp"
+    }
+  ],
+  "atk-u2-mini": [
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#C1BDC0",
+      "imageUrl": "/mouse-images/atk-u2-mini-white.webp"
+    },
+    {
+      "id": "pink",
+      "label": "Pink",
+      "colorHex": "#BC054F",
+      "imageUrl": "/mouse-images/atk-u2-mini-pink.webp"
+    }
+  ],
+  "atk-u2-v2-ultimate": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#111111",
+      "imageUrl": "/mouse-images/atk-u2-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D4D4D4",
+      "imageUrl": "/mouse-images/atk-u2-v2-white.webp"
+    },
+    {
+      "id": "lake-green",
+      "label": "Lake Green",
+      "colorHex": "#A5E5D4",
+      "imageUrl": "/mouse-images/atk-u2-v2-lake-green.webp"
+    },
+    {
+      "id": "pink",
+      "label": "Pink",
+      "colorHex": "#DA3E6F",
+      "imageUrl": "/mouse-images/atk-u2-v2-pink.webp"
+    }
+  ],
+  "atk-u2-v2-ultimate-plus": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#111111",
+      "imageUrl": "/mouse-images/atk-u2-v2-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D4D4D4",
+      "imageUrl": "/mouse-images/atk-u2-v2-white.webp"
+    },
+    {
+      "id": "lake-green",
+      "label": "Lake Green",
+      "colorHex": "#A5E5D4",
+      "imageUrl": "/mouse-images/atk-u2-v2-lake-green.webp"
+    },
+    {
+      "id": "pink",
+      "label": "Pink",
+      "colorHex": "#DA3E6F",
+      "imageUrl": "/mouse-images/atk-u2-v2-pink.webp"
+    }
+  ],
+  "atk-u2-v2-mini": [
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D4D4D4",
+      "imageUrl": "/mouse-images/atk-u2-v2-mini-white.webp"
+    },
+    {
+      "id": "lake-green",
+      "label": "Lake Green",
+      "colorHex": "#A5E5D4",
+      "imageUrl": "/mouse-images/atk-u2-v2-mini-lake-green.webp"
+    }
+  ],
+  "atk-u2-v2-mini-plus": [
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#D4D4D4",
+      "imageUrl": "/mouse-images/atk-u2-v2-mini-white.webp"
+    },
+    {
+      "id": "lake-green",
+      "label": "Lake Green",
+      "colorHex": "#A5E5D4",
+      "imageUrl": "/mouse-images/atk-u2-v2-mini-lake-green.webp"
+    }
+  ],
+  "atk-y9-pro-max": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#2C2C2C",
+      "imageUrl": "/mouse-images/atk-y9-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#DBDCDE",
+      "imageUrl": "/mouse-images/atk-y9-white.webp"
+    },
+    {
+      "id": "pink",
+      "label": "Pink",
+      "colorHex": "#D72B69",
+      "imageUrl": "/mouse-images/atk-y9-pink.webp"
+    }
+  ],
+  "atk-y9-ultimate": [
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#DBDCDE",
+      "imageUrl": "/mouse-images/atk-y9-white.webp"
+    },
+    {
+      "id": "pink",
+      "label": "Pink",
+      "colorHex": "#D72B69",
+      "imageUrl": "/mouse-images/atk-y9-pink.webp"
+    }
+  ],
+  "atk-duckbill": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#202023",
+      "imageUrl": "/mouse-images/atk-duckbill-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#E5E3E6",
+      "imageUrl": "/mouse-images/atk-duckbill-white.webp"
+    },
+    {
+      "id": "metallic-purple",
+      "label": "Metallic Purple",
+      "colorHex": "#421C65",
+      "imageUrl": "/mouse-images/atk-duckbill-metallic-purple.webp"
+    }
+  ],
+  "atk-zero": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#15151A",
+      "imageUrl": "/mouse-images/atk-zero-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#B8B5C0",
+      "imageUrl": "/mouse-images/atk-zero-white.webp"
+    },
+    {
+      "id": "coral-pink",
+      "label": "Coral Pink",
+      "colorHex": "#D29590",
+      "imageUrl": "/mouse-images/atk-zero-coral-pink.webp"
+    },
+    {
+      "id": "pearl-blue",
+      "label": "Pearl Blue",
+      "colorHex": "#808EAB",
+      "imageUrl": "/mouse-images/atk-zero-pearl-blue.webp"
+    },
+    {
+      "id": "frosted-white",
+      "label": "Frosted White",
+      "colorHex": "#A4919E",
+      "imageUrl": "/mouse-images/atk-zero-frosted-white.webp"
+    },
+    {
+      "id": "frosted-purple",
+      "label": "Frosted Purple",
+      "colorHex": "#7C52BD",
+      "imageUrl": "/mouse-images/atk-zero-frosted-purple.webp"
+    }
+  ],
+  "atk-zero-plus": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#15151A",
+      "imageUrl": "/mouse-images/atk-zero-black.webp"
+    },
+    {
+      "id": "frosted-white",
+      "label": "Frosted White",
+      "colorHex": "#A4919E",
+      "imageUrl": "/mouse-images/atk-zero-frosted-white.webp"
+    },
+    {
+      "id": "frosted-purple",
+      "label": "Frosted Purple",
+      "colorHex": "#7C52BD",
+      "imageUrl": "/mouse-images/atk-zero-frosted-purple.webp"
+    },
+    {
+      "id": "gengar",
+      "label": "Gengar Edition",
+      "colorHex": "#7919A0",
+      "imageUrl": "/mouse-images/atk-zero-gengar.webp",
+      "officialName": "ATK × Pokémon Zero+ — Gengar Edition"
+    }
+  ],
+  "atk-zero-extreme": [
+    {
+      "id": "frosted-black",
+      "label": "Frosted Black",
+      "colorHex": "#1D1F26",
+      "imageUrl": "/mouse-images/atk-zero-frosted-black.webp"
+    },
+    {
+      "id": "frosted-ice",
+      "label": "Frosted Ice",
+      "colorHex": "#888993",
+      "imageUrl": "/mouse-images/atk-zero-frosted-ice.webp"
+    },
+    {
+      "id": "frosted-orange",
+      "label": "Frosted Orange",
+      "colorHex": "#C25420",
+      "imageUrl": "/mouse-images/atk-zero-frosted-orange.webp"
+    }
+  ],
+  "atk-zero-extreme-plus": [
+    {
+      "id": "frosted-black",
+      "label": "Frosted Black",
+      "colorHex": "#1D1F26",
+      "imageUrl": "/mouse-images/atk-zero-frosted-black.webp"
+    },
+    {
+      "id": "frosted-ice",
+      "label": "Frosted Ice",
+      "colorHex": "#888993",
+      "imageUrl": "/mouse-images/atk-zero-frosted-ice.webp"
+    },
+    {
+      "id": "frosted-orange",
+      "label": "Frosted Orange",
+      "colorHex": "#C25420",
+      "imageUrl": "/mouse-images/atk-zero-frosted-orange.webp"
+    }
+  ],
+  "atk-ghost-ultimate": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#151619",
+      "imageUrl": "/mouse-images/atk-ghost-black.webp"
+    },
+    {
+      "id": "silver",
+      "label": "Silver",
+      "colorHex": "#9B9A9F",
+      "imageUrl": "/mouse-images/atk-ghost-silver.webp"
+    },
+    {
+      "id": "red",
+      "label": "Red",
+      "colorHex": "#62030C",
+      "imageUrl": "/mouse-images/atk-ghost-red.webp"
+    }
+  ],
+  "atk-ghost-ultimate-plus": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#151619",
+      "imageUrl": "/mouse-images/atk-ghost-black.webp"
+    },
+    {
+      "id": "silver",
+      "label": "Silver",
+      "colorHex": "#9B9A9F",
+      "imageUrl": "/mouse-images/atk-ghost-silver.webp"
+    },
+    {
+      "id": "red",
+      "label": "Red",
+      "colorHex": "#62030C",
+      "imageUrl": "/mouse-images/atk-ghost-red.webp"
+    }
+  ],
+  "atk-ghost-extreme": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#151619",
+      "imageUrl": "/mouse-images/atk-ghost-black.webp"
+    },
+    {
+      "id": "silver",
+      "label": "Silver",
+      "colorHex": "#9B9A9F",
+      "imageUrl": "/mouse-images/atk-ghost-silver.webp"
+    },
+    {
+      "id": "purple",
+      "label": "Purple",
+      "colorHex": "#4C105D",
+      "imageUrl": "/mouse-images/atk-ghost-purple.webp"
+    }
+  ],
+  "atk-ghost-extreme-plus": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#151619",
+      "imageUrl": "/mouse-images/atk-ghost-black.webp"
+    },
+    {
+      "id": "silver",
+      "label": "Silver",
+      "colorHex": "#9B9A9F",
+      "imageUrl": "/mouse-images/atk-ghost-silver.webp"
+    },
+    {
+      "id": "purple",
+      "label": "Purple",
+      "colorHex": "#4C105D",
+      "imageUrl": "/mouse-images/atk-ghost-purple.webp"
+    }
+  ],
+  "atk-phantom-ultimate": [
+    {
+      "id": "eon-black",
+      "label": "Eon (Black)",
+      "colorHex": "#1B1C1E",
+      "imageUrl": "/mouse-images/atk-phantom-eon-black.webp"
+    },
+    {
+      "id": "prime-white",
+      "label": "Prime (White)",
+      "colorHex": "#D1CFD4",
+      "imageUrl": "/mouse-images/atk-phantom-prime-white.webp"
+    },
+    {
+      "id": "dune-sand",
+      "label": "Dune (Sand)",
+      "colorHex": "#C6BEAD",
+      "imageUrl": "/mouse-images/atk-phantom-dune-sand.webp"
+    },
+    {
+      "id": "verge-blue",
+      "label": "Verge (Blue)",
+      "colorHex": "#036384",
+      "imageUrl": "/mouse-images/atk-phantom-verge-blue.webp"
+    }
+  ],
+  "atk-fierce-x": [
+    {
+      "id": "black",
+      "label": "Black",
+      "colorHex": "#232323",
+      "imageUrl": "/mouse-images/atk-fierce-x-black.webp"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "colorHex": "#838383",
+      "imageUrl": "/mouse-images/atk-fierce-x-white.webp"
+    },
+    {
+      "id": "silver-gray",
+      "label": "Silver Gray",
+      "colorHex": "#343434",
+      "imageUrl": "/mouse-images/atk-fierce-x-silver-gray.webp"
+    }
   ]
 }

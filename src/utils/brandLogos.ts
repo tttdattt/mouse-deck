@@ -22,6 +22,10 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     full: '/brand-logos/endgame-gear.webp',
     wordmark: '/brand-logos/endgame-gear-wordmark.webp',
   },
+  atk: {
+    full: '/brand-logos/atk.webp',
+    wordmark: '/brand-logos/atk-wordmark.webp',
+  },
 };
 
 function normalizeBrandKey(brand: string | null | undefined): string {

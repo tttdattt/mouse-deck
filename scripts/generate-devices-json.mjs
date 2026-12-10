@@ -21,6 +21,7 @@ function inferBrand(id, displayName, explicitBrand) {
   if (lowId.startsWith('wlmouse-') || upName.startsWith('WLMOUSE ')) return 'WLMOUSE';
   if (lowId.startsWith('attack-shark-') || upName.startsWith('ATTACK SHARK ')) return 'Attack Shark';
   if (lowId.startsWith('egg-') || upName.startsWith('ENDGAME GEAR ')) return 'Endgame Gear';
+  if (lowId.startsWith('atk-') || upName.startsWith('ATK ')) return 'ATK';
   const firstToken = displayName.trim().split(/\s+/)[0];
   return firstToken || 'Other';
 }
