@@ -1,6 +1,6 @@
 [package]
 name = "lamzu-maya-hub"
-version = "1.9.9"
+version = "1.9.10"
 default-run = "lamzu-maya-hub"
 description = "MOUSE DECK — Lightweight desktop hub & Virtual BMS for gaming mice (LAMZU MAYA / Attack Shark X11)"
 authors = ["MOUSE DECK"]
