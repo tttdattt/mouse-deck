@@ -158,12 +158,39 @@ struct PersistedBmsFile {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BmsDailySummary {
+    pub date: String,
+    pub usage_seconds: f64,
+    pub battery_drain_pct: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BmsEstimateBasis {
+    pub polling_hz: u16,
+    pub mode_label: String,
+    pub official_max_hours_1000hz: Option<f64>,
+    pub expected_hours_at_current_hz: Option<f64>,
+    pub active_duty_pct: f64,
+    pub calibration_tier: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 struct DailyUsageState {
     date: String,
     usage_seconds: f64,
     battery_drain_pct: f64,
+    #[serde(default)]
+    history: Vec<BmsDailySummary>,
+    #[serde(default)]
+    charge_cycles: f64,
+    #[serde(default)]
+    last_full_charge_at: Option<String>,
     #[serde(skip)]
     last_soc_pct: Option<f64>,
+    #[serde(skip)]
+    was_full_charged: bool,
 }
 
 impl DailyUsageState {
@@ -172,8 +199,49 @@ impl DailyUsageState {
             date,
             usage_seconds: 0.0,
             battery_drain_pct: 0.0,
+            history: Vec::new(),
+            charge_cycles: 0.0,
+            last_full_charge_at: None,
             last_soc_pct: None,
+            was_full_charged: false,
         }
+    }
+
+    fn rollover_to(&mut self, next_date: &str) {
+        if !self.date.is_empty() && (self.usage_seconds > 0.0 || self.battery_drain_pct > 0.0) {
+            let summary = BmsDailySummary {
+                date: self.date.clone(),
+                usage_seconds: self.usage_seconds.round(),
+                battery_drain_pct: (self.battery_drain_pct * 10.0).round() / 10.0,
+            };
+            if let Some(existing) = self.history.iter_mut().find(|h| h.date == summary.date) {
+                *existing = summary;
+            } else {
+                self.history.push(summary);
+            }
+            if self.history.len() > 6 {
+                let excess = self.history.len() - 6;
+                self.history.drain(0..excess);
+            }
+        }
+        self.date = next_date.to_string();
+        self.usage_seconds = 0.0;
+        self.battery_drain_pct = 0.0;
+        self.last_soc_pct = None;
+    }
+
+    fn weekly_history_including_today(&self) -> Vec<BmsDailySummary> {
+        let mut list = self.history.clone();
+        list.push(BmsDailySummary {
+            date: self.date.clone(),
+            usage_seconds: self.usage_seconds.round(),
+            battery_drain_pct: (self.battery_drain_pct * 10.0).round() / 10.0,
+        });
+        if list.len() > 7 {
+            let excess = list.len() - 7;
+            list.drain(0..excess);
+        }
+        list
     }
 
     /// Updates today's active usage seconds and discharging battery drain %.
@@ -189,10 +257,7 @@ impl DailyUsageState {
     ) -> bool {
         let mut rolled_over = false;
         if self.date != today {
-            self.date = today.to_string();
-            self.usage_seconds = 0.0;
-            self.battery_drain_pct = 0.0;
-            self.last_soc_pct = None;
+            self.rollover_to(today);
             rolled_over = true;
         }
 
@@ -206,6 +271,7 @@ impl DailyUsageState {
                     let drop = prev - cur;
                     if drop > 0.0 && drop <= 10.0 {
                         self.battery_drain_pct += drop;
+                        self.charge_cycles += drop / 100.0;
                     }
                 }
                 self.last_soc_pct = Some(cur);
@@ -216,6 +282,40 @@ impl DailyUsageState {
 
         rolled_over
     }
+
+    fn record_full_charge_if_reached(&mut self, is_charging: bool, hw_pct: u8, epoch_ms: u64) -> bool {
+        if !is_charging || hw_pct < 95 {
+            self.was_full_charged = false;
+            return false;
+        }
+        if is_charging && hw_pct >= 100 && !self.was_full_charged {
+            self.was_full_charged = true;
+            self.last_full_charge_at = Some(format_utc_iso_from_epoch_ms(epoch_ms));
+            return true;
+        }
+        false
+    }
+}
+
+fn format_utc_iso_from_epoch_ms(epoch_ms: u64) -> String {
+    let secs = (epoch_ms / 1000) as i64;
+    let days = secs.div_euclid(86_400);
+    let rem = secs.rem_euclid(86_400);
+    let hour = rem / 3600;
+    let minute = (rem % 3600) / 60;
+    let second = rem % 60;
+    // Howard Hinnant civil_from_days
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = (z - era * 146_097) as u64;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
+    let y = (yoe as i64) + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = y + if m <= 2 { 1 } else { 0 };
+    format!("{year:04}-{m:02}-{d:02}T{hour:02}:{minute:02}:{second:02}Z")
 }
 
 fn daily_usage_path_for_device(app_data_dir: &Path, device_kind: &str) -> PathBuf {
@@ -235,13 +335,16 @@ fn daily_usage_path_for_device(app_data_dir: &Path, device_kind: &str) -> PathBu
 fn load_daily_usage(path: &Path, today: &str) -> DailyUsageState {
     if let Ok(raw) = fs::read_to_string(path) {
         if let Ok(mut parsed) = serde_json::from_str::<DailyUsageState>(&raw) {
-            if parsed.date == today
-                && parsed.usage_seconds.is_finite()
+            if parsed.usage_seconds.is_finite()
                 && parsed.usage_seconds >= 0.0
                 && parsed.battery_drain_pct.is_finite()
                 && parsed.battery_drain_pct >= 0.0
             {
                 parsed.last_soc_pct = None;
+                parsed.was_full_charged = false;
+                if parsed.date != today {
+                    parsed.rollover_to(today);
+                }
                 return parsed;
             }
         }
@@ -321,6 +424,10 @@ pub struct BmsUsageSnapshot {
     pub current_date: String,
     pub accuracy_pct: f64,
     pub bands: Vec<BmsBandInfo>,
+    pub weekly_history: Vec<BmsDailySummary>,
+    pub charge_cycles: f64,
+    pub last_full_charge_at: Option<String>,
+    pub estimate_basis: BmsEstimateBasis,
 }
 
 static BMS_RUNTIME: OnceLock<Mutex<BmsRuntime>> = OnceLock::new();
@@ -914,6 +1021,26 @@ pub fn enrich_telemetry_with_bms_ex(
 
     // Isolate BMS learning state & Charge ETA model per mouse model so swapping mice on the same PC never mixes data.
     let resolved_kind = tel.device_kind.as_deref().unwrap_or("lamzu-maya");
+    if crate::mouse_specs::get_spec_for_device(resolved_kind).is_wired_only() {
+        tel.battery_percent = 0;
+        tel.is_charging = false;
+        tel.virtual_battery_percent = None;
+        tel.remaining_hours = None;
+        tel.remaining_hours_active = None;
+        tel.current_draw_ma = None;
+        tel.sensor_power_state = None;
+        tel.estimated_capacity_mah = None;
+        tel.equivalent_cycles = None;
+        tel.bms_confidence = None;
+        tel.estimated_charge_minutes = None;
+        tel.estimated_charge_minutes_to_target = None;
+        tel.charge_status = None;
+        tel.charge_pause_reason = None;
+        tel.charge_confidence_pct = None;
+        tel.today_usage_seconds = None;
+        tel.today_battery_drain_pct = None;
+        return tel;
+    }
     if is_connected {
         crate::mouse_specs::ensure_spec_loaded_for_device(&rt.app_data_dir, resolved_kind);
         if rt.active_device_kind != resolved_kind {
@@ -1357,10 +1484,17 @@ pub fn enrich_telemetry_with_bms_ex(
         is_charging_or_wired_now,
         Some(out.virtual_soc_pct),
     );
-    if rolled_over || rt.last_daily_usage_save.elapsed() >= Duration::from_secs(60) {
+    let full_charge_recorded = rt
+        .daily_usage
+        .record_full_charge_if_reached(tel.is_charging, tel.battery_percent, epoch_ms);
+    if rolled_over
+        || full_charge_recorded
+        || rt.last_daily_usage_save.elapsed() >= Duration::from_secs(60)
+    {
         save_daily_usage_atomic(&rt.daily_usage_path, &rt.daily_usage);
         rt.last_daily_usage_save = Instant::now();
     }
+    tel.equivalent_cycles = Some((rt.daily_usage.charge_cycles * 10.0).round() / 10.0);
     tel.today_usage_seconds = Some(rt.daily_usage.usage_seconds.round() as u64);
     tel.today_battery_drain_pct = Some((rt.daily_usage.battery_drain_pct * 10.0).round() / 10.0);
     if let Some(chg) = out.charge_eta {
@@ -1423,6 +1557,10 @@ pub fn estimate_hours_to_threshold(threshold_pct: u8) -> Option<f64> {
 pub fn get_bms_usage_snapshot() -> Option<BmsUsageSnapshot> {
     let mutex = BMS_RUNTIME.get()?;
     let rt = mutex.lock().ok()?;
+    let spec = crate::mouse_specs::get_spec_for_device(&rt.active_device_kind);
+    if spec.is_wired_only() {
+        return None;
+    }
     let (prof, _) = unpack_profile_snapshot();
     let eff_hz = prof.cfg_hz.clamp(125, 8000);
     let cur_band = band_key(eff_hz, prof.hyper);
@@ -1467,6 +1605,26 @@ pub fn get_bms_usage_snapshot() -> Option<BmsUsageSnapshot> {
         (calculate_confidence_score_pct(&rt.state, cur_band, mono_ms, &rt.params) * 10.0).round()
             / 10.0;
 
+    let mode_label = if prof.hyper && prof.fps20k && spec.supports_20k_fps {
+        "20K FPS".to_string()
+    } else if prof.hyper && spec.supports_hyper_mode {
+        "Hyper".to_string()
+    } else {
+        "Standard".to_string()
+    };
+    let expected_hours_at_current_hz = spec
+        .hours_by_hz
+        .get(&eff_hz.to_string())
+        .copied()
+        .or_else(|| {
+            if spec.official_max_hours_1000hz > 0.0 {
+                Some(spec.official_max_hours_1000hz)
+            } else {
+                None
+            }
+        });
+    let active_duty_pct = (rt.state.d_short.max(rt.state.d_long).clamp(0.0, 1.0) * 100.0).round();
+
     Some(BmsUsageSnapshot {
         d_pred: rt.state.d_short.max(rt.state.d_long).clamp(0.0, 1.0),
         d_short: rt.state.d_short.clamp(0.0, 1.0),
@@ -1489,6 +1647,21 @@ pub fn get_bms_usage_snapshot() -> Option<BmsUsageSnapshot> {
         current_date: crate::bms_logger::current_local_date_str(),
         accuracy_pct,
         bands,
+        weekly_history: rt.daily_usage.weekly_history_including_today(),
+        charge_cycles: (rt.daily_usage.charge_cycles * 10.0).round() / 10.0,
+        last_full_charge_at: rt.daily_usage.last_full_charge_at.clone(),
+        estimate_basis: BmsEstimateBasis {
+            polling_hz: eff_hz,
+            mode_label,
+            official_max_hours_1000hz: if spec.official_max_hours_1000hz > 0.0 {
+                Some(spec.official_max_hours_1000hz)
+            } else {
+                None
+            },
+            expected_hours_at_current_hz,
+            active_duty_pct,
+            calibration_tier: spec.bms_calibration_tier.clone(),
+        },
     })
 }
 

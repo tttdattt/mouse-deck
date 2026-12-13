@@ -84,21 +84,52 @@ const devices = files
     const editionKeys = new Set(
       raw.editions && typeof raw.editions === 'object' ? Object.keys(raw.editions) : []
     );
-    const variations = Array.isArray(colorPresets[id])
-      ? colorPresets[id].map((v) => ({
-          id: String(v.id ?? ''),
-          label: String(v.label ?? ''),
-          ...(typeof v.officialName === 'string' && v.officialName.trim()
-            ? { officialName: v.officialName.trim() }
-            : {}),
-          colorHex: String(v.colorHex ?? '#8E8E96'),
-          imageUrl: String(v.imageUrl ?? imageUrl),
-          autoDetected:
-            typeof v.id === 'string' &&
-            v.id.startsWith('eid') &&
-            editionKeys.has(v.id.slice(3)),
-        }))
-      : [];
+    const rawPresetEntry = colorPresets[id];
+    const flatPresetItems = Array.isArray(rawPresetEntry)
+      ? rawPresetEntry
+      : rawPresetEntry && Array.isArray(rawPresetEntry.editions)
+        ? rawPresetEntry.editions.flatMap((ed) => (Array.isArray(ed.colors) ? ed.colors : []))
+        : [];
+    const variations = flatPresetItems.map((v) => ({
+      id: String(v.id ?? ''),
+      label: String(v.label ?? ''),
+      ...(typeof v.officialName === 'string' && v.officialName.trim()
+        ? { officialName: v.officialName.trim() }
+        : {}),
+      colorHex: String(v.colorHex ?? '#8E8E96'),
+      imageUrl: String(v.imageUrl ?? imageUrl),
+      autoDetected:
+        typeof v.id === 'string' &&
+        v.id.startsWith('eid') &&
+        editionKeys.has(v.id.slice(3)),
+    }));
+    const editions =
+      rawPresetEntry && Array.isArray(rawPresetEntry.editions)
+        ? rawPresetEntry.editions.map((ed) => ({
+            id: String(ed.id ?? 'standard'),
+            label: String(ed.label ?? 'Standard'),
+            ...(typeof ed.officialName === 'string' && ed.officialName.trim()
+              ? { officialName: ed.officialName.trim() }
+              : {}),
+            isCollab: Boolean(ed.isCollab),
+            hasColorVariants: Boolean(ed.hasColorVariants),
+            colors: Array.isArray(ed.colors)
+              ? ed.colors.map((v) => ({
+                  id: String(v.id ?? ''),
+                  label: String(v.label ?? ''),
+                  ...(typeof v.officialName === 'string' && v.officialName.trim()
+                    ? { officialName: v.officialName.trim() }
+                    : {}),
+                  colorHex: String(v.colorHex ?? '#8E8E96'),
+                  imageUrl: String(v.imageUrl ?? imageUrl),
+                  autoDetected:
+                    typeof v.id === 'string' &&
+                    v.id.startsWith('eid') &&
+                    editionKeys.has(v.id.slice(3)),
+                }))
+              : [],
+          }))
+        : [];
 
     return {
       id,
@@ -106,6 +137,7 @@ const devices = files
       brand: inferBrand(id, displayName, raw.brand),
       imageUrl,
       variations,
+      editions,
       sensor,
       mcu: strOrNull(raw.mcu),
       maxIps: numOrNull(raw.maxIps),

@@ -17,6 +17,7 @@ import {
   AppUpdateInfo,
   getDemoHubStateForDevice,
   isTauriRuntime,
+  isWiredOnlySpec,
   listenTauriEvent,
   mouseApi,
   resolveDeviceKind,
@@ -29,6 +30,7 @@ import { ButtonsView } from './components/ButtonsView';
 import { MacroView } from './components/MacroView';
 import { SettingsView } from './components/SettingsView';
 import { AppUpdateViewState, UpdateConfirmModal } from './components/UpdateConfirmModal';
+import { AnnouncementsModal, useAnnouncements } from './components/AnnouncementsModal';
 import {
   WelcomeModal,
   hasCompletedOnboarding,
@@ -485,6 +487,12 @@ export default function App() {
     upToDateAnimKey: 0,
   });
   const [showUpdateConfirmModal, setShowUpdateConfirmModal] = useState<boolean>(false);
+  const [showAnnouncementsModal, setShowAnnouncementsModal] = useState<boolean>(false);
+  const {
+    items: announcementItems,
+    unreadCount: unreadAnnouncementCount,
+    markAllRead: markAllAnnouncementsRead,
+  } = useAnnouncements();
   const appUpdateInfoRef = useRef<AppUpdateInfo | null>(null);
   const runAppUpdateCheckRef = useRef<((options?: { manual?: boolean }) => Promise<void>) | null>(
     null
@@ -540,10 +548,18 @@ export default function App() {
 
   const activeProfile = hubState.profiles[hubState.activeProfileId];
   const deviceSpec = resolveDeviceSpec(hubState.telemetry, hubState.deviceSpec);
+  const isWiredOnlyDevice = isWiredOnlySpec(deviceSpec);
   const isCompletelyDisconnected =
     !hubState.telemetry.dongleConnected &&
     !hubState.telemetry.wiredConnected &&
     !hubState.telemetry.bluetoothConnected;
+
+  // Redirect away from Battery tab if switched to a wired-only model
+  useEffect(() => {
+    if (activeTab === 'Battery' && isWiredOnlyDevice) {
+      setActiveTab('Home');
+    }
+  }, [activeTab, isWiredOnlyDevice]);
 
   useEffect(() => {
     if (!isTauri) {
@@ -1609,6 +1625,20 @@ export default function App() {
     return await mouseApi.scanUnregisteredDevices();
   }, []);
 
+  const handleDevAddAllModels = useCallback(async () => {
+    const nextSnap = await mouseApi.devAddAllModelsToCollection();
+    if (!mountedRef.current) return;
+    prevInCollectionRef.current = nextSnap.inCollectionView;
+    setCollectionSnapshot(nextSnap);
+  }, []);
+
+  const handleDevResetCollection = useCallback(async () => {
+    const nextSnap = await mouseApi.devResetCollection();
+    if (!mountedRef.current) return;
+    prevInCollectionRef.current = nextSnap.inCollectionView;
+    setCollectionSnapshot(nextSnap);
+  }, []);
+
   const handleRegisterDetectedDevice = useCallback(
     async (
       deviceKind: string,
@@ -1870,6 +1900,10 @@ export default function App() {
               onSetPresetImage={handleSetPresetImage}
               onScanUnregisteredDevices={handleScanUnregisteredDevices}
               onRegisterDetectedDevice={handleRegisterDetectedDevice}
+              unreadAnnouncementCount={unreadAnnouncementCount}
+              onOpenAnnouncements={() => setShowAnnouncementsModal(true)}
+              onDevAddAllModels={handleDevAddAllModels}
+              onDevResetCollection={handleDevResetCollection}
             />
           </motion.div>
         ) : !effectiveDemoMode && isCompletelyDisconnected ? (
@@ -1955,6 +1989,8 @@ export default function App() {
               onReturnToCollection={
                 collectionSnapshot ? handleRequestReturnToCollection : undefined
               }
+              unreadAnnouncementCount={unreadAnnouncementCount}
+              onOpenAnnouncements={() => setShowAnnouncementsModal(true)}
             />
 
             <main className="flex-1 min-h-0 w-full px-8 xl:px-14 overflow-x-hidden overflow-y-auto subtle-scrollbar">
@@ -2087,6 +2123,13 @@ export default function App() {
         updateState={appUpdate}
         onInstall={handleInstallAppUpdate}
         onClose={() => setShowUpdateConfirmModal(false)}
+      />
+
+      <AnnouncementsModal
+        open={showAnnouncementsModal}
+        items={announcementItems}
+        onClose={() => setShowAnnouncementsModal(false)}
+        onMarkAllRead={markAllAnnouncementsRead}
       />
 
       {/* Return to Collection Confirmation Modal */}

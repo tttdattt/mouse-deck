@@ -10,6 +10,7 @@ interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
   run(): Promise<unknown>;
   first<T = Record<string, unknown>>(): Promise<T | null>;
+  all<T = Record<string, unknown>>(): Promise<{ results?: T[] }>;
 }
 
 interface D1DatabaseBinding {
@@ -445,6 +446,10 @@ async function recordDownloadEvent(
   }
 }
 
+    if (url.pathname === '/api/announcements') {
+      return withSecurityHeaders(await handleAnnouncementsRequest(env, request, url));
+    }
+
     if (url.pathname === '/api/contact') {
       return withSecurityHeaders(await handleContactRequest(env, request));
     }
@@ -600,6 +605,148 @@ async function rewriteHtmlOgp(
     statusText: assetRes.statusText,
     headers,
   });
+}
+
+const VALID_ANNOUNCEMENT_CATEGORIES = new Set([
+  'upcoming_update',
+  'upcoming_device',
+  'changelog',
+]);
+
+interface AnnouncementRow {
+  id: string;
+  category: string;
+  title_ja: string;
+  title_en: string;
+  body_ja: string;
+  body_en: string;
+  link_url: string | null;
+  pinned: number;
+  published_at: string;
+  updated_at: string;
+}
+
+async function ensureAnnouncementsTable(db: D1DatabaseBinding): Promise<void> {
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS announcements (
+        id TEXT PRIMARY KEY,
+        category TEXT NOT NULL CHECK (category IN ('upcoming_update', 'upcoming_device', 'changelog')),
+        title_ja TEXT NOT NULL,
+        title_en TEXT NOT NULL,
+        body_ja TEXT NOT NULL,
+        body_en TEXT NOT NULL,
+        link_url TEXT,
+        pinned INTEGER NOT NULL DEFAULT 0,
+        published INTEGER NOT NULL DEFAULT 1,
+        published_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`
+    )
+    .run();
+  await db
+    .prepare(
+      `CREATE INDEX IF NOT EXISTS idx_announcements_pub
+       ON announcements (published, pinned DESC, published_at DESC)`
+    )
+    .run();
+}
+
+async function handleAnnouncementsRequest(
+  env: Env,
+  request: Request,
+  url: URL
+): Promise<Response> {
+  const corsHeaders = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+  };
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+  if (request.method !== 'GET') {
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+      status: 405,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8' },
+    });
+  }
+  if (!env.DB) {
+    return new Response(JSON.stringify({ announcements: [] }), {
+      status: 200,
+      headers: {
+        ...corsHeaders,
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, max-age=60',
+      },
+    });
+  }
+
+  try {
+    await ensureAnnouncementsTable(env.DB);
+    const rawCat = (url.searchParams.get('category') ?? '').trim();
+    const limitParam = Number(url.searchParams.get('limit') ?? 30);
+    const limit = Number.isFinite(limitParam) ? Math.min(100, Math.max(1, Math.trunc(limitParam))) : 30;
+
+    const result =
+      rawCat && VALID_ANNOUNCEMENT_CATEGORIES.has(rawCat)
+        ? await env.DB.prepare(
+            `SELECT id, category, title_ja, title_en, body_ja, body_en, link_url, pinned, published_at, updated_at
+             FROM announcements
+             WHERE published = 1 AND category = ?
+             ORDER BY pinned DESC, published_at DESC
+             LIMIT ?`
+          )
+            .bind(rawCat, limit)
+            .all<AnnouncementRow>()
+        : await env.DB.prepare(
+            `SELECT id, category, title_ja, title_en, body_ja, body_en, link_url, pinned, published_at, updated_at
+             FROM announcements
+             WHERE published = 1
+             ORDER BY pinned DESC, published_at DESC
+             LIMIT ?`
+          )
+            .bind(limit)
+            .all<AnnouncementRow>();
+
+    const rows = result?.results ?? [];
+    const announcements = rows.map((row) => ({
+      id: row.id,
+      category: row.category,
+      titleJa: row.title_ja,
+      titleEn: row.title_en,
+      bodyJa: row.body_ja,
+      bodyEn: row.body_en,
+      linkUrl: row.link_url || null,
+      pinned: Boolean(row.pinned),
+      publishedAt: row.published_at,
+      updatedAt: row.updated_at || null,
+    }));
+
+    return new Response(JSON.stringify({ announcements }), {
+      status: 200,
+      headers: {
+        ...corsHeaders,
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, max-age=120',
+      },
+    });
+  } catch (err) {
+    return new Response(
+      JSON.stringify({
+        announcements: [],
+        error: err instanceof Error ? err.message : 'Failed to load announcements',
+      }),
+      {
+        status: 500,
+        headers: {
+          ...corsHeaders,
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+        },
+      }
+    );
+  }
 }
 
 const CONTACT_CATEGORY_LABELS_JA: Record<string, string> = {

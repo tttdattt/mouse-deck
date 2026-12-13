@@ -12,6 +12,8 @@ import {
   listenTauriEvent,
   mouseApi,
   resolveDeviceKind,
+  isWiredOnlySpec,
+  isEditionLockedByHardware,
 } from './mouseApi';
 import {
   autoArrangeOverlayTiles,
@@ -142,7 +144,7 @@ test('non-Tauri browser fallback supports fetchHubState, fetchTelemetry, and lis
   const unlisten = await listenTauriEvent('telemetry-updated', () => {});
   assert.equal(typeof unlisten, 'function');
   unlisten();
-  assert.equal(APP_VERSION, 'v1.9.11');
+  assert.equal(APP_VERSION, 'v1.9.12');
   await mouseApi.setOverlayBatteryHover(true);
   await mouseApi.setOverlayBatteryHover(false);
 });
@@ -394,6 +396,105 @@ test('Overlay autoArrange overlap prevention, tight bounds, deviceKind resolutio
   const updateInfo = await mouseApi.checkAppUpdate();
   assert.equal(typeof updateInfo.currentVersion, 'string');
   assert.equal(typeof updateInfo.available, 'boolean');
+});
+
+test('isWiredOnlySpec detects wired-only models purely from MouseSpec fields', () => {
+  assert.equal(
+    isWiredOnlySpec({
+      id: 'egg-op1-8k',
+      displayName: 'Endgame Gear OP1 8k',
+      maxDpi: 26000,
+      dpiStep: 50,
+      wirelessPollingRates: [],
+      wiredPollingRates: [1000, 2000, 4000, 8000],
+      maxPollingHzWireless: 0,
+      supportsHyperMode: false,
+      supports20kFps: false,
+      supportsLod: true,
+      supportsAngleTune: false,
+      supportsMotionSync: true,
+      supportsBottomDpiSwitch: false,
+      connectivity: ['wired'],
+      supportsBluetooth: false,
+      batteryCapacityMah: 0,
+    }),
+    true
+  );
+  assert.equal(
+    isWiredOnlySpec({
+      id: 'lamzu-maya',
+      displayName: 'LAMZU MAYA',
+      maxDpi: 30000,
+      dpiStep: 50,
+      wirelessPollingRates: [1000, 8000],
+      wiredPollingRates: [1000],
+      maxPollingHzWireless: 8000,
+      supportsHyperMode: true,
+      supports20kFps: true,
+      supportsLod: true,
+      supportsAngleTune: true,
+      supportsMotionSync: true,
+      supportsBottomDpiSwitch: true,
+      connectivity: ['wired', 'wireless24g'],
+      supportsBluetooth: false,
+      batteryCapacityMah: 300,
+    }),
+    false
+  );
+});
+
+test('loadEditionPresets parses 2-tier tree and isEditionLockedByHardware locks EID collab', async () => {
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = (async () => ({
+    ok: true,
+    text: async () =>
+      JSON.stringify({
+        'lamzu-maya': {
+          editions: [
+            {
+              id: 'standard',
+              label: 'Standard',
+              isCollab: false,
+              hasColorVariants: true,
+              colors: [
+                { id: 'eid0', label: 'Cloud Grey', colorHex: '#a1a1aa', imageUrl: '/mouse-images/lamzu-maya.webp' },
+                { id: 'eid1', label: 'Black', colorHex: '#18181b', imageUrl: '/mouse-images/lamzu-maya-black.webp' },
+              ],
+            },
+            {
+              id: 'reject',
+              label: 'REJECT SPECIAL EDITION',
+              officialName: 'REJECT x LAMZU MAYA 8K',
+              isCollab: true,
+              hasColorVariants: false,
+              colors: [
+                {
+                  id: 'eid7',
+                  label: 'REJECT SPECIAL EDITION',
+                  officialName: 'REJECT x LAMZU MAYA 8K',
+                  colorHex: '#60a5fa',
+                  imageUrl: '/mouse-images/lamzu-maya-reject.webp',
+                },
+              ],
+            },
+          ],
+        },
+      }),
+  })) as unknown as typeof fetch;
+
+  try {
+    const editionsMap = await mouseApi.loadEditionPresets();
+    const editions = editionsMap['lamzu-maya'] ?? [];
+    assert.equal(editions.length, 2);
+    assert.equal(editions[0].hasColorVariants, true);
+    assert.equal(editions[1].isCollab, true);
+    assert.equal(editions[1].hasColorVariants, false);
+    assert.equal(isEditionLockedByHardware({ eid: 7 }, editions), true);
+    assert.equal(isEditionLockedByHardware({ eid: 0 }, editions), false);
+    assert.equal(isEditionLockedByHardware({ eid: null }, editions), false);
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
 });
 
 

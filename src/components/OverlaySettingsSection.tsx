@@ -12,7 +12,7 @@ import {
   ProfileConfig,
   ProfileId,
 } from '../types/mouse';
-import { mouseApi, resolveDeviceSpec } from '../services/mouseApi';
+import { isWiredOnlySpec, mouseApi, resolveDeviceSpec } from '../services/mouseApi';
 import {
   autoArrangeOverlayTiles,
   clampOverlayTilePos,
@@ -69,28 +69,39 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
   const { t } = useI18n();
   const spec = resolveDeviceSpec(telemetry, deviceSpec);
   const supportsModeTile = spec.supportsHyperMode;
-  const visibleTileIds = supportsModeTile
-    ? OVERLAY_TILE_IDS
-    : OVERLAY_TILE_IDS.filter((id) => id !== 'mode');
+  const supportsBatteryTile = !isWiredOnlySpec(spec);
+  const visibleTileIds = OVERLAY_TILE_IDS.filter((id) => {
+    if (!supportsModeTile && id === 'mode') return false;
+    if (!supportsBatteryTile && id === 'battery') return false;
+    return true;
+  });
   const overlay = normalizeOverlayConfig(settings.overlay);
   const autoArrangeEnabled = overlay.autoArrange !== false;
   const showBackgroundEnabled = overlay.showBackground !== false;
 
   const maskTilesForDevice = (tiles: OverlayTileLayout[]): OverlayTileLayout[] =>
-    !supportsModeTile
-      ? tiles.map((tile) => (tile.id === 'mode' ? { ...tile, enabled: false } : tile))
-      : tiles;
+    tiles.map((tile) => {
+      if (!supportsModeTile && tile.id === 'mode') return { ...tile, enabled: false };
+      if (!supportsBatteryTile && tile.id === 'battery') return { ...tile, enabled: false };
+      return tile;
+    });
 
   const restoreHiddenTileState = (
     nextTiles: OverlayTileLayout[],
     sourceTiles: OverlayTileLayout[]
   ): OverlayTileLayout[] => {
-    if (supportsModeTile) return nextTiles;
+    if (supportsModeTile && supportsBatteryTile) return nextTiles;
     const origMode = sourceTiles.find((tile) => tile.id === 'mode');
-    if (!origMode) return nextTiles;
-    return nextTiles.map((tile) =>
-      tile.id === 'mode' ? { ...tile, enabled: origMode.enabled } : tile
-    );
+    const origBattery = sourceTiles.find((tile) => tile.id === 'battery');
+    return nextTiles.map((tile) => {
+      if (!supportsModeTile && tile.id === 'mode' && origMode) {
+        return { ...tile, enabled: origMode.enabled };
+      }
+      if (!supportsBatteryTile && tile.id === 'battery' && origBattery) {
+        return { ...tile, enabled: origBattery.enabled };
+      }
+      return tile;
+    });
   };
 
   // Defaults to collapsed even when overlay.enabled is ON; forced closed when OFF
@@ -576,7 +587,10 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
   const selectedMonitor =
     monitors.find((m) => m.index === overlay.monitorIndex) || monitors[0];
   const enabledCount = overlay.tiles.filter(
-    (tile) => tile.enabled && (supportsModeTile || tile.id !== 'mode')
+    (tile) =>
+      tile.enabled &&
+      (supportsModeTile || tile.id !== 'mode') &&
+      (supportsBatteryTile || tile.id !== 'battery')
   ).length;
   const isExpanded = overlay.enabled && detailsOpen;
 

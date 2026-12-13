@@ -15,6 +15,7 @@ import {
 } from '../types/mouse';
 import {
   applyPerformanceInterlock,
+  isWiredOnlySpec,
   resolveDeviceSpec,
   STAGE_COLOR_PRESETS,
 } from '../services/mouseApi';
@@ -80,6 +81,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const { lang, t } = useI18n();
   const [showHyperConfirm, setShowHyperConfirm] = useState(false);
   const spec = resolveDeviceSpec(telemetry, deviceSpec);
+  const wiredOnly = isWiredOnlySpec(spec);
   const dpiStep = spec.dpiStep > 0 ? spec.dpiStep : 50;
   const minDpi = Math.max(1, spec.minDpi ?? 50);
   const maxDpi = Math.max(minDpi, spec.maxDpi);
@@ -332,7 +334,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const updatePerformance = (patch: Partial<PerformanceConfig>) => {
     onUpdateProfile((prev) => ({
       ...prev,
-      performance: applyPerformanceInterlock(prev.performance, patch, spec),
+      performance: applyPerformanceInterlock(prev.performance, patch),
     }));
   };
 
@@ -372,53 +374,55 @@ export const HomeView: React.FC<HomeViewProps> = ({
         {/* LEFT COLUMN: Top = Battery Overview / Bottom = DPI Control              */}
         {/* ----------------------------------------------------------------------- */}
         <div className="lg:col-span-5 lg:pr-8 xl:pr-10 2xl:pr-16 flex flex-col justify-between gap-6 xl:gap-8 2xl:gap-10">
-          {/* Block 1: Battery Overview (Contained cleanly inside Left Column) */}
-          <div className="bg-white/[0.02] border border-white/[0.08] px-5 py-4 2xl:px-7 2xl:py-6">
-            <div className="flex items-center justify-between gap-4 pb-3 border-b border-white/[0.07]">
-              <span className="text-xs font-mono text-[#8E8E96]">{t.home.batteryOverview}</span>
-              <button
-                type="button"
-                onClick={onNavigateBattery}
-                className="text-xs font-medium text-[#8E8E96] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
-              >
-                {t.home.batteryDetailsLink} →
-              </button>
-            </div>
-
-            <div className="pt-4 2xl:pt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 2xl:gap-8">
-              {/* Left Metric: Est. Remaining Runtime / Est. Time to Full */}
-              <div className="space-y-1 2xl:space-y-1.5 min-w-0">
-                <div className="text-[11px] 2xl:text-xs text-[#8E8E96] whitespace-nowrap">
-                  {isChargeMode ? t.home.chargeTimeToFull : t.battery.remainingRuntime}
-                </div>
-                <div className="font-mono tabular-nums text-2xl 2xl:text-3xl font-light text-[#F4F4F6] tracking-tight whitespace-nowrap">
-                  {isChargeMode ? mainChargeText : remainingHoursText}
-                </div>
-                <div className="font-mono tabular-nums text-[11px] 2xl:text-xs text-[#8E8E96] whitespace-nowrap">
-                  {isChargeMode
-                    ? subChargeText
-                    : `${t.home.activeContinuous}: ${activeContinuousText}`}
-                </div>
+          {/* Block 1: Battery Overview (Hidden for wired-only mice) */}
+          {!wiredOnly && (
+            <div className="bg-white/[0.02] border border-white/[0.08] px-5 py-4 2xl:px-7 2xl:py-6">
+              <div className="flex items-center justify-between gap-4 pb-3 border-b border-white/[0.07]">
+                <span className="text-xs font-mono text-[#8E8E96]">{t.home.batteryOverview}</span>
+                <button
+                  type="button"
+                  onClick={onNavigateBattery}
+                  className="text-xs font-medium text-[#8E8E96] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+                >
+                  {t.home.batteryDetailsLink} →
+                </button>
               </div>
 
-              {/* Right Metric: Precision Battery Level */}
-              <div className="sm:border-l sm:border-white/[0.08] sm:pl-4 2xl:pl-8 space-y-1 2xl:space-y-1.5 min-w-0">
-                <div className="flex items-center gap-1.5 text-[11px] 2xl:text-xs text-[#8E8E96]">
-                  <span className="whitespace-nowrap">{t.battery.precisionBattery}</span>
-                  <HelpTooltip
-                    text={t.battery.help.precisionBattery}
-                    label={t.battery.precisionBattery}
-                  />
+              <div className="pt-4 2xl:pt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 2xl:gap-8">
+                {/* Left Metric: Est. Remaining Runtime / Est. Time to Full */}
+                <div className="space-y-1 2xl:space-y-1.5 min-w-0">
+                  <div className="text-[11px] 2xl:text-xs text-[#8E8E96] whitespace-nowrap">
+                    {isChargeMode ? t.home.chargeTimeToFull : t.battery.remainingRuntime}
+                  </div>
+                  <div className="font-mono tabular-nums text-2xl 2xl:text-3xl font-light text-[#F4F4F6] tracking-tight whitespace-nowrap">
+                    {isChargeMode ? mainChargeText : remainingHoursText}
+                  </div>
+                  <div className="font-mono tabular-nums text-[11px] 2xl:text-xs text-[#8E8E96] whitespace-nowrap">
+                    {isChargeMode
+                      ? subChargeText
+                      : `${t.home.activeContinuous}: ${activeContinuousText}`}
+                  </div>
                 </div>
-                <div className="font-mono tabular-nums text-2xl 2xl:text-3xl font-light text-[#F4F4F6] tracking-tight whitespace-nowrap">
-                  {virtualBatteryPercentText}
-                </div>
-                <div className="font-mono tabular-nums text-[11px] 2xl:text-xs text-[#8E8E96] whitespace-nowrap">
-                  {t.home.hardwareReported}: {displayBatteryPercentText}
+
+                {/* Right Metric: Precision Battery Level */}
+                <div className="sm:border-l sm:border-white/[0.08] sm:pl-4 2xl:pl-8 space-y-1 2xl:space-y-1.5 min-w-0">
+                  <div className="flex items-center gap-1.5 text-[11px] 2xl:text-xs text-[#8E8E96]">
+                    <span className="whitespace-nowrap">{t.battery.precisionBattery}</span>
+                    <HelpTooltip
+                      text={t.battery.help.precisionBattery}
+                      label={t.battery.precisionBattery}
+                    />
+                  </div>
+                  <div className="font-mono tabular-nums text-2xl 2xl:text-3xl font-light text-[#F4F4F6] tracking-tight whitespace-nowrap">
+                    {virtualBatteryPercentText}
+                  </div>
+                  <div className="font-mono tabular-nums text-[11px] 2xl:text-xs text-[#8E8E96] whitespace-nowrap">
+                    {t.home.hardwareReported}: {displayBatteryPercentText}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
 
           {/* Block 2: DPI Control */}
           <div className="space-y-6 xl:space-y-7">
@@ -847,41 +851,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
               data-testid="home-connection-mode-label"
               className="text-xs text-[#8E8E96] font-mono whitespace-nowrap"
             >
-              {(() => {
-                if (connectionMode === 'Bluetooth') {
-                  return t.performance.bluetoothMode;
-                }
-                if (connectionMode === '2.4GHz') {
-                  const maxWirelessHz =
-                    spec.maxPollingHzWireless ||
-                    (spec.wirelessPollingRates.length > 0
-                      ? Math.max(...spec.wirelessPollingRates)
-                      : 1000);
-                  if (maxWirelessHz >= 8000) return t.performance.wireless8kMode;
-                  if (maxWirelessHz >= 4000) {
-                    return lang === 'ja' ? 'ワイヤレス 4K モード' : 'Wireless 4K Mode';
-                  }
-                  if (maxWirelessHz >= 2000) {
-                    return lang === 'ja' ? 'ワイヤレス 2K モード' : 'Wireless 2K Mode';
-                  }
-                  return t.performance.wireless24gMode;
-                }
-                const maxWiredHz =
-                  spec.maxPollingHzWired ??
-                  (spec.wiredPollingRates.length > 0
-                    ? Math.max(...spec.wiredPollingRates)
-                    : 1000);
-                if (maxWiredHz >= 8000) {
-                  return lang === 'ja' ? '有線 / 8K モード' : 'Wired / 8K Mode';
-                }
-                if (maxWiredHz >= 4000) {
-                  return lang === 'ja' ? '有線 / 4K モード' : 'Wired / 4K Mode';
-                }
-                if (maxWiredHz >= 2000) {
-                  return lang === 'ja' ? '有線 / 2K モード' : 'Wired / 2K Mode';
-                }
-                return t.performance.wired1kMode;
-              })()}
+              {connectionMode === 'Bluetooth'
+                ? t.performance.bluetoothMode
+                : connectionMode === '2.4GHz'
+                  ? spec.maxPollingHzWireless >= 2000
+                    ? t.performance.wireless8kMode
+                    : t.performance.wireless24gMode
+                  : t.performance.wired1kMode}
             </span>
           </div>
 

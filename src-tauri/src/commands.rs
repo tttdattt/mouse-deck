@@ -2789,6 +2789,64 @@ pub async fn register_detected_device(
 }
 
 #[tauri::command]
+pub fn is_dev_build() -> bool {
+    cfg!(debug_assertions)
+}
+
+#[tauri::command]
+pub async fn dev_add_all_models_to_collection(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+) -> Result<crate::models::CollectionSnapshot, String> {
+    #[cfg(not(debug_assertions))]
+    {
+        let _ = (app, state);
+        return Err("Developer mode is disabled in release builds".to_string());
+    }
+    #[cfg(debug_assertions)]
+    {
+        let connected = crate::collection::enumerate_all_connected_devices();
+        let now = crate::collection::now_unix_secs();
+        let snapshot = {
+            let mut col = state.collection.lock().map_err(|e| e.to_string())?;
+            for kind in crate::mouse_specs::ALL_SUPPORTED_DEVICE_KINDS {
+                let _ = crate::collection::add_device_manually(&mut col.persisted, kind, now);
+            }
+            crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+            crate::collection::build_snapshot(&col, &connected)
+        };
+        let _ = app.emit("collection-updated", &snapshot);
+        Ok(snapshot)
+    }
+}
+
+#[tauri::command]
+pub async fn dev_reset_collection(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+) -> Result<crate::models::CollectionSnapshot, String> {
+    #[cfg(not(debug_assertions))]
+    {
+        let _ = (app, state);
+        return Err("Developer mode is disabled in release builds".to_string());
+    }
+    #[cfg(debug_assertions)]
+    {
+        let connected = crate::collection::enumerate_all_connected_devices();
+        let snapshot = {
+            let mut col = state.collection.lock().map_err(|e| e.to_string())?;
+            col.persisted.devices.clear();
+            col.persisted.active_device_kind = None;
+            col.persisted.in_collection_view = true;
+            crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+            crate::collection::build_snapshot(&col, &connected)
+        };
+        let _ = app.emit("collection-updated", &snapshot);
+        Ok(snapshot)
+    }
+}
+
+#[tauri::command]
 pub async fn get_device_spec(
     state: State<'_, AppState>,
     device_kind: Option<String>,

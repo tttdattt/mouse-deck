@@ -370,6 +370,23 @@ export interface BmsBandInfo {
   active: boolean;
 }
 
+export interface BmsDailySummary {
+  date: string;            // 'YYYY-MM-DD'
+  usageSeconds: number;
+  batteryDrainPct: number;
+}
+
+export type BmsDailyHistoryItem = BmsDailySummary;
+
+export interface BmsEstimateBasis {
+  pollingHz: number;
+  modeLabel: string;       // 'Standard' | 'Hyper' | '20K FPS'
+  officialMaxHours1000hz: number | null;
+  expectedHoursAtCurrentHz: number | null;
+  activeDutyPct: number;   // 0..100
+  calibrationTier: string; // 'empirical' | 'spec_baseline'
+}
+
 export interface BmsUsageSnapshot {
   accuracyPct?: number;      // 現在の推定精度 0..100 (%)
   dPred: number;             // 予測稼働率 (0.0..1.0)
@@ -392,6 +409,10 @@ export interface BmsUsageSnapshot {
   logDir: string;
   currentDate: string;       // 'YYYY-MM-DD'
   bands: BmsBandInfo[];
+  weeklyHistory?: BmsDailySummary[];
+  chargeCycles?: number;
+  lastFullChargeAt?: string | null;
+  estimateBasis?: BmsEstimateBasis | null;
 }
 
 export interface MouseHubState {
@@ -411,6 +432,35 @@ export interface ColorPresetItem {
   autoDetected?: boolean;
   officialName?: string;
   eid?: number | null;
+}
+
+export interface ModelEditionPreset {
+  id: string;
+  label: string;
+  officialName?: string;
+  eid?: number | null;
+  isCollab: boolean;
+  hasColorVariants: boolean;
+  colors: ColorPresetItem[];
+}
+
+export interface ModelPresetsTree {
+  editions: ModelEditionPreset[];
+}
+
+export type AnnouncementCategory = 'upcoming_update' | 'upcoming_device' | 'changelog';
+
+export interface AnnouncementItem {
+  id: string;
+  category: AnnouncementCategory;
+  titleJa: string;
+  titleEn: string;
+  bodyJa: string;
+  bodyEn: string;
+  pinned: boolean;
+  publishedAt: string;
+  updatedAt?: string | null;
+  linkUrl?: string | null;
 }
 
 export interface CollectionDeviceView {

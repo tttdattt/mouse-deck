@@ -606,10 +606,16 @@ pub fn build_snapshot(
             } else {
                 entry.last_connection_mode
             };
-            let battery_percent = live
-                .map(|l| l.battery_percent)
-                .or(entry.last_battery_percent);
-            let is_charging = if online {
+            let wired_only = spec.is_wired_only();
+            let battery_percent = if wired_only {
+                None
+            } else {
+                live.map(|l| l.battery_percent)
+                    .or(entry.last_battery_percent)
+            };
+            let is_charging = if wired_only {
+                false
+            } else if online {
                 live.map(|l| l.is_charging).unwrap_or(entry.last_is_charging)
             } else {
                 false

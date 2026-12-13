@@ -12,6 +12,7 @@ import {
 } from '../types/mouse';
 import {
   getPollingRatesForConnection,
+  isWiredOnlySpec,
   mouseApi,
   resolveDeviceSpec,
 } from '../services/mouseApi';
@@ -105,6 +106,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
 
   const spec = resolveDeviceSpec(telemetry, deviceSpec);
   const supportsModeTile = spec.supportsHyperMode;
+  const supportsBatteryTile = !isWiredOnlySpec(spec);
   const safeStageIdx = Math.min(
     Math.max(0, profile.activeStageIndex),
     Math.max(0, profile.stageCount - 1)
@@ -163,10 +165,12 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
 
   const effectiveTiles = useMemo(
     () =>
-      !supportsModeTile
-        ? overlay.tiles.map((tile) => (tile.id === 'mode' ? { ...tile, enabled: false } : tile))
-        : overlay.tiles,
-    [supportsModeTile, overlay.tiles]
+      overlay.tiles.map((tile) => {
+        if (!supportsModeTile && tile.id === 'mode') return { ...tile, enabled: false };
+        if (!supportsBatteryTile && tile.id === 'battery') return { ...tile, enabled: false };
+        return tile;
+      }),
+    [supportsModeTile, supportsBatteryTile, overlay.tiles]
   );
   const enabledTiles = effectiveTiles.filter((tile) => tile.enabled);
   const tightBounds = getEnabledTilesBounds(effectiveTiles);

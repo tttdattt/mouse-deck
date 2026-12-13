@@ -148,6 +148,12 @@ export interface Translations {
       selectedBadge: string;
       resetToDefault: string;
       close: string;
+      editionSectionLabel: string;
+      colorSectionLabel: string;
+      hardwareLockedBadge: string;
+      hardwareLockedHint: string;
+      singleColorHint: string;
+      applyBtn: string;
     };
     switchDialog: {
       kicker: string;
@@ -155,6 +161,30 @@ export interface Translations {
       body: (name: string) => string;
       confirm: string;
       cancel: string;
+      specSensor: string;
+      specWeight: string;
+      specMaxPolling: string;
+    };
+    devAddAllModelsBtn: string;
+    devResetBtn: string;
+    exportBtn: string;
+    exportDialog: {
+      kicker: string;
+      title: string;
+      templateLabel: string;
+      templateX: string;
+      templateSquare: string;
+      templateStory: string;
+      themeLabel: string;
+      themeDark: string;
+      themeMinimal: string;
+      previewLabel: string;
+      totalDevices: (count: number) => string;
+      downloadBtn: string;
+      copyBtn: string;
+      copiedBtn: string;
+      copyFailed: string;
+      emptyNotice: string;
     };
     offlineDialog: {
       kicker: string;
@@ -274,11 +304,11 @@ export interface Translations {
       '1min': string;
       '5min': string;
       '10min': string;
-      '15min'?: string;
-      '20min'?: string;
-      '25min'?: string;
+      '15min': string;
+      '20min': string;
+      '25min': string;
       '30min': string;
-      Off?: string;
+      Off: string;
     };
     sensorSectionKicker: string;
     sensorSectionTitle: string;
@@ -368,6 +398,33 @@ export interface Translations {
     lowBatteryThreshold: string;
     lowBatteryThresholdAria: string;
     fullBatteryNotify: string;
+    estimateBasisTitle: string;
+    estimateBasisSummary: (params: {
+      pollingHz: string;
+      modeLabel: string;
+      expectedHours: string;
+      official1k: string;
+      dutyPct: string;
+    }) => string;
+    estimateBasisPollingMode: string;
+    estimateBasisOfficial1k: string;
+    estimateBasisExpectedAtHz: string;
+    estimateBasisActiveDuty: string;
+    weeklyTitle: string;
+    weeklyModeUsage: string;
+    weeklyModeDrain: string;
+    weeklyNoData: string;
+    weeklyTotalUsage: string;
+    weeklyTotalDrain: string;
+    weeklyTooltipUsage: (value: string) => string;
+    weeklyTooltipDrain: (value: string) => string;
+    chargeHistoryTitle: string;
+    chargeCyclesLabel: string;
+    chargeCyclesUnit: string;
+    lastFullChargeLabel: string;
+    unrecorded: string;
+    changeLogFolderLink: string;
+    logFolderUpdated: string;
     help: {
       virtualBms: string;
       confidenceLow: string;
@@ -645,6 +702,8 @@ export interface Translations {
     supportCopyDiscordAria: string;
     supportEmailLabel: string;
     supportOpenContactBtn: string;
+    supportLogFolderLabel: string;
+    supportLogFolderBtn: string;
     factoryResetTitle: string;
     factoryResetButton: string;
     accordionOpen: string;
@@ -949,6 +1008,7 @@ export interface Translations {
     smartScreenSteps: string;
     smartScreenNote: string;
     footerAbout: string;
+    footerAboutLinkLabel: string;
     footerAboutLinkAria: string;
     footerContact: string;
     footerTerms: string;
@@ -959,6 +1019,24 @@ export interface Translations {
     copyBtn: string;
     copiedBtn: string;
     copyDiscordAria: string;
+  };
+  announcements: {
+    sectionKicker: string;
+    sectionTitle: string;
+    modalTitle: string;
+    bellAria: (unread: number) => string;
+    unreadBadgeAria: (unread: number) => string;
+    pinnedLabel: string;
+    filterAll: string;
+    categories: {
+      upcoming_update: string;
+      upcoming_device: string;
+      changelog: string;
+    };
+    emptyAll: string;
+    emptyCategory: string;
+    openLink: string;
+    closeBtn: string;
   };
   webDevices: {
     backToHome: string;
@@ -1385,13 +1463,19 @@ export const translations: Record<Language, Translations> = {
         confirm: '戻る',
       },
       colorPresetDialog: {
-        kicker: '公式カラー・コラボ',
-        subtitle: 'このマウスのカラーバリエーションやコラボモデルの画像を選択できます。',
-        searchPlaceholder: 'カラー・コラボ名で検索...',
-        noMatches: '該当するカラー・コラボが見つかりません',
+        kicker: 'エディション・カラー選択',
+        subtitle: 'モデル固有のエディションとカラーバリエーションを選択できます。',
+        searchPlaceholder: 'カラー名で検索...',
+        noMatches: '該当するカラーが見つかりません',
         selectedBadge: '選択中',
         resetToDefault: '初期状態に戻す',
         close: '閉じる',
+        editionSectionLabel: 'エディション',
+        colorSectionLabel: 'カラーバリエーション',
+        hardwareLockedBadge: '自動判別済み',
+        hardwareLockedHint: '接続中の実機 ID からエディションが自動判別されているため固定されています。',
+        singleColorHint: 'このエディションは専用カラー 1 種のみです。',
+        applyBtn: '適用する',
       },
       switchDialog: {
         kicker: 'デバイス選択',
@@ -1399,6 +1483,30 @@ export const translations: Record<Language, Translations> = {
         body: (name) => `${name} の設定画面を開きます。`,
         confirm: '使う',
         cancel: 'キャンセル',
+        specSensor: 'センサー',
+        specWeight: '重量',
+        specMaxPolling: '最大ポーリング',
+      },
+      devAddAllModelsBtn: '全モデル追加',
+      devResetBtn: 'リセット',
+      exportBtn: '画像を書き出す',
+      exportDialog: {
+        kicker: 'COLLECTION EXPORT',
+        title: 'コレクション画像を書き出す',
+        templateLabel: 'レイアウトサイズ',
+        templateX: 'X (1200×675)',
+        templateSquare: '正方形 (1080×1080)',
+        templateStory: '縦長 (1080×1920)',
+        themeLabel: '背景テーマ',
+        themeDark: 'ダーク',
+        themeMinimal: 'ミニマル',
+        previewLabel: 'プレビュー',
+        totalDevices: (count) => `登録マウス ${count} 台`,
+        downloadBtn: 'PNG をダウンロード',
+        copyBtn: 'クリップボードにコピー',
+        copiedBtn: 'コピーしました',
+        copyFailed: 'コピーに失敗しました（PNG ダウンロードをご利用ください）',
+        emptyNotice: 'コレクションにマウスが登録されていません。',
       },
       offlineDialog: {
         kicker: 'オフラインデバイス',
@@ -1649,6 +1757,28 @@ export const translations: Record<Language, Translations> = {
       lowBatteryThreshold: '通知しきい値',
       lowBatteryThresholdAria: '通知しきい値パーセント',
       fullBatteryNotify: '充電完了時の Windows 通知',
+      estimateBasisTitle: '推定の根拠',
+      estimateBasisSummary: ({ pollingHz, modeLabel, expectedHours, official1k, dutyPct }) =>
+        `${pollingHz} · ${modeLabel}（1000Hz 公称 ${official1k} → 現在設定目安 ${expectedHours} · 稼働率 ${dutyPct}）`,
+      estimateBasisPollingMode: '現在の設定',
+      estimateBasisOfficial1k: '公称最大 (1K)',
+      estimateBasisExpectedAtHz: '現在設定の目安',
+      estimateBasisActiveDuty: 'アクティブ稼働率',
+      weeklyTitle: '過去 7 日間の使用・消費',
+      weeklyModeUsage: '使用時間',
+      weeklyModeDrain: '消費量 (%)',
+      weeklyNoData: '直近 7 日間の履歴データはまだありません',
+      weeklyTotalUsage: '7日間合計使用',
+      weeklyTotalDrain: '7日間合計消費',
+      weeklyTooltipUsage: (value) => `使用時間: ${value}`,
+      weeklyTooltipDrain: (value) => `消費量: -${value}`,
+      chargeHistoryTitle: '充電サイクルと満充電履歴',
+      chargeCyclesLabel: '充電サイクル',
+      chargeCyclesUnit: '回',
+      lastFullChargeLabel: '最終満充電',
+      unrecorded: '--',
+      changeLogFolderLink: 'ログ保存フォルダを変更',
+      logFolderUpdated: '保存先フォルダを変更しました',
       help: {
         virtualBms:
           'マウスの実使用データと本体からのバッテリー情報を組み合わせて学習し、残り駆動時間・精密残量・消費状況をリアルタイムに解析する仮想バッテリー管理システムです。',
@@ -1992,6 +2122,8 @@ export const translations: Record<Language, Translations> = {
       supportCopyDiscordAria: 'Discord ID をコピー',
       supportEmailLabel: 'メールでお問い合わせ',
       supportOpenContactBtn: 'お問い合わせを開く',
+      supportLogFolderLabel: 'バッテリーログ保存先',
+      supportLogFolderBtn: 'フォルダを変更',
       factoryResetTitle: '工場出荷時リセット',
       factoryResetButton: '初期化を実行',
       accordionOpen: '詳細設定を開く',
@@ -2182,7 +2314,7 @@ export const translations: Record<Language, Translations> = {
         bmsNav: 'バッテリー診断',
         bmsTitle: 'Virtual BMS・バッテリー診断',
         bmsLead: (bmsTier) =>
-          `${bmsTier} を搭載。ホームタブ上部のバッテリー概要で残り時間と精密残量をすぐ確認でき、バッテリータブでは消費電流・今日の使用時間と消費量・使用状況ログまで詳しく確認できます。`,
+          `${bmsTier} を搭載。ホームタブ上部のバッテリー概要で残り時間と精密残量をすぐ確認でき、バッテリータブでは消費電流・寿命・使用状況ログまで詳しく確認できます。`,
         bmsPrecisionHeading: '精密バッテリー残量と本体表示の違い',
         bmsPrecisionTag: (bmsTier) => `${bmsTier} · ホーム ＆ バッテリー`,
         bmsPrecisionBody: (bmsTier) =>
@@ -2339,7 +2471,7 @@ export const translations: Record<Language, Translations> = {
           id: 'bms',
           tag: 'BATTERY',
           title: 'あと何時間使えるかを高精度に予測',
-          body: '普段の使い方をもとに、残り使用時間・充電完了までの目安・今日の使用時間と消費量までリアルタイムに表示。試合の途中で電池切れになる不安をなくします。',
+          body: '普段の使い方をもとに、残り使用時間・充電完了までの目安・バッテリーの劣化具合までリアルタイムに表示。試合の途中で電池切れになる不安をなくします。',
         },
         {
           id: 'overlay',
@@ -2367,6 +2499,7 @@ export const translations: Record<Language, Translations> = {
       smartScreenNote:
         '初回起動時に Windows の保護警告が出た場合は「詳細情報」→「実行」から起動してください。',
       footerAbout: '趣味で AI を活用しながら開発している個人オープンソースプロジェクトです。',
+      footerAboutLinkLabel: 'MOUSE DECK について',
       footerAboutLinkAria: 'MOUSE DECK について（開発者紹介・作った経緯）を見る',
       footerContact: 'お問い合わせ',
       footerTerms: '利用規約',
@@ -2377,6 +2510,25 @@ export const translations: Record<Language, Translations> = {
       copyBtn: 'コピー',
       copiedBtn: 'コピーしました',
       copyDiscordAria: 'Discord ID をコピー',
+    },
+    announcements: {
+      sectionKicker: 'ANNOUNCEMENTS',
+      sectionTitle: 'お知らせ・更新情報',
+      modalTitle: 'お知らせ',
+      bellAria: (unread) =>
+        unread > 0 ? `お知らせを開く（未読 ${unread} 件）` : 'お知らせを開く',
+      unreadBadgeAria: (unread) => `未読 ${unread} 件`,
+      pinnedLabel: '固定',
+      filterAll: 'すべて',
+      categories: {
+        upcoming_update: 'アップデート予定',
+        upcoming_device: '追加デバイス予定',
+        changelog: '更新履歴',
+      },
+      emptyAll: '現在お知らせはありません。',
+      emptyCategory: 'このカテゴリのお知らせはありません。',
+      openLink: '詳細を見る',
+      closeBtn: '閉じる',
     },
     webDevices: {
       backToHome: 'トップへ戻る',
@@ -2883,13 +3035,19 @@ export const translations: Record<Language, Translations> = {
         confirm: 'Return',
       },
       colorPresetDialog: {
-        kicker: 'Official Colors & Editions',
-        subtitle: 'Select an official color variant or collaboration edition image for this mouse.',
-        searchPlaceholder: 'Search color or edition...',
-        noMatches: 'No matching colors or editions found',
+        kicker: 'Edition & Color',
+        subtitle: 'Select the edition and color variant for this mouse.',
+        searchPlaceholder: 'Search color...',
+        noMatches: 'No matching colors found',
         selectedBadge: 'Selected',
         resetToDefault: 'Reset to Default',
         close: 'Close',
+        editionSectionLabel: 'Edition',
+        colorSectionLabel: 'Color Variant',
+        hardwareLockedBadge: 'Auto-Detected',
+        hardwareLockedHint: 'Edition is locked because it was automatically detected from the hardware ID.',
+        singleColorHint: 'This edition has a single dedicated colorway.',
+        applyBtn: 'Apply',
       },
       switchDialog: {
         kicker: 'Select Device',
@@ -2897,6 +3055,30 @@ export const translations: Record<Language, Translations> = {
         body: (name) => `Open settings for ${name}.`,
         confirm: 'Use',
         cancel: 'Cancel',
+        specSensor: 'Sensor',
+        specWeight: 'Weight',
+        specMaxPolling: 'Max Polling',
+      },
+      devAddAllModelsBtn: 'Add All Models',
+      devResetBtn: 'Reset',
+      exportBtn: 'Export Image',
+      exportDialog: {
+        kicker: 'COLLECTION EXPORT',
+        title: 'Export Collection Image',
+        templateLabel: 'Template Size',
+        templateX: 'X (1200×675)',
+        templateSquare: 'Square (1080×1080)',
+        templateStory: 'Story (1080×1920)',
+        themeLabel: 'Background Theme',
+        themeDark: 'Dark',
+        themeMinimal: 'Minimal',
+        previewLabel: 'Preview',
+        totalDevices: (count) => `${count} ${count === 1 ? 'Mouse' : 'Mice'}`,
+        downloadBtn: 'Download PNG',
+        copyBtn: 'Copy to Clipboard',
+        copiedBtn: 'Copied',
+        copyFailed: 'Copy failed — please use Download PNG instead.',
+        emptyNotice: 'No mice are registered in your collection yet.',
       },
       offlineDialog: {
         kicker: 'Offline Device',
@@ -3147,6 +3329,28 @@ export const translations: Record<Language, Translations> = {
       lowBatteryThreshold: 'Alert Threshold',
       lowBatteryThresholdAria: 'Low battery alert threshold percentage',
       fullBatteryNotify: 'Full Charge Windows Notification',
+      estimateBasisTitle: 'Estimate Basis',
+      estimateBasisSummary: ({ pollingHz, modeLabel, expectedHours, official1k, dutyPct }) =>
+        `${pollingHz} · ${modeLabel} (1K rated ${official1k} → Est. at current Hz ${expectedHours} · Active duty ${dutyPct})`,
+      estimateBasisPollingMode: 'Active Mode',
+      estimateBasisOfficial1k: 'Rated Max (1K)',
+      estimateBasisExpectedAtHz: 'Expected at Current Hz',
+      estimateBasisActiveDuty: 'Active Duty',
+      weeklyTitle: 'Last 7 Days Usage & Drain',
+      weeklyModeUsage: 'Usage Time',
+      weeklyModeDrain: 'Drain (%)',
+      weeklyNoData: 'No daily history recorded in the last 7 days yet.',
+      weeklyTotalUsage: '7-Day Usage',
+      weeklyTotalDrain: '7-Day Drain',
+      weeklyTooltipUsage: (value) => `Usage: ${value}`,
+      weeklyTooltipDrain: (value) => `Drain: -${value}`,
+      chargeHistoryTitle: 'Charge Cycles & Last Full Charge',
+      chargeCyclesLabel: 'Charge Cycles',
+      chargeCyclesUnit: 'cycles',
+      lastFullChargeLabel: 'Last Full Charge',
+      unrecorded: '--',
+      changeLogFolderLink: 'Change log folder',
+      logFolderUpdated: 'Log directory updated',
       help: {
         virtualBms:
           'Virtual Battery Management System that combines real mouse activity with hardware battery telemetry to estimate runtime, precision SoC, and power usage in real time.',
@@ -3489,6 +3693,8 @@ export const translations: Record<Language, Translations> = {
       supportCopyDiscordAria: 'Copy Discord ID',
       supportEmailLabel: 'Email Inquiry',
       supportOpenContactBtn: 'Open Contact Form',
+      supportLogFolderLabel: 'Battery Log Directory',
+      supportLogFolderBtn: 'Change Folder',
       factoryResetTitle: 'Factory Reset',
       factoryResetButton: 'Factory Reset',
       accordionOpen: 'Open Details',
@@ -3679,7 +3885,7 @@ export const translations: Record<Language, Translations> = {
         bmsNav: 'Virtual BMS',
         bmsTitle: 'Virtual BMS & Battery Diagnostics',
         bmsLead: (bmsTier) =>
-          `Powered by ${bmsTier}. Monitor remaining runtime and precision battery level right at the top of Home, or open Battery for power draw, today's usage and drain, and usage telemetry.`,
+          `Powered by ${bmsTier}. Monitor remaining runtime and precision battery level right at the top of Home, or open Battery for power draw, health, and usage telemetry.`,
         bmsPrecisionHeading: 'Precision Battery Level vs. Hardware %',
         bmsPrecisionTag: (bmsTier) => `${bmsTier} · Home & Battery`,
         bmsPrecisionBody: (bmsTier) =>
@@ -3837,7 +4043,7 @@ export const translations: Record<Language, Translations> = {
           id: 'bms',
           tag: 'BATTERY',
           title: 'Accurate Remaining Battery Time',
-          body: 'Learns from your actual usage to estimate remaining hours, time until full charge, and today’s usage time and battery drain in real time—no more mid-match battery surprises.',
+          body: 'Learns from your actual usage to estimate remaining hours, time until full charge, and long-term battery health in real time—no more mid-match battery surprises.',
         },
         {
           id: 'overlay',
@@ -3865,6 +4071,7 @@ export const translations: Record<Language, Translations> = {
       smartScreenNote:
         'If Windows Defender SmartScreen appears on first launch, click "More info" → "Run anyway".',
       footerAbout: 'An independent open-source project built as a hobby with AI.',
+      footerAboutLinkLabel: 'About',
       footerAboutLinkAria: 'About MOUSE DECK',
       footerContact: 'Contact',
       footerTerms: 'Terms of Use',
@@ -3875,6 +4082,25 @@ export const translations: Record<Language, Translations> = {
       copyBtn: 'Copy',
       copiedBtn: 'Copied',
       copyDiscordAria: 'Copy Discord ID',
+    },
+    announcements: {
+      sectionKicker: 'ANNOUNCEMENTS',
+      sectionTitle: 'News & Updates',
+      modalTitle: 'Announcements',
+      bellAria: (unread) =>
+        unread > 0 ? `Open announcements (${unread} unread)` : 'Open announcements',
+      unreadBadgeAria: (unread) => `${unread} unread`,
+      pinnedLabel: 'Pinned',
+      filterAll: 'All',
+      categories: {
+        upcoming_update: 'Upcoming Updates',
+        upcoming_device: 'Upcoming Devices',
+        changelog: 'Changelog',
+      },
+      emptyAll: 'No announcements at the moment.',
+      emptyCategory: 'No announcements in this category.',
+      openLink: 'Learn more',
+      closeBtn: 'Close',
     },
     webDevices: {
       backToHome: 'Back',

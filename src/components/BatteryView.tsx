@@ -1,17 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { FolderOpen } from 'lucide-react';
 import {
+  BmsDailyHistoryItem,
   BmsUsageSnapshot,
   DeviceSettings,
   MouseSpec,
   MouseTelemetry,
 } from '../types/mouse';
 import { mouseApi, resolveDeviceSpec } from '../services/mouseApi';
-import {
-  formatChargeMinutes,
-  formatDurationHms,
-  formatRemainingHours,
-} from '../utils/formatTime';
+import { formatChargeMinutes, formatRemainingHours } from '../utils/formatTime';
 import { useI18n } from '../i18n';
 import { HelpTooltip } from './HelpTooltip';
 
@@ -22,6 +20,8 @@ interface BatteryViewProps {
   onUpdateSettings: (patch: Partial<DeviceSettings>) => void;
 }
 
+type WeeklyChartMetric = 'usage' | 'drain';
+
 export const BatteryView: React.FC<BatteryViewProps> = ({
   telemetry,
   deviceSpec,
@@ -30,9 +30,11 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
 }) => {
   const { lang, t } = useI18n();
   const [snapshot, setSnapshot] = useState<BmsUsageSnapshot | null>(null);
+  const [weeklyMetric, setWeeklyMetric] = useState<WeeklyChartMetric>('usage');
+  const [hoveredDayIdx, setHoveredDayIdx] = useState<number | null>(null);
+  const [logDirChangedToast, setLogDirChangedToast] = useState(false);
+
   const spec = resolveDeviceSpec(telemetry, deviceSpec);
-  const supportsHighPolling = spec.maxPollingHzWireless > 1000;
-  const supportsHyperMode = spec.supportsHyperMode;
 
   useEffect(() => {
     let mounted = true;
@@ -64,6 +66,8 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
       const newDir = await mouseApi.selectBmsLogDir();
       if (newDir) {
         setSnapshot((prev) => (prev ? { ...prev, logDir: newDir } : prev));
+        setLogDirChangedToast(true);
+        window.setTimeout(() => setLogDirChangedToast(false), 2400);
         const latest = await mouseApi.getBmsUsageSnapshot();
         if (latest) {
           setSnapshot(latest);
@@ -77,12 +81,62 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
   const isFiniteNum = (v: number | null | undefined): v is number =>
     typeof v === 'number' && Number.isFinite(v);
 
+  const formatDurationShort = (seconds: number | null | undefined): string => {
+    if (!isFiniteNum(seconds) || seconds < 0) return '--';
+    const totalMins = Math.floor(seconds / 60);
+    if (totalMins >= 60) {
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      return lang === 'ja' ? `${hrs}時間 ${mins}分` : `${hrs}h ${mins}m`;
+    }
+    return lang === 'ja' ? `${totalMins}分` : `${totalMins}m`;
+  };
+
+  const formatHzShort = (hz: number | null | undefined): string => {
+    if (!isFiniteNum(hz) || hz <= 0) return '--';
+    if (hz >= 1000) {
+      const k = hz / 1000;
+      return Number.isInteger(k) ? `${k}K Hz` : `${hz} Hz`;
+    }
+    return `${hz} Hz`;
+  };
+
+  const formatShortDateLabel = (dateStr: string): string => {
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const month = Number(parts[1]);
+      const day = Number(parts[2]);
+      if (Number.isFinite(month) && Number.isFinite(day)) {
+        return `${month}/${day}`;
+      }
+    }
+    return dateStr;
+  };
+
+  const formatLastFullCharge = (iso: string | null | undefined): string => {
+    if (!iso || typeof iso !== 'string' || iso.trim().length === 0) {
+      return t.battery.unrecorded;
+    }
+    const parsed = new Date(iso);
+    if (Number.isNaN(parsed.getTime())) {
+      return iso;
+    }
+    try {
+      return new Intl.DateTimeFormat(lang === 'ja' ? 'ja-JP' : 'en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(parsed);
+    } catch {
+      return `${parsed.getMonth() + 1}/${parsed.getDate()}`;
+    }
+  };
+
   const remainingHoursText = isFiniteNum(telemetry.remainingHours)
     ? formatRemainingHours(telemetry.remainingHours, { spaced: true, lang })
     : t.common.measuring;
-  const rawPredictedHoursText = isFiniteNum(telemetry.remainingHoursActive)
-    ? formatRemainingHours(telemetry.remainingHoursActive, { spaced: true, lang })
-    : '--';
+
   const hasRawBatteryPercent = isFiniteNum(telemetry.batteryPercent);
   const displayBatteryPercentText = hasRawBatteryPercent
     ? `${telemetry.batteryPercent}%`
@@ -105,29 +159,8 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
   const virtualBatteryPercentText = isFiniteNum(virtualBatteryPercent)
     ? `${virtualBatteryPercent.toFixed(2)}%`
     : '--%';
-  const currentDrawMaText = isFiniteNum(telemetry.currentDrawMa)
-    ? `${telemetry.currentDrawMa.toFixed(2)} mA`
-    : '--';
-  const rawSensorPowerState =
-    typeof telemetry.sensorPowerState === 'string' && telemetry.sensorPowerState.trim().length > 0
-      ? telemetry.sensorPowerState.trim()
-      : '';
-  const sensorPowerStateText = rawSensorPowerState
-    ? !supportsHighPolling && !supportsHyperMode
-      ? rawSensorPowerState.replace(/\s*(8K|20K|HYPER|·)+/gi, '').trim() || '--'
-      : rawSensorPowerState
-    : '--';
-  const formatTodayUsage = (seconds: number | null | undefined): string => {
-    if (!isFiniteNum(seconds) || seconds < 0) return '--';
-    const totalMins = Math.floor(seconds / 60);
-    if (totalMins >= 60) {
-      const hrs = Math.floor(totalMins / 60);
-      const mins = totalMins % 60;
-      return lang === 'ja' ? `${hrs}時間 ${mins}分` : `${hrs}h ${mins}m`;
-    }
-    return lang === 'ja' ? `${totalMins}分` : `${totalMins}m`;
-  };
-  const todayUsageText = formatTodayUsage(telemetry.todayUsageSeconds);
+
+  const todayUsageText = formatDurationShort(telemetry.todayUsageSeconds);
   const todayDrainValueText =
     !isFiniteNum(telemetry.todayBatteryDrainPct) || telemetry.todayBatteryDrainPct < 0
       ? '--'
@@ -136,95 +169,87 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
         ? '0%'
         : `-${telemetry.todayBatteryDrainPct.toFixed(1)}%`;
   const todayDrainText = t.battery.todayDrain(todayDrainValueText);
-  const bmsConfidence = telemetry.bmsConfidence;
 
+  const bmsConfidence = telemetry.bmsConfidence;
   const confidenceMeta =
     bmsConfidence === 'Low'
       ? {
           colorHex: '#EF4444',
           label: t.battery.confidence.Low,
-          help: t.battery.help.confidenceLow,
         }
       : bmsConfidence === 'Calibrating'
         ? {
             colorHex: '#22C55E',
             label: t.battery.confidence.Calibrating,
-            help: t.battery.help.confidenceCalibrating,
           }
         : bmsConfidence === 'Locked'
           ? {
               colorHex: '#22C55E',
               label: t.battery.confidence.Locked,
-              help: t.battery.help.confidenceLocked,
             }
           : {
               colorHex: '#8E8E96',
               label: t.battery.confidence.Unknown,
-              help: t.battery.help.confidenceUnknown,
             };
 
   const clampedAccuracyPct = isFiniteNum(snapshot?.accuracyPct)
     ? Math.min(100, Math.max(0, Math.round(snapshot!.accuracyPct!)))
     : null;
-
-  const dPredPct = isFiniteNum(snapshot?.dPred) ? Math.round(snapshot!.dPred * 100) : null;
-  const dShortPct = isFiniteNum(snapshot?.dShort) ? Math.round(snapshot!.dShort * 100) : null;
-  const dLongPct = isFiniteNum(snapshot?.dLong) ? Math.round(snapshot!.dLong * 100) : null;
-  const fSleepPct = isFiniteNum(snapshot?.fSleep) ? Math.round(snapshot!.fSleep * 100) : null;
-  const iEwmaMaText = isFiniteNum(snapshot?.iEwmaMa)
-    ? `${snapshot!.iEwmaMa.toFixed(2)} mA`
-    : '--';
   const unplugGuardRemSec = isFiniteNum(snapshot?.unplugGuardRemSec)
     ? snapshot!.unplugGuardRemSec
     : 0;
 
-  const liveActiveSecText = isFiniteNum(snapshot?.cumActiveSec)
-    ? formatDurationHms(snapshot!.cumActiveSec, lang)
-    : '--';
-  const livePktsText = isFiniteNum(snapshot?.cumPkts)
-    ? `${snapshot!.cumPkts.toLocaleString()} pkts`
-    : '--';
-  const liveL1CountsText = isFiniteNum(snapshot?.cumL1Counts)
-    ? snapshot!.cumL1Counts.toLocaleString()
-    : '--';
-  const liveClicksText = isFiniteNum(snapshot?.cumClicks)
-    ? snapshot!.cumClicks.toLocaleString()
-    : '--';
-  const liveScrollsText = isFiniteNum(snapshot?.cumScrolls)
-    ? snapshot!.cumScrolls.toLocaleString()
-    : '--';
-  const idleGapSecText = isFiniteNum(snapshot?.idleGapSec)
-    ? `${snapshot!.idleGapSec.toFixed(1)}${lang === 'ja' ? ' 秒' : 's'}`
-    : '--';
-  const activeDpiText = isFiniteNum(snapshot?.activeDpi) ? String(snapshot!.activeDpi) : '--';
-  const pollingRateSummaryText =
-    snapshot && isFiniteNum(snapshot.cfgHz)
-      ? supportsHyperMode
-        ? `${snapshot.cfgHz} Hz · ${
-            snapshot.fps20k && spec.supports20kFps
-              ? t.battery.pollingModeTag.fps20k
-              : snapshot.hyperMode
-                ? t.battery.pollingModeTag.hyper
-                : t.battery.pollingModeTag.normal
-          }`
-        : `${snapshot.cfgHz} Hz`
-      : '--';
+  // Estimate basis derivation
+  const basis = snapshot?.estimateBasis;
+  const basisPollingHz = basis?.pollingHz ?? snapshot?.cfgHz ?? null;
+  const basisModeLabel =
+    basis?.modeLabel ||
+    (snapshot?.fps20k && spec.supports20kFps
+      ? t.battery.pollingModeTag.fps20k
+      : snapshot?.hyperMode && spec.supportsHyperMode
+        ? t.battery.pollingModeTag.hyper
+        : t.battery.pollingModeTag.normal);
+  const basisOfficial1k = basis?.officialMaxHours1000hz ?? spec.officialMaxHours1000Hz ?? null;
+  const basisExpectedAtHz = basis?.expectedHoursAtCurrentHz ?? null;
+  const basisActiveDutyPct =
+    basis?.activeDutyPct ?? (isFiniteNum(snapshot?.dPred) ? Math.round(snapshot!.dPred * 100) : null);
 
-  const currentLogFileText = snapshot?.currentDate
-    ? `bms_ticks_${snapshot.currentDate}.csv`
-    : '--';
-  const logDirText = snapshot?.logDir || '--';
-  const rawBands = snapshot?.bands ?? [];
-  const bands = rawBands.filter((b) => {
-    if (b.key === 'LowHzComp') return supportsHyperMode;
-    if (b.key === 'HighHzStd') return supportsHighPolling;
-    if (b.key === 'HighHzComp') return supportsHighPolling && supportsHyperMode;
-    return true;
-  });
+  // Weekly history chart data (last 7 days)
+  const weeklyHistory: BmsDailyHistoryItem[] = Array.isArray(snapshot?.weeklyHistory)
+    ? snapshot!.weeklyHistory.slice(-7)
+    : [];
+  const totalWeeklyUsageSec = weeklyHistory.reduce(
+    (sum, item) => sum + (isFiniteNum(item.usageSeconds) ? Math.max(0, item.usageSeconds) : 0),
+    0
+  );
+  const totalWeeklyDrainPct = weeklyHistory.reduce(
+    (sum, item) => sum + (isFiniteNum(item.batteryDrainPct) ? Math.max(0, item.batteryDrainPct) : 0),
+    0
+  );
+  const maxWeeklyValue = weeklyHistory.reduce((maxVal, item) => {
+    const val =
+      weeklyMetric === 'usage'
+        ? Math.max(0, item.usageSeconds || 0)
+        : Math.max(0, item.batteryDrainPct || 0);
+    return Math.max(maxVal, val);
+  }, 0);
+
+  // Charge cycles & last full charge
+  const chargeCyclesValue =
+    isFiniteNum(snapshot?.chargeCycles) && snapshot!.chargeCycles >= 0
+      ? snapshot!.chargeCycles
+      : isFiniteNum(telemetry.equivalentCycles) && telemetry.equivalentCycles >= 0
+        ? telemetry.equivalentCycles
+        : null;
+  const chargeCyclesText =
+    chargeCyclesValue !== null
+      ? `${chargeCyclesValue.toFixed(1)} ${t.battery.chargeCyclesUnit}`
+      : t.battery.unrecorded;
+  const lastFullChargeText = formatLastFullCharge(snapshot?.lastFullChargeAt);
 
   return (
     <section className="py-10 xl:py-12 space-y-14 xl:space-y-16">
-      {/* セクション1：バッテリー診断 (Virtual BMS) */}
+      {/* Section 1: Battery Diagnostics (Virtual BMS) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-start">
         <div className="lg:col-span-4 xl:col-span-3 pt-1 space-y-3">
           <h2 className="text-base font-medium text-[#F4F4F6]">
@@ -257,10 +282,7 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
                     {clampedAccuracyPct !== null ? `${clampedAccuracyPct}%` : '--%'}
                   </span>
                 </span>
-                <HelpTooltip
-                  text={t.battery.help.accuracy}
-                  label={t.battery.accuracyLabel}
-                />
+                <HelpTooltip text={t.battery.help.accuracy} label={t.battery.accuracyLabel} />
               </div>
             </div>
 
@@ -272,270 +294,332 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
           </div>
         </div>
 
-        <div className="lg:col-span-8 xl:col-span-9 grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-x-10 xl:gap-x-12 gap-y-8 pt-1">
-          {/* 1) 推定残り駆動時間 / 推定残り充電時間 */}
-          {(() => {
-            const isChargeMode =
-              telemetry.isCharging ||
-              (telemetry.wiredConnected && telemetry.chargeStatus === 'Done');
+        <div className="lg:col-span-8 xl:col-span-9 space-y-8 pt-1">
+          {/* Core 3 KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-10 xl:gap-x-12 gap-y-8">
+            {/* 1) Estimated Remaining Runtime / Remaining Charge Time */}
+            {(() => {
+              const isChargeMode =
+                telemetry.isCharging ||
+                (telemetry.wiredConnected && telemetry.chargeStatus === 'Done');
 
-            if (!isChargeMode) {
+              if (!isChargeMode) {
+                return (
+                  <div className="pb-6 border-b border-white/[0.08] space-y-1.5">
+                    <div className="text-xs text-[#8E8E96]">{t.battery.remainingRuntime}</div>
+                    <div className="font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
+                      {remainingHoursText}
+                    </div>
+                  </div>
+                );
+              }
+
+              const chargeStatus = telemetry.chargeStatus;
+              const chargePauseReason = telemetry.chargePauseReason;
+              const estFullMins = telemetry.estimatedChargeMinutes;
+              const estTargetMins = telemetry.estimatedChargeMinutesToTarget;
+              const targetPct = Math.min(
+                99,
+                Math.max(50, Math.round(settings.chargeTargetPct ?? 80))
+              );
+
+              let mainChargeText: string;
+              if (chargeStatus === 'Done') {
+                mainChargeText = t.battery.chargeDone;
+              } else if (chargeStatus === 'Finishing' && estFullMins === 0) {
+                mainChargeText = t.battery.chargeFinishingSoon;
+              } else if (chargeStatus === 'Paused' && chargePauseReason === 'NotCharging') {
+                mainChargeText = t.battery.chargePaused;
+              } else if (estFullMins != null && Number.isFinite(estFullMins)) {
+                mainChargeText = formatChargeMinutes(estFullMins, lang);
+              } else {
+                mainChargeText = t.common.measuringEllipsis;
+              }
+
+              let subChargeText: string;
+              if (settings.chargeTargetEnabled) {
+                if (estTargetMins === 0) {
+                  subChargeText = t.battery.chargeTargetReached(targetPct);
+                } else if (estTargetMins != null && Number.isFinite(estTargetMins)) {
+                  subChargeText = t.battery.chargeTargetUntil(
+                    targetPct,
+                    formatChargeMinutes(estTargetMins, lang)
+                  );
+                } else {
+                  subChargeText = t.battery.chargeTargetUntil(
+                    targetPct,
+                    t.common.measuringEllipsis
+                  );
+                }
+              } else {
+                subChargeText = t.battery.chargeFullSub;
+              }
+
               return (
                 <div className="pb-6 border-b border-white/[0.08] space-y-1.5">
-                  <div className="text-xs text-[#8E8E96]">{t.battery.remainingRuntime}</div>
+                  <div className="text-xs text-[#8E8E96]">{t.battery.remainingChargeTime}</div>
                   <div className="font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
-                    {remainingHoursText}
+                    {mainChargeText}
                   </div>
                   <div className="font-mono tabular-nums text-xs text-[#8E8E96]">
-                    {t.battery.rawPrediction}: {rawPredictedHoursText}
+                    {subChargeText}
                   </div>
                 </div>
               );
-            }
+            })()}
 
-            const chargeStatus = telemetry.chargeStatus;
-            const chargePauseReason = telemetry.chargePauseReason;
-            const estFullMins = telemetry.estimatedChargeMinutes;
-            const estTargetMins = telemetry.estimatedChargeMinutesToTarget;
-            const targetPct = Math.min(
-              99,
-              Math.max(50, Math.round(settings.chargeTargetPct ?? 80))
-            );
+            {/* 2) Precision Battery Level */}
+            <div className="pb-6 border-b border-white/[0.08] space-y-1.5">
+              <div className="flex items-center gap-1.5 text-xs text-[#8E8E96]">
+                <span>{t.battery.precisionBattery}</span>
+                <HelpTooltip
+                  text={t.battery.help.precisionBattery}
+                  label={t.battery.precisionBattery}
+                />
+              </div>
+              <div className="font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
+                {virtualBatteryPercentText}
+              </div>
+              <div className="font-mono tabular-nums text-xs text-[#8E8E96]">
+                {t.battery.deviceReported}: {displayBatteryPercentText}
+              </div>
+            </div>
 
-            let mainChargeText: string;
-            if (chargeStatus === 'Done') {
-              mainChargeText = t.battery.chargeDone;
-            } else if (chargeStatus === 'Finishing' && estFullMins === 0) {
-              mainChargeText = t.battery.chargeFinishingSoon;
-            } else if (chargeStatus === 'Paused' && chargePauseReason === 'NotCharging') {
-              mainChargeText = t.battery.chargePaused;
-            } else if (estFullMins != null && Number.isFinite(estFullMins)) {
-              mainChargeText = formatChargeMinutes(estFullMins, lang);
-            } else {
-              mainChargeText = t.common.measuringEllipsis;
-            }
+            {/* 3) Today's Usage & Drain */}
+            <div className="pb-6 border-b border-white/[0.08] space-y-1.5">
+              <div className="flex items-center gap-1.5 text-xs text-[#8E8E96]">
+                <span>{t.battery.todayUsage}</span>
+                <HelpTooltip text={t.battery.help.todayUsage} label={t.battery.todayUsage} />
+              </div>
+              <div className="font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
+                {todayUsageText}
+              </div>
+              <div className="font-mono tabular-nums text-xs text-[#8E8E96]">{todayDrainText}</div>
+            </div>
+          </div>
 
-            let subChargeText: string;
-            if (settings.chargeTargetEnabled) {
-              if (estTargetMins === 0) {
-                subChargeText = t.battery.chargeTargetReached(targetPct);
-              } else if (estTargetMins != null && Number.isFinite(estTargetMins)) {
-                subChargeText = t.battery.chargeTargetUntil(
-                  targetPct,
-                  formatChargeMinutes(estTargetMins, lang)
-                );
-              } else {
-                subChargeText = t.battery.chargeTargetUntil(
-                  targetPct,
-                  t.common.measuringEllipsis
-                );
-              }
-            } else {
-              subChargeText = t.battery.chargeFullSub;
-            }
+          {/* Estimate Basis Card */}
+          <div
+            data-testid="battery-estimate-basis-card"
+            className="border border-white/[0.08] bg-white/[0.02] p-5 space-y-4"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-xs font-medium text-[#D4D4D8]">
+                {t.battery.estimateBasisTitle}
+              </span>
+              <span className="font-mono text-[11px] text-[#8E8E96] tabular-nums">
+                {formatHzShort(basisPollingHz)} · {basisModeLabel}
+              </span>
+            </div>
 
-            return (
-              <div className="pb-6 border-b border-white/[0.08] space-y-1.5">
-                <div className="text-xs text-[#8E8E96]">{t.battery.remainingChargeTime}</div>
-                <div className="font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
-                  {mainChargeText}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-3 border-t border-white/[0.06]">
+              <div className="space-y-1">
+                <div className="text-[11px] text-[#8E8E96]">
+                  {t.battery.estimateBasisPollingMode}
                 </div>
-                <div className="font-mono tabular-nums text-xs text-[#8E8E96]">
-                  {subChargeText}
+                <div className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                  {formatHzShort(basisPollingHz)} · {basisModeLabel}
                 </div>
               </div>
-            );
-          })()}
 
-          {/* 2) 精密バッテリー残量 */}
-          <div className="pb-6 border-b border-white/[0.08] space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs text-[#8E8E96]">
-              <span>{t.battery.precisionBattery}</span>
-              <HelpTooltip
-                text={t.battery.help.precisionBattery}
-                label={t.battery.precisionBattery}
-              />
-            </div>
-            <div className="font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
-              {virtualBatteryPercentText}
-            </div>
-            <div className="font-mono tabular-nums text-xs text-[#8E8E96]">
-              {t.battery.deviceReported}: {displayBatteryPercentText}
-            </div>
-          </div>
+              <div className="space-y-1">
+                <div className="text-[11px] text-[#8E8E96]">
+                  {t.battery.estimateBasisOfficial1k}
+                </div>
+                <div className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                  {isFiniteNum(basisOfficial1k)
+                    ? formatRemainingHours(basisOfficial1k, { spaced: true, lang })
+                    : '--'}
+                </div>
+              </div>
 
-          {/* 3) リアルタイム消費電流 */}
-          <div className="pb-6 border-b border-white/[0.08] space-y-1.5">
-            <div className="text-xs text-[#8E8E96]">{t.battery.realtimeDraw}</div>
-            <div className="font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
-              {currentDrawMaText}
-            </div>
-            <div className="font-mono tabular-nums text-xs text-[#8E8E96]">
-              {t.battery.powerState}: {sensorPowerStateText} · {t.battery.averageDraw} {iEwmaMaText}
-            </div>
-          </div>
+              <div className="space-y-1">
+                <div className="text-[11px] text-[#8E8E96]">
+                  {t.battery.estimateBasisExpectedAtHz}
+                </div>
+                <div className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                  {isFiniteNum(basisExpectedAtHz)
+                    ? formatRemainingHours(basisExpectedAtHz, { spaced: true, lang })
+                    : '--'}
+                </div>
+              </div>
 
-          {/* 4) 今日の使用時間 */}
-          <div className="pb-6 border-b border-white/[0.08] space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs text-[#8E8E96]">
-              <span>{t.battery.todayUsage}</span>
-              <HelpTooltip
-                text={t.battery.help.todayUsage}
-                label={t.battery.todayUsage}
-              />
-            </div>
-            <div className="font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
-              {todayUsageText}
-            </div>
-            <div className="font-mono tabular-nums text-xs text-[#8E8E96]">
-              {todayDrainText}
+              <div className="space-y-1">
+                <div className="text-[11px] text-[#8E8E96]">
+                  {t.battery.estimateBasisActiveDuty}
+                </div>
+                <div className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                  {isFiniteNum(basisActiveDutyPct) ? `${Math.round(basisActiveDutyPct)}%` : '--%'}
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* セクション2：マウスの使用状況 */}
+      {/* Section 2: 7-Day Usage & Drain Chart + Charge Cycles */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-start">
-        <div className="lg:col-span-4 xl:col-span-3 pt-1 space-y-3">
-          <h2 className="text-base font-medium text-[#F4F4F6]">
-            {t.battery.sectionUsage}
-          </h2>
-          <div className="pt-1 space-y-1.5 font-mono tabular-nums text-[11px] text-white/40 leading-relaxed">
-            <div>
-              {t.battery.todayLog}: {currentLogFileText}
+        <div className="lg:col-span-4 xl:col-span-3 pt-1 space-y-2">
+          <h2 className="text-base font-medium text-[#F4F4F6]">{t.battery.weeklyTitle}</h2>
+          {weeklyHistory.length > 0 && (
+            <div className="pt-1 space-y-1 font-mono tabular-nums text-xs text-[#8E8E96]">
+              <div>
+                {t.battery.weeklyTotalUsage}:{' '}
+                <span className="text-[#D4D4D8]">{formatDurationShort(totalWeeklyUsageSec)}</span>
+              </div>
+              <div>
+                {t.battery.weeklyTotalDrain}:{' '}
+                <span className="text-[#D4D4D8]">-{totalWeeklyDrainPct.toFixed(1)}%</span>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="break-all">
-                {t.battery.logDir}: {logDirText}
-              </span>
-              <button
-                type="button"
-                onClick={() => void handleChangeLogDir()}
-                className="text-[11px] font-mono px-2 py-0.5 border border-white/15 text-white/65 hover:text-[#FF5500] hover:border-[#FF5500]/60 transition-colors cursor-pointer shrink-0 focus-visible:outline-none"
-              >
-                {t.common.change}
-              </button>
-            </div>
-          </div>
+          )}
         </div>
 
-        <div className="lg:col-span-8 xl:col-span-9 space-y-10 pt-1">
-          {/* マウスの稼働率プログレスバー */}
-          <div className="pb-6 border-b border-white/[0.08] space-y-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-4">
-              <div className="flex items-baseline gap-3">
-                <span className="text-xs text-[#8E8E96]">{t.battery.activityRate}</span>
-                <span className="font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
-                  {dPredPct !== null ? `${dPredPct}%` : '--%'}
-                </span>
+        <div className="lg:col-span-8 xl:col-span-9 space-y-8 pt-1">
+          {/* Weekly Bar Chart */}
+          <div
+            data-testid="battery-weekly-chart-card"
+            className="border border-white/[0.08] bg-white/[0.02] p-5 space-y-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex items-center border border-white/[0.1] bg-[#111113]">
+                <button
+                  type="button"
+                  data-testid="weekly-metric-usage-btn"
+                  aria-pressed={weeklyMetric === 'usage'}
+                  onClick={() => setWeeklyMetric('usage')}
+                  className={`px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    weeklyMetric === 'usage'
+                      ? 'bg-[#FF5500] text-[#111113]'
+                      : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
+                  }`}
+                >
+                  {t.battery.weeklyModeUsage}
+                </button>
+                <button
+                  type="button"
+                  data-testid="weekly-metric-drain-btn"
+                  aria-pressed={weeklyMetric === 'drain'}
+                  onClick={() => setWeeklyMetric('drain')}
+                  className={`px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    weeklyMetric === 'drain'
+                      ? 'bg-[#FF5500] text-[#111113]'
+                      : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
+                  }`}
+                >
+                  {t.battery.weeklyModeDrain}
+                </button>
               </div>
-              <div className="font-mono tabular-nums text-xs text-[#8E8E96]">
-                {t.battery.shortTerm}: {dShortPct !== null ? `${dShortPct}%` : '--%'} /{' '}
-                {t.battery.longTerm}: {dLongPct !== null ? `${dLongPct}%` : '--%'}
-              </div>
-            </div>
-            <div className="w-full h-1.5 bg-white/[0.08] overflow-hidden">
-              <motion.div
-                initial={false}
-                animate={{ width: `${Math.min(100, Math.max(0, dPredPct ?? 0))}%` }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full bg-[#FF5500]"
-              />
-            </div>
-          </div>
 
-          {/* ライブセッション統計（3項目グリッド） */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-6 pb-6 border-b border-white/[0.08]">
-            <div className="space-y-1.5">
-              <div className="text-xs text-[#8E8E96]">{t.battery.sessionActiveTime}</div>
-              <div className="font-mono tabular-nums text-lg font-light text-[#F4F4F6]">
-                {liveActiveSecText}
-              </div>
-              <div className="font-mono tabular-nums text-xs text-[#8E8E96]">
-                {t.battery.clicksAndScrolls(liveClicksText, liveScrollsText)}
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="text-xs text-[#8E8E96]">{t.battery.packetsLabel}</div>
-              <div className="font-mono tabular-nums text-lg font-light text-[#F4F4F6]">
-                {livePktsText}
-              </div>
-              <div className="font-mono tabular-nums text-xs text-[#8E8E96]">
-                {t.battery.movementCounts}: {liveL1CountsText} · DPI {activeDpiText}
+              {/* Active/hovered day detail readout */}
+              <div className="font-mono tabular-nums text-xs text-[#A1A1AA] min-h-[18px]">
+                {hoveredDayIdx !== null && weeklyHistory[hoveredDayIdx] ? (
+                  <span>
+                    <span className="text-[#F4F4F6] mr-2">
+                      {weeklyHistory[hoveredDayIdx].date}
+                    </span>
+                    {t.battery.weeklyTooltipUsage(
+                      formatDurationShort(weeklyHistory[hoveredDayIdx].usageSeconds)
+                    )}{' '}
+                    ·{' '}
+                    {t.battery.weeklyTooltipDrain(
+                      `${(weeklyHistory[hoveredDayIdx].batteryDrainPct || 0).toFixed(1)}%`
+                    )}
+                  </span>
+                ) : null}
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <div className="text-xs text-[#8E8E96]">{t.battery.currentPollingRate}</div>
-              <div className="font-mono tabular-nums text-lg font-light text-[#F4F4F6]">
-                {pollingRateSummaryText}
-              </div>
-              <div className="font-mono tabular-nums text-xs text-[#8E8E96]">
-                {t.battery.idleAndSleep(
-                  idleGapSecText,
-                  fSleepPct !== null ? `${fSleepPct}%` : '--%'
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* モード別の学習状況：全4行の縦列がピシッと揃う12カラム固定比率グリッド */}
-          <div className="space-y-2">
-            <div className="text-xs text-[#8E8E96]">{t.battery.perModeLearning}</div>
-            {bands.length === 0 ? (
-              <div className="py-4 border-b border-white/[0.08] font-mono text-xs text-[#8E8E96]">
-                {t.battery.learningEmpty}
+            {weeklyHistory.length === 0 ? (
+              <div className="py-12 text-center text-xs font-mono text-[#71717A]">
+                {t.battery.weeklyNoData}
               </div>
             ) : (
-              <div className="divide-y divide-white/[0.06] border-b border-white/[0.08]">
-                {bands.map((band) => {
-                  const localizedBandLabel = t.battery.bandLabels[band.key] ?? band.label;
+              <div className="grid grid-cols-7 gap-3 sm:gap-4 items-end h-44 pt-6">
+                {weeklyHistory.map((item, idx) => {
+                  const val =
+                    weeklyMetric === 'usage'
+                      ? Math.max(0, item.usageSeconds || 0)
+                      : Math.max(0, item.batteryDrainPct || 0);
+                  const heightPct =
+                    maxWeeklyValue > 0 ? Math.max(6, Math.round((val / maxWeeklyValue) * 100)) : 4;
+                  const isToday = idx === weeklyHistory.length - 1;
+                  const isHovered = hoveredDayIdx === idx;
+                  const valueLabel =
+                    weeklyMetric === 'usage'
+                      ? item.usageSeconds >= 3600
+                        ? `${(item.usageSeconds / 3600).toFixed(1)}h`
+                        : `${Math.round(item.usageSeconds / 60)}m`
+                      : `${(item.batteryDrainPct || 0).toFixed(1)}%`;
+
                   return (
-                    <div
-                      key={band.key}
-                      className="py-3 grid grid-cols-12 items-center gap-4 text-xs"
+                    <button
+                      key={item.date}
+                      type="button"
+                      onMouseEnter={() => setHoveredDayIdx(idx)}
+                      onMouseLeave={() => setHoveredDayIdx((prev) => (prev === idx ? null : prev))}
+                      onFocus={() => setHoveredDayIdx(idx)}
+                      onBlur={() => setHoveredDayIdx((prev) => (prev === idx ? null : prev))}
+                      className="group h-full flex flex-col items-center justify-end gap-2 cursor-pointer focus-visible:outline-none"
                     >
-                      <div className="col-span-4 flex items-center gap-2.5 whitespace-nowrap min-w-0">
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                            band.active ? 'bg-[#FF5500]' : 'bg-white/15'
+                      <span
+                        className={`font-mono tabular-nums text-[10px] transition-colors ${
+                          isHovered || isToday ? 'text-[#F4F4F6]' : 'text-[#71717A]'
+                        }`}
+                      >
+                        {valueLabel}
+                      </span>
+                      <div className="w-full flex-1 flex items-end justify-center bg-white/[0.03] border border-white/[0.05] overflow-hidden">
+                        <motion.div
+                          initial={false}
+                          animate={{ height: `${heightPct}%` }}
+                          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                          className={`w-full transition-colors ${
+                            isHovered
+                              ? 'bg-[#FF5500]'
+                              : isToday
+                                ? 'bg-[#FF5500]/85'
+                                : 'bg-white/25 group-hover:bg-[#FF5500]/70'
                           }`}
-                          aria-hidden="true"
                         />
-                        <span className="text-[#F4F4F6] truncate">{localizedBandLabel}</span>
-                        {band.active && (
-                          <span className="font-mono text-[10px] text-[#FF5500] shrink-0">
-                            {t.battery.bandInUse}
-                          </span>
-                        )}
                       </div>
-
-                      <div className="col-span-3 font-mono tabular-nums text-right text-[#F4F4F6] whitespace-nowrap">
-                        {t.battery.bandCapacity}{' '}
-                        {isFiniteNum(band.qEffMah) ? `${band.qEffMah.toFixed(1)} mAh` : '--'}
-                      </div>
-
-                      <div className="col-span-3 font-mono tabular-nums text-right text-[#8E8E96] whitespace-nowrap">
-                        {t.battery.bandTraffic}{' '}
-                        {isFiniteNum(band.rho) ? `${(band.rho * 100).toFixed(1)}%` : '--%'}
-                      </div>
-
-                      <div className="col-span-2 font-mono tabular-nums text-right text-[#8E8E96] whitespace-nowrap">
-                        {t.battery.bandUpdates(
-                          isFiniteNum(band.updateCount) ? String(band.updateCount) : '--'
-                        )}
-                      </div>
-                    </div>
+                      <span
+                        className={`font-mono tabular-nums text-[11px] ${
+                          isToday ? 'text-[#FF5500] font-medium' : 'text-[#8E8E96]'
+                        }`}
+                      >
+                        {formatShortDateLabel(item.date)}
+                      </span>
+                    </button>
                   );
                 })}
               </div>
             )}
           </div>
+
+          {/* Charge Cycles & Last Full Charge Summary Card */}
+          <div
+            data-testid="battery-charge-history-card"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-6 border border-white/[0.08] bg-white/[0.02] p-5"
+          >
+            <div className="space-y-1.5">
+              <div className="text-xs text-[#8E8E96]">{t.battery.chargeCyclesLabel}</div>
+              <div className="font-mono tabular-nums text-xl font-light text-[#F4F4F6]">
+                {chargeCyclesText}
+              </div>
+            </div>
+
+            <div className="sm:border-l sm:border-white/[0.08] sm:pl-6 space-y-1.5">
+              <div className="text-xs text-[#8E8E96]">{t.battery.lastFullChargeLabel}</div>
+              <div className="font-mono tabular-nums text-xl font-light text-[#F4F4F6]">
+                {lastFullChargeText}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* セクション3：バッテリー通知設定 */}
+      {/* Section 3: Battery Notification Settings */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-start">
         <div className="lg:col-span-4 xl:col-span-3 pt-1">
           <h2 className="text-base font-medium text-[#F4F4F6]">
@@ -544,7 +628,7 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
         </div>
 
         <div className="lg:col-span-8 xl:col-span-9 divide-y divide-white/[0.08]">
-          {/* バッテリー低下時の Windows 通知 */}
+          {/* Low Battery Windows Notification */}
           <div className="pt-1 pb-5">
             <div className="flex items-center justify-between gap-8">
               <span className="text-base font-medium text-[#F4F4F6]">
@@ -585,7 +669,6 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
               </button>
             </div>
 
-            {/* 通知しきい値スライダー (1%〜99% 自由設定) */}
             <AnimatePresence initial={false}>
               {settings.lowBatteryNotify && (
                 <motion.div
@@ -630,7 +713,7 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
             </AnimatePresence>
           </div>
 
-          {/* 充電完了時の Windows 通知（100% 到達時） */}
+          {/* Full Charge Windows Notification */}
           <div className="py-5 flex items-center justify-between gap-8">
             <span className="text-base font-medium text-[#F4F4F6]">
               {t.battery.fullBatteryNotify}
@@ -670,6 +753,22 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Subtle footer link for changing BMS log folder */}
+      <div className="pt-4 border-t border-white/[0.06] flex items-center justify-end gap-3">
+        {logDirChangedToast && (
+          <span className="text-xs font-mono text-[#22C55E]">{t.battery.logFolderUpdated}</span>
+        )}
+        <button
+          type="button"
+          data-testid="battery-change-log-dir-link"
+          onClick={() => void handleChangeLogDir()}
+          className="inline-flex items-center gap-1.5 text-xs text-[#71717A] hover:text-[#D4D4D8] transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+        >
+          <FolderOpen className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+          <span>{t.battery.changeLogFolderLink}</span>
+        </button>
       </div>
     </section>
   );

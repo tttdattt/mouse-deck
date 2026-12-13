@@ -8,7 +8,13 @@ import {
   ProfileId,
   StartupBehavior,
 } from '../types/mouse';
-import { APP_VERSION, isTauriRuntime, mouseApi } from '../services/mouseApi';
+import {
+  APP_VERSION,
+  isTauriRuntime,
+  isWiredOnlySpec,
+  mouseApi,
+  resolveDeviceSpec,
+} from '../services/mouseApi';
 import { useI18n } from '../i18n';
 import { buildAppDiagnostics } from '../utils/diagnostics';
 import { HelpTooltip } from './HelpTooltip';
@@ -260,9 +266,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     }, 2200);
   };
 
+  const resolvedSpec = resolveDeviceSpec(telemetry, deviceSpec);
+  const wiredOnly = isWiredOnlySpec(resolvedSpec);
+
   const taskbarItemsState: TaskbarSnapshot = {
-    trayBatteryIcon: Boolean(settings.trayBatteryIcon),
-    taskbarShowBattery: Boolean(settings.taskbarShowBattery),
+    trayBatteryIcon: wiredOnly ? false : Boolean(settings.trayBatteryIcon),
+    taskbarShowBattery: wiredOnly ? false : Boolean(settings.taskbarShowBattery),
     taskbarShowDpi: Boolean(settings.taskbarShowDpi),
     taskbarShowPolling: Boolean(settings.taskbarShowPolling),
   };
@@ -706,32 +715,35 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   className="overflow-hidden"
                 >
                   <div className="mt-4 pl-4 border-l border-white/[0.1] divide-y divide-white/[0.06]">
-                    {/* トレイ残量アイコン */}
-                    <div className="py-3 flex items-center justify-between gap-8">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-[#F4F4F6]">
-                          {t.settings.trayBatteryIconTitle}
-                        </span>
-                        <HelpTooltip
-                          text={t.settings.help.trayBatteryIcon}
+                    {/* トレイ残量アイコン（有線専用モデルでは非表示） */}
+                    {!wiredOnly && (
+                      <div className="py-3 flex items-center justify-between gap-8">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium text-[#F4F4F6]">
+                            {t.settings.trayBatteryIconTitle}
+                          </span>
+                          <HelpTooltip
+                            text={t.settings.help.trayBatteryIcon}
+                            label={t.settings.trayBatteryIconTitle}
+                          />
+                        </div>
+                        <SwitchControl
+                          checked={settings.trayBatteryIcon}
                           label={t.settings.trayBatteryIconTitle}
+                          onLabel={t.common.on}
+                          offLabel={t.common.off}
+                          onToggle={() =>
+                            onUpdateSettings({ trayBatteryIcon: !settings.trayBatteryIcon })
+                          }
+                          testId="taskbar-item-tray-battery"
                         />
                       </div>
-                      <SwitchControl
-                        checked={settings.trayBatteryIcon}
-                        label={t.settings.trayBatteryIconTitle}
-                        onLabel={t.common.on}
-                        offLabel={t.common.off}
-                        onToggle={() =>
-                          onUpdateSettings({ trayBatteryIcon: !settings.trayBatteryIcon })
-                        }
-                        testId="taskbar-item-tray-battery"
-                      />
-                    </div>
+                    )}
 
-                    {/* バッテリー残量 / DPI / ポーリングレート */}
-                    {(
-                      ['taskbarShowBattery', 'taskbarShowDpi', 'taskbarShowPolling'] as const
+                    {/* バッテリー残量（有線専用では除外） / DPI / ポーリングレート */}
+                    {(wiredOnly
+                      ? (['taskbarShowDpi', 'taskbarShowPolling'] as const)
+                      : (['taskbarShowBattery', 'taskbarShowDpi', 'taskbarShowPolling'] as const)
                     ).map((itemKey) => {
                       const active = settings[itemKey];
                       return (
@@ -839,7 +851,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         <div className="lg:col-span-8 xl:col-span-9 divide-y divide-white/[0.08]">
-          {/* バッテリー通知（展開式アコーディオン・折りたたみ時に現在の有効状態サマリー表示） */}
+          {/* バッテリー通知（有線専用モデルでは非表示） */}
+          {!wiredOnly && (
           <div className="pt-1 pb-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span className="text-base font-medium text-[#F4F4F6]">
@@ -1056,6 +1069,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               )}
             </AnimatePresence>
           </div>
+          )}
 
           {/* アップデート通知 */}
           <div className="py-5 flex items-center justify-between gap-8">
@@ -1563,6 +1577,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                               strokeLinecap="square"
                             />
                           </svg>
+                        </button>
+                      </div>
+                    )}
+
+                    {/* バッテリーログ保存先フォルダ変更（有線専用・Webデモ以外） */}
+                    {!wiredOnly && !webLocked && (
+                      <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <span className="text-sm font-medium text-[#F4F4F6]">
+                          {t.settings.supportLogFolderLabel}
+                        </span>
+                        <button
+                          type="button"
+                          data-testid="settings-change-log-dir-btn"
+                          onClick={() => void mouseApi.selectBmsLogDir()}
+                          className="min-w-[144px] px-3 py-2 border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-xs font-medium text-[#F4F4F6] inline-flex items-center justify-center transition-[border-color,color,transform] duration-150 shrink-0 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+                        >
+                          {t.settings.supportLogFolderBtn}
                         </button>
                       </div>
                     )}
