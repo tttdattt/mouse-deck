@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { LayoutGrid } from 'lucide-react';
+import { Bell, LayoutGrid } from 'lucide-react';
 import { MouseSpec, MouseTelemetry, ProfileId, SaveStatus, TabId } from '../types/mouse';
-import { isTauriRuntime, resolveDeviceSpec } from '../services/mouseApi';
+import { isTauriRuntime, isWiredOnlySpec, resolveDeviceSpec } from '../services/mouseApi';
 import { formatRemainingHours } from '../utils/formatTime';
 import { useI18n } from '../i18n';
 
@@ -25,6 +25,8 @@ interface HeaderProps {
   onExitDemo?: () => void;
   isWebDemo?: boolean;
   onNavigateDownload?: () => void;
+  unreadAnnouncementCount?: number;
+  onOpenAnnouncements?: () => void;
 }
 
 const TAB_IDS: TabId[] = ['Home', 'Buttons', 'Macro', 'Battery', 'Settings'];
@@ -65,6 +67,8 @@ export const Header: React.FC<HeaderProps> = ({
   onExitDemo,
   isWebDemo = false,
   onNavigateDownload,
+  unreadAnnouncementCount = 0,
+  onOpenAnnouncements,
 }) => {
   const { lang, t } = useI18n();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -72,6 +76,8 @@ export const Header: React.FC<HeaderProps> = ({
 
   const isTauri = isTauriRuntime();
   const spec = resolveDeviceSpec(telemetry, deviceSpec);
+  const wiredOnly = isWiredOnlySpec(spec);
+  const visibleTabIds = wiredOnly ? TAB_IDS.filter((id) => id !== 'Battery') : TAB_IDS;
   const profileCount = Math.min(3, Math.max(1, spec.profileCount ?? 3));
   const availableProfiles = PROFILES.slice(0, profileCount);
 
@@ -245,81 +251,85 @@ export const Header: React.FC<HeaderProps> = ({
               </AnimatePresence>
             </motion.span>
 
-            <motion.span
-              layout="position"
-              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-              aria-hidden="true"
-              className="text-white/20 mx-2 select-none"
-            >
-              /
-            </motion.span>
+            {!wiredOnly && (
+              <>
+                <motion.span
+                  layout="position"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  aria-hidden="true"
+                  className="text-white/20 mx-2 select-none"
+                >
+                  /
+                </motion.span>
 
-            {/* iPhoneステータスバー風バッテリータンクアイコン ＋ すぐ隣の残量％（クリック不可・純粋なステータス表示、ホバー時にVirtual BMSツールチップ） */}
-            <motion.div
-              layout="position"
-              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-              role="status"
-              title={batteryRemainingTitle}
-              aria-label={`${t.header.battery.ariaPrefix} ${clampedBattery !== null ? `${clampedBattery}%` : '--%'} ${telemetry.isCharging ? t.header.battery.charging : t.header.battery.discharging}`}
-              className="relative inline-flex items-center gap-1.5 cursor-default select-none"
-            >
-              {/* iPhone風バッテリータンク（角丸外枠 ＋ 右端プラス極突起 ＋ 内部残量バー ＋ 雷アイコン） */}
-              <span
-                className="inline-flex items-center shrink-0"
-                aria-hidden="true"
-              >
-                <span className="relative w-[25px] h-[12px] rounded-[3.5px] border border-white/40 p-[1.5px] flex items-center overflow-hidden bg-white/[0.03]">
-                  <motion.span
-                    initial={false}
-                    animate={{
-                      width: `${Math.max(6, clampedVirtualBattery)}%`,
-                      backgroundColor: batteryFillColor,
-                    }}
-                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                    className="block h-full rounded-[1.5px]"
-                  />
-                  <AnimatePresence initial={false}>
-                    {telemetry.isCharging && (
+                {/* iPhoneステータスバー風バッテリータンクアイコン ＋ すぐ隣の残量％（クリック不可・純粋なステータス表示、ホバー時にVirtual BMSツールチップ） */}
+                <motion.div
+                  layout="position"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  role="status"
+                  title={batteryRemainingTitle}
+                  aria-label={`${t.header.battery.ariaPrefix} ${clampedBattery !== null ? `${clampedBattery}%` : '--%'} ${telemetry.isCharging ? t.header.battery.charging : t.header.battery.discharging}`}
+                  className="relative inline-flex items-center gap-1.5 cursor-default select-none"
+                >
+                  {/* iPhone風バッテリータンク（角丸外枠 ＋ 右端プラス極突起 ＋ 内部残量バー ＋ 雷アイコン） */}
+                  <span
+                    className="inline-flex items-center shrink-0"
+                    aria-hidden="true"
+                  >
+                    <span className="relative w-[25px] h-[12px] rounded-[3.5px] border border-white/40 p-[1.5px] flex items-center overflow-hidden bg-white/[0.03]">
                       <motion.span
-                        key="charging-bolt"
-                        initial={{ opacity: 0, scale: 0.75 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.75 }}
-                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute inset-0 flex items-center justify-center pointer-events-none"
-                      >
-                        <svg
-                          width="9"
-                          height="10"
-                          viewBox="0 0 9 10"
-                          fill="none"
-                          className="drop-shadow-[0_0_2px_rgba(17,17,19,0.95)]"
-                        >
-                          <path
-                            d="M5.2 0.6L1.4 5.4H4.3L3.8 9.4L7.6 4.6H4.7L5.2 0.6Z"
-                            fill="#F4F4F6"
-                            stroke="#111113"
-                            strokeWidth="0.6"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </span>
-                {/* 右端のプラス極突起 */}
-                <span className="w-[2px] h-[4.5px] rounded-r-[1.5px] bg-white/40 ml-[1px]" />
-              </span>
+                        initial={false}
+                        animate={{
+                          width: `${Math.max(6, clampedVirtualBattery)}%`,
+                          backgroundColor: batteryFillColor,
+                        }}
+                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                        className="block h-full rounded-[1.5px]"
+                      />
+                      <AnimatePresence initial={false}>
+                        {telemetry.isCharging && (
+                          <motion.span
+                            key="charging-bolt"
+                            initial={{ opacity: 0, scale: 0.75 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.75 }}
+                            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                            className="absolute inset-0 flex items-center justify-center pointer-events-none"
+                          >
+                            <svg
+                              width="9"
+                              height="10"
+                              viewBox="0 0 9 10"
+                              fill="none"
+                              className="drop-shadow-[0_0_2px_rgba(17,17,19,0.95)]"
+                            >
+                              <path
+                                d="M5.2 0.6L1.4 5.4H4.3L3.8 9.4L7.6 4.6H4.7L5.2 0.6Z"
+                                fill="#F4F4F6"
+                                stroke="#111113"
+                                strokeWidth="0.6"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                    </span>
+                    {/* 右端のプラス極突起 */}
+                    <span className="w-[2px] h-[4.5px] rounded-r-[1.5px] bg-white/40 ml-[1px]" />
+                  </span>
 
-              <span
-                title={batteryRemainingTitle}
-                className={`inline-block min-w-[30px] text-left tabular-nums transition-colors duration-200 ${
-                  isLowBattery ? 'text-[#FF5500]' : 'text-[#F4F4F6]'
-                }`}
-              >
-                {clampedBattery !== null ? `${clampedBattery}%` : '--%'}
-              </span>
-            </motion.div>
+                  <span
+                    title={batteryRemainingTitle}
+                    className={`inline-block min-w-[30px] text-left tabular-nums transition-colors duration-200 ${
+                      isLowBattery ? 'text-[#FF5500]' : 'text-[#F4F4F6]'
+                    }`}
+                  >
+                    {clampedBattery !== null ? `${clampedBattery}%` : '--%'}
+                  </span>
+                </motion.div>
+              </>
+            )}
           </motion.div>
         </div>
 
@@ -328,7 +338,7 @@ export const Header: React.FC<HeaderProps> = ({
           aria-label={t.header.navAriaLabel}
           className="flex items-center gap-4 lg:gap-6 whitespace-nowrap shrink-0"
         >
-          {TAB_IDS.map((tabId) => {
+          {visibleTabIds.map((tabId) => {
             const isActive = activeTab === tabId;
             return (
               <button
@@ -437,6 +447,28 @@ export const Header: React.FC<HeaderProps> = ({
               </motion.button>
             )}
           </AnimatePresence>
+
+          {/* お知らせベルボタン */}
+          {typeof onOpenAnnouncements === 'function' && (
+            <button
+              type="button"
+              data-testid="header-announcements-btn"
+              onClick={onOpenAnnouncements}
+              aria-label={t.announcements.bellAria(unreadAnnouncementCount)}
+              title={t.announcements.bellAria(unreadAnnouncementCount)}
+              className="relative w-8 h-8 inline-flex items-center justify-center border border-white/[0.12] hover:border-[#FF5500] text-[#A1A1AA] hover:text-[#FF5500] active:scale-[0.96] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+            >
+              <Bell className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+              {unreadAnnouncementCount > 0 && (
+                <span
+                  aria-label={t.announcements.unreadBadgeAria(unreadAnnouncementCount)}
+                  className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 bg-[#FF5500] text-[#111113] font-mono text-[9px] font-bold leading-none flex items-center justify-center rounded-full"
+                >
+                  {unreadAnnouncementCount > 9 ? '9+' : unreadAnnouncementCount}
+                </span>
+              )}
+            </button>
+          )}
 
           {/* 保存ステータスドット単体（ツールチップのみ・波紋は absolute & pointer-events-none でサイズ不変） */}
           {canCycleSaveStatus ? (

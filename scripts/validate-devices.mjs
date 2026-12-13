@@ -51,37 +51,72 @@ for (const file of specFiles) {
 const collabKeywordsByFamily = new Map(); // familyKey -> Map<collabTag, Set<deviceKind>>
 const COLLAB_TAGS = ['tyloo', 'edg', 'aimlabs', 'reject', 'fnatic', 'doodle', 'cyber'];
 
-for (const [dk, items] of Object.entries(presets)) {
+for (const [dk, entry] of Object.entries(presets)) {
   if (!specsByKind.has(dk)) {
     errors.push(`[unknown-device] color-presets.json has entry "${dk}" not found in specs/*.json`);
   }
+
+  // Support 2-tier { editions: [{ id, label, officialName?, isCollab, hasColorVariants, colors }] }
+  if (!entry || typeof entry !== 'object' || !Array.isArray(entry.editions)) {
+    errors.push(`[preset-schema] ${dk}: expected 2-tier { editions: [...] } structure`);
+    continue;
+  }
+
+  const seenEditionIds = new Set();
   const seenLabels = new Set();
-  for (const it of items) {
-    const labelKey = (it.label || '').trim().toLowerCase();
-    if (seenLabels.has(labelKey)) {
-      errors.push(`[duplicate-label] ${dk}: duplicate variation label "${it.label}"`);
-    }
-    seenLabels.add(labelKey);
 
-    if (it.imageUrl && it.imageUrl.startsWith('/mouse-images/')) {
-      const abs = path.join(publicDir, it.imageUrl.slice(1));
-      if (!fs.existsSync(abs)) {
-        errors.push(`[missing-preset-image] ${dk}/${it.id}: ${it.imageUrl} does not exist`);
+  for (const ed of entry.editions) {
+    if (!ed || typeof ed !== 'object' || !Array.isArray(ed.colors) || ed.colors.length === 0) {
+      errors.push(`[preset-edition] ${dk}: edition "${ed?.id}" must have non-empty colors array`);
+      continue;
+    }
+    if (seenEditionIds.has(ed.id)) {
+      errors.push(`[duplicate-edition] ${dk}: duplicate edition id "${ed.id}"`);
+    }
+    seenEditionIds.add(ed.id);
+
+    const expectedHasColorVariants = ed.colors.length > 1;
+    if (ed.hasColorVariants !== expectedHasColorVariants) {
+      errors.push(
+        `[hasColorVariants] ${dk}/${ed.id}: expected hasColorVariants=${expectedHasColorVariants} (colors=${ed.colors.length})`
+      );
+    }
+
+    for (const it of ed.colors) {
+      const labelKey = (it.label || '').trim().toLowerCase();
+      if (seenLabels.has(labelKey)) {
+        errors.push(`[duplicate-label] ${dk}: duplicate variation label "${it.label}"`);
       }
-    }
+      seenLabels.add(labelKey);
 
-    if (it.officialName) {
-      // Check cross-generation leakage within same model family (strip trailing -v2 / -4k / -crystal)
-      const family = dk.replace(/-(v2|4k|crystal)$/, '');
-      const text = `${it.label} ${it.officialName}`.toLowerCase();
-      for (const tag of COLLAB_TAGS) {
-        if (text.includes(tag)) {
-          if (!collabKeywordsByFamily.has(family)) {
-            collabKeywordsByFamily.set(family, new Map());
+      const hasOfficialName = typeof it.officialName === 'string' && it.officialName.trim().length > 0;
+      if (ed.isCollab && !hasOfficialName) {
+        errors.push(`[collab-mixing] ${dk}/${ed.id}: collab edition contains standard color "${it.label}" without officialName`);
+      }
+      if (!ed.isCollab && hasOfficialName) {
+        errors.push(`[standard-mixing] ${dk}/${ed.id}: standard edition contains collab item "${it.label}" with officialName`);
+      }
+
+      if (it.imageUrl && it.imageUrl.startsWith('/mouse-images/')) {
+        const abs = path.join(publicDir, it.imageUrl.slice(1));
+        if (!fs.existsSync(abs)) {
+          errors.push(`[missing-preset-image] ${dk}/${it.id}: ${it.imageUrl} does not exist`);
+        }
+      }
+
+      if (hasOfficialName) {
+        // Check cross-generation leakage within same model family (strip trailing -v2 / -4k / -crystal)
+        const family = dk.replace(/-(v2|4k|crystal)$/, '');
+        const text = `${it.label} ${it.officialName}`.toLowerCase();
+        for (const tag of COLLAB_TAGS) {
+          if (text.includes(tag)) {
+            if (!collabKeywordsByFamily.has(family)) {
+              collabKeywordsByFamily.set(family, new Map());
+            }
+            const tagMap = collabKeywordsByFamily.get(family);
+            if (!tagMap.has(tag)) tagMap.set(tag, new Set());
+            tagMap.get(tag).add(dk);
           }
-          const tagMap = collabKeywordsByFamily.get(family);
-          if (!tagMap.has(tag)) tagMap.set(tag, new Set());
-          tagMap.get(tag).add(dk);
         }
       }
     }

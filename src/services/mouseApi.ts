@@ -1,4 +1,6 @@
 import {
+  AnnouncementCategory,
+  AnnouncementItem,
   BmsUsageSnapshot,
   ButtonAssignment,
   ButtonsConfig,
@@ -15,6 +17,8 @@ import {
   MacroEvent,
   MacroSlot,
   MainButtonId,
+  ModelEditionPreset,
+  ModelPresetsTree,
   MonitorInfo,
   MouseHubState,
   MouseSpec,
@@ -29,6 +33,91 @@ import {
   WirelessPollingRate,
 } from '../types/mouse';
 import { getDefaultOverlayConfig, normalizeOverlayConfig } from '../utils/overlayLayout';
+
+/**
+ * Returns true when a MouseSpec represents a wired-only model (no 2.4GHz / Bluetooth, or 0 mAh battery).
+ * Always spec-driven; never hardcode model names.
+ */
+export function isWiredOnlySpec(spec?: MouseSpec | null): boolean {
+  if (!spec) return false;
+  if (typeof spec.batteryCapacityMah === 'number' && spec.batteryCapacityMah === 0) {
+    return true;
+  }
+  const conn = Array.isArray(spec.connectivity) ? spec.connectivity : null;
+  if (conn && conn.length > 0) {
+    const hasWireless = conn.includes('wireless24g') || Boolean(spec.supportsBluetooth);
+    return !hasWireless;
+  }
+  return false;
+}
+
+/**
+ * Returns true when a device's hardware EID auto-matches a specific edition in `editions`,
+ * meaning the edition selector should be locked (Pattern 3 rule).
+ */
+export function isEditionLockedByHardware(
+  device: { eid?: number | null },
+  editions: ModelEditionPreset[]
+): boolean {
+  if (typeof device.eid !== 'number' || !Number.isFinite(device.eid)) {
+    return false;
+  }
+  const eidKey = `eid${device.eid}`;
+  return editions.some(
+    (ed) =>
+      ed.isCollab &&
+      ed.colors.some((c) => c.id === eidKey || c.eid === device.eid)
+  );
+}
+
+function normalizeEditionTreeEntry(rawEntry: unknown): ModelEditionPreset[] {
+  if (!rawEntry) return [];
+  if (
+    typeof rawEntry === 'object' &&
+    !Array.isArray(rawEntry) &&
+    Array.isArray((rawEntry as ModelPresetsTree).editions)
+  ) {
+    return (rawEntry as ModelPresetsTree).editions;
+  }
+  if (!Array.isArray(rawEntry)) return [];
+  const items = rawEntry as ColorPresetItem[];
+  const stdColors = items.filter((it) => !it.officialName);
+  const collabGroups = new Map<string, ColorPresetItem[]>();
+  for (const it of items) {
+    if (it.officialName) {
+      const list = collabGroups.get(it.officialName) ?? [];
+      list.push(it);
+      collabGroups.set(it.officialName, list);
+    }
+  }
+  const editions: ModelEditionPreset[] = [];
+  if (stdColors.length > 0) {
+    editions.push({
+      id: 'standard',
+      label: 'Standard',
+      isCollab: false,
+      hasColorVariants: stdColors.length > 1,
+      colors: stdColors,
+    });
+  }
+  for (const [officialName, colors] of collabGroups.entries()) {
+    const label =
+      colors.length === 1
+        ? colors[0].label
+        : officialName.includes('—')
+          ? officialName.split('—')[1].trim()
+          : officialName;
+    editions.push({
+      id: label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'edition',
+      label,
+      officialName,
+      isCollab: true,
+      hasColorVariants: colors.length > 1,
+      colors,
+    });
+  }
+  return editions;
+}
 
 const STORAGE_KEY = 'lamzu_maya_hub_state_v3';
 
@@ -46,7 +135,7 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.9.11';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.9.12';
 
 export interface AppUpdateInfo {
   available: boolean;
@@ -1481,7 +1570,7 @@ export const mouseApi = {
     return cloneDemoCollectionSnapshot();
   },
 
-  async loadColorPresets(): Promise<Record<string, ColorPresetItem[]>> {
+  async loadEditionPresets(): Promise<Record<string, ModelEditionPreset[]>> {
     if (typeof fetch === 'function') {
       const urls = [
         '/mouse-images/color-presets.json',
@@ -1493,9 +1582,13 @@ export const mouseApi = {
           if (!res.ok) continue;
           const text = await res.text();
           if (!text || text.trimStart().startsWith('<')) continue;
-          const parsed = JSON.parse(text) as Record<string, ColorPresetItem[]>;
+          const parsed = JSON.parse(text) as Record<string, unknown>;
           if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
-            return parsed;
+            const normalized: Record<string, ModelEditionPreset[]> = {};
+            for (const [dk, entry] of Object.entries(parsed)) {
+              normalized[dk] = normalizeEditionTreeEntry(entry);
+            }
+            return normalized;
           }
         } catch {
           // Try next fallback URL
@@ -1503,6 +1596,54 @@ export const mouseApi = {
       }
     }
     return {};
+  },
+
+  async loadColorPresets(): Promise<Record<string, ColorPresetItem[]>> {
+    const editionMap = await this.loadEditionPresets();
+    const flat: Record<string, ColorPresetItem[]> = {};
+    for (const [dk, editions] of Object.entries(editionMap)) {
+      flat[dk] = editions.flatMap((ed) => ed.colors);
+    }
+    return flat;
+  },
+
+  isDevBuild(): boolean {
+    return Boolean((import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV);
+  },
+
+  async devAddAllModelsToCollection(): Promise<CollectionSnapshot> {
+    if (isTauriRuntime()) {
+      return await invoke<CollectionSnapshot>('dev_add_all_models_to_collection');
+    }
+    throw new Error('Developer mode is only available in Tauri dev builds');
+  },
+
+  async devResetCollection(): Promise<CollectionSnapshot> {
+    if (isTauriRuntime()) {
+      return await invoke<CollectionSnapshot>('dev_reset_collection');
+    }
+    throw new Error('Developer mode is only available in Tauri dev builds');
+  },
+
+  async fetchAnnouncements(category?: AnnouncementCategory): Promise<AnnouncementItem[]> {
+    if (typeof fetch !== 'function') return [];
+    const qs = category ? `?category=${encodeURIComponent(category)}` : '';
+    const urls = isTauriRuntime()
+      ? [`https://mouse-deck.dr3ko.workers.dev/api/announcements${qs}`]
+      : [`/api/announcements${qs}`, `https://mouse-deck.dr3ko.workers.dev/api/announcements${qs}`];
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, { cache: 'no-cache' });
+        if (!res.ok) continue;
+        const data = (await res.json()) as { announcements?: AnnouncementItem[] };
+        if (Array.isArray(data?.announcements)) {
+          return data.announcements;
+        }
+      } catch {
+        // Try next URL
+      }
+    }
+    return [];
   },
 
   async setCollectionDevicePresetImage(

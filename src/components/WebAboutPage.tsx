@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, Code2, Crosshair, Feather, LayoutGrid } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
+import { BrandLockup } from './BrandLockup';
 
 export interface WebAboutPageProps {
   onBackToHome: () => void;
@@ -166,12 +167,9 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
             href={homeHref}
             data-testid="about-brand-home-link"
             onClick={handleHomeLinkClick}
-            className="inline-flex items-center gap-2.5 select-none whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+            className="inline-flex items-center select-none whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
           >
-            <span className="w-2 h-2 bg-[#FF5500] shrink-0" aria-hidden="true" />
-            <span className="font-mono text-sm font-bold tracking-[0.2em] text-[#F4F4F6] hover:text-white uppercase transition-colors duration-150">
-              MOUSE DECK
-            </span>
+            <BrandLockup size="md" />
           </a>
 
           <div className="flex items-center gap-4 sm:gap-5 shrink-0">
@@ -418,17 +416,15 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
 
       {/* Quiet Footer */}
       <footer className="w-full border-t border-white/[0.08] bg-[#0D0D0F]">
-        <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <a
-            href={homeHref}
-            onClick={handleHomeLinkClick}
-            className="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.18em] text-[#F4F4F6] hover:text-[#FF5500] uppercase transition-colors duration-150"
-          >
-            <span className="w-1.5 h-1.5 bg-[#FF5500]" aria-hidden="true" />
-            <span>MOUSE DECK</span>
-          </a>
-
+        <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-8 flex flex-col sm:flex-row sm:items-center justify-end gap-4">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+            <span
+              aria-current="page"
+              className="text-[#F4F4F6] font-medium whitespace-nowrap select-none"
+            >
+              {t.webLanding.footerAboutLinkLabel}
+            </span>
+
             <a
               href={contactHref}
               data-testid="about-footer-contact-link"

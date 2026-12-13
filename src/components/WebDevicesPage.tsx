@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, SlidersHorizontal, X } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
+import { BrandLockup } from './BrandLockup';
 import {
   ColorPresetItem,
   MouseDimensionsMm,
@@ -1059,12 +1060,9 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
               href={homeHref}
               data-testid="devices-brand-home-link"
               onClick={handleHomeLinkClick}
-              className="inline-flex items-center gap-2.5 select-none whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+              className="inline-flex items-center select-none whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
             >
-              <span className="w-2 h-2 bg-[#FF5500] shrink-0" aria-hidden="true" />
-              <span className="font-mono text-sm font-bold tracking-[0.2em] text-[#F4F4F6] hover:text-white uppercase transition-colors duration-150">
-                MOUSE DECK
-              </span>
+              <BrandLockup size="md" />
             </a>
           )}
 
@@ -1732,25 +1730,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       {/* Quiet Footer (Web mode only) */}
       {!isAppMode && (
         <footer className="w-full border-t border-white/[0.08] bg-[#0D0D0F]">
-          <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <a
-              href={aboutHref}
-              data-testid="devices-footer-about-link"
-              aria-label={t.webLanding.footerAboutLinkAria}
-              onClick={handleAboutLinkClick}
-              className="group inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.18em] text-[#F4F4F6] hover:text-[#FF5500] uppercase transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
-            >
-              <span className="w-1.5 h-1.5 bg-[#FF5500] shrink-0" aria-hidden="true" />
-              <span className="underline decoration-white/25 underline-offset-4 group-hover:decoration-[#FF5500] transition-colors duration-150">
-                MOUSE DECK
-              </span>
-              <ArrowRight
-                className="w-3 h-3 text-[#71717A] group-hover:text-[#FF5500] group-hover:translate-x-0.5 transition-[color,transform] duration-150 shrink-0"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
-            </a>
-
+          <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-8 flex flex-col sm:flex-row sm:items-center justify-end gap-4">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
               <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span
@@ -1768,6 +1748,16 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                   {t.webLanding.footerContact}
                 </a>
               </span>
+
+              <a
+                href={aboutHref}
+                data-testid="devices-footer-about-link"
+                aria-label={t.webLanding.footerAboutLinkAria}
+                onClick={handleAboutLinkClick}
+                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                {t.webLanding.footerAboutLinkLabel}
+              </a>
 
               <a
                 href={termsHref}

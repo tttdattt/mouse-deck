@@ -647,6 +647,12 @@ impl MouseSpec {
         }
     }
 
+    /// Returns true when this model is wired-only (no 2.4GHz wireless and no Bluetooth, or 0 mAh battery).
+    pub fn is_wired_only(&self) -> bool {
+        (!self.supports_bluetooth && !self.connectivity.iter().any(|c| c == "wireless24g"))
+            || self.battery_capacity_mah == 0
+    }
+
     /// Returns normalized brand name (`"LAMZU"`, `"WLMOUSE"`, `"Attack Shark"`, etc.).
     pub fn brand_name(&self) -> &str {
         if let Some(ref b) = self.brand {
@@ -964,6 +970,10 @@ mod tests {
 
         let vxe_r1_pro = builtin_spec("vxe-r1-pro");
         assert_eq!(vxe_r1_pro.brand_name(), "VXE");
+        assert!(!vxe_r1_pro.is_wired_only());
+
+        let egg_op1_8k = builtin_spec("egg-op1-8k");
+        assert!(egg_op1_8k.is_wired_only());
     }
 
     #[test]

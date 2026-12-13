@@ -126,6 +126,12 @@ fn check_battery_notifications(
     battery_percent: u8,
     is_charging: bool,
 ) {
+    if let Some(active_kind) = state.active_device_kind() {
+        if crate::mouse_specs::get_spec_for_device(&active_kind).is_wired_only() {
+            return;
+        }
+    }
+
     let (low_enabled, threshold, full_enabled, target_enabled, target_pct, toast_ja) = {
         let s = state.settings.lock().unwrap();
         (
@@ -1988,6 +1994,9 @@ pub fn run() {
             commands::rescan_collection_devices,
             commands::scan_unregistered_devices,
             commands::register_detected_device,
+            commands::is_dev_build,
+            commands::dev_add_all_models_to_collection,
+            commands::dev_reset_collection,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

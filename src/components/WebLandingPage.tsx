@@ -3,6 +3,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Pause, Play, ShieldAlert } from 'lucide-react';
 import { APP_VERSION } from '../services/mouseApi';
 import { Language, useI18n } from '../i18n';
+import { BrandLockup } from './BrandLockup';
+import { useAnnouncements } from './AnnouncementsModal';
+import { WebAnnouncementsSection } from './WebAnnouncementsSection';
 
 export interface WebLandingPageProps {
   onEnterDemo: () => void;
@@ -297,7 +300,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   const [lightboxZoom, setLightboxZoom] = useState<number>(1);
   const [lightboxPan, setLightboxPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isLightboxPanning, setIsLightboxPanning] = useState<boolean>(false);
-  const [heroLogoFailed, setHeroLogoFailed] = useState<boolean>(false);
+  const { items: announcements } = useAnnouncements();
   const mountedRef = useRef<boolean>(true);
   const carouselViewportRef = useRef<HTMLDivElement | null>(null);
   const lightboxViewportRef = useRef<HTMLDivElement | null>(null);
@@ -1088,18 +1091,8 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
             </div>
 
             <div className="max-w-[920px]">
-              <h1 className="mt-5 sm:mt-6 inline-flex items-center gap-3.5 sm:gap-5 text-4xl sm:text-6xl font-bold tracking-[-0.03em] leading-[1.04] text-[#F4F4F6]">
-                <span>{t.webLanding.heroTitle}</span>
-                {!heroLogoFailed && (
-                  <img
-                    src="/apple-touch-icon.png"
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                    onError={() => setHeroLogoFailed(true)}
-                    className="w-10 h-10 sm:w-14 sm:h-14 object-contain shrink-0 rounded-xl select-none"
-                  />
-                )}
+              <h1 className="mt-5 sm:mt-6">
+                <BrandLockup size="hero" />
               </h1>
 
               <p className="mt-5 text-sm sm:text-base text-[#A1A1AA] leading-relaxed whitespace-pre-line">
@@ -1461,6 +1454,9 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
           </motion.div>
         </section>
 
+        {/* Announcements / News Section (auto-hides when 0 items) */}
+        <WebAnnouncementsSection items={announcements} />
+
         {/* Core Features Matrix (Balanced 2x2 Hairline Grid, Zero Nested Cards) */}
         <section className="w-full border-t border-white/[0.08]">
           <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-16 lg:py-20">
@@ -1551,31 +1547,21 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
       {/* Quiet Footer */}
       <footer className="w-full border-t border-white/[0.08] bg-[#0D0D0F]">
         <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-1.5">
+          <p className="text-xs text-[#8E8E96] max-w-[52ch] leading-relaxed">
+            {t.webLanding.footerAbout}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
             <a
               href={aboutHref}
               data-testid="landing-footer-about-link"
               aria-label={t.webLanding.footerAboutLinkAria}
               onClick={handleAboutLinkClick}
-              className="group inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.18em] text-[#F4F4F6] hover:text-[#FF5500] uppercase transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
+              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              <span className="w-1.5 h-1.5 bg-[#FF5500] shrink-0" aria-hidden="true" />
-              <span className="underline decoration-white/25 underline-offset-4 group-hover:decoration-[#FF5500] transition-colors duration-150">
-                MOUSE DECK
-              </span>
-              <span
-                aria-hidden="true"
-                className="text-[#71717A] group-hover:text-[#FF5500] group-hover:translate-x-0.5 transition-[color,transform] duration-150 font-sans tracking-normal"
-              >
-                →
-              </span>
+              {t.webLanding.footerAboutLinkLabel}
             </a>
-            <p className="text-xs text-[#8E8E96] max-w-[52ch] leading-relaxed">
-              {t.webLanding.footerAbout}
-            </p>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
             <a
               href={contactHref}
               data-testid="landing-footer-contact-link"
