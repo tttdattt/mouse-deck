@@ -2071,17 +2071,17 @@ fn start_raw_input_coulomb_thread() {
 
             let mut cur_lparam = msg.l_param;
             loop {
-                let mut raw_buf = [0u8; 64];
-                let mut sz = raw_buf.len() as u32;
+                let mut raw_buf = [0u64; 8]; // 64 bytes, 8-byte aligned for RAWINPUT
+                let mut sz = std::mem::size_of_val(&raw_buf) as u32;
                 let res = GetRawInputData(
                     cur_lparam,
                     RID_INPUT,
-                    raw_buf.as_mut_ptr(),
+                    raw_buf.as_mut_ptr() as *mut u8,
                     &mut sz,
                     std::mem::size_of::<RAWINPUTHEADER>() as u32,
                 );
                 if res != u32::MAX && (sz as usize) >= std::mem::size_of::<RAWINPUT>() {
-                    let raw = &*(raw_buf.as_ptr() as *const RAWINPUT);
+                    let raw = std::ptr::read_unaligned(raw_buf.as_ptr() as *const RAWINPUT);
                     if raw.header.dw_type == 0
                         && is_lamzu_device(raw.header.h_device, &mut dev_cache)
                     {

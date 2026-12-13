@@ -18,15 +18,79 @@ interface TemplateSpec {
   id: ExportTemplateId;
   width: number;
   height: number;
+  padX: number;
+  padTop: number;
+  padBottom: number;
+  titleSize: number;
+  titleTracking: number;
+  headerReserve: number;
+  footerReserve: number;
+  wordmarkSize: number;
+  wordmarkTracking: number;
+  lockupGap: number;
+  iconSize: number;
+  iconRadius: number;
 }
 
 const TEMPLATES: Record<ExportTemplateId, TemplateSpec> = {
-  x: { id: 'x', width: 1200, height: 675 },
-  square: { id: 'square', width: 1080, height: 1080 },
-  story: { id: 'story', width: 1080, height: 1920 },
+  x: {
+    id: 'x',
+    width: 1200,
+    height: 675,
+    padX: 60,
+    padTop: 44,
+    padBottom: 38,
+    titleSize: 13,
+    titleTracking: 3.6,
+    headerReserve: 46,
+    footerReserve: 54,
+    wordmarkSize: 18,
+    wordmarkTracking: 0.9,
+    lockupGap: 9,
+    iconSize: 26,
+    iconRadius: 6,
+  },
+  square: {
+    id: 'square',
+    width: 1080,
+    height: 1080,
+    padX: 68,
+    padTop: 58,
+    padBottom: 50,
+    titleSize: 15,
+    titleTracking: 4.2,
+    headerReserve: 58,
+    footerReserve: 66,
+    wordmarkSize: 21,
+    wordmarkTracking: 1.0,
+    lockupGap: 10,
+    iconSize: 30,
+    iconRadius: 7,
+  },
+  story: {
+    id: 'story',
+    width: 1080,
+    height: 1920,
+    padX: 68,
+    padTop: 88,
+    padBottom: 74,
+    titleSize: 17,
+    titleTracking: 4.8,
+    headerReserve: 74,
+    footerReserve: 84,
+    wordmarkSize: 24,
+    wordmarkTracking: 1.15,
+    lockupGap: 11,
+    iconSize: 34,
+    iconRadius: 8,
+  },
 };
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const FONT_DISPLAY =
+  '"Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+const FONT_SANS =
+  '"Plus Jakarta Sans", "Noto Sans JP", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif';
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -60,80 +124,143 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-function drawMouseFallbackSilhouette(
+function measureTrackedText(ctx: CanvasRenderingContext2D, text: string, tracking: number): number {
+  const chars = Array.from(text);
+  if (chars.length === 0) return 0;
+  if (tracking === 0) return ctx.measureText(text).width;
+  let width = 0;
+  for (let i = 0; i < chars.length; i++) {
+    width += ctx.measureText(chars[i]).width;
+    if (i < chars.length - 1) width += tracking;
+  }
+  return width;
+}
+
+function drawTrackedText(
   ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  size: number,
-  accentColor: string
+  text: string,
+  x: number,
+  y: number,
+  tracking: number,
+  align: 'left' | 'center' | 'right' = 'left',
+  strokeReinforceWidth = 0
 ) {
+  const chars = Array.from(text);
+  if (chars.length === 0) return;
+
+  const totalW = measureTrackedText(ctx, text, tracking);
+  let cursorX = x;
+  if (align === 'center') cursorX = x - totalW / 2;
+  else if (align === 'right') cursorX = x - totalW;
+
   ctx.save();
-  const w = size * 0.44;
-  const h = size * 0.7;
-  drawRoundedRect(ctx, cx - w / 2, cy - h / 2, w, h, w * 0.46);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-  ctx.fill();
-  ctx.lineWidth = Math.max(2, size * 0.015);
-  ctx.strokeStyle = 'rgba(244, 244, 246, 0.25)';
-  ctx.stroke();
-
-  // Center split
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - h / 2 + 4);
-  ctx.lineTo(cx, cy - h * 0.05);
-  ctx.strokeStyle = 'rgba(244, 244, 246, 0.2)';
-  ctx.stroke();
-
-  // Wheel
-  drawRoundedRect(ctx, cx - w * 0.09, cy - h * 0.32, w * 0.18, h * 0.17, w * 0.08);
-  ctx.fillStyle = accentColor;
-  ctx.fill();
+  ctx.textAlign = 'left';
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (strokeReinforceWidth > 0) {
+      ctx.lineWidth = strokeReinforceWidth;
+      ctx.lineJoin = 'round';
+      ctx.strokeText(ch, cursorX, y);
+    }
+    ctx.fillText(ch, cursorX, y);
+    cursorX += ctx.measureText(ch).width + tracking;
+  }
   ctx.restore();
 }
 
-function drawWrappedText(
+function drawWrappedTrackedText(
   ctx: CanvasRenderingContext2D,
   text: string,
   x: number,
   y: number,
   maxWidth: number,
   lineHeight: number,
-  maxLines: number
-) {
-  const words = text.split(/\s+/);
+  maxLines: number,
+  tracking: number,
+  align: 'left' | 'center' = 'center'
+): number {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return 0;
+
   const lines: string[] = [];
   let current = '';
 
-  for (const word of words) {
-    const test = current ? `${current} ${word}` : word;
-    if (ctx.measureText(test).width <= maxWidth || !current) {
-      current = test;
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
+    const candidate = current ? `${current} ${word}` : word;
+    if (measureTrackedText(ctx, candidate, tracking) <= maxWidth || !current) {
+      current = candidate;
     } else {
       lines.push(current);
       current = word;
-      if (lines.length >= maxLines - 1) break;
+      if (lines.length >= maxLines - 1) {
+        const rest = words.slice(i).join(' ');
+        current = rest;
+        break;
+      }
     }
   }
   if (current) lines.push(current);
 
-  const clampedLines = lines.slice(0, maxLines);
-  clampedLines.forEach((line, idx) => {
-    let out = line;
-    if (idx === maxLines - 1 && lines.length > maxLines) {
-      while (out.length > 1 && ctx.measureText(`${out}…`).width > maxWidth) {
-        out = out.slice(0, -1);
+  const clamped = lines.slice(0, maxLines);
+  clamped.forEach((rawLine, idx) => {
+    let out = rawLine;
+    if (idx === maxLines - 1 && measureTrackedText(ctx, out, tracking) > maxWidth) {
+      while (out.length > 1 && measureTrackedText(ctx, `${out}…`, tracking) > maxWidth) {
+        out = out.slice(0, -1).trimEnd();
       }
       out = `${out}…`;
     }
-    ctx.fillText(out, x, y + idx * lineHeight);
+    drawTrackedText(ctx, out, x, y + idx * lineHeight, tracking, align);
   });
+
+  return clamped.length;
+}
+
+function splitDisplayName(displayName: string): { model: string; edition: string | null } {
+  const trimmed = displayName.trim();
+  const dashIdx = trimmed.indexOf('—');
+  if (dashIdx <= 0) return { model: trimmed, edition: null };
+  const model = trimmed.slice(0, dashIdx).trim();
+  const edition = trimmed.slice(dashIdx + 1).trim();
+  if (!model || !edition) return { model: trimmed, edition: null };
+  return { model, edition };
+}
+
+function drawMouseFallbackSilhouette(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  isDark: boolean
+) {
+  ctx.save();
+  const w = size * 0.44;
+  const h = size * 0.72;
+  drawRoundedRect(ctx, cx - w / 2, cy - h / 2, w, h, w * 0.46);
+  ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.035)' : 'rgba(255, 255, 255, 0.045)';
+  ctx.fill();
+  ctx.lineWidth = Math.max(1.5, size * 0.012);
+  ctx.strokeStyle = 'rgba(244, 244, 246, 0.22)';
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - h / 2 + 4);
+  ctx.lineTo(cx, cy - h * 0.06);
+  ctx.strokeStyle = 'rgba(244, 244, 246, 0.16)';
+  ctx.stroke();
+
+  drawRoundedRect(ctx, cx - w * 0.08, cy - h * 0.31, w * 0.16, h * 0.16, w * 0.07);
+  ctx.fillStyle = 'rgba(244, 244, 246, 0.38)';
+  ctx.fill();
+  ctx.restore();
 }
 
 function computeGridLayout(count: number, template: ExportTemplateId): { cols: number; rows: number } {
   if (count <= 1) return { cols: 1, rows: 1 };
   if (template === 'x') {
     if (count <= 3) return { cols: count, rows: 1 };
-    if (count <= 4) return { cols: 4, rows: 1 };
+    if (count === 4) return { cols: 4, rows: 1 };
     if (count <= 8) return { cols: 4, rows: 2 };
     if (count <= 12) return { cols: 4, rows: 3 };
     return { cols: 5, rows: Math.ceil(count / 5) };
@@ -145,10 +272,9 @@ function computeGridLayout(count: number, template: ExportTemplateId): { cols: n
     if (count <= 9) return { cols: 3, rows: 3 };
     return { cols: 4, rows: Math.ceil(count / 4) };
   }
-  // story (portrait 1080 x 1920)
-  if (count <= 2) return { cols: 1, rows: count };
+  // story (1080 x 1920)
+  if (count === 2) return { cols: 1, rows: 2 };
   if (count <= 6) return { cols: 2, rows: Math.ceil(count / 2) };
-  if (count <= 12) return { cols: 3, rows: Math.ceil(count / 3) };
   return { cols: 3, rows: Math.ceil(count / 3) };
 }
 
@@ -157,7 +283,7 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
   devices,
   onClose,
 }) => {
-  const { lang, t } = useI18n();
+  const { t } = useI18n();
   const [templateId, setTemplateId] = useState<ExportTemplateId>('x');
   const [themeId, setThemeId] = useState<ExportThemeId>('dark');
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
@@ -187,73 +313,54 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
 
     setIsRendering(true);
 
+    // Ensure geometric display font weight 800/600 is ready before drawing
+    let hasExtraBoldWebFont = false;
+    try {
+      if (typeof document !== 'undefined' && document.fonts) {
+        await Promise.allSettled([
+          document.fonts.load(`800 ${spec.wordmarkSize}px "Plus Jakarta Sans"`),
+          document.fonts.load(`600 ${spec.titleSize}px "Plus Jakarta Sans"`),
+          document.fonts.ready,
+        ]);
+        hasExtraBoldWebFont = document.fonts.check(`800 ${spec.wordmarkSize}px "Plus Jakarta Sans"`);
+      }
+    } catch {
+      // Ignore font loading failures gracefully
+    }
+
     const isDark = themeId === 'dark';
-    const bgPrimary = isDark ? '#111113' : '#18181B';
-    const cardBg = isDark ? '#16161A' : '#202024';
-    const cardBorder = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.08)';
-    const accent = isDark ? '#FF5500' : '#E4E4E7';
-    const textPrimary = '#F4F4F6';
-    const textMuted = '#8E8E96';
 
-    // 1. Background
-    ctx.fillStyle = bgPrimary;
-    ctx.fillRect(0, 0, spec.width, spec.height);
-
+    // 1. Background — Quiet luxury matte showcase (no orange bars, no dividers, no dashboard clutter)
     if (isDark) {
-      // Top industrial hairline accent bar
-      ctx.fillStyle = '#FF5500';
-      ctx.fillRect(0, 0, spec.width, 6);
-
-      // Subtle radial glow behind collection
-      const grad = ctx.createRadialGradient(
-        spec.width * 0.5,
-        spec.height * 0.38,
-        40,
-        spec.width * 0.5,
-        spec.height * 0.45,
-        Math.max(spec.width, spec.height) * 0.65
-      );
-      grad.addColorStop(0, 'rgba(255, 85, 0, 0.07)');
-      grad.addColorStop(1, 'rgba(17, 17, 19, 0)');
-      ctx.fillStyle = grad;
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, spec.height);
+      bgGrad.addColorStop(0, '#0E0E11');
+      bgGrad.addColorStop(0.55, '#0B0B0D');
+      bgGrad.addColorStop(1, '#09090B');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, spec.width, spec.height);
+    } else {
+      // Minimal flat architectural charcoal
+      ctx.fillStyle = '#18181B';
       ctx.fillRect(0, 0, spec.width, spec.height);
     }
 
-    const padX = templateId === 'x' ? 56 : 64;
-    const padTop = templateId === 'x' ? 50 : 68;
-    const footerH = templateId === 'x' ? 76 : 96;
-    const headerH = templateId === 'x' ? 78 : 104;
-
-    // 2. Header Title + Total Devices Count
+    // 2. Single-line English Title (no device count, no double kicker, generous tracking)
+    ctx.save();
     ctx.textBaseline = 'top';
-    ctx.textAlign = 'left';
-    ctx.fillStyle = accent;
-    ctx.font = `600 ${templateId === 'x' ? 14 : 16}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-    ctx.fillText('MY MOUSE COLLECTION', padX, padTop);
-
-    ctx.fillStyle = textPrimary;
-    ctx.font = `700 ${templateId === 'x' ? 30 : 38}px Inter, "Segoe UI", system-ui, sans-serif`;
-    ctx.fillText(
-      lang === 'ja' ? 'マイマウスコレクション' : 'My Mouse Collection',
-      padX,
-      padTop + (templateId === 'x' ? 24 : 30)
+    ctx.fillStyle = isDark ? 'rgba(244, 244, 246, 0.72)' : 'rgba(244, 244, 246, 0.68)';
+    ctx.font = `600 ${spec.titleSize}px ${FONT_DISPLAY}`;
+    drawTrackedText(
+      ctx,
+      'MY MOUSE COLLECTION',
+      spec.padX,
+      spec.padTop,
+      spec.titleTracking,
+      'left'
     );
+    ctx.restore();
 
-    ctx.textAlign = 'right';
-    ctx.fillStyle = textMuted;
-    ctx.font = `600 ${templateId === 'x' ? 16 : 20}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-    ctx.fillText(
-      t.collection.exportDialog.totalDevices(devices.length),
-      spec.width - padX,
-      padTop + (templateId === 'x' ? 34 : 42)
-    );
-
-    // Subtle header divider
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.fillRect(padX, padTop + headerH, spec.width - padX * 2, 1);
-
-    // 3. Load all mouse images + brand logos + brand lockup in parallel
-    const [mouseImgs, logoImgs, wordmarkImg, iconImg] = await Promise.all([
+    // 3. Load mouse photos, brand logos, and app icon in parallel
+    const [mouseImgs, logoImgs, iconImg] = await Promise.all([
       Promise.all(
         visibleDevices.map((d) =>
           loadImage(d.customImageDataUrl || d.presetImageUrl || d.imageUrl || d.spec?.imageUrl || '')
@@ -265,133 +372,325 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
           return logoPath ? loadImage(logoPath) : Promise.resolve(null);
         })
       ),
-      loadImage('/brand/mouse-deck-wordmark.svg'),
       loadImage('/brand/mouse-deck-icon.png'),
     ]);
 
-    // 4. Grid of Devices
-    const gridTop = padTop + headerH + 28;
-    const gridBottom = spec.height - footerH - 20;
-    const gridW = spec.width - padX * 2;
-    const gridH = Math.max(180, gridBottom - gridTop);
+    // 4. Showcase Stage / Grid Area
+    const stageTop = spec.padTop + spec.headerReserve;
+    const stageBottom = spec.height - spec.padBottom - spec.footerReserve;
+    const availW = spec.width - spec.padX * 2;
+    const availH = Math.max(200, stageBottom - stageTop);
 
     if (visibleDevices.length === 0) {
+      ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = textMuted;
-      ctx.font = '500 22px Inter, system-ui, sans-serif';
-      ctx.fillText(t.collection.exportDialog.emptyNotice, spec.width / 2, gridTop + gridH / 2);
+      ctx.fillStyle = 'rgba(161, 161, 170, 0.7)';
+      ctx.font = `500 20px ${FONT_SANS}`;
+      ctx.fillText(t.collection.exportDialog.emptyNotice, spec.width / 2, stageTop + availH / 2);
+      ctx.restore();
     } else {
-      const { cols, rows } = computeGridLayout(visibleDevices.length, templateId);
-      const gap = templateId === 'x' ? 18 : 22;
+      const count = visibleDevices.length;
+      const { cols, rows } = computeGridLayout(count, templateId);
+      const isHeroOne = count === 1;
+      const isDuo = count === 2;
+
+      // Compute balanced stage bounds so 1–2 devices have museum-grade proportions
+      let gridW = availW;
+      let gridH = availH;
+
+      if (isHeroOne) {
+        if (templateId === 'x') {
+          gridW = Math.min(availW, 820);
+          gridH = availH;
+        } else if (templateId === 'square') {
+          gridW = Math.min(availW, 840);
+          gridH = Math.min(availH, 820);
+        } else {
+          // story
+          gridW = Math.min(availW, 880);
+          gridH = Math.min(availH, 1140);
+        }
+      } else if (isDuo) {
+        if (templateId === 'square') {
+          gridH = Math.min(availH, 680);
+        } else if (templateId === 'story') {
+          gridW = Math.min(availW, 860);
+          gridH = Math.min(availH, 1380);
+        }
+      }
+
+      const gridOriginX = spec.padX + (availW - gridW) / 2;
+      const gridOriginY = stageTop + (availH - gridH) / 2;
+
+      const gap = isHeroOne
+        ? 0
+        : isDuo
+          ? templateId === 'x'
+            ? 28
+            : 32
+          : templateId === 'x'
+            ? count <= 4
+              ? 22
+              : 16
+            : count <= 6
+              ? 24
+              : 18;
+
       const cellW = (gridW - gap * (cols - 1)) / cols;
       const cellH = (gridH - gap * (rows - 1)) / rows;
 
       visibleDevices.forEach((device, idx) => {
-        const col = idx % cols;
         const row = Math.floor(idx / cols);
-        const x = padX + col * (cellW + gap);
-        const y = gridTop + row * (cellH + gap);
+        const col = idx % cols;
+        const itemsInRow = row === rows - 1 ? count - row * cols : cols;
+        const rowTotalW = itemsInRow * cellW + Math.max(0, itemsInRow - 1) * gap;
+        const rowOffsetX = (gridW - rowTotalW) / 2;
 
-        // Card surface
-        ctx.fillStyle = cardBg;
-        ctx.fillRect(x, y, cellW, cellH);
-        ctx.strokeStyle = cardBorder;
-        ctx.lineWidth = 1;
-        ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+        const x = gridOriginX + rowOffsetX + col * (cellW + gap);
+        const y = gridOriginY + row * (cellH + gap);
 
-        // Brand logo or brand label top-left
+        // Subtle showcase surface: frameless-feeling in Dark, crisp flat catalog tile in Minimal
+        if (isDark) {
+          if (!isHeroOne) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.016)';
+            ctx.fillRect(x, y, cellW, cellH);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.055)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+          } else {
+            // Ultra-subtle single hairline studio frame for 1-mouse showcase
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.012)';
+            ctx.fillRect(x, y, cellW, cellH);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+          }
+        } else {
+          // Minimal theme: quiet flat tonal surface with whisper-thin border
+          ctx.fillStyle = '#1E1E22';
+          ctx.fillRect(x, y, cellW, cellH);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.055)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+        }
+
+        const innerPadX = Math.max(16, Math.min(34, cellW * 0.07));
+        const innerPadTop = Math.max(16, Math.min(30, cellH * 0.065));
+        const innerPadBottom = Math.max(16, Math.min(32, cellH * 0.068));
+
+        // Brand transparent logo top-left (quiet, gallery-grade)
         const brandLabel = (device.brand || device.spec?.brand || '').trim();
         const logoImg = logoImgs[idx];
-        const innerPad = Math.max(12, Math.min(22, cellW * 0.06));
+        const logoMaxH = isHeroOne
+          ? Math.max(18, Math.min(26, cellH * 0.048))
+          : isDuo
+            ? Math.max(15, Math.min(22, cellH * 0.05))
+            : Math.max(12, Math.min(18, cellH * 0.075));
+        const logoMaxW = Math.min(isHeroOne ? 138 : 112, cellW * 0.38);
 
         if (logoImg && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
-          const maxLogoH = Math.max(14, Math.min(22, cellH * 0.09));
-          const maxLogoW = Math.min(110, cellW * 0.42);
-          const ratio = Math.min(maxLogoW / logoImg.naturalWidth, maxLogoH / logoImg.naturalHeight);
+          const ratio = Math.min(logoMaxW / logoImg.naturalWidth, logoMaxH / logoImg.naturalHeight);
           const drawW = logoImg.naturalWidth * ratio;
           const drawH = logoImg.naturalHeight * ratio;
           ctx.save();
-          ctx.globalAlpha = 0.75;
-          ctx.drawImage(logoImg, x + innerPad, y + innerPad, drawW, drawH);
+          ctx.globalAlpha = isDark ? 0.62 : 0.68;
+          ctx.drawImage(logoImg, x + innerPadX, y + innerPadTop, drawW, drawH);
           ctx.restore();
         } else if (brandLabel) {
-          ctx.textAlign = 'left';
+          ctx.save();
           ctx.textBaseline = 'top';
-          ctx.fillStyle = textMuted;
-          ctx.font = `600 ${Math.max(10, Math.min(13, cellH * 0.05))}px ui-monospace, SFMono-Regular, monospace`;
-          ctx.fillText(brandLabel.toUpperCase(), x + innerPad, y + innerPad);
+          ctx.fillStyle = 'rgba(161, 161, 170, 0.65)';
+          const brandFontSize = Math.max(10, Math.min(13, Math.round(cellH * 0.036)));
+          ctx.font = `600 ${brandFontSize}px ${FONT_DISPLAY}`;
+          drawTrackedText(
+            ctx,
+            brandLabel.toUpperCase(),
+            x + innerPadX,
+            y + innerPadTop,
+            1.8,
+            'left'
+          );
+          ctx.restore();
         }
 
-        // Mouse photo centered
-        const nameAreaH = Math.max(44, Math.min(64, cellH * 0.24));
-        const imgTop = y + innerPad + 22;
-        const imgAreaH = Math.max(60, cellH - (imgTop - y) - nameAreaH);
-        const imgAreaW = cellW - innerPad * 2;
-        const mouseImg = mouseImgs[idx];
+        // Split display name into clean model + optional edition line
+        const { model, edition } = splitDisplayName(device.displayName);
+        const modelFontSize = isHeroOne
+          ? Math.max(17, Math.min(22, Math.round(cellW * 0.028)))
+          : isDuo
+            ? Math.max(15, Math.min(19, Math.round(cellW * 0.036)))
+            : Math.max(12, Math.min(16, Math.round(cellW * 0.054)));
+        const editionFontSize = Math.max(10, Math.round(modelFontSize * 0.78));
+        const nameBlockH = edition
+          ? modelFontSize * 1.35 + editionFontSize * 1.45
+          : modelFontSize * 2.25;
 
+        // Mouse Hero Stage inside cell
+        const imgTop = y + innerPadTop + logoMaxH + (isHeroOne ? 16 : 12);
+        const imgBottom = y + cellH - innerPadBottom - nameBlockH - (isHeroOne ? 14 : 10);
+        const imgAreaW = Math.max(60, cellW - innerPadX * 2);
+        const imgAreaH = Math.max(64, imgBottom - imgTop);
+        const stageCenterX = x + cellW / 2;
+        const stageCenterY = imgTop + imgAreaH / 2;
+
+        // Subtle radial spotlight behind the mouse body ONLY in Dark theme
+        if (isDark) {
+          const spotRadius = Math.max(imgAreaW, imgAreaH) * (isHeroOne ? 0.56 : 0.62);
+          const spot = ctx.createRadialGradient(
+            stageCenterX,
+            stageCenterY,
+            spotRadius * 0.06,
+            stageCenterX,
+            stageCenterY,
+            spotRadius
+          );
+          spot.addColorStop(0, isHeroOne ? 'rgba(255, 255, 255, 0.075)' : 'rgba(255, 255, 255, 0.06)');
+          spot.addColorStop(0.48, 'rgba(255, 255, 255, 0.022)');
+          spot.addColorStop(1, 'rgba(11, 11, 13, 0)');
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x, y, cellW, cellH);
+          ctx.clip();
+          ctx.fillStyle = spot;
+          ctx.fillRect(
+            stageCenterX - spotRadius,
+            stageCenterY - spotRadius,
+            spotRadius * 2,
+            spotRadius * 2
+          );
+          ctx.restore();
+        }
+
+        const mouseImg = mouseImgs[idx];
+        const fillFactor = isHeroOne ? 0.94 : isDuo ? 0.92 : 0.88;
         if (mouseImg && mouseImg.naturalWidth > 0 && mouseImg.naturalHeight > 0) {
-          const scale = Math.min(imgAreaW / mouseImg.naturalWidth, imgAreaH / mouseImg.naturalHeight);
+          const scale = Math.min(
+            (imgAreaW * fillFactor) / mouseImg.naturalWidth,
+            (imgAreaH * fillFactor) / mouseImg.naturalHeight
+          );
           const drawW = mouseImg.naturalWidth * scale;
           const drawH = mouseImg.naturalHeight * scale;
-          const drawX = x + (cellW - drawW) / 2;
-          const drawY = imgTop + (imgAreaH - drawH) / 2;
+          const drawX = stageCenterX - drawW / 2;
+          const drawY = stageCenterY - drawH / 2;
+
+          ctx.save();
+          if (isDark) {
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+            ctx.shadowBlur = isHeroOne ? 42 : 28;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = isHeroOne ? 18 : 12;
+          }
           ctx.drawImage(mouseImg, drawX, drawY, drawW, drawH);
+          ctx.restore();
         } else {
           drawMouseFallbackSilhouette(
             ctx,
-            x + cellW / 2,
-            imgTop + imgAreaH / 2,
-            Math.min(imgAreaW, imgAreaH) * 0.85,
-            accent
+            stageCenterX,
+            stageCenterY,
+            Math.min(imgAreaW, imgAreaH) * 0.82,
+            isDark
           );
         }
 
-        // Model name at bottom of cell
-        const fontSize = Math.max(13, Math.min(20, Math.round(cellW * 0.068)));
-        ctx.textAlign = 'left';
+        // Model Name (bottom centered, delicate tracking, understated luxury sizing)
+        const modelTracking = Math.max(0.4, modelFontSize * 0.035);
+        const nameY = y + cellH - innerPadBottom - nameBlockH + 4;
+        ctx.save();
         ctx.textBaseline = 'top';
-        ctx.fillStyle = textPrimary;
-        ctx.font = `600 ${fontSize}px Inter, "Segoe UI", system-ui, sans-serif`;
-        drawWrappedText(
-          ctx,
-          device.displayName,
-          x + innerPad,
-          y + cellH - nameAreaH + 8,
-          cellW - innerPad * 2,
-          fontSize * 1.25,
-          2
-        );
+        ctx.fillStyle = isDark ? 'rgba(244, 244, 246, 0.92)' : 'rgba(244, 244, 246, 0.9)';
+        ctx.font = `500 ${modelFontSize}px ${FONT_SANS}`;
+
+        if (edition) {
+          const usedLines = drawWrappedTrackedText(
+            ctx,
+            model,
+            stageCenterX,
+            nameY,
+            cellW - innerPadX * 2,
+            modelFontSize * 1.25,
+            1,
+            modelTracking,
+            'center'
+          );
+          ctx.fillStyle = 'rgba(161, 161, 170, 0.78)';
+          ctx.font = `400 ${editionFontSize}px ${FONT_SANS}`;
+          drawWrappedTrackedText(
+            ctx,
+            edition,
+            stageCenterX,
+            nameY + usedLines * modelFontSize * 1.32 + 2,
+            cellW - innerPadX * 2,
+            editionFontSize * 1.25,
+            1,
+            Math.max(0.35, editionFontSize * 0.03),
+            'center'
+          );
+        } else {
+          drawWrappedTrackedText(
+            ctx,
+            model,
+            stageCenterX,
+            nameY + (modelFontSize * 0.35),
+            cellW - innerPadX * 2,
+            modelFontSize * 1.28,
+            2,
+            modelTracking,
+            'center'
+          );
+        }
+        ctx.restore();
       });
     }
 
-    // 5. Bottom-Right MOUSE DECK Brand Lockup (Wordmark left + Icon right)
-    const footerY = spec.height - footerH;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.fillRect(padX, footerY, spec.width - padX * 2, 1);
-
-    const iconSize = templateId === 'x' ? 28 : 34;
-    const iconX = spec.width - padX - iconSize;
-    const centerY = footerY + footerH / 2;
+    // 5. Bottom-Right MOUSE DECK Lockup — Matches BrandLockup (Bold ExtraBold wordmark left + tight gap + app icon right)
+    const lockupCenterY = spec.height - spec.padBottom - spec.iconSize / 2;
+    const iconX = spec.width - spec.padX - spec.iconSize;
+    const iconY = lockupCenterY - spec.iconSize / 2;
 
     if (iconImg && iconImg.naturalWidth > 0) {
-      ctx.drawImage(iconImg, iconX, centerY - iconSize / 2, iconSize, iconSize);
+      ctx.save();
+      drawRoundedRect(ctx, iconX, iconY, spec.iconSize, spec.iconSize, spec.iconRadius);
+      ctx.clip();
+      ctx.drawImage(iconImg, iconX, iconY, spec.iconSize, spec.iconSize);
+      ctx.restore();
     }
 
-    if (wordmarkImg && wordmarkImg.naturalWidth > 0 && wordmarkImg.naturalHeight > 0) {
-      const targetH = templateId === 'x' ? 20 : 24;
-      const targetW = (wordmarkImg.naturalWidth / wordmarkImg.naturalHeight) * targetH;
-      ctx.drawImage(wordmarkImg, iconX - 12 - targetW, centerY - targetH / 2, targetW, targetH);
-    } else {
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = textPrimary;
-      ctx.font = `800 ${templateId === 'x' ? 20 : 24}px Inter, "Segoe UI", system-ui, sans-serif`;
-      ctx.fillText('MOUSE DECK', iconX - 12, centerY);
-    }
+    // Crisp ExtraBold geometric wordmark with exact optical vertical centering & tight gap
+    ctx.save();
+    ctx.font = `800 ${spec.wordmarkSize}px ${FONT_DISPLAY}`;
+    ctx.fillStyle = '#F4F4F6';
+    ctx.strokeStyle = '#F4F4F6';
+    ctx.textBaseline = 'alphabetic';
+
+    // Optical cap-height alignment against the icon's vertical center
+    const metrics = ctx.measureText('MOUSE DECK');
+    const ascent =
+      typeof metrics.actualBoundingBoxAscent === 'number' && metrics.actualBoundingBoxAscent > 0
+        ? metrics.actualBoundingBoxAscent
+        : spec.wordmarkSize * 0.72;
+    const descent =
+      typeof metrics.actualBoundingBoxDescent === 'number' && metrics.actualBoundingBoxDescent >= 0
+        ? metrics.actualBoundingBoxDescent
+        : 0;
+    const baselineY = lockupCenterY + (ascent - descent) / 2;
+    const wordmarkRightX = iconX - spec.lockupGap;
+
+    // Slight stroke reinforcement ONLY if the 800 webfont isn't available offline
+    const reinforceStroke = hasExtraBoldWebFont ? 0 : spec.wordmarkSize * 0.024;
+    drawTrackedText(
+      ctx,
+      'MOUSE DECK',
+      wordmarkRightX,
+      baselineY,
+      spec.wordmarkTracking,
+      'right',
+      reinforceStroke
+    );
+    ctx.restore();
 
     setIsRendering(false);
-  }, [devices.length, lang, t.collection.exportDialog, templateId, themeId, visibleDevices]);
+  }, [t.collection.exportDialog.emptyNotice, templateId, themeId, visibleDevices]);
 
   useEffect(() => {
     if (!open) return;
