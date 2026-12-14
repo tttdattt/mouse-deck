@@ -13616,6 +13616,617 @@
       "bmsCalibrationTier": "spec_baseline"
     },
     {
+      "id": "gravastar-mercury-m1-pro",
+      "displayName": "GravaStar Mercury M1 Pro",
+      "brand": "GravaStar",
+      "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-gunmetal-gray.webp",
+      "variations": [
+        {
+          "id": "gunmetal-gray",
+          "label": "Gunmetal Gray",
+          "colorHex": "#6b7280",
+          "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-gunmetal-gray.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "gradient-black",
+          "label": "Gradient Black",
+          "colorHex": "#d4d4d8",
+          "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-gradient-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "silver-mist",
+          "label": "Silver Mist",
+          "officialName": "GravaStar Mercury M1 Pro Battle-Worn Edition",
+          "colorHex": "#cbd5e1",
+          "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-silver-mist.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "battle-worn-yellow",
+          "label": "Battle-Worn Yellow",
+          "officialName": "GravaStar Mercury M1 Pro Battle-Worn Edition",
+          "colorHex": "#eab308",
+          "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-battle-worn-yellow.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "sakura-pink",
+          "label": "Sakura Pink",
+          "officialName": "GravaStar Mercury M1 Pro Special Edition",
+          "colorHex": "#f9a8d4",
+          "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-sakura-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "lavender-purple",
+          "label": "Lavender Purple",
+          "officialName": "GravaStar Mercury M1 Pro Special Edition",
+          "colorHex": "#c4b5fd",
+          "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-lavender-purple.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "ice-blue",
+          "label": "Ice Blue",
+          "officialName": "GravaStar Mercury M1 Pro Special Edition",
+          "colorHex": "#93c5fd",
+          "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-ice-blue.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "gunmetal-gray",
+              "label": "Gunmetal Gray",
+              "colorHex": "#6b7280",
+              "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-gunmetal-gray.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "gradient-black",
+              "label": "Gradient Black",
+              "colorHex": "#d4d4d8",
+              "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-gradient-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "battle-worn",
+          "label": "Battle-Worn Edition",
+          "officialName": "GravaStar Mercury M1 Pro Battle-Worn Edition",
+          "isCollab": true,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "silver-mist",
+              "label": "Silver Mist",
+              "officialName": "GravaStar Mercury M1 Pro Battle-Worn Edition",
+              "colorHex": "#cbd5e1",
+              "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-silver-mist.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "battle-worn-yellow",
+              "label": "Battle-Worn Yellow",
+              "officialName": "GravaStar Mercury M1 Pro Battle-Worn Edition",
+              "colorHex": "#eab308",
+              "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-battle-worn-yellow.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "special-edition",
+          "label": "Special Edition",
+          "officialName": "GravaStar Mercury M1 Pro Special Edition",
+          "isCollab": true,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "sakura-pink",
+              "label": "Sakura Pink",
+              "officialName": "GravaStar Mercury M1 Pro Special Edition",
+              "colorHex": "#f9a8d4",
+              "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-sakura-pink.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "lavender-purple",
+              "label": "Lavender Purple",
+              "officialName": "GravaStar Mercury M1 Pro Special Edition",
+              "colorHex": "#c4b5fd",
+              "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-lavender-purple.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "ice-blue",
+              "label": "Ice Blue",
+              "officialName": "GravaStar Mercury M1 Pro Special Edition",
+              "colorHex": "#93c5fd",
+              "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-ice-blue.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52833",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Blue Dot Mechanical (50M)",
+      "sideSwitch": null,
+      "encoder": "24-Step Mechanical",
+      "weightGrams": 88,
+      "weightLabel": "88g",
+      "dimensionsMm": {
+        "length": 124,
+        "width": 64.5,
+        "height": 39.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "Magnesium Alloy (Hollowed-Out Exoskeleton)",
+      "coating": "Matte Painted (Hand-Crafted Weathered Finish on Battle-Worn Edition)",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.1",
+      "includedDongle": "1K USB Receiver (4K Wireless Dongle included with Battle-Worn Silver Mist; sold separately for Standard/Special)",
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 146,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "gravastar-mercury-m2",
+      "displayName": "GravaStar Mercury M2",
+      "brand": "GravaStar",
+      "imageUrl": "/mouse-images/gravastar-mercury-m2-stealth-black.webp",
+      "variations": [
+        {
+          "id": "stealth-black",
+          "label": "Stealth Black",
+          "colorHex": "#18181b",
+          "imageUrl": "/mouse-images/gravastar-mercury-m2-stealth-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "transparent-black",
+          "label": "Transparent Black",
+          "colorHex": "#3f3f46",
+          "imageUrl": "/mouse-images/gravastar-mercury-m2-transparent-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "opaline-white",
+          "label": "Opaline White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/gravastar-mercury-m2-opaline-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "crystal-rose",
+          "label": "Crystal Rose",
+          "colorHex": "#f472b6",
+          "imageUrl": "/mouse-images/gravastar-mercury-m2-crystal-rose.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "stealth-black",
+              "label": "Stealth Black",
+              "colorHex": "#18181b",
+              "imageUrl": "/mouse-images/gravastar-mercury-m2-stealth-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "transparent-black",
+              "label": "Transparent Black",
+              "colorHex": "#3f3f46",
+              "imageUrl": "/mouse-images/gravastar-mercury-m2-transparent-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "opaline-white",
+              "label": "Opaline White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/gravastar-mercury-m2-opaline-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "crystal-rose",
+              "label": "Crystal Rose",
+              "colorHex": "#f472b6",
+              "imageUrl": "/mouse-images/gravastar-mercury-m2-crystal-rose.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Beken BK CX52850",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh Black Mamba Mechanical (80M)",
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 79,
+      "weightLabel": "79g",
+      "dimensionsMm": {
+        "length": 124,
+        "width": 64.5,
+        "height": 39.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "PVC / Translucent Plastic (Hollowed-Out Exoskeleton)",
+      "coating": "Molded Matte / Translucent Finish",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.1",
+      "includedDongle": "1K USB Receiver",
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 63,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "gravastar-mercury-x",
+      "displayName": "GravaStar Mercury X",
+      "brand": "GravaStar",
+      "imageUrl": "/mouse-images/gravastar-mercury-x-galaxy-black.webp",
+      "variations": [
+        {
+          "id": "galaxy-black",
+          "label": "Galaxy Black",
+          "colorHex": "#18181b",
+          "imageUrl": "/mouse-images/gravastar-mercury-x-galaxy-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "interstellar-silver",
+          "label": "Interstellar Silver",
+          "colorHex": "#a1a1aa",
+          "imageUrl": "/mouse-images/gravastar-mercury-x-interstellar-silver.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "battle-worn-yellow",
+          "label": "Battle Worn-Yellow",
+          "officialName": "GravaStar Mercury X Special Edition Battle Worn-Yellow",
+          "colorHex": "#eab308",
+          "imageUrl": "/mouse-images/gravastar-mercury-x-battle-worn-yellow.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "galaxy-black",
+              "label": "Galaxy Black",
+              "colorHex": "#18181b",
+              "imageUrl": "/mouse-images/gravastar-mercury-x-galaxy-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "interstellar-silver",
+              "label": "Interstellar Silver",
+              "colorHex": "#a1a1aa",
+              "imageUrl": "/mouse-images/gravastar-mercury-x-interstellar-silver.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "battle-worn-yellow",
+          "label": "Battle Worn-Yellow",
+          "officialName": "GravaStar Mercury X Special Edition Battle Worn-Yellow",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "battle-worn-yellow",
+              "label": "Battle Worn-Yellow",
+              "officialName": "GravaStar Mercury X Special Edition Battle Worn-Yellow",
+              "colorHex": "#eab308",
+              "imageUrl": "/mouse-images/gravastar-mercury-x-battle-worn-yellow.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "Beken BK CX52850",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Mechanical (50M)",
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 49,
+      "weightLabel": "49g",
+      "dimensionsMm": {
+        "length": 124.6,
+        "width": 63.5,
+        "height": 40.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "0.8mm Magnesium Alloy (Hollowed-Out Exoskeleton)",
+      "coating": "Metallic Painted (Grip Tape Included)",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.1",
+      "includedDongle": "1K USB Receiver",
+      "releaseYear": 2025,
+      "maxDpi": 32000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 65,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "gravastar-mercury-x-air",
+      "displayName": "GravaStar Mercury X Air",
+      "brand": "GravaStar",
+      "imageUrl": "/mouse-images/gravastar-mercury-x-air-onyx-crystal.webp",
+      "variations": [
+        {
+          "id": "onyx-crystal",
+          "label": "Onyx Crystal",
+          "colorHex": "#27272a",
+          "imageUrl": "/mouse-images/gravastar-mercury-x-air-onyx-crystal.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pearl-rose",
+          "label": "Pearl Rose",
+          "colorHex": "#fbcfe8",
+          "imageUrl": "/mouse-images/gravastar-mercury-x-air-pearl-rose.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "onyx-crystal",
+              "label": "Onyx Crystal",
+              "colorHex": "#27272a",
+              "imageUrl": "/mouse-images/gravastar-mercury-x-air-onyx-crystal.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "pearl-rose",
+              "label": "Pearl Rose",
+              "colorHex": "#fbcfe8",
+              "imageUrl": "/mouse-images/gravastar-mercury-x-air-pearl-rose.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": null,
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": null,
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 56,
+      "weightLabel": "56g",
+      "dimensionsMm": {
+        "length": 124.6,
+        "width": 63.5,
+        "height": 40.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "High-Transparency Polycarbonate (Hollowed-Out Exoskeleton)",
+      "coating": "Textured Transparent PC / Pearl Matte Finish",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.1",
+      "includedDongle": "8K Wireless Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 32000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 114,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "gravastar-mercury-x-pro",
+      "displayName": "GravaStar Mercury X Pro",
+      "brand": "GravaStar",
+      "imageUrl": "/mouse-images/gravastar-mercury-x-pro-galaxy-black.webp",
+      "variations": [
+        {
+          "id": "galaxy-black",
+          "label": "Galaxy Black",
+          "colorHex": "#18181b",
+          "imageUrl": "/mouse-images/gravastar-mercury-x-pro-galaxy-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "interstellar-silver",
+          "label": "Interstellar Silver",
+          "colorHex": "#a1a1aa",
+          "imageUrl": "/mouse-images/gravastar-mercury-x-pro-interstellar-silver.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "battle-worn-yellow",
+          "label": "Battle Worn-Yellow",
+          "officialName": "GravaStar Mercury X Pro Special Edition Battle Worn-Yellow",
+          "colorHex": "#eab308",
+          "imageUrl": "/mouse-images/gravastar-mercury-x-pro-battle-worn-yellow.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "neon-graffiti",
+          "label": "Neon Graffiti",
+          "officialName": "GravaStar Mercury X Pro Special Edition Neon Graffiti",
+          "colorHex": "#ec4899",
+          "imageUrl": "/mouse-images/gravastar-mercury-x-pro-neon-graffiti.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "galaxy-black",
+              "label": "Galaxy Black",
+              "colorHex": "#18181b",
+              "imageUrl": "/mouse-images/gravastar-mercury-x-pro-galaxy-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "interstellar-silver",
+              "label": "Interstellar Silver",
+              "colorHex": "#a1a1aa",
+              "imageUrl": "/mouse-images/gravastar-mercury-x-pro-interstellar-silver.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "battle-worn-yellow",
+          "label": "Battle Worn-Yellow",
+          "officialName": "GravaStar Mercury X Pro Special Edition Battle Worn-Yellow",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "battle-worn-yellow",
+              "label": "Battle Worn-Yellow",
+              "officialName": "GravaStar Mercury X Pro Special Edition Battle Worn-Yellow",
+              "colorHex": "#eab308",
+              "imageUrl": "/mouse-images/gravastar-mercury-x-pro-battle-worn-yellow.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "neon-graffiti",
+          "label": "Neon Graffiti",
+          "officialName": "GravaStar Mercury X Pro Special Edition Neon Graffiti",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "neon-graffiti",
+              "label": "Neon Graffiti",
+              "officialName": "GravaStar Mercury X Pro Special Edition Neon Graffiti",
+              "colorHex": "#ec4899",
+              "imageUrl": "/mouse-images/gravastar-mercury-x-pro-neon-graffiti.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "Nordic nRF52833",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron White-Dot (100M)",
+      "sideSwitch": null,
+      "encoder": "1M-Cycle Mechanical",
+      "weightGrams": 49,
+      "weightLabel": "49g (±2g)",
+      "dimensionsMm": {
+        "length": 124.6,
+        "width": 63.5,
+        "height": 40.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "0.8mm Magnesium Alloy (Hollowed-Out Exoskeleton)",
+      "coating": "Metallic Painted (Grip Tape Included)",
+      "feet": "Black Rounded-Edge PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.1",
+      "includedDongle": "8K Wireless Dongle + 1K USB Receiver",
+      "releaseYear": 2025,
+      "maxDpi": 32000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 110,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
       "id": "hitscan-hyperlight",
       "displayName": "HITSCAN Hyperlight",
       "brand": "HITSCAN",
@@ -41245,5 +41856,5 @@
       "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-14T14:22:15.986Z"
+  "updatedAt": "2026-12-14T14:46:09.456Z"
 }

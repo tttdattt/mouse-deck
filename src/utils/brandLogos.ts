@@ -92,6 +92,12 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     wordmarkScale: 1.0,
     fullScale: 1.25,
   },
+  gravastar: {
+    full: '/brand-logos/gravastar.webp',
+    wordmark: '/brand-logos/gravastar-wordmark.webp',
+    wordmarkScale: 1.0,
+    fullScale: 1.1,
+  },
 };
 
 export function toBrandSlug(brand: string | null | undefined): string {

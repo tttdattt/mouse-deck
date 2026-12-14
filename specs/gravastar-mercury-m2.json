@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "gravastar-mercury-m2",
+  "brand": "GravaStar",
+  "displayName": "GravaStar Mercury M2",
+  "shortDisplayName": "Mercury M2",
+  "wirelessReceiverLabel": "1K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/gravastar-mercury-m2-stealth-black.webp",
+  "vendorId": "0x3554",
+  "sensor": "PixArt PAW3395",
+  "mcu": "Beken BK CX52850",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "Kailh Black Mamba Mechanical (80M)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 79,
+  "weightLabel": "79g",
+  "dimensionsMm": {
+    "length": 124,
+    "width": 64.5,
+    "height": 39.5
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium-Large",
+  "shellMaterial": "PVC / Translucent Plastic (Hollowed-Out Exoskeleton)",
+  "coating": "Molded Matte / Translucent Finish",
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.1",
+  "bluetoothDeviceNames": [],
+  "includedDongle": "1K USB Receiver",
+  "cable": "2.1m Paracord USB-A to USB-C Cable + USB A-to-C Adapter",
+  "releaseYear": 2024,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 63,
+  "communityMaxHours1000Hz": 63,
+  "maxHoursAt100Pct": 63,
+  "hoursByHz": {
+    "1000": 63
+  },
+  "typicalFullChargeMinutes": 90,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 100,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "5min",
+    "10min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [
+    "DPI"
+  ],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 4,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (GravaStar Official gravastar.com / gravastar.jp: 63h 2.4G 1K / 82h BT)",
+  "notes": "2024 hollowed-out PVC/plastic skeleton 1K wireless gaming mouse (VID 0x3554 / 0xF575, 0xF576, 0xF577) with PixArt PAW3395, Beken BK CX52850, GLOWSYNC RGB, and tri-mode connectivity (Wired + 2.4GHz + BT 5.1)."
+}
