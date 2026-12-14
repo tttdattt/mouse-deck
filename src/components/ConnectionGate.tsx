@@ -11,7 +11,6 @@ import {
   Image as ImageIcon,
   Info,
   LayoutGrid,
-  Lock,
   MoreVertical,
   Palette,
   Plus,
@@ -31,11 +30,9 @@ import {
   ConnectionMode,
   DetectedUnregisteredDevice,
   DeviceSettings,
-  ModelEditionPreset,
 } from '../types/mouse';
 import {
   APP_VERSION,
-  isEditionLockedByHardware,
   isWiredOnlySpec,
   mouseApi,
 } from '../services/mouseApi';
@@ -46,6 +43,7 @@ import { GalleryCard3D } from './GalleryCard3D';
 import { BrandLockup } from './BrandLockup';
 import { CollectionExportModal } from './CollectionExportModal';
 import { getBrandLogoPath } from '../utils/brandLogos';
+import { normalizeFlatPresetsMap } from '../utils/expandDevices';
 
 export const CONFIRMED_DEVICES_STORAGE_KEY = 'mouse_deck_confirmed_devices_v1';
 
@@ -208,93 +206,14 @@ function splitDisplayName(displayName: string): { model: string; edition: string
   return { model, edition };
 }
 
-function resolveInitialEditionForDevice(
-  device: CollectionDeviceView,
-  editions: ModelEditionPreset[]
-): ModelEditionPreset | null {
-  if (!Array.isArray(editions) || editions.length === 0) return null;
-
-  if (device.eid != null) {
-    const byEid = editions.find(
-      (ed) => typeof ed.eid === 'number' && ed.eid === device.eid
-    );
-    if (byEid) return byEid;
-  }
-
-  const editionCandidates = [
-    device.editionLabel?.trim(),
-    splitDisplayName(device.displayName).edition?.trim(),
-  ].filter((v): v is string => Boolean(v));
-
-  for (const candidate of editionCandidates) {
-    const target = candidate.toLowerCase();
-    const byName = editions.find(
-      (ed) =>
-        ed.id.trim().toLowerCase() === target ||
-        ed.label.trim().toLowerCase() === target ||
-        (typeof ed.officialName === 'string' && ed.officialName.trim().toLowerCase() === target) ||
-        ed.colors.some(
-          (c) =>
-            c.label.trim().toLowerCase() === target ||
-            (typeof c.officialName === 'string' && c.officialName.trim().toLowerCase() === target)
-        )
-    );
-    if (byName) return byName;
-  }
-
-  const currentImg = device.presetImageUrl || device.imageUrl;
-  if (currentImg) {
-    const byColorImg = editions.find((ed) => ed.colors.some((c) => c.imageUrl === currentImg));
-    if (byColorImg) return byColorImg;
-  }
-
-  return editions[0];
-}
-
-function resolveInitialColorForEdition(
-  device: CollectionDeviceView,
-  edition: ModelEditionPreset | null
-): ColorPresetItem | null {
-  if (!edition || !Array.isArray(edition.colors) || edition.colors.length === 0) return null;
-  const currentImg = device.presetImageUrl || device.imageUrl;
-  if (currentImg) {
-    const byImg = edition.colors.find((c) => c.imageUrl === currentImg);
-    if (byImg) return byImg;
-  }
-  const editionLabel = device.editionLabel?.trim().toLowerCase();
-  if (editionLabel) {
-    const byLabel = edition.colors.find(
-      (c) =>
-        c.label.trim().toLowerCase() === editionLabel ||
-        (typeof c.officialName === 'string' && c.officialName.trim().toLowerCase() === editionLabel)
-    );
-    if (byLabel) return byLabel;
-  }
-  return edition.colors[0];
-}
-
 /**
- * Show Edition / Color preset picker when the model supports either multiple editions
- * (and is not hardware-locked to a single-color edition) or multiple color variants
- * within the currently detected/selectable edition.
+ * Show Color / Variation preset picker only when the model has multiple presets
+ * and the hardware did not auto-detect a locked edition via EID.
  */
 function canChooseColorPreset(
   device: CollectionDeviceView,
-  presetsMap: Record<string, ColorPresetItem[]>,
-  editionPresetsMap: Record<string, ModelEditionPreset[]>
+  presetsMap: Record<string, ColorPresetItem[]>
 ): boolean {
-  const editions = editionPresetsMap[device.deviceKind];
-  if (Array.isArray(editions) && editions.length > 0) {
-    const locked = isEditionLockedByHardware(device, editions);
-    if (locked) {
-      const matched = resolveInitialEditionForDevice(device, editions);
-      return Boolean(matched && matched.hasColorVariants && matched.colors.length >= 2);
-    }
-    return (
-      editions.length >= 2 ||
-      editions.some((ed) => ed.hasColorVariants && ed.colors.length >= 2)
-    );
-  }
   const presets = presetsMap[device.deviceKind];
   if (!presets || presets.length < 2) return false;
   return device.eid == null;
@@ -423,17 +342,12 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   const [failedBrandLogos, setFailedBrandLogos] = useState<Record<string, boolean>>({});
   const [failedPresetThumbs, setFailedPresetThumbs] = useState<Record<string, boolean>>({});
   const [colorPresetsMap, setColorPresetsMap] = useState<Record<string, ColorPresetItem[]>>({});
-  const [editionPresetsMap, setEditionPresetsMap] = useState<Record<string, ModelEditionPreset[]>>(
-    {}
-  );
 
   // Modals
   const [confirmSwitchDevice, setConfirmSwitchDevice] = useState<CollectionDeviceView | null>(null);
   const [offlineWaitKey, setOfflineWaitKey] = useState<string | null>(null);
   const [confirmRemoveDevice, setConfirmRemoveDevice] = useState<CollectionDeviceView | null>(null);
   const [presetPickerDeviceKey, setPresetPickerDeviceKey] = useState<string | null>(null);
-  const [selectedEditionId, setSelectedEditionId] = useState<string | null>(null);
-  const [selectedColorId, setSelectedColorId] = useState<string | null>(null);
   const [presetSearch, setPresetSearch] = useState<string>('');
   const [isApplyingPreset, setIsApplyingPreset] = useState<boolean>(false);
   const [specsModalTarget, setSpecsModalTarget] = useState<SpecsModalTarget | null>(null);
@@ -454,21 +368,18 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
 
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Load official color & 2-tier edition presets once on mount
+  // Load official color / variation presets once on mount
   useEffect(() => {
     let cancelled = false;
-    void Promise.all([
-      mouseApi.loadColorPresets().catch((): Record<string, ColorPresetItem[]> => ({})),
-      mouseApi.loadEditionPresets().catch((): Record<string, ModelEditionPreset[]> => ({})),
-    ]).then(([colorsMap, editionsMap]) => {
-      if (cancelled) return;
-      if (colorsMap && typeof colorsMap === 'object') {
-        setColorPresetsMap(colorsMap);
-      }
-      if (editionsMap && typeof editionsMap === 'object') {
-        setEditionPresetsMap(editionsMap);
-      }
-    });
+    void mouseApi
+      .loadColorPresets()
+      .catch((): Record<string, ColorPresetItem[]> => ({}))
+      .then((colorsMap) => {
+        if (cancelled) return;
+        if (colorsMap && typeof colorsMap === 'object') {
+          setColorPresetsMap(normalizeFlatPresetsMap(colorsMap as Record<string, unknown>));
+        }
+      });
     return () => {
       cancelled = true;
     };
@@ -516,69 +427,11 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
     return colorPresetsMap[presetPickerDevice.deviceKind] ?? [];
   }, [presetPickerDevice, colorPresetsMap]);
 
-  const activeDeviceEditions = useMemo(() => {
-    if (!presetPickerDevice) return [];
-    return editionPresetsMap[presetPickerDevice.deviceKind] ?? [];
-  }, [presetPickerDevice, editionPresetsMap]);
-
-  const isPresetEditionLocked = useMemo(() => {
-    if (!presetPickerDevice || activeDeviceEditions.length === 0) return false;
-    return isEditionLockedByHardware(presetPickerDevice, activeDeviceEditions);
-  }, [presetPickerDevice, activeDeviceEditions]);
-
-  const activeSelectedEdition = useMemo(() => {
-    if (activeDeviceEditions.length === 0) return null;
-    if (selectedEditionId) {
-      const found = activeDeviceEditions.find((ed) => ed.id === selectedEditionId);
-      if (found) return found;
-    }
-    return presetPickerDevice
-      ? resolveInitialEditionForDevice(presetPickerDevice, activeDeviceEditions)
-      : activeDeviceEditions[0];
-  }, [activeDeviceEditions, selectedEditionId, presetPickerDevice]);
-
-  const activeEditionColors = useMemo(
-    () => activeSelectedEdition?.colors ?? [],
-    [activeSelectedEdition]
-  );
-
-  const filteredEditionColors = useMemo(() => {
-    const q = presetSearch.trim().toLowerCase();
-    if (!q) return activeEditionColors;
-    return activeEditionColors.filter((item) =>
-      `${item.label} ${item.officialName ?? ''} ${item.id}`.toLowerCase().includes(q)
-    );
-  }, [activeEditionColors, presetSearch]);
-
-  const activeSelectedColor = useMemo(() => {
-    if (activeEditionColors.length === 0) return null;
-    if (selectedColorId) {
-      const found = activeEditionColors.find((c) => c.id === selectedColorId);
-      if (found) return found;
-    }
-    return presetPickerDevice
-      ? resolveInitialColorForEdition(presetPickerDevice, activeSelectedEdition)
-      : activeEditionColors[0];
-  }, [activeEditionColors, selectedColorId, presetPickerDevice, activeSelectedEdition]);
-
-  useEffect(() => {
-    if (!presetPickerDevice) {
-      setSelectedEditionId(null);
-      setSelectedColorId(null);
-      return;
-    }
-    const editions = editionPresetsMap[presetPickerDevice.deviceKind] ?? [];
-    const initialEdition = resolveInitialEditionForDevice(presetPickerDevice, editions);
-    const initialColor = resolveInitialColorForEdition(presetPickerDevice, initialEdition);
-    setSelectedEditionId(initialEdition?.id ?? null);
-    setSelectedColorId(initialColor?.id ?? null);
-  }, [presetPickerDevice, editionPresetsMap]);
-
   const filteredDevicePresets = useMemo(() => {
     const q = presetSearch.trim().toLowerCase();
     if (!q) return activeDevicePresets;
     return activeDevicePresets.filter((item) =>
-      `${item.label} ${item.id}`.toLowerCase().includes(q)
+      `${item.label} ${item.officialName ?? ''} ${item.id}`.toLowerCase().includes(q)
     );
   }, [activeDevicePresets, presetSearch]);
 
@@ -1131,11 +984,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               const showImage = Boolean(imageSrc) && !failedImages[imageKey];
               const isMenuOpen = openMenuKey === cardKey;
               const applyOfflineMute = !device.online && grayOffline;
-              const showPresetOption = canChooseColorPreset(
-                device,
-                colorPresetsMap,
-                editionPresetsMap
-              );
+              const showPresetOption = canChooseColorPreset(device, colorPresetsMap);
               const hasResettableImage = Boolean(
                 device.customImageDataUrl || device.hasCustomImage || device.presetImageUrl
               );
@@ -2378,7 +2227,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
         )}
       </AnimatePresence>
 
-      {/* 2-Tier Edition -> Color Preset Picker Modal (for existing cards) */}
+      {/* Color / Variation Preset Picker Modal (1-Tier, for existing cards) */}
       <AnimatePresence>
         {presetPickerDevice && (
           <motion.div
@@ -2431,434 +2280,151 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                 </button>
               </div>
 
-              {activeDeviceEditions.length > 0 && activeSelectedEdition ? (
-                <>
-                  {/* Tier 1: Edition Selector */}
-                  {(activeDeviceEditions.length >= 2 || isPresetEditionLocked) && (
-                    <div className="px-6 py-4 border-b border-white/[0.08] space-y-2.5 shrink-0 bg-[#141417]/60">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A1A1AA]">
-                          {t.collection.colorPresetDialog.editionSectionLabel}
-                        </span>
-                        {isPresetEditionLocked && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#FF5500]/15 border border-[#FF5500]/35 text-[10px] font-mono text-[#FF5500]">
-                            <Lock className="w-2.5 h-2.5 shrink-0" strokeWidth={2} />
-                            <span>{t.collection.colorPresetDialog.hardwareLockedBadge}</span>
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        {activeDeviceEditions.map((ed) => {
-                          const isCurrent = ed.id === activeSelectedEdition.id;
-                          const isDisabled = isPresetEditionLocked && !isCurrent;
-                          return (
-                            <button
-                              key={ed.id}
-                              type="button"
-                              disabled={isDisabled || isApplyingPreset}
-                              data-testid={`edition-preset-option-${ed.id}`}
-                              onClick={() => {
-                                if (isDisabled) return;
-                                setSelectedEditionId(ed.id);
-                                setPresetSearch('');
-                                const nextColor = resolveInitialColorForEdition(
-                                  presetPickerDevice,
-                                  ed
-                                );
-                                setSelectedColorId(nextColor?.id ?? ed.colors[0]?.id ?? null);
-                              }}
-                              className={`px-3 py-1.5 text-xs font-medium border transition-[border-color,background-color,color,transform] duration-150 ${
-                                isCurrent
-                                  ? 'border-[#FF5500] bg-[#FF5500]/15 text-[#F4F4F6]'
-                                  : isDisabled
-                                    ? 'border-white/[0.05] bg-[#111113]/50 text-[#52525B] cursor-not-allowed'
-                                    : 'border-white/[0.1] bg-[#111113] text-[#A1A1AA] hover:border-white/25 hover:text-[#F4F4F6] cursor-pointer active:scale-[0.97]'
-                              }`}
-                            >
-                              {ed.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {isPresetEditionLocked && (
-                        <p className="text-[11px] text-[#71717A] leading-relaxed">
-                          {t.collection.colorPresetDialog.hardwareLockedHint}
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Tier 2: Color Selector (ONLY when hasColorVariants is true) */}
-                  <div className="flex-1 overflow-y-auto subtle-scrollbar p-6 space-y-4">
-                    {activeSelectedEdition.hasColorVariants && activeEditionColors.length > 0 ? (
-                      <>
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A1A1AA]">
-                            {t.collection.colorPresetDialog.colorSectionLabel}
-                          </span>
-                          <span className="font-mono tabular-nums text-[11px] text-[#71717A]">
-                            {filteredEditionColors.length}
-                          </span>
-                        </div>
-
-                        {activeEditionColors.length >= 10 && (
-                          <div className="relative">
-                            <Search
-                              className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                              strokeWidth={1.75}
-                            />
-                            <input
-                              type="text"
-                              value={presetSearch}
-                              onChange={(e) => setPresetSearch(e.target.value)}
-                              placeholder={t.collection.colorPresetDialog.searchPlaceholder}
-                              className="w-full pl-9 pr-3 py-2 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-xs text-[#F4F4F6] placeholder:text-[#71717A] focus:outline-none transition-colors"
-                            />
-                          </div>
-                        )}
-
-                        {filteredEditionColors.length === 0 ? (
-                          <div className="py-10 text-center text-xs text-[#8E8E96]">
-                            {t.collection.colorPresetDialog.noMatches}
-                          </div>
-                        ) : (
-                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            {filteredEditionColors.map((color) => {
-                              const isSelected = activeSelectedColor?.id === color.id;
-                              const thumbKey = `${getDeviceCardKey(presetPickerDevice)}:${activeSelectedEdition.id}:${color.id}:${color.imageUrl}`;
-                              const showThumbImg =
-                                Boolean(color.imageUrl) && !failedPresetThumbs[thumbKey];
-
-                              return (
-                                <button
-                                  key={color.id}
-                                  type="button"
-                                  disabled={isApplyingPreset}
-                                  data-testid={`color-preset-option-${color.id}`}
-                                  onClick={() => setSelectedColorId(color.id)}
-                                  className={`group relative flex flex-col text-left border transition-[border-color,background-color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
-                                    isSelected
-                                      ? 'border-[#FF5500] bg-[#FF5500]/[0.07]'
-                                      : 'border-white/[0.08] bg-[#141417] hover:border-white/25 hover:bg-[#1A1A1F]'
-                                  }`}
-                                >
-                                  {isSelected && (
-                                    <span
-                                      aria-label={t.collection.colorPresetDialog.selectedBadge}
-                                      className="absolute top-2 right-2 w-4 h-4 bg-[#FF5500] text-[#111113] flex items-center justify-center"
-                                    >
-                                      <Check className="w-3 h-3" strokeWidth={2.5} />
-                                    </span>
-                                  )}
-
-                                  <div className="h-28 w-full flex items-center justify-center p-3 bg-[#111113]/65">
-                                    {showThumbImg ? (
-                                      <img
-                                        src={color.imageUrl}
-                                        alt={color.label}
-                                        referrerPolicy="no-referrer"
-                                        draggable={false}
-                                        onError={() =>
-                                          setFailedPresetThumbs((prev) => ({
-                                            ...prev,
-                                            [thumbKey]: true,
-                                          }))
-                                        }
-                                        className="max-h-full max-w-full object-contain transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
-                                      />
-                                    ) : (
-                                      <TopDownMouseSilhouette
-                                        online={true}
-                                        size="thumb"
-                                        tintHex={color.colorHex}
-                                      />
-                                    )}
-                                  </div>
-
-                                  <div className="px-3 py-2.5 flex items-center gap-2 border-t border-white/[0.06]">
-                                    <span
-                                      className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
-                                      style={{ backgroundColor: color.colorHex }}
-                                      aria-hidden="true"
-                                    />
-                                    <span
-                                      title={color.label}
-                                      className={`text-xs font-medium truncate ${
-                                        isSelected ? 'text-[#F4F4F6]' : 'text-[#D4D4D8]'
-                                      }`}
-                                    >
-                                      {color.label}
-                                    </span>
-                                  </div>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      /* Single-color edition (no standard color mixing) */
-                      <div className="flex flex-col items-center justify-center gap-4 py-4">
-                        {activeSelectedColor && (() => {
-                          const thumbKey = `${getDeviceCardKey(presetPickerDevice)}:${activeSelectedEdition.id}:single:${activeSelectedColor.imageUrl}`;
-                          const showThumbImg =
-                            Boolean(activeSelectedColor.imageUrl) && !failedPresetThumbs[thumbKey];
-                          return (
-                            <div className="w-full max-w-[280px] border border-[#FF5500]/40 bg-[#141417]">
-                              <div className="h-36 w-full flex items-center justify-center p-4 bg-[#111113]/75">
-                                {showThumbImg ? (
-                                  <img
-                                    src={activeSelectedColor.imageUrl}
-                                    alt={activeSelectedEdition.label}
-                                    referrerPolicy="no-referrer"
-                                    draggable={false}
-                                    onError={() =>
-                                      setFailedPresetThumbs((prev) => ({
-                                        ...prev,
-                                        [thumbKey]: true,
-                                      }))
-                                    }
-                                    className="max-h-full max-w-full object-contain"
-                                  />
-                                ) : (
-                                  <TopDownMouseSilhouette
-                                    online={true}
-                                    size="thumb"
-                                    tintHex={activeSelectedColor.colorHex}
-                                  />
-                                )}
-                              </div>
-                              <div className="px-3.5 py-2.5 flex items-center justify-center gap-2 border-t border-white/[0.06]">
-                                <span
-                                  className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
-                                  style={{ backgroundColor: activeSelectedColor.colorHex }}
-                                  aria-hidden="true"
-                                />
-                                <span className="text-xs font-medium text-[#F4F4F6] truncate">
-                                  {activeSelectedColor.officialName || activeSelectedEdition.label}
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        })()}
-                        <p className="text-xs text-[#8E8E96] text-center">
-                          {t.collection.colorPresetDialog.singleColorHint}
-                        </p>
-                      </div>
-                    )}
+              {activeDevicePresets.length >= 10 && (
+                <div className="px-6 py-3.5 border-b border-white/[0.08] shrink-0">
+                  <div className="relative">
+                    <Search
+                      className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                      strokeWidth={1.75}
+                    />
+                    <input
+                      type="text"
+                      value={presetSearch}
+                      onChange={(e) => setPresetSearch(e.target.value)}
+                      placeholder={t.collection.colorPresetDialog.searchPlaceholder}
+                      className="w-full pl-9 pr-3 py-2 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-xs text-[#F4F4F6] placeholder:text-[#71717A] focus:outline-none transition-colors"
+                    />
                   </div>
-
-                  {/* Footer */}
-                  <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-between gap-3 shrink-0">
-                    <button
-                      type="button"
-                      data-testid="color-preset-reset-btn"
-                      disabled={
-                        isApplyingPreset ||
-                        !(
-                          presetPickerDevice.presetImageUrl ||
-                          presetPickerDevice.customImageDataUrl ||
-                          presetPickerDevice.hasCustomImage
-                        )
-                      }
-                      onClick={() => {
-                        if (isApplyingPreset) return;
-                        setIsApplyingPreset(true);
-                        void handleResetDeviceImage(presetPickerDevice).finally(() => {
-                          setIsApplyingPreset(false);
-                          setPresetPickerDeviceKey(null);
-                        });
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/[0.12] hover:border-white/30 text-xs text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                      <span>{t.collection.colorPresetDialog.resetToDefault}</span>
-                    </button>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={isApplyingPreset}
-                        onClick={() => setPresetPickerDeviceKey(null)}
-                        className="px-4 py-1.5 border border-white/[0.14] hover:border-white/30 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
-                      >
-                        {t.collection.colorPresetDialog.close}
-                      </button>
-                      <button
-                        type="button"
-                        data-testid="color-preset-apply-btn"
-                        disabled={isApplyingPreset || !activeSelectedColor}
-                        onClick={() => {
-                          if (!activeSelectedColor) return;
-                          const label =
-                            activeSelectedColor.officialName ||
-                            activeSelectedColor.label ||
-                            activeSelectedEdition.label;
-                          void handleSelectPresetImage(
-                            presetPickerDevice,
-                            activeSelectedColor.imageUrl,
-                            label
-                          );
-                        }}
-                        className="px-4 py-1.5 bg-[#FF5500] hover:bg-[#ff661a] text-xs font-semibold text-[#111113] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer disabled:opacity-50"
-                      >
-                        {t.collection.colorPresetDialog.applyBtn}
-                      </button>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  {/* Fallback flat presets list when edition metadata is absent */}
-                  {activeDevicePresets.length >= 10 && (
-                    <div className="px-6 py-3.5 border-b border-white/[0.08] shrink-0">
-                      <div className="relative">
-                        <Search
-                          className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                          strokeWidth={1.75}
-                        />
-                        <input
-                          type="text"
-                          value={presetSearch}
-                          onChange={(e) => setPresetSearch(e.target.value)}
-                          placeholder={t.collection.colorPresetDialog.searchPlaceholder}
-                          className="w-full pl-9 pr-3 py-2 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-xs text-[#F4F4F6] placeholder:text-[#71717A] focus:outline-none transition-colors"
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="flex-1 overflow-y-auto subtle-scrollbar p-6">
-                    {filteredDevicePresets.length === 0 ? (
-                      <div className="py-12 text-center text-xs text-[#8E8E96]">
-                        {t.collection.colorPresetDialog.noMatches}
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                        {filteredDevicePresets.map((preset) => {
-                          const isSelected =
-                            presetPickerDevice.presetImageUrl === preset.imageUrl ||
-                            (!presetPickerDevice.presetImageUrl &&
-                              !presetPickerDevice.customImageDataUrl &&
-                              !presetPickerDevice.hasCustomImage &&
-                              presetPickerDevice.imageUrl === preset.imageUrl);
-                          const thumbKey = `${getDeviceCardKey(presetPickerDevice)}:${preset.id}:${preset.imageUrl}`;
-                          const showThumbImg =
-                            Boolean(preset.imageUrl) && !failedPresetThumbs[thumbKey];
-
-                          return (
-                            <button
-                              key={preset.id}
-                              type="button"
-                              disabled={isApplyingPreset}
-                              data-testid={`color-preset-option-${preset.id}`}
-                              onClick={() =>
-                                void handleSelectPresetImage(
-                                  presetPickerDevice,
-                                  preset.imageUrl,
-                                  preset.officialName || preset.label
-                                )
-                              }
-                              className={`group relative flex flex-col text-left border transition-[border-color,background-color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
-                                isSelected
-                                  ? 'border-[#FF5500] bg-[#FF5500]/[0.07]'
-                                  : 'border-white/[0.08] bg-[#141417] hover:border-white/25 hover:bg-[#1A1A1F]'
-                              }`}
-                            >
-                              {isSelected && (
-                                <span
-                                  aria-label={t.collection.colorPresetDialog.selectedBadge}
-                                  className="absolute top-2 right-2 w-4 h-4 bg-[#FF5500] text-[#111113] flex items-center justify-center"
-                                >
-                                  <Check className="w-3 h-3" strokeWidth={2.5} />
-                                </span>
-                              )}
-
-                              <div className="h-28 w-full flex items-center justify-center p-3 bg-[#111113]/65">
-                                {showThumbImg ? (
-                                  <img
-                                    src={preset.imageUrl}
-                                    alt={preset.label}
-                                    referrerPolicy="no-referrer"
-                                    draggable={false}
-                                    onError={() =>
-                                      setFailedPresetThumbs((prev) => ({
-                                        ...prev,
-                                        [thumbKey]: true,
-                                      }))
-                                    }
-                                    className="max-h-full max-w-full object-contain transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
-                                  />
-                                ) : (
-                                  <TopDownMouseSilhouette
-                                    online={true}
-                                    size="thumb"
-                                    tintHex={preset.colorHex}
-                                  />
-                                )}
-                              </div>
-
-                              <div className="px-3 py-2.5 flex items-center gap-2 border-t border-white/[0.06]">
-                                <span
-                                  className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
-                                  style={{ backgroundColor: preset.colorHex }}
-                                  aria-hidden="true"
-                                />
-                                <span
-                                  title={preset.label}
-                                  className={`text-xs font-medium truncate ${
-                                    isSelected ? 'text-[#F4F4F6]' : 'text-[#D4D4D8]'
-                                  }`}
-                                >
-                                  {preset.label}
-                                </span>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-between gap-3 shrink-0">
-                    <button
-                      type="button"
-                      data-testid="color-preset-reset-btn"
-                      disabled={
-                        isApplyingPreset ||
-                        !(
-                          presetPickerDevice.presetImageUrl ||
-                          presetPickerDevice.customImageDataUrl ||
-                          presetPickerDevice.hasCustomImage
-                        )
-                      }
-                      onClick={() => {
-                        if (isApplyingPreset) return;
-                        setIsApplyingPreset(true);
-                        void handleResetDeviceImage(presetPickerDevice).finally(() => {
-                          setIsApplyingPreset(false);
-                          setPresetPickerDeviceKey(null);
-                        });
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/[0.12] hover:border-white/30 text-xs text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                      <span>{t.collection.colorPresetDialog.resetToDefault}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isApplyingPreset}
-                      onClick={() => setPresetPickerDeviceKey(null)}
-                      className="px-4 py-1.5 border border-white/20 hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
-                    >
-                      {t.collection.colorPresetDialog.close}
-                    </button>
-                  </div>
-                </>
+                </div>
               )}
+
+              <div className="flex-1 overflow-y-auto subtle-scrollbar p-6">
+                {filteredDevicePresets.length === 0 ? (
+                  <div className="py-12 text-center text-xs text-[#8E8E96]">
+                    {t.collection.colorPresetDialog.noMatches}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {filteredDevicePresets.map((preset) => {
+                      const isSelected =
+                        presetPickerDevice.presetImageUrl === preset.imageUrl ||
+                        (!presetPickerDevice.presetImageUrl &&
+                          !presetPickerDevice.customImageDataUrl &&
+                          !presetPickerDevice.hasCustomImage &&
+                          presetPickerDevice.imageUrl === preset.imageUrl);
+                      const thumbKey = `${getDeviceCardKey(presetPickerDevice)}:${preset.id}:${preset.imageUrl}`;
+                      const showThumbImg =
+                        Boolean(preset.imageUrl) && !failedPresetThumbs[thumbKey];
+
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          disabled={isApplyingPreset}
+                          data-testid={`color-preset-option-${preset.id}`}
+                          onClick={() =>
+                            void handleSelectPresetImage(
+                              presetPickerDevice,
+                              preset.imageUrl,
+                              preset.officialName || preset.label
+                            )
+                          }
+                          className={`group relative flex flex-col text-left border transition-[border-color,background-color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
+                            isSelected
+                              ? 'border-[#FF5500] bg-[#FF5500]/[0.07]'
+                              : 'border-white/[0.08] bg-[#141417] hover:border-white/25 hover:bg-[#1A1A1F]'
+                          }`}
+                        >
+                          {isSelected && (
+                            <span
+                              aria-label={t.collection.colorPresetDialog.selectedBadge}
+                              className="absolute top-2 right-2 w-4 h-4 bg-[#FF5500] text-[#111113] flex items-center justify-center"
+                            >
+                              <Check className="w-3 h-3" strokeWidth={2.5} />
+                            </span>
+                          )}
+
+                          <div className="h-28 w-full flex items-center justify-center p-3 bg-[#111113]/65">
+                            {showThumbImg ? (
+                              <img
+                                src={preset.imageUrl}
+                                alt={preset.label}
+                                referrerPolicy="no-referrer"
+                                draggable={false}
+                                onError={() =>
+                                  setFailedPresetThumbs((prev) => ({
+                                    ...prev,
+                                    [thumbKey]: true,
+                                  }))
+                                }
+                                className="max-h-full max-w-full object-contain transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
+                              />
+                            ) : (
+                              <TopDownMouseSilhouette
+                                online={true}
+                                size="thumb"
+                                tintHex={preset.colorHex}
+                              />
+                            )}
+                          </div>
+
+                          <div className="px-3 py-2.5 flex items-center gap-2 border-t border-white/[0.06]">
+                            <span
+                              className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
+                              style={{ backgroundColor: preset.colorHex }}
+                              aria-hidden="true"
+                            />
+                            <span
+                              title={preset.label}
+                              className={`text-xs font-medium truncate ${
+                                isSelected ? 'text-[#F4F4F6]' : 'text-[#D4D4D8]'
+                              }`}
+                            >
+                              {preset.label}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-between gap-3 shrink-0">
+                <button
+                  type="button"
+                  data-testid="color-preset-reset-btn"
+                  disabled={
+                    isApplyingPreset ||
+                    !(
+                      presetPickerDevice.presetImageUrl ||
+                      presetPickerDevice.customImageDataUrl ||
+                      presetPickerDevice.hasCustomImage
+                    )
+                  }
+                  onClick={() => {
+                    if (isApplyingPreset) return;
+                    setIsApplyingPreset(true);
+                    void handleResetDeviceImage(presetPickerDevice).finally(() => {
+                      setIsApplyingPreset(false);
+                      setPresetPickerDeviceKey(null);
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/[0.12] hover:border-white/30 text-xs text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                  <span>{t.collection.colorPresetDialog.resetToDefault}</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isApplyingPreset}
+                  onClick={() => setPresetPickerDeviceKey(null)}
+                  className="px-4 py-1.5 border border-white/20 hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
+                >
+                  {t.collection.colorPresetDialog.close}
+                </button>
+              </div>
             </motion.div>
           </motion.div>
         )}

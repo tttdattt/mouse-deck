@@ -5,6 +5,7 @@ import { Language, useI18n } from '../i18n';
 import { BrandLockup } from './BrandLockup';
 import {
   ColorPresetItem,
+  ModelEditionPreset,
   MouseDimensionsMm,
   SupportedDeviceCatalogItem,
 } from '../types/mouse';
@@ -12,16 +13,20 @@ import { mouseApi } from '../services/mouseApi';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
 import {
   DeviceSpecsModal,
+  findMatchingEditionAndColor,
   findMatchingVariationId,
   formatShapeSize,
 } from './HardwareSpecsView';
 import { DualRangeSlider } from './DualRangeSlider';
 import {
   ConnectivityFilterKey,
+  DeviceEditionItem,
   SupportedDeviceItem,
   catalogItemToSupportedDevice,
   expandDevicesWithEditions,
   extractConnectivityModes,
+  normalizeColorPresetsList,
+  normalizeEditions,
 } from '../utils/expandDevices';
 import { getBrandLogoPath, toBrandSlug } from '../utils/brandLogos';
 
@@ -40,6 +45,7 @@ export interface WebDevicesPageProps {
   onSelectLang?: (nextLang: Language) => void;
   appCatalogItems?: SupportedDeviceCatalogItem[];
   colorPresetsMap?: Record<string, ColorPresetItem[]>;
+  editionPresetsMap?: Record<string, ModelEditionPreset[] | DeviceEditionItem[]>;
 }
 
 interface DrawerFilterState {
@@ -144,31 +150,6 @@ function asStringArray(val: unknown): string[] | null {
   return items.length > 0 ? items : null;
 }
 
-function asVariations(val: unknown): ColorPresetItem[] | undefined {
-  if (!Array.isArray(val)) return undefined;
-  const items: ColorPresetItem[] = [];
-  for (const entry of val) {
-    if (!entry || typeof entry !== 'object') continue;
-    const obj = entry as Record<string, unknown>;
-    const id = asTrimmedString(obj.id);
-    const label = asTrimmedString(obj.label);
-    const imageUrl = asTrimmedString(obj.imageUrl);
-    if (!id || !label || !imageUrl) continue;
-    const colorHex = asTrimmedString(obj.colorHex) ?? '#52525B';
-    const autoDetected = typeof obj.autoDetected === 'boolean' ? obj.autoDetected : undefined;
-    const officialName = asTrimmedString(obj.officialName);
-    items.push({
-      id,
-      label,
-      colorHex,
-      imageUrl,
-      ...(autoDetected !== undefined ? { autoDetected } : {}),
-      ...(officialName ? { officialName } : {}),
-    });
-  }
-  return items.length > 0 ? items : undefined;
-}
-
 function normalizeDeviceItem(raw: unknown): SupportedDeviceItem | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
@@ -216,7 +197,8 @@ function normalizeDeviceItem(raw: unknown): SupportedDeviceItem | null {
     includedDongle: asTrimmedString(obj.includedDongle),
     releaseYear: asFiniteNumber(obj.releaseYear),
     bmsCalibrationTier,
-    variations: asVariations(obj.variations),
+    variations: normalizeColorPresetsList(obj.variations),
+    editions: normalizeEditions(obj.editions),
   };
 }
 
@@ -450,10 +432,18 @@ function filterDevicesList(
     }
 
     if (tokens.length > 0) {
+      const editionText = (dev.editions ?? [])
+        .map((ed) => {
+          const colorText = ed.colors
+            .map((c) => `${c.label} ${c.officialName ?? ''}`)
+            .join(' ');
+          return `${ed.label} ${ed.officialName ?? ''} ${colorText}`;
+        })
+        .join(' ');
       const variationText = (dev.variations ?? [])
         .map((v) => `${v.label} ${v.officialName ?? ''}`)
         .join(' ');
-      const haystack = `${dev.displayName} ${dev.brand} ${dev.sensor ?? ''} ${dev.mainSwitch ?? ''} ${dev.id} ${variationText}`.toLowerCase();
+      const haystack = `${dev.displayName} ${dev.brand} ${dev.sensor ?? ''} ${dev.mainSwitch ?? ''} ${dev.id} ${editionText} ${variationText}`.toLowerCase();
       for (const token of tokens) {
         if (!haystack.includes(token)) return false;
       }
@@ -480,6 +470,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   onSelectLang,
   appCatalogItems,
   colorPresetsMap: externalColorPresetsMap,
+  editionPresetsMap: externalEditionPresetsMap,
 }) => {
   const { lang, setLang, t } = useI18n();
   const isAppMode = mode === 'app';
@@ -491,8 +482,11 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   const [loadedColorPresets, setLoadedColorPresets] = useState<
     Record<string, ColorPresetItem[]>
   >({});
+  const [loadedEditionPresets, setLoadedEditionPresets] = useState<
+    Record<string, ModelEditionPreset[] | DeviceEditionItem[]>
+  >({});
   const [appPresetsLoaded, setAppPresetsLoaded] = useState<boolean>(
-    Boolean(externalColorPresetsMap)
+    Boolean(externalColorPresetsMap && externalEditionPresetsMap)
   );
 
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -503,6 +497,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
   const [selectedSpecsModal, setSelectedSpecsModal] = useState<{
     device: SupportedDeviceItem;
+    initialEditionId: string | null;
     initialVariationId: string | null;
   } | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
@@ -540,23 +535,30 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     };
   }, []);
 
-  // Load color presets when in app mode and no external map was provided
+  // Load color & edition presets when in app mode and no external maps were provided
   useEffect(() => {
     if (!isAppMode) return;
-    if (externalColorPresetsMap) {
+    if (externalColorPresetsMap && externalEditionPresetsMap) {
       setAppPresetsLoaded(true);
       return;
     }
     let cancelled = false;
-    void mouseApi
-      .loadColorPresets()
-      .then((map) => {
-        if (!cancelled && map && typeof map === 'object') {
-          setLoadedColorPresets(map);
+    void Promise.all([
+      externalColorPresetsMap
+        ? Promise.resolve(externalColorPresetsMap)
+        : mouseApi.loadColorPresets().catch((): Record<string, ColorPresetItem[]> => ({})),
+      externalEditionPresetsMap
+        ? Promise.resolve(externalEditionPresetsMap)
+        : mouseApi.loadEditionPresets().catch((): Record<string, ModelEditionPreset[]> => ({})),
+    ])
+      .then(([colorsMap, editionsMap]) => {
+        if (cancelled) return;
+        if (!externalColorPresetsMap && colorsMap && typeof colorsMap === 'object') {
+          setLoadedColorPresets(colorsMap);
         }
-      })
-      .catch(() => {
-        // Ignore preset fetch failure gracefully
+        if (!externalEditionPresetsMap && editionsMap && typeof editionsMap === 'object') {
+          setLoadedEditionPresets(editionsMap);
+        }
       })
       .finally(() => {
         if (!cancelled) setAppPresetsLoaded(true);
@@ -564,7 +566,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [isAppMode, externalColorPresetsMap]);
+  }, [isAppMode, externalColorPresetsMap, externalEditionPresetsMap]);
 
   // Fetch /api/devices when in web mode
   useEffect(() => {
@@ -598,15 +600,16 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   }, [isAppMode, fetchNonce]);
 
   const effectiveColorPresetsMap = externalColorPresetsMap ?? loadedColorPresets;
+  const effectiveEditionPresetsMap = externalEditionPresetsMap ?? loadedEditionPresets;
 
   const appDevices = useMemo(() => {
     if (!isAppMode) return [];
     const rawItems = Array.isArray(appCatalogItems) ? appCatalogItems : [];
     const converted = rawItems.map((item) =>
-      catalogItemToSupportedDevice(item, effectiveColorPresetsMap)
+      catalogItemToSupportedDevice(item, effectiveColorPresetsMap, effectiveEditionPresetsMap)
     );
     return expandDevicesWithEditions(converted);
-  }, [isAppMode, appCatalogItems, effectiveColorPresetsMap]);
+  }, [isAppMode, appCatalogItems, effectiveColorPresetsMap, effectiveEditionPresetsMap]);
 
   const devices = isAppMode ? appDevices : webDevices;
   const status: 'loading' | 'ready' | 'error' = isAppMode
@@ -1015,12 +1018,25 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   const handleOpenDeviceSpecs = useCallback(
     (dev: SupportedDeviceItem) => {
       const baseHaystack = `${dev.displayName} ${dev.brand} ${dev.sensor ?? ''} ${dev.id}`;
+      if (dev.editions && dev.editions.length > 0) {
+        const matched = findMatchingEditionAndColor(searchQuery, dev.editions, baseHaystack);
+        setSelectedSpecsModal({
+          device: dev,
+          initialEditionId: matched.editionId,
+          initialVariationId: matched.colorId,
+        });
+        return;
+      }
       const initialVariationId = findMatchingVariationId(
         searchQuery,
         dev.variations,
         baseHaystack
       );
-      setSelectedSpecsModal({ device: dev, initialVariationId });
+      setSelectedSpecsModal({
+        device: dev,
+        initialEditionId: null,
+        initialVariationId,
+      });
     },
     [searchQuery]
   );
@@ -1697,25 +1713,62 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                             </div>
                           </dl>
 
-                          {dev.variations && dev.variations.length >= 2 && (
-                            <div className="pt-1 flex items-center gap-2 min-w-0">
-                              <div
-                                className="flex items-center -space-x-0.5 shrink-0"
-                                aria-hidden="true"
-                              >
-                                {dev.variations.slice(0, 5).map((v) => (
-                                  <span
-                                    key={v.id}
-                                    className="w-2.5 h-2.5 rounded-full border border-[#0D0D10] ring-1 ring-white/25"
-                                    style={{ backgroundColor: v.colorHex || '#52525B' }}
-                                  />
-                                ))}
+                          {(() => {
+                            const editions = dev.editions ?? [];
+                            const standardEdition =
+                              editions.find((ed) => !ed.isCollab) ?? editions[0];
+                            const standardColors = standardEdition?.colors ?? dev.variations ?? [];
+                            const extraEditionCount = Math.max(0, editions.length - 1);
+                            const hasMultipleColors = standardColors.length >= 2;
+                            const hasMultipleEditions = editions.length >= 2;
+
+                            if (!hasMultipleColors && !hasMultipleEditions) return null;
+
+                            const swatchColors = hasMultipleColors
+                              ? standardColors.slice(0, 5)
+                              : editions
+                                  .map((ed) => ed.colors[0])
+                                  .filter((c): c is ColorPresetItem => Boolean(c))
+                                  .slice(0, 5);
+
+                            return (
+                              <div className="pt-1 flex items-center gap-2 min-w-0">
+                                {swatchColors.length > 0 && (
+                                  <div
+                                    className="flex items-center -space-x-0.5 shrink-0"
+                                    aria-hidden="true"
+                                  >
+                                    {swatchColors.map((v) => (
+                                      <span
+                                        key={v.id}
+                                        className="w-2.5 h-2.5 rounded-full border border-[#0D0D10] ring-1 ring-white/25"
+                                        style={{ backgroundColor: v.colorHex || '#52525B' }}
+                                      />
+                                    ))}
+                                  </div>
+                                )}
+                                <div className="flex items-center gap-1.5 min-w-0 font-mono tabular-nums text-[11px] truncate">
+                                  {hasMultipleColors && (
+                                    <span className="text-[#A1A1AA] shrink-0">
+                                      {t.webDevices.colorsCount(standardColors.length)}
+                                    </span>
+                                  )}
+                                  {hasMultipleColors && hasMultipleEditions && (
+                                    <span className="text-white/25 shrink-0" aria-hidden="true">
+                                      ·
+                                    </span>
+                                  )}
+                                  {hasMultipleEditions && (
+                                    <span className="text-[#D4D4D8] truncate">
+                                      {hasMultipleColors
+                                        ? t.webDevices.extraEditionsCount(extraEditionCount)
+                                        : t.webDevices.editionsCount(editions.length)}
+                                    </span>
+                                  )}
+                                </div>
                               </div>
-                              <span className="font-mono tabular-nums text-[11px] text-[#A1A1AA] truncate">
-                                {t.webDevices.variationsCount(dev.variations.length)}
-                              </span>
-                            </div>
-                          )}
+                            );
+                          })()}
                         </div>
                       </div>
                     </motion.article>
@@ -2159,8 +2212,9 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
         brand={selectedSpecsModal?.device.brand}
         imageUrl={selectedSpecsModal?.device.imageUrl}
         spec={selectedSpecsModal?.device}
+        editions={selectedSpecsModal?.device.editions}
         variations={selectedSpecsModal?.device.variations}
-        isEdition={selectedSpecsModal?.device.isEdition}
+        initialEditionId={selectedSpecsModal?.initialEditionId}
         initialVariationId={selectedSpecsModal?.initialVariationId}
         onClose={() => setSelectedSpecsModal(null)}
       />
