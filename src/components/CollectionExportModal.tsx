@@ -371,7 +371,7 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
           return logoPath ? loadImage(logoPath) : Promise.resolve(null);
         })
       ),
-      loadImage('/brand/mouse-deck-icon.png'),
+      loadImage('/brand/mouse-deck-lockup.png'),
     ]);
 
     // 4. Unified Frameless Showcase Composition (zero inner card borders or tile fills)
@@ -732,48 +732,45 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
       });
     }
 
-    // 5. Bottom-Right MOUSE DECK Lockup — Matches BrandLockup (Bold ExtraBold wordmark left + tight gap + app icon right)
-    const lockupCenterY = spec.height - spec.padBottom - spec.iconSize / 2;
-    const iconX = spec.width - spec.padX - spec.iconSize;
-    const iconY = lockupCenterY - spec.iconSize / 2;
+    // 5. Bottom-Right Official MOUSE DECK Lockup (transparent custom wordmark + 2-wing symbol)
+    const lockupTargetH = Math.round(spec.iconSize * 1.12);
+    const lockupCenterY = spec.height - spec.padBottom - lockupTargetH / 2;
 
-    if (iconImg && iconImg.naturalWidth > 0) {
+    if (iconImg && iconImg.naturalWidth > 0 && iconImg.naturalHeight > 0) {
+      const drawW = Math.round(iconImg.naturalWidth * (lockupTargetH / iconImg.naturalHeight));
+      const drawX = spec.width - spec.padX - drawW;
+      const drawY = Math.round(lockupCenterY - lockupTargetH / 2);
       ctx.save();
-      drawRoundedRect(ctx, iconX, iconY, spec.iconSize, spec.iconSize, spec.iconRadius);
-      ctx.clip();
-      ctx.drawImage(iconImg, iconX, iconY, spec.iconSize, spec.iconSize);
+      ctx.drawImage(iconImg, drawX, drawY, drawW, lockupTargetH);
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.font = `800 ${spec.wordmarkSize}px ${FONT_DISPLAY}`;
+      ctx.fillStyle = '#F4F4F6';
+      ctx.strokeStyle = '#F4F4F6';
+      ctx.textBaseline = 'alphabetic';
+      const metrics = ctx.measureText('MOUSE DECK');
+      const ascent =
+        typeof metrics.actualBoundingBoxAscent === 'number' && metrics.actualBoundingBoxAscent > 0
+          ? metrics.actualBoundingBoxAscent
+          : spec.wordmarkSize * 0.72;
+      const descent =
+        typeof metrics.actualBoundingBoxDescent === 'number' && metrics.actualBoundingBoxDescent >= 0
+          ? metrics.actualBoundingBoxDescent
+          : 0;
+      const baselineY = lockupCenterY + (ascent - descent) / 2;
+      const reinforceStroke = hasExtraBoldWebFont ? 0 : spec.wordmarkSize * 0.024;
+      drawTrackedText(
+        ctx,
+        'MOUSE DECK',
+        spec.width - spec.padX,
+        baselineY,
+        spec.wordmarkTracking,
+        'right',
+        reinforceStroke
+      );
       ctx.restore();
     }
-
-    ctx.save();
-    ctx.font = `800 ${spec.wordmarkSize}px ${FONT_DISPLAY}`;
-    ctx.fillStyle = '#F4F4F6';
-    ctx.strokeStyle = '#F4F4F6';
-    ctx.textBaseline = 'alphabetic';
-
-    const metrics = ctx.measureText('MOUSE DECK');
-    const ascent =
-      typeof metrics.actualBoundingBoxAscent === 'number' && metrics.actualBoundingBoxAscent > 0
-        ? metrics.actualBoundingBoxAscent
-        : spec.wordmarkSize * 0.72;
-    const descent =
-      typeof metrics.actualBoundingBoxDescent === 'number' && metrics.actualBoundingBoxDescent >= 0
-        ? metrics.actualBoundingBoxDescent
-        : 0;
-    const baselineY = lockupCenterY + (ascent - descent) / 2;
-    const wordmarkRightX = iconX - spec.lockupGap;
-
-    const reinforceStroke = hasExtraBoldWebFont ? 0 : spec.wordmarkSize * 0.024;
-    drawTrackedText(
-      ctx,
-      'MOUSE DECK',
-      wordmarkRightX,
-      baselineY,
-      spec.wordmarkTracking,
-      'right',
-      reinforceStroke
-    );
-    ctx.restore();
 
     setIsRendering(false);
   }, [t.collection.exportDialog.emptyNotice, templateId, themeId, visibleDevices]);
