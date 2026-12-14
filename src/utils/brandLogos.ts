@@ -18,7 +18,7 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     full: '/brand-logos/attack-shark.webp',
     wordmark: '/brand-logos/attack-shark-wordmark.webp',
     wordmarkScale: 1.05,
-    fullScale: 1.05,
+    fullScale: 1.38,
   },
   wlmouse: {
     full: '/brand-logos/wlmouse.svg',
@@ -36,7 +36,7 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     full: '/brand-logos/atk.webp',
     wordmark: '/brand-logos/atk-wordmark.webp',
     wordmarkScale: 0.96,
-    fullScale: 1.0,
+    fullScale: 1.28,
   },
   vxe: {
     full: '/brand-logos/vxe.webp',
@@ -47,7 +47,7 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
   hitscan: {
     full: '/brand-logos/hitscan.svg',
     wordmark: '/brand-logos/hitscan-wordmark.svg',
-    wordmarkScale: 0.96,
+    wordmarkScale: 1.24,
     fullScale: 1.0,
   },
   aim1: {
@@ -59,8 +59,8 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
   ninjutso: {
     full: '/brand-logos/ninjutso.webp',
     wordmark: '/brand-logos/ninjutso-wordmark.webp',
-    wordmarkScale: 1.0,
-    fullScale: 1.0,
+    wordmarkScale: 1.28,
+    fullScale: 1.38,
   },
   logitechg: {
     full: '/brand-logos/logitech-g.svg',
