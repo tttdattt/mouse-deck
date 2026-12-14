@@ -2624,6 +2624,81 @@ pub async fn remove_collection_device(
 }
 
 #[tauri::command]
+pub async fn save_png_image(
+    state: State<'_, AppState>,
+    default_filename: String,
+    png_bytes: Vec<u8>,
+) -> Result<Option<String>, String> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    const PNG_MAGIC: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
+
+    if png_bytes.len() < 8 || &png_bytes[..8] != PNG_MAGIC {
+        return Err("Invalid PNG image data".to_string());
+    }
+    if png_bytes.len() > 32 * 1024 * 1024 {
+        return Err("PNG image exceeds 32MB size limit".to_string());
+    }
+
+    let safe_name: String = default_filename
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_' || *c == '.')
+        .collect();
+    let safe_name = if safe_name.is_empty() {
+        "mouse-deck-collection.png".to_string()
+    } else if safe_name.to_ascii_lowercase().ends_with(".png") {
+        safe_name
+    } else {
+        format!("{safe_name}.png")
+    };
+
+    let is_ja = state
+        .settings
+        .lock()
+        .map(|s| s.language == "ja")
+        .unwrap_or(false);
+    let title = if is_ja {
+        "コレクション画像を保存"
+    } else {
+        "Save collection image"
+    };
+
+    let script = format!(
+        "Add-Type -AssemblyName System.Windows.Forms; \
+         $d = New-Object System.Windows.Forms.SaveFileDialog; \
+         $d.Title = '{title}'; \
+         $d.Filter = 'PNG Image (*.png)|*.png'; \
+         $d.DefaultExt = 'png'; \
+         $d.AddExtension = $true; \
+         $d.OverwritePrompt = $true; \
+         $d.FileName = '{safe_name}'; \
+         $pic = [Environment]::GetFolderPath('MyPictures'); \
+         if ($pic -and (Test-Path $pic)) {{ $d.InitialDirectory = $pic }}; \
+         if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {{ Write-Output $d.FileName }}"
+    );
+
+    let out = tauri::async_runtime::spawn_blocking(move || {
+        std::process::Command::new("powershell")
+            .args(["-NoProfile", "-Sta", "-Command", &script])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+    })
+    .await
+    .map_err(|e| format!("Save dialog task failed: {e}"))?
+    .map_err(|e| format!("Failed to launch save dialog: {e}"))?;
+
+    let chosen = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if chosen.is_empty() {
+        return Ok(None);
+    }
+
+    std::fs::write(&chosen, &png_bytes)
+        .map_err(|e| format!("Failed to write PNG file: {e}"))?;
+
+    Ok(Some(chosen))
+}
+
+#[tauri::command]
 pub async fn pick_collection_device_image(
     app: tauri::AppHandle,
     state: State<'_, AppState>,

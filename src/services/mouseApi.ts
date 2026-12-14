@@ -1625,6 +1625,29 @@ export const mouseApi = {
     throw new Error('Developer mode is only available in Tauri dev builds');
   },
 
+  async savePngFile(defaultFilename: string, blob: Blob): Promise<'saved' | 'cancelled'> {
+    if (isTauriRuntime()) {
+      const bytes = Array.from(new Uint8Array(await blob.arrayBuffer()));
+      const savedPath = await invoke<string | null>('save_png_image', {
+        defaultFilename,
+        pngBytes: bytes,
+      });
+      return savedPath ? 'saved' : 'cancelled';
+    }
+    const objectUrl = URL.createObjectURL(blob);
+    try {
+      const link = document.createElement('a');
+      link.download = defaultFilename;
+      link.href = objectUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return 'saved';
+    } finally {
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    }
+  },
+
   async fetchAnnouncements(category?: AnnouncementCategory): Promise<AnnouncementItem[]> {
     if (typeof fetch !== 'function') return [];
     const qs = category ? `?category=${encodeURIComponent(category)}` : '';

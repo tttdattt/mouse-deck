@@ -1989,6 +1989,7 @@ pub fn run() {
             commands::remove_collection_device,
             commands::add_collection_device,
             commands::pick_collection_device_image,
+            commands::save_png_image,
             commands::set_collection_device_preset_image,
             commands::clear_collection_device_image,
             commands::rescan_collection_devices,
