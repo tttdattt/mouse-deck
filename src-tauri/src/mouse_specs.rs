@@ -674,6 +674,23 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "gravastar-mercury-x",
     "gravastar-mercury-x-pro",
     "gravastar-mercury-x-air",
+    // VAXEE
+    "vaxee-np-01-ergo-wireless",
+    "vaxee-np-01s-v3-wireless",
+    "vaxee-np-01s-ergo-wireless",
+    "vaxee-xe-v2-wireless",
+    "vaxee-np-01s-v2-wireless",
+    "vaxee-e1-wireless",
+    "vaxee-xe-s-l-wireless",
+    "vaxee-xe-s-wireless",
+    "vaxee-np-01-wireless",
+    "vaxee-outset-ax-wireless",
+    "vaxee-np-01s-wireless",
+    "vaxee-xe-wireless",
+    "vaxee-xe",
+    "vaxee-np-01s",
+    "vaxee-outset-ax",
+    "vaxee-np-01",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -1178,6 +1195,22 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "gravastar-mercury-x" => include_str!("../../specs/gravastar-mercury-x.json"),
         "gravastar-mercury-x-pro" => include_str!("../../specs/gravastar-mercury-x-pro.json"),
         "gravastar-mercury-x-air" => include_str!("../../specs/gravastar-mercury-x-air.json"),
+        "vaxee-np-01-ergo-wireless" => include_str!("../../specs/vaxee-np-01-ergo-wireless.json"),
+        "vaxee-np-01s-v3-wireless" => include_str!("../../specs/vaxee-np-01s-v3-wireless.json"),
+        "vaxee-np-01s-ergo-wireless" => include_str!("../../specs/vaxee-np-01s-ergo-wireless.json"),
+        "vaxee-xe-v2-wireless" => include_str!("../../specs/vaxee-xe-v2-wireless.json"),
+        "vaxee-np-01s-v2-wireless" => include_str!("../../specs/vaxee-np-01s-v2-wireless.json"),
+        "vaxee-e1-wireless" => include_str!("../../specs/vaxee-e1-wireless.json"),
+        "vaxee-xe-s-l-wireless" => include_str!("../../specs/vaxee-xe-s-l-wireless.json"),
+        "vaxee-xe-s-wireless" => include_str!("../../specs/vaxee-xe-s-wireless.json"),
+        "vaxee-np-01-wireless" => include_str!("../../specs/vaxee-np-01-wireless.json"),
+        "vaxee-outset-ax-wireless" => include_str!("../../specs/vaxee-outset-ax-wireless.json"),
+        "vaxee-np-01s-wireless" => include_str!("../../specs/vaxee-np-01s-wireless.json"),
+        "vaxee-xe-wireless" => include_str!("../../specs/vaxee-xe-wireless.json"),
+        "vaxee-xe" => include_str!("../../specs/vaxee-xe.json"),
+        "vaxee-np-01s" => include_str!("../../specs/vaxee-np-01s.json"),
+        "vaxee-outset-ax" => include_str!("../../specs/vaxee-outset-ax.json"),
+        "vaxee-np-01" => include_str!("../../specs/vaxee-np-01.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -1255,6 +1288,8 @@ impl MouseSpec {
             "ZOWIE"
         } else if self.device_kind.starts_with("gravastar-") {
             "GravaStar"
+        } else if self.device_kind.starts_with("vaxee-") {
+            "VAXEE"
         } else {
             "LAMZU"
         }
@@ -1650,7 +1685,7 @@ mod tests {
         assert_eq!(razer_basilisk_v4.brand_name(), "Razer");
         assert!(razer_basilisk_v4.supports_bluetooth);
         assert!(razer_basilisk_v4.matches_bluetooth_device_name("Basilisk V4 Pro"));
-        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 397);
+        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 413);
 
         let pulsar_xlite_wired = builtin_spec("pulsar-xlite-wired-2021");
         assert_eq!(pulsar_xlite_wired.brand_name(), "Pulsar");
@@ -1769,6 +1804,44 @@ mod tests {
         assert_eq!(gs_x_air.release_year, Some(2026));
         assert_eq!(gs_x_air.max_polling_hz_wireless, 8000);
         assert_eq!(gs_x_air.weight_grams, Some(56.0));
+
+        let vaxee_np01_ergo = builtin_spec("vaxee-np-01-ergo-wireless");
+        assert_eq!(vaxee_np01_ergo.brand_name(), "VAXEE");
+        assert!(!vaxee_np01_ergo.is_wired_only());
+        assert!(!vaxee_np01_ergo.supports_bluetooth);
+        assert_eq!(vaxee_np01_ergo.release_year, Some(2026));
+        assert_eq!(vaxee_np01_ergo.max_dpi, 42000);
+        assert_eq!(vaxee_np01_ergo.max_polling_hz_wireless, 8000);
+        assert_eq!(vaxee_np01_ergo.max_polling_hz_wired, 8000);
+        assert_eq!(vaxee_np01_ergo.battery_capacity_mah, 400);
+        assert_eq!(vaxee_np01_ergo.official_max_hours_1000hz, 98.0);
+
+        let vaxee_np01s_v3 = builtin_spec("vaxee-np-01s-v3-wireless");
+        assert_eq!(vaxee_np01s_v3.brand_name(), "VAXEE");
+        assert!(!vaxee_np01s_v3.is_wired_only());
+        assert_eq!(vaxee_np01s_v3.release_year, Some(2026));
+        assert_eq!(vaxee_np01s_v3.max_polling_hz_wireless, 8000);
+        assert_eq!(vaxee_np01s_v3.weight_grams, Some(59.0));
+
+        let vaxee_e1 = builtin_spec("vaxee-e1-wireless");
+        assert_eq!(vaxee_e1.brand_name(), "VAXEE");
+        assert!(!vaxee_e1.is_wired_only());
+        assert_eq!(vaxee_e1.max_polling_hz_wireless, 4000);
+        assert_eq!(vaxee_e1.max_dpi, 30000);
+        assert_eq!(vaxee_e1.battery_capacity_mah, 400);
+
+        let vaxee_xe_wired = builtin_spec("vaxee-xe");
+        assert_eq!(vaxee_xe_wired.brand_name(), "VAXEE");
+        assert!(vaxee_xe_wired.is_wired_only());
+        assert_eq!(vaxee_xe_wired.battery_capacity_mah, 0);
+        assert_eq!(vaxee_xe_wired.max_polling_hz_wireless, 0);
+        assert_eq!(vaxee_xe_wired.max_polling_hz_wired, 1000);
+
+        let vaxee_outset_ax = builtin_spec("vaxee-outset-ax");
+        assert_eq!(vaxee_outset_ax.brand_name(), "VAXEE");
+        assert!(vaxee_outset_ax.is_wired_only());
+        assert_eq!(vaxee_outset_ax.battery_capacity_mah, 0);
+        assert_eq!(vaxee_outset_ax.release_year, Some(2021));
     }
 
     #[test]

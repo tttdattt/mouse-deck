@@ -32315,6 +32315,1485 @@
       "bmsCalibrationTier": "spec_baseline"
     },
     {
+      "id": "vaxee-e1-wireless",
+      "displayName": "VAXEE E1 Wireless",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-e1-wireless-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1c1c1e",
+          "imageUrl": "/mouse-images/vaxee-e1-wireless-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/vaxee-e1-wireless-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "navy-blue",
+          "label": "Navy Blue",
+          "colorHex": "#1c3563",
+          "imageUrl": "/mouse-images/vaxee-e1-wireless-navy-blue.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1c1c1e",
+              "imageUrl": "/mouse-images/vaxee-e1-wireless-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/vaxee-e1-wireless-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "navy-blue",
+              "label": "Navy Blue",
+              "colorHex": "#1c3563",
+              "imageUrl": "/mouse-images/vaxee-e1-wireless-navy-blue.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "PixArt PAR2862QC",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Blue Dot Mechanical",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "ALPS Black 9mm",
+      "weightGrams": 60,
+      "weightLabel": "60g",
+      "dimensionsMm": {
+        "length": 120,
+        "width": 65,
+        "height": 42
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Pure White PTFE (Sensor Ring)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "VAXEE 4K Wireless Receiver (VXD02)",
+      "releaseYear": 2024,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 110,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vaxee-np-01-ergo-wireless",
+      "displayName": "VAXEE NP-01 Ergo Wireless",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-np-01-ergo-wireless-galapagos-green.webp",
+      "variations": [
+        {
+          "id": "galapagos-green",
+          "label": "Galapagos Green",
+          "colorHex": "#1e6357",
+          "imageUrl": "/mouse-images/vaxee-np-01-ergo-wireless-galapagos-green.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "deep-purple",
+          "label": "Deep Purple",
+          "colorHex": "#6f53a6",
+          "imageUrl": "/mouse-images/vaxee-np-01-ergo-wireless-deep-purple.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "galapagos-green",
+              "label": "Galapagos Green",
+              "colorHex": "#1e6357",
+              "imageUrl": "/mouse-images/vaxee-np-01-ergo-wireless-galapagos-green.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "deep-purple",
+              "label": "Deep Purple",
+              "colorHex": "#6f53a6",
+              "imageUrl": "/mouse-images/vaxee-np-01-ergo-wireless-deep-purple.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "VAXEE Core1 (Custom PixArt PAW3955)",
+      "mcu": "PixArt PAR2863FJ",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Blue Transparent Shell Pink Dot",
+      "sideSwitch": "Huano Surface-Mount White Dot",
+      "encoder": "TTC Blue/Yellow Core 7mm",
+      "weightGrams": 58,
+      "weightLabel": "58g",
+      "dimensionsMm": {
+        "length": 118,
+        "width": 65,
+        "height": 38.5
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Pure White PTFE (0.75mm, Sensor Ring)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "VAXEE CoreLink 8K Wireless Receiver (USB-C, Physical Cus/DPI/Hz Buttons)",
+      "releaseYear": 2026,
+      "maxDpi": 42000,
+      "dpiStep": 1,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 98,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vaxee-np-01s-v3-wireless",
+      "displayName": "VAXEE NP-01S V3 Wireless",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-np-01s-v3-wireless-galapagos-green.webp",
+      "variations": [
+        {
+          "id": "galapagos-green",
+          "label": "Galapagos Green",
+          "colorHex": "#1e6357",
+          "imageUrl": "/mouse-images/vaxee-np-01s-v3-wireless-galapagos-green.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#f497b6",
+          "imageUrl": "/mouse-images/vaxee-np-01s-v3-wireless-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "galapagos-green",
+              "label": "Galapagos Green",
+              "colorHex": "#1e6357",
+              "imageUrl": "/mouse-images/vaxee-np-01s-v3-wireless-galapagos-green.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "pink",
+              "label": "Pink",
+              "colorHex": "#f497b6",
+              "imageUrl": "/mouse-images/vaxee-np-01s-v3-wireless-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "VAXEE Core1 (Custom PixArt PAW3955)",
+      "mcu": "PixArt PAR2863FJ",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Blue Transparent Shell Pink Dot",
+      "sideSwitch": "Huano Surface-Mount White Dot",
+      "encoder": "TTC Blue/Yellow Core 7mm",
+      "weightGrams": 59,
+      "weightLabel": "59g",
+      "dimensionsMm": {
+        "length": 118,
+        "width": 63,
+        "height": 37
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Small-Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Pure White PTFE (0.75mm, Sensor Ring)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "VAXEE CoreLink 8K Wireless Receiver (USB-C, Physical Cus/DPI/Hz Buttons)",
+      "releaseYear": 2026,
+      "maxDpi": 42000,
+      "dpiStep": 1,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 98,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vaxee-outset-ax",
+      "displayName": "VAXEE OUTSET AX",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-outset-ax-full-matte-black.webp",
+      "variations": [
+        {
+          "id": "full-matte-black",
+          "label": "Full Matte Black",
+          "colorHex": "#1c1c1e",
+          "imageUrl": "/mouse-images/vaxee-outset-ax-full-matte-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "full-matte-white",
+          "label": "Full Matte White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/vaxee-outset-ax-full-matte-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "full-matte-yellow",
+          "label": "Full Matte Yellow",
+          "colorHex": "#f2dc5d",
+          "imageUrl": "/mouse-images/vaxee-outset-ax-full-matte-yellow.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "original-matte-black",
+          "label": "Original Matte Black",
+          "colorHex": "#27272a",
+          "imageUrl": "/mouse-images/vaxee-outset-ax-original-matte-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "VAXEE OUTSET AX G",
+          "colorHex": "#e4e4e7",
+          "imageUrl": "/mouse-images/vaxee-outset-ax-glossy-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "funspark",
+          "label": "Funspark",
+          "officialName": "VAXEE OUTSET AX Funspark",
+          "colorHex": "#dc2626",
+          "imageUrl": "/mouse-images/vaxee-outset-ax-funspark.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "full-matte-black",
+              "label": "Full Matte Black",
+              "colorHex": "#1c1c1e",
+              "imageUrl": "/mouse-images/vaxee-outset-ax-full-matte-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "full-matte-white",
+              "label": "Full Matte White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/vaxee-outset-ax-full-matte-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "full-matte-yellow",
+              "label": "Full Matte Yellow",
+              "colorHex": "#f2dc5d",
+              "imageUrl": "/mouse-images/vaxee-outset-ax-full-matte-yellow.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "original-matte-black",
+              "label": "Original Matte Black",
+              "colorHex": "#27272a",
+              "imageUrl": "/mouse-images/vaxee-outset-ax-original-matte-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "ax-g",
+          "label": "OUTSET AX G (Glossy)",
+          "officialName": "VAXEE OUTSET AX G",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "VAXEE OUTSET AX G",
+              "colorHex": "#e4e4e7",
+              "imageUrl": "/mouse-images/vaxee-outset-ax-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "funspark",
+          "label": "Funspark",
+          "officialName": "VAXEE OUTSET AX Funspark",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "funspark",
+              "label": "Funspark",
+              "officialName": "VAXEE OUTSET AX Funspark",
+              "colorHex": "#dc2626",
+              "imageUrl": "/mouse-images/vaxee-outset-ax-funspark.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3389",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": 400,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano 10M Mechanical",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 76,
+      "weightLabel": "76g",
+      "dimensionsMm": {
+        "length": 116,
+        "width": 66,
+        "height": 43
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte / Full Matte / Glossy (AX G)",
+      "feet": "Pure White PTFE (0.45mm)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vaxee-outset-ax-wireless",
+      "displayName": "VAXEE OUTSET AX Wireless",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-outset-ax-wireless-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1c1c1e",
+          "imageUrl": "/mouse-images/vaxee-outset-ax-wireless-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "colorHex": "#9bd8f5",
+          "imageUrl": "/mouse-images/vaxee-outset-ax-wireless-blue.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1c1c1e",
+              "imageUrl": "/mouse-images/vaxee-outset-ax-wireless-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "blue",
+              "label": "Blue",
+              "colorHex": "#9bd8f5",
+              "imageUrl": "/mouse-images/vaxee-outset-ax-wireless-blue.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "PixArt PAR2862QC",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Pink Dot Mechanical",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "ALPS Black 7mm",
+      "weightGrams": 72,
+      "weightLabel": "72g",
+      "dimensionsMm": {
+        "length": 116,
+        "width": 66,
+        "height": 43
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Pure White PTFE (Sensor Ring)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "VAXEE 1K (VXD01) / 4K Wireless Receiver (VXD02, 2024 4K batch)",
+      "releaseYear": 2023,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 100,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vaxee-xe",
+      "displayName": "VAXEE XE",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-xe-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1c1c1e",
+          "imageUrl": "/mouse-images/vaxee-xe-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "colorHex": "#9bd8f5",
+          "imageUrl": "/mouse-images/vaxee-xe-blue.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1c1c1e",
+              "imageUrl": "/mouse-images/vaxee-xe-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "blue",
+              "label": "Blue",
+              "colorHex": "#9bd8f5",
+              "imageUrl": "/mouse-images/vaxee-xe-blue.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3389",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": 400,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Mechanical",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "ALPS Black 7mm",
+      "weightGrams": 68,
+      "weightLabel": "68g",
+      "dimensionsMm": {
+        "length": 122,
+        "width": 66,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Pure White PTFE (0.6mm)",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2022,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vaxee-xe-v2-wireless",
+      "displayName": "VAXEE XE V2 Wireless",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-xe-v2-wireless-obsidian-black.webp",
+      "variations": [
+        {
+          "id": "obsidian-black",
+          "label": "Obsidian Black",
+          "colorHex": "#1c1c1e",
+          "imageUrl": "/mouse-images/vaxee-xe-v2-wireless-obsidian-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "obsidian-black",
+              "label": "Obsidian Black",
+              "colorHex": "#1c1c1e",
+              "imageUrl": "/mouse-images/vaxee-xe-v2-wireless-obsidian-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "PixArt PAR2862QC",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Blue Transparent Shell Pink Dot",
+      "sideSwitch": "Huano Low-Profile White Dot",
+      "encoder": "ALPS Black 7mm",
+      "weightGrams": 59,
+      "weightLabel": "59g",
+      "dimensionsMm": {
+        "length": 122,
+        "width": 66,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Pure White PTFE (Sensor Ring)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "VAXEE 4K Wireless Receiver (VXD02)",
+      "releaseYear": 2025,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 112,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vaxee-xe-wireless",
+      "displayName": "VAXEE XE Wireless",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-xe-wireless-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1c1c1e",
+          "imageUrl": "/mouse-images/vaxee-xe-wireless-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/vaxee-xe-wireless-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "colorHex": "#9bd8f5",
+          "imageUrl": "/mouse-images/vaxee-xe-wireless-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "orange",
+          "label": "Orange",
+          "colorHex": "#f26522",
+          "imageUrl": "/mouse-images/vaxee-xe-wireless-orange.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1c1c1e",
+              "imageUrl": "/mouse-images/vaxee-xe-wireless-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/vaxee-xe-wireless-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "blue",
+              "label": "Blue",
+              "colorHex": "#9bd8f5",
+              "imageUrl": "/mouse-images/vaxee-xe-wireless-blue.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "orange",
+              "label": "Orange",
+              "colorHex": "#f26522",
+              "imageUrl": "/mouse-images/vaxee-xe-wireless-orange.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "PixArt PAR2862QC",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Blue Dot Mechanical (70g)",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "ALPS Black 7mm",
+      "weightGrams": 76,
+      "weightLabel": "76g",
+      "dimensionsMm": {
+        "length": 122,
+        "width": 66,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Pure White PTFE (Sensor Ring)",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "VAXEE 1K (VXD01) / 4K Wireless Receiver (VXD02, 2024 4K batch)",
+      "releaseYear": 2023,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 90,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vaxee-xe-s-l-wireless",
+      "displayName": "VAXEE XE-S L Wireless",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-xe-s-l-wireless-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/vaxee-xe-s-l-wireless-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "colorHex": "#9bd8f5",
+          "imageUrl": "/mouse-images/vaxee-xe-s-l-wireless-blue.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/vaxee-xe-s-l-wireless-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "blue",
+              "label": "Blue",
+              "colorHex": "#9bd8f5",
+              "imageUrl": "/mouse-images/vaxee-xe-s-l-wireless-blue.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "PixArt PAR2862QC",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Mechanical",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "ALPS Black 7mm",
+      "weightGrams": 61,
+      "weightLabel": "61g",
+      "dimensionsMm": {
+        "length": 118,
+        "width": 64,
+        "height": 36
+      },
+      "shape": "Symmetrical (Left-Handed)",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Pure White PTFE (Sensor Ring)",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "VAXEE 4K Wireless Receiver (VXD02)",
+      "releaseYear": 2024,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 110,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vaxee-xe-s-wireless",
+      "displayName": "VAXEE XE-S Wireless",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-xe-s-wireless-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1c1c1e",
+          "imageUrl": "/mouse-images/vaxee-xe-s-wireless-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/vaxee-xe-s-wireless-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#f497b6",
+          "imageUrl": "/mouse-images/vaxee-xe-s-wireless-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "shishiro-botan",
+          "label": "Shishiro Botan",
+          "officialName": "VAXEE × Shishiro Botan XE-S Wireless",
+          "colorHex": "#6b6378",
+          "imageUrl": "/mouse-images/vaxee-xe-s-wireless-shishiro-botan.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1c1c1e",
+              "imageUrl": "/mouse-images/vaxee-xe-s-wireless-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/vaxee-xe-s-wireless-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "pink",
+              "label": "Pink",
+              "colorHex": "#f497b6",
+              "imageUrl": "/mouse-images/vaxee-xe-s-wireless-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "shishiro-botan",
+          "label": "Shishiro Botan",
+          "officialName": "VAXEE × Shishiro Botan XE-S Wireless",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "shishiro-botan",
+              "label": "Shishiro Botan",
+              "officialName": "VAXEE × Shishiro Botan XE-S Wireless",
+              "colorHex": "#6b6378",
+              "imageUrl": "/mouse-images/vaxee-xe-s-wireless-shishiro-botan.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "PixArt PAR2862QC",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Mechanical",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "ALPS Black 7mm",
+      "weightGrams": 60,
+      "weightLabel": "60g",
+      "dimensionsMm": {
+        "length": 118,
+        "width": 64,
+        "height": 36
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Pure White PTFE (Sensor Ring)",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "VAXEE 4K Wireless Receiver (VXD02)",
+      "releaseYear": 2024,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 110,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vaxee-np-01",
+      "displayName": "ZYGEN NP-01",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-np-01-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/vaxee-np-01-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/vaxee-np-01-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3389",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": 400,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano 10M Mechanical",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 75,
+      "weightLabel": "75g",
+      "dimensionsMm": {
+        "length": 118,
+        "width": 66,
+        "height": 39
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte / Glossy (NP-01G)",
+      "feet": "Pure White PTFE (0.45mm)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2020,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vaxee-np-01-wireless",
+      "displayName": "ZYGEN NP-01 Wireless",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-np-01-wireless-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1c1c1e",
+          "imageUrl": "/mouse-images/vaxee-np-01-wireless-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/vaxee-np-01-wireless-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "yellow",
+          "label": "Yellow",
+          "colorHex": "#f2dc5d",
+          "imageUrl": "/mouse-images/vaxee-np-01-wireless-yellow.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1c1c1e",
+              "imageUrl": "/mouse-images/vaxee-np-01-wireless-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/vaxee-np-01-wireless-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "yellow",
+              "label": "Yellow",
+              "colorHex": "#f2dc5d",
+              "imageUrl": "/mouse-images/vaxee-np-01-wireless-yellow.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "PixArt PAR2862QC",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Pink Dot Mechanical",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "ALPS Black 7mm",
+      "weightGrams": 72,
+      "weightLabel": "72g",
+      "dimensionsMm": {
+        "length": 118,
+        "width": 66,
+        "height": 39
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Pure White PTFE (Sensor Ring)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "VAXEE 4K Wireless Receiver (VXD02)",
+      "releaseYear": 2024,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 100,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vaxee-np-01s",
+      "displayName": "ZYGEN NP-01S",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-np-01s-full-matte-black.webp",
+      "variations": [
+        {
+          "id": "full-matte-black",
+          "label": "Full Matte Black",
+          "colorHex": "#1c1c1e",
+          "imageUrl": "/mouse-images/vaxee-np-01s-full-matte-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "original-matte-black",
+          "label": "Original Matte Black",
+          "colorHex": "#27272a",
+          "imageUrl": "/mouse-images/vaxee-np-01s-original-matte-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/vaxee-np-01s-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "full-matte-black",
+              "label": "Full Matte Black",
+              "colorHex": "#1c1c1e",
+              "imageUrl": "/mouse-images/vaxee-np-01s-full-matte-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "original-matte-black",
+              "label": "Original Matte Black",
+              "colorHex": "#27272a",
+              "imageUrl": "/mouse-images/vaxee-np-01s-original-matte-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/vaxee-np-01s-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3389",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": 400,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano 10M Mechanical",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 71,
+      "weightLabel": "71g",
+      "dimensionsMm": {
+        "length": 118,
+        "width": 63,
+        "height": 37
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte / Full Matte",
+      "feet": "Pure White PTFE (0.45mm)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vaxee-np-01s-ergo-wireless",
+      "displayName": "ZYGEN NP-01S Ergo Wireless",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-np-01s-ergo-wireless-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/vaxee-np-01s-ergo-wireless-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "lake-green",
+          "label": "Lake Green",
+          "colorHex": "#8fd8cc",
+          "imageUrl": "/mouse-images/vaxee-np-01s-ergo-wireless-lake-green.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/vaxee-np-01s-ergo-wireless-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "lake-green",
+              "label": "Lake Green",
+              "colorHex": "#8fd8cc",
+              "imageUrl": "/mouse-images/vaxee-np-01s-ergo-wireless-lake-green.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "PixArt PAR2862QC",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Blue Transparent Shell Pink Dot",
+      "sideSwitch": "Huano Low-Profile White Dot",
+      "encoder": "ALPS Black 7mm",
+      "weightGrams": 59,
+      "weightLabel": "59g",
+      "dimensionsMm": {
+        "length": 118,
+        "width": 63,
+        "height": 38.5
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Small-Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Pure White PTFE (Sensor Ring)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "VAXEE 4K Wireless Receiver (VXD02)",
+      "releaseYear": 2025,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 112,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vaxee-np-01s-v2-wireless",
+      "displayName": "ZYGEN NP-01S V2 Wireless",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-np-01s-v2-wireless-deep-blue.webp",
+      "variations": [
+        {
+          "id": "deep-blue",
+          "label": "Deep Blue",
+          "colorHex": "#1c3563",
+          "imageUrl": "/mouse-images/vaxee-np-01s-v2-wireless-deep-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#f497b6",
+          "imageUrl": "/mouse-images/vaxee-np-01s-v2-wireless-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "deep-blue",
+              "label": "Deep Blue",
+              "colorHex": "#1c3563",
+              "imageUrl": "/mouse-images/vaxee-np-01s-v2-wireless-deep-blue.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "pink",
+              "label": "Pink",
+              "colorHex": "#f497b6",
+              "imageUrl": "/mouse-images/vaxee-np-01s-v2-wireless-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "PixArt PAR2862QC",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Blue Transparent Shell Pink Dot",
+      "sideSwitch": "Huano Low-Profile White Dot",
+      "encoder": "ALPS Black 7mm",
+      "weightGrams": 57,
+      "weightLabel": "57g",
+      "dimensionsMm": {
+        "length": 118,
+        "width": 63,
+        "height": 37
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Pure White PTFE (Sensor Ring)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "VAXEE 4K Wireless Receiver (VXD02)",
+      "releaseYear": 2025,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 110,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "vaxee-np-01s-wireless",
+      "displayName": "ZYGEN NP-01S Wireless",
+      "brand": "VAXEE",
+      "imageUrl": "/mouse-images/vaxee-np-01s-wireless-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1c1c1e",
+          "imageUrl": "/mouse-images/vaxee-np-01s-wireless-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/vaxee-np-01s-wireless-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "colorHex": "#9bd8f5",
+          "imageUrl": "/mouse-images/vaxee-np-01s-wireless-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "orange",
+          "label": "Orange",
+          "colorHex": "#f26522",
+          "imageUrl": "/mouse-images/vaxee-np-01s-wireless-orange.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1c1c1e",
+              "imageUrl": "/mouse-images/vaxee-np-01s-wireless-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/vaxee-np-01s-wireless-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "blue",
+              "label": "Blue",
+              "colorHex": "#9bd8f5",
+              "imageUrl": "/mouse-images/vaxee-np-01s-wireless-blue.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "orange",
+              "label": "Orange",
+              "colorHex": "#f26522",
+              "imageUrl": "/mouse-images/vaxee-np-01s-wireless-orange.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "PixArt PAR2862QC",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Pink Dot Mechanical",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "ALPS Black 7mm",
+      "weightGrams": 68,
+      "weightLabel": "68g",
+      "dimensionsMm": {
+        "length": 118,
+        "width": 63,
+        "height": 37
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Pure White PTFE (Sensor Ring)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "VAXEE 1K (VXD01) / 4K Wireless Receiver (VXD02, 2024 4K batch)",
+      "releaseYear": 2023,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 100,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
       "id": "vxe-r1",
       "displayName": "VXE Dragonfly R1",
       "brand": "VXE",
@@ -41856,5 +43335,5 @@
       "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-14T14:46:09.456Z"
+  "updatedAt": "2026-12-14T15:15:38.853Z"
 }

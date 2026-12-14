@@ -98,6 +98,12 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     wordmarkScale: 1.0,
     fullScale: 1.1,
   },
+  vaxee: {
+    full: '/brand-logos/vaxee.webp',
+    wordmark: '/brand-logos/vaxee-wordmark.webp',
+    wordmarkScale: 1.08,
+    fullScale: 1.22,
+  },
 };
 
 export function toBrandSlug(brand: string | null | undefined): string {
