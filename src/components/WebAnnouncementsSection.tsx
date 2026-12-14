@@ -33,6 +33,10 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
   const [showAllModal, setShowAllModal] = useState<boolean>(false);
 
   const sortedItems = useMemo(() => sortAnnouncements(items), [items]);
+  const latestChangelogId = useMemo(
+    () => sortedItems.find((item) => item.category === 'changelog')?.id ?? null,
+    [sortedItems]
+  );
 
   const filteredItems = useMemo(() => {
     const list =
@@ -187,6 +191,9 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
                         <AnnouncementCategoryBadge
                           category={item.category}
                           label={t.announcements.categories[item.category]}
+                          isLatest={
+                            item.category !== 'changelog' || item.id === latestChangelogId
+                          }
                         />
 
                         <span
@@ -276,6 +283,10 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
                             <AnnouncementCategoryBadge
                               category={activeItem.category}
                               label={t.announcements.categories[activeItem.category]}
+                              isLatest={
+                                activeItem.category !== 'changelog' ||
+                                activeItem.id === latestChangelogId
+                              }
                             />
                             {activeItem.pinned && (
                               <AnnouncementPinBadge title={t.announcements.pinnedLabel} />

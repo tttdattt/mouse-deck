@@ -7756,5 +7756,1133 @@
         ]
       }
     ]
+  },
+  "razer-deathadder-v4-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-deathadder-v4-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/razer-deathadder-v4-pro-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "esports-green",
+        "label": "Esports Green Edition",
+        "officialName": "Razer DeathAdder V4 Pro — Esports Green Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "esports-green",
+            "label": "Esports Green Edition",
+            "colorHex": "#44d62c",
+            "imageUrl": "/mouse-images/razer-deathadder-v4-pro-esports-green.webp",
+            "officialName": "Razer DeathAdder V4 Pro — Esports Green Edition"
+          }
+        ]
+      },
+      {
+        "id": "niko",
+        "label": "NiKo Edition",
+        "officialName": "Razer DeathAdder V4 Pro — NiKo Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "niko",
+            "label": "NiKo Edition",
+            "colorHex": "#ef4444",
+            "imageUrl": "/mouse-images/razer-deathadder-v4-pro-niko.webp",
+            "officialName": "Razer DeathAdder V4 Pro — NiKo Edition"
+          }
+        ]
+      },
+      {
+        "id": "carbon-fiber",
+        "label": "Carbon Fiber Edition",
+        "officialName": "Razer DeathAdder V4 Pro — Carbon Fiber Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "carbon-fiber",
+            "label": "Carbon Fiber Edition",
+            "colorHex": "#27272a",
+            "imageUrl": "/mouse-images/razer-deathadder-v4-pro-carbon-fiber.webp",
+            "officialName": "Razer DeathAdder V4 Pro — Carbon Fiber Edition"
+          }
+        ]
+      },
+      {
+        "id": "evangelion-eva01",
+        "label": "Evangelion (EVA-01) Edition",
+        "officialName": "Razer DeathAdder V4 Pro — Evangelion (EVA-01) Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "evangelion-eva01",
+            "label": "Evangelion (EVA-01) Edition",
+            "colorHex": "#7e22ce",
+            "imageUrl": "/mouse-images/razer-deathadder-v4-pro-evangelion-eva01.webp",
+            "officialName": "Razer DeathAdder V4 Pro — Evangelion (EVA-01) Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-deathadder-v3-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-deathadder-v3-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/razer-deathadder-v3-pro-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "fortnite",
+        "label": "Fortnite Edition",
+        "officialName": "Razer DeathAdder V3 Pro — Fortnite Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "fortnite",
+            "label": "Fortnite Edition",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/razer-deathadder-v3-pro-fortnite.webp",
+            "officialName": "Razer DeathAdder V3 Pro — Fortnite Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-deathadder-v3-hyperspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-deathadder-v3-hyperspeed-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-deathadder-v3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-deathadder-v3-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-deathadder-v2-x-hyperspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-deathadder-v2-x-hyperspeed-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-deathadder-essential": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-deathadder-essential-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/razer-deathadder-essential-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "hello-kitty",
+        "label": "Hello Kitty and Friends Edition",
+        "officialName": "Razer DeathAdder Essential — Hello Kitty and Friends Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "hello-kitty",
+            "label": "Hello Kitty and Friends Edition",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/razer-deathadder-essential-hello-kitty.webp",
+            "officialName": "Razer DeathAdder Essential — Hello Kitty and Friends Edition"
+          }
+        ]
+      },
+      {
+        "id": "kuromi",
+        "label": "Kuromi Edition",
+        "officialName": "Razer DeathAdder Essential — Kuromi Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "kuromi",
+            "label": "Kuromi Edition",
+            "colorHex": "#9333ea",
+            "imageUrl": "/mouse-images/razer-deathadder-essential-kuromi.webp",
+            "officialName": "Razer DeathAdder Essential — Kuromi Edition"
+          }
+        ]
+      },
+      {
+        "id": "pompompurin",
+        "label": "Pompompurin Edition",
+        "officialName": "Razer DeathAdder Essential — Pompompurin Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "pompompurin",
+            "label": "Pompompurin Edition",
+            "colorHex": "#facc15",
+            "imageUrl": "/mouse-images/razer-deathadder-essential-pompompurin.webp",
+            "officialName": "Razer DeathAdder Essential — Pompompurin Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-viper-v4-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-viper-v4-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/razer-viper-v4-pro-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "esports-green",
+        "label": "Esports Green Edition",
+        "officialName": "Razer Viper V4 Pro — Esports Green Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "esports-green",
+            "label": "Esports Green Edition",
+            "colorHex": "#44d62c",
+            "imageUrl": "/mouse-images/razer-viper-v4-pro-esports-green.webp",
+            "officialName": "Razer Viper V4 Pro — Esports Green Edition"
+          }
+        ]
+      },
+      {
+        "id": "faker",
+        "label": "Faker Edition",
+        "officialName": "Razer Viper V4 Pro — Faker Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "faker",
+            "label": "Faker Edition",
+            "colorHex": "#eab308",
+            "imageUrl": "/mouse-images/razer-viper-v4-pro-faker.webp",
+            "officialName": "Razer Viper V4 Pro — Faker Edition"
+          }
+        ]
+      },
+      {
+        "id": "carbon-fiber",
+        "label": "Carbon Fiber Edition",
+        "officialName": "Razer Viper V4 Pro — Carbon Fiber Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "carbon-fiber",
+            "label": "Carbon Fiber Edition",
+            "colorHex": "#27272a",
+            "imageUrl": "/mouse-images/razer-viper-v4-pro-carbon-fiber.webp",
+            "officialName": "Razer Viper V4 Pro — Carbon Fiber Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-viper-v3-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-viper-v3-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/razer-viper-v3-pro-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "esports-green",
+        "label": "Esports Green Edition",
+        "officialName": "Razer Viper V3 Pro — Esports Green Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "esports-green",
+            "label": "Esports Green Edition",
+            "colorHex": "#44d62c",
+            "imageUrl": "/mouse-images/razer-viper-v3-pro-esports-green.webp",
+            "officialName": "Razer Viper V3 Pro — Esports Green Edition"
+          }
+        ]
+      },
+      {
+        "id": "faker",
+        "label": "Faker Edition",
+        "officialName": "Razer Viper V3 Pro — Faker Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "faker",
+            "label": "Faker Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/razer-viper-v3-pro-faker.webp",
+            "officialName": "Razer Viper V3 Pro — Faker Edition"
+          }
+        ]
+      },
+      {
+        "id": "sentinels",
+        "label": "Sentinels Edition",
+        "officialName": "Razer Viper V3 Pro — Sentinels Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "sentinels",
+            "label": "Sentinels Edition",
+            "colorHex": "#b91c1c",
+            "imageUrl": "/mouse-images/razer-viper-v3-pro-sentinels.webp",
+            "officialName": "Razer Viper V3 Pro — Sentinels Edition"
+          }
+        ]
+      },
+      {
+        "id": "counter-strike-2",
+        "label": "Counter-Strike 2 Edition",
+        "officialName": "Razer Viper V3 Pro — Counter-Strike 2 Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "counter-strike-2",
+            "label": "Counter-Strike 2 Edition",
+            "colorHex": "#d97706",
+            "imageUrl": "/mouse-images/razer-viper-v3-pro-counter-strike-2.webp",
+            "officialName": "Razer Viper V3 Pro — Counter-Strike 2 Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-viper-v3-pro-se": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-viper-v3-pro-se-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "wuthering-waves",
+        "label": "Wuthering Waves Edition",
+        "officialName": "Razer Viper V3 Pro SE — Wuthering Waves Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "wuthering-waves",
+            "label": "Wuthering Waves Edition",
+            "colorHex": "#38bdf8",
+            "imageUrl": "/mouse-images/razer-viper-v3-pro-se-wuthering-waves.webp",
+            "officialName": "Razer Viper V3 Pro SE — Wuthering Waves Edition"
+          }
+        ]
+      },
+      {
+        "id": "honkai-star-rail",
+        "label": "Honkai: Star Rail Edition",
+        "officialName": "Razer Viper V3 Pro SE — Honkai: Star Rail Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "honkai-star-rail",
+            "label": "Honkai: Star Rail Edition",
+            "colorHex": "#a855f7",
+            "imageUrl": "/mouse-images/razer-viper-v3-pro-se-honkai-star-rail.webp",
+            "officialName": "Razer Viper V3 Pro SE — Honkai: Star Rail Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-viper-v3-hyperspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-viper-v3-hyperspeed-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-viper-v2-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-viper-v2-pro-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "pubg",
+        "label": "PUBG: BATTLEGROUNDS Edition",
+        "officialName": "Razer Viper V2 Pro — PUBG: BATTLEGROUNDS Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "pubg",
+            "label": "PUBG: BATTLEGROUNDS Edition",
+            "colorHex": "#ca8a04",
+            "imageUrl": "/mouse-images/razer-viper-v2-pro-pubg.webp",
+            "officialName": "Razer Viper V2 Pro — PUBG: BATTLEGROUNDS Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-viper-mini-signature-edition": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/razer-viper-mini-signature-edition-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-basilisk-v4-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-basilisk-v4-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/razer-basilisk-v4-pro-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-basilisk-v4-hyperspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-basilisk-v4-hyperspeed-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/razer-basilisk-v4-hyperspeed-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-basilisk-mobile": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-basilisk-mobile-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-basilisk-v3-pro-35k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "phantom-green",
+        "label": "Phantom Green Edition",
+        "officialName": "Razer Basilisk V3 Pro 35K — Phantom Green Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "phantom-green",
+            "label": "Phantom Green Edition",
+            "colorHex": "#22c55e",
+            "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-phantom-green.webp",
+            "officialName": "Razer Basilisk V3 Pro 35K — Phantom Green Edition"
+          }
+        ]
+      },
+      {
+        "id": "phantom-white",
+        "label": "Phantom White Edition",
+        "officialName": "Razer Basilisk V3 Pro 35K — Phantom White Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "phantom-white",
+            "label": "Phantom White Edition",
+            "colorHex": "#e4e4e7",
+            "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-phantom-white.webp",
+            "officialName": "Razer Basilisk V3 Pro 35K — Phantom White Edition"
+          }
+        ]
+      },
+      {
+        "id": "xbox-25th",
+        "label": "Xbox 25th Anniversary Edition",
+        "officialName": "Razer Basilisk V3 Pro 35K — Xbox 25th Anniversary Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "xbox-25th",
+            "label": "Xbox 25th Anniversary Edition",
+            "colorHex": "#107c10",
+            "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-xbox-25th.webp",
+            "officialName": "Razer Basilisk V3 Pro 35K — Xbox 25th Anniversary Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-basilisk-v3-35k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-basilisk-v3-35k-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-basilisk-v3-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-basilisk-v3-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/razer-basilisk-v3-pro-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-basilisk-v3-x-hyperspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-basilisk-v3-x-hyperspeed-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-basilisk-v3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-basilisk-v3-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-cobra-hyperspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-cobra-hyperspeed-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-cobra-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-cobra-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/razer-cobra-pro-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-cobra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-cobra-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "minecraft",
+        "label": "Minecraft Edition",
+        "officialName": "Razer Cobra — Minecraft Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "minecraft",
+            "label": "Minecraft Edition",
+            "colorHex": "#22c55e",
+            "imageUrl": "/mouse-images/razer-cobra-minecraft.webp",
+            "officialName": "Razer Cobra — Minecraft Edition"
+          }
+        ]
+      },
+      {
+        "id": "cinnamoroll",
+        "label": "Cinnamoroll Edition",
+        "officialName": "Razer Cobra — Cinnamoroll Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "cinnamoroll",
+            "label": "Cinnamoroll Edition",
+            "colorHex": "#7dd3fc",
+            "imageUrl": "/mouse-images/razer-cobra-cinnamoroll.webp",
+            "officialName": "Razer Cobra — Cinnamoroll Edition"
+          }
+        ]
+      },
+      {
+        "id": "pokemon",
+        "label": "Pokémon Edition",
+        "officialName": "Razer Cobra — Pokémon Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "pokemon",
+            "label": "Pokémon Edition",
+            "colorHex": "#facc15",
+            "imageUrl": "/mouse-images/razer-cobra-pokemon.webp",
+            "officialName": "Razer Cobra — Pokémon Edition"
+          }
+        ]
+      },
+      {
+        "id": "zenless-zone-zero",
+        "label": "Zenless Zone Zero Edition",
+        "officialName": "Razer Cobra — Zenless Zone Zero Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "zenless-zone-zero",
+            "label": "Zenless Zone Zero Edition",
+            "colorHex": "#f97316",
+            "imageUrl": "/mouse-images/razer-cobra-zenless-zone-zero.webp",
+            "officialName": "Razer Cobra — Zenless Zone Zero Edition"
+          }
+        ]
+      },
+      {
+        "id": "gengar",
+        "label": "Gengar Edition",
+        "officialName": "Razer Cobra — Gengar Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "gengar",
+            "label": "Gengar Edition",
+            "colorHex": "#7e22ce",
+            "imageUrl": "/mouse-images/razer-cobra-gengar.webp",
+            "officialName": "Razer Cobra — Gengar Edition"
+          }
+        ]
+      },
+      {
+        "id": "espeon-umbreon",
+        "label": "Espeon & Umbreon Edition",
+        "officialName": "Razer Cobra — Espeon & Umbreon Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "espeon-umbreon",
+            "label": "Espeon & Umbreon Edition",
+            "colorHex": "#a855f7",
+            "imageUrl": "/mouse-images/razer-cobra-espeon-umbreon.webp",
+            "officialName": "Razer Cobra — Espeon & Umbreon Edition"
+          }
+        ]
+      },
+      {
+        "id": "pikachu-eevee",
+        "label": "Pikachu & Eevee Edition",
+        "officialName": "Razer Cobra — Pikachu & Eevee Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "pikachu-eevee",
+            "label": "Pikachu & Eevee Edition",
+            "colorHex": "#eab308",
+            "imageUrl": "/mouse-images/razer-cobra-pikachu-eevee.webp",
+            "officialName": "Razer Cobra — Pikachu & Eevee Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-naga-v3-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-naga-v3-pro-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-naga-v2-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-naga-v2-pro-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-naga-v2-hyperspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-naga-v2-hyperspeed-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-naga-left-handed-edition": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-naga-left-handed-edition-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-orochi-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-orochi-v2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/razer-orochi-v2-white.webp"
+          },
+          {
+            "id": "quartz",
+            "label": "Quartz",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/razer-orochi-v2-quartz.webp"
+          }
+        ]
+      },
+      {
+        "id": "hello-kitty",
+        "label": "Hello Kitty and Friends Edition",
+        "officialName": "Razer Orochi V2 — Hello Kitty and Friends Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "hello-kitty",
+            "label": "Hello Kitty and Friends Edition",
+            "colorHex": "#f9a8d4",
+            "imageUrl": "/mouse-images/razer-orochi-v2-hello-kitty.webp",
+            "officialName": "Razer Orochi V2 — Hello Kitty and Friends Edition"
+          }
+        ]
+      },
+      {
+        "id": "evisu",
+        "label": "EVISU Edition",
+        "officialName": "Razer Orochi V2 — EVISU Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "evisu",
+            "label": "EVISU Edition",
+            "colorHex": "#1e3a8a",
+            "imageUrl": "/mouse-images/razer-orochi-v2-evisu.webp",
+            "officialName": "Razer Orochi V2 — EVISU Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-pro-click-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-pro-click-v2-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-pro-click-v2-vertical-edition": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-pro-click-v2-vertical-edition-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-pro-click-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/razer-pro-click-mini-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "razer-boomslang-20th-anniversary-edition": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/razer-boomslang-20th-anniversary-edition-black.webp"
+          }
+        ]
+      }
+    ]
   }
 }

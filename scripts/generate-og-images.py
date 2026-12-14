@@ -34,6 +34,7 @@ BRANDS = [
     ('aim1', 'aim1.svg'),
     ('ninjutso', 'ninjutso.webp'),
     ('logitechg', 'logitech-g.svg'),
+    ('razer', 'razer.svg'),
 ]
 
 
