@@ -36969,7 +36969,4281 @@
       "batteryCapacityMah": 300,
       "officialMaxHours1000Hz": 80,
       "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec1-a",
+      "displayName": "ZOWIE EC1-A",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec1-a-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec1-a-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE EC1-A White Special Edition",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-ec1-a-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec1-a-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-edition",
+          "label": "White Special Edition",
+          "officialName": "ZOWIE EC1-A White Special Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE EC1-A White Special Edition",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-ec1-a-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Avago PMW3310",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 97,
+      "weightLabel": "97g",
+      "dimensionsMm": {
+        "length": 128,
+        "width": 69,
+        "height": 43
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on White Special Edition)",
+      "feet": "Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2015,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec1-b",
+      "displayName": "ZOWIE EC1-B",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec1-b-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec1-b-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "divina-blue",
+          "label": "DIVINA Blue",
+          "officialName": "ZOWIE EC1-B DIVINA Edition",
+          "colorHex": "#7ec8e3",
+          "imageUrl": "/mouse-images/zowie-ec1-b-divina-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "divina-pink",
+          "label": "DIVINA Pink",
+          "officialName": "ZOWIE EC1-B DIVINA Edition",
+          "colorHex": "#f4a6b8",
+          "imageUrl": "/mouse-images/zowie-ec1-b-divina-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "matte-red",
+          "label": "Matte Red",
+          "officialName": "ZOWIE EC1 RED V2",
+          "colorHex": "#c81e2b",
+          "imageUrl": "/mouse-images/zowie-ec1-b-matte-red.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE EC1 WHITE V2",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-ec1-b-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec1-b-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "divina-edition",
+          "label": "DIVINA Edition",
+          "officialName": "ZOWIE EC1-B DIVINA Edition",
+          "isCollab": true,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "divina-blue",
+              "label": "DIVINA Blue",
+              "officialName": "ZOWIE EC1-B DIVINA Edition",
+              "colorHex": "#7ec8e3",
+              "imageUrl": "/mouse-images/zowie-ec1-b-divina-blue.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "divina-pink",
+              "label": "DIVINA Pink",
+              "officialName": "ZOWIE EC1-B DIVINA Edition",
+              "colorHex": "#f4a6b8",
+              "imageUrl": "/mouse-images/zowie-ec1-b-divina-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "red-v2",
+          "label": "RED V2",
+          "officialName": "ZOWIE EC1 RED V2",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "matte-red",
+              "label": "Matte Red",
+              "officialName": "ZOWIE EC1 RED V2",
+              "colorHex": "#c81e2b",
+              "imageUrl": "/mouse-images/zowie-ec1-b-matte-red.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-v2",
+          "label": "WHITE V2",
+          "officialName": "ZOWIE EC1 WHITE V2",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE EC1 WHITE V2",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-ec1-b-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 94,
+      "weightLabel": "94g",
+      "dimensionsMm": {
+        "length": 128,
+        "width": 69,
+        "height": 43
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on DIVINA / WHITE V2)",
+      "feet": "Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2018,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec1-c",
+      "displayName": "ZOWIE EC1-C",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec1-c-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec1-c-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec1-c-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 80,
+      "weightLabel": "80g",
+      "dimensionsMm": {
+        "length": 130,
+        "width": 69,
+        "height": 42
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Type C Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec1-cw",
+      "displayName": "ZOWIE EC1-CW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec1-cw-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec1-cw-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec1-cw-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3370",
+      "mcu": "Nordic nRF52833",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 79,
+      "weightLabel": "79g",
+      "dimensionsMm": {
+        "length": 130,
+        "width": 69,
+        "height": 42
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Type D Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Enhanced Wireless Receiver (ER-80) + 1K USB Receiver",
+      "releaseYear": 2023,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 70,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec1-dw",
+      "displayName": "ZOWIE EC1-DW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec1-dw-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec1-dw-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE EC1-DW Glossy Edition",
+          "colorHex": "#f4f4f2",
+          "imageUrl": "/mouse-images/zowie-ec1-dw-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec1-dw-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "glossy-edition",
+          "label": "Glossy Edition",
+          "officialName": "ZOWIE EC1-DW Glossy Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE EC1-DW Glossy Edition",
+              "colorHex": "#f4f4f2",
+              "imageUrl": "/mouse-images/zowie-ec1-dw-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Transparent Blue Shell Pink Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 63,
+      "weightLabel": "63g",
+      "dimensionsMm": {
+        "length": 129.4,
+        "width": 69.3,
+        "height": 42.3
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Fine-Textured Glossy on Glossy Edition)",
+      "feet": "Type F White & Black PTFE (0.5mm)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "4K Enhanced Wireless Receiver (ER2-80) + 1K USB Receiver",
+      "releaseYear": 2025,
+      "maxDpi": 3200,
+      "dpiStep": 200,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec1-ew",
+      "displayName": "ZOWIE EC1-EW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec1-ew-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Dry-Touch Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec1-ew-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Dry-Touch Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec1-ew-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "ZOWIE Z1 (ZWZ1)",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Mechanical (Rhythm Click)",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 55,
+      "weightLabel": "55g",
+      "dimensionsMm": {
+        "length": 129.4,
+        "width": 69.3,
+        "height": 42.3
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Dry-Touch Matte",
+      "feet": "Type G White & Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Enhanced Wireless Receiver (Display Dock) + 1K USB Receiver",
+      "releaseYear": 2026,
+      "maxDpi": 42000,
+      "dpiStep": 100,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 143,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec2-a",
+      "displayName": "ZOWIE EC2-A",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec2-a-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec2-a-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE EC2-A White Special Edition",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-ec2-a-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec2-a-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-edition",
+          "label": "White Special Edition",
+          "officialName": "ZOWIE EC2-A White Special Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE EC2-A White Special Edition",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-ec2-a-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Avago PMW3310",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 93,
+      "weightLabel": "93g",
+      "dimensionsMm": {
+        "length": 120,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on White Special Edition)",
+      "feet": "Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2015,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec2-b",
+      "displayName": "ZOWIE EC2-B",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec2-b-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec2-b-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "divina-blue",
+          "label": "DIVINA Blue",
+          "officialName": "ZOWIE EC2-B DIVINA Edition",
+          "colorHex": "#7ec8e3",
+          "imageUrl": "/mouse-images/zowie-ec2-b-divina-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "divina-pink",
+          "label": "DIVINA Pink",
+          "officialName": "ZOWIE EC2-B DIVINA Edition",
+          "colorHex": "#f4a6b8",
+          "imageUrl": "/mouse-images/zowie-ec2-b-divina-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "matte-red",
+          "label": "Matte Red",
+          "officialName": "ZOWIE EC2 RED V2",
+          "colorHex": "#c81e2b",
+          "imageUrl": "/mouse-images/zowie-ec2-b-matte-red.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE EC2 WHITE V2",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-ec2-b-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec2-b-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "divina-edition",
+          "label": "DIVINA Edition",
+          "officialName": "ZOWIE EC2-B DIVINA Edition",
+          "isCollab": true,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "divina-blue",
+              "label": "DIVINA Blue",
+              "officialName": "ZOWIE EC2-B DIVINA Edition",
+              "colorHex": "#7ec8e3",
+              "imageUrl": "/mouse-images/zowie-ec2-b-divina-blue.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "divina-pink",
+              "label": "DIVINA Pink",
+              "officialName": "ZOWIE EC2-B DIVINA Edition",
+              "colorHex": "#f4a6b8",
+              "imageUrl": "/mouse-images/zowie-ec2-b-divina-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "red-v2",
+          "label": "RED V2",
+          "officialName": "ZOWIE EC2 RED V2",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "matte-red",
+              "label": "Matte Red",
+              "officialName": "ZOWIE EC2 RED V2",
+              "colorHex": "#c81e2b",
+              "imageUrl": "/mouse-images/zowie-ec2-b-matte-red.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-v2",
+          "label": "WHITE V2",
+          "officialName": "ZOWIE EC2 WHITE V2",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE EC2 WHITE V2",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-ec2-b-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 90,
+      "weightLabel": "90g",
+      "dimensionsMm": {
+        "length": 120,
+        "width": 64,
+        "height": 40
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on DIVINA / WHITE V2)",
+      "feet": "Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2018,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec2-c",
+      "displayName": "ZOWIE EC2-C",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec2-c-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec2-c-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec2-c-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 73,
+      "weightLabel": "73g",
+      "dimensionsMm": {
+        "length": 123,
+        "width": 65,
+        "height": 42
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Type C Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec2-cw",
+      "displayName": "ZOWIE EC2-CW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec2-cw-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec2-cw-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec2-cw-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3370",
+      "mcu": "Nordic nRF52833",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 77,
+      "weightLabel": "77g",
+      "dimensionsMm": {
+        "length": 123,
+        "width": 65,
+        "height": 42
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Type D Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Enhanced Wireless Receiver (ER-80) + 1K USB Receiver",
+      "releaseYear": 2023,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 70,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec2-dw",
+      "displayName": "ZOWIE EC2-DW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec2-dw-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec2-dw-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE EC2-DW Glossy Edition",
+          "colorHex": "#f4f4f2",
+          "imageUrl": "/mouse-images/zowie-ec2-dw-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec2-dw-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "glossy-edition",
+          "label": "Glossy Edition",
+          "officialName": "ZOWIE EC2-DW Glossy Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE EC2-DW Glossy Edition",
+              "colorHex": "#f4f4f2",
+              "imageUrl": "/mouse-images/zowie-ec2-dw-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Transparent Blue Shell Pink Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 60,
+      "weightLabel": "60g",
+      "dimensionsMm": {
+        "length": 123,
+        "width": 65,
+        "height": 42.1
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Fine-Textured Glossy on Glossy Edition)",
+      "feet": "Type F White & Black PTFE (0.5mm)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "4K Enhanced Wireless Receiver (ER2-80) + 1K USB Receiver",
+      "releaseYear": 2025,
+      "maxDpi": 3200,
+      "dpiStep": 200,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec2-ew",
+      "displayName": "ZOWIE EC2-EW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec2-ew-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Dry-Touch Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec2-ew-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Dry-Touch Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec2-ew-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "ZOWIE Z1 (ZWZ1)",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Mechanical (Rhythm Click)",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 52,
+      "weightLabel": "52g",
+      "dimensionsMm": {
+        "length": 123,
+        "width": 65,
+        "height": 42.1
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Dry-Touch Matte",
+      "feet": "Type G White & Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Enhanced Wireless Receiver (Display Dock) + 1K USB Receiver",
+      "releaseYear": 2026,
+      "maxDpi": 42000,
+      "dpiStep": 100,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 143,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec3-c",
+      "displayName": "ZOWIE EC3-C",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec3-c-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec3-c-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec3-c-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 70,
+      "weightLabel": "70g",
+      "dimensionsMm": {
+        "length": 119,
+        "width": 66,
+        "height": 41
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Type C Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec3-cw",
+      "displayName": "ZOWIE EC3-CW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec3-cw-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec3-cw-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec3-cw-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3370",
+      "mcu": "Nordic nRF52833",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 76,
+      "weightLabel": "76g",
+      "dimensionsMm": {
+        "length": 119,
+        "width": 66,
+        "height": 41
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Type D Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Enhanced Wireless Receiver (ER-80) + 1K USB Receiver",
+      "releaseYear": 2023,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 70,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec3-dw",
+      "displayName": "ZOWIE EC3-DW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec3-dw-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec3-dw-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE EC3-DW Glossy Edition",
+          "colorHex": "#f4f4f2",
+          "imageUrl": "/mouse-images/zowie-ec3-dw-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec3-dw-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "glossy-edition",
+          "label": "Glossy Edition",
+          "officialName": "ZOWIE EC3-DW Glossy Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE EC3-DW Glossy Edition",
+              "colorHex": "#f4f4f2",
+              "imageUrl": "/mouse-images/zowie-ec3-dw-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Transparent Blue Shell Pink Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 59,
+      "weightLabel": "59g",
+      "dimensionsMm": {
+        "length": 118.4,
+        "width": 65.6,
+        "height": 41.1
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Fine-Textured Glossy on Glossy Edition)",
+      "feet": "Type F White & Black PTFE (0.5mm)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "4K Enhanced Wireless Receiver (ER2-80) + 1K USB Receiver",
+      "releaseYear": 2025,
+      "maxDpi": 3200,
+      "dpiStep": 200,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-ec3-ew",
+      "displayName": "ZOWIE EC3-EW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-ec3-ew-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Dry-Touch Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-ec3-ew-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Dry-Touch Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-ec3-ew-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "ZOWIE Z1 (ZWZ1)",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Mechanical (Rhythm Click)",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 52,
+      "weightLabel": "52g",
+      "dimensionsMm": {
+        "length": 118.4,
+        "width": 65.6,
+        "height": 41.1
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Dry-Touch Matte",
+      "feet": "Type G White & Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Enhanced Wireless Receiver (Display Dock) + 1K USB Receiver",
+      "releaseYear": 2026,
+      "maxDpi": 42000,
+      "dpiStep": 100,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 143,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-fk1",
+      "displayName": "ZOWIE FK1",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-fk1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-fk1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE FK1 White Special Edition",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-fk1-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-fk1-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-edition",
+          "label": "White Special Edition",
+          "officialName": "ZOWIE FK1 White Special Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE FK1 White Special Edition",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-fk1-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Avago PMW3310",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 90,
+      "weightLabel": "90g",
+      "dimensionsMm": {
+        "length": 128,
+        "width": 67,
+        "height": 37
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on White Special Edition)",
+      "feet": "Black PTFE",
+      "buttonCount": 7,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2014,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-fk1-b",
+      "displayName": "ZOWIE FK1-B",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-fk1-b-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-fk1-b-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "divina-blue",
+          "label": "DIVINA Blue",
+          "officialName": "ZOWIE FK1-B DIVINA Edition",
+          "colorHex": "#7ec8e3",
+          "imageUrl": "/mouse-images/zowie-fk1-b-divina-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "divina-pink",
+          "label": "DIVINA Pink",
+          "officialName": "ZOWIE FK1-B DIVINA Edition",
+          "colorHex": "#f4a6b8",
+          "imageUrl": "/mouse-images/zowie-fk1-b-divina-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "matte-red",
+          "label": "Matte Red",
+          "officialName": "ZOWIE FK1-B RED V2",
+          "colorHex": "#c81e2b",
+          "imageUrl": "/mouse-images/zowie-fk1-b-matte-red.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE FK1-B WHITE V2",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-fk1-b-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-fk1-b-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "divina-edition",
+          "label": "DIVINA Edition",
+          "officialName": "ZOWIE FK1-B DIVINA Edition",
+          "isCollab": true,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "divina-blue",
+              "label": "DIVINA Blue",
+              "officialName": "ZOWIE FK1-B DIVINA Edition",
+              "colorHex": "#7ec8e3",
+              "imageUrl": "/mouse-images/zowie-fk1-b-divina-blue.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "divina-pink",
+              "label": "DIVINA Pink",
+              "officialName": "ZOWIE FK1-B DIVINA Edition",
+              "colorHex": "#f4a6b8",
+              "imageUrl": "/mouse-images/zowie-fk1-b-divina-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "red-v2",
+          "label": "RED V2",
+          "officialName": "ZOWIE FK1-B RED V2",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "matte-red",
+              "label": "Matte Red",
+              "officialName": "ZOWIE FK1-B RED V2",
+              "colorHex": "#c81e2b",
+              "imageUrl": "/mouse-images/zowie-fk1-b-matte-red.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-v2",
+          "label": "WHITE V2",
+          "officialName": "ZOWIE FK1-B WHITE V2",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE FK1-B WHITE V2",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-fk1-b-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 84,
+      "weightLabel": "84g",
+      "dimensionsMm": {
+        "length": 129,
+        "width": 67,
+        "height": 37
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on DIVINA / WHITE V2)",
+      "feet": "Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2020,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-fk1-c",
+      "displayName": "ZOWIE FK1-C",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-fk1-c-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-fk1-c-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-fk1-c-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 74,
+      "weightLabel": "74g",
+      "dimensionsMm": {
+        "length": 129,
+        "width": 67,
+        "height": 37
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Type A Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-fk1-dw",
+      "displayName": "ZOWIE FK1-DW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-fk1-dw-matte-gray.webp",
+      "variations": [
+        {
+          "id": "matte-gray",
+          "label": "Matte Gray",
+          "colorHex": "#ded5db",
+          "imageUrl": "/mouse-images/zowie-fk1-dw-matte-gray.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "matte-gray",
+              "label": "Matte Gray",
+              "colorHex": "#ded5db",
+              "imageUrl": "/mouse-images/zowie-fk1-dw-matte-gray.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Transparent Blue Shell Pink Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 55,
+      "weightLabel": "55g",
+      "dimensionsMm": {
+        "length": 128.9,
+        "width": 67,
+        "height": 37.3
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "White & Black PTFE (0.5mm)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "4K Enhanced Wireless Receiver (ER2-80) + 1K USB Receiver",
+      "releaseYear": 2026,
+      "maxDpi": 3200,
+      "dpiStep": 200,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-fk1plus",
+      "displayName": "ZOWIE FK1+",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-fk1plus-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-fk1plus-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE FK1+ White Special Edition",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-fk1plus-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-fk1plus-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-edition",
+          "label": "White Special Edition",
+          "officialName": "ZOWIE FK1+ White Special Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE FK1+ White Special Edition",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-fk1plus-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Avago PMW3310",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 95,
+      "weightLabel": "95g",
+      "dimensionsMm": {
+        "length": 128,
+        "width": 68,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Extra Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on White Special Edition)",
+      "feet": "Black PTFE",
+      "buttonCount": 7,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2016,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-fk1plus-b",
+      "displayName": "ZOWIE FK1+-B",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-fk1plus-b-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-fk1plus-b-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "divina-blue",
+          "label": "DIVINA Blue",
+          "officialName": "ZOWIE FK1+-B DIVINA Edition",
+          "colorHex": "#7ec8e3",
+          "imageUrl": "/mouse-images/zowie-fk1plus-b-divina-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "divina-pink",
+          "label": "DIVINA Pink",
+          "officialName": "ZOWIE FK1+-B DIVINA Edition",
+          "colorHex": "#f4a6b8",
+          "imageUrl": "/mouse-images/zowie-fk1plus-b-divina-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "matte-red",
+          "label": "Matte Red",
+          "officialName": "ZOWIE FK1+-B RED V2",
+          "colorHex": "#c81e2b",
+          "imageUrl": "/mouse-images/zowie-fk1plus-b-matte-red.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE FK1+-B WHITE V2",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-fk1plus-b-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-fk1plus-b-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "divina-edition",
+          "label": "DIVINA Edition",
+          "officialName": "ZOWIE FK1+-B DIVINA Edition",
+          "isCollab": true,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "divina-blue",
+              "label": "DIVINA Blue",
+              "officialName": "ZOWIE FK1+-B DIVINA Edition",
+              "colorHex": "#7ec8e3",
+              "imageUrl": "/mouse-images/zowie-fk1plus-b-divina-blue.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "divina-pink",
+              "label": "DIVINA Pink",
+              "officialName": "ZOWIE FK1+-B DIVINA Edition",
+              "colorHex": "#f4a6b8",
+              "imageUrl": "/mouse-images/zowie-fk1plus-b-divina-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "red-v2",
+          "label": "RED V2",
+          "officialName": "ZOWIE FK1+-B RED V2",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "matte-red",
+              "label": "Matte Red",
+              "officialName": "ZOWIE FK1+-B RED V2",
+              "colorHex": "#c81e2b",
+              "imageUrl": "/mouse-images/zowie-fk1plus-b-matte-red.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-v2",
+          "label": "WHITE V2",
+          "officialName": "ZOWIE FK1+-B WHITE V2",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE FK1+-B WHITE V2",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-fk1plus-b-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 86,
+      "weightLabel": "86g",
+      "dimensionsMm": {
+        "length": 128,
+        "width": 68,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Extra Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on DIVINA / WHITE V2)",
+      "feet": "Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2020,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-fk1plus-c",
+      "displayName": "ZOWIE FK1+-C",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-fk1plus-c-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-fk1plus-c-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-fk1plus-c-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 77,
+      "weightLabel": "77g",
+      "dimensionsMm": {
+        "length": 128,
+        "width": 68,
+        "height": 37
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Extra Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Type A Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-fk2",
+      "displayName": "ZOWIE FK2",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-fk2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-fk2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE FK2 White Special Edition",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-fk2-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-fk2-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-edition",
+          "label": "White Special Edition",
+          "officialName": "ZOWIE FK2 White Special Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE FK2 White Special Edition",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-fk2-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Avago PMW3310",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 85,
+      "weightLabel": "85g",
+      "dimensionsMm": {
+        "length": 124,
+        "width": 64,
+        "height": 36
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on White Special Edition)",
+      "feet": "Black PTFE",
+      "buttonCount": 7,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2014,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-fk2-b",
+      "displayName": "ZOWIE FK2-B",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-fk2-b-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-fk2-b-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "divina-blue",
+          "label": "DIVINA Blue",
+          "officialName": "ZOWIE FK2-B DIVINA Edition",
+          "colorHex": "#7ec8e3",
+          "imageUrl": "/mouse-images/zowie-fk2-b-divina-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "divina-pink",
+          "label": "DIVINA Pink",
+          "officialName": "ZOWIE FK2-B DIVINA Edition",
+          "colorHex": "#f4a6b8",
+          "imageUrl": "/mouse-images/zowie-fk2-b-divina-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "matte-red",
+          "label": "Matte Red",
+          "officialName": "ZOWIE FK2-B RED V2",
+          "colorHex": "#c81e2b",
+          "imageUrl": "/mouse-images/zowie-fk2-b-matte-red.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE FK2-B WHITE V2",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-fk2-b-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-fk2-b-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "divina-edition",
+          "label": "DIVINA Edition",
+          "officialName": "ZOWIE FK2-B DIVINA Edition",
+          "isCollab": true,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "divina-blue",
+              "label": "DIVINA Blue",
+              "officialName": "ZOWIE FK2-B DIVINA Edition",
+              "colorHex": "#7ec8e3",
+              "imageUrl": "/mouse-images/zowie-fk2-b-divina-blue.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "divina-pink",
+              "label": "DIVINA Pink",
+              "officialName": "ZOWIE FK2-B DIVINA Edition",
+              "colorHex": "#f4a6b8",
+              "imageUrl": "/mouse-images/zowie-fk2-b-divina-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "red-v2",
+          "label": "RED V2",
+          "officialName": "ZOWIE FK2-B RED V2",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "matte-red",
+              "label": "Matte Red",
+              "officialName": "ZOWIE FK2-B RED V2",
+              "colorHex": "#c81e2b",
+              "imageUrl": "/mouse-images/zowie-fk2-b-matte-red.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-v2",
+          "label": "WHITE V2",
+          "officialName": "ZOWIE FK2-B WHITE V2",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE FK2-B WHITE V2",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-fk2-b-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 80,
+      "weightLabel": "80g",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 65,
+        "height": 36
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on DIVINA / WHITE V2)",
+      "feet": "Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2020,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-fk2-c",
+      "displayName": "ZOWIE FK2-C",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-fk2-c-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-fk2-c-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-fk2-c-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 70,
+      "weightLabel": "70g",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 65,
+        "height": 36
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Type A Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-fk2-dw",
+      "displayName": "ZOWIE FK2-DW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-fk2-dw-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-fk2-dw-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE FK2-DW Glossy Edition",
+          "colorHex": "#f4f4f2",
+          "imageUrl": "/mouse-images/zowie-fk2-dw-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-fk2-dw-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "glossy-edition",
+          "label": "Glossy Edition",
+          "officialName": "ZOWIE FK2-DW Glossy Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE FK2-DW Glossy Edition",
+              "colorHex": "#f4f4f2",
+              "imageUrl": "/mouse-images/zowie-fk2-dw-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Transparent Blue Shell Pink Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 65,
+      "weightLabel": "65g",
+      "dimensionsMm": {
+        "length": 125.1,
+        "width": 64.9,
+        "height": 36.4
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Fine-Textured Glossy on Glossy Edition)",
+      "feet": "Type E White & Black PTFE (0.5mm)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "4K Enhanced Wireless Receiver (ER2-80) + 1K USB Receiver",
+      "releaseYear": 2024,
+      "maxDpi": 3200,
+      "dpiStep": 200,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-fk2-ew",
+      "displayName": "ZOWIE FK2-EW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-fk2-ew-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Dry-Touch Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-fk2-ew-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Dry-Touch Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-fk2-ew-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "ZOWIE Z1 (ZWZ1)",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Mechanical (Rhythm Click)",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 50,
+      "weightLabel": "50g",
+      "dimensionsMm": {
+        "length": 125.1,
+        "width": 64.9,
+        "height": 36.4
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Dry-Touch Matte",
+      "feet": "White & Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Enhanced Wireless Receiver (Display Dock) + 1K USB Receiver",
+      "releaseYear": 2026,
+      "maxDpi": 42000,
+      "dpiStep": 100,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 143,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-s1",
+      "displayName": "ZOWIE S1",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-s1-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-s1-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "divina-blue",
+          "label": "DIVINA Blue",
+          "officialName": "ZOWIE S1 DIVINA Edition",
+          "colorHex": "#7ec8e3",
+          "imageUrl": "/mouse-images/zowie-s1-divina-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "divina-pink",
+          "label": "DIVINA Pink",
+          "officialName": "ZOWIE S1 DIVINA Edition",
+          "colorHex": "#f4a6b8",
+          "imageUrl": "/mouse-images/zowie-s1-divina-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "matte-red",
+          "label": "Matte Red",
+          "officialName": "ZOWIE S1 RED V2",
+          "colorHex": "#c81e2b",
+          "imageUrl": "/mouse-images/zowie-s1-matte-red.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE S1 WHITE V2",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-s1-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-s1-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "divina-edition",
+          "label": "DIVINA Edition",
+          "officialName": "ZOWIE S1 DIVINA Edition",
+          "isCollab": true,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "divina-blue",
+              "label": "DIVINA Blue",
+              "officialName": "ZOWIE S1 DIVINA Edition",
+              "colorHex": "#7ec8e3",
+              "imageUrl": "/mouse-images/zowie-s1-divina-blue.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "divina-pink",
+              "label": "DIVINA Pink",
+              "officialName": "ZOWIE S1 DIVINA Edition",
+              "colorHex": "#f4a6b8",
+              "imageUrl": "/mouse-images/zowie-s1-divina-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "red-v2",
+          "label": "RED V2",
+          "officialName": "ZOWIE S1 RED V2",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "matte-red",
+              "label": "Matte Red",
+              "officialName": "ZOWIE S1 RED V2",
+              "colorHex": "#c81e2b",
+              "imageUrl": "/mouse-images/zowie-s1-matte-red.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-v2",
+          "label": "WHITE V2",
+          "officialName": "ZOWIE S1 WHITE V2",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE S1 WHITE V2",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-s1-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 87,
+      "weightLabel": "87g",
+      "dimensionsMm": {
+        "length": 126,
+        "width": 66,
+        "height": 39
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on DIVINA / WHITE V2)",
+      "feet": "Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2019,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-s1-c",
+      "displayName": "ZOWIE S1-C",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-s1-c-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-s1-c-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-s1-c-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 72,
+      "weightLabel": "72g",
+      "dimensionsMm": {
+        "length": 123,
+        "width": 66,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Type A Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-s2",
+      "displayName": "ZOWIE S2",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-s2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-s2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "divina-blue",
+          "label": "DIVINA Blue",
+          "officialName": "ZOWIE S2 DIVINA Edition",
+          "colorHex": "#7ec8e3",
+          "imageUrl": "/mouse-images/zowie-s2-divina-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "divina-pink",
+          "label": "DIVINA Pink",
+          "officialName": "ZOWIE S2 DIVINA Edition",
+          "colorHex": "#f4a6b8",
+          "imageUrl": "/mouse-images/zowie-s2-divina-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "matte-red",
+          "label": "Matte Red",
+          "officialName": "ZOWIE S2 RED V2",
+          "colorHex": "#c81e2b",
+          "imageUrl": "/mouse-images/zowie-s2-matte-red.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE S2 WHITE V2",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-s2-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-s2-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "divina-edition",
+          "label": "DIVINA Edition",
+          "officialName": "ZOWIE S2 DIVINA Edition",
+          "isCollab": true,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "divina-blue",
+              "label": "DIVINA Blue",
+              "officialName": "ZOWIE S2 DIVINA Edition",
+              "colorHex": "#7ec8e3",
+              "imageUrl": "/mouse-images/zowie-s2-divina-blue.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "divina-pink",
+              "label": "DIVINA Pink",
+              "officialName": "ZOWIE S2 DIVINA Edition",
+              "colorHex": "#f4a6b8",
+              "imageUrl": "/mouse-images/zowie-s2-divina-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "red-v2",
+          "label": "RED V2",
+          "officialName": "ZOWIE S2 RED V2",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "matte-red",
+              "label": "Matte Red",
+              "officialName": "ZOWIE S2 RED V2",
+              "colorHex": "#c81e2b",
+              "imageUrl": "/mouse-images/zowie-s2-matte-red.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-v2",
+          "label": "WHITE V2",
+          "officialName": "ZOWIE S2 WHITE V2",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE S2 WHITE V2",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-s2-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 82,
+      "weightLabel": "82g",
+      "dimensionsMm": {
+        "length": 122,
+        "width": 64,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on DIVINA / WHITE V2)",
+      "feet": "Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2019,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-s2-c",
+      "displayName": "ZOWIE S2-C",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-s2-c-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-s2-c-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-s2-c-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 69,
+      "weightLabel": "69g",
+      "dimensionsMm": {
+        "length": 120,
+        "width": 64,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Type A Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-s2-dw",
+      "displayName": "ZOWIE S2-DW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-s2-dw-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-s2-dw-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE S2-DW Glossy Edition",
+          "colorHex": "#f4f4f2",
+          "imageUrl": "/mouse-images/zowie-s2-dw-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-s2-dw-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "glossy-edition",
+          "label": "Glossy Edition",
+          "officialName": "ZOWIE S2-DW Glossy Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE S2-DW Glossy Edition",
+              "colorHex": "#f4f4f2",
+              "imageUrl": "/mouse-images/zowie-s2-dw-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Transparent Blue Shell Pink Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 65,
+      "weightLabel": "65g",
+      "dimensionsMm": {
+        "length": 120,
+        "width": 64,
+        "height": 38.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Fine-Textured Glossy on Glossy Edition)",
+      "feet": "Type E White & Black PTFE (0.5mm)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "4K Enhanced Wireless Receiver (ER2-80) + 1K USB Receiver",
+      "releaseYear": 2024,
+      "maxDpi": 3200,
+      "dpiStep": 200,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-u2",
+      "displayName": "ZOWIE U2",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-u2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-u2-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-u2-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52833",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Transparent Blue Shell Pink Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 60,
+      "weightLabel": "60g",
+      "dimensionsMm": {
+        "length": 123.3,
+        "width": 64.3,
+        "height": 38.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Type E Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Enhanced Wireless Receiver + 1K USB Receiver",
+      "releaseYear": 2024,
+      "maxDpi": 3200,
+      "dpiStep": 200,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 70,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-u2-dw",
+      "displayName": "ZOWIE U2-DW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-u2-dw-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-u2-dw-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE U2-DW Glossy Edition",
+          "colorHex": "#f4f4f2",
+          "imageUrl": "/mouse-images/zowie-u2-dw-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-u2-dw-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "glossy-edition",
+          "label": "Glossy Edition",
+          "officialName": "ZOWIE U2-DW Glossy Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE U2-DW Glossy Edition",
+              "colorHex": "#f4f4f2",
+              "imageUrl": "/mouse-images/zowie-u2-dw-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Transparent Blue Shell Pink Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 60,
+      "weightLabel": "60g",
+      "dimensionsMm": {
+        "length": 123.3,
+        "width": 64.3,
+        "height": 38.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Fine-Textured Glossy on Glossy Edition)",
+      "feet": "Type E White & Black PTFE (0.5mm)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "4K Enhanced Wireless Receiver (ER2-80) + 1K USB Receiver",
+      "releaseYear": 2025,
+      "maxDpi": 3200,
+      "dpiStep": 200,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-u2-ew",
+      "displayName": "ZOWIE U2-EW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-u2-ew-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Dry-Touch Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-u2-ew-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Dry-Touch Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-u2-ew-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "ZOWIE Z1 (ZWZ1)",
+      "mcu": "Nordic nRF54LM20A",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Mechanical (Rhythm Click)",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 52,
+      "weightLabel": "52g",
+      "dimensionsMm": {
+        "length": 123.3,
+        "width": 64.3,
+        "height": 38.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Dry-Touch Matte",
+      "feet": "Type H White & Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Enhanced Wireless Receiver (Display Dock) + 1K USB Receiver",
+      "releaseYear": 2026,
+      "maxDpi": 42000,
+      "dpiStep": 100,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 143,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-za11",
+      "displayName": "ZOWIE ZA11",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-za11-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-za11-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE ZA11 White Special Edition",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-za11-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-za11-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-edition",
+          "label": "White Special Edition",
+          "officialName": "ZOWIE ZA11 White Special Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE ZA11 White Special Edition",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-za11-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Avago PMW3310",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 90,
+      "weightLabel": "90g",
+      "dimensionsMm": {
+        "length": 128,
+        "width": 67,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on White Special Edition)",
+      "feet": "Black PTFE",
+      "buttonCount": 7,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2015,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-za11-b",
+      "displayName": "ZOWIE ZA11-B",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-za11-b-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-za11-b-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE ZA11-B White",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-za11-b-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-za11-b-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-edition",
+          "label": "White Edition",
+          "officialName": "ZOWIE ZA11-B White",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE ZA11-B White",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-za11-b-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 82,
+      "weightLabel": "82g",
+      "dimensionsMm": {
+        "length": 129,
+        "width": 67,
+        "height": 42
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on White Edition)",
+      "feet": "Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2020,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-za11-c",
+      "displayName": "ZOWIE ZA11-C",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-za11-c-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-za11-c-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-za11-c-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 72,
+      "weightLabel": "72g",
+      "dimensionsMm": {
+        "length": 129,
+        "width": 67,
+        "height": 42
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Type A Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-za12",
+      "displayName": "ZOWIE ZA12",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-za12-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-za12-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE ZA12 White Special Edition",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-za12-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-za12-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-edition",
+          "label": "White Special Edition",
+          "officialName": "ZOWIE ZA12 White Special Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE ZA12 White Special Edition",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-za12-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Avago PMW3310",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 85,
+      "weightLabel": "85g",
+      "dimensionsMm": {
+        "length": 124,
+        "width": 64,
+        "height": 39
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on White Special Edition)",
+      "feet": "Black PTFE",
+      "buttonCount": 7,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2015,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-za12-b",
+      "displayName": "ZOWIE ZA12-B",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-za12-b-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-za12-b-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE ZA12-B White",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-za12-b-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-za12-b-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-edition",
+          "label": "White Edition",
+          "officialName": "ZOWIE ZA12-B White",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE ZA12-B White",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-za12-b-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 78,
+      "weightLabel": "78g",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 65,
+        "height": 41
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on White Edition)",
+      "feet": "Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2020,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-za12-c",
+      "displayName": "ZOWIE ZA12-C",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-za12-c-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-za12-c-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-za12-c-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 70,
+      "weightLabel": "70g",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 62,
+        "height": 41
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Type A Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-za12-dw",
+      "displayName": "ZOWIE ZA12-DW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-za12-dw-matte-gray.webp",
+      "variations": [
+        {
+          "id": "matte-gray",
+          "label": "Matte Gray",
+          "colorHex": "#ded5db",
+          "imageUrl": "/mouse-images/zowie-za12-dw-matte-gray.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "matte-gray",
+              "label": "Matte Gray",
+              "colorHex": "#ded5db",
+              "imageUrl": "/mouse-images/zowie-za12-dw-matte-gray.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Transparent Blue Shell Pink Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 55,
+      "weightLabel": "55g",
+      "dimensionsMm": {
+        "length": 125.8,
+        "width": 65,
+        "height": 41.4
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "White & Black PTFE (0.5mm)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "4K Enhanced Wireless Receiver (ER2-80) + 1K USB Receiver",
+      "releaseYear": 2026,
+      "maxDpi": 3200,
+      "dpiStep": 200,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-za13",
+      "displayName": "ZOWIE ZA13",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-za13-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-za13-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE ZA13 White Special Edition",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-za13-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-za13-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-edition",
+          "label": "White Special Edition",
+          "officialName": "ZOWIE ZA13 White Special Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE ZA13 White Special Edition",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-za13-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Avago PMW3310",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 80,
+      "weightLabel": "80g",
+      "dimensionsMm": {
+        "length": 120,
+        "width": 62,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on White Special Edition)",
+      "feet": "Black PTFE",
+      "buttonCount": 7,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2015,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-za13-b",
+      "displayName": "ZOWIE ZA13-B",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-za13-b-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-za13-b-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE ZA13-B White",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/zowie-za13-b-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-za13-b-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "white-edition",
+          "label": "White Edition",
+          "officialName": "ZOWIE ZA13-B White",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE ZA13-B White",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/zowie-za13-b-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "16-Step Optical",
+      "weightGrams": 75,
+      "weightLabel": "75g",
+      "dimensionsMm": {
+        "length": 120.4,
+        "width": 62,
+        "height": 40.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Glossy on White Edition)",
+      "feet": "Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2020,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-za13-c",
+      "displayName": "ZOWIE ZA13-C",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-za13-c-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-za13-c-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-za13-c-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": "Cypress CY7C64356-48LTXC",
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Black Shell Blue Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 65,
+      "weightLabel": "65g",
+      "dimensionsMm": {
+        "length": 121,
+        "width": 60,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "Type B Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-za13-dw",
+      "displayName": "ZOWIE ZA13-DW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-za13-dw-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-za13-dw-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "glossy-white",
+          "label": "Glossy White",
+          "officialName": "ZOWIE ZA13-DW Glossy Edition",
+          "colorHex": "#f4f4f2",
+          "imageUrl": "/mouse-images/zowie-za13-dw-glossy-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-za13-dw-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "glossy-edition",
+          "label": "Glossy Edition",
+          "officialName": "ZOWIE ZA13-DW Glossy Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "glossy-white",
+              "label": "Glossy White",
+              "officialName": "ZOWIE ZA13-DW Glossy Edition",
+              "colorHex": "#f4f4f2",
+              "imageUrl": "/mouse-images/zowie-za13-dw-glossy-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Transparent Blue Shell Pink Dot",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 65,
+      "weightLabel": "65g",
+      "dimensionsMm": {
+        "length": 121.7,
+        "width": 62.8,
+        "height": 40.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte (Fine-Textured Glossy on Glossy Edition)",
+      "feet": "Type E White & Black PTFE (0.5mm)",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "4K Enhanced Wireless Receiver (ER2-80) + 1K USB Receiver",
+      "releaseYear": 2024,
+      "maxDpi": 3200,
+      "dpiStep": 200,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "zowie-za13-ew",
+      "displayName": "ZOWIE ZA13-EW",
+      "brand": "ZOWIE",
+      "imageUrl": "/mouse-images/zowie-za13-ew-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Dry-Touch Black",
+          "colorHex": "#1a1a1a",
+          "imageUrl": "/mouse-images/zowie-za13-ew-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Dry-Touch Black",
+              "colorHex": "#1a1a1a",
+              "imageUrl": "/mouse-images/zowie-za13-ew-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "ZOWIE Z1 (ZWZ1)",
+      "mcu": null,
+      "maxIps": null,
+      "maxAccelG": null,
+      "mainSwitch": "Huano Mechanical (Rhythm Click)",
+      "sideSwitch": "Huano Mechanical",
+      "encoder": "24-Step Optical",
+      "weightGrams": 50,
+      "weightLabel": "50g",
+      "dimensionsMm": {
+        "length": 121.7,
+        "width": 62.8,
+        "height": 40.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Dry-Touch Matte",
+      "feet": "White & Black PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Enhanced Wireless Receiver (Display Dock) + 1K USB Receiver",
+      "releaseYear": 2026,
+      "maxDpi": 42000,
+      "dpiStep": 100,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 143,
+      "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-14T13:48:06.177Z"
+  "updatedAt": "2026-12-14T14:22:15.986Z"
 }

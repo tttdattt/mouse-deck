@@ -37,6 +37,7 @@ BRANDS = [
     ('razer', 'razer.svg'),
     ('pulsar', 'pulsar.svg'),
     ('finalmouse', 'finalmouse.svg'),
+    ('zowie', 'zowie.svg'),
 ]
 
 
