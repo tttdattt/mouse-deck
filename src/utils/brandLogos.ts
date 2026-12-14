@@ -65,8 +65,8 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
   logitechg: {
     full: '/brand-logos/logitech-g.svg',
     wordmark: '/brand-logos/logitech-g-wordmark.svg',
-    wordmarkScale: 1.32,
-    fullScale: 1.3,
+    wordmarkScale: 1.57,
+    fullScale: 1.38,
   },
 };
 
