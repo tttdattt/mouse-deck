@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { ExternalLink, Pin } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ChevronDown, ExternalLink, Pin } from 'lucide-react';
 import { AnnouncementItem } from '../types/mouse';
 import { useI18n } from '../i18n';
 import {
   AnnouncementFilter,
+  formatAnnouncementDate,
   getAnnouncementCategoryStyle,
   isSafeHttpUrl,
   sortAnnouncements,
@@ -12,6 +14,8 @@ import {
 export interface WebAnnouncementsSectionProps {
   items: AnnouncementItem[];
 }
+
+const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const FILTER_OPTIONS: AnnouncementFilter[] = [
   'all',
@@ -23,6 +27,7 @@ const FILTER_OPTIONS: AnnouncementFilter[] = [
 export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = ({ items }) => {
   const { lang, t } = useI18n();
   const [activeCategory, setActiveCategory] = useState<AnnouncementFilter>('all');
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
   const sortedItems = useMemo(() => sortAnnouncements(items), [items]);
   const filteredItems = useMemo(() => {
@@ -32,6 +37,18 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
         : sortedItems.filter((item) => item.category === activeCategory);
     return list.slice(0, 6);
   }, [sortedItems, activeCategory]);
+
+  const handleSelectCategory = (cat: AnnouncementFilter) => {
+    setActiveCategory(cat);
+    setExpandedIds({});
+  };
+
+  const toggleItem = (id: string) => {
+    setExpandedIds((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
 
   // Completely hide section when there are 0 announcements
   if (sortedItems.length === 0) {
@@ -64,7 +81,7 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
                   key={cat}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setActiveCategory(cat)}
+                  onClick={() => handleSelectCategory(cat)}
                   className={`px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? 'border-[#FF5500] bg-[#FF5500]/15 text-[#F4F4F6]'
@@ -87,50 +104,89 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
             {filteredItems.map((item) => {
               const title = lang === 'ja' ? item.titleJa : item.titleEn;
               const body = lang === 'ja' ? item.bodyJa : item.bodyEn;
+              const dateLabel = formatAnnouncementDate(item.publishedAt);
+              const isOpen = Boolean(expandedIds[item.id]);
+              const hasLink = isSafeHttpUrl(item.linkUrl);
+
               return (
-                <article
-                  key={item.id}
-                  className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
-                >
-                  <div className="space-y-2 min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2.5">
+                <article key={item.id} className="bg-transparent">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => toggleItem(item.id)}
+                    className="group w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:bg-white/[0.04] transition-colors duration-150 cursor-pointer"
+                  >
+                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 min-w-0 flex-1">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 border text-[10px] font-mono uppercase tracking-[0.06em] ${getAnnouncementCategoryStyle(
+                        className={`inline-flex items-center px-2 py-0.5 border text-[10px] font-mono tracking-[0.04em] shrink-0 whitespace-nowrap ${getAnnouncementCategoryStyle(
                           item.category
                         )}`}
                       >
                         {t.announcements.categories[item.category]}
                       </span>
+
+                      {dateLabel && (
+                        <time className="font-mono tabular-nums text-[11px] text-[#71717A] shrink-0 whitespace-nowrap">
+                          {dateLabel}
+                        </time>
+                      )}
+
                       {item.pinned && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#FF5500]">
-                          <Pin className="w-3 h-3 shrink-0" strokeWidth={1.75} />
-                          <span>{t.announcements.pinnedLabel}</span>
+                        <span
+                          title={t.announcements.pinnedLabel}
+                          aria-label={t.announcements.pinnedLabel}
+                          className="inline-flex items-center text-[#FF5500] shrink-0"
+                        >
+                          <Pin className="w-3 h-3" strokeWidth={1.85} />
                         </span>
                       )}
-                      <time className="font-mono tabular-nums text-[11px] text-[#71717A]">
-                        {item.publishedAt}
-                      </time>
+
+                      <span className="text-sm sm:text-[15px] font-medium text-[#F4F4F6] group-hover:text-white leading-snug min-w-0 basis-full sm:basis-auto sm:flex-1 break-words">
+                        {title}
+                      </span>
                     </div>
 
-                    <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6] leading-snug">
-                      {title}
-                    </h3>
-                    <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed max-w-[74ch] whitespace-pre-line">
-                      {body}
-                    </p>
-                  </div>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#71717A] group-hover:text-[#D4D4D8] shrink-0 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-[#F4F4F6]' : ''
+                      }`}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </button>
 
-                  {isSafeHttpUrl(item.linkUrl) && (
-                    <a
-                      href={item.linkUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FF5500] hover:underline underline-offset-4 shrink-0 self-start sm:self-center whitespace-nowrap"
-                    >
-                      <span>{t.announcements.openLink}</span>
-                      <ExternalLink className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                    </a>
-                  )}
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        key={`web-announcement-body-${item.id}`}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-5 sm:px-6 pb-5 pt-2 space-y-3 border-t border-white/[0.05] bg-white/[0.015]">
+                          <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed max-w-[78ch] whitespace-pre-line">
+                            {body}
+                          </p>
+
+                          {hasLink && (
+                            <div>
+                              <a
+                                href={item.linkUrl!}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FF5500] hover:underline underline-offset-4 whitespace-nowrap"
+                              >
+                                <span>{t.announcements.openLink}</span>
+                                <ExternalLink className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </article>
               );
             })}
