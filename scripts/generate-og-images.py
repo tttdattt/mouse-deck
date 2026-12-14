@@ -15,8 +15,11 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 BRAND_LOGOS_DIR = ROOT / 'public' / 'brand-logos'
+BRAND_DIR = ROOT / 'public' / 'brand'
 OG_DIR = ROOT / 'public' / 'og'
-APP_ICON_PATH = ROOT / 'src-tauri' / 'icons' / 'icon.png'
+SYMBOL_PATH = BRAND_DIR / 'mouse-deck-symbol.png'
+WORDMARK_PATH = BRAND_DIR / 'mouse-deck-wordmark.png'
+LOCKUP_PATH = BRAND_DIR / 'mouse-deck-lockup.png'
 
 W, H = 1200, 630
 
@@ -71,40 +74,17 @@ def make_backdrop() -> Image.Image:
 
 
 def render_svg_to_rgba(svg_path: Path, width: int = 1000, height: int = 300) -> Image.Image:
-    """Render SVG to transparent RGBA via headless Microsoft Edge (exact browser rendering)."""
-    svg_b64 = base64.b64encode(svg_path.read_bytes()).decode('ascii')
-    html = f"""<!doctype html>
-<html><body style="margin:0;padding:0;background:transparent;width:{width}px;height:{height}px;display:flex;align-items:center;justify-content:center;overflow:hidden;">
-<img src="data:image/svg+xml;base64,{svg_b64}" style="max-width:{width - 20}px;max-height:{height - 20}px;object-fit:contain;" />
-</body></html>"""
-    edge_paths = [
-        r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
-        r'C:\Program Files\Microsoft\Edge\Application\msedge.exe',
-    ]
-    edge = next((p for p in edge_paths if Path(p).exists()), None)
-    if not edge:
-        raise RuntimeError('Microsoft Edge not found for SVG rasterization')
-
+    """Render SVG to transparent RGBA via @resvg/resvg-js-cli (fast & deterministic)."""
     with tempfile.TemporaryDirectory() as td:
-        html_file = Path(td) / 'render.html'
         png_file = Path(td) / 'out.png'
-        html_file.write_text(html, encoding='utf-8')
         subprocess.run(
-            [
-                edge,
-                '--headless=new',
-                '--disable-gpu',
-                '--default-background-color=00000000',
-                f'--window-size={width},{height}',
-                f'--screenshot={png_file}',
-                html_file.as_uri(),
-            ],
+            f'npx --yes @resvg/resvg-js-cli "{svg_path}" "{png_file}"',
+            shell=True,
             check=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
         im = Image.open(png_file).convert('RGBA')
-        # Trim transparent margins
         bbox = im.getbbox()
         return im.crop(bbox) if bbox else im
 
@@ -135,23 +115,30 @@ def draw_tracked_text(
         x += cw + tracking
 
 
-def load_clean_app_icon(size: int) -> Image.Image:
-    """Load MOUSE DECK app icon and gently blend its outer black corners into dark canvas."""
-    icon = Image.open(APP_ICON_PATH).convert('RGBA').resize((size, size), Image.Resampling.LANCZOS)
-    return icon
+def load_trimmed_rgba(path: Path) -> Image.Image:
+    im = Image.open(path).convert('RGBA')
+    bbox = im.getbbox()
+    return im.crop(bbox) if bbox else im
 
 
 def generate_default_og() -> None:
     img = make_backdrop()
-    draw = ImageDraw.Draw(img)
 
-    icon = load_clean_app_icon(240)
-    ix = (W - icon.width) // 2
-    iy = 128
-    img.paste(icon, (ix, iy), icon)
+    symbol = load_trimmed_rgba(SYMBOL_PATH)
+    sym_h = 228
+    sym_w = max(1, int(round(symbol.width * (sym_h / symbol.height))))
+    symbol_rs = symbol.resize((sym_w, sym_h), Image.Resampling.LANCZOS)
 
-    title_font = load_font(72, bold=True)
-    draw_tracked_text(draw, 'MOUSE DECK', title_font, W // 2, iy + icon.height + 34, (244, 244, 246, 255), tracking=12)
+    wordmark = load_trimmed_rgba(WORDMARK_PATH)
+    wm_h = 68
+    wm_w = max(1, int(round(wordmark.width * (wm_h / wordmark.height))))
+    wordmark_rs = wordmark.resize((wm_w, wm_h), Image.Resampling.LANCZOS)
+
+    gap = 48
+    total_h = sym_h + gap + wm_h
+    top_y = (H - total_h) // 2 - 4
+    img.alpha_composite(symbol_rs, ((W - sym_w) // 2, top_y))
+    img.alpha_composite(wordmark_rs, ((W - wm_w) // 2, top_y + sym_h + gap))
 
     OG_DIR.mkdir(parents=True, exist_ok=True)
     out = OG_DIR / 'default.png'
@@ -161,7 +148,6 @@ def generate_default_og() -> None:
 
 def generate_brand_og(slug: str, filename: str) -> None:
     img = make_backdrop()
-    draw = ImageDraw.Draw(img)
 
     logo = load_brand_logo(filename)
     max_w, max_h = 780, 250
@@ -172,21 +158,17 @@ def generate_brand_og(slug: str, filename: str) -> None:
 
     lx = (W - new_w) // 2
     ly = (H - new_h) // 2 - 14
-    img.paste(logo_resized, (lx, ly), logo_resized)
+    img.alpha_composite(logo_resized, (lx, ly))
 
-    # Subtle MOUSE DECK attribution badge in bottom-right
-    mini_icon = load_clean_app_icon(34)
-    badge_font = load_font(22, bold=True)
-    label = 'MOUSE DECK'
-    bbox = draw.textbbox((0, 0), label, font=badge_font)
-    text_w = bbox[2] - bbox[0]
-    text_h = bbox[3] - bbox[1]
-    pad_right = 52
-    pad_bottom = 44
-    tx = W - pad_right - text_w
-    ty = H - pad_bottom - text_h - 4
-    img.paste(mini_icon, (tx - mini_icon.width - 10, ty - 5), mini_icon)
-    draw.text((tx, ty), label, font=badge_font, fill=(142, 142, 154, 255))
+    # Official MOUSE DECK lockup attribution in bottom-right (subtle 62% opacity)
+    lockup = load_trimmed_rgba(LOCKUP_PATH)
+    lk_h = 34
+    lk_w = max(1, int(round(lockup.width * (lk_h / lockup.height))))
+    lockup_rs = lockup.resize((lk_w, lk_h), Image.Resampling.LANCZOS)
+    arr = np.array(lockup_rs)
+    arr[:, :, 3] = np.round(arr[:, :, 3].astype(np.float32) * 0.62).astype(np.uint8)
+    lockup_muted = Image.fromarray(arr, 'RGBA')
+    img.alpha_composite(lockup_muted, (W - 52 - lk_w, H - 44 - lk_h))
 
     out = OG_DIR / f'brand-{slug}.png'
     img.convert('RGB').save(out, 'PNG', optimize=True)
