@@ -32,6 +32,7 @@ BRANDS = [
     ('vxe', 'vxe.webp'),
     ('hitscan', 'hitscan.svg'),
     ('aim1', 'aim1.svg'),
+    ('ninjutso', 'ninjutso.webp'),
 ]
 
 

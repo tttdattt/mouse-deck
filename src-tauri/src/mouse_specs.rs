@@ -441,6 +441,19 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     // AIM1
     "aim1-shigure",
     "aim1-vela",
+    // Ninjutso
+    "ninjutso-origin-one-x",
+    "ninjutso-katana",
+    "ninjutso-katana-superlight",
+    "ninjutso-sora",
+    "ninjutso-sora-4k",
+    "ninjutso-sora-v2",
+    "ninjutso-sora-v2-8k",
+    "ninjutso-vaxee-sora-4k",
+    "ninjutso-ten",
+    "ninjutso-ten-air",
+    "ninjutso-sora-v3",
+    "ninjutso-ten-air-pro",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -619,6 +632,18 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "hitscan-hyperlight-n" => include_str!("../../specs/hitscan-hyperlight-n.json"),
         "aim1-shigure" => include_str!("../../specs/aim1-shigure.json"),
         "aim1-vela" => include_str!("../../specs/aim1-vela.json"),
+        "ninjutso-origin-one-x" => include_str!("../../specs/ninjutso-origin-one-x.json"),
+        "ninjutso-katana" => include_str!("../../specs/ninjutso-katana.json"),
+        "ninjutso-katana-superlight" => include_str!("../../specs/ninjutso-katana-superlight.json"),
+        "ninjutso-sora" => include_str!("../../specs/ninjutso-sora.json"),
+        "ninjutso-sora-4k" => include_str!("../../specs/ninjutso-sora-4k.json"),
+        "ninjutso-sora-v2" => include_str!("../../specs/ninjutso-sora-v2.json"),
+        "ninjutso-sora-v2-8k" => include_str!("../../specs/ninjutso-sora-v2-8k.json"),
+        "ninjutso-vaxee-sora-4k" => include_str!("../../specs/ninjutso-vaxee-sora-4k.json"),
+        "ninjutso-ten" => include_str!("../../specs/ninjutso-ten.json"),
+        "ninjutso-ten-air" => include_str!("../../specs/ninjutso-ten-air.json"),
+        "ninjutso-sora-v3" => include_str!("../../specs/ninjutso-sora-v3.json"),
+        "ninjutso-ten-air-pro" => include_str!("../../specs/ninjutso-ten-air-pro.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -682,6 +707,8 @@ impl MouseSpec {
             "ATK"
         } else if self.device_kind.starts_with("vxe-") {
             "VXE"
+        } else if self.device_kind.starts_with("ninjutso-") {
+            "Ninjutso"
         } else {
             "LAMZU"
         }
@@ -1002,6 +1029,7 @@ mod tests {
 
         let aim1_shigure = builtin_spec("aim1-shigure");
         assert_eq!(aim1_shigure.brand_name(), "AIM1");
+        assert_eq!(aim1_shigure.display_name, "AIM1 時雨");
         assert_eq!(aim1_shigure.max_dpi, 26000);
         assert!(!aim1_shigure.is_wired_only());
 
@@ -1009,6 +1037,25 @@ mod tests {
         assert_eq!(aim1_vela.max_dpi, 30000);
         assert!(aim1_vela.supports_20k_fps);
         assert_eq!(aim1_vela.max_dpi_stages, 8);
+
+        let ninjutso_katana = builtin_spec("ninjutso-katana");
+        assert_eq!(ninjutso_katana.brand_name(), "Ninjutso");
+        assert!(ninjutso_katana.is_wired_only());
+        assert_eq!(ninjutso_katana.battery_capacity_mah, 0);
+
+        let ninjutso_sora_v3 = builtin_spec("ninjutso-sora-v3");
+        assert_eq!(ninjutso_sora_v3.brand_name(), "Ninjutso");
+        assert_eq!(ninjutso_sora_v3.max_dpi, 45000);
+        assert!(!ninjutso_sora_v3.is_wired_only());
+
+        let ninjutso_ten_air_pro = builtin_spec("ninjutso-ten-air-pro");
+        assert_eq!(ninjutso_ten_air_pro.max_dpi, 50000);
+        assert_eq!(ninjutso_ten_air_pro.battery_capacity_mah, 306);
+
+        let ninjutso_vaxee_sora_4k = builtin_spec("ninjutso-vaxee-sora-4k");
+        assert_eq!(ninjutso_vaxee_sora_4k.brand_name(), "Ninjutso");
+        assert_eq!(ninjutso_vaxee_sora_4k.sensor, "PixArt PAW3950");
+        assert_eq!(ninjutso_vaxee_sora_4k.max_polling_hz_wireless, 4000);
     }
 
     #[test]

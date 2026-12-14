@@ -6438,5 +6438,375 @@
         ]
       }
     ]
+  },
+  "ninjutso-origin-one-x": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#141414",
+            "imageUrl": "/mouse-images/ninjutso-origin-one-x-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/ninjutso-origin-one-x-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ninjutso-katana": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#141414",
+            "imageUrl": "/mouse-images/ninjutso-katana-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ninjutso-katana-superlight": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#141414",
+            "imageUrl": "/mouse-images/ninjutso-katana-superlight-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/ninjutso-katana-superlight-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ninjutso-sora": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#141414",
+            "imageUrl": "/mouse-images/ninjutso-sora-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/ninjutso-sora-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#c82829",
+            "imageUrl": "/mouse-images/ninjutso-sora-red.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#e694a4",
+            "imageUrl": "/mouse-images/ninjutso-sora-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ninjutso-sora-4k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#141414",
+            "imageUrl": "/mouse-images/ninjutso-sora-4k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/ninjutso-sora-4k-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#c82829",
+            "imageUrl": "/mouse-images/ninjutso-sora-4k-red.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f4b6c2",
+            "imageUrl": "/mouse-images/ninjutso-sora-4k-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ninjutso-sora-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#141414",
+            "imageUrl": "/mouse-images/ninjutso-sora-v2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/ninjutso-sora-v2-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f4b6c2",
+            "imageUrl": "/mouse-images/ninjutso-sora-v2-pink.webp"
+          }
+        ]
+      },
+      {
+        "id": "nachoneko",
+        "label": "Nachoneko Edition",
+        "officialName": "ふもコレ × Nachoneko ゲーミングマウス",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "nachoneko",
+            "label": "Pale Blue",
+            "colorHex": "#cfe4f5",
+            "imageUrl": "/mouse-images/ninjutso-sora-v2-nachoneko.webp",
+            "officialName": "ふもコレ × Nachoneko ゲーミングマウス"
+          }
+        ]
+      }
+    ]
+  },
+  "ninjutso-sora-v2-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#141414",
+            "imageUrl": "/mouse-images/ninjutso-sora-v2-8k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/ninjutso-sora-v2-8k-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f4b6c2",
+            "imageUrl": "/mouse-images/ninjutso-sora-v2-8k-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ninjutso-vaxee-sora-4k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#141414",
+            "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-white.webp"
+          },
+          {
+            "id": "grey",
+            "label": "Grey",
+            "colorHex": "#5a5666",
+            "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-grey.webp"
+          },
+          {
+            "id": "orange",
+            "label": "Orange",
+            "colorHex": "#f26522",
+            "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-orange.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#d62828",
+            "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-red.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#9bd2f5",
+            "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-blue.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f4b6c2",
+            "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ninjutso-ten": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#141414",
+            "imageUrl": "/mouse-images/ninjutso-ten-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/ninjutso-ten-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ninjutso-ten-air": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#141414",
+            "imageUrl": "/mouse-images/ninjutso-ten-air-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/ninjutso-ten-air-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ninjutso-sora-v3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#141414",
+            "imageUrl": "/mouse-images/ninjutso-sora-v3-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f2f6fa",
+            "imageUrl": "/mouse-images/ninjutso-sora-v3-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f2c1ce",
+            "imageUrl": "/mouse-images/ninjutso-sora-v3-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ninjutso-ten-air-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#141414",
+            "imageUrl": "/mouse-images/ninjutso-ten-air-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/ninjutso-ten-air-pro-white.webp"
+          }
+        ]
+      }
+    ]
   }
 }
