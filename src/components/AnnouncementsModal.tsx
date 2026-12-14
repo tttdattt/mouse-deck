@@ -5,6 +5,10 @@ import { AnnouncementCategory, AnnouncementItem } from '../types/mouse';
 import { mouseApi } from '../services/mouseApi';
 import { useI18n } from '../i18n';
 
+type MouseApiWithExternalUrl = typeof mouseApi & {
+  openExternalUrl?: (url: string) => Promise<void> | void;
+};
+
 const READ_STORAGE_KEY = 'mouse_deck_read_announcements_v1';
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -401,6 +405,13 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                                     href={item.linkUrl!}
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    onClick={(e) => {
+                                      const api = mouseApi as MouseApiWithExternalUrl;
+                                      if (typeof api.openExternalUrl === 'function') {
+                                        e.preventDefault();
+                                        void api.openExternalUrl(item.linkUrl!);
+                                      }
+                                    }}
                                     className="inline-flex items-center gap-1 text-xs font-medium text-[#FF5500] hover:text-[#ff7029] hover:underline underline-offset-4 whitespace-nowrap transition-colors"
                                   >
                                     <span>{t.announcements.openLink}</span>
