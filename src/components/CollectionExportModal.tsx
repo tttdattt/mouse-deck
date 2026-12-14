@@ -2,8 +2,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Copy, Download, Image as ImageIcon, X } from 'lucide-react';
 import { CollectionDeviceView } from '../types/mouse';
+import { mouseApi } from '../services/mouseApi';
 import { getBrandLogoPath } from '../utils/brandLogos';
 import { useI18n } from '../i18n';
+
+type MouseApiWithSavePng = typeof mouseApi & {
+  savePngFile?: (filename: string, blob: Blob) => Promise<'saved' | 'cancelled' | string | void>;
+};
 
 export interface CollectionExportModalProps {
   open: boolean;
@@ -282,23 +287,34 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
   devices,
   onClose,
 }) => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [templateId, setTemplateId] = useState<ExportTemplateId>('x');
   const [themeId, setThemeId] = useState<ExportThemeId>('dark');
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saved'>('idle');
   const [isRendering, setIsRendering] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const saveFeedbackTimerRef = useRef<number | null>(null);
 
   const visibleDevices = useMemo(() => devices.slice(0, 15), [devices]);
 
   useEffect(() => {
     if (!open) return;
     setCopyStatus('idle');
+    setSaveStatus('idle');
+    setIsSaving(false);
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (saveFeedbackTimerRef.current !== null) {
+        window.clearTimeout(saveFeedbackTimerRef.current);
+        saveFeedbackTimerRef.current = null;
+      }
+    };
   }, [open, onClose]);
 
   const renderCanvas = useCallback(async () => {
@@ -780,19 +796,54 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
     void renderCanvas();
   }, [open, renderCanvas]);
 
-  const handleDownloadPng = () => {
+  const handleDownloadPng = async () => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || isSaving) return;
+    setIsSaving(true);
     try {
-      const url = canvas.toDataURL('image/png');
-      const link = document.createElement('a');
-      link.download = `mouse-deck-collection-${templateId}-${themeId}.png`;
-      link.href = url;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((b) => resolve(b), 'image/png')
+      );
+      if (!blob) return;
+
+      const filename = `mouse-deck-collection-${templateId}-${themeId}.png`;
+      const api = mouseApi as MouseApiWithSavePng;
+      let didSave = false;
+
+      if (typeof api.savePngFile === 'function') {
+        const result = await api.savePngFile(filename, blob);
+        if (result === 'saved') {
+          didSave = true;
+        }
+      } else {
+        const objectUrl = URL.createObjectURL(blob);
+        try {
+          const link = document.createElement('a');
+          link.download = filename;
+          link.href = objectUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          didSave = true;
+        } finally {
+          window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+        }
+      }
+
+      if (didSave) {
+        setSaveStatus('saved');
+        if (saveFeedbackTimerRef.current !== null) {
+          window.clearTimeout(saveFeedbackTimerRef.current);
+        }
+        saveFeedbackTimerRef.current = window.setTimeout(() => {
+          setSaveStatus('idle');
+          saveFeedbackTimerRef.current = null;
+        }, 2400);
+      }
     } catch {
       // Ignore tainted canvas / download error
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -986,11 +1037,32 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
                 <button
                   type="button"
                   data-testid="collection-export-download-btn"
-                  onClick={handleDownloadPng}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-xs font-semibold text-[#111113] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
+                  disabled={isSaving}
+                  onClick={() => void handleDownloadPng()}
+                  className={`inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold active:scale-[0.97] transition-[background-color,transform,opacity] duration-150 whitespace-nowrap ${
+                    isSaving
+                      ? 'bg-[#FF5500]/65 text-[#111113] cursor-wait'
+                      : saveStatus === 'saved'
+                        ? 'bg-[#22C55E] text-[#111113] cursor-pointer'
+                        : 'bg-[#FF5500] hover:bg-[#ff661a] text-[#111113] cursor-pointer'
+                  }`}
                 >
-                  <Download className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
-                  <span>{t.collection.exportDialog.downloadBtn}</span>
+                  {saveStatus === 'saved' ? (
+                    <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                  ) : (
+                    <Download className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                  )}
+                  <span>
+                    {isSaving
+                      ? lang === 'ja'
+                        ? '保存中…'
+                        : 'Saving…'
+                      : saveStatus === 'saved'
+                        ? lang === 'ja'
+                          ? '保存しました'
+                          : 'Saved'
+                        : t.collection.exportDialog.downloadBtn}
+                  </span>
                 </button>
               </div>
             </div>
