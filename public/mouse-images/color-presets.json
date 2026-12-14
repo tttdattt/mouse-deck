@@ -6390,5 +6390,53 @@
         ]
       }
     ]
+  },
+  "aim1-shigure": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F5F5F7",
+            "imageUrl": "/mouse-images/aim1-shigure-white.webp"
+          },
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1A1A1A",
+            "imageUrl": "/mouse-images/aim1-shigure-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "aim1-vela": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F5F5F7",
+            "imageUrl": "/mouse-images/aim1-vela-white.webp"
+          },
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1A1A1A",
+            "imageUrl": "/mouse-images/aim1-vela-black.webp"
+          }
+        ]
+      }
+    ]
   }
 }
