@@ -14883,5 +14883,485 @@
         ]
       }
     ]
+  },
+  "vaxee-np-01-ergo-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "galapagos-green",
+            "label": "Galapagos Green",
+            "colorHex": "#1e6357",
+            "imageUrl": "/mouse-images/vaxee-np-01-ergo-wireless-galapagos-green.webp"
+          },
+          {
+            "id": "deep-purple",
+            "label": "Deep Purple",
+            "colorHex": "#6f53a6",
+            "imageUrl": "/mouse-images/vaxee-np-01-ergo-wireless-deep-purple.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "vaxee-np-01s-v3-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "galapagos-green",
+            "label": "Galapagos Green",
+            "colorHex": "#1e6357",
+            "imageUrl": "/mouse-images/vaxee-np-01s-v3-wireless-galapagos-green.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f497b6",
+            "imageUrl": "/mouse-images/vaxee-np-01s-v3-wireless-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "vaxee-np-01s-ergo-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/vaxee-np-01s-ergo-wireless-white.webp"
+          },
+          {
+            "id": "lake-green",
+            "label": "Lake Green",
+            "colorHex": "#8fd8cc",
+            "imageUrl": "/mouse-images/vaxee-np-01s-ergo-wireless-lake-green.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "vaxee-xe-v2-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "obsidian-black",
+            "label": "Obsidian Black",
+            "colorHex": "#1c1c1e",
+            "imageUrl": "/mouse-images/vaxee-xe-v2-wireless-obsidian-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "vaxee-np-01s-v2-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "deep-blue",
+            "label": "Deep Blue",
+            "colorHex": "#1c3563",
+            "imageUrl": "/mouse-images/vaxee-np-01s-v2-wireless-deep-blue.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f497b6",
+            "imageUrl": "/mouse-images/vaxee-np-01s-v2-wireless-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "vaxee-e1-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1c1c1e",
+            "imageUrl": "/mouse-images/vaxee-e1-wireless-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/vaxee-e1-wireless-white.webp"
+          },
+          {
+            "id": "navy-blue",
+            "label": "Navy Blue",
+            "colorHex": "#1c3563",
+            "imageUrl": "/mouse-images/vaxee-e1-wireless-navy-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "vaxee-xe-s-l-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/vaxee-xe-s-l-wireless-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#9bd8f5",
+            "imageUrl": "/mouse-images/vaxee-xe-s-l-wireless-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "vaxee-xe-s-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1c1c1e",
+            "imageUrl": "/mouse-images/vaxee-xe-s-wireless-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/vaxee-xe-s-wireless-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f497b6",
+            "imageUrl": "/mouse-images/vaxee-xe-s-wireless-pink.webp"
+          }
+        ]
+      },
+      {
+        "id": "shishiro-botan",
+        "label": "Shishiro Botan",
+        "officialName": "VAXEE × Shishiro Botan XE-S Wireless",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "shishiro-botan",
+            "label": "Shishiro Botan",
+            "colorHex": "#6b6378",
+            "imageUrl": "/mouse-images/vaxee-xe-s-wireless-shishiro-botan.webp",
+            "officialName": "VAXEE × Shishiro Botan XE-S Wireless"
+          }
+        ]
+      }
+    ]
+  },
+  "vaxee-np-01-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1c1c1e",
+            "imageUrl": "/mouse-images/vaxee-np-01-wireless-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/vaxee-np-01-wireless-white.webp"
+          },
+          {
+            "id": "yellow",
+            "label": "Yellow",
+            "colorHex": "#f2dc5d",
+            "imageUrl": "/mouse-images/vaxee-np-01-wireless-yellow.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "vaxee-outset-ax-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1c1c1e",
+            "imageUrl": "/mouse-images/vaxee-outset-ax-wireless-black.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#9bd8f5",
+            "imageUrl": "/mouse-images/vaxee-outset-ax-wireless-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "vaxee-np-01s-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1c1c1e",
+            "imageUrl": "/mouse-images/vaxee-np-01s-wireless-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/vaxee-np-01s-wireless-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#9bd8f5",
+            "imageUrl": "/mouse-images/vaxee-np-01s-wireless-blue.webp"
+          },
+          {
+            "id": "orange",
+            "label": "Orange",
+            "colorHex": "#f26522",
+            "imageUrl": "/mouse-images/vaxee-np-01s-wireless-orange.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "vaxee-xe-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1c1c1e",
+            "imageUrl": "/mouse-images/vaxee-xe-wireless-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/vaxee-xe-wireless-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#9bd8f5",
+            "imageUrl": "/mouse-images/vaxee-xe-wireless-blue.webp"
+          },
+          {
+            "id": "orange",
+            "label": "Orange",
+            "colorHex": "#f26522",
+            "imageUrl": "/mouse-images/vaxee-xe-wireless-orange.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "vaxee-xe": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1c1c1e",
+            "imageUrl": "/mouse-images/vaxee-xe-black.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#9bd8f5",
+            "imageUrl": "/mouse-images/vaxee-xe-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "vaxee-np-01s": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "full-matte-black",
+            "label": "Full Matte Black",
+            "colorHex": "#1c1c1e",
+            "imageUrl": "/mouse-images/vaxee-np-01s-full-matte-black.webp"
+          },
+          {
+            "id": "original-matte-black",
+            "label": "Original Matte Black",
+            "colorHex": "#27272a",
+            "imageUrl": "/mouse-images/vaxee-np-01s-original-matte-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/vaxee-np-01s-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "vaxee-outset-ax": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "full-matte-black",
+            "label": "Full Matte Black",
+            "colorHex": "#1c1c1e",
+            "imageUrl": "/mouse-images/vaxee-outset-ax-full-matte-black.webp"
+          },
+          {
+            "id": "full-matte-white",
+            "label": "Full Matte White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/vaxee-outset-ax-full-matte-white.webp"
+          },
+          {
+            "id": "full-matte-yellow",
+            "label": "Full Matte Yellow",
+            "colorHex": "#f2dc5d",
+            "imageUrl": "/mouse-images/vaxee-outset-ax-full-matte-yellow.webp"
+          },
+          {
+            "id": "original-matte-black",
+            "label": "Original Matte Black",
+            "colorHex": "#27272a",
+            "imageUrl": "/mouse-images/vaxee-outset-ax-original-matte-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "ax-g",
+        "label": "OUTSET AX G (Glossy)",
+        "officialName": "VAXEE OUTSET AX G",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#e4e4e7",
+            "imageUrl": "/mouse-images/vaxee-outset-ax-glossy-white.webp",
+            "officialName": "VAXEE OUTSET AX G"
+          }
+        ]
+      },
+      {
+        "id": "funspark",
+        "label": "Funspark",
+        "officialName": "VAXEE OUTSET AX Funspark",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "funspark",
+            "label": "Funspark",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/vaxee-outset-ax-funspark.webp",
+            "officialName": "VAXEE OUTSET AX Funspark"
+          }
+        ]
+      }
+    ]
+  },
+  "vaxee-np-01": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/vaxee-np-01-white.webp"
+          }
+        ]
+      }
+    ]
   }
 }
