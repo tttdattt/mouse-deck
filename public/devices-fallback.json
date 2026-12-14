@@ -11417,6 +11417,2205 @@
       "bmsCalibrationTier": "spec_baseline"
     },
     {
+      "id": "finalmouse-air58-ninja",
+      "displayName": "Finalmouse Air58 Ninja",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-air58-ninja-cbr.webp",
+      "variations": [
+        {
+          "id": "cbr",
+          "label": "Cherry Blossom Red (CBR)",
+          "colorHex": "#dc2626",
+          "imageUrl": "/mouse-images/finalmouse-air58-ninja-cbr.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "cbb",
+          "label": "Cherry Blossom Blue (CBB)",
+          "colorHex": "#2dd4bf",
+          "imageUrl": "/mouse-images/finalmouse-air58-ninja-cbb.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "cbr",
+              "label": "Cherry Blossom Red (CBR)",
+              "colorHex": "#dc2626",
+              "imageUrl": "/mouse-images/finalmouse-air58-ninja-cbr.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "cbb",
+              "label": "Cherry Blossom Blue (CBB)",
+              "colorHex": "#2dd4bf",
+              "imageUrl": "/mouse-images/finalmouse-air58-ninja-cbb.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": null,
+      "maxIps": 250,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron D2FC-F-7N (20M)",
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 58,
+      "weightLabel": "58g",
+      "dimensionsMm": {
+        "length": 128,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "Honeycomb ABS Plastic",
+      "coating": "Soft-Touch Matte",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2018,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 500,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "finalmouse-scream-one",
+      "displayName": "Finalmouse Scream One",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-scream-one-blue.webp",
+      "variations": [
+        {
+          "id": "blue",
+          "label": "Scream Blue",
+          "colorHex": "#2563eb",
+          "imageUrl": "/mouse-images/finalmouse-scream-one-blue.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "blue",
+              "label": "Scream Blue",
+              "colorHex": "#2563eb",
+              "imageUrl": "/mouse-images/finalmouse-scream-one-blue.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": null,
+      "maxIps": 250,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron D2FC-F-7N (20M)",
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 80,
+      "weightLabel": "80g",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 65,
+        "height": 39
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2016,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 500,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "finalmouse-slx",
+      "displayName": "Finalmouse SLX (Starlight X)",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-slx-nightfall.webp",
+      "variations": [
+        {
+          "id": "nightfall",
+          "label": "Nightfall Black",
+          "colorHex": "#111827",
+          "imageUrl": "/mouse-images/finalmouse-slx-nightfall.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "achilles-son-of-thetis",
+          "label": "White & Gold",
+          "officialName": "Finalmouse SLX Achilles, Son of Thetis",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/finalmouse-slx-achilles-son-of-thetis.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "achilles-son-of-peleus",
+          "label": "Black & Gold",
+          "officialName": "Finalmouse SLX Achilles, Son of Peleus",
+          "colorHex": "#1c1917",
+          "imageUrl": "/mouse-images/finalmouse-slx-achilles-son-of-peleus.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "nightfall",
+          "label": "Nightfall",
+          "officialName": "Finalmouse SLX Nightfall",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "nightfall",
+              "label": "Nightfall Black",
+              "colorHex": "#111827",
+              "imageUrl": "/mouse-images/finalmouse-slx-nightfall.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "achilles-son-of-thetis",
+          "label": "Achilles, Son of Thetis",
+          "officialName": "Finalmouse SLX Achilles, Son of Thetis",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "achilles-son-of-thetis",
+              "label": "White & Gold",
+              "officialName": "Finalmouse SLX Achilles, Son of Thetis",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/finalmouse-slx-achilles-son-of-thetis.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "achilles-son-of-peleus",
+          "label": "Achilles, Son of Peleus",
+          "officialName": "Finalmouse SLX Achilles, Son of Peleus",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "achilles-son-of-peleus",
+              "label": "Black & Gold",
+              "officialName": "Finalmouse SLX Achilles, Son of Peleus",
+              "colorHex": "#1c1917",
+              "imageUrl": "/mouse-images/finalmouse-slx-achilles-son-of-peleus.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Finalmouse F1 (PixArt Co-Developed)",
+      "mcu": "Nordic nRF54LM20 (25nm)",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "TMR-DS Magnetic Analog + Huano Blue Shell Pink Dot",
+      "sideSwitch": null,
+      "encoder": "TTC Gold Dustproof",
+      "weightGrams": 38,
+      "weightLabel": "38g",
+      "dimensionsMm": {
+        "length": 124.8,
+        "width": 58.9,
+        "height": 39.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Carbon Fiber Super Composite Unibody + Titanium Screws",
+      "coating": "Matte Carbon Super Composite",
+      "feet": "100% Virgin PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "High-Speed USB MCU Wireless Receiver (PerfectPolling)",
+      "releaseYear": 2026,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "finalmouse-starlight-pro-medium",
+      "displayName": "Finalmouse Starlight Pro Medium",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-starlight-pro-medium-tenz.webp",
+      "variations": [
+        {
+          "id": "tenz",
+          "label": "Silver",
+          "officialName": "Finalmouse Starlight Pro - TenZ Medium",
+          "colorHex": "#d4d4d8",
+          "imageUrl": "/mouse-images/finalmouse-starlight-pro-medium-tenz.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "the-last-legend",
+          "label": "Silver & Black",
+          "officialName": "Finalmouse Starlight Pro - The Last Legend Medium",
+          "colorHex": "#27272a",
+          "imageUrl": "/mouse-images/finalmouse-starlight-pro-medium-the-last-legend.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "tenz",
+          "label": "TenZ",
+          "officialName": "Finalmouse Starlight Pro - TenZ Medium",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "tenz",
+              "label": "Silver",
+              "officialName": "Finalmouse Starlight Pro - TenZ Medium",
+              "colorHex": "#d4d4d8",
+              "imageUrl": "/mouse-images/finalmouse-starlight-pro-medium-tenz.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "the-last-legend",
+          "label": "The Last Legend",
+          "officialName": "Finalmouse Starlight Pro - The Last Legend Medium",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "the-last-legend",
+              "label": "Silver & Black",
+              "officialName": "Finalmouse Starlight Pro - The Last Legend Medium",
+              "colorHex": "#27272a",
+              "imageUrl": "/mouse-images/finalmouse-starlight-pro-medium-the-last-legend.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Finalsensor (Custom PMW3370)",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 450,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GM 8.0 / Omron 20M",
+      "sideSwitch": null,
+      "encoder": "TTC Silver",
+      "weightGrams": 47,
+      "weightLabel": "47g",
+      "dimensionsMm": {
+        "length": 121.3,
+        "width": 62,
+        "height": 37
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Magnesium Alloy + Ultem Base",
+      "coating": "Anodized Matte Magnesium",
+      "feet": "100% Virgin PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Wireless Receiver",
+      "releaseYear": 2022,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 160,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "finalmouse-starlight-pro-small",
+      "displayName": "Finalmouse Starlight Pro Small",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-starlight-pro-small-tenz.webp",
+      "variations": [
+        {
+          "id": "tenz",
+          "label": "Silver",
+          "officialName": "Finalmouse Starlight Pro - TenZ Small",
+          "colorHex": "#d4d4d8",
+          "imageUrl": "/mouse-images/finalmouse-starlight-pro-small-tenz.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "the-last-legend",
+          "label": "Silver & Black",
+          "officialName": "Finalmouse Starlight Pro - The Last Legend Small",
+          "colorHex": "#27272a",
+          "imageUrl": "/mouse-images/finalmouse-starlight-pro-small-the-last-legend.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "tenz",
+          "label": "TenZ",
+          "officialName": "Finalmouse Starlight Pro - TenZ Small",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "tenz",
+              "label": "Silver",
+              "officialName": "Finalmouse Starlight Pro - TenZ Small",
+              "colorHex": "#d4d4d8",
+              "imageUrl": "/mouse-images/finalmouse-starlight-pro-small-tenz.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "the-last-legend",
+          "label": "The Last Legend",
+          "officialName": "Finalmouse Starlight Pro - The Last Legend Small",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "the-last-legend",
+              "label": "Silver & Black",
+              "officialName": "Finalmouse Starlight Pro - The Last Legend Small",
+              "colorHex": "#27272a",
+              "imageUrl": "/mouse-images/finalmouse-starlight-pro-small-the-last-legend.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Finalsensor (Custom PMW3370)",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 450,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GM 8.0 / Omron 20M",
+      "sideSwitch": null,
+      "encoder": "TTC Silver",
+      "weightGrams": 42,
+      "weightLabel": "42g",
+      "dimensionsMm": {
+        "length": 115.6,
+        "width": 60,
+        "height": 35.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "Magnesium Alloy + Ultem Base",
+      "coating": "Anodized Matte Magnesium",
+      "feet": "100% Virgin PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Wireless Receiver",
+      "releaseYear": 2022,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 160,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "finalmouse-starlight-12-medium",
+      "displayName": "Finalmouse Starlight-12 Medium",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-phantom.webp",
+      "variations": [
+        {
+          "id": "phantom",
+          "label": "Phantom",
+          "colorHex": "#1e293b",
+          "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-phantom.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "achilles",
+          "label": "Achilles (Gold)",
+          "officialName": "Finalmouse Starlight-12 Achilles Medium",
+          "colorHex": "#b48a3e",
+          "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-achilles.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "ares",
+          "label": "Ares (Red)",
+          "officialName": "Finalmouse Starlight-12 Ares Medium",
+          "colorHex": "#991b1b",
+          "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-ares.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "zeus",
+          "label": "Zeus (White & Gold)",
+          "officialName": "Finalmouse Starlight-12 Zeus Medium",
+          "colorHex": "#e5e5e5",
+          "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-zeus.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "hades",
+          "label": "Hades (Black & Gold)",
+          "officialName": "Finalmouse Starlight-12 Hades Medium",
+          "colorHex": "#18181b",
+          "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-hades.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pegasus",
+          "label": "Pegasus (White)",
+          "officialName": "Finalmouse Starlight-12 Pegasus Medium",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-pegasus.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "poseidon",
+          "label": "Poseidon (Blue)",
+          "officialName": "Finalmouse Starlight-12 Poseidon Medium",
+          "colorHex": "#0284c7",
+          "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-poseidon.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "phantom",
+          "label": "Phantom",
+          "officialName": "Finalmouse Starlight-12 Phantom Medium",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "phantom",
+              "label": "Phantom",
+              "colorHex": "#1e293b",
+              "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-phantom.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "achilles",
+          "label": "Achilles",
+          "officialName": "Finalmouse Starlight-12 Achilles Medium",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "achilles",
+              "label": "Achilles (Gold)",
+              "officialName": "Finalmouse Starlight-12 Achilles Medium",
+              "colorHex": "#b48a3e",
+              "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-achilles.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "ares",
+          "label": "Ares",
+          "officialName": "Finalmouse Starlight-12 Ares Medium",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "ares",
+              "label": "Ares (Red)",
+              "officialName": "Finalmouse Starlight-12 Ares Medium",
+              "colorHex": "#991b1b",
+              "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-ares.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "zeus",
+          "label": "Zeus",
+          "officialName": "Finalmouse Starlight-12 Zeus Medium",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "zeus",
+              "label": "Zeus (White & Gold)",
+              "officialName": "Finalmouse Starlight-12 Zeus Medium",
+              "colorHex": "#e5e5e5",
+              "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-zeus.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "hades",
+          "label": "Hades",
+          "officialName": "Finalmouse Starlight-12 Hades Medium",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "hades",
+              "label": "Hades (Black & Gold)",
+              "officialName": "Finalmouse Starlight-12 Hades Medium",
+              "colorHex": "#18181b",
+              "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-hades.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "pegasus",
+          "label": "Pegasus",
+          "officialName": "Finalmouse Starlight-12 Pegasus Medium",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "pegasus",
+              "label": "Pegasus (White)",
+              "officialName": "Finalmouse Starlight-12 Pegasus Medium",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-pegasus.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "poseidon",
+          "label": "Poseidon",
+          "officialName": "Finalmouse Starlight-12 Poseidon Medium",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "poseidon",
+              "label": "Poseidon (Blue)",
+              "officialName": "Finalmouse Starlight-12 Poseidon Medium",
+              "colorHex": "#0284c7",
+              "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-poseidon.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Finalsensor (Custom PMW3370)",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 450,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GM 8.0 (Omron 20M on early units)",
+      "sideSwitch": null,
+      "encoder": "TTC Silver",
+      "weightGrams": 47,
+      "weightLabel": "47g",
+      "dimensionsMm": {
+        "length": 121.3,
+        "width": 62,
+        "height": 37
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Magnesium Alloy + Ultem Base",
+      "coating": "Matte Magnesium",
+      "feet": "100% Virgin PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Wireless Receiver",
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 160,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "finalmouse-starlight-12-small",
+      "displayName": "Finalmouse Starlight-12 Small",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-starlight-12-small-phantom.webp",
+      "variations": [
+        {
+          "id": "phantom",
+          "label": "Phantom",
+          "colorHex": "#1e293b",
+          "imageUrl": "/mouse-images/finalmouse-starlight-12-small-phantom.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "achilles",
+          "label": "Achilles (Gold)",
+          "officialName": "Finalmouse Starlight-12 Achilles Small",
+          "colorHex": "#b48a3e",
+          "imageUrl": "/mouse-images/finalmouse-starlight-12-small-achilles.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "ares",
+          "label": "Ares (Red)",
+          "officialName": "Finalmouse Starlight-12 Ares Small",
+          "colorHex": "#991b1b",
+          "imageUrl": "/mouse-images/finalmouse-starlight-12-small-ares.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "zeus",
+          "label": "Zeus (White & Gold)",
+          "officialName": "Finalmouse Starlight-12 Zeus Small",
+          "colorHex": "#e5e5e5",
+          "imageUrl": "/mouse-images/finalmouse-starlight-12-small-zeus.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "hades",
+          "label": "Hades (Black & Gold)",
+          "officialName": "Finalmouse Starlight-12 Hades Small",
+          "colorHex": "#18181b",
+          "imageUrl": "/mouse-images/finalmouse-starlight-12-small-hades.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pegasus",
+          "label": "Pegasus (White)",
+          "officialName": "Finalmouse Starlight-12 Pegasus Small",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/finalmouse-starlight-12-small-pegasus.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "poseidon",
+          "label": "Poseidon (Blue)",
+          "officialName": "Finalmouse Starlight-12 Poseidon Small",
+          "colorHex": "#0284c7",
+          "imageUrl": "/mouse-images/finalmouse-starlight-12-small-poseidon.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "phantom",
+          "label": "Phantom",
+          "officialName": "Finalmouse Starlight-12 Phantom Small",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "phantom",
+              "label": "Phantom",
+              "colorHex": "#1e293b",
+              "imageUrl": "/mouse-images/finalmouse-starlight-12-small-phantom.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "achilles",
+          "label": "Achilles",
+          "officialName": "Finalmouse Starlight-12 Achilles Small",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "achilles",
+              "label": "Achilles (Gold)",
+              "officialName": "Finalmouse Starlight-12 Achilles Small",
+              "colorHex": "#b48a3e",
+              "imageUrl": "/mouse-images/finalmouse-starlight-12-small-achilles.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "ares",
+          "label": "Ares",
+          "officialName": "Finalmouse Starlight-12 Ares Small",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "ares",
+              "label": "Ares (Red)",
+              "officialName": "Finalmouse Starlight-12 Ares Small",
+              "colorHex": "#991b1b",
+              "imageUrl": "/mouse-images/finalmouse-starlight-12-small-ares.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "zeus",
+          "label": "Zeus",
+          "officialName": "Finalmouse Starlight-12 Zeus Small",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "zeus",
+              "label": "Zeus (White & Gold)",
+              "officialName": "Finalmouse Starlight-12 Zeus Small",
+              "colorHex": "#e5e5e5",
+              "imageUrl": "/mouse-images/finalmouse-starlight-12-small-zeus.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "hades",
+          "label": "Hades",
+          "officialName": "Finalmouse Starlight-12 Hades Small",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "hades",
+              "label": "Hades (Black & Gold)",
+              "officialName": "Finalmouse Starlight-12 Hades Small",
+              "colorHex": "#18181b",
+              "imageUrl": "/mouse-images/finalmouse-starlight-12-small-hades.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "pegasus",
+          "label": "Pegasus",
+          "officialName": "Finalmouse Starlight-12 Pegasus Small",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "pegasus",
+              "label": "Pegasus (White)",
+              "officialName": "Finalmouse Starlight-12 Pegasus Small",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/finalmouse-starlight-12-small-pegasus.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "poseidon",
+          "label": "Poseidon",
+          "officialName": "Finalmouse Starlight-12 Poseidon Small",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "poseidon",
+              "label": "Poseidon (Blue)",
+              "officialName": "Finalmouse Starlight-12 Poseidon Small",
+              "colorHex": "#0284c7",
+              "imageUrl": "/mouse-images/finalmouse-starlight-12-small-poseidon.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Finalsensor (Custom PMW3370)",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 450,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GM 8.0 (Omron 20M on early units)",
+      "sideSwitch": null,
+      "encoder": "TTC Silver",
+      "weightGrams": 42,
+      "weightLabel": "42g",
+      "dimensionsMm": {
+        "length": 115.6,
+        "width": 60,
+        "height": 35.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "Magnesium Alloy + Ultem Base",
+      "coating": "Matte Magnesium",
+      "feet": "100% Virgin PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Wireless Receiver",
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 160,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "finalmouse-tournament-pro",
+      "displayName": "Finalmouse Tournament Pro",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-tournament-pro-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/finalmouse-tournament-pro-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/finalmouse-tournament-pro-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3310",
+      "mcu": null,
+      "maxIps": 130,
+      "maxAccelG": 30,
+      "mainSwitch": "Omron D2FC-F-7N (20M)",
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 76,
+      "weightLabel": "76g",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 65,
+        "height": 39
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "Solid ABS Plastic",
+      "coating": "Matte",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2015,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 500,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "finalmouse-ultralight-2-cape-town",
+      "displayName": "Finalmouse Ultralight 2 - Cape Town",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-ultralight-2-cape-town-cape-town.webp",
+      "variations": [
+        {
+          "id": "cape-town",
+          "label": "Cape Town",
+          "colorHex": "#e7dfd3",
+          "imageUrl": "/mouse-images/finalmouse-ultralight-2-cape-town-cape-town.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "cape-town",
+              "label": "Cape Town",
+              "colorHex": "#e7dfd3",
+              "imageUrl": "/mouse-images/finalmouse-ultralight-2-cape-town-cape-town.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": null,
+      "maxIps": 250,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron D2FC-F-7N (20M)",
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 47,
+      "weightLabel": "47g",
+      "dimensionsMm": {
+        "length": 115.6,
+        "width": 60,
+        "height": 35.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "Full Honeycomb ABS Plastic",
+      "coating": "Matte",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2019,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 500,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "finalmouse-ultralight-pro",
+      "displayName": "Finalmouse Ultralight Pro",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-ultralight-pro-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/finalmouse-ultralight-pro-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/finalmouse-ultralight-pro-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "sunset",
+          "label": "Sunset Orange",
+          "officialName": "Finalmouse Ultralight Sunset",
+          "colorHex": "#ea580c",
+          "imageUrl": "/mouse-images/finalmouse-ultralight-pro-sunset.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "phantom",
+          "label": "Phantom",
+          "officialName": "Finalmouse Ultralight Phantom",
+          "colorHex": "#1e293b",
+          "imageUrl": "/mouse-images/finalmouse-ultralight-pro-phantom.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/finalmouse-ultralight-pro-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/finalmouse-ultralight-pro-white.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "sunset",
+          "label": "Ultralight Sunset",
+          "officialName": "Finalmouse Ultralight Sunset",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "sunset",
+              "label": "Sunset Orange",
+              "officialName": "Finalmouse Ultralight Sunset",
+              "colorHex": "#ea580c",
+              "imageUrl": "/mouse-images/finalmouse-ultralight-pro-sunset.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "phantom",
+          "label": "Ultralight Phantom",
+          "officialName": "Finalmouse Ultralight Phantom",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "phantom",
+              "label": "Phantom",
+              "officialName": "Finalmouse Ultralight Phantom",
+              "colorHex": "#1e293b",
+              "imageUrl": "/mouse-images/finalmouse-ultralight-pro-phantom.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3360",
+      "mcu": null,
+      "maxIps": 250,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron D2FC-F-7N (20M)",
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 67,
+      "weightLabel": "67g",
+      "dimensionsMm": {
+        "length": 128,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "Honeycomb ABS Plastic",
+      "coating": "Matte",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2018,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 500,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "finalmouse-ultralightx-cheetah",
+      "displayName": "Finalmouse UltralightX Cheetah (S)",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-ultralightx-cheetah-phantom.webp",
+      "variations": [
+        {
+          "id": "phantom",
+          "label": "Phantom",
+          "colorHex": "#18181b",
+          "imageUrl": "/mouse-images/finalmouse-ultralightx-cheetah-phantom.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "guardian",
+          "label": "Guardian",
+          "colorHex": "#a16207",
+          "imageUrl": "/mouse-images/finalmouse-ultralightx-cheetah-guardian.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "aceu",
+          "label": "Aceu (White)",
+          "officialName": "Finalmouse ULX Pro Series - Aceu Cheetah",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/finalmouse-ultralightx-cheetah-aceu.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "tarik",
+          "label": "Tarik (Glacier Blue)",
+          "officialName": "Finalmouse ULX Pro Series - Tarik Cheetah",
+          "colorHex": "#38bdf8",
+          "imageUrl": "/mouse-images/finalmouse-ultralightx-cheetah-tarik.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "phantom",
+              "label": "Phantom",
+              "colorHex": "#18181b",
+              "imageUrl": "/mouse-images/finalmouse-ultralightx-cheetah-phantom.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "guardian",
+              "label": "Guardian",
+              "colorHex": "#a16207",
+              "imageUrl": "/mouse-images/finalmouse-ultralightx-cheetah-guardian.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "pro-series-aceu",
+          "label": "ULX Pro Series - Aceu",
+          "officialName": "Finalmouse ULX Pro Series - Aceu Cheetah",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "aceu",
+              "label": "Aceu (White)",
+              "officialName": "Finalmouse ULX Pro Series - Aceu Cheetah",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/finalmouse-ultralightx-cheetah-aceu.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "pro-series-tarik",
+          "label": "ULX Pro Series - Tarik",
+          "officialName": "Finalmouse ULX Pro Series - Tarik Cheetah",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "tarik",
+              "label": "Tarik (Glacier Blue)",
+              "officialName": "Finalmouse ULX Pro Series - Tarik Cheetah",
+              "colorHex": "#38bdf8",
+              "imageUrl": "/mouse-images/finalmouse-ultralightx-cheetah-tarik.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron D2FC-F-7N (20M) (OF)",
+      "sideSwitch": null,
+      "encoder": "Kailh Dustproof",
+      "weightGrams": 31,
+      "weightLabel": "31g",
+      "dimensionsMm": {
+        "length": 115.6,
+        "width": 54.1,
+        "height": 35.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "Carbon Fiber Composite (Honeycomb Sides)",
+      "coating": "Matte Carbon Composite",
+      "feet": "100% Virgin PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dual-MCU Wireless Receiver",
+      "releaseYear": 2023,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "finalmouse-ultralightx-lion",
+      "displayName": "Finalmouse UltralightX Lion (M)",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-ultralightx-lion-phantom.webp",
+      "variations": [
+        {
+          "id": "phantom",
+          "label": "Phantom",
+          "colorHex": "#18181b",
+          "imageUrl": "/mouse-images/finalmouse-ultralightx-lion-phantom.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "guardian",
+          "label": "Guardian",
+          "colorHex": "#a16207",
+          "imageUrl": "/mouse-images/finalmouse-ultralightx-lion-guardian.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "aceu",
+          "label": "Aceu (White)",
+          "officialName": "Finalmouse ULX Pro Series - Aceu Lion",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/finalmouse-ultralightx-lion-aceu.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "tarik",
+          "label": "Tarik (Glacier Blue)",
+          "officialName": "Finalmouse ULX Pro Series - Tarik Lion",
+          "colorHex": "#38bdf8",
+          "imageUrl": "/mouse-images/finalmouse-ultralightx-lion-tarik.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "phantom",
+              "label": "Phantom",
+              "colorHex": "#18181b",
+              "imageUrl": "/mouse-images/finalmouse-ultralightx-lion-phantom.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "guardian",
+              "label": "Guardian",
+              "colorHex": "#a16207",
+              "imageUrl": "/mouse-images/finalmouse-ultralightx-lion-guardian.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "pro-series-aceu",
+          "label": "ULX Pro Series - Aceu",
+          "officialName": "Finalmouse ULX Pro Series - Aceu Lion",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "aceu",
+              "label": "Aceu (White)",
+              "officialName": "Finalmouse ULX Pro Series - Aceu Lion",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/finalmouse-ultralightx-lion-aceu.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "pro-series-tarik",
+          "label": "ULX Pro Series - Tarik",
+          "officialName": "Finalmouse ULX Pro Series - Tarik Lion",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "tarik",
+              "label": "Tarik (Glacier Blue)",
+              "officialName": "Finalmouse ULX Pro Series - Tarik Lion",
+              "colorHex": "#38bdf8",
+              "imageUrl": "/mouse-images/finalmouse-ultralightx-lion-tarik.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron D2FC-F-7N (20M) (OF)",
+      "sideSwitch": null,
+      "encoder": "Kailh Dustproof",
+      "weightGrams": 35,
+      "weightLabel": "35g",
+      "dimensionsMm": {
+        "length": 121.3,
+        "width": 56.8,
+        "height": 37
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Carbon Fiber Composite (Honeycomb Sides)",
+      "coating": "Matte Carbon Composite",
+      "feet": "100% Virgin PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dual-MCU Wireless Receiver",
+      "releaseYear": 2023,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "finalmouse-ultralightx-tiger",
+      "displayName": "Finalmouse UltralightX Tiger (L)",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-ultralightx-tiger-phantom.webp",
+      "variations": [
+        {
+          "id": "phantom",
+          "label": "Phantom",
+          "colorHex": "#18181b",
+          "imageUrl": "/mouse-images/finalmouse-ultralightx-tiger-phantom.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "guardian",
+          "label": "Guardian",
+          "colorHex": "#a16207",
+          "imageUrl": "/mouse-images/finalmouse-ultralightx-tiger-guardian.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "aceu",
+          "label": "Aceu (White)",
+          "officialName": "Finalmouse ULX Pro Series - Aceu Tiger",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/finalmouse-ultralightx-tiger-aceu.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "tarik",
+          "label": "Tarik (Glacier Blue)",
+          "officialName": "Finalmouse ULX Pro Series - Tarik Tiger",
+          "colorHex": "#38bdf8",
+          "imageUrl": "/mouse-images/finalmouse-ultralightx-tiger-tarik.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "phantom",
+              "label": "Phantom",
+              "colorHex": "#18181b",
+              "imageUrl": "/mouse-images/finalmouse-ultralightx-tiger-phantom.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "guardian",
+              "label": "Guardian",
+              "colorHex": "#a16207",
+              "imageUrl": "/mouse-images/finalmouse-ultralightx-tiger-guardian.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "pro-series-aceu",
+          "label": "ULX Pro Series - Aceu",
+          "officialName": "Finalmouse ULX Pro Series - Aceu Tiger",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "aceu",
+              "label": "Aceu (White)",
+              "officialName": "Finalmouse ULX Pro Series - Aceu Tiger",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/finalmouse-ultralightx-tiger-aceu.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "pro-series-tarik",
+          "label": "ULX Pro Series - Tarik",
+          "officialName": "Finalmouse ULX Pro Series - Tarik Tiger",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "tarik",
+              "label": "Tarik (Glacier Blue)",
+              "officialName": "Finalmouse ULX Pro Series - Tarik Tiger",
+              "colorHex": "#38bdf8",
+              "imageUrl": "/mouse-images/finalmouse-ultralightx-tiger-tarik.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron D2FC-F-7N (20M) (OF)",
+      "sideSwitch": null,
+      "encoder": "Kailh Dustproof",
+      "weightGrams": 37,
+      "weightLabel": "37g",
+      "dimensionsMm": {
+        "length": 126,
+        "width": 59,
+        "height": 38.4
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "Carbon Fiber Composite (Honeycomb Sides)",
+      "coating": "Matte Carbon Composite",
+      "feet": "100% Virgin PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dual-MCU Wireless Receiver",
+      "releaseYear": 2023,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "finalmouse-ulx-competition-classic",
+      "displayName": "Finalmouse ULX Competition Classic",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-raw-carbon.webp",
+      "variations": [
+        {
+          "id": "raw-carbon",
+          "label": "Raw Carbon",
+          "colorHex": "#18181b",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-raw-carbon.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "prophecy-clix",
+          "label": "Clix (White)",
+          "officialName": "Finalmouse ULX Prophecy - Clix Classic",
+          "colorHex": "#e4e4e7",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-prophecy-clix.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "prophecy-scream",
+          "label": "Scream (Crimson Red)",
+          "officialName": "Finalmouse ULX Prophecy - Scream Classic",
+          "colorHex": "#991b1b",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-prophecy-scream.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "prophecy-tarik",
+          "label": "Tarik (Emerald Green)",
+          "officialName": "Finalmouse ULX Prophecy - Tarik Classic",
+          "colorHex": "#065f46",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-prophecy-tarik.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "prophecy-tfue",
+          "label": "Tfue (Royal Purple)",
+          "officialName": "Finalmouse ULX Prophecy - Tfue Classic",
+          "colorHex": "#3b0764",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-prophecy-tfue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "sakura",
+          "label": "Sakura Pink",
+          "officialName": "Finalmouse ULX Sakura Classic",
+          "colorHex": "#f472b6",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-sakura.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "frostlord",
+          "label": "Frost White",
+          "officialName": "Finalmouse ULX Frostlord Classic",
+          "colorHex": "#e2e8f0",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-frostlord.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Raw Carbon",
+          "officialName": "Finalmouse ULX Competition Classic",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "raw-carbon",
+              "label": "Raw Carbon",
+              "colorHex": "#18181b",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-raw-carbon.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "prophecy-clix",
+          "label": "ULX Prophecy - Clix",
+          "officialName": "Finalmouse ULX Prophecy - Clix Classic",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "prophecy-clix",
+              "label": "Clix (White)",
+              "officialName": "Finalmouse ULX Prophecy - Clix Classic",
+              "colorHex": "#e4e4e7",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-prophecy-clix.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "prophecy-scream",
+          "label": "ULX Prophecy - Scream",
+          "officialName": "Finalmouse ULX Prophecy - Scream Classic",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "prophecy-scream",
+              "label": "Scream (Crimson Red)",
+              "officialName": "Finalmouse ULX Prophecy - Scream Classic",
+              "colorHex": "#991b1b",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-prophecy-scream.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "prophecy-tarik",
+          "label": "ULX Prophecy - Tarik",
+          "officialName": "Finalmouse ULX Prophecy - Tarik Classic",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "prophecy-tarik",
+              "label": "Tarik (Emerald Green)",
+              "officialName": "Finalmouse ULX Prophecy - Tarik Classic",
+              "colorHex": "#065f46",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-prophecy-tarik.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "prophecy-tfue",
+          "label": "ULX Prophecy - Tfue",
+          "officialName": "Finalmouse ULX Prophecy - Tfue Classic",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "prophecy-tfue",
+              "label": "Tfue (Royal Purple)",
+              "officialName": "Finalmouse ULX Prophecy - Tfue Classic",
+              "colorHex": "#3b0764",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-prophecy-tfue.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "sakura",
+          "label": "ULX Sakura",
+          "officialName": "Finalmouse ULX Sakura Classic",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "sakura",
+              "label": "Sakura Pink",
+              "officialName": "Finalmouse ULX Sakura Classic",
+              "colorHex": "#f472b6",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-sakura.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "frostlord",
+          "label": "ULX Frostlord",
+          "officialName": "Finalmouse ULX Frostlord Classic",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "frostlord",
+              "label": "Frost White",
+              "officialName": "Finalmouse ULX Frostlord Classic",
+              "colorHex": "#e2e8f0",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-frostlord.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Transparent Blue Shell Pink Dot (Pre-binned)",
+      "sideSwitch": null,
+      "encoder": "TTC Gold Dustproof",
+      "weightGrams": 38,
+      "weightLabel": "38g",
+      "dimensionsMm": {
+        "length": 126,
+        "width": 59,
+        "height": 38.4
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "Carbon Fiber Composite (Solid Sides)",
+      "coating": "Competition UV Matte Top Coat",
+      "feet": "100% Virgin PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dual-MCU Wireless Receiver",
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "finalmouse-ulx-competition-medium",
+      "displayName": "Finalmouse ULX Competition Medium",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-raw-carbon.webp",
+      "variations": [
+        {
+          "id": "raw-carbon",
+          "label": "Raw Carbon",
+          "colorHex": "#18181b",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-raw-carbon.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "prophecy-clix",
+          "label": "Clix (White)",
+          "officialName": "Finalmouse ULX Prophecy - Clix Medium",
+          "colorHex": "#e4e4e7",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-prophecy-clix.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "prophecy-scream",
+          "label": "Scream (Crimson Red)",
+          "officialName": "Finalmouse ULX Prophecy - Scream Medium",
+          "colorHex": "#991b1b",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-prophecy-scream.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "prophecy-tarik",
+          "label": "Tarik (Emerald Green)",
+          "officialName": "Finalmouse ULX Prophecy - Tarik Medium",
+          "colorHex": "#065f46",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-prophecy-tarik.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "prophecy-tfue",
+          "label": "Tfue (Royal Purple)",
+          "officialName": "Finalmouse ULX Prophecy - Tfue Medium",
+          "colorHex": "#3b0764",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-prophecy-tfue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "sakura",
+          "label": "Sakura Pink",
+          "officialName": "Finalmouse ULX Sakura Medium",
+          "colorHex": "#f472b6",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-sakura.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "frostlord",
+          "label": "Frost White",
+          "officialName": "Finalmouse ULX Frostlord Medium",
+          "colorHex": "#e2e8f0",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-frostlord.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Raw Carbon",
+          "officialName": "Finalmouse ULX Competition Medium",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "raw-carbon",
+              "label": "Raw Carbon",
+              "colorHex": "#18181b",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-raw-carbon.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "prophecy-clix",
+          "label": "ULX Prophecy - Clix",
+          "officialName": "Finalmouse ULX Prophecy - Clix Medium",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "prophecy-clix",
+              "label": "Clix (White)",
+              "officialName": "Finalmouse ULX Prophecy - Clix Medium",
+              "colorHex": "#e4e4e7",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-prophecy-clix.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "prophecy-scream",
+          "label": "ULX Prophecy - Scream",
+          "officialName": "Finalmouse ULX Prophecy - Scream Medium",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "prophecy-scream",
+              "label": "Scream (Crimson Red)",
+              "officialName": "Finalmouse ULX Prophecy - Scream Medium",
+              "colorHex": "#991b1b",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-prophecy-scream.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "prophecy-tarik",
+          "label": "ULX Prophecy - Tarik",
+          "officialName": "Finalmouse ULX Prophecy - Tarik Medium",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "prophecy-tarik",
+              "label": "Tarik (Emerald Green)",
+              "officialName": "Finalmouse ULX Prophecy - Tarik Medium",
+              "colorHex": "#065f46",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-prophecy-tarik.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "prophecy-tfue",
+          "label": "ULX Prophecy - Tfue",
+          "officialName": "Finalmouse ULX Prophecy - Tfue Medium",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "prophecy-tfue",
+              "label": "Tfue (Royal Purple)",
+              "officialName": "Finalmouse ULX Prophecy - Tfue Medium",
+              "colorHex": "#3b0764",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-prophecy-tfue.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "sakura",
+          "label": "ULX Sakura",
+          "officialName": "Finalmouse ULX Sakura Medium",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "sakura",
+              "label": "Sakura Pink",
+              "officialName": "Finalmouse ULX Sakura Medium",
+              "colorHex": "#f472b6",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-sakura.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "frostlord",
+          "label": "ULX Frostlord",
+          "officialName": "Finalmouse ULX Frostlord Medium",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "frostlord",
+              "label": "Frost White",
+              "officialName": "Finalmouse ULX Frostlord Medium",
+              "colorHex": "#e2e8f0",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-frostlord.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Transparent Blue Shell Pink Dot (Pre-binned)",
+      "sideSwitch": null,
+      "encoder": "TTC Gold Dustproof",
+      "weightGrams": 36,
+      "weightLabel": "36g",
+      "dimensionsMm": {
+        "length": 121.3,
+        "width": 56.8,
+        "height": 37
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Carbon Fiber Composite (Solid Sides)",
+      "coating": "Competition UV Matte Top Coat",
+      "feet": "100% Virgin PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dual-MCU Wireless Receiver",
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "finalmouse-ulx-competition-small",
+      "displayName": "Finalmouse ULX Competition Small",
+      "brand": "Finalmouse",
+      "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-raw-carbon.webp",
+      "variations": [
+        {
+          "id": "raw-carbon",
+          "label": "Raw Carbon",
+          "colorHex": "#18181b",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-raw-carbon.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "prophecy-clix",
+          "label": "Clix (White)",
+          "officialName": "Finalmouse ULX Prophecy - Clix Small",
+          "colorHex": "#e4e4e7",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-prophecy-clix.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "prophecy-scream",
+          "label": "Scream (Crimson Red)",
+          "officialName": "Finalmouse ULX Prophecy - Scream Small",
+          "colorHex": "#991b1b",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-prophecy-scream.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "prophecy-tarik",
+          "label": "Tarik (Emerald Green)",
+          "officialName": "Finalmouse ULX Prophecy - Tarik Small",
+          "colorHex": "#065f46",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-prophecy-tarik.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "prophecy-tfue",
+          "label": "Tfue (Royal Purple)",
+          "officialName": "Finalmouse ULX Prophecy - Tfue Small",
+          "colorHex": "#3b0764",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-prophecy-tfue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "sakura",
+          "label": "Sakura Pink",
+          "officialName": "Finalmouse ULX Sakura Small",
+          "colorHex": "#f472b6",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-sakura.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "frostlord",
+          "label": "Frost White",
+          "officialName": "Finalmouse ULX Frostlord Small",
+          "colorHex": "#e2e8f0",
+          "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-frostlord.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Raw Carbon",
+          "officialName": "Finalmouse ULX Competition Small",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "raw-carbon",
+              "label": "Raw Carbon",
+              "colorHex": "#18181b",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-raw-carbon.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "prophecy-clix",
+          "label": "ULX Prophecy - Clix",
+          "officialName": "Finalmouse ULX Prophecy - Clix Small",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "prophecy-clix",
+              "label": "Clix (White)",
+              "officialName": "Finalmouse ULX Prophecy - Clix Small",
+              "colorHex": "#e4e4e7",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-prophecy-clix.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "prophecy-scream",
+          "label": "ULX Prophecy - Scream",
+          "officialName": "Finalmouse ULX Prophecy - Scream Small",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "prophecy-scream",
+              "label": "Scream (Crimson Red)",
+              "officialName": "Finalmouse ULX Prophecy - Scream Small",
+              "colorHex": "#991b1b",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-prophecy-scream.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "prophecy-tarik",
+          "label": "ULX Prophecy - Tarik",
+          "officialName": "Finalmouse ULX Prophecy - Tarik Small",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "prophecy-tarik",
+              "label": "Tarik (Emerald Green)",
+              "officialName": "Finalmouse ULX Prophecy - Tarik Small",
+              "colorHex": "#065f46",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-prophecy-tarik.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "prophecy-tfue",
+          "label": "ULX Prophecy - Tfue",
+          "officialName": "Finalmouse ULX Prophecy - Tfue Small",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "prophecy-tfue",
+              "label": "Tfue (Royal Purple)",
+              "officialName": "Finalmouse ULX Prophecy - Tfue Small",
+              "colorHex": "#3b0764",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-prophecy-tfue.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "sakura",
+          "label": "ULX Sakura",
+          "officialName": "Finalmouse ULX Sakura Small",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "sakura",
+              "label": "Sakura Pink",
+              "officialName": "Finalmouse ULX Sakura Small",
+              "colorHex": "#f472b6",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-sakura.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "frostlord",
+          "label": "ULX Frostlord",
+          "officialName": "Finalmouse ULX Frostlord Small",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "frostlord",
+              "label": "Frost White",
+              "officialName": "Finalmouse ULX Frostlord Small",
+              "colorHex": "#e2e8f0",
+              "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-frostlord.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Transparent Blue Shell Pink Dot (Pre-binned)",
+      "sideSwitch": null,
+      "encoder": "TTC Gold Dustproof",
+      "weightGrams": 33,
+      "weightLabel": "33g",
+      "dimensionsMm": {
+        "length": 115.6,
+        "width": 54.1,
+        "height": 35.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "Carbon Fiber Composite (Solid Sides)",
+      "coating": "Competition UV Matte Top Coat",
+      "feet": "100% Virgin PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dual-MCU Wireless Receiver",
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
       "id": "hitscan-hyperlight",
       "displayName": "HITSCAN Hyperlight",
       "brand": "HITSCAN",
@@ -34772,5 +36971,5 @@
       "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-14T11:33:48.171Z"
+  "updatedAt": "2026-12-14T13:48:06.177Z"
 }
