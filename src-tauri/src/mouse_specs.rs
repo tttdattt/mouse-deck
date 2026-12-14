@@ -521,6 +521,87 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "razer-pro-click-v2-vertical-edition",
     "razer-pro-click-mini",
     "razer-boomslang-20th-anniversary-edition",
+    // Pulsar
+    "pulsar-xlite-wired-2021",
+    "pulsar-xlite-wireless",
+    "pulsar-xlite-v2",
+    "pulsar-xlite-v2-mini",
+    "pulsar-xlite-v3-mini",
+    "pulsar-xlite-v3",
+    "pulsar-xlite-v3-large",
+    "pulsar-xlite-v3-es",
+    "pulsar-xlite-v3-wired",
+    "pulsar-xlite-v4-mini",
+    "pulsar-xlite-v4",
+    "pulsar-xlite-v4-large",
+    "pulsar-xlite-v4-es-mini",
+    "pulsar-xlite-v4-es",
+    "pulsar-xlite-crazylight-mini",
+    "pulsar-xlite-crazylight-medium",
+    "pulsar-x2",
+    "pulsar-x2-mini",
+    "pulsar-x2v2",
+    "pulsar-x2v2-mini",
+    "pulsar-x2-wired",
+    "pulsar-x2-v3-mini",
+    "pulsar-x2-v3",
+    "pulsar-x2-v3-es-mini",
+    "pulsar-x2-crazylight-mini",
+    "pulsar-x2-crazylight-medium",
+    "pulsar-x2-crazylight-2-mini",
+    "pulsar-x2-crazylight-2-medium",
+    "pulsar-x2h-mini",
+    "pulsar-x2h",
+    "pulsar-x2h-es",
+    "pulsar-x2h-wired",
+    "pulsar-x2h-v3-mini",
+    "pulsar-x2h-v3",
+    "pulsar-x2h-v3-es-mini",
+    "pulsar-x2h-v3-es",
+    "pulsar-x2h-crazylight-mini",
+    "pulsar-x2h-crazylight-medium",
+    "pulsar-x2a-mini",
+    "pulsar-x2a",
+    "pulsar-x2a-es",
+    "pulsar-x2a-wired",
+    "pulsar-x2a-v3-mini",
+    "pulsar-x2a-v3",
+    "pulsar-x2a-v3-es-mini",
+    "pulsar-x2n-crazylight-mini",
+    "pulsar-x2n-crazylight-medium",
+    "pulsar-x2n-crazylight-2-mini",
+    "pulsar-x2n-crazylight-2-medium",
+    "pulsar-lab-x2f",
+    "pulsar-lab-x2f-crazylight",
+    "pulsar-la-2-crazylight",
+    "pulsar-x3-mini",
+    "pulsar-x3",
+    "pulsar-x3-lhd",
+    "pulsar-x3-crazylight-mini",
+    "pulsar-x3-crazylight-medium",
+    "pulsar-x3-lhd-crazylight-mini",
+    "pulsar-x3-lhd-crazylight-medium",
+    "pulsar-x5",
+    "pulsar-feinmann-f01",
+    "pulsar-es-fs-1",
+    "pulsar-es-xlite",
+    "pulsar-tenz-signature-edition",
+    "pulsar-tenz-signature-edition-2-0-mini",
+    "pulsar-tenz-signature-edition-2-0",
+    "pulsar-zywoo-the-chosen-mouse-mini",
+    "pulsar-zywoo-the-chosen-mouse",
+    "pulsar-zywoo-the-chosen-mouse-gen-2-mini",
+    "pulsar-zywoo-the-chosen-mouse-gen-2",
+    "pulsar-zywoo-the-chosen-mouse-gen-3-mini",
+    "pulsar-zywoo-the-chosen-mouse-gen-3",
+    "pulsar-pro-series-jv-x",
+    "pulsar-pro-series-susanto-x",
+    "pulsar-pro-series-susanto-x-2-0",
+    "pulsar-pro-series-susanto-x-2-0-large",
+    "pulsar-pro-series-buzz-x",
+    "pulsar-pro-series-sta-x",
+    "pulsar-pro-series-jinggg-x",
+    "pulsar-pro-series-carpe-x",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -806,6 +887,134 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "razer-boomslang-20th-anniversary-edition" => {
             include_str!("../../specs/razer-boomslang-20th-anniversary-edition.json")
         }
+        "pulsar-xlite-wired-2021" => include_str!("../../specs/pulsar-xlite-wired-2021.json"),
+        "pulsar-xlite-wireless" => include_str!("../../specs/pulsar-xlite-wireless.json"),
+        "pulsar-xlite-v2" => include_str!("../../specs/pulsar-xlite-v2.json"),
+        "pulsar-xlite-v2-mini" => include_str!("../../specs/pulsar-xlite-v2-mini.json"),
+        "pulsar-xlite-v3-mini" => include_str!("../../specs/pulsar-xlite-v3-mini.json"),
+        "pulsar-xlite-v3" => include_str!("../../specs/pulsar-xlite-v3.json"),
+        "pulsar-xlite-v3-large" => include_str!("../../specs/pulsar-xlite-v3-large.json"),
+        "pulsar-xlite-v3-es" => include_str!("../../specs/pulsar-xlite-v3-es.json"),
+        "pulsar-xlite-v3-wired" => include_str!("../../specs/pulsar-xlite-v3-wired.json"),
+        "pulsar-xlite-v4-mini" => include_str!("../../specs/pulsar-xlite-v4-mini.json"),
+        "pulsar-xlite-v4" => include_str!("../../specs/pulsar-xlite-v4.json"),
+        "pulsar-xlite-v4-large" => include_str!("../../specs/pulsar-xlite-v4-large.json"),
+        "pulsar-xlite-v4-es-mini" => include_str!("../../specs/pulsar-xlite-v4-es-mini.json"),
+        "pulsar-xlite-v4-es" => include_str!("../../specs/pulsar-xlite-v4-es.json"),
+        "pulsar-xlite-crazylight-mini" => {
+            include_str!("../../specs/pulsar-xlite-crazylight-mini.json")
+        }
+        "pulsar-xlite-crazylight-medium" => {
+            include_str!("../../specs/pulsar-xlite-crazylight-medium.json")
+        }
+        "pulsar-x2" => include_str!("../../specs/pulsar-x2.json"),
+        "pulsar-x2-mini" => include_str!("../../specs/pulsar-x2-mini.json"),
+        "pulsar-x2v2" => include_str!("../../specs/pulsar-x2v2.json"),
+        "pulsar-x2v2-mini" => include_str!("../../specs/pulsar-x2v2-mini.json"),
+        "pulsar-x2-wired" => include_str!("../../specs/pulsar-x2-wired.json"),
+        "pulsar-x2-v3-mini" => include_str!("../../specs/pulsar-x2-v3-mini.json"),
+        "pulsar-x2-v3" => include_str!("../../specs/pulsar-x2-v3.json"),
+        "pulsar-x2-v3-es-mini" => include_str!("../../specs/pulsar-x2-v3-es-mini.json"),
+        "pulsar-x2-crazylight-mini" => include_str!("../../specs/pulsar-x2-crazylight-mini.json"),
+        "pulsar-x2-crazylight-medium" => {
+            include_str!("../../specs/pulsar-x2-crazylight-medium.json")
+        }
+        "pulsar-x2-crazylight-2-mini" => {
+            include_str!("../../specs/pulsar-x2-crazylight-2-mini.json")
+        }
+        "pulsar-x2-crazylight-2-medium" => {
+            include_str!("../../specs/pulsar-x2-crazylight-2-medium.json")
+        }
+        "pulsar-x2h-mini" => include_str!("../../specs/pulsar-x2h-mini.json"),
+        "pulsar-x2h" => include_str!("../../specs/pulsar-x2h.json"),
+        "pulsar-x2h-es" => include_str!("../../specs/pulsar-x2h-es.json"),
+        "pulsar-x2h-wired" => include_str!("../../specs/pulsar-x2h-wired.json"),
+        "pulsar-x2h-v3-mini" => include_str!("../../specs/pulsar-x2h-v3-mini.json"),
+        "pulsar-x2h-v3" => include_str!("../../specs/pulsar-x2h-v3.json"),
+        "pulsar-x2h-v3-es-mini" => include_str!("../../specs/pulsar-x2h-v3-es-mini.json"),
+        "pulsar-x2h-v3-es" => include_str!("../../specs/pulsar-x2h-v3-es.json"),
+        "pulsar-x2h-crazylight-mini" => include_str!("../../specs/pulsar-x2h-crazylight-mini.json"),
+        "pulsar-x2h-crazylight-medium" => {
+            include_str!("../../specs/pulsar-x2h-crazylight-medium.json")
+        }
+        "pulsar-x2a-mini" => include_str!("../../specs/pulsar-x2a-mini.json"),
+        "pulsar-x2a" => include_str!("../../specs/pulsar-x2a.json"),
+        "pulsar-x2a-es" => include_str!("../../specs/pulsar-x2a-es.json"),
+        "pulsar-x2a-wired" => include_str!("../../specs/pulsar-x2a-wired.json"),
+        "pulsar-x2a-v3-mini" => include_str!("../../specs/pulsar-x2a-v3-mini.json"),
+        "pulsar-x2a-v3" => include_str!("../../specs/pulsar-x2a-v3.json"),
+        "pulsar-x2a-v3-es-mini" => include_str!("../../specs/pulsar-x2a-v3-es-mini.json"),
+        "pulsar-x2n-crazylight-mini" => include_str!("../../specs/pulsar-x2n-crazylight-mini.json"),
+        "pulsar-x2n-crazylight-medium" => {
+            include_str!("../../specs/pulsar-x2n-crazylight-medium.json")
+        }
+        "pulsar-x2n-crazylight-2-mini" => {
+            include_str!("../../specs/pulsar-x2n-crazylight-2-mini.json")
+        }
+        "pulsar-x2n-crazylight-2-medium" => {
+            include_str!("../../specs/pulsar-x2n-crazylight-2-medium.json")
+        }
+        "pulsar-lab-x2f" => include_str!("../../specs/pulsar-lab-x2f.json"),
+        "pulsar-lab-x2f-crazylight" => include_str!("../../specs/pulsar-lab-x2f-crazylight.json"),
+        "pulsar-la-2-crazylight" => include_str!("../../specs/pulsar-la-2-crazylight.json"),
+        "pulsar-x3-mini" => include_str!("../../specs/pulsar-x3-mini.json"),
+        "pulsar-x3" => include_str!("../../specs/pulsar-x3.json"),
+        "pulsar-x3-lhd" => include_str!("../../specs/pulsar-x3-lhd.json"),
+        "pulsar-x3-crazylight-mini" => include_str!("../../specs/pulsar-x3-crazylight-mini.json"),
+        "pulsar-x3-crazylight-medium" => {
+            include_str!("../../specs/pulsar-x3-crazylight-medium.json")
+        }
+        "pulsar-x3-lhd-crazylight-mini" => {
+            include_str!("../../specs/pulsar-x3-lhd-crazylight-mini.json")
+        }
+        "pulsar-x3-lhd-crazylight-medium" => {
+            include_str!("../../specs/pulsar-x3-lhd-crazylight-medium.json")
+        }
+        "pulsar-x5" => include_str!("../../specs/pulsar-x5.json"),
+        "pulsar-feinmann-f01" => include_str!("../../specs/pulsar-feinmann-f01.json"),
+        "pulsar-es-fs-1" => include_str!("../../specs/pulsar-es-fs-1.json"),
+        "pulsar-es-xlite" => include_str!("../../specs/pulsar-es-xlite.json"),
+        "pulsar-tenz-signature-edition" => {
+            include_str!("../../specs/pulsar-tenz-signature-edition.json")
+        }
+        "pulsar-tenz-signature-edition-2-0-mini" => {
+            include_str!("../../specs/pulsar-tenz-signature-edition-2-0-mini.json")
+        }
+        "pulsar-tenz-signature-edition-2-0" => {
+            include_str!("../../specs/pulsar-tenz-signature-edition-2-0.json")
+        }
+        "pulsar-zywoo-the-chosen-mouse-mini" => {
+            include_str!("../../specs/pulsar-zywoo-the-chosen-mouse-mini.json")
+        }
+        "pulsar-zywoo-the-chosen-mouse" => {
+            include_str!("../../specs/pulsar-zywoo-the-chosen-mouse.json")
+        }
+        "pulsar-zywoo-the-chosen-mouse-gen-2-mini" => {
+            include_str!("../../specs/pulsar-zywoo-the-chosen-mouse-gen-2-mini.json")
+        }
+        "pulsar-zywoo-the-chosen-mouse-gen-2" => {
+            include_str!("../../specs/pulsar-zywoo-the-chosen-mouse-gen-2.json")
+        }
+        "pulsar-zywoo-the-chosen-mouse-gen-3-mini" => {
+            include_str!("../../specs/pulsar-zywoo-the-chosen-mouse-gen-3-mini.json")
+        }
+        "pulsar-zywoo-the-chosen-mouse-gen-3" => {
+            include_str!("../../specs/pulsar-zywoo-the-chosen-mouse-gen-3.json")
+        }
+        "pulsar-pro-series-jv-x" => include_str!("../../specs/pulsar-pro-series-jv-x.json"),
+        "pulsar-pro-series-susanto-x" => {
+            include_str!("../../specs/pulsar-pro-series-susanto-x.json")
+        }
+        "pulsar-pro-series-susanto-x-2-0" => {
+            include_str!("../../specs/pulsar-pro-series-susanto-x-2-0.json")
+        }
+        "pulsar-pro-series-susanto-x-2-0-large" => {
+            include_str!("../../specs/pulsar-pro-series-susanto-x-2-0-large.json")
+        }
+        "pulsar-pro-series-buzz-x" => include_str!("../../specs/pulsar-pro-series-buzz-x.json"),
+        "pulsar-pro-series-sta-x" => include_str!("../../specs/pulsar-pro-series-sta-x.json"),
+        "pulsar-pro-series-jinggg-x" => include_str!("../../specs/pulsar-pro-series-jinggg-x.json"),
+        "pulsar-pro-series-carpe-x" => include_str!("../../specs/pulsar-pro-series-carpe-x.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -873,6 +1082,10 @@ impl MouseSpec {
             "Ninjutso"
         } else if self.device_kind.starts_with("logitech-") {
             "Logitech G"
+        } else if self.device_kind.starts_with("razer-") {
+            "Razer"
+        } else if self.device_kind.starts_with("pulsar-") {
+            "Pulsar"
         } else {
             "LAMZU"
         }
@@ -1268,6 +1481,26 @@ mod tests {
         assert_eq!(razer_basilisk_v4.brand_name(), "Razer");
         assert!(razer_basilisk_v4.supports_bluetooth);
         assert!(razer_basilisk_v4.matches_bluetooth_device_name("Basilisk V4 Pro"));
+        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 328);
+
+        let pulsar_xlite_wired = builtin_spec("pulsar-xlite-wired-2021");
+        assert_eq!(pulsar_xlite_wired.brand_name(), "Pulsar");
+        assert!(pulsar_xlite_wired.is_wired_only());
+        assert_eq!(pulsar_xlite_wired.battery_capacity_mah, 0);
+
+        let pulsar_x2_wired = builtin_spec("pulsar-x2-wired");
+        assert_eq!(pulsar_x2_wired.brand_name(), "Pulsar");
+        assert!(pulsar_x2_wired.is_wired_only());
+        assert_eq!(pulsar_x2_wired.battery_capacity_mah, 0);
+
+        let pulsar_x5 = builtin_spec("pulsar-x5");
+        assert_eq!(pulsar_x5.brand_name(), "Pulsar");
+        assert!(!pulsar_x5.is_wired_only());
+        assert!(pulsar_x5.supports_bluetooth);
+        assert!(pulsar_x5.matches_bluetooth_device_name("Pulsar X5"));
+        assert_eq!(pulsar_x5.max_dpi, 42000);
+        assert_eq!(pulsar_x5.max_polling_hz_wireless, 8000);
+        assert_eq!(pulsar_x5.max_polling_hz_wired, 8000);
     }
 
     #[test]
