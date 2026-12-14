@@ -11255,6 +11255,274 @@
       "bmsCalibrationTier": "spec_baseline"
     },
     {
+      "id": "hitscan-hyperlight",
+      "displayName": "HITSCAN Hyperlight",
+      "brand": "HITSCAN",
+      "imageUrl": "/mouse-images/hitscan-hyperlight-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1A1A1A",
+          "imageUrl": "/mouse-images/hitscan-hyperlight-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#F5F5F7",
+          "imageUrl": "/mouse-images/hitscan-hyperlight-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "printstream",
+          "label": "PRINTSTREAM EDITION",
+          "officialName": "HYPERLIGHT PRINTSTREAM EDITION",
+          "colorHex": "#F2F2F2",
+          "imageUrl": "/mouse-images/hitscan-hyperlight-printstream.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1A1A1A",
+              "imageUrl": "/mouse-images/hitscan-hyperlight-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#F5F5F7",
+              "imageUrl": "/mouse-images/hitscan-hyperlight-white.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "printstream",
+          "label": "PRINTSTREAM EDITION",
+          "officialName": "HYPERLIGHT PRINTSTREAM EDITION",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "printstream",
+              "label": "PRINTSTREAM EDITION",
+              "officialName": "HYPERLIGHT PRINTSTREAM EDITION",
+              "colorHex": "#F2F2F2",
+              "imageUrl": "/mouse-images/hitscan-hyperlight-printstream.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical (D2FP-FN2)",
+      "sideSwitch": "TTC Mechanical",
+      "encoder": "TTC Gold Dustproof",
+      "weightGrams": 39,
+      "weightLabel": "39g (±1g)",
+      "dimensionsMm": {
+        "length": 118,
+        "width": 61,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte Coating",
+      "feet": "100% Pure PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle (8K Optional)",
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 75,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "hitscan-hyperlight-n",
+      "displayName": "HITSCAN Hyperlight N",
+      "brand": "HITSCAN",
+      "imageUrl": "/mouse-images/hitscan-hyperlight-n-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1A1A1A",
+          "imageUrl": "/mouse-images/hitscan-hyperlight-n-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#F5F5F7",
+          "imageUrl": "/mouse-images/hitscan-hyperlight-n-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1A1A1A",
+              "imageUrl": "/mouse-images/hitscan-hyperlight-n-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#F5F5F7",
+              "imageUrl": "/mouse-images/hitscan-hyperlight-n-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Custom Huano SPDT Mechanical",
+      "sideSwitch": "TTC Mechanical",
+      "encoder": "TTC Gold Dustproof",
+      "weightGrams": 37,
+      "weightLabel": "37g (±1g)",
+      "dimensionsMm": {
+        "length": 121,
+        "width": 63,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": null,
+      "feet": "100% Pure PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 200,
+      "officialMaxHours1000Hz": 100,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "hitscan-hyperlight-x",
+      "displayName": "HITSCAN Hyperlight X",
+      "brand": "HITSCAN",
+      "imageUrl": "/mouse-images/hitscan-hyperlight-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1A1A1A",
+          "imageUrl": "/mouse-images/hitscan-hyperlight-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#F5F5F7",
+          "imageUrl": "/mouse-images/hitscan-hyperlight-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1A1A1A",
+              "imageUrl": "/mouse-images/hitscan-hyperlight-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#F5F5F7",
+              "imageUrl": "/mouse-images/hitscan-hyperlight-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "Nordic nRF54L15",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Custom Huano SPDT Mechanical",
+      "sideSwitch": "TTC Mechanical",
+      "encoder": "TTC Gold Dustproof",
+      "weightGrams": 38,
+      "weightLabel": "38g (±1g)",
+      "dimensionsMm": {
+        "length": 118,
+        "width": 61,
+        "height": 38
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Dry Matte Coating",
+      "feet": "100% Pure PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 200,
+      "officialMaxHours1000Hz": 100,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
       "id": "lamzu-atlantis-mini-bk",
       "displayName": "LAMZU Atlantis Mini",
       "brand": "LAMZU",
@@ -18619,5 +18887,5 @@
       "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-14T02:09:55.534Z"
+  "updatedAt": "2026-12-14T02:39:01.744Z"
 }

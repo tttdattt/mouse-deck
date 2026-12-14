@@ -30,6 +30,7 @@ BRANDS = [
     ('endgamegear', 'endgame-gear.webp'),
     ('atk', 'atk.webp'),
     ('vxe', 'vxe.webp'),
+    ('hitscan', 'hitscan.svg'),
 ]
 
 

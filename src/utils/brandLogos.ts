@@ -30,6 +30,10 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     full: '/brand-logos/vxe.webp',
     wordmark: '/brand-logos/vxe-wordmark.webp',
   },
+  hitscan: {
+    full: '/brand-logos/hitscan.svg',
+    wordmark: '/brand-logos/hitscan-wordmark.svg',
+  },
 };
 
 export function toBrandSlug(brand: string | null | undefined): string {

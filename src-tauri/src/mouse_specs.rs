@@ -434,6 +434,10 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "vxe-x3",
     "vxe-x3-pro",
     "vxe-x3-turbo",
+    // HITSCAN
+    "hitscan-hyperlight",
+    "hitscan-hyperlight-x",
+    "hitscan-hyperlight-n",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -607,6 +611,9 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "vxe-x3" => include_str!("../../specs/vxe-x3.json"),
         "vxe-x3-pro" => include_str!("../../specs/vxe-x3-pro.json"),
         "vxe-x3-turbo" => include_str!("../../specs/vxe-x3-turbo.json"),
+        "hitscan-hyperlight" => include_str!("../../specs/hitscan-hyperlight.json"),
+        "hitscan-hyperlight-x" => include_str!("../../specs/hitscan-hyperlight-x.json"),
+        "hitscan-hyperlight-n" => include_str!("../../specs/hitscan-hyperlight-n.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -974,6 +981,19 @@ mod tests {
 
         let egg_op1_8k = builtin_spec("egg-op1-8k");
         assert!(egg_op1_8k.is_wired_only());
+
+        let hitscan_hl = builtin_spec("hitscan-hyperlight");
+        assert_eq!(hitscan_hl.brand_name(), "HITSCAN");
+        assert_eq!(hitscan_hl.max_dpi, 26000);
+        assert!(!hitscan_hl.is_wired_only());
+
+        let hitscan_hl_x = builtin_spec("hitscan-hyperlight-x");
+        assert_eq!(hitscan_hl_x.max_dpi, 30000);
+        assert_eq!(hitscan_hl_x.battery_capacity_mah, 200);
+
+        let hitscan_hl_n = builtin_spec("hitscan-hyperlight-n");
+        assert_eq!(hitscan_hl_n.weight_grams, Some(37.0));
+        assert_eq!(hitscan_hl_n.dimensions_mm.as_ref().map(|d| d.length), Some(121.0));
     }
 
     #[test]
