@@ -423,7 +423,7 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </AnimatePresence>
 
-          {/* アプリ更新あり時のみ表示する控えめなオレンジピルボタン */}
+          {/* アプリ更新あり時のみ表示するシャープなテキスト＋下線ボタン */}
           <AnimatePresence initial={false}>
             {hasUpdateAvailable && (
               <motion.button
@@ -435,12 +435,8 @@ export const Header: React.FC<HeaderProps> = ({
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                 onClick={() => onOpenUpdateModal?.()}
-                className="inline-flex items-center gap-1.5 bg-[#FF5500]/15 border border-[#FF5500]/40 text-[#FF5500] hover:bg-[#FF5500]/25 text-[11px] font-sans font-medium px-2.5 py-1 rounded-full transition-colors duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+                className="inline-flex items-center text-[#FF5500] hover:text-[#ff7029] text-[11px] font-sans font-medium pb-[2px] border-b border-[#FF5500]/75 hover:border-[#FF5500] transition-colors duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:border-[#FF5500]"
               >
-                <span
-                  className="w-1.5 h-1.5 rounded-full bg-[#FF5500] shrink-0"
-                  aria-hidden="true"
-                />
                 <span>{t.header.updateAvailable}</span>
               </motion.button>
             )}

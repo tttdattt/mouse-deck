@@ -11,10 +11,10 @@ const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export type AnnouncementFilter = 'all' | AnnouncementCategory;
 
 const FILTER_OPTIONS: AnnouncementFilter[] = [
-  'all',
+  'changelog',
   'upcoming_update',
   'upcoming_device',
-  'changelog',
+  'all',
 ];
 
 export function isSafeHttpUrl(url: string | null | undefined): url is string {
@@ -49,27 +49,11 @@ export function getAnnouncementCategoryStyle(
 ): string {
   switch (category) {
     case 'upcoming_update':
-      return 'border-[#FF5500]/50 bg-[#FF5500]/[0.06] text-[#FF5500]';
+      return 'text-[#FF5500] font-medium';
     case 'upcoming_device':
-      return 'border-sky-400/45 bg-sky-500/[0.06] text-sky-300';
+      return 'text-sky-400 font-medium';
     case 'changelog':
-      return isLatest
-        ? 'border-emerald-400/45 bg-emerald-500/[0.06] text-emerald-300'
-        : 'border-white/[0.16] bg-white/[0.03] text-[#9A9AA4]';
-  }
-}
-
-export function getAnnouncementCategoryDotColor(
-  category: AnnouncementCategory,
-  isLatest: boolean = true
-): string {
-  switch (category) {
-    case 'upcoming_update':
-      return 'bg-[#FF5500]';
-    case 'upcoming_device':
-      return 'bg-sky-300';
-    case 'changelog':
-      return isLatest ? 'bg-emerald-300' : 'bg-[#71717A]';
+      return isLatest ? 'text-emerald-400 font-semibold' : 'text-[#71717A] font-medium';
   }
 }
 
@@ -77,21 +61,16 @@ export const AnnouncementCategoryBadge: React.FC<{
   category: AnnouncementCategory;
   label: string;
   isLatest?: boolean;
-}> = ({ category, label, isLatest = true }) => {
-  const dotClass = getAnnouncementCategoryDotColor(category, isLatest);
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-[3px] rounded-full border text-[10px] font-mono tracking-[0.04em] leading-none shrink-0 whitespace-nowrap ${getAnnouncementCategoryStyle(
-        category,
-        isLatest
-      )}`}
-    >
-      <span className={`w-1 h-1 rounded-full shrink-0 opacity-85 ${dotClass}`} aria-hidden="true" />
-      <span>{label}</span>
-      <span className={`w-1 h-1 rounded-full shrink-0 opacity-85 ${dotClass}`} aria-hidden="true" />
-    </span>
-  );
-};
+}> = ({ category, label, isLatest = true }) => (
+  <span
+    className={`inline-block min-w-[36px] text-[11px] font-mono tracking-[0.04em] leading-none shrink-0 whitespace-nowrap ${getAnnouncementCategoryStyle(
+      category,
+      isLatest
+    )}`}
+  >
+    {label}
+  </span>
+);
 
 export const AnnouncementPinBadge: React.FC<{ title?: string }> = ({ title }) => (
   <span
