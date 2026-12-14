@@ -4,6 +4,11 @@ import { X } from 'lucide-react';
 import { ColorPresetItem, MouseDimensionsMm } from '../types/mouse';
 import { Language, useI18n } from '../i18n';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
+import {
+  DeviceEditionItem,
+  buildEditionsFromVariations,
+  normalizeEditions,
+} from '../utils/expandDevices';
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -197,6 +202,114 @@ export function findMatchingVariationId(
   }
 
   return bestAllMatch?.id ?? bestPartialMatch?.id ?? null;
+}
+
+/**
+ * Given a user search query and a device's 2-tier `editions`, return the matched
+ * `{ editionId, colorId }` when the query specifically matches an edition or color
+ * (by `label` or `officialName`), or `{ editionId: null, colorId: null }` if the
+ * query only matched the device's base metadata (model/brand/sensor).
+ */
+export function findMatchingEditionAndColor(
+  query: string,
+  editions: DeviceEditionItem[] | null | undefined,
+  baseHaystack?: string
+): { editionId: string | null; colorId: string | null } {
+  if (!editions || editions.length === 0) {
+    return { editionId: null, colorId: null };
+  }
+  const tokens = query
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (tokens.length === 0) {
+    return { editionId: null, colorId: null };
+  }
+
+  const baseLower = (baseHaystack ?? '').toLowerCase();
+  const specificTokens = baseLower
+    ? tokens.filter((tok) => !baseLower.includes(tok))
+    : tokens;
+
+  if (specificTokens.length === 0) {
+    return { editionId: null, colorId: null };
+  }
+
+  interface ScoredCandidate {
+    editionId: string;
+    colorId: string | null;
+    allSpecific: boolean;
+    specificMatches: number;
+    totalMatches: number;
+    colorSpecificMatches: number;
+    editionSpecificMatches: number;
+  }
+
+  let best: ScoredCandidate | null = null;
+
+  const isBetter = (cand: ScoredCandidate, current: ScoredCandidate | null): boolean => {
+    if (!current) return true;
+    if (cand.allSpecific !== current.allSpecific) return cand.allSpecific;
+    if (cand.specificMatches !== current.specificMatches) {
+      return cand.specificMatches > current.specificMatches;
+    }
+    if (cand.totalMatches !== current.totalMatches) {
+      return cand.totalMatches > current.totalMatches;
+    }
+    if (cand.colorSpecificMatches !== current.colorSpecificMatches) {
+      return cand.colorSpecificMatches > current.colorSpecificMatches;
+    }
+    if (cand.editionSpecificMatches !== current.editionSpecificMatches) {
+      return cand.editionSpecificMatches > current.editionSpecificMatches;
+    }
+    return false;
+  };
+
+  for (const ed of editions) {
+    const edText = `${ed.label} ${ed.officialName ?? ''} ${ed.id}`.toLowerCase();
+    const edSpecificMatches = specificTokens.filter((tok) => edText.includes(tok)).length;
+
+    if (ed.colors.length === 0) {
+      if (edSpecificMatches === 0) continue;
+      const cand: ScoredCandidate = {
+        editionId: ed.id,
+        colorId: null,
+        allSpecific: edSpecificMatches === specificTokens.length,
+        specificMatches: edSpecificMatches,
+        totalMatches: tokens.filter((tok) => edText.includes(tok)).length,
+        colorSpecificMatches: 0,
+        editionSpecificMatches: edSpecificMatches,
+      };
+      if (isBetter(cand, best)) best = cand;
+      continue;
+    }
+
+    for (const color of ed.colors) {
+      const colorText = `${color.label} ${color.officialName ?? ''} ${color.id}`.toLowerCase();
+      const combined = `${edText} ${colorText}`;
+      const specificMatches = specificTokens.filter((tok) => combined.includes(tok)).length;
+      if (specificMatches === 0) continue;
+
+      const colorSpecificMatches = specificTokens.filter((tok) => colorText.includes(tok)).length;
+      const totalMatches = tokens.filter((tok) => combined.includes(tok)).length;
+
+      const cand: ScoredCandidate = {
+        editionId: ed.id,
+        colorId: colorSpecificMatches > 0 ? color.id : ed.colors[0]?.id ?? color.id,
+        allSpecific: specificMatches === specificTokens.length,
+        specificMatches,
+        totalMatches,
+        colorSpecificMatches,
+        editionSpecificMatches: edSpecificMatches,
+      };
+      if (isBetter(cand, best)) best = cand;
+    }
+  }
+
+  return best
+    ? { editionId: best.editionId, colorId: best.colorId }
+    : { editionId: null, colorId: null };
 }
 
 function formatConnectivityValue(
@@ -540,10 +653,32 @@ export interface DeviceSpecsModalProps {
   imageUrl?: string | null;
   bmsCalibrationTier?: 'empirical' | 'spec_baseline' | string | null;
   spec: HardwareSpecData | null | undefined;
+  editions?: DeviceEditionItem[] | null;
   variations?: ColorPresetItem[] | null;
   isEdition?: boolean;
+  initialEditionId?: string | null;
   initialVariationId?: string | null;
   onClose: () => void;
+}
+
+function reorderColorsForDefault(
+  colors: ColorPresetItem[],
+  baseImage: string | null,
+  effectiveEdition: string | null
+): ColorPresetItem[] {
+  if (colors.length <= 1) return colors;
+  let defaultIdx = -1;
+  if (baseImage) {
+    defaultIdx = colors.findIndex((c) => c.imageUrl === baseImage);
+  }
+  if (defaultIdx === -1 && effectiveEdition) {
+    const target = effectiveEdition.toLowerCase();
+    defaultIdx = colors.findIndex((c) => c.label.trim().toLowerCase() === target);
+  }
+  if (defaultIdx > 0) {
+    return [colors[defaultIdx], ...colors.slice(0, defaultIdx), ...colors.slice(defaultIdx + 1)];
+  }
+  return colors;
 }
 
 export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
@@ -553,78 +688,184 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
   editionLabel,
   imageUrl,
   spec,
+  editions,
   variations,
-  isEdition,
+  initialEditionId,
   initialVariationId,
   onClose,
 }) => {
   const { t } = useI18n();
   const [imgFailed, setImgFailed] = useState(false);
-  const [selectedVariationId, setSelectedVariationId] = useState<string | null>(null);
+  const [selectedEditionId, setSelectedEditionId] = useState<string | null>(null);
+  const [selectedColorId, setSelectedColorId] = useState<string | null>(null);
 
   const effectiveBrand = nonEmpty(brand) ?? nonEmpty(spec?.brand);
   const effectiveEdition = nonEmpty(editionLabel) ?? nonEmpty(spec?.editionLabel);
   const baseImage = nonEmpty(imageUrl) ?? nonEmpty(spec?.imageUrl);
 
-  const validVariations = useMemo(() => {
-    const filtered = Array.isArray(variations)
-      ? variations.filter((v) => v && v.id && v.label)
-      : [];
-    if (filtered.length <= 1) return filtered;
+  const orderedEditions = useMemo<DeviceEditionItem[]>(() => {
+    const normalized =
+      normalizeEditions(editions) ?? buildEditionsFromVariations(variations, displayName) ?? [];
+    if (normalized.length === 0) return [];
 
-    let defaultIdx = -1;
+    // Identify default edition (prefer standard edition containing default photo)
+    let defaultEdIdx = -1;
     if (baseImage) {
-      defaultIdx = filtered.findIndex((v) => v.imageUrl === baseImage);
+      defaultEdIdx = normalized.findIndex(
+        (ed) => !ed.isCollab && ed.colors.some((c) => c.imageUrl === baseImage)
+      );
+      if (defaultEdIdx === -1) {
+        defaultEdIdx = normalized.findIndex((ed) => ed.colors.some((c) => c.imageUrl === baseImage));
+      }
     }
-    if (defaultIdx === -1 && effectiveEdition) {
+    if (defaultEdIdx === -1) {
+      defaultEdIdx = normalized.findIndex((ed) => !ed.isCollab);
+    }
+    if (defaultEdIdx === -1 && effectiveEdition) {
       const target = effectiveEdition.toLowerCase();
-      defaultIdx = filtered.findIndex((v) => v.label.trim().toLowerCase() === target);
+      defaultEdIdx = normalized.findIndex(
+        (ed) =>
+          ed.label.trim().toLowerCase() === target ||
+          (ed.officialName?.trim().toLowerCase() ?? '') === target
+      );
     }
+    if (defaultEdIdx === -1) defaultEdIdx = 0;
 
-    if (defaultIdx > 0) {
-      return [
-        filtered[defaultIdx],
-        ...filtered.slice(0, defaultIdx),
-        ...filtered.slice(defaultIdx + 1),
-      ];
-    }
-    return filtered;
-  }, [variations, baseImage, effectiveEdition]);
+    const reordered =
+      defaultEdIdx > 0
+        ? [
+            normalized[defaultEdIdx],
+            ...normalized.slice(0, defaultEdIdx),
+            ...normalized.slice(defaultEdIdx + 1),
+          ]
+        : normalized;
 
-  const defaultVariationId = validVariations[0]?.id ?? null;
+    return reordered.map((ed, idx) => ({
+      ...ed,
+      colors:
+        idx === 0
+          ? reorderColorsForDefault(ed.colors, baseImage, effectiveEdition)
+          : reorderColorsForDefault(ed.colors, baseImage, null),
+    }));
+  }, [editions, variations, displayName, baseImage, effectiveEdition]);
 
-  // Initialize selected variation when modal opens or device changes
+  // Initialize selected edition & color when modal opens or target device changes
   useEffect(() => {
     if (!open) return;
-    if (validVariations.length > 0) {
-      const matchedByInitial =
-        initialVariationId && validVariations.some((v) => v.id === initialVariationId)
+    if (orderedEditions.length > 0) {
+      let targetEdition: DeviceEditionItem | null = null;
+      if (initialEditionId) {
+        targetEdition = orderedEditions.find((ed) => ed.id === initialEditionId) ?? null;
+      }
+      if (!targetEdition && initialVariationId) {
+        targetEdition =
+          orderedEditions.find((ed) => ed.colors.some((c) => c.id === initialVariationId)) ?? null;
+      }
+      if (!targetEdition) {
+        targetEdition = orderedEditions[0];
+      }
+
+      const matchedColor =
+        initialVariationId && targetEdition.colors.some((c) => c.id === initialVariationId)
           ? initialVariationId
-          : null;
-      setSelectedVariationId(matchedByInitial ?? defaultVariationId);
+          : targetEdition.colors[0]?.id ?? null;
+
+      setSelectedEditionId(targetEdition.id);
+      setSelectedColorId(matchedColor);
     } else {
-      setSelectedVariationId(null);
+      setSelectedEditionId(null);
+      setSelectedColorId(null);
     }
     setImgFailed(false);
-  }, [open, displayName, baseImage, initialVariationId, validVariations, defaultVariationId]);
+  }, [open, displayName, baseImage, initialEditionId, initialVariationId, orderedEditions]);
 
-  const selectedVariation = useMemo(
-    () =>
-      selectedVariationId
-        ? validVariations.find((v) => v.id === selectedVariationId) ?? null
-        : null,
-    [selectedVariationId, validVariations]
-  );
+  const selectedEdition = useMemo(() => {
+    if (orderedEditions.length === 0) return null;
+    if (selectedEditionId) {
+      const found = orderedEditions.find((ed) => ed.id === selectedEditionId);
+      if (found) return found;
+    }
+    return orderedEditions[0] ?? null;
+  }, [selectedEditionId, orderedEditions]);
 
-  const activeImage = nonEmpty(selectedVariation?.imageUrl) ?? baseImage;
-  const activeVariationLabel = selectedVariation?.label ?? null;
-  const activeOfficialName = nonEmpty(selectedVariation?.officialName);
+  const selectedColor = useMemo(() => {
+    if (!selectedEdition || selectedEdition.colors.length === 0) return null;
+    if (selectedColorId) {
+      const found = selectedEdition.colors.find((c) => c.id === selectedColorId);
+      if (found) return found;
+    }
+    return selectedEdition.colors[0] ?? null;
+  }, [selectedEdition, selectedColorId]);
+
+  const activeImage = nonEmpty(selectedColor?.imageUrl) ?? baseImage;
+
+  const activeOfficialName = useMemo(() => {
+    const colorOfficial = nonEmpty(selectedColor?.officialName);
+    const colorLabelLower = selectedColor?.label.trim().toLowerCase() ?? '';
+    const editionOfficial = nonEmpty(selectedEdition?.officialName);
+
+    if (colorOfficial && colorOfficial.toLowerCase() !== colorLabelLower) {
+      return colorOfficial;
+    }
+    if (editionOfficial) {
+      return editionOfficial;
+    }
+    if (selectedEdition?.isCollab && colorOfficial) {
+      return colorOfficial;
+    }
+    return null;
+  }, [selectedColor, selectedEdition]);
+
   const activeDisplayName = activeOfficialName ?? displayName;
-  const activeImageAlt = activeOfficialName
-    ? activeOfficialName
-    : activeVariationLabel
-      ? `${displayName} — ${activeVariationLabel}`
-      : displayName;
+  const showEditionTier = orderedEditions.length >= 2;
+  const showColorTier = Boolean(selectedEdition && selectedEdition.colors.length >= 2);
+
+  const headerSubLabel = useMemo(() => {
+    if (showColorTier && selectedColor) {
+      return selectedColor.label;
+    }
+    if (selectedEdition && !activeOfficialName && selectedColor) {
+      return selectedColor.label;
+    }
+    if (
+      selectedEdition &&
+      selectedEdition.isCollab &&
+      selectedColor &&
+      !activeDisplayName.toLowerCase().includes(selectedColor.label.trim().toLowerCase()) &&
+      selectedColor.label.trim().toLowerCase() !== selectedEdition.label.trim().toLowerCase()
+    ) {
+      return selectedColor.label;
+    }
+    if (!selectedEdition && effectiveEdition && !displayName.includes(effectiveEdition)) {
+      return effectiveEdition;
+    }
+    return null;
+  }, [
+    showColorTier,
+    selectedColor,
+    selectedEdition,
+    activeOfficialName,
+    activeDisplayName,
+    effectiveEdition,
+    displayName,
+  ]);
+
+  const specRowEditionLabel = useMemo(() => {
+    if (selectedEdition?.isCollab) {
+      if (selectedEdition.colors.length >= 2 && selectedColor) {
+        return `${selectedEdition.label} / ${selectedColor.label}`;
+      }
+      return selectedEdition.label;
+    }
+    if (selectedColor) {
+      return selectedColor.label;
+    }
+    return effectiveEdition;
+  }, [selectedEdition, selectedColor, effectiveEdition]);
+
+  const activeImageAlt = headerSubLabel
+    ? `${activeDisplayName} — ${headerSubLabel}`
+    : activeDisplayName;
 
   useEffect(() => {
     setImgFailed(false);
@@ -640,16 +881,6 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose]);
-
-  const isEditionVariations =
-    typeof isEdition === 'boolean'
-      ? isEdition
-      : validVariations.length > 0 &&
-        validVariations.every((v) => Boolean(nonEmpty(v.officialName)));
-
-  const showHeaderSubLabel =
-    !activeOfficialName &&
-    Boolean(activeVariationLabel || (effectiveEdition && !displayName.includes(effectiveEdition)));
 
   return (
     <AnimatePresence>
@@ -696,21 +927,21 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                 >
                   {activeDisplayName}
                 </h3>
-                {showHeaderSubLabel && (
+                {headerSubLabel && (
                   <div className="flex items-center gap-2 min-w-0">
-                    {selectedVariation?.colorHex && (
+                    {selectedColor?.colorHex && (
                       <span
                         className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
-                        style={{ backgroundColor: selectedVariation.colorHex }}
+                        style={{ backgroundColor: selectedColor.colorHex }}
                         aria-hidden="true"
                       />
                     )}
                     <p
                       data-testid="device-specs-active-variation"
                       className="text-xs text-[#A1A1AA] truncate"
-                      title={activeVariationLabel ?? effectiveEdition ?? undefined}
+                      title={headerSubLabel}
                     >
-                      {activeVariationLabel ?? effectiveEdition}
+                      {headerSubLabel}
                     </p>
                   </div>
                 )}
@@ -732,7 +963,10 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
               <div className="relative w-full h-56 sm:h-72 bg-[#111113] border border-white/[0.06] flex items-center justify-center p-2.5 sm:p-3 overflow-hidden">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
-                    key={activeImage ?? `silhouette:${selectedVariation?.id ?? 'default'}`}
+                    key={
+                      activeImage ??
+                      `silhouette:${selectedEdition?.id ?? 'default'}:${selectedColor?.id ?? 'default'}`
+                    }
                     initial={{ opacity: 0, scale: 0.97 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.97 }}
@@ -752,64 +986,103 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                       <TopDownMouseSilhouette
                         online={true}
                         size="compact"
-                        tintHex={selectedVariation?.colorHex}
+                        tintHex={selectedColor?.colorHex}
                       />
                     )}
                   </motion.div>
                 </AnimatePresence>
               </div>
 
-              {/* Color or Edition Variations Switcher */}
-              {validVariations.length >= 2 && (
+              {/* 2-Tier Edition -> Color Switcher */}
+              {(showEditionTier || showColorTier) && (
                 <section
                   data-testid="device-specs-variations"
-                  className="space-y-2.5"
+                  className="space-y-4"
                 >
-                  <h4
-                    data-testid="device-specs-variations-heading"
-                    className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A1A1AA]"
-                  >
-                    {isEditionVariations
-                      ? t.hardwareSpecs.variationsEditionTitle
-                      : t.hardwareSpecs.variationsColorTitle}
-                  </h4>
+                  {/* Tier 1: Edition / Variation Selector (hidden when only 1 edition) */}
+                  {showEditionTier && (
+                    <div data-testid="device-specs-editions" className="space-y-2">
+                      <h4
+                        data-testid="device-specs-editions-heading"
+                        className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A1A1AA]"
+                      >
+                        {t.hardwareSpecs.variationsEditionTitle}
+                      </h4>
+                      <div className="flex flex-wrap gap-1.5">
+                        {orderedEditions.map((ed) => {
+                          const isActive = selectedEdition?.id === ed.id;
+                          return (
+                            <button
+                              key={ed.id}
+                              type="button"
+                              data-testid={`device-specs-edition-${ed.id}`}
+                              aria-pressed={isActive}
+                              title={ed.officialName || ed.label}
+                              onClick={() => {
+                                setSelectedEditionId(ed.id);
+                                setSelectedColorId(ed.colors[0]?.id ?? null);
+                              }}
+                              className={`px-3 py-1.5 text-xs font-medium border transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
+                                isActive
+                                  ? 'border-[#FF5500] bg-[#FF5500]/[0.09] text-[#F4F4F6]'
+                                  : 'border-white/[0.08] bg-[#111113] text-[#A1A1AA] hover:border-white/25 hover:text-[#F4F4F6]'
+                              }`}
+                            >
+                              {ed.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-40 overflow-y-auto subtle-scrollbar pr-0.5">
-                    {validVariations.map((variation) => {
-                      const isActive = selectedVariationId === variation.id;
-                      return (
-                        <button
-                          key={variation.id}
-                          type="button"
-                          data-testid={`device-specs-variation-${variation.id}`}
-                          aria-pressed={isActive}
-                          title={variation.label}
-                          onClick={() => setSelectedVariationId(variation.id)}
-                          className={`flex items-center gap-2 px-2.5 py-2 text-left border transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
-                            isActive
-                              ? 'border-[#FF5500] bg-[#FF5500]/[0.09] text-[#F4F4F6]'
-                              : 'border-white/[0.08] bg-[#111113] text-[#A1A1AA] hover:border-white/25 hover:text-[#F4F4F6]'
-                          }`}
-                        >
-                          <span
-                            className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
-                            style={{ backgroundColor: variation.colorHex || '#52525B' }}
-                            aria-hidden="true"
-                          />
-                          <span className="text-xs font-medium truncate min-w-0">
-                            {variation.label}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  {/* Tier 2: Color Selector for Selected Edition ONLY (shown only when >= 2 colors) */}
+                  {showColorTier && selectedEdition && (
+                    <div data-testid="device-specs-colors" className="space-y-2">
+                      <h4
+                        data-testid="device-specs-variations-heading"
+                        className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A1A1AA]"
+                      >
+                        {t.hardwareSpecs.variationsColorTitle}
+                      </h4>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-40 overflow-y-auto subtle-scrollbar pr-0.5">
+                        {selectedEdition.colors.map((color) => {
+                          const isActive = selectedColor?.id === color.id;
+                          return (
+                            <button
+                              key={color.id}
+                              type="button"
+                              data-testid={`device-specs-variation-${color.id}`}
+                              aria-pressed={isActive}
+                              title={color.label}
+                              onClick={() => setSelectedColorId(color.id)}
+                              className={`flex items-center gap-2 px-2.5 py-2 text-left border transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
+                                isActive
+                                  ? 'border-[#FF5500] bg-[#FF5500]/[0.09] text-[#F4F4F6]'
+                                  : 'border-white/[0.08] bg-[#111113] text-[#A1A1AA] hover:border-white/25 hover:text-[#F4F4F6]'
+                              }`}
+                            >
+                              <span
+                                className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
+                                style={{ backgroundColor: color.colorHex || '#52525B' }}
+                                aria-hidden="true"
+                              />
+                              <span className="text-xs font-medium truncate min-w-0">
+                                {color.label}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </section>
               )}
 
               {/* Structured Hardware Specifications */}
               <HardwareSpecsList
                 spec={spec}
-                editionLabel={activeVariationLabel ?? effectiveEdition}
+                editionLabel={specRowEditionLabel}
               />
             </div>
 

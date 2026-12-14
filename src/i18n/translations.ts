@@ -1088,6 +1088,9 @@ export interface Translations {
     specPolling: string;
     specSensor: string;
     variationsCount: (count: number) => string;
+    colorsCount: (count: number) => string;
+    editionsCount: (count: number) => string;
+    extraEditionsCount: (count: number) => string;
     footerRequestHint: string;
   };
   webAbout: {
@@ -2581,6 +2584,9 @@ export const translations: Record<Language, Translations> = {
       specPolling: '最大ポーリングレート',
       specSensor: 'センサー',
       variationsCount: (count) => `${count} バリエーション`,
+      colorsCount: (count) => `${count} カラー`,
+      editionsCount: (count) => `${count} エディション`,
+      extraEditionsCount: (count) => `+${count} エディション`,
       footerRequestHint: 'お探しのマウスがない場合は →',
     },
     webAbout: {
@@ -4152,6 +4158,9 @@ export const translations: Record<Language, Translations> = {
       specPolling: 'Max Polling Rate',
       specSensor: 'Sensor',
       variationsCount: (count) => `${count} Variations`,
+      colorsCount: (count) => (count === 1 ? '1 Color' : `${count} Colors`),
+      editionsCount: (count) => (count === 1 ? '1 Edition' : `${count} Editions`),
+      extraEditionsCount: (count) => (count === 1 ? '+1 Edition' : `+${count} Editions`),
       footerRequestHint: 'Missing a mouse? →',
     },
     webAbout: {
