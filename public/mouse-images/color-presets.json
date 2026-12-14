@@ -8884,5 +8884,3234 @@
         ]
       }
     ]
+  },
+  "pulsar-xlite-wired-2021": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-wired-2021-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-xlite-wired-2021-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-xlite-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-wireless-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-xlite-wireless-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-xlite-wireless-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-xlite-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-v2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-xlite-v2-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-xlite-v2-pink.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-xlite-v2-red.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/pulsar-xlite-v2-blue.webp"
+          }
+        ]
+      },
+      {
+        "id": "retro",
+        "label": "Retro Edition",
+        "officialName": "Pulsar Xlite V2 Retro Edition",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "brown",
+            "label": "Brown",
+            "colorHex": "#785a46",
+            "imageUrl": "/mouse-images/pulsar-xlite-v2-retro-brown.webp",
+            "officialName": "Pulsar Xlite V2 Retro Edition"
+          },
+          {
+            "id": "grey",
+            "label": "Grey",
+            "colorHex": "#9ca3af",
+            "imageUrl": "/mouse-images/pulsar-xlite-v2-retro-grey.webp",
+            "officialName": "Pulsar Xlite V2 Retro Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-xlite-v2-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-v2-mini-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-xlite-v2-mini-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-xlite-v2-mini-pink.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-xlite-v2-mini-red.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/pulsar-xlite-v2-mini-blue.webp"
+          }
+        ]
+      },
+      {
+        "id": "retro",
+        "label": "Retro Edition",
+        "officialName": "Pulsar Xlite V2 Mini Retro Edition",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "brown",
+            "label": "Brown",
+            "colorHex": "#785a46",
+            "imageUrl": "/mouse-images/pulsar-xlite-v2-mini-retro-brown.webp",
+            "officialName": "Pulsar Xlite V2 Mini Retro Edition"
+          },
+          {
+            "id": "grey",
+            "label": "Grey",
+            "colorHex": "#9ca3af",
+            "imageUrl": "/mouse-images/pulsar-xlite-v2-mini-retro-grey.webp",
+            "officialName": "Pulsar Xlite V2 Mini Retro Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-xlite-v3-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-v3-mini-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-xlite-v3-mini-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-xlite-v3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-v3-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-xlite-v3-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-xlite-v3-large": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-v3-large-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-xlite-v3-large-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-xlite-v3-es": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-v3-es-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "white-edition",
+        "label": "White Edition",
+        "officialName": "Pulsar Xlite V3 eS White Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "White Edition",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-xlite-v3-es-white-edition.webp",
+            "officialName": "Pulsar Xlite V3 eS White Edition"
+          }
+        ]
+      },
+      {
+        "id": "red-edition",
+        "label": "Red Edition",
+        "officialName": "Pulsar Xlite V3 eS Red Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Red Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-xlite-v3-es-red-edition.webp",
+            "officialName": "Pulsar Xlite V3 eS Red Edition"
+          }
+        ]
+      },
+      {
+        "id": "founders-edition",
+        "label": "Founder's Edition",
+        "officialName": "Pulsar Xlite V3 eS Founder's Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Founder's Edition",
+            "colorHex": "#166534",
+            "imageUrl": "/mouse-images/pulsar-xlite-v3-es-founders-edition.webp",
+            "officialName": "Pulsar Xlite V3 eS Founder's Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-xlite-v3-wired": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-v3-wired-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-xlite-v3-wired-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-xlite-v4-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-v4-mini-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-xlite-v4-mini-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "quiccs",
+        "label": "Quiccs Edition",
+        "officialName": "Pulsar Xlite v4 Mini Quiccs Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Quiccs Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-xlite-v4-mini-quiccs.webp",
+            "officialName": "Pulsar Xlite v4 Mini Quiccs Edition"
+          }
+        ]
+      },
+      {
+        "id": "prx",
+        "label": "PRX Edition",
+        "officialName": "Pulsar Xlite v4 Mini PRX Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "PRX Edition",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-xlite-v4-mini-prx.webp",
+            "officialName": "Pulsar Xlite v4 Mini PRX Edition"
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "label": "T1 Edition",
+        "officialName": "Pulsar Xlite v4 Mini T1 Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "T1 Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-xlite-v4-mini-t1.webp",
+            "officialName": "Pulsar Xlite v4 Mini T1 Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-xlite-v4": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-v4-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-xlite-v4-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "quiccs",
+        "label": "Quiccs Edition",
+        "officialName": "Pulsar Xlite v4 Quiccs Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Quiccs Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-xlite-v4-quiccs.webp",
+            "officialName": "Pulsar Xlite v4 Quiccs Edition"
+          }
+        ]
+      },
+      {
+        "id": "prx",
+        "label": "PRX Edition",
+        "officialName": "Pulsar Xlite v4 PRX Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "PRX Edition",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-xlite-v4-prx.webp",
+            "officialName": "Pulsar Xlite v4 PRX Edition"
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "label": "T1 Edition",
+        "officialName": "Pulsar Xlite v4 T1 Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "T1 Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-xlite-v4-t1.webp",
+            "officialName": "Pulsar Xlite v4 T1 Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-xlite-v4-large": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-v4-large-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-xlite-v4-large-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-xlite-v4-es-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-v4-es-mini-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-xlite-v4-es": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-v4-es-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-xlite-crazylight-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-crazylight-mini-jet-black.webp"
+          },
+          {
+            "id": "uyuni-white",
+            "label": "Uyuni White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-xlite-crazylight-mini-uyuni-white.webp"
+          },
+          {
+            "id": "rock",
+            "label": "Rock",
+            "colorHex": "#78716c",
+            "imageUrl": "/mouse-images/pulsar-xlite-crazylight-mini-rock.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-xlite-crazylight-medium": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-xlite-crazylight-medium-jet-black.webp"
+          },
+          {
+            "id": "uyuni-white",
+            "label": "Uyuni White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-xlite-crazylight-medium-uyuni-white.webp"
+          },
+          {
+            "id": "rock",
+            "label": "Rock",
+            "colorHex": "#78716c",
+            "imageUrl": "/mouse-images/pulsar-xlite-crazylight-medium-rock.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-x2-red.webp"
+          }
+        ]
+      },
+      {
+        "id": "pink-edition",
+        "label": "Pink Edition",
+        "officialName": "Pulsar X2 Pink Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Pink Edition",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-x2-pink-edition.webp",
+            "officialName": "Pulsar X2 Pink Edition"
+          }
+        ]
+      },
+      {
+        "id": "premium-black",
+        "label": "Premium Black Edition",
+        "officialName": "Pulsar X2 Premium Black Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Premium Black Edition",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2-premium-black.webp",
+            "officialName": "Pulsar X2 Premium Black Edition"
+          }
+        ]
+      },
+      {
+        "id": "boardzy",
+        "label": "Boardzy Edition",
+        "officialName": "Pulsar X2 Boardzy Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Boardzy Edition",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2-boardzy.webp",
+            "officialName": "Pulsar X2 Boardzy Edition"
+          }
+        ]
+      },
+      {
+        "id": "randomfrankp",
+        "label": "Randomfrankp Edition",
+        "officialName": "Pulsar X2 Randomfrankp Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Randomfrankp Edition",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2-randomfrankp.webp",
+            "officialName": "Pulsar X2 Randomfrankp Edition"
+          }
+        ]
+      },
+      {
+        "id": "aim-trainer-pack",
+        "label": "Aim Trainer Pack",
+        "officialName": "Pulsar X2 Aim Trainer Pack",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Aim Trainer Pack",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/pulsar-x2-aim-trainer-pack.webp",
+            "officialName": "Pulsar X2 Aim Trainer Pack"
+          }
+        ]
+      },
+      {
+        "id": "bruce-lee",
+        "label": "Bruce Lee Edition",
+        "officialName": "Pulsar X2 Bruce Lee Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Bruce Lee Edition",
+            "colorHex": "#facc15",
+            "imageUrl": "/mouse-images/pulsar-x2-bruce-lee.webp",
+            "officialName": "Pulsar X2 Bruce Lee Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2-mini-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2-mini-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-x2-mini-red.webp"
+          }
+        ]
+      },
+      {
+        "id": "pink-edition",
+        "label": "Pink Edition",
+        "officialName": "Pulsar X2 Mini Pink Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Pink Edition",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-x2-mini-pink-edition.webp",
+            "officialName": "Pulsar X2 Mini Pink Edition"
+          }
+        ]
+      },
+      {
+        "id": "premium-black",
+        "label": "Premium Black Edition",
+        "officialName": "Pulsar X2 Mini Premium Black Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Premium Black Edition",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2-mini-premium-black.webp",
+            "officialName": "Pulsar X2 Mini Premium Black Edition"
+          }
+        ]
+      },
+      {
+        "id": "boardzy",
+        "label": "Boardzy Edition",
+        "officialName": "Pulsar X2 Mini Boardzy Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Boardzy Edition",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2-mini-boardzy.webp",
+            "officialName": "Pulsar X2 Mini Boardzy Edition"
+          }
+        ]
+      },
+      {
+        "id": "randomfrankp",
+        "label": "Randomfrankp Edition",
+        "officialName": "Pulsar X2 Mini Randomfrankp Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Randomfrankp Edition",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2-mini-randomfrankp.webp",
+            "officialName": "Pulsar X2 Mini Randomfrankp Edition"
+          }
+        ]
+      },
+      {
+        "id": "aim-trainer-pack",
+        "label": "Aim Trainer Pack",
+        "officialName": "Pulsar X2 Mini Aim Trainer Pack",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Aim Trainer Pack",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/pulsar-x2-mini-aim-trainer-pack.webp",
+            "officialName": "Pulsar X2 Mini Aim Trainer Pack"
+          }
+        ]
+      },
+      {
+        "id": "rotobox",
+        "label": "Rotobox Edition",
+        "officialName": "Pulsar X2 Mini Rotobox Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Rotobox Edition",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2-mini-rotobox.webp",
+            "officialName": "Pulsar X2 Mini Rotobox Edition"
+          }
+        ]
+      },
+      {
+        "id": "bruce-lee",
+        "label": "Bruce Lee Edition",
+        "officialName": "Pulsar X2 Mini Bruce Lee Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Bruce Lee Edition",
+            "colorHex": "#facc15",
+            "imageUrl": "/mouse-images/pulsar-x2-mini-bruce-lee.webp",
+            "officialName": "Pulsar X2 Mini Bruce Lee Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2v2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2v2-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "founders-edition",
+        "label": "Founder's Edition",
+        "officialName": "Pulsar X2V2 Founder's Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Founder's Edition",
+            "colorHex": "#166534",
+            "imageUrl": "/mouse-images/pulsar-x2v2-founders-edition.webp",
+            "officialName": "Pulsar X2V2 Founder's Edition"
+          }
+        ]
+      },
+      {
+        "id": "red-edition",
+        "label": "Red Edition",
+        "officialName": "Pulsar X2V2 Red Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Red Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-x2v2-red-edition.webp",
+            "officialName": "Pulsar X2V2 Red Edition"
+          }
+        ]
+      },
+      {
+        "id": "demon-slayer",
+        "label": "Demon Slayer",
+        "officialName": "Pulsar x Demon Slayer X2V2",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "tanjiro",
+            "label": "Tanjiro Kamado",
+            "colorHex": "#0d9488",
+            "imageUrl": "/mouse-images/pulsar-x2v2-demon-slayer-tanjiro.webp",
+            "officialName": "Pulsar x Demon Slayer X2V2"
+          },
+          {
+            "id": "inosuke",
+            "label": "Inosuke Hashibira",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/pulsar-x2v2-demon-slayer-inosuke.webp",
+            "officialName": "Pulsar x Demon Slayer X2V2"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2v2-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2v2-mini-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2v2-mini-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "founders-edition",
+        "label": "Founder's Edition",
+        "officialName": "Pulsar X2V2 Mini Founder's Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Founder's Edition",
+            "colorHex": "#166534",
+            "imageUrl": "/mouse-images/pulsar-x2v2-mini-founders-edition.webp",
+            "officialName": "Pulsar X2V2 Mini Founder's Edition"
+          }
+        ]
+      },
+      {
+        "id": "red-edition",
+        "label": "Red Edition",
+        "officialName": "Pulsar X2V2 Mini Red Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Red Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-x2v2-mini-red-edition.webp",
+            "officialName": "Pulsar X2V2 Mini Red Edition"
+          }
+        ]
+      },
+      {
+        "id": "demon-slayer",
+        "label": "Demon Slayer",
+        "officialName": "Pulsar x Demon Slayer X2V2 Mini",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "nezuko",
+            "label": "Nezuko Kamado",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-x2v2-mini-demon-slayer-nezuko.webp",
+            "officialName": "Pulsar x Demon Slayer X2V2 Mini"
+          },
+          {
+            "id": "zenitsu",
+            "label": "Zenitsu Agatsuma",
+            "colorHex": "#facc15",
+            "imageUrl": "/mouse-images/pulsar-x2v2-mini-demon-slayer-zenitsu.webp",
+            "officialName": "Pulsar x Demon Slayer X2V2 Mini"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2-wired": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2-wired-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2-wired-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2-v3-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2-v3-mini-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2-v3-mini-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "prx",
+        "label": "PRX Edition",
+        "officialName": "Pulsar X2 v3 Mini PRX Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "PRX Edition",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-x2-v3-mini-prx.webp",
+            "officialName": "Pulsar X2 v3 Mini PRX Edition"
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "label": "T1 Edition",
+        "officialName": "Pulsar X2 v3 Mini T1 Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "T1 Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-x2-v3-mini-t1.webp",
+            "officialName": "Pulsar X2 v3 Mini T1 Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2-v3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2-v3-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2-v3-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "prx",
+        "label": "PRX Edition",
+        "officialName": "Pulsar X2 v3 PRX Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "PRX Edition",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-x2-v3-prx.webp",
+            "officialName": "Pulsar X2 v3 PRX Edition"
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "label": "T1 Edition",
+        "officialName": "Pulsar X2 v3 T1 Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "T1 Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-x2-v3-t1.webp",
+            "officialName": "Pulsar X2 v3 T1 Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2-v3-es-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2-v3-es-mini-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2-crazylight-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-jet-black.webp"
+          },
+          {
+            "id": "uyuni-white",
+            "label": "Uyuni White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-uyuni-white.webp"
+          },
+          {
+            "id": "sunset-haze",
+            "label": "Sunset Haze",
+            "colorHex": "#fb923c",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-sunset-haze.webp"
+          },
+          {
+            "id": "aqua-zest",
+            "label": "Aqua Zest",
+            "colorHex": "#22d3ee",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-aqua-zest.webp"
+          },
+          {
+            "id": "volt-shadow",
+            "label": "Volt Shadow",
+            "colorHex": "#a3e635",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-volt-shadow.webp"
+          },
+          {
+            "id": "forest",
+            "label": "Forest",
+            "colorHex": "#15803d",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-forest.webp"
+          }
+        ]
+      },
+      {
+        "id": "city-exclusive",
+        "label": "City Exclusive",
+        "officialName": "Pulsar X2 CrazyLight Mini City Exclusive",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "la",
+            "label": "LA Exclusive",
+            "colorHex": "#7c3aed",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-city-exclusive-la.webp",
+            "officialName": "Pulsar X2 CrazyLight Mini City Exclusive"
+          },
+          {
+            "id": "tokyo",
+            "label": "Tokyo Exclusive",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-city-exclusive-tokyo.webp",
+            "officialName": "Pulsar X2 CrazyLight Mini City Exclusive"
+          },
+          {
+            "id": "seoul",
+            "label": "Seoul Exclusive",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-city-exclusive-seoul.webp",
+            "officialName": "Pulsar X2 CrazyLight Mini City Exclusive"
+          }
+        ]
+      },
+      {
+        "id": "prx",
+        "label": "PRX Edition",
+        "officialName": "Pulsar X2 CrazyLight Mini PRX Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "PRX Edition",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-prx.webp",
+            "officialName": "Pulsar X2 CrazyLight Mini PRX Edition"
+          }
+        ]
+      },
+      {
+        "id": "prx-pacific-gold",
+        "label": "PRX Pacific Gold Edition",
+        "officialName": "Pulsar X2 CrazyLight Mini PRX Pacific Gold Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "PRX Pacific Gold Edition",
+            "colorHex": "#eab308",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-prx-pacific-gold.webp",
+            "officialName": "Pulsar X2 CrazyLight Mini PRX Pacific Gold Edition"
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "label": "T1 Edition",
+        "officialName": "Pulsar X2 CrazyLight Mini T1 Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "T1 Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-t1.webp",
+            "officialName": "Pulsar X2 CrazyLight Mini T1 Edition"
+          }
+        ]
+      },
+      {
+        "id": "boardzy",
+        "label": "Boardzy Edition",
+        "officialName": "Pulsar X2 CrazyLight Mini Boardzy Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Boardzy Edition",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-boardzy.webp",
+            "officialName": "Pulsar X2 CrazyLight Mini Boardzy Edition"
+          }
+        ]
+      },
+      {
+        "id": "randomfrankp",
+        "label": "RandomFrankP Edition",
+        "officialName": "Pulsar X2 CrazyLight Mini RandomFrankP Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "RandomFrankP Edition",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-randomfrankp.webp",
+            "officialName": "Pulsar X2 CrazyLight Mini RandomFrankP Edition"
+          }
+        ]
+      },
+      {
+        "id": "bruce-lee-85th",
+        "label": "Bruce Lee 85th Edition",
+        "officialName": "Pulsar X2 CrazyLight Mini Bruce Lee 85th Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Bruce Lee 85th Edition",
+            "colorHex": "#facc15",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-bruce-lee-85th.webp",
+            "officialName": "Pulsar X2 CrazyLight Mini Bruce Lee 85th Edition"
+          }
+        ]
+      },
+      {
+        "id": "pokemon-pikachu",
+        "label": "Pokemon Pikachu Edition",
+        "officialName": "Pulsar X2 CrazyLight Mini Pokemon Pikachu Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Pokemon Pikachu Edition",
+            "colorHex": "#facc15",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-pokemon-pikachu.webp",
+            "officialName": "Pulsar X2 CrazyLight Mini Pokemon Pikachu Edition"
+          }
+        ]
+      },
+      {
+        "id": "stellive",
+        "label": "StelLive Edition",
+        "officialName": "Pulsar x StelLive X2 CrazyLight Mini",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "mashiro",
+            "label": "Mashiro",
+            "colorHex": "#7c3aed",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-stellive-mashiro.webp",
+            "officialName": "Pulsar x StelLive X2 CrazyLight Mini"
+          },
+          {
+            "id": "shibuki",
+            "label": "Shibuki",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-stellive-shibuki.webp",
+            "officialName": "Pulsar x StelLive X2 CrazyLight Mini"
+          },
+          {
+            "id": "yuni",
+            "label": "Yuni",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-mini-stellive-yuni.webp",
+            "officialName": "Pulsar x StelLive X2 CrazyLight Mini"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2-crazylight-medium": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-medium-jet-black.webp"
+          },
+          {
+            "id": "uyuni-white",
+            "label": "Uyuni White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-medium-uyuni-white.webp"
+          },
+          {
+            "id": "forest",
+            "label": "Forest",
+            "colorHex": "#15803d",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-medium-forest.webp"
+          }
+        ]
+      },
+      {
+        "id": "prx-pacific-gold",
+        "label": "PRX Pacific Gold Edition",
+        "officialName": "Pulsar X2 CrazyLight Medium PRX Pacific Gold Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "PRX Pacific Gold Edition",
+            "colorHex": "#eab308",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-medium-prx-pacific-gold.webp",
+            "officialName": "Pulsar X2 CrazyLight Medium PRX Pacific Gold Edition"
+          }
+        ]
+      },
+      {
+        "id": "bruce-lee-85th",
+        "label": "Bruce Lee 85th Edition",
+        "officialName": "Pulsar X2 CrazyLight Medium Bruce Lee 85th Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Bruce Lee 85th Edition",
+            "colorHex": "#facc15",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-medium-bruce-lee-85th.webp",
+            "officialName": "Pulsar X2 CrazyLight Medium Bruce Lee 85th Edition"
+          }
+        ]
+      },
+      {
+        "id": "the-finals",
+        "label": "THE FINALS Edition",
+        "officialName": "Pulsar X2 CrazyLight Medium THE FINALS Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "THE FINALS Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-medium-the-finals.webp",
+            "officialName": "Pulsar X2 CrazyLight Medium THE FINALS Edition"
+          }
+        ]
+      },
+      {
+        "id": "blue-archive",
+        "label": "Blue Archive Edition",
+        "officialName": "Pulsar x Blue Archive X2 CrazyLight Medium",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "hoshino",
+            "label": "Hoshino (Pink)",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-medium-blue-archive-hoshino.webp",
+            "officialName": "Pulsar x Blue Archive X2 CrazyLight Medium"
+          },
+          {
+            "id": "nonomi",
+            "label": "Nonomi (Yellow)",
+            "colorHex": "#facc15",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-medium-blue-archive-nonomi.webp",
+            "officialName": "Pulsar x Blue Archive X2 CrazyLight Medium"
+          },
+          {
+            "id": "shiroko",
+            "label": "Shiroko (Blue)",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-medium-blue-archive-shiroko.webp",
+            "officialName": "Pulsar x Blue Archive X2 CrazyLight Medium"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2-crazylight-2-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-2-mini-jet-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "prx",
+        "label": "PRX Edition",
+        "officialName": "Pulsar X2 CrazyLight 2 Mini PRX Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "PRX Edition",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-2-mini-prx.webp",
+            "officialName": "Pulsar X2 CrazyLight 2 Mini PRX Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2-crazylight-2-medium": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-2-medium-jet-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "prx",
+        "label": "PRX Edition",
+        "officialName": "Pulsar X2 CrazyLight 2 Medium PRX Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "PRX Edition",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-x2-crazylight-2-medium-prx.webp",
+            "officialName": "Pulsar X2 CrazyLight 2 Medium PRX Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2h-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2h-mini-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2h-mini-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "founders-edition",
+        "label": "Founder's Edition",
+        "officialName": "Pulsar X2H Mini Founder's Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Founder's Edition",
+            "colorHex": "#166534",
+            "imageUrl": "/mouse-images/pulsar-x2h-mini-founders-edition.webp",
+            "officialName": "Pulsar X2H Mini Founder's Edition"
+          }
+        ]
+      },
+      {
+        "id": "red-edition",
+        "label": "Red Edition",
+        "officialName": "Pulsar X2H Mini Red Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Red Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-x2h-mini-red-edition.webp",
+            "officialName": "Pulsar X2H Mini Red Edition"
+          }
+        ]
+      },
+      {
+        "id": "acid-rewind",
+        "label": "Acid Rewind Edition",
+        "officialName": "Pulsar X2H Mini Acid Rewind Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Acid Rewind Edition",
+            "colorHex": "#a3e635",
+            "imageUrl": "/mouse-images/pulsar-x2h-mini-acid-rewind.webp",
+            "officialName": "Pulsar X2H Mini Acid Rewind Edition"
+          }
+        ]
+      },
+      {
+        "id": "fr2",
+        "label": "#FR2 Edition",
+        "officialName": "Pulsar X2H Mini #FR2 Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "#FR2 Edition",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/pulsar-x2h-mini-fr2.webp",
+            "officialName": "Pulsar X2H Mini #FR2 Edition"
+          }
+        ]
+      },
+      {
+        "id": "rrq",
+        "label": "RRQ Edition",
+        "officialName": "Pulsar X2H Mini RRQ Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "RRQ Edition",
+            "colorHex": "#f97316",
+            "imageUrl": "/mouse-images/pulsar-x2h-mini-rrq.webp",
+            "officialName": "Pulsar X2H Mini RRQ Edition"
+          }
+        ]
+      },
+      {
+        "id": "clear-black",
+        "label": "Clear Black Edition",
+        "officialName": "Pulsar X2H Mini Clear Black Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Clear Black Edition",
+            "colorHex": "#334155",
+            "imageUrl": "/mouse-images/pulsar-x2h-mini-clear-black.webp",
+            "officialName": "Pulsar X2H Mini Clear Black Edition"
+          }
+        ]
+      },
+      {
+        "id": "super-clear",
+        "label": "Super Clear Edition",
+        "officialName": "Pulsar X2H Mini Super Clear Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Super Clear Edition",
+            "colorHex": "#e2e8f0",
+            "imageUrl": "/mouse-images/pulsar-x2h-mini-super-clear.webp",
+            "officialName": "Pulsar X2H Mini Super Clear Edition"
+          }
+        ]
+      },
+      {
+        "id": "demon-slayer-shinobu",
+        "label": "Demon Slayer (Shinobu)",
+        "officialName": "Pulsar x Demon Slayer X2H Mini Shinobu",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Demon Slayer (Shinobu)",
+            "colorHex": "#7c3aed",
+            "imageUrl": "/mouse-images/pulsar-x2h-mini-demon-slayer-shinobu.webp",
+            "officialName": "Pulsar x Demon Slayer X2H Mini Shinobu"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2h": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2h-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2h-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "founders-edition",
+        "label": "Founder's Edition",
+        "officialName": "Pulsar X2H Founder's Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Founder's Edition",
+            "colorHex": "#166534",
+            "imageUrl": "/mouse-images/pulsar-x2h-founders-edition.webp",
+            "officialName": "Pulsar X2H Founder's Edition"
+          }
+        ]
+      },
+      {
+        "id": "red-edition",
+        "label": "Red Edition",
+        "officialName": "Pulsar X2H Red Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Red Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-x2h-red-edition.webp",
+            "officialName": "Pulsar X2H Red Edition"
+          }
+        ]
+      },
+      {
+        "id": "acid-rewind",
+        "label": "Acid Rewind Edition",
+        "officialName": "Pulsar X2H Acid Rewind Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Acid Rewind Edition",
+            "colorHex": "#a3e635",
+            "imageUrl": "/mouse-images/pulsar-x2h-acid-rewind.webp",
+            "officialName": "Pulsar X2H Acid Rewind Edition"
+          }
+        ]
+      },
+      {
+        "id": "fr2",
+        "label": "#FR2 Edition",
+        "officialName": "Pulsar X2H #FR2 Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "#FR2 Edition",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/pulsar-x2h-fr2.webp",
+            "officialName": "Pulsar X2H #FR2 Edition"
+          }
+        ]
+      },
+      {
+        "id": "rrq",
+        "label": "RRQ Edition",
+        "officialName": "Pulsar X2H RRQ Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "RRQ Edition",
+            "colorHex": "#f97316",
+            "imageUrl": "/mouse-images/pulsar-x2h-rrq.webp",
+            "officialName": "Pulsar X2H RRQ Edition"
+          }
+        ]
+      },
+      {
+        "id": "clear-black",
+        "label": "Clear Black Edition",
+        "officialName": "Pulsar X2H Clear Black Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Clear Black Edition",
+            "colorHex": "#334155",
+            "imageUrl": "/mouse-images/pulsar-x2h-clear-black.webp",
+            "officialName": "Pulsar X2H Clear Black Edition"
+          }
+        ]
+      },
+      {
+        "id": "super-clear",
+        "label": "Super Clear Edition",
+        "officialName": "Pulsar X2H Super Clear Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Super Clear Edition",
+            "colorHex": "#e2e8f0",
+            "imageUrl": "/mouse-images/pulsar-x2h-super-clear.webp",
+            "officialName": "Pulsar X2H Super Clear Edition"
+          }
+        ]
+      },
+      {
+        "id": "demon-slayer",
+        "label": "Demon Slayer",
+        "officialName": "Pulsar x Demon Slayer X2H",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "kyojuro",
+            "label": "Kyojuro Rengoku",
+            "colorHex": "#f97316",
+            "imageUrl": "/mouse-images/pulsar-x2h-demon-slayer-kyojuro.webp",
+            "officialName": "Pulsar x Demon Slayer X2H"
+          },
+          {
+            "id": "tengen",
+            "label": "Tengen Uzui",
+            "colorHex": "#7c3aed",
+            "imageUrl": "/mouse-images/pulsar-x2h-demon-slayer-tengen.webp",
+            "officialName": "Pulsar x Demon Slayer X2H"
+          },
+          {
+            "id": "giyu",
+            "label": "Giyu Tomioka",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/pulsar-x2h-demon-slayer-giyu.webp",
+            "officialName": "Pulsar x Demon Slayer X2H"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2h-es": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2h-es-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "white-edition",
+        "label": "White Edition",
+        "officialName": "Pulsar X2H eS White Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "White Edition",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2h-es-white-edition.webp",
+            "officialName": "Pulsar X2H eS White Edition"
+          }
+        ]
+      },
+      {
+        "id": "red-edition",
+        "label": "Red Edition",
+        "officialName": "Pulsar X2H eS Red Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Red Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-x2h-es-red-edition.webp",
+            "officialName": "Pulsar X2H eS Red Edition"
+          }
+        ]
+      },
+      {
+        "id": "founders-edition",
+        "label": "Founder's Edition",
+        "officialName": "Pulsar X2H eS Founder's Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Founder's Edition",
+            "colorHex": "#166534",
+            "imageUrl": "/mouse-images/pulsar-x2h-es-founders-edition.webp",
+            "officialName": "Pulsar X2H eS Founder's Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2h-wired": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2h-wired-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2h-wired-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2h-v3-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2h-v3-mini-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2h-v3-mini-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2h-v3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2h-v3-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2h-v3-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2h-v3-es-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2h-v3-es-mini-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2h-v3-es": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2h-v3-es-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2h-crazylight-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2h-crazylight-mini-jet-black.webp"
+          },
+          {
+            "id": "uyuni-white",
+            "label": "Uyuni White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2h-crazylight-mini-uyuni-white.webp"
+          },
+          {
+            "id": "volcano",
+            "label": "Volcano",
+            "colorHex": "#ea580c",
+            "imageUrl": "/mouse-images/pulsar-x2h-crazylight-mini-volcano.webp"
+          }
+        ]
+      },
+      {
+        "id": "badseed-tech",
+        "label": "BadSeed Tech Edition",
+        "officialName": "Pulsar X2H CrazyLight Mini BadSeed Tech Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "BadSeed Tech Edition",
+            "colorHex": "#9ca3af",
+            "imageUrl": "/mouse-images/pulsar-x2h-crazylight-mini-badseed-tech.webp",
+            "officialName": "Pulsar X2H CrazyLight Mini BadSeed Tech Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2h-crazylight-medium": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2h-crazylight-medium-jet-black.webp"
+          },
+          {
+            "id": "uyuni-white",
+            "label": "Uyuni White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2h-crazylight-medium-uyuni-white.webp"
+          },
+          {
+            "id": "volcano",
+            "label": "Volcano",
+            "colorHex": "#ea580c",
+            "imageUrl": "/mouse-images/pulsar-x2h-crazylight-medium-volcano.webp"
+          }
+        ]
+      },
+      {
+        "id": "badseed-tech",
+        "label": "BadSeed Tech Edition",
+        "officialName": "Pulsar X2H CrazyLight Medium BadSeed Tech Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "BadSeed Tech Edition",
+            "colorHex": "#9ca3af",
+            "imageUrl": "/mouse-images/pulsar-x2h-crazylight-medium-badseed-tech.webp",
+            "officialName": "Pulsar X2H CrazyLight Medium BadSeed Tech Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2a-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2a-mini-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2a": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2a-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "demon-slayer-gyomei",
+        "label": "Demon Slayer (Gyomei)",
+        "officialName": "Pulsar x Demon Slayer X2A Gyomei",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Demon Slayer (Gyomei)",
+            "colorHex": "#166534",
+            "imageUrl": "/mouse-images/pulsar-x2a-demon-slayer-gyomei.webp",
+            "officialName": "Pulsar x Demon Slayer X2A Gyomei"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2a-es": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2a-es-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "white-edition",
+        "label": "White Edition",
+        "officialName": "Pulsar X2A eS White Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "White Edition",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2a-es-white-edition.webp",
+            "officialName": "Pulsar X2A eS White Edition"
+          }
+        ]
+      },
+      {
+        "id": "red-edition",
+        "label": "Red Edition",
+        "officialName": "Pulsar X2A eS Red Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Red Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-x2a-es-red-edition.webp",
+            "officialName": "Pulsar X2A eS Red Edition"
+          }
+        ]
+      },
+      {
+        "id": "founders-edition",
+        "label": "Founder's Edition",
+        "officialName": "Pulsar X2A eS Founder's Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Founder's Edition",
+            "colorHex": "#166534",
+            "imageUrl": "/mouse-images/pulsar-x2a-es-founders-edition.webp",
+            "officialName": "Pulsar X2A eS Founder's Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2a-wired": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2a-wired-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2a-wired-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2a-v3-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2a-v3-mini-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2a-v3-mini-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2a-v3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2a-v3-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2a-v3-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2a-v3-es-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2a-v3-es-mini-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2n-crazylight-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2n-crazylight-mini-jet-black.webp"
+          },
+          {
+            "id": "uyuni-white",
+            "label": "Uyuni White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2n-crazylight-mini-uyuni-white.webp"
+          },
+          {
+            "id": "ocean",
+            "label": "Ocean",
+            "colorHex": "#0284c7",
+            "imageUrl": "/mouse-images/pulsar-x2n-crazylight-mini-ocean.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2n-crazylight-medium": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2n-crazylight-medium-jet-black.webp"
+          },
+          {
+            "id": "uyuni-white",
+            "label": "Uyuni White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x2n-crazylight-medium-uyuni-white.webp"
+          },
+          {
+            "id": "ocean",
+            "label": "Ocean",
+            "colorHex": "#0284c7",
+            "imageUrl": "/mouse-images/pulsar-x2n-crazylight-medium-ocean.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2n-crazylight-2-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2n-crazylight-2-mini-jet-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x2n-crazylight-2-medium": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x2n-crazylight-2-medium-jet-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "the-finals-ospuze",
+        "label": "THE FINALS OSPUZE",
+        "officialName": "Pulsar X2N CrazyLight 2 Medium THE FINALS OSPUZE",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "ospuze",
+            "label": "OSPUZE",
+            "colorHex": "#facc15",
+            "imageUrl": "/mouse-images/pulsar-x2n-crazylight-2-medium-the-finals-ospuze-ospuze.webp",
+            "officialName": "Pulsar X2N CrazyLight 2 Medium THE FINALS OSPUZE"
+          },
+          {
+            "id": "ospuze-tiger",
+            "label": "OSPUZE Tiger Exclusive",
+            "colorHex": "#f97316",
+            "imageUrl": "/mouse-images/pulsar-x2n-crazylight-2-medium-the-finals-ospuze-ospuze-tiger.webp",
+            "officialName": "Pulsar X2N CrazyLight 2 Medium THE FINALS OSPUZE"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-lab-x2f": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-lab-x2f-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "5th-anniversary",
+        "label": "5th Anniversary",
+        "officialName": "Pulsar LAB X2F 5th Anniversary",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "5th Anniversary",
+            "colorHex": "#e2e8f0",
+            "imageUrl": "/mouse-images/pulsar-lab-x2f-5th-anniversary.webp",
+            "officialName": "Pulsar LAB X2F 5th Anniversary"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-lab-x2f-crazylight": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-lab-x2f-crazylight-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-la-2-crazylight": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-la-2-crazylight-jet-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x3-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x3-mini-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x3-mini-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x3-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x3-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x3-lhd": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x3-lhd-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x3-lhd-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x3-crazylight-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x3-crazylight-mini-jet-black.webp"
+          },
+          {
+            "id": "uyuni-white",
+            "label": "Uyuni White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x3-crazylight-mini-uyuni-white.webp"
+          },
+          {
+            "id": "desert",
+            "label": "Desert",
+            "colorHex": "#d6b88e",
+            "imageUrl": "/mouse-images/pulsar-x3-crazylight-mini-desert.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x3-crazylight-medium": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x3-crazylight-medium-jet-black.webp"
+          },
+          {
+            "id": "uyuni-white",
+            "label": "Uyuni White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x3-crazylight-medium-uyuni-white.webp"
+          },
+          {
+            "id": "desert",
+            "label": "Desert",
+            "colorHex": "#d6b88e",
+            "imageUrl": "/mouse-images/pulsar-x3-crazylight-medium-desert.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x3-lhd-crazylight-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x3-lhd-crazylight-mini-jet-black.webp"
+          },
+          {
+            "id": "uyuni-white",
+            "label": "Uyuni White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x3-lhd-crazylight-mini-uyuni-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x3-lhd-crazylight-medium": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "jet-black",
+            "label": "Jet Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x3-lhd-crazylight-medium-jet-black.webp"
+          },
+          {
+            "id": "uyuni-white",
+            "label": "Uyuni White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-x3-lhd-crazylight-medium-uyuni-white.webp"
+          },
+          {
+            "id": "desert",
+            "label": "Desert",
+            "colorHex": "#d6b88e",
+            "imageUrl": "/mouse-images/pulsar-x3-lhd-crazylight-medium-desert.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-x5": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-x5-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-feinmann-f01": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "first-edition",
+            "label": "First Edition",
+            "colorHex": "#cbd5e1",
+            "imageUrl": "/mouse-images/pulsar-feinmann-f01-first-edition.webp"
+          }
+        ]
+      },
+      {
+        "id": "noctua",
+        "label": "Noctua Edition",
+        "officialName": "Noctua x Feinmann F01",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Noctua Edition",
+            "colorHex": "#7c4d3a",
+            "imageUrl": "/mouse-images/pulsar-feinmann-f01-noctua.webp",
+            "officialName": "Noctua x Feinmann F01"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-es-fs-1": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-es-fs-1-black.webp"
+          },
+          {
+            "id": "gt-silver",
+            "label": "GT Silver",
+            "colorHex": "#94a3b8",
+            "imageUrl": "/mouse-images/pulsar-es-fs-1-gt-silver.webp"
+          },
+          {
+            "id": "tournament-blue",
+            "label": "Tournament Blue",
+            "colorHex": "#1d4ed8",
+            "imageUrl": "/mouse-images/pulsar-es-fs-1-tournament-blue.webp"
+          },
+          {
+            "id": "tournament-red",
+            "label": "Tournament Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-es-fs-1-tournament-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-es-xlite": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-es-xlite-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-tenz-signature-edition": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-tenz-signature-edition-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "red-edition",
+        "label": "RED Edition",
+        "officialName": "Pulsar TenZ Signature RED Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "RED Edition",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/pulsar-tenz-signature-edition-red-edition.webp",
+            "officialName": "Pulsar TenZ Signature RED Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-tenz-signature-edition-2-0-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-tenz-signature-edition-2-0-mini-black.webp"
+          },
+          {
+            "id": "misty-blue",
+            "label": "Misty Blue",
+            "colorHex": "#93c5fd",
+            "imageUrl": "/mouse-images/pulsar-tenz-signature-edition-2-0-mini-misty-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-tenz-signature-edition-2-0": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-tenz-signature-edition-2-0-black.webp"
+          },
+          {
+            "id": "misty-blue",
+            "label": "Misty Blue",
+            "colorHex": "#93c5fd",
+            "imageUrl": "/mouse-images/pulsar-tenz-signature-edition-2-0-misty-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-zywoo-the-chosen-mouse-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-zywoo-the-chosen-mouse-mini-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-zywoo-the-chosen-mouse-mini-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-zywoo-the-chosen-mouse": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-zywoo-the-chosen-mouse-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/pulsar-zywoo-the-chosen-mouse-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-zywoo-the-chosen-mouse-gen-2-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-zywoo-the-chosen-mouse-gen-2-mini-black.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-zywoo-the-chosen-mouse-gen-2-mini-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-zywoo-the-chosen-mouse-gen-2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-zywoo-the-chosen-mouse-gen-2-black.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/pulsar-zywoo-the-chosen-mouse-gen-2-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-zywoo-the-chosen-mouse-gen-3-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-zywoo-the-chosen-mouse-gen-3-mini-black.webp"
+          },
+          {
+            "id": "yellow",
+            "label": "Yellow",
+            "colorHex": "#facc15",
+            "imageUrl": "/mouse-images/pulsar-zywoo-the-chosen-mouse-gen-3-mini-yellow.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-zywoo-the-chosen-mouse-gen-3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-zywoo-the-chosen-mouse-gen-3-black.webp"
+          },
+          {
+            "id": "yellow",
+            "label": "Yellow",
+            "colorHex": "#facc15",
+            "imageUrl": "/mouse-images/pulsar-zywoo-the-chosen-mouse-gen-3-yellow.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-pro-series-jv-x": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Standard",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-pro-series-jv-x-default.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-pro-series-susanto-x": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Standard",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-pro-series-susanto-x-default.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-pro-series-susanto-x-2-0": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Standard",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-pro-series-susanto-x-2-0-default.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-pro-series-susanto-x-2-0-large": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Standard",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-pro-series-susanto-x-2-0-large-default.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-pro-series-buzz-x": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Standard",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-pro-series-buzz-x-default.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-pro-series-sta-x": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Standard",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-pro-series-sta-x-default.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-pro-series-jinggg-x": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Standard",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-pro-series-jinggg-x-default.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "pulsar-pro-series-carpe-x": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Standard",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/pulsar-pro-series-carpe-x-default.webp"
+          }
+        ]
+      }
+    ]
   }
 }

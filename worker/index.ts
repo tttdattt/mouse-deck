@@ -496,6 +496,7 @@ const KNOWN_OG_BRAND_SLUGS = new Set([
   'ninjutso',
   'logitechg',
   'razer',
+  'pulsar',
 ]);
 
 const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
@@ -510,6 +511,7 @@ const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
   ninjutso: 'Ninjutso',
   logitechg: 'Logitech G',
   razer: 'Razer',
+  pulsar: 'Pulsar',
 };
 
 function toBrandSlugWorker(brand: string | null | undefined): string {
