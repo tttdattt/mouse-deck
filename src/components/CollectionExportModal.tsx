@@ -18,14 +18,8 @@ export interface CollectionExportModalProps {
 
 type ExportTemplateId = 'x' | 'square' | 'story';
 type ExportBaseTheme = 'dark' | 'light';
-type ExportPatternId = 'none' | 'watermark' | 'dots' | 'blueprint' | 'diagonal' | 'typo';
-type ExportLightingId = 'none' | 'studio' | 'accent' | 'dual' | 'adaptive';
-
-interface RgbColor {
-  r: number;
-  g: number;
-  b: number;
-}
+type ExportPatternId = 'none' | 'watermark' | 'symbol' | 'dots' | 'blueprint' | 'diagonal' | 'typo';
+type ExportLightingId = 'none' | 'studio' | 'accent' | 'dual';
 
 interface TemplateSpec {
   id: ExportTemplateId;
@@ -103,6 +97,7 @@ const FONT_SANS =
 
 const BRAND_LOCKUP_SRC = '/brand/mouse-deck-lockup.png';
 const BRAND_WORDMARK_SRC = '/brand/mouse-deck-wordmark.png';
+const BRAND_SYMBOL_SRC = '/brand/mouse-deck-symbol.svg';
 
 const imageLoadCache = new Map<string, Promise<HTMLImageElement | null>>();
 
@@ -146,91 +141,6 @@ function tintImageToCanvas(img: HTMLImageElement, color: string): HTMLCanvasElem
     return off;
   } catch {
     return null;
-  }
-}
-
-/**
- * Samples the lead mouse image on a compact offscreen canvas and extracts a tasteful
- * representative ambient tint color (falls back to cool silver-slate for monotone mice).
- */
-function extractAdaptiveColor(img: HTMLImageElement | null, isDark: boolean): RgbColor {
-  const fallback: RgbColor = isDark ? { r: 158, g: 174, b: 198 } : { r: 108, g: 124, b: 148 };
-  if (!img || img.naturalWidth <= 0 || img.naturalHeight <= 0) return fallback;
-
-  try {
-    const sampleSize = 44;
-    const off = document.createElement('canvas');
-    off.width = sampleSize;
-    off.height = sampleSize;
-    const octx = off.getContext('2d', { willReadFrequently: true });
-    if (!octx) return fallback;
-
-    octx.clearRect(0, 0, sampleSize, sampleSize);
-    octx.drawImage(img, 0, 0, sampleSize, sampleSize);
-    const { data } = octx.getImageData(0, 0, sampleSize, sampleSize);
-
-    let rSum = 0;
-    let gSum = 0;
-    let bSum = 0;
-    let weightSum = 0;
-    let chromaticCount = 0;
-
-    for (let i = 0; i < data.length; i += 4) {
-      const a = data[i + 3];
-      if (a < 64) continue;
-
-      const r = data[i];
-      const g = data[i + 1];
-      const b = data[i + 2];
-      const max = Math.max(r, g, b);
-      const min = Math.min(r, g, b);
-      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-
-      // Ignore near-black / near-white neutral or background pixels
-      if (luma < 18 || luma > 242) continue;
-
-      const sat = max === 0 ? 0 : (max - min) / max;
-      if (sat >= 0.22 && max >= 42) {
-        const w = (sat * sat + 0.15) * (a / 255);
-        rSum += r * w;
-        gSum += g * w;
-        bSum += b * w;
-        weightSum += w;
-        chromaticCount += 1;
-      }
-    }
-
-    if (chromaticCount < 10 || weightSum <= 0.5) {
-      return fallback;
-    }
-
-    let r = rSum / weightSum;
-    let g = gSum / weightSum;
-    let b = bSum / weightSum;
-
-    // Normalize brightness into a refined ambient range
-    const avgLuma = 0.299 * r + 0.587 * g + 0.114 * b;
-    const targetMin = isDark ? 96 : 84;
-    const targetMax = isDark ? 210 : 180;
-    if (avgLuma < targetMin && avgLuma > 1) {
-      const boost = targetMin / avgLuma;
-      r = Math.min(255, r * boost);
-      g = Math.min(255, g * boost);
-      b = Math.min(255, b * boost);
-    } else if (avgLuma > targetMax) {
-      const scale = targetMax / avgLuma;
-      r *= scale;
-      g *= scale;
-      b *= scale;
-    }
-
-    return {
-      r: Math.round(r),
-      g: Math.round(g),
-      b: Math.round(b),
-    };
-  } catch {
-    return fallback;
   }
 }
 
@@ -388,26 +298,37 @@ function drawBackgroundBase(
   spec: TemplateSpec,
   isDark: boolean
 ) {
-  const bgGrad = ctx.createLinearGradient(0, 0, 0, spec.height);
   if (isDark) {
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, spec.height);
     bgGrad.addColorStop(0, '#101014');
     bgGrad.addColorStop(0.5, '#0D0D11');
     bgGrad.addColorStop(1, '#0B0B0E');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, spec.width, spec.height);
   } else {
-    bgGrad.addColorStop(0, '#F2F2F6');
-    bgGrad.addColorStop(0.52, '#EEEEF3');
-    bgGrad.addColorStop(1, '#E9E9EF');
+    // Toned matte light-gray radial gradient (#E4E6EC center -> #D4D7E0 outer) so both white & black mice pop
+    const radius = Math.hypot(spec.width, spec.height) * 0.58;
+    const bgGrad = ctx.createRadialGradient(
+      spec.width * 0.5,
+      spec.height * 0.48,
+      radius * 0.06,
+      spec.width * 0.5,
+      spec.height * 0.5,
+      radius
+    );
+    bgGrad.addColorStop(0, '#E4E6EC');
+    bgGrad.addColorStop(0.62, '#DCDFE7');
+    bgGrad.addColorStop(1, '#D4D7E0');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, spec.width, spec.height);
   }
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, spec.width, spec.height);
 }
 
 function drawBackgroundLighting(
   ctx: CanvasRenderingContext2D,
   spec: TemplateSpec,
   isDark: boolean,
-  lightingId: ExportLightingId,
-  adaptiveRgb: RgbColor
+  lightingId: ExportLightingId
 ) {
   if (lightingId === 'none') return;
 
@@ -431,19 +352,19 @@ function drawBackgroundLighting(
       keyGrad.addColorStop(0.45, 'rgba(255, 255, 255, 0.025)');
       keyGrad.addColorStop(1, 'rgba(11, 11, 14, 0)');
     } else {
-      keyGrad.addColorStop(0, 'rgba(255, 255, 255, 0.68)');
-      keyGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.22)');
+      keyGrad.addColorStop(0, 'rgba(255, 255, 255, 0.78)');
+      keyGrad.addColorStop(0.46, 'rgba(255, 255, 255, 0.28)');
       keyGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
     }
     ctx.fillStyle = keyGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // Subtle edge vignette to frame the center stage
+    // Corner-tightening studio vignette
     const vigRadius = Math.hypot(width, height) * 0.58;
     const vig = ctx.createRadialGradient(
       width * 0.5,
       height * 0.48,
-      vigRadius * 0.36,
+      vigRadius * 0.34,
       width * 0.5,
       height * 0.5,
       vigRadius
@@ -453,36 +374,36 @@ function drawBackgroundLighting(
       vig.addColorStop(0.72, 'rgba(0, 0, 0, 0.14)');
       vig.addColorStop(1, 'rgba(0, 0, 0, 0.42)');
     } else {
-      vig.addColorStop(0, 'rgba(20, 20, 28, 0)');
-      vig.addColorStop(0.75, 'rgba(20, 20, 28, 0.028)');
-      vig.addColorStop(1, 'rgba(20, 20, 28, 0.085)');
+      vig.addColorStop(0, 'rgba(20, 24, 36, 0)');
+      vig.addColorStop(0.68, 'rgba(20, 24, 36, 0.055)');
+      vig.addColorStop(1, 'rgba(20, 24, 36, 0.16)');
     }
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, width, height);
   } else if (lightingId === 'accent') {
-    // MOUSE DECK signature #FF5500 restrained indirect floor/corner glow
-    const primaryRadius = maxDim * 0.68;
+    // MOUSE DECK signature #FF5500 indirect corner glow (boosted on Light to prevent washout)
+    const primaryRadius = maxDim * 0.7;
     const primary = ctx.createRadialGradient(
-      width * 0.2,
-      height * 0.96,
+      width * 0.18,
+      height * 0.95,
       primaryRadius * 0.04,
-      width * 0.22,
-      height * 0.94,
+      width * 0.2,
+      height * 0.93,
       primaryRadius
     );
     if (isDark) {
-      primary.addColorStop(0, 'rgba(255, 85, 0, 0.17)');
-      primary.addColorStop(0.42, 'rgba(255, 85, 0, 0.055)');
+      primary.addColorStop(0, 'rgba(255, 85, 0, 0.18)');
+      primary.addColorStop(0.44, 'rgba(255, 85, 0, 0.058)');
       primary.addColorStop(1, 'rgba(255, 85, 0, 0)');
     } else {
-      primary.addColorStop(0, 'rgba(255, 85, 0, 0.11)');
-      primary.addColorStop(0.45, 'rgba(255, 85, 0, 0.035)');
+      primary.addColorStop(0, 'rgba(255, 85, 0, 0.26)');
+      primary.addColorStop(0.45, 'rgba(255, 85, 0, 0.095)');
       primary.addColorStop(1, 'rgba(255, 85, 0, 0)');
     }
     ctx.fillStyle = primary;
     ctx.fillRect(0, 0, width, height);
 
-    const secondaryRadius = maxDim * 0.48;
+    const secondaryRadius = maxDim * 0.52;
     const secondary = ctx.createRadialGradient(
       width * 0.92,
       height * 0.08,
@@ -492,19 +413,19 @@ function drawBackgroundLighting(
       secondaryRadius
     );
     if (isDark) {
-      secondary.addColorStop(0, 'rgba(255, 85, 0, 0.07)');
-      secondary.addColorStop(0.55, 'rgba(255, 85, 0, 0.018)');
+      secondary.addColorStop(0, 'rgba(255, 85, 0, 0.075)');
+      secondary.addColorStop(0.55, 'rgba(255, 85, 0, 0.02)');
       secondary.addColorStop(1, 'rgba(255, 85, 0, 0)');
     } else {
-      secondary.addColorStop(0, 'rgba(255, 85, 0, 0.055)');
-      secondary.addColorStop(0.55, 'rgba(255, 85, 0, 0.015)');
+      secondary.addColorStop(0, 'rgba(255, 85, 0, 0.16)');
+      secondary.addColorStop(0.55, 'rgba(255, 85, 0, 0.05)');
       secondary.addColorStop(1, 'rgba(255, 85, 0, 0)');
     }
     ctx.fillStyle = secondary;
     ctx.fillRect(0, 0, width, height);
   } else if (lightingId === 'dual') {
     // Diagonal Dual Glow: cool ice-blue (top-left) + warm amber-orange (bottom-right)
-    const coolRadius = maxDim * 0.68;
+    const coolRadius = maxDim * 0.7;
     const cool = ctx.createRadialGradient(
       width * 0.06,
       height * 0.08,
@@ -514,18 +435,18 @@ function drawBackgroundLighting(
       coolRadius
     );
     if (isDark) {
-      cool.addColorStop(0, 'rgba(96, 175, 255, 0.145)');
-      cool.addColorStop(0.45, 'rgba(96, 175, 255, 0.048)');
+      cool.addColorStop(0, 'rgba(96, 175, 255, 0.15)');
+      cool.addColorStop(0.46, 'rgba(96, 175, 255, 0.05)');
       cool.addColorStop(1, 'rgba(96, 175, 255, 0)');
     } else {
-      cool.addColorStop(0, 'rgba(64, 152, 245, 0.115)');
-      cool.addColorStop(0.45, 'rgba(64, 152, 245, 0.038)');
-      cool.addColorStop(1, 'rgba(64, 152, 245, 0)');
+      cool.addColorStop(0, 'rgba(38, 136, 255, 0.25)');
+      cool.addColorStop(0.46, 'rgba(38, 136, 255, 0.09)');
+      cool.addColorStop(1, 'rgba(38, 136, 255, 0)');
     }
     ctx.fillStyle = cool;
     ctx.fillRect(0, 0, width, height);
 
-    const warmRadius = maxDim * 0.68;
+    const warmRadius = maxDim * 0.7;
     const warm = ctx.createRadialGradient(
       width * 0.94,
       height * 0.92,
@@ -535,53 +456,15 @@ function drawBackgroundLighting(
       warmRadius
     );
     if (isDark) {
-      warm.addColorStop(0, 'rgba(255, 118, 46, 0.15)');
-      warm.addColorStop(0.45, 'rgba(255, 118, 46, 0.048)');
+      warm.addColorStop(0, 'rgba(255, 118, 46, 0.155)');
+      warm.addColorStop(0.46, 'rgba(255, 118, 46, 0.05)');
       warm.addColorStop(1, 'rgba(255, 118, 46, 0)');
     } else {
-      warm.addColorStop(0, 'rgba(255, 112, 38, 0.11)');
-      warm.addColorStop(0.45, 'rgba(255, 112, 38, 0.036)');
-      warm.addColorStop(1, 'rgba(255, 112, 38, 0)');
+      warm.addColorStop(0, 'rgba(255, 98, 22, 0.26)');
+      warm.addColorStop(0.46, 'rgba(255, 98, 22, 0.09)');
+      warm.addColorStop(1, 'rgba(255, 98, 22, 0)');
     }
     ctx.fillStyle = warm;
-    ctx.fillRect(0, 0, width, height);
-  } else if (lightingId === 'adaptive') {
-    // Lead-device adaptive ambient tint
-    const { r, g, b } = adaptiveRgb;
-    const mainRadius = maxDim * 0.72;
-    const ambient = ctx.createRadialGradient(
-      width * 0.5,
-      height * 0.42,
-      mainRadius * 0.04,
-      width * 0.5,
-      height * 0.44,
-      mainRadius
-    );
-    if (isDark) {
-      ambient.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.19)`);
-      ambient.addColorStop(0.46, `rgba(${r}, ${g}, ${b}, 0.068)`);
-      ambient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-    } else {
-      ambient.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.15)`);
-      ambient.addColorStop(0.48, `rgba(${r}, ${g}, ${b}, 0.05)`);
-      ambient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-    }
-    ctx.fillStyle = ambient;
-    ctx.fillRect(0, 0, width, height);
-
-    // Subtle secondary rim glow in the upper corner
-    const cornerRadius = maxDim * 0.5;
-    const corner = ctx.createRadialGradient(
-      width * 0.14,
-      height * 0.12,
-      0,
-      width * 0.14,
-      height * 0.12,
-      cornerRadius
-    );
-    corner.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${isDark ? 0.08 : 0.06})`);
-    corner.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-    ctx.fillStyle = corner;
     ctx.fillRect(0, 0, width, height);
   }
 
@@ -593,7 +476,8 @@ function drawBackgroundPattern(
   spec: TemplateSpec,
   isDark: boolean,
   patternId: ExportPatternId,
-  wordmarkImg: HTMLImageElement | null
+  wordmarkImg: HTMLImageElement | null,
+  symbolImg: HTMLImageElement | null
 ) {
   if (patternId === 'none') return;
 
@@ -602,9 +486,9 @@ function drawBackgroundPattern(
 
   if (patternId === 'dots') {
     const pitch = 32;
-    const offsetX = ((width % pitch) / 2) || pitch / 2;
-    const offsetY = ((height % pitch) / 2) || pitch / 2;
-    ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(20, 20, 24, 0.10)';
+    const offsetX = width % pitch / 2 || pitch / 2;
+    const offsetY = height % pitch / 2 || pitch / 2;
+    ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(24, 24, 31, 0.22)';
     for (let y = offsetY; y < height; y += pitch) {
       for (let x = offsetX; x < width; x += pitch) {
         ctx.beginPath();
@@ -617,7 +501,7 @@ function drawBackgroundPattern(
     const offsetX = Math.floor((width % pitch) / 2);
     const offsetY = Math.floor((height % pitch) / 2);
 
-    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(20, 20, 24, 0.06)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(24, 24, 31, 0.13)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = offsetX; x <= width; x += pitch) {
@@ -642,7 +526,7 @@ function drawBackgroundPattern(
       [insetX, height - insetY],
       [width - insetX, height - insetY],
     ];
-    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(20, 20, 24, 0.24)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(24, 24, 31, 0.28)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     corners.forEach(([cx, cy]) => {
@@ -656,7 +540,7 @@ function drawBackgroundPattern(
     ctx.stroke();
   } else if (patternId === 'diagonal') {
     const spacing = 16;
-    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(20, 20, 24, 0.05)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(24, 24, 31, 0.11)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let offset = -height; offset < width + height; offset += spacing) {
@@ -665,7 +549,7 @@ function drawBackgroundPattern(
     }
     ctx.stroke();
   } else if (patternId === 'watermark') {
-    const tintColor = isDark ? '#FFFFFF' : '#141418';
+    const tintColor = isDark ? '#FFFFFF' : '#18181F';
     const tintedWordmark =
       wordmarkImg && wordmarkImg.naturalWidth > 0
         ? tintImageToCanvas(wordmarkImg, tintColor)
@@ -673,17 +557,18 @@ function drawBackgroundPattern(
 
     ctx.translate(width / 2, height / 2);
     ctx.rotate((-24 * Math.PI) / 180);
-    ctx.globalAlpha = isDark ? 0.044 : 0.048;
+    ctx.globalAlpha = isDark ? 0.048 : 0.1;
 
-    const diag = Math.hypot(width, height) * 0.65;
+    const diag = Math.hypot(width, height) * 0.68;
 
     if (tintedWordmark && tintedWordmark.width > 0 && tintedWordmark.height > 0) {
-      const targetW = spec.id === 'story' ? 168 : 148;
+      // ~1.7x larger wordmark watermark so MOUSE DECK reads clearly at a glance
+      const targetW = spec.id === 'story' ? 286 : 252;
       const scale = targetW / tintedWordmark.width;
       const drawW = tintedWordmark.width * scale;
       const drawH = tintedWordmark.height * scale;
-      const stepX = drawW * 1.55;
-      const stepY = Math.max(drawH * 3.1, 66);
+      const stepX = drawW * 1.42;
+      const stepY = Math.max(drawH * 2.75, 108);
 
       let rowIdx = 0;
       for (let y = -diag; y <= diag; y += stepY) {
@@ -694,15 +579,15 @@ function drawBackgroundPattern(
         rowIdx += 1;
       }
     } else {
-      // Fallback to bold geometric MOUSE DECK wordmark when PNG asset is unavailable
-      const fontSize = spec.id === 'story' ? 22 : 19;
+      // Fallback to bold geometric MOUSE DECK wordmark (~1.7x enlarged)
+      const fontSize = spec.id === 'story' ? 38 : 32;
       const tracking = fontSize * 0.08;
       ctx.font = `800 ${fontSize}px ${FONT_DISPLAY}`;
       ctx.fillStyle = tintColor;
       ctx.textBaseline = 'middle';
       const textW = measureTrackedText(ctx, 'MOUSE DECK', tracking);
-      const stepX = textW * 1.55;
-      const stepY = fontSize * 3.5;
+      const stepX = textW * 1.42;
+      const stepY = fontSize * 3.1;
 
       let rowIdx = 0;
       for (let y = -diag; y <= diag; y += stepY) {
@@ -712,6 +597,40 @@ function drawBackgroundPattern(
         }
         rowIdx += 1;
       }
+    }
+  } else if (patternId === 'symbol') {
+    // Single oversized central official symbol watermark (~71% of canvas short side)
+    const tintColor = isDark ? '#FFFFFF' : '#18181F';
+    const shortSide = Math.min(width, height);
+    const targetBox = shortSide * 0.71;
+    const tintedSymbol =
+      symbolImg && symbolImg.naturalWidth > 0
+        ? tintImageToCanvas(symbolImg, tintColor)
+        : null;
+
+    ctx.globalAlpha = isDark ? 0.06 : 0.1;
+
+    if (tintedSymbol && tintedSymbol.width > 0 && tintedSymbol.height > 0) {
+      const ratio = Math.min(targetBox / tintedSymbol.width, targetBox / tintedSymbol.height);
+      const drawW = tintedSymbol.width * ratio;
+      const drawH = tintedSymbol.height * ratio;
+      ctx.drawImage(tintedSymbol, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
+    } else {
+      // Geometric emblem fallback when SVG asset is absent in standalone preview
+      const cx = width / 2;
+      const cy = height / 2;
+      const box = targetBox * 0.86;
+      const half = box / 2;
+      ctx.strokeStyle = tintColor;
+      ctx.fillStyle = tintColor;
+      ctx.lineWidth = Math.max(8, box * 0.045);
+      drawRoundedRect(ctx, cx - half, cy - half, box, box, box * 0.14);
+      ctx.stroke();
+
+      ctx.font = `800 ${Math.round(box * 0.56)}px ${FONT_DISPLAY}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('M', cx, cy + box * 0.03);
     }
   } else if (patternId === 'typo') {
     const label = 'MOUSE DECK';
@@ -725,8 +644,8 @@ function drawBackgroundPattern(
 
     ctx.font = `800 ${fittedSize}px ${FONT_DISPLAY}`;
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.038)' : 'rgba(20, 20, 24, 0.046)';
-    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.028)' : 'rgba(20, 20, 24, 0.032)';
+    ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.038)' : 'rgba(24, 24, 31, 0.095)';
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.028)' : 'rgba(24, 24, 31, 0.055)';
     drawTrackedText(ctx, label, width / 2, height * 0.5, fittedTrack, 'center', 1);
   }
 
@@ -764,8 +683,7 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
   const [templateId, setTemplateId] = useState<ExportTemplateId>('x');
   const [baseTheme, setBaseTheme] = useState<ExportBaseTheme>('dark');
   const [patternId, setPatternId] = useState<ExportPatternId>('none');
-  const [lightingId, setLightingId] = useState<ExportLightingId>('studio');
-  const [adaptiveSwatch, setAdaptiveSwatch] = useState<RgbColor>({ r: 158, g: 174, b: 198 });
+  const [lightingId, setLightingId] = useState<ExportLightingId>('none');
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saved'>('idle');
@@ -821,8 +739,8 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
       // Ignore font loading failures gracefully
     }
 
-    // Load mouse photos, brand logos, official lockup, and watermark wordmark in parallel
-    const [mouseImgs, logoImgs, lockupImg, wordmarkImg] = await Promise.all([
+    // Load mouse photos, brand logos, official lockup, and optional background brand assets
+    const [mouseImgs, logoImgs, lockupImg, wordmarkImg, symbolImg] = await Promise.all([
       Promise.all(
         visibleDevices.map((d) =>
           loadImage(d.customImageDataUrl || d.presetImageUrl || d.imageUrl || d.spec?.imageUrl || '')
@@ -836,6 +754,7 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
       ),
       loadImage(BRAND_LOCKUP_SRC),
       patternId === 'watermark' ? loadImage(BRAND_WORDMARK_SRC) : Promise.resolve(null),
+      patternId === 'symbol' ? loadImage(BRAND_SYMBOL_SRC) : Promise.resolve(null),
     ]);
 
     if (seq !== renderSeqRef.current) return;
@@ -845,24 +764,21 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const adaptiveRgb = extractAdaptiveColor(mouseImgs[0] ?? null, isDark);
-    setAdaptiveSwatch(adaptiveRgb);
-
     // 1. Base Surface (Dark / Light)
     drawBackgroundBase(ctx, spec, isDark);
 
-    // 2. Ambient Lighting Layer (None / Studio / Accent / Dual / Adaptive)
-    drawBackgroundLighting(ctx, spec, isDark, lightingId, adaptiveRgb);
+    // 2. Ambient Lighting Layer (None / Studio / Accent / Dual)
+    drawBackgroundLighting(ctx, spec, isDark, lightingId);
 
-    // 3. Background Pattern Layer (None / Watermark / Dots / Blueprint / Diagonal / Typo)
-    drawBackgroundPattern(ctx, spec, isDark, patternId, wordmarkImg);
+    // 3. Background Pattern Layer (None / Watermark / Symbol / Dots / Blueprint / Diagonal / Typo)
+    drawBackgroundPattern(ctx, spec, isDark, patternId, wordmarkImg, symbolImg);
 
     // Theme-aware palette tokens
-    const textPrimary = isDark ? 'rgba(244, 244, 246, 0.94)' : 'rgba(20, 20, 24, 0.94)';
-    const textTitle = isDark ? 'rgba(244, 244, 246, 0.74)' : 'rgba(20, 20, 24, 0.72)';
-    const textSecondary = isDark ? 'rgba(142, 142, 150, 0.86)' : 'rgba(98, 98, 108, 0.88)';
-    const textMuted = isDark ? 'rgba(142, 142, 150, 0.72)' : 'rgba(98, 98, 108, 0.76)';
-    const logoTintColor = '#141418';
+    const textPrimary = isDark ? 'rgba(244, 244, 246, 0.94)' : 'rgba(24, 24, 31, 0.94)';
+    const textTitle = isDark ? 'rgba(244, 244, 246, 0.74)' : 'rgba(24, 24, 31, 0.74)';
+    const textSecondary = isDark ? 'rgba(142, 142, 150, 0.86)' : 'rgba(84, 86, 98, 0.9)';
+    const textMuted = isDark ? 'rgba(142, 142, 150, 0.72)' : 'rgba(84, 86, 98, 0.78)';
+    const logoTintColor = '#18181F';
 
     // 4. Single-line English Title (top-left, wide tracking)
     ctx.save();
@@ -1402,25 +1318,25 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
     {
       id: 'light',
       label: 'Light',
-      swatchClass: 'bg-[#EFEFF3] border border-black/25',
+      swatchClass: 'bg-[#DFE2EA] border border-black/25',
     },
   ];
 
-  const patternOptions: Array<{ id: ExportPatternId; label: string }> = [
+  const patternOptions: Array<{ id: ExportPatternId; label: string; spanTwo?: boolean }> = [
     { id: 'none', label: isJa ? 'なし' : 'Solid' },
     { id: 'watermark', label: isJa ? 'ロゴ透かし' : 'Watermark' },
+    { id: 'symbol', label: isJa ? 'ビッグロゴ' : 'Big Logo' },
     { id: 'dots', label: isJa ? 'ドット' : 'Dot Grid' },
     { id: 'blueprint', label: isJa ? 'グリッド' : 'Blueprint' },
     { id: 'diagonal', label: isJa ? '斜線' : 'Diagonal' },
-    { id: 'typo', label: isJa ? 'ビッグタイポ' : 'Oversized Typo' },
+    { id: 'typo', label: isJa ? 'ビッグタイポ' : 'Oversized Typo', spanTwo: true },
   ];
 
-  const lightingOptions: Array<{ id: ExportLightingId; label: string; spanTwo?: boolean }> = [
+  const lightingOptions: Array<{ id: ExportLightingId; label: string }> = [
     { id: 'none', label: isJa ? 'なし' : 'None' },
     { id: 'studio', label: isJa ? 'スタジオ' : 'Studio' },
     { id: 'accent', label: isJa ? 'オレンジ' : 'Accent' },
     { id: 'dual', label: isJa ? 'エッジグロー' : 'Dual Glow' },
-    { id: 'adaptive', label: isJa ? 'メイン機連動' : 'Auto Tint', spanTwo: true },
   ];
 
   const activeBtnClass = 'border-[#FF5500] bg-[#FF5500]/15 text-[#F4F4F6]';
@@ -1583,8 +1499,8 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
                           aria-pressed={active}
                           onClick={() => setPatternId(opt.id)}
                           className={`px-2.5 py-2 border text-xs font-medium text-left truncate transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:border-[#FF5500] ${
-                            active ? activeBtnClass : inactiveBtnClass
-                          }`}
+                            opt.spanTwo ? 'col-span-2' : ''
+                          } ${active ? activeBtnClass : inactiveBtnClass}`}
                         >
                           {opt.label}
                         </button>
@@ -1608,20 +1524,11 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
                           data-testid={`export-lighting-${opt.id}`}
                           aria-pressed={active}
                           onClick={() => setLightingId(opt.id)}
-                          className={`px-2.5 py-2 border text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:border-[#FF5500] ${
-                            opt.spanTwo ? 'col-span-2' : ''
-                          } ${active ? activeBtnClass : inactiveBtnClass}`}
+                          className={`px-2.5 py-2 border text-xs font-medium text-left truncate transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:border-[#FF5500] ${
+                            active ? activeBtnClass : inactiveBtnClass
+                          }`}
                         >
-                          <span className="truncate">{opt.label}</span>
-                          {opt.id === 'adaptive' && (
-                            <span
-                              className="w-2.5 h-2.5 shrink-0 border border-white/25"
-                              style={{
-                                backgroundColor: `rgb(${adaptiveSwatch.r}, ${adaptiveSwatch.g}, ${adaptiveSwatch.b})`,
-                              }}
-                              aria-hidden="true"
-                            />
-                          )}
+                          {opt.label}
                         </button>
                       );
                     })}
