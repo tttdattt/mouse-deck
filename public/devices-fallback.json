@@ -17875,6 +17875,3072 @@
       "bmsCalibrationTier": "spec_baseline"
     },
     {
+      "id": "razer-basilisk-mobile",
+      "displayName": "Razer Basilisk Mobile",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-basilisk-mobile-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-basilisk-mobile-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-basilisk-mobile-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus X 18K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 350,
+      "maxAccelG": 35,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-3 (90M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "4-Way HyperScroll Tilt Wheel",
+      "weightGrams": 76,
+      "weightLabel": "76g",
+      "dimensionsMm": {
+        "length": 111.5,
+        "width": 75.9,
+        "height": 41.4
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Small",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "100% PTFE",
+      "buttonCount": 10,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.3",
+      "includedDongle": "Razer HyperSpeed Wireless Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 18000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 350,
+      "officialMaxHours1000Hz": 105,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-basilisk-v3",
+      "displayName": "Razer Basilisk V3",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-basilisk-v3-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-basilisk-v3-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-basilisk-v3-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus+ 26K Optical Sensor",
+      "mcu": "Razer Wired MCU",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-2 (70M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Razer HyperScroll Tilt Wheel (Smart-Reel)",
+      "weightGrams": 101,
+      "weightLabel": "101g",
+      "dimensionsMm": {
+        "length": 130,
+        "width": 75,
+        "height": 42.5
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubberized Side Grips",
+      "feet": "100% PTFE",
+      "buttonCount": 11,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-basilisk-v3-35k",
+      "displayName": "Razer Basilisk V3 35K",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-basilisk-v3-35k-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-basilisk-v3-35k-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-basilisk-v3-35k-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 35K Optical Sensor Gen-2",
+      "mcu": "Razer Wired MCU",
+      "maxIps": 750,
+      "maxAccelG": 70,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-3 (90M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Razer HyperScroll Tilt Wheel (Smart-Reel)",
+      "weightGrams": 101,
+      "weightLabel": "101g",
+      "dimensionsMm": {
+        "length": 130,
+        "width": 75.1,
+        "height": 42.5
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubberized Side Grips",
+      "feet": "100% PTFE",
+      "buttonCount": 11,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2024,
+      "maxDpi": 35000,
+      "dpiStep": 1,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-basilisk-v3-pro",
+      "displayName": "Razer Basilisk V3 Pro",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-basilisk-v3-pro-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-basilisk-v3-pro-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/razer-basilisk-v3-pro-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-basilisk-v3-pro-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/razer-basilisk-v3-pro-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 30K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 70,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-3 (90M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Razer HyperScroll Tilt Wheel (Smart-Reel)",
+      "weightGrams": 112,
+      "weightLabel": "112g",
+      "dimensionsMm": {
+        "length": 130,
+        "width": 75.4,
+        "height": 42.5
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubberized Side Grips",
+      "feet": "100% PTFE",
+      "buttonCount": 11,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "Razer HyperSpeed Wireless Dongle (8K via Mouse Dock Pro / HyperPolling Dongle)",
+      "releaseYear": 2022,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 450,
+      "officialMaxHours1000Hz": 90,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-basilisk-v3-pro-35k",
+      "displayName": "Razer Basilisk V3 Pro 35K",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "phantom-green",
+          "label": "Phantom Green Edition",
+          "officialName": "Razer Basilisk V3 Pro 35K — Phantom Green Edition",
+          "colorHex": "#22c55e",
+          "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-phantom-green.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "phantom-white",
+          "label": "Phantom White Edition",
+          "officialName": "Razer Basilisk V3 Pro 35K — Phantom White Edition",
+          "colorHex": "#e4e4e7",
+          "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-phantom-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "xbox-25th",
+          "label": "Xbox 25th Anniversary Edition",
+          "officialName": "Razer Basilisk V3 Pro 35K — Xbox 25th Anniversary Edition",
+          "colorHex": "#107c10",
+          "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-xbox-25th.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-white.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "phantom-green",
+          "label": "Phantom Green Edition",
+          "officialName": "Razer Basilisk V3 Pro 35K — Phantom Green Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "phantom-green",
+              "label": "Phantom Green Edition",
+              "officialName": "Razer Basilisk V3 Pro 35K — Phantom Green Edition",
+              "colorHex": "#22c55e",
+              "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-phantom-green.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "phantom-white",
+          "label": "Phantom White Edition",
+          "officialName": "Razer Basilisk V3 Pro 35K — Phantom White Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "phantom-white",
+              "label": "Phantom White Edition",
+              "officialName": "Razer Basilisk V3 Pro 35K — Phantom White Edition",
+              "colorHex": "#e4e4e7",
+              "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-phantom-white.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "xbox-25th",
+          "label": "Xbox 25th Anniversary Edition",
+          "officialName": "Razer Basilisk V3 Pro 35K — Xbox 25th Anniversary Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "xbox-25th",
+              "label": "Xbox 25th Anniversary Edition",
+              "officialName": "Razer Basilisk V3 Pro 35K — Xbox 25th Anniversary Edition",
+              "colorHex": "#107c10",
+              "imageUrl": "/mouse-images/razer-basilisk-v3-pro-35k-xbox-25th.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 35K Optical Sensor Gen-2",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 70,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-3 (90M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Razer HyperScroll Tilt Wheel (Smart-Reel)",
+      "weightGrams": 112,
+      "weightLabel": "112g",
+      "dimensionsMm": {
+        "length": 130,
+        "width": 75.4,
+        "height": 42.5
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic (Phantom Editions: Translucent)",
+      "coating": "Matte + Rubberized Side Grips",
+      "feet": "100% PTFE",
+      "buttonCount": 11,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "Razer HyperSpeed Wireless Dongle (8K via Mouse Dock Pro / HyperPolling Dongle)",
+      "releaseYear": 2024,
+      "maxDpi": 35000,
+      "dpiStep": 1,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 140,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-basilisk-v3-x-hyperspeed",
+      "displayName": "Razer Basilisk V3 X HyperSpeed",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-basilisk-v3-x-hyperspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-basilisk-v3-x-hyperspeed-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-basilisk-v3-x-hyperspeed-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer 5G Advanced 18K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 450,
+      "maxAccelG": 40,
+      "mainSwitch": "Razer Mechanical Mouse Switches Gen-2 (60M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Tactile Mechanical",
+      "weightGrams": 110,
+      "weightLabel": "110g",
+      "dimensionsMm": {
+        "length": 130.1,
+        "width": 75.1,
+        "height": 42.5
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Textured Side Grips",
+      "feet": "100% PTFE",
+      "buttonCount": 9,
+      "connectivity": [
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "Razer HyperSpeed Wireless Dongle",
+      "releaseYear": 2023,
+      "maxDpi": 18000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 0,
+      "batteryCapacityMah": 2000,
+      "officialMaxHours1000Hz": 285,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-basilisk-v4-hyperspeed",
+      "displayName": "Razer Basilisk V4 HyperSpeed",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-basilisk-v4-hyperspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-basilisk-v4-hyperspeed-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/razer-basilisk-v4-hyperspeed-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-basilisk-v4-hyperspeed-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/razer-basilisk-v4-hyperspeed-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus X 33K Optical Sensor Gen-3",
+      "mcu": "Razer HyperSpeed MCU",
+      "maxIps": 540,
+      "maxAccelG": 50,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-4 (100M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Razer HyperScroll 4-Way Tilt Wheel",
+      "weightGrams": 94,
+      "weightLabel": "94g",
+      "dimensionsMm": {
+        "length": 127.5,
+        "width": 75.8,
+        "height": 42.7
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Textured Side Grips",
+      "feet": "100% PTFE",
+      "buttonCount": 10,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.3",
+      "includedDongle": "Razer HyperSpeed Wireless Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 33000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 450,
+      "officialMaxHours1000Hz": 140,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-basilisk-v4-pro",
+      "displayName": "Razer Basilisk V4 Pro",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-basilisk-v4-pro-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-basilisk-v4-pro-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/razer-basilisk-v4-pro-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-basilisk-v4-pro-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/razer-basilisk-v4-pro-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 50K Optical Sensor Gen-3 (Frame Sync)",
+      "mcu": "Razer HyperSpeed Gen-2 MCU",
+      "maxIps": 930,
+      "maxAccelG": 90,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-4 (100M)",
+      "sideSwitch": "Mechanical Tactile",
+      "encoder": "Razer HyperScroll Tilt Wheel Gen-2",
+      "weightGrams": 100,
+      "weightLabel": "100g",
+      "dimensionsMm": {
+        "length": 127.5,
+        "width": 75.8,
+        "height": 42.7
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubberized Side Grips",
+      "feet": "100% Virgin-Grade PTFE",
+      "buttonCount": 14,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.3",
+      "includedDongle": "Razer HyperSpeed Wireless Gen-2 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 1,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-boomslang-20th-anniversary-edition",
+      "displayName": "Razer Boomslang 20th Anniversary Edition",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-boomslang-20th-anniversary-edition-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-boomslang-20th-anniversary-edition-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-boomslang-20th-anniversary-edition-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 45K Optical Sensor Gen-2",
+      "mcu": "Razer HyperSpeed Gen-2 MCU",
+      "maxIps": 900,
+      "maxAccelG": 85,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-4 (100M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Tactile Scroll Wheel",
+      "weightGrams": 110,
+      "weightLabel": "110g",
+      "dimensionsMm": {
+        "length": 138.4,
+        "width": 81.9,
+        "height": 34.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Large",
+      "shellMaterial": "Translucent Polycarbonate / PU Leather",
+      "coating": "Translucent Shell + PU Leather Main Buttons",
+      "feet": "100% Virgin-Grade PTFE",
+      "buttonCount": 8,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "Razer Mouse Dock Pro (8K Wireless)",
+      "releaseYear": 2025,
+      "maxDpi": 45000,
+      "dpiStep": 1,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 100,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-cobra",
+      "displayName": "Razer Cobra",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-cobra-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-cobra-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "minecraft",
+          "label": "Minecraft Edition",
+          "officialName": "Razer Cobra — Minecraft Edition",
+          "colorHex": "#22c55e",
+          "imageUrl": "/mouse-images/razer-cobra-minecraft.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "cinnamoroll",
+          "label": "Cinnamoroll Edition",
+          "officialName": "Razer Cobra — Cinnamoroll Edition",
+          "colorHex": "#7dd3fc",
+          "imageUrl": "/mouse-images/razer-cobra-cinnamoroll.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pokemon",
+          "label": "Pokémon Edition",
+          "officialName": "Razer Cobra — Pokémon Edition",
+          "colorHex": "#facc15",
+          "imageUrl": "/mouse-images/razer-cobra-pokemon.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "zenless-zone-zero",
+          "label": "Zenless Zone Zero Edition",
+          "officialName": "Razer Cobra — Zenless Zone Zero Edition",
+          "colorHex": "#f97316",
+          "imageUrl": "/mouse-images/razer-cobra-zenless-zone-zero.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "gengar",
+          "label": "Gengar Edition",
+          "officialName": "Razer Cobra — Gengar Edition",
+          "colorHex": "#7e22ce",
+          "imageUrl": "/mouse-images/razer-cobra-gengar.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "espeon-umbreon",
+          "label": "Espeon & Umbreon Edition",
+          "officialName": "Razer Cobra — Espeon & Umbreon Edition",
+          "colorHex": "#a855f7",
+          "imageUrl": "/mouse-images/razer-cobra-espeon-umbreon.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pikachu-eevee",
+          "label": "Pikachu & Eevee Edition",
+          "officialName": "Razer Cobra — Pikachu & Eevee Edition",
+          "colorHex": "#eab308",
+          "imageUrl": "/mouse-images/razer-cobra-pikachu-eevee.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-cobra-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "minecraft",
+          "label": "Minecraft Edition",
+          "officialName": "Razer Cobra — Minecraft Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "minecraft",
+              "label": "Minecraft Edition",
+              "officialName": "Razer Cobra — Minecraft Edition",
+              "colorHex": "#22c55e",
+              "imageUrl": "/mouse-images/razer-cobra-minecraft.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "cinnamoroll",
+          "label": "Cinnamoroll Edition",
+          "officialName": "Razer Cobra — Cinnamoroll Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "cinnamoroll",
+              "label": "Cinnamoroll Edition",
+              "officialName": "Razer Cobra — Cinnamoroll Edition",
+              "colorHex": "#7dd3fc",
+              "imageUrl": "/mouse-images/razer-cobra-cinnamoroll.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "pokemon",
+          "label": "Pokémon Edition",
+          "officialName": "Razer Cobra — Pokémon Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "pokemon",
+              "label": "Pokémon Edition",
+              "officialName": "Razer Cobra — Pokémon Edition",
+              "colorHex": "#facc15",
+              "imageUrl": "/mouse-images/razer-cobra-pokemon.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "zenless-zone-zero",
+          "label": "Zenless Zone Zero Edition",
+          "officialName": "Razer Cobra — Zenless Zone Zero Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "zenless-zone-zero",
+              "label": "Zenless Zone Zero Edition",
+              "officialName": "Razer Cobra — Zenless Zone Zero Edition",
+              "colorHex": "#f97316",
+              "imageUrl": "/mouse-images/razer-cobra-zenless-zone-zero.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "gengar",
+          "label": "Gengar Edition",
+          "officialName": "Razer Cobra — Gengar Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "gengar",
+              "label": "Gengar Edition",
+              "officialName": "Razer Cobra — Gengar Edition",
+              "colorHex": "#7e22ce",
+              "imageUrl": "/mouse-images/razer-cobra-gengar.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "espeon-umbreon",
+          "label": "Espeon & Umbreon Edition",
+          "officialName": "Razer Cobra — Espeon & Umbreon Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "espeon-umbreon",
+              "label": "Espeon & Umbreon Edition",
+              "officialName": "Razer Cobra — Espeon & Umbreon Edition",
+              "colorHex": "#a855f7",
+              "imageUrl": "/mouse-images/razer-cobra-espeon-umbreon.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "pikachu-eevee",
+          "label": "Pikachu & Eevee Edition",
+          "officialName": "Razer Cobra — Pikachu & Eevee Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "pikachu-eevee",
+              "label": "Pikachu & Eevee Edition",
+              "officialName": "Razer Cobra — Pikachu & Eevee Edition",
+              "colorHex": "#eab308",
+              "imageUrl": "/mouse-images/razer-cobra-pikachu-eevee.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer 8,500 DPI Optical Sensor",
+      "mcu": "Razer Wired MCU",
+      "maxIps": 300,
+      "maxAccelG": 35,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-3 (90M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Mechanical",
+      "weightGrams": 58,
+      "weightLabel": "58g",
+      "dimensionsMm": {
+        "length": 119.6,
+        "width": 62.5,
+        "height": 38.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "100% PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2023,
+      "maxDpi": 8500,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-cobra-hyperspeed",
+      "displayName": "Razer Cobra HyperSpeed",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-cobra-hyperspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-cobra-hyperspeed-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-cobra-hyperspeed-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus X 26K Optical Sensor",
+      "mcu": "Razer HyperSpeed MCU",
+      "maxIps": 500,
+      "maxAccelG": 40,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-4 (100M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Razer Optical Scroll Wheel",
+      "weightGrams": 62,
+      "weightLabel": "62g",
+      "dimensionsMm": {
+        "length": 119.6,
+        "width": 62.5,
+        "height": 38.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "100% PTFE",
+      "buttonCount": 9,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.3",
+      "includedDongle": "Razer HyperSpeed Wireless Dongle (8K via optional HyperPolling Dongle)",
+      "releaseYear": 2025,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 350,
+      "officialMaxHours1000Hz": 110,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-cobra-pro",
+      "displayName": "Razer Cobra Pro",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-cobra-pro-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-cobra-pro-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/razer-cobra-pro-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-cobra-pro-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/razer-cobra-pro-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 30K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 70,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-3 (90M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "TTC Silver",
+      "weightGrams": 77,
+      "weightLabel": "77g",
+      "dimensionsMm": {
+        "length": 119.6,
+        "width": 62.5,
+        "height": 38.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubberized Side Grips",
+      "feet": "100% PTFE",
+      "buttonCount": 8,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "Razer HyperSpeed Wireless Dongle (8K via Mouse Dock Pro / HyperPolling Dongle)",
+      "releaseYear": 2023,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 400,
+      "officialMaxHours1000Hz": 100,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-deathadder-essential",
+      "displayName": "Razer DeathAdder Essential",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-deathadder-essential-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-deathadder-essential-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/razer-deathadder-essential-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "hello-kitty",
+          "label": "Hello Kitty and Friends Edition",
+          "officialName": "Razer DeathAdder Essential — Hello Kitty and Friends Edition",
+          "colorHex": "#f472b6",
+          "imageUrl": "/mouse-images/razer-deathadder-essential-hello-kitty.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "kuromi",
+          "label": "Kuromi Edition",
+          "officialName": "Razer DeathAdder Essential — Kuromi Edition",
+          "colorHex": "#9333ea",
+          "imageUrl": "/mouse-images/razer-deathadder-essential-kuromi.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pompompurin",
+          "label": "Pompompurin Edition",
+          "officialName": "Razer DeathAdder Essential — Pompompurin Edition",
+          "colorHex": "#facc15",
+          "imageUrl": "/mouse-images/razer-deathadder-essential-pompompurin.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-deathadder-essential-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/razer-deathadder-essential-white.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "hello-kitty",
+          "label": "Hello Kitty and Friends Edition",
+          "officialName": "Razer DeathAdder Essential — Hello Kitty and Friends Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "hello-kitty",
+              "label": "Hello Kitty and Friends Edition",
+              "officialName": "Razer DeathAdder Essential — Hello Kitty and Friends Edition",
+              "colorHex": "#f472b6",
+              "imageUrl": "/mouse-images/razer-deathadder-essential-hello-kitty.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "kuromi",
+          "label": "Kuromi Edition",
+          "officialName": "Razer DeathAdder Essential — Kuromi Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "kuromi",
+              "label": "Kuromi Edition",
+              "officialName": "Razer DeathAdder Essential — Kuromi Edition",
+              "colorHex": "#9333ea",
+              "imageUrl": "/mouse-images/razer-deathadder-essential-kuromi.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "pompompurin",
+          "label": "Pompompurin Edition",
+          "officialName": "Razer DeathAdder Essential — Pompompurin Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "pompompurin",
+              "label": "Pompompurin Edition",
+              "officialName": "Razer DeathAdder Essential — Pompompurin Edition",
+              "colorHex": "#facc15",
+              "imageUrl": "/mouse-images/razer-deathadder-essential-pompompurin.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer 6,400 DPI Optical Sensor",
+      "mcu": "Razer Wired MCU",
+      "maxIps": 220,
+      "maxAccelG": 30,
+      "mainSwitch": "Razer Mechanical Mouse Switches (10M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Mechanical",
+      "weightGrams": 96,
+      "weightLabel": "96g",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 61.7,
+        "height": 42.7
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "Standard PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 6400,
+      "dpiStep": 100,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-deathadder-v2-x-hyperspeed",
+      "displayName": "Razer DeathAdder V2 X HyperSpeed",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-deathadder-v2-x-hyperspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-deathadder-v2-x-hyperspeed-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-deathadder-v2-x-hyperspeed-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer 5G Advanced 14K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 300,
+      "maxAccelG": 35,
+      "mainSwitch": "Razer Mechanical Mouse Switches Gen-2 (60M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Kailh Mechanical",
+      "weightGrams": 86,
+      "weightLabel": "86g",
+      "dimensionsMm": {
+        "length": 127,
+        "width": 61.7,
+        "height": 42.7
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte Textured",
+      "feet": "100% PTFE",
+      "buttonCount": 7,
+      "connectivity": [
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "Razer HyperSpeed Wireless Dongle",
+      "releaseYear": 2021,
+      "maxDpi": 14000,
+      "dpiStep": 100,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 0,
+      "batteryCapacityMah": 2000,
+      "officialMaxHours1000Hz": 235,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-deathadder-v3",
+      "displayName": "Razer DeathAdder V3",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-deathadder-v3-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-deathadder-v3-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-deathadder-v3-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 30K Optical Sensor",
+      "mcu": "Razer 8KHz Wired MCU",
+      "maxIps": 750,
+      "maxAccelG": 70,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-3 (90M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Kailh Mechanical",
+      "weightGrams": 59,
+      "weightLabel": "59g",
+      "dimensionsMm": {
+        "length": 128,
+        "width": 68,
+        "height": 44
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Smooth-Touch Matte",
+      "feet": "100% PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2023,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-deathadder-v3-hyperspeed",
+      "displayName": "Razer DeathAdder V3 HyperSpeed",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-deathadder-v3-hyperspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-deathadder-v3-hyperspeed-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-deathadder-v3-hyperspeed-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus X 26K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 500,
+      "maxAccelG": 40,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-3 (90M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "TTC Silver",
+      "weightGrams": 55,
+      "weightLabel": "55g",
+      "dimensionsMm": {
+        "length": 122.2,
+        "width": 64.8,
+        "height": 41.3
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Smooth-Touch Matte",
+      "feet": "100% PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "Razer HyperSpeed Wireless Dongle (8K via HyperPolling Dongle)",
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 100,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-deathadder-v3-pro",
+      "displayName": "Razer DeathAdder V3 Pro",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-deathadder-v3-pro-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-deathadder-v3-pro-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/razer-deathadder-v3-pro-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "fortnite",
+          "label": "Fortnite Edition",
+          "officialName": "Razer DeathAdder V3 Pro — Fortnite Edition",
+          "colorHex": "#2563eb",
+          "imageUrl": "/mouse-images/razer-deathadder-v3-pro-fortnite.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-deathadder-v3-pro-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/razer-deathadder-v3-pro-white.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "fortnite",
+          "label": "Fortnite Edition",
+          "officialName": "Razer DeathAdder V3 Pro — Fortnite Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "fortnite",
+              "label": "Fortnite Edition",
+              "officialName": "Razer DeathAdder V3 Pro — Fortnite Edition",
+              "colorHex": "#2563eb",
+              "imageUrl": "/mouse-images/razer-deathadder-v3-pro-fortnite.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 30K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 70,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-3 (90M)",
+      "sideSwitch": "Kailh Mini",
+      "encoder": "Kailh Black Core",
+      "weightGrams": 63,
+      "weightLabel": "63g",
+      "dimensionsMm": {
+        "length": 128,
+        "width": 68,
+        "height": 44
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte / Smooth-Touch",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "Razer HyperSpeed Wireless Dongle (8K via HyperPolling Dongle)",
+      "releaseYear": 2022,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 90,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-deathadder-v4-pro",
+      "displayName": "Razer DeathAdder V4 Pro",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-deathadder-v4-pro-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-deathadder-v4-pro-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/razer-deathadder-v4-pro-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "esports-green",
+          "label": "Esports Green Edition",
+          "officialName": "Razer DeathAdder V4 Pro — Esports Green Edition",
+          "colorHex": "#44d62c",
+          "imageUrl": "/mouse-images/razer-deathadder-v4-pro-esports-green.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "niko",
+          "label": "NiKo Edition",
+          "officialName": "Razer DeathAdder V4 Pro — NiKo Edition",
+          "colorHex": "#ef4444",
+          "imageUrl": "/mouse-images/razer-deathadder-v4-pro-niko.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "carbon-fiber",
+          "label": "Carbon Fiber Edition",
+          "officialName": "Razer DeathAdder V4 Pro — Carbon Fiber Edition",
+          "colorHex": "#27272a",
+          "imageUrl": "/mouse-images/razer-deathadder-v4-pro-carbon-fiber.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "evangelion-eva01",
+          "label": "Evangelion (EVA-01) Edition",
+          "officialName": "Razer DeathAdder V4 Pro — Evangelion (EVA-01) Edition",
+          "colorHex": "#7e22ce",
+          "imageUrl": "/mouse-images/razer-deathadder-v4-pro-evangelion-eva01.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-deathadder-v4-pro-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/razer-deathadder-v4-pro-white.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "esports-green",
+          "label": "Esports Green Edition",
+          "officialName": "Razer DeathAdder V4 Pro — Esports Green Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "esports-green",
+              "label": "Esports Green Edition",
+              "officialName": "Razer DeathAdder V4 Pro — Esports Green Edition",
+              "colorHex": "#44d62c",
+              "imageUrl": "/mouse-images/razer-deathadder-v4-pro-esports-green.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "niko",
+          "label": "NiKo Edition",
+          "officialName": "Razer DeathAdder V4 Pro — NiKo Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "niko",
+              "label": "NiKo Edition",
+              "officialName": "Razer DeathAdder V4 Pro — NiKo Edition",
+              "colorHex": "#ef4444",
+              "imageUrl": "/mouse-images/razer-deathadder-v4-pro-niko.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "carbon-fiber",
+          "label": "Carbon Fiber Edition",
+          "officialName": "Razer DeathAdder V4 Pro — Carbon Fiber Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "carbon-fiber",
+              "label": "Carbon Fiber Edition",
+              "officialName": "Razer DeathAdder V4 Pro — Carbon Fiber Edition",
+              "colorHex": "#27272a",
+              "imageUrl": "/mouse-images/razer-deathadder-v4-pro-carbon-fiber.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "evangelion-eva01",
+          "label": "Evangelion (EVA-01) Edition",
+          "officialName": "Razer DeathAdder V4 Pro — Evangelion (EVA-01) Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "evangelion-eva01",
+              "label": "Evangelion (EVA-01) Edition",
+              "officialName": "Razer DeathAdder V4 Pro — Evangelion (EVA-01) Edition",
+              "colorHex": "#7e22ce",
+              "imageUrl": "/mouse-images/razer-deathadder-v4-pro-evangelion-eva01.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 45K Optical Sensor Gen-2",
+      "mcu": "Nordic nRF54H20 / Razer HyperSpeed Gen-2",
+      "maxIps": 900,
+      "maxAccelG": 85,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-4 (100M)",
+      "sideSwitch": "Mechanical Tactile",
+      "encoder": "Razer Optical Scroll Wheel",
+      "weightGrams": 56,
+      "weightLabel": "56g",
+      "dimensionsMm": {
+        "length": 128,
+        "width": 68,
+        "height": 44
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "Bio-based Polyamide / ABS (Carbon Fiber Edition: 49g)",
+      "coating": "Smooth-Touch Matte",
+      "feet": "100% Virgin-Grade PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "Razer HyperSpeed Wireless Gen-2 8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 45000,
+      "dpiStep": 1,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-naga-left-handed-edition",
+      "displayName": "Razer Naga Left-Handed Edition",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-naga-left-handed-edition-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-naga-left-handed-edition-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-naga-left-handed-edition-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus+ 20K Optical Sensor",
+      "mcu": "Razer Wired MCU",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Razer Mechanical Mouse Switches (50M)",
+      "sideSwitch": "12-Button Left-Handed MMO Thumb Grid",
+      "encoder": "Tactile Tilt Scroll Wheel",
+      "weightGrams": 109,
+      "weightLabel": "109g",
+      "dimensionsMm": {
+        "length": 119,
+        "width": 75,
+        "height": 43
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "100% PTFE",
+      "buttonCount": 20,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2020,
+      "maxDpi": 20000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-naga-v2-hyperspeed",
+      "displayName": "Razer Naga V2 HyperSpeed",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-naga-v2-hyperspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-naga-v2-hyperspeed-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-naga-v2-hyperspeed-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 30K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 70,
+      "mainSwitch": "Razer Mechanical Mouse Switches Gen-2 (60M)",
+      "sideSwitch": "12-Button Fixed MMO Thumb Grid",
+      "encoder": "Razer HyperScroll Technology (Free-Spin / Tactile)",
+      "weightGrams": 95,
+      "weightLabel": "95g",
+      "dimensionsMm": {
+        "length": 119.5,
+        "width": 75,
+        "height": 43.5
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "100% PTFE",
+      "buttonCount": 19,
+      "connectivity": [
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "Razer HyperSpeed Wireless Dongle",
+      "releaseYear": 2022,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 0,
+      "batteryCapacityMah": 2000,
+      "officialMaxHours1000Hz": 250,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-naga-v2-pro",
+      "displayName": "Razer Naga V2 Pro",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-naga-v2-pro-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-naga-v2-pro-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-naga-v2-pro-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 30K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 70,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-3 (90M)",
+      "sideSwitch": "Mechanical (3 Swappable Side Plates: 2/6/12-Button)",
+      "encoder": "Razer HyperScroll Pro Wheel",
+      "weightGrams": 134,
+      "weightLabel": "134g",
+      "dimensionsMm": {
+        "length": 119.5,
+        "width": 75.5,
+        "height": 43.5
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Textured Grips",
+      "feet": "100% PTFE",
+      "buttonCount": 20,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.0",
+      "includedDongle": "Razer HyperSpeed Wireless Dongle (8K via Mouse Dock Pro)",
+      "releaseYear": 2022,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 550,
+      "officialMaxHours1000Hz": 150,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-naga-v3-pro",
+      "displayName": "Razer Naga V3 Pro",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-naga-v3-pro-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-naga-v3-pro-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-naga-v3-pro-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 50K Optical Sensor Gen-3 (Frame Sync)",
+      "mcu": "Razer HyperSpeed Gen-2 MCU",
+      "maxIps": 930,
+      "maxAccelG": 90,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-4 (100M)",
+      "sideSwitch": "Mechanical (3 Swappable Side Plates: 2/6/12-Button)",
+      "encoder": "Razer HyperScroll Tilt Wheel Gen-2",
+      "weightGrams": 112,
+      "weightLabel": "112g",
+      "dimensionsMm": {
+        "length": 119.5,
+        "width": 75.5,
+        "height": 43.5
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "100% Virgin-Grade PTFE",
+      "buttonCount": 23,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.3",
+      "includedDongle": "Razer HyperSpeed Wireless Dongle (8K via Mouse Dock Pro / HyperPolling Dongle)",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 1,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 550,
+      "officialMaxHours1000Hz": 155,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-orochi-v2",
+      "displayName": "Razer Orochi V2",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-orochi-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-orochi-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/razer-orochi-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "quartz",
+          "label": "Quartz",
+          "colorHex": "#f472b6",
+          "imageUrl": "/mouse-images/razer-orochi-v2-quartz.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "hello-kitty",
+          "label": "Hello Kitty and Friends Edition",
+          "officialName": "Razer Orochi V2 — Hello Kitty and Friends Edition",
+          "colorHex": "#f9a8d4",
+          "imageUrl": "/mouse-images/razer-orochi-v2-hello-kitty.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "evisu",
+          "label": "EVISU Edition",
+          "officialName": "Razer Orochi V2 — EVISU Edition",
+          "colorHex": "#1e3a8a",
+          "imageUrl": "/mouse-images/razer-orochi-v2-evisu.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-orochi-v2-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/razer-orochi-v2-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "quartz",
+              "label": "Quartz",
+              "colorHex": "#f472b6",
+              "imageUrl": "/mouse-images/razer-orochi-v2-quartz.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "hello-kitty",
+          "label": "Hello Kitty and Friends Edition",
+          "officialName": "Razer Orochi V2 — Hello Kitty and Friends Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "hello-kitty",
+              "label": "Hello Kitty and Friends Edition",
+              "officialName": "Razer Orochi V2 — Hello Kitty and Friends Edition",
+              "colorHex": "#f9a8d4",
+              "imageUrl": "/mouse-images/razer-orochi-v2-hello-kitty.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "evisu",
+          "label": "EVISU Edition",
+          "officialName": "Razer Orochi V2 — EVISU Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "evisu",
+              "label": "EVISU Edition",
+              "officialName": "Razer Orochi V2 — EVISU Edition",
+              "colorHex": "#1e3a8a",
+              "imageUrl": "/mouse-images/razer-orochi-v2-evisu.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer 5G Advanced 18K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 450,
+      "maxAccelG": 40,
+      "mainSwitch": "Razer Mechanical Mouse Switches Gen-2 (60M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Kailh Mechanical",
+      "weightGrams": 60,
+      "weightLabel": "60g",
+      "dimensionsMm": {
+        "length": 108,
+        "width": 62.6,
+        "height": 38.5
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte Textured",
+      "feet": "100% PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.1",
+      "includedDongle": "Razer HyperSpeed Wireless Dongle",
+      "releaseYear": 2021,
+      "maxDpi": 18000,
+      "dpiStep": 100,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 0,
+      "batteryCapacityMah": 2000,
+      "officialMaxHours1000Hz": 425,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-pro-click-mini",
+      "displayName": "Razer Pro Click Mini",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-pro-click-mini-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/razer-pro-click-mini-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/razer-pro-click-mini-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer 5G Advanced 12K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 300,
+      "maxAccelG": 35,
+      "mainSwitch": "Razer Silent Mechanical Switches (15M)",
+      "sideSwitch": "Silent Mechanical",
+      "encoder": "Razer HyperScroll Tilt Wheel (Free-Spin / Tactile)",
+      "weightGrams": 88,
+      "weightLabel": "88g",
+      "dimensionsMm": {
+        "length": 100.2,
+        "width": 62.7,
+        "height": 34.1
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte White",
+      "feet": "100% PTFE",
+      "buttonCount": 7,
+      "connectivity": [
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.1",
+      "includedDongle": "Razer HyperSpeed Wireless Dongle",
+      "releaseYear": 2021,
+      "maxDpi": 12000,
+      "dpiStep": 100,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 0,
+      "batteryCapacityMah": 2000,
+      "officialMaxHours1000Hz": 465,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-pro-click-v2",
+      "displayName": "Razer Pro Click V2",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-pro-click-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-pro-click-v2-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-pro-click-v2-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 30K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 70,
+      "mainSwitch": "Razer Mechanical Mouse Switches (60M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Razer HyperScroll Tilt Wheel (Free-Spin / Tactile)",
+      "weightGrams": 110,
+      "weightLabel": "110g",
+      "dimensionsMm": {
+        "length": 126,
+        "width": 80,
+        "height": 45
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubberized Thumb Rest",
+      "feet": "100% PTFE",
+      "buttonCount": 9,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.3",
+      "includedDongle": "Razer HyperSpeed Wireless Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 140,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-pro-click-v2-vertical-edition",
+      "displayName": "Razer Pro Click V2 Vertical Edition",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-pro-click-v2-vertical-edition-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-pro-click-v2-vertical-edition-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-pro-click-v2-vertical-edition-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 30K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 70,
+      "mainSwitch": "Razer Mechanical Mouse Switches (60M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Tactile Scroll Wheel",
+      "weightGrams": 150,
+      "weightLabel": "150g",
+      "dimensionsMm": {
+        "length": 111,
+        "width": 88,
+        "height": 79
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "100% PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "5.3",
+      "includedDongle": "Razer HyperSpeed Wireless Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 180,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-viper-mini-signature-edition",
+      "displayName": "Razer Viper Mini Signature Edition",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-viper-mini-signature-edition-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/razer-viper-mini-signature-edition-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/razer-viper-mini-signature-edition-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 30K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 70,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-3 (90M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "TTC Silver",
+      "weightGrams": 49,
+      "weightLabel": "49g",
+      "dimensionsMm": {
+        "length": 119,
+        "width": 62,
+        "height": 39
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "Magnesium Alloy Exoskeleton",
+      "coating": "CNC Magnesium Alloy Finish",
+      "feet": "Corning Gorilla Glass 3 / 100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "Razer HyperPolling Wireless Dongle (8K)",
+      "releaseYear": 2023,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 240,
+      "officialMaxHours1000Hz": 60,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-viper-v2-pro",
+      "displayName": "Razer Viper V2 Pro",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-viper-v2-pro-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-viper-v2-pro-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pubg",
+          "label": "PUBG: BATTLEGROUNDS Edition",
+          "officialName": "Razer Viper V2 Pro — PUBG: BATTLEGROUNDS Edition",
+          "colorHex": "#ca8a04",
+          "imageUrl": "/mouse-images/razer-viper-v2-pro-pubg.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-viper-v2-pro-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "pubg",
+          "label": "PUBG: BATTLEGROUNDS Edition",
+          "officialName": "Razer Viper V2 Pro — PUBG: BATTLEGROUNDS Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "pubg",
+              "label": "PUBG: BATTLEGROUNDS Edition",
+              "officialName": "Razer Viper V2 Pro — PUBG: BATTLEGROUNDS Edition",
+              "colorHex": "#ca8a04",
+              "imageUrl": "/mouse-images/razer-viper-v2-pro-pubg.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 30K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 70,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-3 (90M)",
+      "sideSwitch": "Kailh Mini",
+      "encoder": "Kailh Black Core",
+      "weightGrams": 58,
+      "weightLabel": "58g",
+      "dimensionsMm": {
+        "length": 126.5,
+        "width": 66.2,
+        "height": 37.8
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte Textured",
+      "feet": "100% PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "Razer HyperSpeed Wireless Dongle (8K via HyperPolling Dongle)",
+      "releaseYear": 2022,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 90,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-viper-v3-hyperspeed",
+      "displayName": "Razer Viper V3 HyperSpeed",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-viper-v3-hyperspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-viper-v3-hyperspeed-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-viper-v3-hyperspeed-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 30K Optical Sensor",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 70,
+      "mainSwitch": "Razer Mechanical Mouse Switches Gen-2 (60M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "Kailh Mechanical",
+      "weightGrams": 82,
+      "weightLabel": "82g",
+      "dimensionsMm": {
+        "length": 127.1,
+        "width": 63.9,
+        "height": 39.9
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Smooth-Touch Matte",
+      "feet": "100% PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "Razer HyperSpeed Wireless Dongle (8K via optional HyperPolling Dongle)",
+      "releaseYear": 2023,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 0,
+      "batteryCapacityMah": 2000,
+      "officialMaxHours1000Hz": 280,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-viper-v3-pro",
+      "displayName": "Razer Viper V3 Pro",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-viper-v3-pro-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-viper-v3-pro-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/razer-viper-v3-pro-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "esports-green",
+          "label": "Esports Green Edition",
+          "officialName": "Razer Viper V3 Pro — Esports Green Edition",
+          "colorHex": "#44d62c",
+          "imageUrl": "/mouse-images/razer-viper-v3-pro-esports-green.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "faker",
+          "label": "Faker Edition",
+          "officialName": "Razer Viper V3 Pro — Faker Edition",
+          "colorHex": "#dc2626",
+          "imageUrl": "/mouse-images/razer-viper-v3-pro-faker.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "sentinels",
+          "label": "Sentinels Edition",
+          "officialName": "Razer Viper V3 Pro — Sentinels Edition",
+          "colorHex": "#b91c1c",
+          "imageUrl": "/mouse-images/razer-viper-v3-pro-sentinels.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "counter-strike-2",
+          "label": "Counter-Strike 2 Edition",
+          "officialName": "Razer Viper V3 Pro — Counter-Strike 2 Edition",
+          "colorHex": "#d97706",
+          "imageUrl": "/mouse-images/razer-viper-v3-pro-counter-strike-2.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-viper-v3-pro-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/razer-viper-v3-pro-white.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "esports-green",
+          "label": "Esports Green Edition",
+          "officialName": "Razer Viper V3 Pro — Esports Green Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "esports-green",
+              "label": "Esports Green Edition",
+              "officialName": "Razer Viper V3 Pro — Esports Green Edition",
+              "colorHex": "#44d62c",
+              "imageUrl": "/mouse-images/razer-viper-v3-pro-esports-green.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "faker",
+          "label": "Faker Edition",
+          "officialName": "Razer Viper V3 Pro — Faker Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "faker",
+              "label": "Faker Edition",
+              "officialName": "Razer Viper V3 Pro — Faker Edition",
+              "colorHex": "#dc2626",
+              "imageUrl": "/mouse-images/razer-viper-v3-pro-faker.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "sentinels",
+          "label": "Sentinels Edition",
+          "officialName": "Razer Viper V3 Pro — Sentinels Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "sentinels",
+              "label": "Sentinels Edition",
+              "officialName": "Razer Viper V3 Pro — Sentinels Edition",
+              "colorHex": "#b91c1c",
+              "imageUrl": "/mouse-images/razer-viper-v3-pro-sentinels.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "counter-strike-2",
+          "label": "Counter-Strike 2 Edition",
+          "officialName": "Razer Viper V3 Pro — Counter-Strike 2 Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "counter-strike-2",
+              "label": "Counter-Strike 2 Edition",
+              "officialName": "Razer Viper V3 Pro — Counter-Strike 2 Edition",
+              "colorHex": "#d97706",
+              "imageUrl": "/mouse-images/razer-viper-v3-pro-counter-strike-2.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 35K Optical Sensor Gen-2",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 70,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-3 (90M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "TTC Silver",
+      "weightGrams": 54,
+      "weightLabel": "54g",
+      "dimensionsMm": {
+        "length": 127.1,
+        "width": 63.9,
+        "height": 39.9
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Smooth-Touch Matte",
+      "feet": "100% Virgin-Grade PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "Razer HyperPolling Wireless Dongle (8K)",
+      "releaseYear": 2024,
+      "maxDpi": 35000,
+      "dpiStep": 1,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 306,
+      "officialMaxHours1000Hz": 95,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-viper-v3-pro-se",
+      "displayName": "Razer Viper V3 Pro SE",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-viper-v3-pro-se-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-viper-v3-pro-se-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "wuthering-waves",
+          "label": "Wuthering Waves Edition",
+          "officialName": "Razer Viper V3 Pro SE — Wuthering Waves Edition",
+          "colorHex": "#38bdf8",
+          "imageUrl": "/mouse-images/razer-viper-v3-pro-se-wuthering-waves.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "honkai-star-rail",
+          "label": "Honkai: Star Rail Edition",
+          "officialName": "Razer Viper V3 Pro SE — Honkai: Star Rail Edition",
+          "colorHex": "#a855f7",
+          "imageUrl": "/mouse-images/razer-viper-v3-pro-se-honkai-star-rail.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-viper-v3-pro-se-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "wuthering-waves",
+          "label": "Wuthering Waves Edition",
+          "officialName": "Razer Viper V3 Pro SE — Wuthering Waves Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "wuthering-waves",
+              "label": "Wuthering Waves Edition",
+              "officialName": "Razer Viper V3 Pro SE — Wuthering Waves Edition",
+              "colorHex": "#38bdf8",
+              "imageUrl": "/mouse-images/razer-viper-v3-pro-se-wuthering-waves.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "honkai-star-rail",
+          "label": "Honkai: Star Rail Edition",
+          "officialName": "Razer Viper V3 Pro SE — Honkai: Star Rail Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "honkai-star-rail",
+              "label": "Honkai: Star Rail Edition",
+              "officialName": "Razer Viper V3 Pro SE — Honkai: Star Rail Edition",
+              "colorHex": "#a855f7",
+              "imageUrl": "/mouse-images/razer-viper-v3-pro-se-honkai-star-rail.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 35K Optical Sensor Gen-2",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 70,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-3 (90M)",
+      "sideSwitch": "Mechanical",
+      "encoder": "TTC Silver",
+      "weightGrams": 54,
+      "weightLabel": "54g",
+      "dimensionsMm": {
+        "length": 127.1,
+        "width": 63.9,
+        "height": 39.9
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Smooth-Touch Matte",
+      "feet": "100% Virgin-Grade PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "Razer HyperSpeed Wireless Dongle (1K; 8K via optional HyperPolling Dongle)",
+      "releaseYear": 2026,
+      "maxDpi": 35000,
+      "dpiStep": 1,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 306,
+      "officialMaxHours1000Hz": 95,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "razer-viper-v4-pro",
+      "displayName": "Razer Viper V4 Pro",
+      "brand": "Razer",
+      "imageUrl": "/mouse-images/razer-viper-v4-pro-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/razer-viper-v4-pro-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/razer-viper-v4-pro-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "esports-green",
+          "label": "Esports Green Edition",
+          "officialName": "Razer Viper V4 Pro — Esports Green Edition",
+          "colorHex": "#44d62c",
+          "imageUrl": "/mouse-images/razer-viper-v4-pro-esports-green.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "faker",
+          "label": "Faker Edition",
+          "officialName": "Razer Viper V4 Pro — Faker Edition",
+          "colorHex": "#eab308",
+          "imageUrl": "/mouse-images/razer-viper-v4-pro-faker.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "carbon-fiber",
+          "label": "Carbon Fiber Edition",
+          "officialName": "Razer Viper V4 Pro — Carbon Fiber Edition",
+          "colorHex": "#27272a",
+          "imageUrl": "/mouse-images/razer-viper-v4-pro-carbon-fiber.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/razer-viper-v4-pro-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/razer-viper-v4-pro-white.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "esports-green",
+          "label": "Esports Green Edition",
+          "officialName": "Razer Viper V4 Pro — Esports Green Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "esports-green",
+              "label": "Esports Green Edition",
+              "officialName": "Razer Viper V4 Pro — Esports Green Edition",
+              "colorHex": "#44d62c",
+              "imageUrl": "/mouse-images/razer-viper-v4-pro-esports-green.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "faker",
+          "label": "Faker Edition",
+          "officialName": "Razer Viper V4 Pro — Faker Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "faker",
+              "label": "Faker Edition",
+              "officialName": "Razer Viper V4 Pro — Faker Edition",
+              "colorHex": "#eab308",
+              "imageUrl": "/mouse-images/razer-viper-v4-pro-faker.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "carbon-fiber",
+          "label": "Carbon Fiber Edition",
+          "officialName": "Razer Viper V4 Pro — Carbon Fiber Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "carbon-fiber",
+              "label": "Carbon Fiber Edition",
+              "officialName": "Razer Viper V4 Pro — Carbon Fiber Edition",
+              "colorHex": "#27272a",
+              "imageUrl": "/mouse-images/razer-viper-v4-pro-carbon-fiber.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Razer Focus Pro 50K Optical Sensor Gen-3 (Frame Sync)",
+      "mcu": "Razer HyperSpeed Gen-2 MCU",
+      "maxIps": 930,
+      "maxAccelG": 90,
+      "mainSwitch": "Razer Optical Mouse Switches Gen-4 (100M)",
+      "sideSwitch": "Mechanical Tactile",
+      "encoder": "Razer Optical Scroll Wheel",
+      "weightGrams": 49,
+      "weightLabel": "49g",
+      "dimensionsMm": {
+        "length": 127.1,
+        "width": 63.9,
+        "height": 39.9
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Bio-based Polyamide / ABS (Carbon Fiber Edition available)",
+      "coating": "Smooth-Touch Matte",
+      "feet": "100% Virgin-Grade PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "Razer HyperSpeed Wireless Gen-2 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 1,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 180,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
       "id": "vxe-r1",
       "displayName": "VXE Dragonfly R1",
       "brand": "VXE",
@@ -23142,5 +26208,5 @@
       "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-14T04:55:32.952Z"
+  "updatedAt": "2026-12-14T09:29:52.415Z"
 }

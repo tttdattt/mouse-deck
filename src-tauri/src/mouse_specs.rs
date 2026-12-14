@@ -488,6 +488,39 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "logitech-g402-hyperion-fury",
     "logitech-g203-lightsync",
     "logitech-g600-mmo",
+    // Razer
+    "razer-deathadder-v4-pro",
+    "razer-deathadder-v3-pro",
+    "razer-deathadder-v3-hyperspeed",
+    "razer-deathadder-v3",
+    "razer-deathadder-v2-x-hyperspeed",
+    "razer-deathadder-essential",
+    "razer-viper-v4-pro",
+    "razer-viper-v3-pro",
+    "razer-viper-v3-pro-se",
+    "razer-viper-v3-hyperspeed",
+    "razer-viper-v2-pro",
+    "razer-viper-mini-signature-edition",
+    "razer-basilisk-v4-pro",
+    "razer-basilisk-v4-hyperspeed",
+    "razer-basilisk-mobile",
+    "razer-basilisk-v3-pro-35k",
+    "razer-basilisk-v3-35k",
+    "razer-basilisk-v3-pro",
+    "razer-basilisk-v3-x-hyperspeed",
+    "razer-basilisk-v3",
+    "razer-cobra-hyperspeed",
+    "razer-cobra-pro",
+    "razer-cobra",
+    "razer-naga-v3-pro",
+    "razer-naga-v2-pro",
+    "razer-naga-v2-hyperspeed",
+    "razer-naga-left-handed-edition",
+    "razer-orochi-v2",
+    "razer-pro-click-v2",
+    "razer-pro-click-v2-vertical-edition",
+    "razer-pro-click-mini",
+    "razer-boomslang-20th-anniversary-edition",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -725,6 +758,54 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "logitech-g402-hyperion-fury" => include_str!("../../specs/logitech-g402-hyperion-fury.json"),
         "logitech-g203-lightsync" => include_str!("../../specs/logitech-g203-lightsync.json"),
         "logitech-g600-mmo" => include_str!("../../specs/logitech-g600-mmo.json"),
+        "razer-deathadder-v4-pro" => include_str!("../../specs/razer-deathadder-v4-pro.json"),
+        "razer-deathadder-v3-pro" => include_str!("../../specs/razer-deathadder-v3-pro.json"),
+        "razer-deathadder-v3-hyperspeed" => {
+            include_str!("../../specs/razer-deathadder-v3-hyperspeed.json")
+        }
+        "razer-deathadder-v3" => include_str!("../../specs/razer-deathadder-v3.json"),
+        "razer-deathadder-v2-x-hyperspeed" => {
+            include_str!("../../specs/razer-deathadder-v2-x-hyperspeed.json")
+        }
+        "razer-deathadder-essential" => include_str!("../../specs/razer-deathadder-essential.json"),
+        "razer-viper-v4-pro" => include_str!("../../specs/razer-viper-v4-pro.json"),
+        "razer-viper-v3-pro" => include_str!("../../specs/razer-viper-v3-pro.json"),
+        "razer-viper-v3-pro-se" => include_str!("../../specs/razer-viper-v3-pro-se.json"),
+        "razer-viper-v3-hyperspeed" => include_str!("../../specs/razer-viper-v3-hyperspeed.json"),
+        "razer-viper-v2-pro" => include_str!("../../specs/razer-viper-v2-pro.json"),
+        "razer-viper-mini-signature-edition" => {
+            include_str!("../../specs/razer-viper-mini-signature-edition.json")
+        }
+        "razer-basilisk-v4-pro" => include_str!("../../specs/razer-basilisk-v4-pro.json"),
+        "razer-basilisk-v4-hyperspeed" => {
+            include_str!("../../specs/razer-basilisk-v4-hyperspeed.json")
+        }
+        "razer-basilisk-mobile" => include_str!("../../specs/razer-basilisk-mobile.json"),
+        "razer-basilisk-v3-pro-35k" => include_str!("../../specs/razer-basilisk-v3-pro-35k.json"),
+        "razer-basilisk-v3-35k" => include_str!("../../specs/razer-basilisk-v3-35k.json"),
+        "razer-basilisk-v3-pro" => include_str!("../../specs/razer-basilisk-v3-pro.json"),
+        "razer-basilisk-v3-x-hyperspeed" => {
+            include_str!("../../specs/razer-basilisk-v3-x-hyperspeed.json")
+        }
+        "razer-basilisk-v3" => include_str!("../../specs/razer-basilisk-v3.json"),
+        "razer-cobra-hyperspeed" => include_str!("../../specs/razer-cobra-hyperspeed.json"),
+        "razer-cobra-pro" => include_str!("../../specs/razer-cobra-pro.json"),
+        "razer-cobra" => include_str!("../../specs/razer-cobra.json"),
+        "razer-naga-v3-pro" => include_str!("../../specs/razer-naga-v3-pro.json"),
+        "razer-naga-v2-pro" => include_str!("../../specs/razer-naga-v2-pro.json"),
+        "razer-naga-v2-hyperspeed" => include_str!("../../specs/razer-naga-v2-hyperspeed.json"),
+        "razer-naga-left-handed-edition" => {
+            include_str!("../../specs/razer-naga-left-handed-edition.json")
+        }
+        "razer-orochi-v2" => include_str!("../../specs/razer-orochi-v2.json"),
+        "razer-pro-click-v2" => include_str!("../../specs/razer-pro-click-v2.json"),
+        "razer-pro-click-v2-vertical-edition" => {
+            include_str!("../../specs/razer-pro-click-v2-vertical-edition.json")
+        }
+        "razer-pro-click-mini" => include_str!("../../specs/razer-pro-click-mini.json"),
+        "razer-boomslang-20th-anniversary-edition" => {
+            include_str!("../../specs/razer-boomslang-20th-anniversary-edition.json")
+        }
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -1164,6 +1245,29 @@ mod tests {
         assert_eq!(logitech_pro_x3.max_polling_hz_wireless, 8000);
         assert_eq!(logitech_pro_x3.max_polling_hz_wired, 8000);
         assert_eq!(logitech_pro_x3.official_max_hours_1000hz, 135.0);
+
+        let razer_da_v4 = builtin_spec("razer-deathadder-v4-pro");
+        assert_eq!(razer_da_v4.brand_name(), "Razer");
+        assert!(!razer_da_v4.is_wired_only());
+        assert_eq!(razer_da_v4.max_dpi, 45000);
+        assert_eq!(razer_da_v4.max_polling_hz_wireless, 8000);
+        assert_eq!(razer_da_v4.max_polling_hz_wired, 8000);
+
+        let razer_viper_v4 = builtin_spec("razer-viper-v4-pro");
+        assert_eq!(razer_viper_v4.brand_name(), "Razer");
+        assert_eq!(razer_viper_v4.max_dpi, 50000);
+        assert_eq!(razer_viper_v4.official_max_hours_1000hz, 180.0);
+
+        let razer_da_v3_wired = builtin_spec("razer-deathadder-v3");
+        assert_eq!(razer_da_v3_wired.brand_name(), "Razer");
+        assert!(razer_da_v3_wired.is_wired_only());
+        assert_eq!(razer_da_v3_wired.battery_capacity_mah, 0);
+        assert_eq!(razer_da_v3_wired.max_polling_hz_wired, 8000);
+
+        let razer_basilisk_v4 = builtin_spec("razer-basilisk-v4-pro");
+        assert_eq!(razer_basilisk_v4.brand_name(), "Razer");
+        assert!(razer_basilisk_v4.supports_bluetooth);
+        assert!(razer_basilisk_v4.matches_bluetooth_device_name("Basilisk V4 Pro"));
     }
 
     #[test]

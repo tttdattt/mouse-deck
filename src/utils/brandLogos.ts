@@ -68,6 +68,12 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     wordmarkScale: 1.57,
     fullScale: 1.38,
   },
+  razer: {
+    full: '/brand-logos/razer.svg',
+    wordmark: '/brand-logos/razer-wordmark.svg',
+    wordmarkScale: 0.96,
+    fullScale: 1.35,
+  },
 };
 
 export function toBrandSlug(brand: string | null | undefined): string {

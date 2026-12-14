@@ -43,37 +43,47 @@ export function formatAnnouncementDate(raw: string | null | undefined): string {
   return trimmed;
 }
 
-export function getAnnouncementCategoryStyle(category: AnnouncementCategory): string {
+export function getAnnouncementCategoryStyle(
+  category: AnnouncementCategory,
+  isLatest: boolean = true
+): string {
   switch (category) {
     case 'upcoming_update':
       return 'border-[#FF5500]/50 bg-[#FF5500]/[0.06] text-[#FF5500]';
     case 'upcoming_device':
       return 'border-sky-400/45 bg-sky-500/[0.06] text-sky-300';
     case 'changelog':
-      return 'border-emerald-400/45 bg-emerald-500/[0.06] text-emerald-300';
+      return isLatest
+        ? 'border-emerald-400/45 bg-emerald-500/[0.06] text-emerald-300'
+        : 'border-white/[0.16] bg-white/[0.03] text-[#9A9AA4]';
   }
 }
 
-export function getAnnouncementCategoryDotColor(category: AnnouncementCategory): string {
+export function getAnnouncementCategoryDotColor(
+  category: AnnouncementCategory,
+  isLatest: boolean = true
+): string {
   switch (category) {
     case 'upcoming_update':
       return 'bg-[#FF5500]';
     case 'upcoming_device':
       return 'bg-sky-300';
     case 'changelog':
-      return 'bg-emerald-300';
+      return isLatest ? 'bg-emerald-300' : 'bg-[#71717A]';
   }
 }
 
 export const AnnouncementCategoryBadge: React.FC<{
   category: AnnouncementCategory;
   label: string;
-}> = ({ category, label }) => {
-  const dotClass = getAnnouncementCategoryDotColor(category);
+  isLatest?: boolean;
+}> = ({ category, label, isLatest = true }) => {
+  const dotClass = getAnnouncementCategoryDotColor(category, isLatest);
   return (
     <span
       className={`inline-flex items-center gap-1.5 px-2.5 py-[3px] rounded-full border text-[10px] font-mono tracking-[0.04em] leading-none shrink-0 whitespace-nowrap ${getAnnouncementCategoryStyle(
-        category
+        category,
+        isLatest
       )}`}
     >
       <span className={`w-1 h-1 rounded-full shrink-0 opacity-85 ${dotClass}`} aria-hidden="true" />
@@ -189,10 +199,12 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
   const { lang, t } = useI18n();
   const [activeCategory, setActiveCategory] = useState<AnnouncementFilter>(initialCategory);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) {
       setExpandedIds({});
+      setHoveredId(null);
       return;
     }
     setActiveCategory(initialCategory);
@@ -209,6 +221,7 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
   const handleSelectCategory = (cat: AnnouncementFilter) => {
     setActiveCategory(cat);
     setExpandedIds({});
+    setHoveredId(null);
   };
 
   const toggleItem = (id: string) => {
@@ -219,6 +232,10 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
   };
 
   const sortedItems = useMemo(() => sortAnnouncements(items), [items]);
+  const latestChangelogId = useMemo(
+    () => sortedItems.find((item) => item.category === 'changelog')?.id ?? null,
+    [sortedItems]
+  );
   const filteredItems = useMemo(
     () =>
       activeCategory === 'all'
@@ -305,7 +322,10 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
             </div>
 
             {/* Announcement List */}
-            <div className="flex-1 overflow-y-auto subtle-scrollbar divide-y divide-white/[0.08]">
+            <div
+              onMouseLeave={() => setHoveredId(null)}
+              className="flex-1 overflow-y-auto subtle-scrollbar divide-y divide-white/[0.08]"
+            >
               {filteredItems.length === 0 ? (
                 <div className="py-14 px-6 text-center text-xs text-[#8E8E96]">
                   {items.length === 0 ? t.announcements.emptyAll : t.announcements.emptyCategory}
@@ -316,6 +336,7 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                   const body = lang === 'ja' ? item.bodyJa : item.bodyEn;
                   const dateLabel = formatAnnouncementDate(item.publishedAt);
                   const isOpen = Boolean(expandedIds[item.id]);
+                  const isHovered = hoveredId === item.id;
                   const hasLink = isSafeHttpUrl(item.linkUrl);
 
                   return (
@@ -323,6 +344,8 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                       <button
                         type="button"
                         aria-expanded={isOpen}
+                        onMouseEnter={() => setHoveredId(item.id)}
+                        onFocus={() => setHoveredId(item.id)}
                         onClick={() => toggleItem(item.id)}
                         className="group relative w-full px-6 py-4 text-left flex items-center justify-between gap-3 hover:bg-white/[0.025] focus-visible:outline-none focus-visible:bg-white/[0.04] transition-colors duration-150 cursor-pointer"
                       >
@@ -330,6 +353,9 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                           <AnnouncementCategoryBadge
                             category={item.category}
                             label={t.announcements.categories[item.category]}
+                            isLatest={
+                              item.category !== 'changelog' || item.id === latestChangelogId
+                            }
                           />
 
                           <span
@@ -354,13 +380,24 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                           )}
                         </div>
 
-                        {isOpen && (
-                          <span
+                        {isHovered ? (
+                          <motion.span
+                            layoutId="announcements-modal-hover-row-bar"
+                            transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#FF5500]/90 shadow-[0_0_8px_rgba(255,85,0,0.45)]"
+                            className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#FF5500] shadow-[0_0_10px_rgba(255,85,0,0.65)]"
                           >
-                            <span className="absolute left-0 bottom-0 w-[3px] h-2 bg-[#FF5500]" />
-                          </span>
+                            <span className="absolute left-0 bottom-0 w-[3px] h-2.5 bg-[#FF5500]" />
+                          </motion.span>
+                        ) : (
+                          isOpen && (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#FF5500]/90 shadow-[0_0_10px_rgba(255,85,0,0.5)]"
+                            >
+                              <span className="absolute left-0 bottom-0 w-[3px] h-2.5 bg-[#FF5500]" />
+                            </span>
+                          )
                         )}
                       </button>
 
