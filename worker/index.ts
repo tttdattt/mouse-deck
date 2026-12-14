@@ -61,7 +61,7 @@ const GITHUB_RELEASES_FALLBACK = 'https://github.com/tttdattt/mouse-deck/release
 const GITHUB_DEVICES_RAW_FALLBACK =
   'https://raw.githubusercontent.com/tttdattt/mouse-deck/main/public/devices-fallback.json';
 const CACHE_KEY_URL = 'https://mouse-deck.internal/cache/latest-release-v1';
-const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v9';
+const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v10';
 const CACHE_TTL_SECONDS = 300;
 const DEVICES_CACHE_TTL_SECONDS = 600;
 
@@ -491,6 +491,7 @@ const KNOWN_OG_BRAND_SLUGS = new Set([
   'endgamegear',
   'atk',
   'vxe',
+  'hitscan',
 ]);
 
 const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
@@ -500,6 +501,7 @@ const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
   endgamegear: 'Endgame Gear',
   atk: 'ATK',
   vxe: 'VXE',
+  hitscan: 'HITSCAN',
 };
 
 function toBrandSlugWorker(brand: string | null | undefined): string {

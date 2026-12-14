@@ -6302,5 +6302,93 @@
         ]
       }
     ]
+  },
+  "hitscan-hyperlight": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1A1A1A",
+            "imageUrl": "/mouse-images/hitscan-hyperlight-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F5F5F7",
+            "imageUrl": "/mouse-images/hitscan-hyperlight-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "printstream",
+        "label": "PRINTSTREAM EDITION",
+        "officialName": "HYPERLIGHT PRINTSTREAM EDITION",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "printstream",
+            "label": "PRINTSTREAM EDITION",
+            "officialName": "HYPERLIGHT PRINTSTREAM EDITION",
+            "colorHex": "#F2F2F2",
+            "imageUrl": "/mouse-images/hitscan-hyperlight-printstream.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "hitscan-hyperlight-x": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1A1A1A",
+            "imageUrl": "/mouse-images/hitscan-hyperlight-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F5F5F7",
+            "imageUrl": "/mouse-images/hitscan-hyperlight-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "hitscan-hyperlight-n": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1A1A1A",
+            "imageUrl": "/mouse-images/hitscan-hyperlight-n-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F5F5F7",
+            "imageUrl": "/mouse-images/hitscan-hyperlight-n-white.webp"
+          }
+        ]
+      }
+    ]
   }
 }
