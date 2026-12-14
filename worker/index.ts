@@ -61,7 +61,7 @@ const GITHUB_RELEASES_FALLBACK = 'https://github.com/tttdattt/mouse-deck/release
 const GITHUB_DEVICES_RAW_FALLBACK =
   'https://raw.githubusercontent.com/tttdattt/mouse-deck/main/public/devices-fallback.json';
 const CACHE_KEY_URL = 'https://mouse-deck.internal/cache/latest-release-v1';
-const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v11';
+const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v12';
 const CACHE_TTL_SECONDS = 300;
 const DEVICES_CACHE_TTL_SECONDS = 600;
 
@@ -493,6 +493,7 @@ const KNOWN_OG_BRAND_SLUGS = new Set([
   'vxe',
   'hitscan',
   'aim1',
+  'ninjutso',
 ]);
 
 const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
@@ -504,6 +505,7 @@ const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
   vxe: 'VXE',
   hitscan: 'HITSCAN',
   aim1: 'AIM1',
+  ninjutso: 'Ninjutso',
 };
 
 function toBrandSlugWorker(brand: string | null | undefined): string {
@@ -602,7 +604,7 @@ async function rewriteHtmlOgp(
   const headers = new Headers(assetRes.headers);
   headers.delete('content-length');
   headers.set('Content-Type', 'text/html; charset=utf-8');
-  headers.set('Cache-Control', 'public, max-age=300');
+  headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
 
   return new Response(isHead ? null : html, {
     status: assetRes.status,

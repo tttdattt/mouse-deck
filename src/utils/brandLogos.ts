@@ -38,6 +38,10 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     full: '/brand-logos/aim1.svg',
     wordmark: '/brand-logos/aim1-wordmark.svg',
   },
+  ninjutso: {
+    full: '/brand-logos/ninjutso.webp',
+    wordmark: '/brand-logos/ninjutso-wordmark.webp',
+  },
 };
 
 export function toBrandSlug(brand: string | null | undefined): string {

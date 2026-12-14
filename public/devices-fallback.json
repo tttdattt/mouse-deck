@@ -189,7 +189,7 @@
     },
     {
       "id": "aim1-shigure",
-      "displayName": "AIM1 時雨 (SHIGURE)",
+      "displayName": "AIM1 時雨",
       "brand": "AIM1",
       "imageUrl": "/mouse-images/aim1-shigure-white.webp",
       "variations": [
@@ -13782,6 +13782,1156 @@
       "bmsCalibrationTier": "spec_baseline"
     },
     {
+      "id": "ninjutso-katana",
+      "displayName": "Ninjutso Katana",
+      "brand": "Ninjutso",
+      "imageUrl": "/mouse-images/ninjutso-katana-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141414",
+          "imageUrl": "/mouse-images/ninjutso-katana-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#141414",
+              "imageUrl": "/mouse-images/ninjutso-katana-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3389",
+      "mcu": null,
+      "maxIps": 400,
+      "maxAccelG": 50,
+      "mainSwitch": "Kailh GM 8.0",
+      "sideSwitch": null,
+      "encoder": "TTC Yellow Core 13mm",
+      "weightGrams": 58,
+      "weightLabel": "58g",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 60.5,
+        "height": 39
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "Pure PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2021,
+      "maxDpi": 16000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "ninjutso-katana-superlight",
+      "displayName": "Ninjutso Katana Superlight",
+      "brand": "Ninjutso",
+      "imageUrl": "/mouse-images/ninjutso-katana-superlight-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141414",
+          "imageUrl": "/mouse-images/ninjutso-katana-superlight-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/ninjutso-katana-superlight-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#141414",
+              "imageUrl": "/mouse-images/ninjutso-katana-superlight-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/ninjutso-katana-superlight-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3370",
+      "mcu": null,
+      "maxIps": 400,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Blue Shell Pink Dot",
+      "sideSwitch": null,
+      "encoder": "TTC Gold Core 13mm",
+      "weightGrams": 60,
+      "weightLabel": "60g",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 60.5,
+        "height": 39.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "0.6mm Ultrathin ABS",
+      "coating": "Matte",
+      "feet": "0.7mm Virgin PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle",
+      "releaseYear": 2022,
+      "maxDpi": 19000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 96,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "ninjutso-origin-one-x",
+      "displayName": "Ninjutso Origin One X",
+      "brand": "Ninjutso",
+      "imageUrl": "/mouse-images/ninjutso-origin-one-x-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141414",
+          "imageUrl": "/mouse-images/ninjutso-origin-one-x-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/ninjutso-origin-one-x-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#141414",
+              "imageUrl": "/mouse-images/ninjutso-origin-one-x-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/ninjutso-origin-one-x-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3335",
+      "mcu": null,
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Kailh GM 8.0",
+      "sideSwitch": "Kailh Red Dot",
+      "encoder": "TTC 13mm",
+      "weightGrams": 66,
+      "weightLabel": "66g",
+      "dimensionsMm": {
+        "length": 121.4,
+        "width": 58,
+        "height": 39.9
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Soft Matte",
+      "feet": "Virgin PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle",
+      "releaseYear": 2021,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 48,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "ninjutso-sora",
+      "displayName": "Ninjutso Sora",
+      "brand": "Ninjutso",
+      "imageUrl": "/mouse-images/ninjutso-sora-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141414",
+          "imageUrl": "/mouse-images/ninjutso-sora-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/ninjutso-sora-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "colorHex": "#c82829",
+          "imageUrl": "/mouse-images/ninjutso-sora-red.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#e694a4",
+          "imageUrl": "/mouse-images/ninjutso-sora-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#141414",
+              "imageUrl": "/mouse-images/ninjutso-sora-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/ninjutso-sora-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "red",
+              "label": "Red",
+              "colorHex": "#c82829",
+              "imageUrl": "/mouse-images/ninjutso-sora-red.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "pink",
+              "label": "Pink",
+              "colorHex": "#e694a4",
+              "imageUrl": "/mouse-images/ninjutso-sora-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": null,
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Black Shell Pink Dot",
+      "sideSwitch": "Huano Black Shell White Dot",
+      "encoder": "TTC Silver",
+      "weightGrams": 45,
+      "weightLabel": "45g",
+      "dimensionsMm": {
+        "length": 120.8,
+        "width": 64.5,
+        "height": 37.3
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid Shell Plastic",
+      "coating": "Smooth Matte",
+      "feet": "Pure PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle",
+      "releaseYear": 2022,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 70,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "ninjutso-sora-4k",
+      "displayName": "Ninjutso Sora 4K",
+      "brand": "Ninjutso",
+      "imageUrl": "/mouse-images/ninjutso-sora-4k-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141414",
+          "imageUrl": "/mouse-images/ninjutso-sora-4k-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/ninjutso-sora-4k-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "colorHex": "#c82829",
+          "imageUrl": "/mouse-images/ninjutso-sora-4k-red.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#f4b6c2",
+          "imageUrl": "/mouse-images/ninjutso-sora-4k-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#141414",
+              "imageUrl": "/mouse-images/ninjutso-sora-4k-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/ninjutso-sora-4k-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "red",
+              "label": "Red",
+              "colorHex": "#c82829",
+              "imageUrl": "/mouse-images/ninjutso-sora-4k-red.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "pink",
+              "label": "Pink",
+              "colorHex": "#f4b6c2",
+              "imageUrl": "/mouse-images/ninjutso-sora-4k-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 47,
+      "weightLabel": "47g",
+      "dimensionsMm": {
+        "length": 120.8,
+        "width": 64.5,
+        "height": 37.3
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "Solid Shell Plastic",
+      "coating": "Premium Matte Coating",
+      "feet": "Pure PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "4K Dongle",
+      "releaseYear": 2023,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 90,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "ninjutso-sora-v2",
+      "displayName": "Ninjutso Sora V2",
+      "brand": "Ninjutso",
+      "imageUrl": "/mouse-images/ninjutso-sora-v2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141414",
+          "imageUrl": "/mouse-images/ninjutso-sora-v2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/ninjutso-sora-v2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#f4b6c2",
+          "imageUrl": "/mouse-images/ninjutso-sora-v2-pink.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "nachoneko",
+          "label": "Pale Blue",
+          "officialName": "ふもコレ × Nachoneko ゲーミングマウス",
+          "colorHex": "#cfe4f5",
+          "imageUrl": "/mouse-images/ninjutso-sora-v2-nachoneko.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#141414",
+              "imageUrl": "/mouse-images/ninjutso-sora-v2-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/ninjutso-sora-v2-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "pink",
+              "label": "Pink",
+              "colorHex": "#f4b6c2",
+              "imageUrl": "/mouse-images/ninjutso-sora-v2-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "nachoneko",
+          "label": "Nachoneko Edition",
+          "officialName": "ふもコレ × Nachoneko ゲーミングマウス",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "nachoneko",
+              "label": "Pale Blue",
+              "officialName": "ふもコレ × Nachoneko ゲーミングマウス",
+              "colorHex": "#cfe4f5",
+              "imageUrl": "/mouse-images/ninjutso-sora-v2-nachoneko.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "TTC 9mm",
+      "weightGrams": 39,
+      "weightLabel": "39g",
+      "dimensionsMm": {
+        "length": 119.2,
+        "width": 59,
+        "height": 37.3
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "Polycarbonate",
+      "coating": "Matte",
+      "feet": "Pure PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K Dongle (8K Sold Separately)",
+      "releaseYear": 2024,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "ninjutso-sora-v2-8k",
+      "displayName": "Ninjutso Sora V2 8K",
+      "brand": "Ninjutso",
+      "imageUrl": "/mouse-images/ninjutso-sora-v2-8k-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141414",
+          "imageUrl": "/mouse-images/ninjutso-sora-v2-8k-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/ninjutso-sora-v2-8k-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#f4b6c2",
+          "imageUrl": "/mouse-images/ninjutso-sora-v2-8k-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#141414",
+              "imageUrl": "/mouse-images/ninjutso-sora-v2-8k-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/ninjutso-sora-v2-8k-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "pink",
+              "label": "Pink",
+              "colorHex": "#f4b6c2",
+              "imageUrl": "/mouse-images/ninjutso-sora-v2-8k-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "AIMNINJA (26K)",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "TTC 9mm",
+      "weightGrams": 39,
+      "weightLabel": "39g",
+      "dimensionsMm": {
+        "length": 119.2,
+        "width": 59,
+        "height": 37.3
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "Polycarbonate",
+      "coating": "Matte",
+      "feet": "Pure PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "SnappyFire 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "ninjutso-sora-v3",
+      "displayName": "Ninjutso Sora V3",
+      "brand": "Ninjutso",
+      "imageUrl": "/mouse-images/ninjutso-sora-v3-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141414",
+          "imageUrl": "/mouse-images/ninjutso-sora-v3-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f2f6fa",
+          "imageUrl": "/mouse-images/ninjutso-sora-v3-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#f2c1ce",
+          "imageUrl": "/mouse-images/ninjutso-sora-v3-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#141414",
+              "imageUrl": "/mouse-images/ninjutso-sora-v3-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f2f6fa",
+              "imageUrl": "/mouse-images/ninjutso-sora-v3-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "pink",
+              "label": "Pink",
+              "colorHex": "#f2c1ce",
+              "imageUrl": "/mouse-images/ninjutso-sora-v3-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "AIMNINJA 2 PRO 45K",
+      "mcu": "PixArt PAR2862",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Ninjutso HyperSwitch (SPDT Mechanical)",
+      "sideSwitch": null,
+      "encoder": "TTC HyperScroll",
+      "weightGrams": 40,
+      "weightLabel": "40g",
+      "dimensionsMm": {
+        "length": 119.2,
+        "width": 59,
+        "height": 37.3
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "Reinforced Internal Skeleton Solid Shell",
+      "coating": "HyperFinish",
+      "feet": "0.7mm 100% Pure PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "SnappyFire x PixArt 8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 45000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 120,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "ninjutso-ten",
+      "displayName": "Ninjutso Ten",
+      "brand": "Ninjutso",
+      "imageUrl": "/mouse-images/ninjutso-ten-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141414",
+          "imageUrl": "/mouse-images/ninjutso-ten-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/ninjutso-ten-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#141414",
+              "imageUrl": "/mouse-images/ninjutso-ten-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/ninjutso-ten-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "AIMNINJA (30K)",
+      "mcu": "PixArt PAR2862",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Ninjutso HyperSwitch (SPDT Mechanical)",
+      "sideSwitch": null,
+      "encoder": "HyperScroll",
+      "weightGrams": 53,
+      "weightLabel": "53g",
+      "dimensionsMm": {
+        "length": 124.5,
+        "width": 63.9,
+        "height": 39
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "Solid Shell Plastic",
+      "coating": "Enhanced Grip Matte",
+      "feet": "HyperSkates PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "SnappyFire x PixArt 8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 480,
+      "officialMaxHours1000Hz": 140,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "ninjutso-ten-air",
+      "displayName": "Ninjutso Ten Air",
+      "brand": "Ninjutso",
+      "imageUrl": "/mouse-images/ninjutso-ten-air-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141414",
+          "imageUrl": "/mouse-images/ninjutso-ten-air-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/ninjutso-ten-air-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#141414",
+              "imageUrl": "/mouse-images/ninjutso-ten-air-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/ninjutso-ten-air-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "AIMNINJA (30K)",
+      "mcu": "PixArt PAR2862",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Ninjutso HyperSwitch (SPDT Mechanical)",
+      "sideSwitch": null,
+      "encoder": "HyperScroll",
+      "weightGrams": 45,
+      "weightLabel": "45g",
+      "dimensionsMm": {
+        "length": 124.5,
+        "width": 63.9,
+        "height": 39
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "Solid Shell Plastic",
+      "coating": "Enhanced Grip Matte",
+      "feet": "HyperSkates PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "SnappyFire x PixArt 8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 95,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "ninjutso-ten-air-pro",
+      "displayName": "Ninjutso Ten Air Pro",
+      "brand": "Ninjutso",
+      "imageUrl": "/mouse-images/ninjutso-ten-air-pro-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141414",
+          "imageUrl": "/mouse-images/ninjutso-ten-air-pro-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/ninjutso-ten-air-pro-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#141414",
+              "imageUrl": "/mouse-images/ninjutso-ten-air-pro-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/ninjutso-ten-air-pro-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "AIMNINJA Pro 50K",
+      "mcu": "PixArt PAR2863 (Dual-Core 128MHz)",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Ninjutso HyperSwitch (SPDT Mechanical)",
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 45,
+      "weightLabel": "45g",
+      "dimensionsMm": {
+        "length": 124.5,
+        "width": 63.9,
+        "height": 39
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium-Large",
+      "shellMaterial": "Reinforced Endoskeleton Solid Shell",
+      "coating": "Matte",
+      "feet": "100% Pure PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Wireless Receiver",
+      "releaseYear": 2026,
+      "maxDpi": 50000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 306,
+      "officialMaxHours1000Hz": 130,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "ninjutso-vaxee-sora-4k",
+      "displayName": "Vaxee x Ninjutso Sora 4K",
+      "brand": "Ninjutso",
+      "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#141414",
+          "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f5f5f5",
+          "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "grey",
+          "label": "Grey",
+          "colorHex": "#5a5666",
+          "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-grey.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "orange",
+          "label": "Orange",
+          "colorHex": "#f26522",
+          "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-orange.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "colorHex": "#d62828",
+          "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-red.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "colorHex": "#9bd2f5",
+          "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#f4b6c2",
+          "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#141414",
+              "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f5f5f5",
+              "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "grey",
+              "label": "Grey",
+              "colorHex": "#5a5666",
+              "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-grey.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "orange",
+              "label": "Orange",
+              "colorHex": "#f26522",
+              "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-orange.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "red",
+              "label": "Red",
+              "colorHex": "#d62828",
+              "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-red.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "blue",
+              "label": "Blue",
+              "colorHex": "#9bd2f5",
+              "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-blue.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "pink",
+              "label": "Pink",
+              "colorHex": "#f4b6c2",
+              "imageUrl": "/mouse-images/ninjutso-vaxee-sora-4k-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Huano Black Shell Pink Dot",
+      "sideSwitch": "Huano White Dot",
+      "encoder": "ALPS 7mm",
+      "weightGrams": 59.5,
+      "weightLabel": "59.5g",
+      "dimensionsMm": {
+        "length": 120.8,
+        "width": 64.5,
+        "height": 37.3
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "High-Rigidity Solid Shell",
+      "coating": "VAXEE Matte Coating",
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "VAXEE 4K Dongle",
+      "releaseYear": 2024,
+      "maxDpi": 3200,
+      "dpiStep": 400,
+      "maxPollingHzWireless": 4000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
       "id": "vxe-r1",
       "displayName": "VXE Dragonfly R1",
       "brand": "VXE",
@@ -19049,5 +20199,5 @@
       "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-14T02:49:18.844Z"
+  "updatedAt": "2026-12-14T03:20:17.904Z"
 }
