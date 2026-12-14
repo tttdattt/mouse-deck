@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Bell, LayoutGrid } from 'lucide-react';
+import { LayoutGrid } from 'lucide-react';
 import { MouseSpec, MouseTelemetry, ProfileId, SaveStatus, TabId } from '../types/mouse';
 import { isTauriRuntime, isWiredOnlySpec, resolveDeviceSpec } from '../services/mouseApi';
 import { formatRemainingHours } from '../utils/formatTime';
@@ -67,8 +67,6 @@ export const Header: React.FC<HeaderProps> = ({
   onExitDemo,
   isWebDemo = false,
   onNavigateDownload,
-  unreadAnnouncementCount = 0,
-  onOpenAnnouncements,
 }) => {
   const { lang, t } = useI18n();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -447,28 +445,6 @@ export const Header: React.FC<HeaderProps> = ({
               </motion.button>
             )}
           </AnimatePresence>
-
-          {/* お知らせベルボタン */}
-          {typeof onOpenAnnouncements === 'function' && (
-            <button
-              type="button"
-              data-testid="header-announcements-btn"
-              onClick={onOpenAnnouncements}
-              aria-label={t.announcements.bellAria(unreadAnnouncementCount)}
-              title={t.announcements.bellAria(unreadAnnouncementCount)}
-              className="relative w-8 h-8 inline-flex items-center justify-center border border-white/[0.12] hover:border-[#FF5500] text-[#A1A1AA] hover:text-[#FF5500] active:scale-[0.96] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
-            >
-              <Bell className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-              {unreadAnnouncementCount > 0 && (
-                <span
-                  aria-label={t.announcements.unreadBadgeAria(unreadAnnouncementCount)}
-                  className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 bg-[#FF5500] text-[#111113] font-mono text-[9px] font-bold leading-none flex items-center justify-center rounded-full"
-                >
-                  {unreadAnnouncementCount > 9 ? '9+' : unreadAnnouncementCount}
-                </span>
-              )}
-            </button>
-          )}
 
           {/* 保存ステータスドット単体（ツールチップのみ・波紋は absolute & pointer-events-none でサイズ不変） */}
           {canCycleSaveStatus ? (
