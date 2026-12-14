@@ -42,7 +42,7 @@ import { DeviceSpecsModal, HardwareSpecData } from './HardwareSpecsView';
 import { GalleryCard3D } from './GalleryCard3D';
 import { BrandLockup } from './BrandLockup';
 import { CollectionExportModal } from './CollectionExportModal';
-import { getBrandLogoPath } from '../utils/brandLogos';
+import { getBrandLogoPath, getBrandLogoScale } from '../utils/brandLogos';
 import { normalizeFlatPresetsMap } from '../utils/expandDevices';
 
 export const CONFIRMED_DEVICES_STORAGE_KEY = 'mouse_deck_confirmed_devices_v1';
@@ -1028,18 +1028,21 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                           const fullLogoSrc = galleryMode ? getBrandLogoPath(brandLabel, 'full') : null;
                           const showBrandLogo = Boolean(fullLogoSrc) && !failedBrandLogos[fullLogoSrc!];
                           if (showBrandLogo && fullLogoSrc) {
+                            const fullScale = getBrandLogoScale(brandLabel, 'full');
+                            const fullHeightPx = Math.min(22, Math.round(16 * fullScale));
                             return (
                               <img
                                 src={fullLogoSrc}
                                 alt={brandLabel}
                                 draggable={false}
+                                style={{ height: `${fullHeightPx}px`, maxHeight: '22px' }}
                                 onError={() =>
                                   setFailedBrandLogos((prev) => ({
                                     ...prev,
                                     [fullLogoSrc]: true,
                                   }))
                                 }
-                                className="h-3.5 sm:h-4 max-w-[120px] w-auto object-contain opacity-75 group-hover:opacity-95 transition-opacity duration-200 select-none"
+                                className="max-w-[144px] w-auto object-contain opacity-75 group-hover:opacity-95 transition-opacity duration-200 select-none"
                               />
                             );
                           }

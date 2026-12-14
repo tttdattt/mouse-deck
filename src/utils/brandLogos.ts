@@ -1,50 +1,72 @@
 export type BrandLogoVariant = 'full' | 'wordmark';
 
-interface BrandLogoEntry {
+export interface BrandLogoEntry {
   full: string;
   wordmark: string;
+  wordmarkScale?: number;
+  fullScale?: number;
 }
 
 const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
   lamzu: {
     full: '/brand-logos/lamzu.webp',
     wordmark: '/brand-logos/lamzu-wordmark.webp',
+    wordmarkScale: 1.0,
+    fullScale: 1.0,
   },
   attackshark: {
     full: '/brand-logos/attack-shark.webp',
     wordmark: '/brand-logos/attack-shark-wordmark.webp',
+    wordmarkScale: 1.05,
+    fullScale: 1.05,
   },
   wlmouse: {
     full: '/brand-logos/wlmouse.svg',
     wordmark: '/brand-logos/wlmouse-wordmark.svg',
+    wordmarkScale: 0.96,
+    fullScale: 1.0,
   },
   endgamegear: {
     full: '/brand-logos/endgame-gear.webp',
     wordmark: '/brand-logos/endgame-gear-wordmark.webp',
+    wordmarkScale: 1.05,
+    fullScale: 1.05,
   },
   atk: {
     full: '/brand-logos/atk.webp',
     wordmark: '/brand-logos/atk-wordmark.webp',
+    wordmarkScale: 0.96,
+    fullScale: 1.0,
   },
   vxe: {
     full: '/brand-logos/vxe.webp',
     wordmark: '/brand-logos/vxe-wordmark.webp',
+    wordmarkScale: 0.96,
+    fullScale: 1.0,
   },
   hitscan: {
     full: '/brand-logos/hitscan.svg',
     wordmark: '/brand-logos/hitscan-wordmark.svg',
+    wordmarkScale: 0.96,
+    fullScale: 1.0,
   },
   aim1: {
     full: '/brand-logos/aim1.svg',
     wordmark: '/brand-logos/aim1-wordmark.svg',
+    wordmarkScale: 1.0,
+    fullScale: 1.0,
   },
   ninjutso: {
     full: '/brand-logos/ninjutso.webp',
     wordmark: '/brand-logos/ninjutso-wordmark.webp',
+    wordmarkScale: 1.0,
+    fullScale: 1.0,
   },
   logitechg: {
     full: '/brand-logos/logitech-g.svg',
     wordmark: '/brand-logos/logitech-g-wordmark.svg',
+    wordmarkScale: 1.32,
+    fullScale: 1.3,
   },
 };
 
@@ -72,4 +94,19 @@ export function getBrandLogoPath(
   if (!key) return null;
   const entry = BRAND_LOGO_MAP[key];
   return entry ? entry[variant] : null;
+}
+
+/**
+ * Resolve the optical size scale factor for a brand logo variant (default 1.0).
+ */
+export function getBrandLogoScale(
+  brand: string | null | undefined,
+  variant: BrandLogoVariant = 'full'
+): number {
+  const key = normalizeBrandKey(brand);
+  if (!key) return 1.0;
+  const entry = BRAND_LOGO_MAP[key];
+  if (!entry) return 1.0;
+  const scale = variant === 'wordmark' ? entry.wordmarkScale : entry.fullScale;
+  return typeof scale === 'number' && Number.isFinite(scale) && scale > 0 ? scale : 1.0;
 }

@@ -1036,6 +1036,7 @@ export interface Translations {
     emptyAll: string;
     emptyCategory: string;
     openLink: string;
+    moreBtn: string;
     closeBtn: string;
   };
   webDevices: {
@@ -1091,6 +1092,13 @@ export interface Translations {
     colorsCount: (count: number) => string;
     editionsCount: (count: number) => string;
     extraEditionsCount: (count: number) => string;
+    sortLabel: string;
+    sortReleaseDesc: string;
+    sortReleaseAsc: string;
+    sortWeightAsc: string;
+    sortWeightDesc: string;
+    sortPollingDesc: string;
+    sortNameAsc: string;
     footerRequestHint: string;
   };
   webAbout: {
@@ -2531,6 +2539,7 @@ export const translations: Record<Language, Translations> = {
       emptyAll: '現在お知らせはありません。',
       emptyCategory: 'このカテゴリのお知らせはありません。',
       openLink: '詳細を見る',
+      moreBtn: 'もっと見る',
       closeBtn: '閉じる',
     },
     webDevices: {
@@ -2587,6 +2596,13 @@ export const translations: Record<Language, Translations> = {
       colorsCount: (count) => `${count} カラー`,
       editionsCount: (count) => `${count} エディション`,
       extraEditionsCount: (count) => `+${count} エディション`,
+      sortLabel: '並び替え',
+      sortReleaseDesc: '発売が新しい順',
+      sortReleaseAsc: '発売が古い順',
+      sortWeightAsc: '軽い順',
+      sortWeightDesc: '重い順',
+      sortPollingDesc: 'ポーリングレートが高い順',
+      sortNameAsc: '名前順 (A–Z)',
       footerRequestHint: 'お探しのマウスがない場合は →',
     },
     webAbout: {
@@ -4106,6 +4122,7 @@ export const translations: Record<Language, Translations> = {
       emptyAll: 'No announcements at the moment.',
       emptyCategory: 'No announcements in this category.',
       openLink: 'Learn more',
+      moreBtn: 'MORE',
       closeBtn: 'Close',
     },
     webDevices: {
@@ -4161,6 +4178,13 @@ export const translations: Record<Language, Translations> = {
       colorsCount: (count) => (count === 1 ? '1 Color' : `${count} Colors`),
       editionsCount: (count) => (count === 1 ? '1 Edition' : `${count} Editions`),
       extraEditionsCount: (count) => (count === 1 ? '+1 Edition' : `+${count} Editions`),
+      sortLabel: 'Sort',
+      sortReleaseDesc: 'Newest first',
+      sortReleaseAsc: 'Oldest first',
+      sortWeightAsc: 'Lightest first',
+      sortWeightDesc: 'Heaviest first',
+      sortPollingDesc: 'Highest polling rate',
+      sortNameAsc: 'Name (A–Z)',
       footerRequestHint: 'Missing a mouse? →',
     },
     webAbout: {
