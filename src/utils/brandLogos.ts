@@ -34,6 +34,10 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     full: '/brand-logos/hitscan.svg',
     wordmark: '/brand-logos/hitscan-wordmark.svg',
   },
+  aim1: {
+    full: '/brand-logos/aim1.svg',
+    wordmark: '/brand-logos/aim1-wordmark.svg',
+  },
 };
 
 export function toBrandSlug(brand: string | null | undefined): string {

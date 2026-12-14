@@ -107,6 +107,168 @@
       "bmsCalibrationTier": "empirical"
     },
     {
+      "id": "aim1-vela",
+      "displayName": "AIM1 VELA",
+      "brand": "AIM1",
+      "imageUrl": "/mouse-images/aim1-vela-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#F5F5F7",
+          "imageUrl": "/mouse-images/aim1-vela-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1A1A1A",
+          "imageUrl": "/mouse-images/aim1-vela-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#F5F5F7",
+              "imageUrl": "/mouse-images/aim1-vela-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1A1A1A",
+              "imageUrl": "/mouse-images/aim1-vela-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3950",
+      "mcu": null,
+      "maxIps": 750,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": null,
+      "encoder": "Optical Encoder",
+      "weightGrams": 45,
+      "weightLabel": "45g (±2g)",
+      "dimensionsMm": {
+        "length": 118,
+        "width": 61,
+        "height": 39
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Mini",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Anti-Slip Coating",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2026,
+      "maxDpi": 30000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 300,
+      "officialMaxHours1000Hz": 133,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "aim1-shigure",
+      "displayName": "AIM1 時雨 (SHIGURE)",
+      "brand": "AIM1",
+      "imageUrl": "/mouse-images/aim1-shigure-white.webp",
+      "variations": [
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#F5F5F7",
+          "imageUrl": "/mouse-images/aim1-shigure-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#1A1A1A",
+          "imageUrl": "/mouse-images/aim1-shigure-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#F5F5F7",
+              "imageUrl": "/mouse-images/aim1-shigure-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#1A1A1A",
+              "imageUrl": "/mouse-images/aim1-shigure-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PAW3395",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 650,
+      "maxAccelG": 50,
+      "mainSwitch": "Omron Optical",
+      "sideSwitch": "Huano White Dot",
+      "encoder": "TTC",
+      "weightGrams": 45,
+      "weightLabel": "45g",
+      "dimensionsMm": {
+        "length": 122.6,
+        "width": 61.5,
+        "height": 40.4
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte Anti-Slip Coating",
+      "feet": "PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K Dongle",
+      "releaseYear": 2025,
+      "maxDpi": 26000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 250,
+      "officialMaxHours1000Hz": 80,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
       "id": "atk-duckbill",
       "displayName": "ATK Blazing Sky Duckbill Ultra",
       "brand": "ATK",
@@ -18887,5 +19049,5 @@
       "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-14T02:39:01.744Z"
+  "updatedAt": "2026-12-14T02:49:18.844Z"
 }

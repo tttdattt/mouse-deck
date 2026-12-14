@@ -438,6 +438,9 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "hitscan-hyperlight",
     "hitscan-hyperlight-x",
     "hitscan-hyperlight-n",
+    // AIM1
+    "aim1-shigure",
+    "aim1-vela",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -614,6 +617,8 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "hitscan-hyperlight" => include_str!("../../specs/hitscan-hyperlight.json"),
         "hitscan-hyperlight-x" => include_str!("../../specs/hitscan-hyperlight-x.json"),
         "hitscan-hyperlight-n" => include_str!("../../specs/hitscan-hyperlight-n.json"),
+        "aim1-shigure" => include_str!("../../specs/aim1-shigure.json"),
+        "aim1-vela" => include_str!("../../specs/aim1-vela.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -781,7 +786,7 @@ pub fn validate_remote_spec(spec: &MouseSpec, expected_kind: &str) -> bool {
     {
         return false;
     }
-    if !(1..=6).contains(&spec.max_dpi_stages) || !(1..=5).contains(&spec.profile_count) {
+    if !(1..=8).contains(&spec.max_dpi_stages) || !(1..=5).contains(&spec.profile_count) {
         return false;
     }
     if spec.debounce_min_ms > spec.debounce_max_ms
@@ -994,6 +999,16 @@ mod tests {
         let hitscan_hl_n = builtin_spec("hitscan-hyperlight-n");
         assert_eq!(hitscan_hl_n.weight_grams, Some(37.0));
         assert_eq!(hitscan_hl_n.dimensions_mm.as_ref().map(|d| d.length), Some(121.0));
+
+        let aim1_shigure = builtin_spec("aim1-shigure");
+        assert_eq!(aim1_shigure.brand_name(), "AIM1");
+        assert_eq!(aim1_shigure.max_dpi, 26000);
+        assert!(!aim1_shigure.is_wired_only());
+
+        let aim1_vela = builtin_spec("aim1-vela");
+        assert_eq!(aim1_vela.max_dpi, 30000);
+        assert!(aim1_vela.supports_20k_fps);
+        assert_eq!(aim1_vela.max_dpi_stages, 8);
     }
 
     #[test]
