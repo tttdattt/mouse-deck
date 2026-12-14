@@ -824,7 +824,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             </button>
           )}
 
-          {allDevices.length > 0 && (
+          {galleryMode && allDevices.length > 0 && (
             <button
               type="button"
               data-testid="collection-export-btn"
