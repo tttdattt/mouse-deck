@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Bell, ChevronDown, ExternalLink, Pin, X } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
 import { AnnouncementCategory, AnnouncementItem } from '../types/mouse';
 import { mouseApi } from '../services/mouseApi';
 import { useI18n } from '../i18n';
@@ -22,18 +22,23 @@ export function isSafeHttpUrl(url: string | null | undefined): url is string {
   return /^https?:\/\//i.test(url.trim());
 }
 
+/**
+ * Formats an ISO or date string into concise `YY.MM.DD` format (e.g. `26.12.14`).
+ */
 export function formatAnnouncementDate(raw: string | null | undefined): string {
   if (!raw || typeof raw !== 'string') return '';
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  const isoDatePrefix = trimmed.match(/^(\d{4}-\d{2}-\d{2})/);
-  if (isoDatePrefix) return isoDatePrefix[1];
+  const isoMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) {
+    return `${isoMatch[1].slice(-2)}.${isoMatch[2]}.${isoMatch[3]}`;
+  }
   const parsed = new Date(trimmed);
   if (!Number.isNaN(parsed.getTime())) {
-    const y = parsed.getFullYear();
+    const y = String(parsed.getFullYear()).slice(-2);
     const m = String(parsed.getMonth() + 1).padStart(2, '0');
     const d = String(parsed.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
+    return `${y}.${m}.${d}`;
   }
   return trimmed;
 }
@@ -41,13 +46,52 @@ export function formatAnnouncementDate(raw: string | null | undefined): string {
 export function getAnnouncementCategoryStyle(category: AnnouncementCategory): string {
   switch (category) {
     case 'upcoming_update':
-      return 'border-[#FF5500]/45 bg-[#FF5500]/10 text-[#FF5500]';
+      return 'border-[#FF5500]/50 bg-[#FF5500]/[0.06] text-[#FF5500]';
     case 'upcoming_device':
-      return 'border-sky-400/40 bg-sky-500/10 text-sky-300';
+      return 'border-sky-400/45 bg-sky-500/[0.06] text-sky-300';
     case 'changelog':
-      return 'border-emerald-400/40 bg-emerald-500/10 text-emerald-300';
+      return 'border-emerald-400/45 bg-emerald-500/[0.06] text-emerald-300';
   }
 }
+
+export function getAnnouncementCategoryDotColor(category: AnnouncementCategory): string {
+  switch (category) {
+    case 'upcoming_update':
+      return 'bg-[#FF5500]';
+    case 'upcoming_device':
+      return 'bg-sky-300';
+    case 'changelog':
+      return 'bg-emerald-300';
+  }
+}
+
+export const AnnouncementCategoryBadge: React.FC<{
+  category: AnnouncementCategory;
+  label: string;
+}> = ({ category, label }) => {
+  const dotClass = getAnnouncementCategoryDotColor(category);
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 px-2.5 py-[3px] rounded-full border text-[10px] font-mono tracking-[0.04em] leading-none shrink-0 whitespace-nowrap ${getAnnouncementCategoryStyle(
+        category
+      )}`}
+    >
+      <span className={`w-1 h-1 rounded-full shrink-0 opacity-85 ${dotClass}`} aria-hidden="true" />
+      <span>{label}</span>
+      <span className={`w-1 h-1 rounded-full shrink-0 opacity-85 ${dotClass}`} aria-hidden="true" />
+    </span>
+  );
+};
+
+export const AnnouncementPinBadge: React.FC<{ title?: string }> = ({ title }) => (
+  <span
+    title={title}
+    aria-label={title}
+    className="inline-flex items-center px-1.5 py-[2px] border border-[#FF5500]/55 text-[#FF5500] font-mono text-[9px] font-semibold tracking-[0.1em] uppercase leading-none shrink-0 whitespace-nowrap"
+  >
+    PIN
+  </span>
+);
 
 export function sortAnnouncements(items: AnnouncementItem[]): AnnouncementItem[] {
   return [...items].sort((a, b) => {
@@ -132,6 +176,7 @@ export interface AnnouncementsModalProps {
   items: AnnouncementItem[];
   onClose: () => void;
   onMarkAllRead?: () => void;
+  initialCategory?: AnnouncementFilter;
 }
 
 export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
@@ -139,9 +184,10 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
   items,
   onClose,
   onMarkAllRead,
+  initialCategory = 'all',
 }) => {
   const { lang, t } = useI18n();
-  const [activeCategory, setActiveCategory] = useState<AnnouncementFilter>('all');
+  const [activeCategory, setActiveCategory] = useState<AnnouncementFilter>(initialCategory);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -149,6 +195,7 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
       setExpandedIds({});
       return;
     }
+    setActiveCategory(initialCategory);
     onMarkAllRead?.();
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -157,7 +204,7 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose, onMarkAllRead]);
+  }, [open, onClose, onMarkAllRead, initialCategory]);
 
   const handleSelectCategory = (cat: AnnouncementFilter) => {
     setActiveCategory(cat);
@@ -202,17 +249,17 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[660px] max-h-[82vh] flex flex-col bg-[#18181B] border border-white/[0.12] overflow-hidden"
+            className="w-full max-w-[720px] max-h-[84vh] flex flex-col bg-[#141418] border border-white/[0.14] rounded-none rounded-tr-2xl overflow-hidden shadow-2xl"
           >
-            <div className="h-[2px] w-full bg-[#FF5500] shrink-0" aria-hidden="true" />
-
             {/* Header */}
-            <div className="px-6 pt-5 pb-4 border-b border-white/[0.08] flex items-center justify-between gap-4 shrink-0">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Bell className="w-4 h-4 text-[#FF5500] shrink-0" strokeWidth={1.75} />
+            <div className="px-6 pt-5 pb-4 border-b border-white/[0.1] flex items-center justify-between gap-4 shrink-0">
+              <div className="flex items-baseline gap-3 min-w-0">
+                <span className="font-['Plus_Jakarta_Sans',sans-serif] text-lg font-extrabold tracking-[0.14em] text-[#FF5500] leading-none shrink-0">
+                  NEWS
+                </span>
                 <h3
                   id="announcements-modal-title"
-                  className="text-base font-semibold tracking-[-0.015em] text-[#F4F4F6] truncate"
+                  className="text-xs sm:text-[13px] font-medium tracking-[0.06em] text-[#A1A1AA] truncate"
                 >
                   {t.announcements.modalTitle}
                 </h3>
@@ -221,14 +268,14 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                 type="button"
                 aria-label={t.announcements.closeBtn}
                 onClick={onClose}
-                className="p-1 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer shrink-0"
+                className="p-1.5 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
                 <X className="w-4 h-4" strokeWidth={1.75} />
               </button>
             </div>
 
-            {/* Category Filter Tabs */}
-            <div className="px-6 py-3 border-b border-white/[0.08] bg-[#141417] flex flex-wrap items-center gap-2 shrink-0">
+            {/* Category Underline Tabs */}
+            <div className="px-6 border-b border-white/[0.08] bg-[#111114]/70 flex items-center gap-5 sm:gap-7 overflow-x-auto shrink-0">
               {FILTER_OPTIONS.map((cat) => {
                 const active = activeCategory === cat;
                 const label =
@@ -237,24 +284,30 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                   <button
                     key={cat}
                     type="button"
-                    aria-pressed={active}
+                    role="tab"
+                    aria-selected={active}
                     onClick={() => handleSelectCategory(cat)}
-                    className={`px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
-                      active
-                        ? 'border-[#FF5500] bg-[#FF5500]/15 text-[#F4F4F6]'
-                        : 'border-white/[0.1] bg-transparent text-[#8E8E96] hover:text-[#F4F4F6] hover:border-white/25'
+                    className={`relative py-3 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none ${
+                      active ? 'text-[#F4F4F6]' : 'text-[#71717A] hover:text-[#D4D4D8]'
                     }`}
                   >
-                    {label}
+                    <span>{label}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="announcements-modal-tab-underline"
+                        transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                        className="absolute inset-x-0 bottom-0 h-[2px] bg-[#FF5500] shadow-[0_0_8px_rgba(255,85,0,0.5)]"
+                      />
+                    )}
                   </button>
                 );
               })}
             </div>
 
-            {/* Compact Accordion List */}
-            <div className="flex-1 overflow-y-auto subtle-scrollbar divide-y divide-white/[0.07]">
+            {/* Announcement List */}
+            <div className="flex-1 overflow-y-auto subtle-scrollbar divide-y divide-white/[0.08]">
               {filteredItems.length === 0 ? (
-                <div className="py-12 px-6 text-center text-xs text-[#8E8E96]">
+                <div className="py-14 px-6 text-center text-xs text-[#8E8E96]">
                   {items.length === 0 ? t.announcements.emptyAll : t.announcements.emptyCategory}
                 </div>
               ) : (
@@ -266,50 +319,49 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                   const hasLink = isSafeHttpUrl(item.linkUrl);
 
                   return (
-                    <article key={item.id} className="bg-transparent">
+                    <article key={item.id} className="relative bg-transparent">
                       <button
                         type="button"
                         aria-expanded={isOpen}
                         onClick={() => toggleItem(item.id)}
-                        className="group w-full px-6 py-3.5 text-left flex items-center justify-between gap-3 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:bg-white/[0.04] transition-colors duration-150 cursor-pointer"
+                        className="group relative w-full px-6 py-4 text-left flex items-center justify-between gap-3 hover:bg-white/[0.025] focus-visible:outline-none focus-visible:bg-white/[0.04] transition-colors duration-150 cursor-pointer"
                       >
-                        <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-2.5 gap-y-1.5 min-w-0 flex-1">
+                        <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 min-w-0 flex-1">
+                          <AnnouncementCategoryBadge
+                            category={item.category}
+                            label={t.announcements.categories[item.category]}
+                          />
+
                           <span
-                            className={`inline-flex items-center px-2 py-0.5 border text-[10px] font-mono tracking-[0.04em] shrink-0 whitespace-nowrap ${getAnnouncementCategoryStyle(
-                              item.category
-                            )}`}
+                            className={`text-[13px] sm:text-sm font-medium leading-snug min-w-0 basis-full sm:basis-auto sm:flex-1 break-words transition-colors ${
+                              item.pinned
+                                ? 'text-[#FF5500]'
+                                : isOpen
+                                  ? 'text-white'
+                                  : 'text-[#F4F4F6] group-hover:text-white'
+                            }`}
                           >
-                            {t.announcements.categories[item.category]}
-                          </span>
-
-                          {dateLabel && (
-                            <time className="font-mono tabular-nums text-[11px] text-[#71717A] shrink-0 whitespace-nowrap">
-                              {dateLabel}
-                            </time>
-                          )}
-
-                          {item.pinned && (
-                            <span
-                              title={t.announcements.pinnedLabel}
-                              aria-label={t.announcements.pinnedLabel}
-                              className="inline-flex items-center text-[#FF5500] shrink-0"
-                            >
-                              <Pin className="w-3 h-3" strokeWidth={1.85} />
-                            </span>
-                          )}
-
-                          <span className="text-[13px] sm:text-sm font-medium text-[#F4F4F6] group-hover:text-white leading-snug min-w-0 basis-full sm:basis-auto sm:flex-1 break-words">
                             {title}
                           </span>
                         </div>
 
-                        <ChevronDown
-                          className={`w-4 h-4 text-[#71717A] group-hover:text-[#D4D4D8] shrink-0 transition-transform duration-200 ${
-                            isOpen ? 'rotate-180 text-[#F4F4F6]' : ''
-                          }`}
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
+                        <div className="flex items-center gap-2 shrink-0">
+                          {item.pinned && <AnnouncementPinBadge title={t.announcements.pinnedLabel} />}
+                          {dateLabel && (
+                            <time className="font-mono tabular-nums text-[11px] text-[#8E8E96] whitespace-nowrap">
+                              {dateLabel}
+                            </time>
+                          )}
+                        </div>
+
+                        {isOpen && (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#FF5500]/90 shadow-[0_0_8px_rgba(255,85,0,0.45)]"
+                          >
+                            <span className="absolute left-0 bottom-0 w-[3px] h-2 bg-[#FF5500]" />
+                          </span>
+                        )}
                       </button>
 
                       <AnimatePresence initial={false}>
@@ -322,21 +374,21 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                             transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
                             className="overflow-hidden"
                           >
-                            <div className="px-6 pb-4 pt-1 space-y-3 border-t border-white/[0.04] bg-white/[0.015]">
-                              <p className="text-xs text-[#A1A1AA] leading-relaxed whitespace-pre-line">
+                            <div className="px-6 py-4 space-y-3 bg-[#111114]/70 border-t border-white/[0.04]">
+                              <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed whitespace-pre-line">
                                 {body}
                               </p>
 
                               {hasLink && (
-                                <div>
+                                <div className="pt-0.5">
                                   <a
                                     href={item.linkUrl!}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FF5500] hover:underline underline-offset-4"
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-[#FF5500] hover:text-[#ff7029] hover:underline underline-offset-4 whitespace-nowrap transition-colors"
                                   >
                                     <span>{t.announcements.openLink}</span>
-                                    <ExternalLink className="w-3 h-3 shrink-0" strokeWidth={1.75} />
+                                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
                                   </a>
                                 </div>
                               )}
@@ -351,11 +403,11 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-end shrink-0">
+            <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#111114] flex items-center justify-end shrink-0">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-1.5 border border-white/20 hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
+                className="px-4 py-1.5 border border-white/20 hover:border-[#FF5500] hover:text-[#FF5500] rounded-none rounded-tr-lg text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none"
               >
                 {t.announcements.closeBtn}
               </button>

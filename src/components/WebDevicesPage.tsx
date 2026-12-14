@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { BrandLockup } from './BrandLockup';
 import {
@@ -28,7 +28,7 @@ import {
   normalizeColorPresetsList,
   normalizeEditions,
 } from '../utils/expandDevices';
-import { getBrandLogoPath, toBrandSlug } from '../utils/brandLogos';
+import { getBrandLogoPath, getBrandLogoScale, toBrandSlug } from '../utils/brandLogos';
 
 export type { SupportedDeviceItem } from '../utils/expandDevices';
 
@@ -58,6 +58,14 @@ interface DrawerFilterState {
   batteryRange: [number, number] | null;
   yearRange: [number, number] | null;
 }
+
+type DeviceSortOption =
+  | 'release_desc'
+  | 'release_asc'
+  | 'weight_asc'
+  | 'weight_desc'
+  | 'polling_desc'
+  | 'name_asc';
 
 const EMPTY_DRAWER_FILTERS: DrawerFilterState = {
   wirelessPollingHz: [],
@@ -457,6 +465,83 @@ function toggleArrayValue<T>(list: T[], value: T): T[] {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 }
 
+function finiteReleaseYear(dev: SupportedDeviceItem): number | null {
+  return typeof dev.releaseYear === 'number' && Number.isFinite(dev.releaseYear)
+    ? dev.releaseYear
+    : null;
+}
+
+function finiteWeightGrams(dev: SupportedDeviceItem): number | null {
+  return typeof dev.weightGrams === 'number' &&
+    Number.isFinite(dev.weightGrams) &&
+    dev.weightGrams > 0
+    ? dev.weightGrams
+    : null;
+}
+
+function compareReleaseDescThenName(a: SupportedDeviceItem, b: SupportedDeviceItem): number {
+  const aYear = finiteReleaseYear(a);
+  const bYear = finiteReleaseYear(b);
+  if (aYear !== null && bYear !== null && aYear !== bYear) {
+    return bYear - aYear;
+  }
+  if (aYear === null && bYear !== null) return 1;
+  if (aYear !== null && bYear === null) return -1;
+  return a.displayName.localeCompare(b.displayName);
+}
+
+function sortDevicesList(
+  devices: SupportedDeviceItem[],
+  sortBy: DeviceSortOption
+): SupportedDeviceItem[] {
+  const copy = [...devices];
+  copy.sort((a, b) => {
+    switch (sortBy) {
+      case 'release_desc':
+        return compareReleaseDescThenName(a, b);
+      case 'release_asc': {
+        const aYear = finiteReleaseYear(a);
+        const bYear = finiteReleaseYear(b);
+        if (aYear !== null && bYear !== null && aYear !== bYear) {
+          return aYear - bYear;
+        }
+        if (aYear === null && bYear !== null) return 1;
+        if (aYear !== null && bYear === null) return -1;
+        return a.displayName.localeCompare(b.displayName);
+      }
+      case 'weight_asc': {
+        const aW = finiteWeightGrams(a);
+        const bW = finiteWeightGrams(b);
+        if (aW !== null && bW !== null && aW !== bW) {
+          return aW - bW;
+        }
+        if (aW === null && bW !== null) return 1;
+        if (aW !== null && bW === null) return -1;
+        return compareReleaseDescThenName(a, b);
+      }
+      case 'weight_desc': {
+        const aW = finiteWeightGrams(a);
+        const bW = finiteWeightGrams(b);
+        if (aW !== null && bW !== null && aW !== bW) {
+          return bW - aW;
+        }
+        if (aW === null && bW !== null) return 1;
+        if (aW !== null && bW === null) return -1;
+        return compareReleaseDescThenName(a, b);
+      }
+      case 'polling_desc': {
+        const aP = Math.max(a.maxPollingHzWireless ?? 0, a.maxPollingHzWired ?? 0);
+        const bP = Math.max(b.maxPollingHzWireless ?? 0, b.maxPollingHzWired ?? 0);
+        if (aP !== bP) return bP - aP;
+        return compareReleaseDescThenName(a, b);
+      }
+      case 'name_asc':
+        return a.displayName.localeCompare(b.displayName);
+    }
+  });
+  return copy;
+}
+
 export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   mode = 'web',
   onBackToHome,
@@ -491,6 +576,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<DeviceSortOption>('release_desc');
   const [appliedFilters, setAppliedFilters] = useState<DrawerFilterState>(EMPTY_DRAWER_FILTERS);
   const [draftFilters, setDraftFilters] = useState<DrawerFilterState>(EMPTY_DRAWER_FILTERS);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState<boolean>(false);
@@ -880,10 +966,16 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   const hasActiveFilters =
     searchQuery.trim().length > 0 || selectedBrand !== null || activeDrawerFilterCount > 0;
 
-  const filteredDevices = useMemo(
-    () => filterDevicesList(devices, searchQuery, selectedBrand, appliedFilters, filterMeta),
-    [devices, searchQuery, selectedBrand, appliedFilters, filterMeta]
-  );
+  const filteredDevices = useMemo(() => {
+    const matched = filterDevicesList(
+      devices,
+      searchQuery,
+      selectedBrand,
+      appliedFilters,
+      filterMeta
+    );
+    return sortDevicesList(matched, sortBy);
+  }, [devices, searchQuery, selectedBrand, appliedFilters, filterMeta, sortBy]);
 
   const draftMatchCount = useMemo(
     () =>
@@ -1341,6 +1433,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                       const wordmarkSrc = getBrandLogoPath(brand, 'wordmark');
                       const showWordmark =
                         Boolean(wordmarkSrc) && !failedBrandLogos[wordmarkSrc!];
+                      const wordmarkScale = getBrandLogoScale(brand, 'wordmark');
+                      const wordmarkHeightPx = Math.min(22, Math.round(14 * wordmarkScale));
 
                       return (
                         <button
@@ -1366,13 +1460,14 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                               src={wordmarkSrc}
                               alt={brand}
                               draggable={false}
+                              style={{ height: `${wordmarkHeightPx}px`, maxHeight: '22px' }}
                               onError={() =>
                                 setFailedBrandLogos((prev) => ({
                                   ...prev,
                                   [wordmarkSrc]: true,
                                 }))
                               }
-                              className={`h-3 sm:h-3.5 w-auto max-w-[112px] object-contain pointer-events-none select-none transition-opacity duration-150 ${
+                              className={`w-auto max-w-[136px] object-contain pointer-events-none select-none transition-opacity duration-150 ${
                                 active
                                   ? 'opacity-100'
                                   : 'opacity-65 group-hover/brand:opacity-95'
@@ -1392,6 +1487,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                       const fullLogoSrc = getBrandLogoPath(selectedBrand, 'full');
                       const showFullLogo =
                         Boolean(fullLogoSrc) && !failedBrandLogos[fullLogoSrc!];
+                      const fullScale = getBrandLogoScale(selectedBrand, 'full');
+                      const fullHeightPx = Math.min(30, Math.round(22 * fullScale));
 
                       return (
                         <motion.div
@@ -1408,13 +1505,14 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                               src={fullLogoSrc}
                               alt={selectedBrand}
                               draggable={false}
+                              style={{ height: `${fullHeightPx}px`, maxHeight: '30px' }}
                               onError={() =>
                                 setFailedBrandLogos((prev) => ({
                                   ...prev,
                                   [fullLogoSrc]: true,
                                 }))
                               }
-                              className="h-5 sm:h-6 max-w-[160px] w-auto object-contain opacity-95 select-none"
+                              className="max-w-[168px] w-auto object-contain opacity-95 select-none"
                             />
                           ) : (
                             <span className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[#D4D4D8]">
@@ -1430,33 +1528,75 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
             )}
           </div>
 
-          {/* Result Count & Reset Bar */}
+          {/* Result Count, Reset & Sort Bar */}
           {status === 'ready' && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div
-                data-testid="devices-result-count"
-                className="font-mono tabular-nums text-[#A1A1AA]"
-              >
-                {t.webDevices.showingCount(filteredDevices.length)}
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div
+                  data-testid="devices-result-count"
+                  className="font-mono tabular-nums text-[#A1A1AA] whitespace-nowrap"
+                >
+                  {t.webDevices.showingCount(filteredDevices.length)}
+                </div>
+
+                <AnimatePresence>
+                  {hasActiveFilters && (
+                    <motion.button
+                      key="reset-filters-inline"
+                      type="button"
+                      data-testid="devices-reset-filters-inline"
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
+                      onClick={handleResetAllFilters}
+                      className="text-xs font-medium text-[#FF5500] hover:text-[#ff7029] transition-colors duration-150 cursor-pointer focus-visible:outline-none underline underline-offset-4 whitespace-nowrap"
+                    >
+                      {t.webDevices.resetFilters}
+                    </motion.button>
+                  )}
+                </AnimatePresence>
               </div>
 
-              <AnimatePresence>
-                {hasActiveFilters && (
-                  <motion.button
-                    key="reset-filters-inline"
-                    type="button"
-                    data-testid="devices-reset-filters-inline"
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
-                    onClick={handleResetAllFilters}
-                    className="text-xs font-medium text-[#FF5500] hover:text-[#ff7029] transition-colors duration-150 cursor-pointer focus-visible:outline-none underline underline-offset-4"
-                  >
-                    {t.webDevices.resetFilters}
-                  </motion.button>
-                )}
-              </AnimatePresence>
+              {/* Compact Sort Selector */}
+              <div className="relative inline-flex items-center bg-[#141417] border border-white/[0.12] hover:border-white/25 focus-within:border-[#FF5500] transition-colors duration-150 shrink-0">
+                <ArrowUpDown
+                  className="w-3.5 h-3.5 text-[#8E8E96] absolute left-2.5 pointer-events-none shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <select
+                  data-testid="devices-sort-select"
+                  aria-label={t.webDevices.sortLabel}
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as DeviceSortOption)}
+                  className="appearance-none bg-transparent pl-8 pr-7 h-8 text-xs font-medium text-[#E4E4E7] focus:outline-none cursor-pointer"
+                >
+                  <option value="release_desc" className="bg-[#141417] text-[#F4F4F6]">
+                    {t.webDevices.sortReleaseDesc}
+                  </option>
+                  <option value="release_asc" className="bg-[#141417] text-[#F4F4F6]">
+                    {t.webDevices.sortReleaseAsc}
+                  </option>
+                  <option value="weight_asc" className="bg-[#141417] text-[#F4F4F6]">
+                    {t.webDevices.sortWeightAsc}
+                  </option>
+                  <option value="weight_desc" className="bg-[#141417] text-[#F4F4F6]">
+                    {t.webDevices.sortWeightDesc}
+                  </option>
+                  <option value="polling_desc" className="bg-[#141417] text-[#F4F4F6]">
+                    {t.webDevices.sortPollingDesc}
+                  </option>
+                  <option value="name_asc" className="bg-[#141417] text-[#F4F4F6]">
+                    {t.webDevices.sortNameAsc}
+                  </option>
+                </select>
+                <ChevronDown
+                  className="w-3.5 h-3.5 text-[#8E8E96] absolute right-2 pointer-events-none shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </div>
             </div>
           )}
         </section>
