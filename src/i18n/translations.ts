@@ -2534,7 +2534,7 @@ export const translations: Record<Language, Translations> = {
       categories: {
         upcoming_update: 'アップデート予定',
         upcoming_device: '追加デバイス予定',
-        changelog: '更新履歴',
+        changelog: '更新',
       },
       emptyAll: '現在お知らせはありません。',
       emptyCategory: 'このカテゴリのお知らせはありません。',
@@ -4117,7 +4117,7 @@ export const translations: Record<Language, Translations> = {
       categories: {
         upcoming_update: 'Upcoming Updates',
         upcoming_device: 'Upcoming Devices',
-        changelog: 'Changelog',
+        changelog: 'Update',
       },
       emptyAll: 'No announcements at the moment.',
       emptyCategory: 'No announcements in this category.',

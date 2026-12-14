@@ -20,10 +20,10 @@ export interface WebAnnouncementsSectionProps {
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const FILTER_OPTIONS: AnnouncementFilter[] = [
-  'all',
+  'changelog',
   'upcoming_update',
   'upcoming_device',
-  'changelog',
+  'all',
 ];
 
 export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = ({ items }) => {
@@ -235,17 +235,19 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
               </div>
             )}
 
-            {/* Bottom-Right Wuthering Waves-style Asymmetric MORE Button */}
+            {/* Bottom-Right Minimal Frameless MORE Button */}
             <div className="mt-5 flex justify-end">
               <button
                 type="button"
                 data-testid="web-news-more-btn"
                 onClick={() => setShowAllModal(true)}
-                className="group relative inline-flex items-center justify-between gap-6 min-w-[128px] px-4 py-2.5 bg-[#141418] hover:bg-[#1B1B22] border border-white/[0.16] hover:border-[#FF5500]/75 rounded-none rounded-tr-xl text-xs font-mono font-semibold tracking-[0.12em] uppercase text-[#E4E4E7] hover:text-white active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+                className="group inline-flex items-center gap-1.5 py-1 text-xs font-mono font-semibold tracking-[0.12em] uppercase text-[#A1A1AA] hover:text-[#FF5500] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                <span>{t.announcements.moreBtn}</span>
+                <span className="group-hover:underline underline-offset-4">
+                  {t.announcements.moreBtn}
+                </span>
                 <ArrowRight
-                  className="w-3.5 h-3.5 text-[#8E8E96] group-hover:text-[#FF5500] group-hover:translate-x-0.5 transition-[color,transform] duration-150 translate-y-[1px] shrink-0"
+                  className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-150 shrink-0"
                   strokeWidth={1.85}
                   aria-hidden="true"
                 />
