@@ -13782,6 +13782,2949 @@
       "bmsCalibrationTier": "spec_baseline"
     },
     {
+      "id": "logitech-g-pro-wired",
+      "displayName": "Logitech G PRO (Wired)",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g-pro-wired-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g-pro-wired-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g-pro-wired-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 25K",
+      "mcu": "32-bit ARM",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Omron D2FC-F-K (50M)",
+      "sideSwitch": null,
+      "encoder": "Kailh Mechanical",
+      "weightGrams": 83,
+      "weightLabel": "83g",
+      "dimensionsMm": {
+        "length": 116.6,
+        "width": 62.15,
+        "height": 38.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2018,
+      "maxDpi": 25600,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-pro-2-lightspeed",
+      "displayName": "Logitech G PRO 2 LIGHTSPEED",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-pro-2-lightspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-pro-2-lightspeed-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-pro-2-lightspeed-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "magenta",
+          "label": "Magenta",
+          "colorHex": "#d92672",
+          "imageUrl": "/mouse-images/logitech-pro-2-lightspeed-magenta.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-pro-2-lightspeed-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-pro-2-lightspeed-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "magenta",
+              "label": "Magenta",
+              "colorHex": "#d92672",
+              "imageUrl": "/mouse-images/logitech-pro-2-lightspeed-magenta.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 2",
+      "mcu": "Nordic nRF52833",
+      "maxIps": 888,
+      "maxAccelG": 88,
+      "mainSwitch": "LIGHTFORCE Hybrid",
+      "sideSwitch": null,
+      "encoder": "TTC Mechanical",
+      "weightGrams": 80,
+      "weightLabel": "80g",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Ambidextrous",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "PTFE",
+      "buttonCount": 8,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K LIGHTSPEED Receiver (8K via PRO Receiver)",
+      "releaseYear": 2024,
+      "maxDpi": 44000,
+      "dpiStep": 5,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 290,
+      "officialMaxHours1000Hz": 95,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-pro-wireless",
+      "displayName": "Logitech G PRO Wireless",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-pro-wireless-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-pro-wireless-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "league-of-legends",
+          "label": "League of Legends",
+          "officialName": "Logitech G PRO Wireless League of Legends Edition",
+          "colorHex": "#1d4ed8",
+          "imageUrl": "/mouse-images/logitech-pro-wireless-league-of-legends.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "shroud-edition",
+          "label": "Shroud Edition",
+          "officialName": "Logitech G PRO Wireless Shroud Edition",
+          "colorHex": "#374151",
+          "imageUrl": "/mouse-images/logitech-pro-wireless-shroud-edition.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-pro-wireless-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "league-of-legends",
+          "label": "League of Legends",
+          "officialName": "Logitech G PRO Wireless League of Legends Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "league-of-legends",
+              "label": "League of Legends",
+              "officialName": "Logitech G PRO Wireless League of Legends Edition",
+              "colorHex": "#1d4ed8",
+              "imageUrl": "/mouse-images/logitech-pro-wireless-league-of-legends.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "shroud-edition",
+          "label": "Shroud Edition",
+          "officialName": "Logitech G PRO Wireless Shroud Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "shroud-edition",
+              "label": "Shroud Edition",
+              "officialName": "Logitech G PRO Wireless Shroud Edition",
+              "colorHex": "#374151",
+              "imageUrl": "/mouse-images/logitech-pro-wireless-shroud-edition.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 25K",
+      "mcu": "32-bit ARM",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Omron D2FC-F-K (50M)",
+      "sideSwitch": "Kailh SMD",
+      "encoder": "TTC White",
+      "weightGrams": 80,
+      "weightLabel": "80g",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Ambidextrous",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "PTFE",
+      "buttonCount": 8,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K LIGHTSPEED Receiver",
+      "releaseYear": 2018,
+      "maxDpi": 25600,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 240,
+      "officialMaxHours1000Hz": 60,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-pro-x-superlight",
+      "displayName": "Logitech G PRO X SUPERLIGHT",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-pro-x-superlight-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "magenta",
+          "label": "Magenta",
+          "colorHex": "#d92672",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-magenta.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "red",
+          "label": "Red",
+          "colorHex": "#dc2626",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-red.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "magenta",
+              "label": "Magenta",
+              "colorHex": "#d92672",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-magenta.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "red",
+              "label": "Red",
+              "colorHex": "#dc2626",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-red.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 25K",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Omron D2FC-F-7N (20M)",
+      "sideSwitch": "Omron D2LS-21",
+      "encoder": "TTC White 8mm",
+      "weightGrams": 63,
+      "weightLabel": "63g",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "Zero-Additive PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K LIGHTSPEED Receiver",
+      "releaseYear": 2020,
+      "maxDpi": 25600,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 240,
+      "officialMaxHours1000Hz": 70,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-pro-x-superlight-2",
+      "displayName": "Logitech G PRO X SUPERLIGHT 2",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "magenta",
+          "label": "Magenta",
+          "colorHex": "#d92672",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-magenta.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "magenta",
+              "label": "Magenta",
+              "colorHex": "#d92672",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-magenta.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 2",
+      "mcu": "Nordic nRF52833",
+      "maxIps": 888,
+      "maxAccelG": 88,
+      "mainSwitch": "LIGHTFORCE Hybrid (Omron D2FP-FH1)",
+      "sideSwitch": "Omron D2LS-21",
+      "encoder": "TTC White (Silver) 8mm",
+      "weightGrams": 60,
+      "weightLabel": "60g",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "Zero-Additive PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K LIGHTSPEED Receiver",
+      "releaseYear": 2023,
+      "maxDpi": 44000,
+      "dpiStep": 5,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 290,
+      "officialMaxHours1000Hz": 95,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-pro-x-superlight-2-dex",
+      "displayName": "Logitech G PRO X SUPERLIGHT 2 DEX",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "magenta",
+          "label": "Magenta",
+          "colorHex": "#d92672",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-magenta.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "magenta",
+              "label": "Magenta",
+              "colorHex": "#d92672",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-magenta.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 2",
+      "mcu": "Nordic nRF52833",
+      "maxIps": 888,
+      "maxAccelG": 88,
+      "mainSwitch": "LIGHTFORCE Hybrid",
+      "sideSwitch": "Omron D2LS-21",
+      "encoder": "TTC White (Silver) 8mm",
+      "weightGrams": 60,
+      "weightLabel": "60g",
+      "dimensionsMm": {
+        "length": 125.8,
+        "width": 67.7,
+        "height": 43.9
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "Zero-Additive PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K LIGHTSPEED Receiver",
+      "releaseYear": 2024,
+      "maxDpi": 44000,
+      "dpiStep": 5,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 290,
+      "officialMaxHours1000Hz": 95,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-pro-x-superlight-2-dex-se",
+      "displayName": "Logitech G PRO X SUPERLIGHT 2 DEX SE",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-se-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-se-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-se-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "magenta",
+          "label": "Magenta",
+          "colorHex": "#d92672",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-se-magenta.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-se-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-se-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "magenta",
+              "label": "Magenta",
+              "colorHex": "#d92672",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-se-magenta.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 2",
+      "mcu": "Nordic nRF52833",
+      "maxIps": 888,
+      "maxAccelG": 88,
+      "mainSwitch": "LIGHTFORCE Hybrid",
+      "sideSwitch": null,
+      "encoder": "TTC White (Silver) 8mm",
+      "weightGrams": 60,
+      "weightLabel": "60g",
+      "dimensionsMm": {
+        "length": 125.8,
+        "width": 67.7,
+        "height": 43.9
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "Zero-Additive PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K LIGHTSPEED Receiver (8K via PRO Receiver)",
+      "releaseYear": 2026,
+      "maxDpi": 44000,
+      "dpiStep": 5,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 290,
+      "officialMaxHours1000Hz": 88,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-pro-x-superlight-2-se",
+      "displayName": "Logitech G PRO X SUPERLIGHT 2 SE",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-se-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-se-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-se-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "magenta",
+          "label": "Magenta",
+          "colorHex": "#d92672",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-se-magenta.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-se-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-se-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "magenta",
+              "label": "Magenta",
+              "colorHex": "#d92672",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-se-magenta.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 2",
+      "mcu": "Nordic nRF52833",
+      "maxIps": 888,
+      "maxAccelG": 88,
+      "mainSwitch": "LIGHTFORCE Hybrid",
+      "sideSwitch": null,
+      "encoder": "TTC White (Silver) 8mm",
+      "weightGrams": 60,
+      "weightLabel": "60g",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "Zero-Additive PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K LIGHTSPEED Receiver (8K via PRO Receiver)",
+      "releaseYear": 2025,
+      "maxDpi": 44000,
+      "dpiStep": 5,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 290,
+      "officialMaxHours1000Hz": 88,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-pro-x-superlight-2c",
+      "displayName": "Logitech G PRO X SUPERLIGHT 2c",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "magenta",
+          "label": "Magenta",
+          "colorHex": "#d92672",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-magenta.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "magenta",
+              "label": "Magenta",
+              "colorHex": "#d92672",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-magenta.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 2",
+      "mcu": "Nordic nRF52833",
+      "maxIps": 888,
+      "maxAccelG": 88,
+      "mainSwitch": "LIGHTFORCE Hybrid",
+      "sideSwitch": null,
+      "encoder": "TTC White (Silver) 8mm",
+      "weightGrams": 51,
+      "weightLabel": "51g",
+      "dimensionsMm": {
+        "length": 118.4,
+        "width": 61.2,
+        "height": 38.6
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "ABS Plastic (0.7mm Thin-Wall)",
+      "coating": "Matte",
+      "feet": "Zero-Additive PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K LIGHTSPEED Receiver",
+      "releaseYear": 2025,
+      "maxDpi": 44000,
+      "dpiStep": 5,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 290,
+      "officialMaxHours1000Hz": 95,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-pro-x-superlight-2c-se",
+      "displayName": "Logitech G PRO X SUPERLIGHT 2c SE",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-se-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-se-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-se-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "magenta",
+          "label": "Magenta",
+          "colorHex": "#d92672",
+          "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-se-magenta.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-se-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-se-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "magenta",
+              "label": "Magenta",
+              "colorHex": "#d92672",
+              "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-se-magenta.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 2",
+      "mcu": "Nordic nRF52833",
+      "maxIps": 888,
+      "maxAccelG": 88,
+      "mainSwitch": "LIGHTFORCE Hybrid",
+      "sideSwitch": null,
+      "encoder": "TTC White (Silver) 8mm",
+      "weightGrams": 51,
+      "weightLabel": "51g",
+      "dimensionsMm": {
+        "length": 118.4,
+        "width": 61.2,
+        "height": 38.6
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "ABS Plastic (0.7mm Thin-Wall)",
+      "coating": "Matte",
+      "feet": "Zero-Additive PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K LIGHTSPEED Receiver (8K via PRO Receiver)",
+      "releaseYear": 2026,
+      "maxDpi": 44000,
+      "dpiStep": 5,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 290,
+      "officialMaxHours1000Hz": 88,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-pro-x2-superstrike",
+      "displayName": "Logitech G PRO X2 SUPERSTRIKE",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-pro-x2-superstrike-lunar-eclipse.webp",
+      "variations": [
+        {
+          "id": "lunar-eclipse",
+          "label": "Lunar Eclipse",
+          "colorHex": "#27272a",
+          "imageUrl": "/mouse-images/logitech-pro-x2-superstrike-lunar-eclipse.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "lunar-eclipse",
+              "label": "Lunar Eclipse",
+              "colorHex": "#27272a",
+              "imageUrl": "/mouse-images/logitech-pro-x2-superstrike-lunar-eclipse.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 2",
+      "mcu": "Nordic nRF52 Series",
+      "maxIps": 888,
+      "maxAccelG": 88,
+      "mainSwitch": "HITS (Haptic Inductive Trigger System)",
+      "sideSwitch": "Omron D2LS-21",
+      "encoder": null,
+      "weightGrams": 61,
+      "weightLabel": "61g",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "UHMWPE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K LIGHTSPEED Receiver",
+      "releaseYear": 2026,
+      "maxDpi": 44000,
+      "dpiStep": 5,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 290,
+      "officialMaxHours1000Hz": 90,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-pro-x3-superstrike",
+      "displayName": "Logitech G PRO X3 SUPERSTRIKE",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-pro-x3-superstrike-midnight-black.webp",
+      "variations": [
+        {
+          "id": "midnight-black",
+          "label": "Midnight Black",
+          "colorHex": "#141416",
+          "imageUrl": "/mouse-images/logitech-pro-x3-superstrike-midnight-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "magenta-eclipse",
+          "label": "Magenta Eclipse",
+          "colorHex": "#c91e6b",
+          "imageUrl": "/mouse-images/logitech-pro-x3-superstrike-magenta-eclipse.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "midnight-black",
+              "label": "Midnight Black",
+              "colorHex": "#141416",
+              "imageUrl": "/mouse-images/logitech-pro-x3-superstrike-midnight-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "magenta-eclipse",
+              "label": "Magenta Eclipse",
+              "colorHex": "#c91e6b",
+              "imageUrl": "/mouse-images/logitech-pro-x3-superstrike-magenta-eclipse.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 2 (48K)",
+      "mcu": "NxLOGI",
+      "maxIps": 930,
+      "maxAccelG": 90,
+      "mainSwitch": "HITS (Haptic Inductive Trigger System)",
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 59,
+      "weightLabel": "59g",
+      "dimensionsMm": {
+        "length": 125,
+        "width": 63.5,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "UHMWPE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "8K LIGHTSPEED Receiver",
+      "releaseYear": 2026,
+      "maxDpi": 48000,
+      "dpiStep": 5,
+      "maxPollingHzWireless": 8000,
+      "maxPollingHzWired": 8000,
+      "batteryCapacityMah": 290,
+      "officialMaxHours1000Hz": 135,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g203-lightsync",
+      "displayName": "Logitech G203 LIGHTSYNC",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g203-lightsync-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g203-lightsync-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-g203-lightsync-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "colorHex": "#2563eb",
+          "imageUrl": "/mouse-images/logitech-g203-lightsync-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "lilac",
+          "label": "Lilac",
+          "colorHex": "#c4b5fd",
+          "imageUrl": "/mouse-images/logitech-g203-lightsync-lilac.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g203-lightsync-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-g203-lightsync-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "blue",
+              "label": "Blue",
+              "colorHex": "#2563eb",
+              "imageUrl": "/mouse-images/logitech-g203-lightsync-blue.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "lilac",
+              "label": "Lilac",
+              "colorHex": "#c4b5fd",
+              "imageUrl": "/mouse-images/logitech-g203-lightsync-lilac.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Gaming-Grade Optical (8K)",
+      "mcu": "32-bit ARM",
+      "maxIps": 200,
+      "maxAccelG": 25,
+      "mainSwitch": "Omron Mechanical (10M)",
+      "sideSwitch": null,
+      "encoder": "Kailh Mechanical",
+      "weightGrams": 85,
+      "weightLabel": "85g",
+      "dimensionsMm": {
+        "length": 116.6,
+        "width": 62.15,
+        "height": 38.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2020,
+      "maxDpi": 8000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g303-shroud-edition",
+      "displayName": "Logitech G303 Shroud Edition",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g303-shroud-edition-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g303-shroud-edition-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g303-shroud-edition-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 25K",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Omron D2FC-F-7N (G1)",
+      "sideSwitch": null,
+      "encoder": "TTC Mechanical",
+      "weightGrams": 75,
+      "weightLabel": "75g",
+      "dimensionsMm": {
+        "length": 117,
+        "width": 70,
+        "height": 40
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic (Translucent Sides)",
+      "coating": "Matte",
+      "feet": "Zero-Additive PTFE",
+      "buttonCount": 5,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K LIGHTSPEED Receiver (Storable)",
+      "releaseYear": 2021,
+      "maxDpi": 25600,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 145,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g304-x-lightspeed",
+      "displayName": "Logitech G304 X LIGHTSPEED",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g304-x-lightspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g304-x-lightspeed-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-g304-x-lightspeed-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "purple",
+          "label": "Purple",
+          "colorHex": "#7c3aed",
+          "imageUrl": "/mouse-images/logitech-g304-x-lightspeed-purple.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "pink",
+          "label": "Pink",
+          "colorHex": "#f472b6",
+          "imageUrl": "/mouse-images/logitech-g304-x-lightspeed-pink.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g304-x-lightspeed-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-g304-x-lightspeed-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "purple",
+              "label": "Purple",
+              "colorHex": "#7c3aed",
+              "imageUrl": "/mouse-images/logitech-g304-x-lightspeed-purple.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "pink",
+              "label": "Pink",
+              "colorHex": "#f472b6",
+              "imageUrl": "/mouse-images/logitech-g304-x-lightspeed-pink.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 25K",
+      "mcu": "Nordic nRF52833",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Mechanical (Tensioned)",
+      "sideSwitch": null,
+      "encoder": "Kailh 10mm Black",
+      "weightGrams": 57,
+      "weightLabel": "57g",
+      "dimensionsMm": {
+        "length": 117.3,
+        "width": 63.9,
+        "height": 38.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K LIGHTSPEED Receiver",
+      "releaseYear": 2026,
+      "maxDpi": 25600,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 290,
+      "officialMaxHours1000Hz": 106,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g305-lightspeed",
+      "displayName": "Logitech G305 LIGHTSPEED",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g305-lightspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g305-lightspeed-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-g305-lightspeed-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "blue",
+          "label": "Blue",
+          "colorHex": "#2563eb",
+          "imageUrl": "/mouse-images/logitech-g305-lightspeed-blue.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "lilac",
+          "label": "Lilac",
+          "colorHex": "#c4b5fd",
+          "imageUrl": "/mouse-images/logitech-g305-lightspeed-lilac.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "mint",
+          "label": "Mint",
+          "colorHex": "#6ee7b7",
+          "imageUrl": "/mouse-images/logitech-g305-lightspeed-mint.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "kda",
+          "label": "K/DA",
+          "officialName": "Logitech G305 K/DA LIGHTSPEED",
+          "colorHex": "#e2e8f0",
+          "imageUrl": "/mouse-images/logitech-g305-lightspeed-kda.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "genshin-sayu",
+          "label": "Sayu",
+          "officialName": "Logitech G305 LIGHTSPEED — Genshin Impact Edition",
+          "colorHex": "#a3e635",
+          "imageUrl": "/mouse-images/logitech-g305-lightspeed-genshin-sayu.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "genshin-thoma",
+          "label": "Thoma",
+          "officialName": "Logitech G305 LIGHTSPEED — Genshin Impact Edition",
+          "colorHex": "#ef4444",
+          "imageUrl": "/mouse-images/logitech-g305-lightspeed-genshin-thoma.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "genshin-heizou",
+          "label": "Shikanoin Heizou",
+          "officialName": "Logitech G305 LIGHTSPEED — Genshin Impact Edition",
+          "colorHex": "#5eead4",
+          "imageUrl": "/mouse-images/logitech-g305-lightspeed-genshin-heizou.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g305-lightspeed-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-g305-lightspeed-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "blue",
+              "label": "Blue",
+              "colorHex": "#2563eb",
+              "imageUrl": "/mouse-images/logitech-g305-lightspeed-blue.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "lilac",
+              "label": "Lilac",
+              "colorHex": "#c4b5fd",
+              "imageUrl": "/mouse-images/logitech-g305-lightspeed-lilac.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "mint",
+              "label": "Mint",
+              "colorHex": "#6ee7b7",
+              "imageUrl": "/mouse-images/logitech-g305-lightspeed-mint.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "kda",
+          "label": "K/DA",
+          "officialName": "Logitech G305 K/DA LIGHTSPEED",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "kda",
+              "label": "K/DA",
+              "officialName": "Logitech G305 K/DA LIGHTSPEED",
+              "colorHex": "#e2e8f0",
+              "imageUrl": "/mouse-images/logitech-g305-lightspeed-kda.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "genshin-impact",
+          "label": "Genshin Impact Edition",
+          "officialName": "Logitech G305 LIGHTSPEED — Genshin Impact Edition",
+          "isCollab": true,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "genshin-sayu",
+              "label": "Sayu",
+              "officialName": "Logitech G305 LIGHTSPEED — Genshin Impact Edition",
+              "colorHex": "#a3e635",
+              "imageUrl": "/mouse-images/logitech-g305-lightspeed-genshin-sayu.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "genshin-thoma",
+              "label": "Thoma",
+              "officialName": "Logitech G305 LIGHTSPEED — Genshin Impact Edition",
+              "colorHex": "#ef4444",
+              "imageUrl": "/mouse-images/logitech-g305-lightspeed-genshin-thoma.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "genshin-heizou",
+              "label": "Shikanoin Heizou",
+              "officialName": "Logitech G305 LIGHTSPEED — Genshin Impact Edition",
+              "colorHex": "#5eead4",
+              "imageUrl": "/mouse-images/logitech-g305-lightspeed-genshin-heizou.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 12K",
+      "mcu": "Nordic nRF52832",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Omron D2FC-F-7N (10M)",
+      "sideSwitch": "Omron D2FC-F-7N",
+      "encoder": "Kailh Mechanical",
+      "weightGrams": 99,
+      "weightLabel": "99g (with AA)",
+      "dimensionsMm": {
+        "length": 116.6,
+        "width": 62.15,
+        "height": 38.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K LIGHTSPEED Receiver (Storable)",
+      "releaseYear": 2018,
+      "maxDpi": 12000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 0,
+      "batteryCapacityMah": 2000,
+      "officialMaxHours1000Hz": 250,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g305-x-superlight",
+      "displayName": "Logitech G305 X SUPERLIGHT",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g305-x-superlight-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g305-x-superlight-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-g305-x-superlight-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "lilac",
+          "label": "Lilac",
+          "colorHex": "#c4b5fd",
+          "imageUrl": "/mouse-images/logitech-g305-x-superlight-lilac.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g305-x-superlight-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-g305-x-superlight-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "lilac",
+              "label": "Lilac",
+              "colorHex": "#c4b5fd",
+              "imageUrl": "/mouse-images/logitech-g305-x-superlight-lilac.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 44K",
+      "mcu": null,
+      "maxIps": 678,
+      "maxAccelG": 40,
+      "mainSwitch": null,
+      "sideSwitch": null,
+      "encoder": null,
+      "weightGrams": 60,
+      "weightLabel": "59-61g",
+      "dimensionsMm": {
+        "length": 117.3,
+        "width": 63.9,
+        "height": 38.2
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "White PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "Bluetooth Low Energy",
+      "includedDongle": "1K LIGHTSPEED Receiver (Storable)",
+      "releaseYear": 2026,
+      "maxDpi": 44000,
+      "dpiStep": 5,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 130,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g309-lightspeed",
+      "displayName": "Logitech G309 LIGHTSPEED",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g309-lightspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g309-lightspeed-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-g309-lightspeed-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "genshin-ayaka",
+          "label": "Kamisato Ayaka",
+          "officialName": "Logitech G309 LIGHTSPEED — Genshin Impact Edition",
+          "colorHex": "#93c5fd",
+          "imageUrl": "/mouse-images/logitech-g309-lightspeed-genshin-ayaka.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g309-lightspeed-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-g309-lightspeed-white.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "genshin-impact",
+          "label": "Genshin Impact Edition",
+          "officialName": "Logitech G309 LIGHTSPEED — Genshin Impact Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "genshin-ayaka",
+              "label": "Kamisato Ayaka",
+              "officialName": "Logitech G309 LIGHTSPEED — Genshin Impact Edition",
+              "colorHex": "#93c5fd",
+              "imageUrl": "/mouse-images/logitech-g309-lightspeed-genshin-ayaka.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 25K",
+      "mcu": "Nordic nRF52 Series",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "LIGHTFORCE Hybrid",
+      "sideSwitch": null,
+      "encoder": "TTC Mechanical",
+      "weightGrams": 86,
+      "weightLabel": "86g (AA) / 68g (POWERPLAY)",
+      "dimensionsMm": {
+        "length": 120,
+        "width": 64,
+        "height": 39
+      },
+      "shape": "Symmetrical",
+      "sizeClass": "Small",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "Bluetooth Low Energy",
+      "includedDongle": "1K LIGHTSPEED Receiver",
+      "releaseYear": 2024,
+      "maxDpi": 25600,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 0,
+      "batteryCapacityMah": 2000,
+      "officialMaxHours1000Hz": 300,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g402-hyperion-fury",
+      "displayName": "Logitech G402 Hyperion Fury",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g402-hyperion-fury-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g402-hyperion-fury-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g402-hyperion-fury-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "AM010 + Fusion Engine Hybrid",
+      "mcu": "32-bit ARM",
+      "maxIps": 500,
+      "maxAccelG": 16,
+      "mainSwitch": "Omron D2FC-F-7N (20M)",
+      "sideSwitch": null,
+      "encoder": "Optical",
+      "weightGrams": 108,
+      "weightLabel": "108g",
+      "dimensionsMm": {
+        "length": 136,
+        "width": 72,
+        "height": 41
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubber Grips",
+      "feet": "PTFE",
+      "buttonCount": 8,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2014,
+      "maxDpi": 4000,
+      "dpiStep": 80,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g403-hero",
+      "displayName": "Logitech G403 HERO",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g403-hero-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g403-hero-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g403-hero-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 25K",
+      "mcu": "32-bit ARM",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Omron Mechanical (20M)",
+      "sideSwitch": null,
+      "encoder": "Kailh Mechanical",
+      "weightGrams": 87,
+      "weightLabel": "87.3g",
+      "dimensionsMm": {
+        "length": 124,
+        "width": 68,
+        "height": 43
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubber Grips",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2019,
+      "maxDpi": 25600,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g502-hero",
+      "displayName": "Logitech G502 HERO",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g502-hero-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g502-hero-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "kda",
+          "label": "K/DA",
+          "officialName": "Logitech G502 HERO K/DA",
+          "colorHex": "#e2e8f0",
+          "imageUrl": "/mouse-images/logitech-g502-hero-kda.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g502-hero-black.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "kda",
+          "label": "K/DA",
+          "officialName": "Logitech G502 HERO K/DA",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "kda",
+              "label": "K/DA",
+              "officialName": "Logitech G502 HERO K/DA",
+              "colorHex": "#e2e8f0",
+              "imageUrl": "/mouse-images/logitech-g502-hero-kda.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 25K",
+      "mcu": "32-bit ARM",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Omron Mechanical (50M)",
+      "sideSwitch": null,
+      "encoder": "Dual-Mode Hyper-Fast Tilt Wheel",
+      "weightGrams": 121,
+      "weightLabel": "121g",
+      "dimensionsMm": {
+        "length": 132,
+        "width": 75,
+        "height": 40
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubber Grips",
+      "feet": "PTFE",
+      "buttonCount": 11,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2018,
+      "maxDpi": 25600,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g502-lightspeed",
+      "displayName": "Logitech G502 LIGHTSPEED",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g502-lightspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g502-lightspeed-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g502-lightspeed-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 25K",
+      "mcu": "32-bit ARM",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Omron Mechanical (50M)",
+      "sideSwitch": null,
+      "encoder": "Dual-Mode Hyper-Fast Tilt Wheel",
+      "weightGrams": 114,
+      "weightLabel": "114g",
+      "dimensionsMm": {
+        "length": 132,
+        "width": 75,
+        "height": 40
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubber Grips",
+      "feet": "PTFE",
+      "buttonCount": 11,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K LIGHTSPEED Receiver",
+      "releaseYear": 2019,
+      "maxDpi": 25600,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 240,
+      "officialMaxHours1000Hz": 60,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g502-proteus-spectrum",
+      "displayName": "Logitech G502 Proteus Spectrum",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g502-proteus-spectrum-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g502-proteus-spectrum-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g502-proteus-spectrum-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "PixArt PMW3366",
+      "mcu": "32-bit ARM",
+      "maxIps": 300,
+      "maxAccelG": 40,
+      "mainSwitch": "Omron D2FC-F-7N (20M)",
+      "sideSwitch": null,
+      "encoder": "Dual-Mode Hyper-Fast Tilt Wheel",
+      "weightGrams": 121,
+      "weightLabel": "121g",
+      "dimensionsMm": {
+        "length": 132,
+        "width": 75,
+        "height": 40
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubber Grips",
+      "feet": "PTFE",
+      "buttonCount": 11,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2016,
+      "maxDpi": 12000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g502-x",
+      "displayName": "Logitech G502 X (Wired)",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g502-x-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g502-x-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-g502-x-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g502-x-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-g502-x-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 25K",
+      "mcu": "32-bit ARM",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "LIGHTFORCE Hybrid",
+      "sideSwitch": null,
+      "encoder": "Dual-Mode Hyper-Fast Tilt Wheel",
+      "weightGrams": 89,
+      "weightLabel": "89g",
+      "dimensionsMm": {
+        "length": 131.4,
+        "width": 79.2,
+        "height": 41.1
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubber Grips",
+      "feet": "PTFE",
+      "buttonCount": 13,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2022,
+      "maxDpi": 25600,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g502-x-lightspeed",
+      "displayName": "Logitech G502 X LIGHTSPEED",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g502-x-lightspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g502-x-lightspeed-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-g502-x-lightspeed-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g502-x-lightspeed-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-g502-x-lightspeed-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 25K",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "LIGHTFORCE Hybrid",
+      "sideSwitch": null,
+      "encoder": "Dual-Mode Hyper-Fast Tilt Wheel",
+      "weightGrams": 100,
+      "weightLabel": "99.7g",
+      "dimensionsMm": {
+        "length": 131.4,
+        "width": 79.2,
+        "height": 41.1
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubber Grips",
+      "feet": "PTFE",
+      "buttonCount": 13,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K LIGHTSPEED Receiver",
+      "releaseYear": 2022,
+      "maxDpi": 25600,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 140,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g502-x-plus",
+      "displayName": "Logitech G502 X PLUS",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g502-x-plus-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g502-x-plus-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-g502-x-plus-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "millennium-falcon",
+          "label": "Millennium Falcon",
+          "officialName": "Logitech G502 X PLUS Millennium Falcon Edition",
+          "colorHex": "#cbd5e1",
+          "imageUrl": "/mouse-images/logitech-g502-x-plus-millennium-falcon.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g502-x-plus-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-g502-x-plus-white.webp",
+              "autoDetected": false
+            }
+          ]
+        },
+        {
+          "id": "millennium-falcon",
+          "label": "Millennium Falcon",
+          "officialName": "Logitech G502 X PLUS Millennium Falcon Edition",
+          "isCollab": true,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "millennium-falcon",
+              "label": "Millennium Falcon",
+              "officialName": "Logitech G502 X PLUS Millennium Falcon Edition",
+              "colorHex": "#cbd5e1",
+              "imageUrl": "/mouse-images/logitech-g502-x-plus-millennium-falcon.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 25K",
+      "mcu": "Nordic nRF52840",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "LIGHTFORCE Hybrid",
+      "sideSwitch": null,
+      "encoder": "Dual-Mode Hyper-Fast Tilt Wheel",
+      "weightGrams": 106,
+      "weightLabel": "106g",
+      "dimensionsMm": {
+        "length": 131.4,
+        "width": 79.2,
+        "height": 41.1
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubber Grips",
+      "feet": "PTFE",
+      "buttonCount": 13,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K LIGHTSPEED Receiver",
+      "releaseYear": 2022,
+      "maxDpi": 25600,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 120,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g502-x-plus-2026",
+      "displayName": "Logitech G502 X PLUS (2026 HERO 44K)",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g502-x-plus-2026-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g502-x-plus-2026-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-g502-x-plus-2026-white.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "dark-lilac",
+          "label": "Dark Lilac",
+          "colorHex": "#4c1d95",
+          "imageUrl": "/mouse-images/logitech-g502-x-plus-2026-dark-lilac.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "mint-green",
+          "label": "Mint Green",
+          "colorHex": "#86efac",
+          "imageUrl": "/mouse-images/logitech-g502-x-plus-2026-mint-green.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g502-x-plus-2026-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-g502-x-plus-2026-white.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "dark-lilac",
+              "label": "Dark Lilac",
+              "colorHex": "#4c1d95",
+              "imageUrl": "/mouse-images/logitech-g502-x-plus-2026-dark-lilac.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "mint-green",
+              "label": "Mint Green",
+              "colorHex": "#86efac",
+              "imageUrl": "/mouse-images/logitech-g502-x-plus-2026-mint-green.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 44K",
+      "mcu": null,
+      "maxIps": 678,
+      "maxAccelG": 40,
+      "mainSwitch": "LIGHTFORCE Hybrid",
+      "sideSwitch": null,
+      "encoder": "Dual-Mode Hyper-Fast Tilt Wheel",
+      "weightGrams": 106,
+      "weightLabel": "106g",
+      "dimensionsMm": {
+        "length": 131.4,
+        "width": 79.2,
+        "height": 41.1
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubber Grips",
+      "feet": "PTFE",
+      "buttonCount": 13,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K LIGHTSPEED Receiver",
+      "releaseYear": 2026,
+      "maxDpi": 44000,
+      "dpiStep": 5,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 130,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g600-mmo",
+      "displayName": "Logitech G600 MMO",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g600-mmo-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g600-mmo-black.webp",
+          "autoDetected": false
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "colorHex": "#f4f4f5",
+          "imageUrl": "/mouse-images/logitech-g600-mmo-white.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": true,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g600-mmo-black.webp",
+              "autoDetected": false
+            },
+            {
+              "id": "white",
+              "label": "White",
+              "colorHex": "#f4f4f5",
+              "imageUrl": "/mouse-images/logitech-g600-mmo-white.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Avago ADNS-S9808 Laser",
+      "mcu": "32-bit ARM",
+      "maxIps": 160,
+      "maxAccelG": 30,
+      "mainSwitch": "Omron D2FC-F-7N (20M)",
+      "sideSwitch": "12-Button Thumb Grid",
+      "encoder": "Tilt Wheel",
+      "weightGrams": 133,
+      "weightLabel": "133g",
+      "dimensionsMm": {
+        "length": 118,
+        "width": 75,
+        "height": 41
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "PTFE",
+      "buttonCount": 20,
+      "connectivity": [
+        "wired"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": null,
+      "releaseYear": 2012,
+      "maxDpi": 8200,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 0,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": null,
+      "officialMaxHours1000Hz": 0,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g603-lightspeed",
+      "displayName": "Logitech G603 LIGHTSPEED",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g603-lightspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g603-lightspeed-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g603-lightspeed-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 12K",
+      "mcu": "32-bit ARM",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Omron Mechanical (20M)",
+      "sideSwitch": null,
+      "encoder": "Kailh Mechanical",
+      "weightGrams": 112,
+      "weightLabel": "88.9g (no AA) / 112.3g (1x AA)",
+      "dimensionsMm": {
+        "length": 124,
+        "width": 68,
+        "height": 43
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "Bluetooth",
+      "includedDongle": "1K LIGHTSPEED Receiver",
+      "releaseYear": 2017,
+      "maxDpi": 12000,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 0,
+      "batteryCapacityMah": 2000,
+      "officialMaxHours1000Hz": 500,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g604-lightspeed",
+      "displayName": "Logitech G604 LIGHTSPEED",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g604-lightspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g604-lightspeed-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g604-lightspeed-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 25K",
+      "mcu": "32-bit ARM",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Omron Mechanical",
+      "sideSwitch": null,
+      "encoder": "Dual-Mode Hyper-Fast Tilt Wheel",
+      "weightGrams": 135,
+      "weightLabel": "135g (with AA)",
+      "dimensionsMm": {
+        "length": 130,
+        "width": 80,
+        "height": 45
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubber Grips",
+      "feet": "PTFE",
+      "buttonCount": 15,
+      "connectivity": [
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "Bluetooth Low Energy",
+      "includedDongle": "1K LIGHTSPEED Receiver",
+      "releaseYear": 2019,
+      "maxDpi": 25600,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 0,
+      "batteryCapacityMah": 2000,
+      "officialMaxHours1000Hz": 240,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g703-lightspeed",
+      "displayName": "Logitech G703 LIGHTSPEED",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g703-lightspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g703-lightspeed-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g703-lightspeed-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 25K",
+      "mcu": "32-bit ARM",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Omron Mechanical (50M)",
+      "sideSwitch": null,
+      "encoder": "Kailh Mechanical",
+      "weightGrams": 95,
+      "weightLabel": "95g",
+      "dimensionsMm": {
+        "length": 124,
+        "width": 68,
+        "height": 43
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Medium",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte + Rubber Grips",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K LIGHTSPEED Receiver",
+      "releaseYear": 2019,
+      "maxDpi": 25600,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 720,
+      "officialMaxHours1000Hz": 60,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g705",
+      "displayName": "Logitech G705 LIGHTSPEED",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g705-white-mist.webp",
+      "variations": [
+        {
+          "id": "white-mist",
+          "label": "White Mist",
+          "colorHex": "#f1f3f5",
+          "imageUrl": "/mouse-images/logitech-g705-white-mist.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "white-mist",
+              "label": "White Mist",
+              "colorHex": "#f1f3f5",
+              "imageUrl": "/mouse-images/logitech-g705-white-mist.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "Gaming-Grade Optical (8.2K)",
+      "mcu": null,
+      "maxIps": 200,
+      "maxAccelG": 30,
+      "mainSwitch": "Mechanical",
+      "sideSwitch": null,
+      "encoder": "Mechanical",
+      "weightGrams": 85,
+      "weightLabel": "85g",
+      "dimensionsMm": {
+        "length": 105.8,
+        "width": 68.1,
+        "height": 39.4
+      },
+      "shape": "Ergonomic",
+      "sizeClass": "Small",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "PTFE",
+      "buttonCount": 6,
+      "connectivity": [
+        "wired",
+        "wireless24g",
+        "bluetooth"
+      ],
+      "supportsBluetooth": true,
+      "bluetoothVersion": "Bluetooth Low Energy",
+      "includedDongle": "1K LIGHTSPEED Receiver",
+      "releaseYear": 2022,
+      "maxDpi": 8200,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 500,
+      "officialMaxHours1000Hz": 40,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
+      "id": "logitech-g903-lightspeed",
+      "displayName": "Logitech G903 LIGHTSPEED",
+      "brand": "Logitech G",
+      "imageUrl": "/mouse-images/logitech-g903-lightspeed-black.webp",
+      "variations": [
+        {
+          "id": "black",
+          "label": "Black",
+          "colorHex": "#171717",
+          "imageUrl": "/mouse-images/logitech-g903-lightspeed-black.webp",
+          "autoDetected": false
+        }
+      ],
+      "editions": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "isCollab": false,
+          "hasColorVariants": false,
+          "colors": [
+            {
+              "id": "black",
+              "label": "Black",
+              "colorHex": "#171717",
+              "imageUrl": "/mouse-images/logitech-g903-lightspeed-black.webp",
+              "autoDetected": false
+            }
+          ]
+        }
+      ],
+      "sensor": "HERO 25K",
+      "mcu": "32-bit ARM",
+      "maxIps": 400,
+      "maxAccelG": 40,
+      "mainSwitch": "Omron Mechanical (50M)",
+      "sideSwitch": null,
+      "encoder": "Dual-Mode Hyper-Fast Tilt Wheel",
+      "weightGrams": 110,
+      "weightLabel": "110g",
+      "dimensionsMm": {
+        "length": 130,
+        "width": 67,
+        "height": 40
+      },
+      "shape": "Ambidextrous",
+      "sizeClass": "Large",
+      "shellMaterial": "ABS Plastic",
+      "coating": "Matte",
+      "feet": "PTFE",
+      "buttonCount": 11,
+      "connectivity": [
+        "wired",
+        "wireless24g"
+      ],
+      "supportsBluetooth": false,
+      "bluetoothVersion": null,
+      "includedDongle": "1K LIGHTSPEED Receiver",
+      "releaseYear": 2019,
+      "maxDpi": 25600,
+      "dpiStep": 50,
+      "maxPollingHzWireless": 1000,
+      "maxPollingHzWired": 1000,
+      "batteryCapacityMah": 720,
+      "officialMaxHours1000Hz": 180,
+      "bmsCalibrationTier": "spec_baseline"
+    },
+    {
       "id": "ninjutso-katana",
       "displayName": "Ninjutso Katana",
       "brand": "Ninjutso",
@@ -20199,5 +23142,5 @@
       "bmsCalibrationTier": "spec_baseline"
     }
   ],
-  "updatedAt": "2026-12-14T03:20:17.904Z"
+  "updatedAt": "2026-12-14T04:55:32.952Z"
 }

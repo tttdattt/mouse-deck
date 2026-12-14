@@ -454,6 +454,40 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "ninjutso-ten-air",
     "ninjutso-sora-v3",
     "ninjutso-ten-air-pro",
+    // Logitech G
+    "logitech-pro-x3-superstrike",
+    "logitech-pro-x2-superstrike",
+    "logitech-pro-x-superlight-2",
+    "logitech-pro-x-superlight-2-se",
+    "logitech-pro-x-superlight-2c",
+    "logitech-pro-x-superlight-2c-se",
+    "logitech-pro-x-superlight-2-dex",
+    "logitech-pro-x-superlight-2-dex-se",
+    "logitech-pro-x-superlight",
+    "logitech-pro-2-lightspeed",
+    "logitech-pro-wireless",
+    "logitech-g-pro-wired",
+    "logitech-g502-x-plus-2026",
+    "logitech-g502-x-plus",
+    "logitech-g502-x-lightspeed",
+    "logitech-g502-x",
+    "logitech-g502-lightspeed",
+    "logitech-g502-hero",
+    "logitech-g502-proteus-spectrum",
+    "logitech-g305-x-superlight",
+    "logitech-g304-x-lightspeed",
+    "logitech-g305-lightspeed",
+    "logitech-g309-lightspeed",
+    "logitech-g303-shroud-edition",
+    "logitech-g705",
+    "logitech-g703-lightspeed",
+    "logitech-g903-lightspeed",
+    "logitech-g604-lightspeed",
+    "logitech-g603-lightspeed",
+    "logitech-g403-hero",
+    "logitech-g402-hyperion-fury",
+    "logitech-g203-lightsync",
+    "logitech-g600-mmo",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -644,6 +678,53 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "ninjutso-ten-air" => include_str!("../../specs/ninjutso-ten-air.json"),
         "ninjutso-sora-v3" => include_str!("../../specs/ninjutso-sora-v3.json"),
         "ninjutso-ten-air-pro" => include_str!("../../specs/ninjutso-ten-air-pro.json"),
+        "logitech-pro-x3-superstrike" => include_str!("../../specs/logitech-pro-x3-superstrike.json"),
+        "logitech-pro-x2-superstrike" => include_str!("../../specs/logitech-pro-x2-superstrike.json"),
+        "logitech-pro-x-superlight-2" => include_str!("../../specs/logitech-pro-x-superlight-2.json"),
+        "logitech-pro-x-superlight-2-se" => {
+            include_str!("../../specs/logitech-pro-x-superlight-2-se.json")
+        }
+        "logitech-pro-x-superlight-2c" => {
+            include_str!("../../specs/logitech-pro-x-superlight-2c.json")
+        }
+        "logitech-pro-x-superlight-2c-se" => {
+            include_str!("../../specs/logitech-pro-x-superlight-2c-se.json")
+        }
+        "logitech-pro-x-superlight-2-dex" => {
+            include_str!("../../specs/logitech-pro-x-superlight-2-dex.json")
+        }
+        "logitech-pro-x-superlight-2-dex-se" => {
+            include_str!("../../specs/logitech-pro-x-superlight-2-dex-se.json")
+        }
+        "logitech-pro-x-superlight" => include_str!("../../specs/logitech-pro-x-superlight.json"),
+        "logitech-pro-2-lightspeed" => include_str!("../../specs/logitech-pro-2-lightspeed.json"),
+        "logitech-pro-wireless" => include_str!("../../specs/logitech-pro-wireless.json"),
+        "logitech-g-pro-wired" => include_str!("../../specs/logitech-g-pro-wired.json"),
+        "logitech-g502-x-plus-2026" => include_str!("../../specs/logitech-g502-x-plus-2026.json"),
+        "logitech-g502-x-plus" => include_str!("../../specs/logitech-g502-x-plus.json"),
+        "logitech-g502-x-lightspeed" => include_str!("../../specs/logitech-g502-x-lightspeed.json"),
+        "logitech-g502-x" => include_str!("../../specs/logitech-g502-x.json"),
+        "logitech-g502-lightspeed" => include_str!("../../specs/logitech-g502-lightspeed.json"),
+        "logitech-g502-hero" => include_str!("../../specs/logitech-g502-hero.json"),
+        "logitech-g502-proteus-spectrum" => {
+            include_str!("../../specs/logitech-g502-proteus-spectrum.json")
+        }
+        "logitech-g305-x-superlight" => include_str!("../../specs/logitech-g305-x-superlight.json"),
+        "logitech-g304-x-lightspeed" => include_str!("../../specs/logitech-g304-x-lightspeed.json"),
+        "logitech-g305-lightspeed" => include_str!("../../specs/logitech-g305-lightspeed.json"),
+        "logitech-g309-lightspeed" => include_str!("../../specs/logitech-g309-lightspeed.json"),
+        "logitech-g303-shroud-edition" => {
+            include_str!("../../specs/logitech-g303-shroud-edition.json")
+        }
+        "logitech-g705" => include_str!("../../specs/logitech-g705.json"),
+        "logitech-g703-lightspeed" => include_str!("../../specs/logitech-g703-lightspeed.json"),
+        "logitech-g903-lightspeed" => include_str!("../../specs/logitech-g903-lightspeed.json"),
+        "logitech-g604-lightspeed" => include_str!("../../specs/logitech-g604-lightspeed.json"),
+        "logitech-g603-lightspeed" => include_str!("../../specs/logitech-g603-lightspeed.json"),
+        "logitech-g403-hero" => include_str!("../../specs/logitech-g403-hero.json"),
+        "logitech-g402-hyperion-fury" => include_str!("../../specs/logitech-g402-hyperion-fury.json"),
+        "logitech-g203-lightsync" => include_str!("../../specs/logitech-g203-lightsync.json"),
+        "logitech-g600-mmo" => include_str!("../../specs/logitech-g600-mmo.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -709,6 +790,8 @@ impl MouseSpec {
             "VXE"
         } else if self.device_kind.starts_with("ninjutso-") {
             "Ninjutso"
+        } else if self.device_kind.starts_with("logitech-") {
+            "Logitech G"
         } else {
             "LAMZU"
         }
@@ -1056,6 +1139,31 @@ mod tests {
         assert_eq!(ninjutso_vaxee_sora_4k.brand_name(), "Ninjutso");
         assert_eq!(ninjutso_vaxee_sora_4k.sensor, "PixArt PAW3950");
         assert_eq!(ninjutso_vaxee_sora_4k.max_polling_hz_wireless, 4000);
+
+        let logitech_g502_hero = builtin_spec("logitech-g502-hero");
+        assert_eq!(logitech_g502_hero.brand_name(), "Logitech G");
+        assert!(logitech_g502_hero.is_wired_only());
+        assert_eq!(logitech_g502_hero.battery_capacity_mah, 0);
+
+        let logitech_g203 = builtin_spec("logitech-g203-lightsync");
+        assert_eq!(logitech_g203.brand_name(), "Logitech G");
+        assert!(logitech_g203.is_wired_only());
+        assert_eq!(logitech_g203.battery_capacity_mah, 0);
+
+        let logitech_g305_x = builtin_spec("logitech-g305-x-superlight");
+        assert_eq!(logitech_g305_x.brand_name(), "Logitech G");
+        assert!(!logitech_g305_x.is_wired_only());
+        assert!(logitech_g305_x.supports_bluetooth);
+        assert!(logitech_g305_x.matches_bluetooth_device_name("G305 X"));
+        assert_eq!(logitech_g305_x.max_dpi, 44000);
+
+        let logitech_pro_x3 = builtin_spec("logitech-pro-x3-superstrike");
+        assert_eq!(logitech_pro_x3.brand_name(), "Logitech G");
+        assert!(!logitech_pro_x3.is_wired_only());
+        assert_eq!(logitech_pro_x3.max_dpi, 48000);
+        assert_eq!(logitech_pro_x3.max_polling_hz_wireless, 8000);
+        assert_eq!(logitech_pro_x3.max_polling_hz_wired, 8000);
+        assert_eq!(logitech_pro_x3.official_max_hours_1000hz, 135.0);
     }
 
     #[test]

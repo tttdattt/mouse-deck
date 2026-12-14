@@ -42,6 +42,10 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     full: '/brand-logos/ninjutso.webp',
     wordmark: '/brand-logos/ninjutso-wordmark.webp',
   },
+  logitechg: {
+    full: '/brand-logos/logitech-g.svg',
+    wordmark: '/brand-logos/logitech-g-wordmark.svg',
+  },
 };
 
 export function toBrandSlug(brand: string | null | undefined): string {

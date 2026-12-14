@@ -6808,5 +6808,953 @@
         ]
       }
     ]
+  },
+  "logitech-pro-x3-superstrike": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "midnight-black",
+            "label": "Midnight Black",
+            "colorHex": "#141416",
+            "imageUrl": "/mouse-images/logitech-pro-x3-superstrike-midnight-black.webp"
+          },
+          {
+            "id": "magenta-eclipse",
+            "label": "Magenta Eclipse",
+            "colorHex": "#c91e6b",
+            "imageUrl": "/mouse-images/logitech-pro-x3-superstrike-magenta-eclipse.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-pro-x2-superstrike": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "lunar-eclipse",
+            "label": "Lunar Eclipse",
+            "colorHex": "#27272a",
+            "imageUrl": "/mouse-images/logitech-pro-x2-superstrike-lunar-eclipse.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-pro-x-superlight-2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-white.webp"
+          },
+          {
+            "id": "magenta",
+            "label": "Magenta",
+            "colorHex": "#d92672",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-magenta.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-pro-x-superlight-2-se": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-se-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-se-white.webp"
+          },
+          {
+            "id": "magenta",
+            "label": "Magenta",
+            "colorHex": "#d92672",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-se-magenta.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-pro-x-superlight-2c": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-white.webp"
+          },
+          {
+            "id": "magenta",
+            "label": "Magenta",
+            "colorHex": "#d92672",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-magenta.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-pro-x-superlight-2c-se": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-se-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-se-white.webp"
+          },
+          {
+            "id": "magenta",
+            "label": "Magenta",
+            "colorHex": "#d92672",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2c-se-magenta.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-pro-x-superlight-2-dex": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-white.webp"
+          },
+          {
+            "id": "magenta",
+            "label": "Magenta",
+            "colorHex": "#d92672",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-magenta.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-pro-x-superlight-2-dex-se": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-se-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-se-white.webp"
+          },
+          {
+            "id": "magenta",
+            "label": "Magenta",
+            "colorHex": "#d92672",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-2-dex-se-magenta.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-pro-x-superlight": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-white.webp"
+          },
+          {
+            "id": "magenta",
+            "label": "Magenta",
+            "colorHex": "#d92672",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-magenta.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/logitech-pro-x-superlight-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-pro-2-lightspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-pro-2-lightspeed-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-pro-2-lightspeed-white.webp"
+          },
+          {
+            "id": "magenta",
+            "label": "Magenta",
+            "colorHex": "#d92672",
+            "imageUrl": "/mouse-images/logitech-pro-2-lightspeed-magenta.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-pro-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-pro-wireless-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "league-of-legends",
+        "label": "League of Legends",
+        "officialName": "Logitech G PRO Wireless League of Legends Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "league-of-legends",
+            "label": "League of Legends",
+            "colorHex": "#1d4ed8",
+            "imageUrl": "/mouse-images/logitech-pro-wireless-league-of-legends.webp",
+            "officialName": "Logitech G PRO Wireless League of Legends Edition"
+          }
+        ]
+      },
+      {
+        "id": "shroud-edition",
+        "label": "Shroud Edition",
+        "officialName": "Logitech G PRO Wireless Shroud Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "shroud-edition",
+            "label": "Shroud Edition",
+            "colorHex": "#374151",
+            "imageUrl": "/mouse-images/logitech-pro-wireless-shroud-edition.webp",
+            "officialName": "Logitech G PRO Wireless Shroud Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g-pro-wired": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g-pro-wired-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g502-x-plus-2026": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g502-x-plus-2026-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-g502-x-plus-2026-white.webp"
+          },
+          {
+            "id": "dark-lilac",
+            "label": "Dark Lilac",
+            "colorHex": "#4c1d95",
+            "imageUrl": "/mouse-images/logitech-g502-x-plus-2026-dark-lilac.webp"
+          },
+          {
+            "id": "mint-green",
+            "label": "Mint Green",
+            "colorHex": "#86efac",
+            "imageUrl": "/mouse-images/logitech-g502-x-plus-2026-mint-green.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g502-x-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g502-x-plus-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-g502-x-plus-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "millennium-falcon",
+        "label": "Millennium Falcon",
+        "officialName": "Logitech G502 X PLUS Millennium Falcon Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "millennium-falcon",
+            "label": "Millennium Falcon",
+            "colorHex": "#cbd5e1",
+            "imageUrl": "/mouse-images/logitech-g502-x-plus-millennium-falcon.webp",
+            "officialName": "Logitech G502 X PLUS Millennium Falcon Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g502-x-lightspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g502-x-lightspeed-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-g502-x-lightspeed-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g502-x": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g502-x-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-g502-x-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g502-lightspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g502-lightspeed-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g502-hero": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g502-hero-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "kda",
+        "label": "K/DA",
+        "officialName": "Logitech G502 HERO K/DA",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "kda",
+            "label": "K/DA",
+            "colorHex": "#e2e8f0",
+            "imageUrl": "/mouse-images/logitech-g502-hero-kda.webp",
+            "officialName": "Logitech G502 HERO K/DA"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g502-proteus-spectrum": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g502-proteus-spectrum-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g305-x-superlight": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g305-x-superlight-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-g305-x-superlight-white.webp"
+          },
+          {
+            "id": "lilac",
+            "label": "Lilac",
+            "colorHex": "#c4b5fd",
+            "imageUrl": "/mouse-images/logitech-g305-x-superlight-lilac.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g304-x-lightspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g304-x-lightspeed-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-g304-x-lightspeed-white.webp"
+          },
+          {
+            "id": "purple",
+            "label": "Purple",
+            "colorHex": "#7c3aed",
+            "imageUrl": "/mouse-images/logitech-g304-x-lightspeed-purple.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/logitech-g304-x-lightspeed-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g305-lightspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g305-lightspeed-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-g305-lightspeed-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/logitech-g305-lightspeed-blue.webp"
+          },
+          {
+            "id": "lilac",
+            "label": "Lilac",
+            "colorHex": "#c4b5fd",
+            "imageUrl": "/mouse-images/logitech-g305-lightspeed-lilac.webp"
+          },
+          {
+            "id": "mint",
+            "label": "Mint",
+            "colorHex": "#6ee7b7",
+            "imageUrl": "/mouse-images/logitech-g305-lightspeed-mint.webp"
+          }
+        ]
+      },
+      {
+        "id": "kda",
+        "label": "K/DA",
+        "officialName": "Logitech G305 K/DA LIGHTSPEED",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "kda",
+            "label": "K/DA",
+            "colorHex": "#e2e8f0",
+            "imageUrl": "/mouse-images/logitech-g305-lightspeed-kda.webp",
+            "officialName": "Logitech G305 K/DA LIGHTSPEED"
+          }
+        ]
+      },
+      {
+        "id": "genshin-impact",
+        "label": "Genshin Impact Edition",
+        "officialName": "Logitech G305 LIGHTSPEED — Genshin Impact Edition",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "genshin-sayu",
+            "label": "Sayu",
+            "colorHex": "#a3e635",
+            "imageUrl": "/mouse-images/logitech-g305-lightspeed-genshin-sayu.webp",
+            "officialName": "Logitech G305 LIGHTSPEED — Genshin Impact Edition"
+          },
+          {
+            "id": "genshin-thoma",
+            "label": "Thoma",
+            "colorHex": "#ef4444",
+            "imageUrl": "/mouse-images/logitech-g305-lightspeed-genshin-thoma.webp",
+            "officialName": "Logitech G305 LIGHTSPEED — Genshin Impact Edition"
+          },
+          {
+            "id": "genshin-heizou",
+            "label": "Shikanoin Heizou",
+            "colorHex": "#5eead4",
+            "imageUrl": "/mouse-images/logitech-g305-lightspeed-genshin-heizou.webp",
+            "officialName": "Logitech G305 LIGHTSPEED — Genshin Impact Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g309-lightspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g309-lightspeed-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-g309-lightspeed-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "genshin-impact",
+        "label": "Genshin Impact Edition",
+        "officialName": "Logitech G309 LIGHTSPEED — Genshin Impact Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "genshin-ayaka",
+            "label": "Kamisato Ayaka",
+            "colorHex": "#93c5fd",
+            "imageUrl": "/mouse-images/logitech-g309-lightspeed-genshin-ayaka.webp",
+            "officialName": "Logitech G309 LIGHTSPEED — Genshin Impact Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g303-shroud-edition": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g303-shroud-edition-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g705": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "white-mist",
+            "label": "White Mist",
+            "colorHex": "#f1f3f5",
+            "imageUrl": "/mouse-images/logitech-g705-white-mist.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g703-lightspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g703-lightspeed-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g903-lightspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g903-lightspeed-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g604-lightspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g604-lightspeed-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g603-lightspeed": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g603-lightspeed-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g403-hero": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g403-hero-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g402-hyperion-fury": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g402-hyperion-fury-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g203-lightsync": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g203-lightsync-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-g203-lightsync-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/logitech-g203-lightsync-blue.webp"
+          },
+          {
+            "id": "lilac",
+            "label": "Lilac",
+            "colorHex": "#c4b5fd",
+            "imageUrl": "/mouse-images/logitech-g203-lightsync-lilac.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "logitech-g600-mmo": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/logitech-g600-mmo-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/logitech-g600-mmo-white.webp"
+          }
+        ]
+      }
+    ]
   }
 }
