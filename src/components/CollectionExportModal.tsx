@@ -37,13 +37,13 @@ const TEMPLATES: Record<ExportTemplateId, TemplateSpec> = {
     id: 'x',
     width: 1200,
     height: 675,
-    padX: 60,
-    padTop: 44,
+    padX: 58,
+    padTop: 42,
     padBottom: 38,
     titleSize: 13,
     titleTracking: 3.6,
-    headerReserve: 46,
-    footerReserve: 54,
+    headerReserve: 42,
+    footerReserve: 52,
     wordmarkSize: 18,
     wordmarkTracking: 0.9,
     lockupGap: 9,
@@ -55,12 +55,12 @@ const TEMPLATES: Record<ExportTemplateId, TemplateSpec> = {
     width: 1080,
     height: 1080,
     padX: 68,
-    padTop: 58,
+    padTop: 56,
     padBottom: 50,
     titleSize: 15,
     titleTracking: 4.2,
-    headerReserve: 58,
-    footerReserve: 66,
+    headerReserve: 54,
+    footerReserve: 64,
     wordmarkSize: 21,
     wordmarkTracking: 1.0,
     lockupGap: 10,
@@ -76,7 +76,7 @@ const TEMPLATES: Record<ExportTemplateId, TemplateSpec> = {
     padBottom: 74,
     titleSize: 17,
     titleTracking: 4.8,
-    headerReserve: 74,
+    headerReserve: 70,
     footerReserve: 84,
     wordmarkSize: 24,
     wordmarkTracking: 1.15,
@@ -194,8 +194,7 @@ function drawWrappedTrackedText(
       lines.push(current);
       current = word;
       if (lines.length >= maxLines - 1) {
-        const rest = words.slice(i).join(' ');
-        current = rest;
+        current = words.slice(i).join(' ');
         break;
       }
     }
@@ -330,12 +329,12 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
 
     const isDark = themeId === 'dark';
 
-    // 1. Background — Quiet luxury matte showcase (no orange bars, no dividers, no dashboard clutter)
+    // 1. Unified Single-Card Artboard Background (zero inner boxes or divider chrome)
     if (isDark) {
       const bgGrad = ctx.createLinearGradient(0, 0, 0, spec.height);
-      bgGrad.addColorStop(0, '#0E0E11');
+      bgGrad.addColorStop(0, '#0F0F12');
       bgGrad.addColorStop(0.55, '#0B0B0D');
-      bgGrad.addColorStop(1, '#09090B');
+      bgGrad.addColorStop(1, '#08080A');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, spec.width, spec.height);
     } else {
@@ -344,7 +343,7 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
       ctx.fillRect(0, 0, spec.width, spec.height);
     }
 
-    // 2. Single-line English Title (no device count, no double kicker, generous tracking)
+    // 2. Single-line English Title (top-left, wide tracking, no count)
     ctx.save();
     ctx.textBaseline = 'top';
     ctx.fillStyle = isDark ? 'rgba(244, 244, 246, 0.72)' : 'rgba(244, 244, 246, 0.68)';
@@ -375,7 +374,7 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
       loadImage('/brand/mouse-deck-icon.png'),
     ]);
 
-    // 4. Showcase Stage / Grid Area
+    // 4. Unified Frameless Showcase Composition (zero inner card borders or tile fills)
     const stageTop = spec.padTop + spec.headerReserve;
     const stageBottom = spec.height - spec.padBottom - spec.footerReserve;
     const availW = spec.width - spec.padX * 2;
@@ -389,181 +388,247 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
       ctx.font = `500 20px ${FONT_SANS}`;
       ctx.fillText(t.collection.exportDialog.emptyNotice, spec.width / 2, stageTop + availH / 2);
       ctx.restore();
+    } else if (visibleDevices.length === 1) {
+      // Single-Device Studio Product Poster Composition (no inner box, full artboard harmony)
+      const device = visibleDevices[0];
+      const mouseImg = mouseImgs[0];
+      const logoImg = logoImgs[0];
+      const brandLabel = (device.brand || device.spec?.brand || '').trim();
+      const { model, edition } = splitDisplayName(device.displayName);
+
+      const centerX = spec.width / 2;
+      const modelFontSize = templateId === 'x' ? 22 : templateId === 'square' ? 26 : 30;
+      const editionFontSize = templateId === 'x' ? 14 : templateId === 'square' ? 16 : 19;
+      const logoMaxH = templateId === 'x' ? 20 : templateId === 'square' ? 24 : 28;
+      const logoMaxW = templateId === 'x' ? 148 : templateId === 'square' ? 176 : 204;
+
+      const hasBrand = Boolean((logoImg && logoImg.naturalWidth > 0) || brandLabel);
+      const brandGap = hasBrand ? (templateId === 'x' ? 14 : 18) : 0;
+      const editionGap = edition ? (templateId === 'x' ? 8 : 10) : 0;
+      const placardH =
+        (hasBrand ? logoMaxH + brandGap : 0) +
+        modelFontSize * 1.25 +
+        (edition ? editionGap + editionFontSize * 1.25 : 0);
+
+      const mouseToPlacardGap = templateId === 'x' ? 24 : templateId === 'square' ? 36 : 52;
+      const maxHeroH =
+        templateId === 'x'
+          ? Math.min(availH - placardH - mouseToPlacardGap, 370)
+          : templateId === 'square'
+            ? Math.min(availH - placardH - mouseToPlacardGap, 580)
+            : Math.min(availH - placardH - mouseToPlacardGap, 860);
+      const maxHeroW =
+        templateId === 'x'
+          ? Math.min(availW, 640)
+          : templateId === 'square'
+            ? Math.min(availW, 680)
+            : Math.min(availW, 760);
+
+      const totalBlockH = maxHeroH + mouseToPlacardGap + placardH;
+      const blockTopY = stageTop + (availH - totalBlockH) / 2 - (templateId === 'story' ? 24 : 4);
+      const mouseCenterY = blockTopY + maxHeroH / 2;
+
+      // Soft, seamless radial studio spotlight directly on the unified dark canvas
+      if (isDark) {
+        const spotRadius = Math.max(maxHeroW, maxHeroH) * (templateId === 'story' ? 0.68 : 0.72);
+        const spot = ctx.createRadialGradient(
+          centerX,
+          mouseCenterY,
+          spotRadius * 0.04,
+          centerX,
+          mouseCenterY,
+          spotRadius
+        );
+        spot.addColorStop(0, 'rgba(255, 255, 255, 0.085)');
+        spot.addColorStop(0.38, 'rgba(255, 255, 255, 0.028)');
+        spot.addColorStop(0.75, 'rgba(255, 255, 255, 0.006)');
+        spot.addColorStop(1, 'rgba(11, 11, 13, 0)');
+        ctx.fillStyle = spot;
+        ctx.fillRect(0, 0, spec.width, spec.height);
+      }
+
+      if (mouseImg && mouseImg.naturalWidth > 0 && mouseImg.naturalHeight > 0) {
+        const scale = Math.min(maxHeroW / mouseImg.naturalWidth, maxHeroH / mouseImg.naturalHeight);
+        const drawW = mouseImg.naturalWidth * scale;
+        const drawH = mouseImg.naturalHeight * scale;
+        ctx.save();
+        if (isDark) {
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
+          ctx.shadowBlur = templateId === 'story' ? 60 : 48;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = templateId === 'story' ? 26 : 20;
+        }
+        ctx.drawImage(mouseImg, centerX - drawW / 2, mouseCenterY - drawH / 2, drawW, drawH);
+        ctx.restore();
+      } else {
+        drawMouseFallbackSilhouette(
+          ctx,
+          centerX,
+          mouseCenterY,
+          Math.min(maxHeroW, maxHeroH) * 0.85,
+          isDark
+        );
+      }
+
+      // Centered Exhibition Placard directly beneath the hero mouse
+      let cursorY = blockTopY + maxHeroH + mouseToPlacardGap;
+
+      if (logoImg && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
+        const ratio = Math.min(logoMaxW / logoImg.naturalWidth, logoMaxH / logoImg.naturalHeight);
+        const drawW = logoImg.naturalWidth * ratio;
+        const drawH = logoImg.naturalHeight * ratio;
+        ctx.save();
+        ctx.globalAlpha = isDark ? 0.62 : 0.66;
+        ctx.drawImage(logoImg, centerX - drawW / 2, cursorY + (logoMaxH - drawH) / 2, drawW, drawH);
+        ctx.restore();
+        cursorY += logoMaxH + brandGap;
+      } else if (brandLabel) {
+        ctx.save();
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = 'rgba(161, 161, 170, 0.65)';
+        const brandFontSize = templateId === 'x' ? 12 : 14;
+        ctx.font = `600 ${brandFontSize}px ${FONT_DISPLAY}`;
+        drawTrackedText(ctx, brandLabel.toUpperCase(), centerX, cursorY + 3, 2.6, 'center');
+        ctx.restore();
+        cursorY += logoMaxH + brandGap;
+      }
+
+      ctx.save();
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = 'rgba(244, 244, 246, 0.94)';
+      ctx.font = `500 ${modelFontSize}px ${FONT_SANS}`;
+      const usedLines = drawWrappedTrackedText(
+        ctx,
+        model,
+        centerX,
+        cursorY,
+        availW * 0.82,
+        modelFontSize * 1.24,
+        2,
+        modelFontSize * 0.04,
+        'center'
+      );
+      if (edition) {
+        ctx.fillStyle = 'rgba(161, 161, 170, 0.78)';
+        ctx.font = `400 ${editionFontSize}px ${FONT_SANS}`;
+        drawWrappedTrackedText(
+          ctx,
+          edition,
+          centerX,
+          cursorY + usedLines * modelFontSize * 1.24 + editionGap,
+          availW * 0.78,
+          editionFontSize * 1.25,
+          1,
+          editionFontSize * 0.04,
+          'center'
+        );
+      }
+      ctx.restore();
     } else {
+      // Multi-Device Unified Frameless Gallery Grid (separated purely by whitespace, lighting & typography)
       const count = visibleDevices.length;
       const { cols, rows } = computeGridLayout(count, templateId);
-      const isHeroOne = count === 1;
       const isDuo = count === 2;
 
-      // Compute balanced stage bounds so 1–2 devices have museum-grade proportions
       let gridW = availW;
       let gridH = availH;
 
-      if (isHeroOne) {
-        if (templateId === 'x') {
-          gridW = Math.min(availW, 820);
-          gridH = availH;
-        } else if (templateId === 'square') {
-          gridW = Math.min(availW, 840);
-          gridH = Math.min(availH, 820);
-        } else {
-          // story
-          gridW = Math.min(availW, 880);
-          gridH = Math.min(availH, 1140);
-        }
-      } else if (isDuo) {
+      if (isDuo) {
         if (templateId === 'square') {
           gridH = Math.min(availH, 680);
         } else if (templateId === 'story') {
-          gridW = Math.min(availW, 860);
-          gridH = Math.min(availH, 1380);
+          gridW = Math.min(availW, 820);
+          gridH = Math.min(availH, 1360);
         }
       }
 
       const gridOriginX = spec.padX + (availW - gridW) / 2;
       const gridOriginY = stageTop + (availH - gridH) / 2;
 
-      const gap = isHeroOne
-        ? 0
-        : isDuo
-          ? templateId === 'x'
-            ? 28
-            : 32
-          : templateId === 'x'
-            ? count <= 4
-              ? 22
-              : 16
-            : count <= 6
-              ? 24
-              : 18;
+      const gapX = isDuo
+        ? templateId === 'x'
+          ? 56
+          : 44
+        : templateId === 'x'
+          ? count <= 4
+            ? 34
+            : 26
+          : count <= 6
+            ? 38
+            : 28;
+      const gapY = isDuo
+        ? 56
+        : templateId === 'x'
+          ? 28
+          : templateId === 'story'
+            ? 44
+            : 34;
 
-      const cellW = (gridW - gap * (cols - 1)) / cols;
-      const cellH = (gridH - gap * (rows - 1)) / rows;
+      const cellW = (gridW - gapX * (cols - 1)) / cols;
+      const cellH = (gridH - gapY * (rows - 1)) / rows;
 
       visibleDevices.forEach((device, idx) => {
         const row = Math.floor(idx / cols);
         const col = idx % cols;
         const itemsInRow = row === rows - 1 ? count - row * cols : cols;
-        const rowTotalW = itemsInRow * cellW + Math.max(0, itemsInRow - 1) * gap;
+        const rowTotalW = itemsInRow * cellW + Math.max(0, itemsInRow - 1) * gapX;
         const rowOffsetX = (gridW - rowTotalW) / 2;
 
-        const x = gridOriginX + rowOffsetX + col * (cellW + gap);
-        const y = gridOriginY + row * (cellH + gap);
+        const x = gridOriginX + rowOffsetX + col * (cellW + gapX);
+        const y = gridOriginY + row * (cellH + gapY);
+        const centerX = x + cellW / 2;
 
-        // Subtle showcase surface: frameless-feeling in Dark, crisp flat catalog tile in Minimal
-        if (isDark) {
-          if (!isHeroOne) {
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.016)';
-            ctx.fillRect(x, y, cellW, cellH);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.055)';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
-          } else {
-            // Ultra-subtle single hairline studio frame for 1-mouse showcase
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.012)';
-            ctx.fillRect(x, y, cellW, cellH);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
-          }
-        } else {
-          // Minimal theme: quiet flat tonal surface with whisper-thin border
-          ctx.fillStyle = '#1E1E22';
-          ctx.fillRect(x, y, cellW, cellH);
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.055)';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
-        }
-
-        const innerPadX = Math.max(16, Math.min(34, cellW * 0.07));
-        const innerPadTop = Math.max(16, Math.min(30, cellH * 0.065));
-        const innerPadBottom = Math.max(16, Math.min(32, cellH * 0.068));
-
-        // Brand transparent logo top-left (quiet, gallery-grade)
         const brandLabel = (device.brand || device.spec?.brand || '').trim();
         const logoImg = logoImgs[idx];
-        const logoMaxH = isHeroOne
-          ? Math.max(18, Math.min(26, cellH * 0.048))
-          : isDuo
-            ? Math.max(15, Math.min(22, cellH * 0.05))
-            : Math.max(12, Math.min(18, cellH * 0.075));
-        const logoMaxW = Math.min(isHeroOne ? 138 : 112, cellW * 0.38);
-
-        if (logoImg && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
-          const ratio = Math.min(logoMaxW / logoImg.naturalWidth, logoMaxH / logoImg.naturalHeight);
-          const drawW = logoImg.naturalWidth * ratio;
-          const drawH = logoImg.naturalHeight * ratio;
-          ctx.save();
-          ctx.globalAlpha = isDark ? 0.62 : 0.68;
-          ctx.drawImage(logoImg, x + innerPadX, y + innerPadTop, drawW, drawH);
-          ctx.restore();
-        } else if (brandLabel) {
-          ctx.save();
-          ctx.textBaseline = 'top';
-          ctx.fillStyle = 'rgba(161, 161, 170, 0.65)';
-          const brandFontSize = Math.max(10, Math.min(13, Math.round(cellH * 0.036)));
-          ctx.font = `600 ${brandFontSize}px ${FONT_DISPLAY}`;
-          drawTrackedText(
-            ctx,
-            brandLabel.toUpperCase(),
-            x + innerPadX,
-            y + innerPadTop,
-            1.8,
-            'left'
-          );
-          ctx.restore();
-        }
-
-        // Split display name into clean model + optional edition line
         const { model, edition } = splitDisplayName(device.displayName);
-        const modelFontSize = isHeroOne
-          ? Math.max(17, Math.min(22, Math.round(cellW * 0.028)))
-          : isDuo
-            ? Math.max(15, Math.min(19, Math.round(cellW * 0.036)))
-            : Math.max(12, Math.min(16, Math.round(cellW * 0.054)));
+
+        const modelFontSize = isDuo
+          ? Math.max(16, Math.min(21, Math.round(cellW * 0.042)))
+          : Math.max(12, Math.min(16, Math.round(cellW * 0.056)));
         const editionFontSize = Math.max(10, Math.round(modelFontSize * 0.78));
-        const nameBlockH = edition
-          ? modelFontSize * 1.35 + editionFontSize * 1.45
-          : modelFontSize * 2.25;
+        const logoMaxH = isDuo
+          ? Math.max(15, Math.min(20, cellH * 0.042))
+          : Math.max(11, Math.min(16, cellH * 0.055));
+        const logoMaxW = Math.min(isDuo ? 132 : 104, cellW * 0.48);
 
-        // Mouse Hero Stage inside cell
-        const imgTop = y + innerPadTop + logoMaxH + (isHeroOne ? 16 : 12);
-        const imgBottom = y + cellH - innerPadBottom - nameBlockH - (isHeroOne ? 14 : 10);
-        const imgAreaW = Math.max(60, cellW - innerPadX * 2);
-        const imgAreaH = Math.max(64, imgBottom - imgTop);
-        const stageCenterX = x + cellW / 2;
-        const stageCenterY = imgTop + imgAreaH / 2;
+        const hasBrand = Boolean((logoImg && logoImg.naturalWidth > 0) || brandLabel);
+        const brandToNameGap = hasBrand ? (isDuo ? 10 : 7) : 0;
+        const placardH =
+          (hasBrand ? logoMaxH + brandToNameGap : 0) +
+          (edition
+            ? modelFontSize * 1.28 + editionFontSize * 1.35 + 3
+            : modelFontSize * 2.15);
 
-        // Subtle radial spotlight behind the mouse body ONLY in Dark theme
+        const mouseToPlacardGap = isDuo ? 22 : Math.max(12, Math.min(18, cellH * 0.06));
+        const imgAreaW = Math.max(56, cellW * (isDuo ? 0.9 : 0.88));
+        const imgAreaH = Math.max(60, cellH - placardH - mouseToPlacardGap);
+        const mouseCenterY = y + imgAreaH / 2;
+
+        // Soft unclipped radial spotlight right behind each mouse (Dark theme only)
         if (isDark) {
-          const spotRadius = Math.max(imgAreaW, imgAreaH) * (isHeroOne ? 0.56 : 0.62);
+          const spotRadius = Math.min(cellW, imgAreaH) * (isDuo ? 0.66 : 0.64);
           const spot = ctx.createRadialGradient(
-            stageCenterX,
-            stageCenterY,
-            spotRadius * 0.06,
-            stageCenterX,
-            stageCenterY,
+            centerX,
+            mouseCenterY,
+            spotRadius * 0.05,
+            centerX,
+            mouseCenterY,
             spotRadius
           );
-          spot.addColorStop(0, isHeroOne ? 'rgba(255, 255, 255, 0.075)' : 'rgba(255, 255, 255, 0.06)');
-          spot.addColorStop(0.48, 'rgba(255, 255, 255, 0.022)');
+          spot.addColorStop(0, isDuo ? 'rgba(255, 255, 255, 0.072)' : 'rgba(255, 255, 255, 0.06)');
+          spot.addColorStop(0.45, 'rgba(255, 255, 255, 0.02)');
           spot.addColorStop(1, 'rgba(11, 11, 13, 0)');
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(x, y, cellW, cellH);
-          ctx.clip();
           ctx.fillStyle = spot;
           ctx.fillRect(
-            stageCenterX - spotRadius,
-            stageCenterY - spotRadius,
+            centerX - spotRadius,
+            mouseCenterY - spotRadius,
             spotRadius * 2,
             spotRadius * 2
           );
-          ctx.restore();
         }
 
         const mouseImg = mouseImgs[idx];
-        const fillFactor = isHeroOne ? 0.94 : isDuo ? 0.92 : 0.88;
+        const fillFactor = isDuo ? 0.94 : 0.9;
         if (mouseImg && mouseImg.naturalWidth > 0 && mouseImg.naturalHeight > 0) {
           const scale = Math.min(
             (imgAreaW * fillFactor) / mouseImg.naturalWidth,
@@ -571,31 +636,55 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
           );
           const drawW = mouseImg.naturalWidth * scale;
           const drawH = mouseImg.naturalHeight * scale;
-          const drawX = stageCenterX - drawW / 2;
-          const drawY = stageCenterY - drawH / 2;
-
           ctx.save();
           if (isDark) {
             ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
-            ctx.shadowBlur = isHeroOne ? 42 : 28;
+            ctx.shadowBlur = isDuo ? 38 : 26;
             ctx.shadowOffsetX = 0;
-            ctx.shadowOffsetY = isHeroOne ? 18 : 12;
+            ctx.shadowOffsetY = isDuo ? 16 : 11;
           }
-          ctx.drawImage(mouseImg, drawX, drawY, drawW, drawH);
+          ctx.drawImage(mouseImg, centerX - drawW / 2, mouseCenterY - drawH / 2, drawW, drawH);
           ctx.restore();
         } else {
           drawMouseFallbackSilhouette(
             ctx,
-            stageCenterX,
-            stageCenterY,
+            centerX,
+            mouseCenterY,
             Math.min(imgAreaW, imgAreaH) * 0.82,
             isDark
           );
         }
 
-        // Model Name (bottom centered, delicate tracking, understated luxury sizing)
-        const modelTracking = Math.max(0.4, modelFontSize * 0.035);
-        const nameY = y + cellH - innerPadBottom - nameBlockH + 4;
+        // Centered Placard (Brand logo + Model name + Edition) cleanly below each mouse
+        let cursorY = y + imgAreaH + mouseToPlacardGap;
+
+        if (logoImg && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
+          const ratio = Math.min(logoMaxW / logoImg.naturalWidth, logoMaxH / logoImg.naturalHeight);
+          const drawW = logoImg.naturalWidth * ratio;
+          const drawH = logoImg.naturalHeight * ratio;
+          ctx.save();
+          ctx.globalAlpha = isDark ? 0.58 : 0.64;
+          ctx.drawImage(
+            logoImg,
+            centerX - drawW / 2,
+            cursorY + (logoMaxH - drawH) / 2,
+            drawW,
+            drawH
+          );
+          ctx.restore();
+          cursorY += logoMaxH + brandToNameGap;
+        } else if (brandLabel) {
+          ctx.save();
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = 'rgba(161, 161, 170, 0.62)';
+          const brandFontSize = Math.max(9, Math.min(12, Math.round(modelFontSize * 0.68)));
+          ctx.font = `600 ${brandFontSize}px ${FONT_DISPLAY}`;
+          drawTrackedText(ctx, brandLabel.toUpperCase(), centerX, cursorY + 2, 1.8, 'center');
+          ctx.restore();
+          cursorY += logoMaxH + brandToNameGap;
+        }
+
+        const modelTracking = Math.max(0.35, modelFontSize * 0.035);
         ctx.save();
         ctx.textBaseline = 'top';
         ctx.fillStyle = isDark ? 'rgba(244, 244, 246, 0.92)' : 'rgba(244, 244, 246, 0.9)';
@@ -605,35 +694,35 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
           const usedLines = drawWrappedTrackedText(
             ctx,
             model,
-            stageCenterX,
-            nameY,
-            cellW - innerPadX * 2,
-            modelFontSize * 1.25,
+            centerX,
+            cursorY,
+            cellW * 0.94,
+            modelFontSize * 1.24,
             1,
             modelTracking,
             'center'
           );
-          ctx.fillStyle = 'rgba(161, 161, 170, 0.78)';
+          ctx.fillStyle = 'rgba(161, 161, 170, 0.76)';
           ctx.font = `400 ${editionFontSize}px ${FONT_SANS}`;
           drawWrappedTrackedText(
             ctx,
             edition,
-            stageCenterX,
-            nameY + usedLines * modelFontSize * 1.32 + 2,
-            cellW - innerPadX * 2,
-            editionFontSize * 1.25,
+            centerX,
+            cursorY + usedLines * modelFontSize * 1.28 + 3,
+            cellW * 0.92,
+            editionFontSize * 1.24,
             1,
-            Math.max(0.35, editionFontSize * 0.03),
+            Math.max(0.3, editionFontSize * 0.03),
             'center'
           );
         } else {
           drawWrappedTrackedText(
             ctx,
             model,
-            stageCenterX,
-            nameY + (modelFontSize * 0.35),
-            cellW - innerPadX * 2,
-            modelFontSize * 1.28,
+            centerX,
+            cursorY,
+            cellW * 0.94,
+            modelFontSize * 1.26,
             2,
             modelTracking,
             'center'
@@ -656,14 +745,12 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
       ctx.restore();
     }
 
-    // Crisp ExtraBold geometric wordmark with exact optical vertical centering & tight gap
     ctx.save();
     ctx.font = `800 ${spec.wordmarkSize}px ${FONT_DISPLAY}`;
     ctx.fillStyle = '#F4F4F6';
     ctx.strokeStyle = '#F4F4F6';
     ctx.textBaseline = 'alphabetic';
 
-    // Optical cap-height alignment against the icon's vertical center
     const metrics = ctx.measureText('MOUSE DECK');
     const ascent =
       typeof metrics.actualBoundingBoxAscent === 'number' && metrics.actualBoundingBoxAscent > 0
@@ -676,7 +763,6 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
     const baselineY = lockupCenterY + (ascent - descent) / 2;
     const wordmarkRightX = iconX - spec.lockupGap;
 
-    // Slight stroke reinforcement ONLY if the 800 webfont isn't available offline
     const reinforceStroke = hasExtraBoldWebFont ? 0 : spec.wordmarkSize * 0.024;
     drawTrackedText(
       ctx,
@@ -852,21 +938,19 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
               </div>
             </div>
 
-            {/* Live Canvas Preview */}
-            <div className="flex-1 overflow-y-auto subtle-scrollbar p-6 flex flex-col items-center justify-center bg-[#0D0D10]">
-              <div className="w-full flex items-center justify-center">
-                <canvas
-                  ref={canvasRef}
-                  data-testid="collection-export-canvas"
-                  className={`max-w-full border border-white/[0.1] shadow-2xl transition-opacity duration-150 ${
-                    templateId === 'story'
-                      ? 'max-h-[440px] w-auto'
-                      : templateId === 'square'
-                        ? 'max-h-[420px] w-auto'
-                        : 'max-h-[390px] w-auto'
-                  } ${isRendering ? 'opacity-70' : 'opacity-100'}`}
-                />
-              </div>
+            {/* Live Canvas Preview — clean single-frame presentation */}
+            <div className="flex-1 overflow-y-auto subtle-scrollbar p-6 sm:p-8 flex flex-col items-center justify-center bg-[#070709]">
+              <canvas
+                ref={canvasRef}
+                data-testid="collection-export-canvas"
+                className={`max-w-full shadow-[0_24px_60px_rgba(0,0,0,0.75)] ring-1 ring-white/[0.08] transition-opacity duration-150 ${
+                  templateId === 'story'
+                    ? 'max-h-[440px] w-auto'
+                    : templateId === 'square'
+                      ? 'max-h-[420px] w-auto'
+                      : 'max-h-[390px] w-auto'
+                } ${isRendering ? 'opacity-70' : 'opacity-100'}`}
+              />
 
               {copyStatus === 'error' && (
                 <p className="mt-3 text-xs text-amber-400">{t.collection.exportDialog.copyFailed}</p>
