@@ -13113,5 +13113,1542 @@
         ]
       }
     ]
+  },
+  "zowie-u2-ew": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Dry-Touch Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-u2-ew-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-fk2-ew": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Dry-Touch Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-fk2-ew-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec1-ew": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Dry-Touch Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec1-ew-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec2-ew": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Dry-Touch Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec2-ew-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec3-ew": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Dry-Touch Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec3-ew-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-za13-ew": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Dry-Touch Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-za13-ew-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-fk1-dw": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "matte-gray",
+            "label": "Matte Gray",
+            "colorHex": "#ded5db",
+            "imageUrl": "/mouse-images/zowie-fk1-dw-matte-gray.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-za12-dw": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "matte-gray",
+            "label": "Matte Gray",
+            "colorHex": "#ded5db",
+            "imageUrl": "/mouse-images/zowie-za12-dw-matte-gray.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec1-dw": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec1-dw-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "glossy-edition",
+        "label": "Glossy Edition",
+        "officialName": "ZOWIE EC1-DW Glossy Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f4f4f2",
+            "imageUrl": "/mouse-images/zowie-ec1-dw-glossy-white.webp",
+            "officialName": "ZOWIE EC1-DW Glossy Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec2-dw": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec2-dw-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "glossy-edition",
+        "label": "Glossy Edition",
+        "officialName": "ZOWIE EC2-DW Glossy Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f4f4f2",
+            "imageUrl": "/mouse-images/zowie-ec2-dw-glossy-white.webp",
+            "officialName": "ZOWIE EC2-DW Glossy Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec3-dw": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec3-dw-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "glossy-edition",
+        "label": "Glossy Edition",
+        "officialName": "ZOWIE EC3-DW Glossy Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f4f4f2",
+            "imageUrl": "/mouse-images/zowie-ec3-dw-glossy-white.webp",
+            "officialName": "ZOWIE EC3-DW Glossy Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-u2-dw": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-u2-dw-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "glossy-edition",
+        "label": "Glossy Edition",
+        "officialName": "ZOWIE U2-DW Glossy Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f4f4f2",
+            "imageUrl": "/mouse-images/zowie-u2-dw-glossy-white.webp",
+            "officialName": "ZOWIE U2-DW Glossy Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-fk2-dw": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-fk2-dw-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "glossy-edition",
+        "label": "Glossy Edition",
+        "officialName": "ZOWIE FK2-DW Glossy Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f4f4f2",
+            "imageUrl": "/mouse-images/zowie-fk2-dw-glossy-white.webp",
+            "officialName": "ZOWIE FK2-DW Glossy Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-s2-dw": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-s2-dw-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "glossy-edition",
+        "label": "Glossy Edition",
+        "officialName": "ZOWIE S2-DW Glossy Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f4f4f2",
+            "imageUrl": "/mouse-images/zowie-s2-dw-glossy-white.webp",
+            "officialName": "ZOWIE S2-DW Glossy Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-za13-dw": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-za13-dw-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "glossy-edition",
+        "label": "Glossy Edition",
+        "officialName": "ZOWIE ZA13-DW Glossy Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f4f4f2",
+            "imageUrl": "/mouse-images/zowie-za13-dw-glossy-white.webp",
+            "officialName": "ZOWIE ZA13-DW Glossy Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-u2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-u2-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec1-cw": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec1-cw-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec2-cw": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec2-cw-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec3-cw": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec3-cw-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec1-c": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec1-c-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec2-c": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec2-c-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec3-c": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec3-c-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-fk1-c": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-fk1-c-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-fk1plus-c": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-fk1plus-c-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-fk2-c": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-fk2-c-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-s1-c": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-s1-c-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-s2-c": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-s2-c-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-za11-c": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-za11-c-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-za12-c": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-za12-c-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-za13-c": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-za13-c-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec1-b": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec1-b-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "divina-edition",
+        "label": "DIVINA Edition",
+        "officialName": "ZOWIE EC1-B DIVINA Edition",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "divina-blue",
+            "label": "DIVINA Blue",
+            "colorHex": "#7ec8e3",
+            "imageUrl": "/mouse-images/zowie-ec1-b-divina-blue.webp",
+            "officialName": "ZOWIE EC1-B DIVINA Edition"
+          },
+          {
+            "id": "divina-pink",
+            "label": "DIVINA Pink",
+            "colorHex": "#f4a6b8",
+            "imageUrl": "/mouse-images/zowie-ec1-b-divina-pink.webp",
+            "officialName": "ZOWIE EC1-B DIVINA Edition"
+          }
+        ]
+      },
+      {
+        "id": "red-v2",
+        "label": "RED V2",
+        "officialName": "ZOWIE EC1 RED V2",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "matte-red",
+            "label": "Matte Red",
+            "colorHex": "#c81e2b",
+            "imageUrl": "/mouse-images/zowie-ec1-b-matte-red.webp",
+            "officialName": "ZOWIE EC1 RED V2"
+          }
+        ]
+      },
+      {
+        "id": "white-v2",
+        "label": "WHITE V2",
+        "officialName": "ZOWIE EC1 WHITE V2",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-ec1-b-glossy-white.webp",
+            "officialName": "ZOWIE EC1 WHITE V2"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec2-b": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec2-b-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "divina-edition",
+        "label": "DIVINA Edition",
+        "officialName": "ZOWIE EC2-B DIVINA Edition",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "divina-blue",
+            "label": "DIVINA Blue",
+            "colorHex": "#7ec8e3",
+            "imageUrl": "/mouse-images/zowie-ec2-b-divina-blue.webp",
+            "officialName": "ZOWIE EC2-B DIVINA Edition"
+          },
+          {
+            "id": "divina-pink",
+            "label": "DIVINA Pink",
+            "colorHex": "#f4a6b8",
+            "imageUrl": "/mouse-images/zowie-ec2-b-divina-pink.webp",
+            "officialName": "ZOWIE EC2-B DIVINA Edition"
+          }
+        ]
+      },
+      {
+        "id": "red-v2",
+        "label": "RED V2",
+        "officialName": "ZOWIE EC2 RED V2",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "matte-red",
+            "label": "Matte Red",
+            "colorHex": "#c81e2b",
+            "imageUrl": "/mouse-images/zowie-ec2-b-matte-red.webp",
+            "officialName": "ZOWIE EC2 RED V2"
+          }
+        ]
+      },
+      {
+        "id": "white-v2",
+        "label": "WHITE V2",
+        "officialName": "ZOWIE EC2 WHITE V2",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-ec2-b-glossy-white.webp",
+            "officialName": "ZOWIE EC2 WHITE V2"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-fk1-b": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-fk1-b-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "divina-edition",
+        "label": "DIVINA Edition",
+        "officialName": "ZOWIE FK1-B DIVINA Edition",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "divina-blue",
+            "label": "DIVINA Blue",
+            "colorHex": "#7ec8e3",
+            "imageUrl": "/mouse-images/zowie-fk1-b-divina-blue.webp",
+            "officialName": "ZOWIE FK1-B DIVINA Edition"
+          },
+          {
+            "id": "divina-pink",
+            "label": "DIVINA Pink",
+            "colorHex": "#f4a6b8",
+            "imageUrl": "/mouse-images/zowie-fk1-b-divina-pink.webp",
+            "officialName": "ZOWIE FK1-B DIVINA Edition"
+          }
+        ]
+      },
+      {
+        "id": "red-v2",
+        "label": "RED V2",
+        "officialName": "ZOWIE FK1-B RED V2",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "matte-red",
+            "label": "Matte Red",
+            "colorHex": "#c81e2b",
+            "imageUrl": "/mouse-images/zowie-fk1-b-matte-red.webp",
+            "officialName": "ZOWIE FK1-B RED V2"
+          }
+        ]
+      },
+      {
+        "id": "white-v2",
+        "label": "WHITE V2",
+        "officialName": "ZOWIE FK1-B WHITE V2",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-fk1-b-glossy-white.webp",
+            "officialName": "ZOWIE FK1-B WHITE V2"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-fk1plus-b": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-fk1plus-b-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "divina-edition",
+        "label": "DIVINA Edition",
+        "officialName": "ZOWIE FK1+-B DIVINA Edition",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "divina-blue",
+            "label": "DIVINA Blue",
+            "colorHex": "#7ec8e3",
+            "imageUrl": "/mouse-images/zowie-fk1plus-b-divina-blue.webp",
+            "officialName": "ZOWIE FK1+-B DIVINA Edition"
+          },
+          {
+            "id": "divina-pink",
+            "label": "DIVINA Pink",
+            "colorHex": "#f4a6b8",
+            "imageUrl": "/mouse-images/zowie-fk1plus-b-divina-pink.webp",
+            "officialName": "ZOWIE FK1+-B DIVINA Edition"
+          }
+        ]
+      },
+      {
+        "id": "red-v2",
+        "label": "RED V2",
+        "officialName": "ZOWIE FK1+-B RED V2",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "matte-red",
+            "label": "Matte Red",
+            "colorHex": "#c81e2b",
+            "imageUrl": "/mouse-images/zowie-fk1plus-b-matte-red.webp",
+            "officialName": "ZOWIE FK1+-B RED V2"
+          }
+        ]
+      },
+      {
+        "id": "white-v2",
+        "label": "WHITE V2",
+        "officialName": "ZOWIE FK1+-B WHITE V2",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-fk1plus-b-glossy-white.webp",
+            "officialName": "ZOWIE FK1+-B WHITE V2"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-fk2-b": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-fk2-b-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "divina-edition",
+        "label": "DIVINA Edition",
+        "officialName": "ZOWIE FK2-B DIVINA Edition",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "divina-blue",
+            "label": "DIVINA Blue",
+            "colorHex": "#7ec8e3",
+            "imageUrl": "/mouse-images/zowie-fk2-b-divina-blue.webp",
+            "officialName": "ZOWIE FK2-B DIVINA Edition"
+          },
+          {
+            "id": "divina-pink",
+            "label": "DIVINA Pink",
+            "colorHex": "#f4a6b8",
+            "imageUrl": "/mouse-images/zowie-fk2-b-divina-pink.webp",
+            "officialName": "ZOWIE FK2-B DIVINA Edition"
+          }
+        ]
+      },
+      {
+        "id": "red-v2",
+        "label": "RED V2",
+        "officialName": "ZOWIE FK2-B RED V2",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "matte-red",
+            "label": "Matte Red",
+            "colorHex": "#c81e2b",
+            "imageUrl": "/mouse-images/zowie-fk2-b-matte-red.webp",
+            "officialName": "ZOWIE FK2-B RED V2"
+          }
+        ]
+      },
+      {
+        "id": "white-v2",
+        "label": "WHITE V2",
+        "officialName": "ZOWIE FK2-B WHITE V2",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-fk2-b-glossy-white.webp",
+            "officialName": "ZOWIE FK2-B WHITE V2"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-s1": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-s1-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "divina-edition",
+        "label": "DIVINA Edition",
+        "officialName": "ZOWIE S1 DIVINA Edition",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "divina-blue",
+            "label": "DIVINA Blue",
+            "colorHex": "#7ec8e3",
+            "imageUrl": "/mouse-images/zowie-s1-divina-blue.webp",
+            "officialName": "ZOWIE S1 DIVINA Edition"
+          },
+          {
+            "id": "divina-pink",
+            "label": "DIVINA Pink",
+            "colorHex": "#f4a6b8",
+            "imageUrl": "/mouse-images/zowie-s1-divina-pink.webp",
+            "officialName": "ZOWIE S1 DIVINA Edition"
+          }
+        ]
+      },
+      {
+        "id": "red-v2",
+        "label": "RED V2",
+        "officialName": "ZOWIE S1 RED V2",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "matte-red",
+            "label": "Matte Red",
+            "colorHex": "#c81e2b",
+            "imageUrl": "/mouse-images/zowie-s1-matte-red.webp",
+            "officialName": "ZOWIE S1 RED V2"
+          }
+        ]
+      },
+      {
+        "id": "white-v2",
+        "label": "WHITE V2",
+        "officialName": "ZOWIE S1 WHITE V2",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-s1-glossy-white.webp",
+            "officialName": "ZOWIE S1 WHITE V2"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-s2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-s2-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "divina-edition",
+        "label": "DIVINA Edition",
+        "officialName": "ZOWIE S2 DIVINA Edition",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "divina-blue",
+            "label": "DIVINA Blue",
+            "colorHex": "#7ec8e3",
+            "imageUrl": "/mouse-images/zowie-s2-divina-blue.webp",
+            "officialName": "ZOWIE S2 DIVINA Edition"
+          },
+          {
+            "id": "divina-pink",
+            "label": "DIVINA Pink",
+            "colorHex": "#f4a6b8",
+            "imageUrl": "/mouse-images/zowie-s2-divina-pink.webp",
+            "officialName": "ZOWIE S2 DIVINA Edition"
+          }
+        ]
+      },
+      {
+        "id": "red-v2",
+        "label": "RED V2",
+        "officialName": "ZOWIE S2 RED V2",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "matte-red",
+            "label": "Matte Red",
+            "colorHex": "#c81e2b",
+            "imageUrl": "/mouse-images/zowie-s2-matte-red.webp",
+            "officialName": "ZOWIE S2 RED V2"
+          }
+        ]
+      },
+      {
+        "id": "white-v2",
+        "label": "WHITE V2",
+        "officialName": "ZOWIE S2 WHITE V2",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-s2-glossy-white.webp",
+            "officialName": "ZOWIE S2 WHITE V2"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-za11-b": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-za11-b-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "white-edition",
+        "label": "White Edition",
+        "officialName": "ZOWIE ZA11-B White",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-za11-b-glossy-white.webp",
+            "officialName": "ZOWIE ZA11-B White"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-za12-b": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-za12-b-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "white-edition",
+        "label": "White Edition",
+        "officialName": "ZOWIE ZA12-B White",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-za12-b-glossy-white.webp",
+            "officialName": "ZOWIE ZA12-B White"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-za13-b": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-za13-b-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "white-edition",
+        "label": "White Edition",
+        "officialName": "ZOWIE ZA13-B White",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-za13-b-glossy-white.webp",
+            "officialName": "ZOWIE ZA13-B White"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec1-a": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec1-a-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "white-edition",
+        "label": "White Special Edition",
+        "officialName": "ZOWIE EC1-A White Special Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-ec1-a-glossy-white.webp",
+            "officialName": "ZOWIE EC1-A White Special Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-ec2-a": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-ec2-a-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "white-edition",
+        "label": "White Special Edition",
+        "officialName": "ZOWIE EC2-A White Special Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-ec2-a-glossy-white.webp",
+            "officialName": "ZOWIE EC2-A White Special Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-fk1": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-fk1-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "white-edition",
+        "label": "White Special Edition",
+        "officialName": "ZOWIE FK1 White Special Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-fk1-glossy-white.webp",
+            "officialName": "ZOWIE FK1 White Special Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-fk1plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-fk1plus-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "white-edition",
+        "label": "White Special Edition",
+        "officialName": "ZOWIE FK1+ White Special Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-fk1plus-glossy-white.webp",
+            "officialName": "ZOWIE FK1+ White Special Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-fk2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-fk2-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "white-edition",
+        "label": "White Special Edition",
+        "officialName": "ZOWIE FK2 White Special Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-fk2-glossy-white.webp",
+            "officialName": "ZOWIE FK2 White Special Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-za11": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-za11-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "white-edition",
+        "label": "White Special Edition",
+        "officialName": "ZOWIE ZA11 White Special Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-za11-glossy-white.webp",
+            "officialName": "ZOWIE ZA11 White Special Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-za12": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-za12-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "white-edition",
+        "label": "White Special Edition",
+        "officialName": "ZOWIE ZA12 White Special Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-za12-glossy-white.webp",
+            "officialName": "ZOWIE ZA12 White Special Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "zowie-za13": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/zowie-za13-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "white-edition",
+        "label": "White Special Edition",
+        "officialName": "ZOWIE ZA13 White Special Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "glossy-white",
+            "label": "Glossy White",
+            "colorHex": "#f5f5f5",
+            "imageUrl": "/mouse-images/zowie-za13-glossy-white.webp",
+            "officialName": "ZOWIE ZA13 White Special Edition"
+          }
+        ]
+      }
+    ]
   }
 }

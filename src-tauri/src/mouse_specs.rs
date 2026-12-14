@@ -619,6 +619,55 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "finalmouse-ulx-competition-medium",
     "finalmouse-ulx-competition-classic",
     "finalmouse-slx",
+    // ZOWIE
+    "zowie-u2-ew",
+    "zowie-fk2-ew",
+    "zowie-ec1-ew",
+    "zowie-ec2-ew",
+    "zowie-ec3-ew",
+    "zowie-za13-ew",
+    "zowie-fk1-dw",
+    "zowie-za12-dw",
+    "zowie-ec1-dw",
+    "zowie-ec2-dw",
+    "zowie-ec3-dw",
+    "zowie-u2-dw",
+    "zowie-fk2-dw",
+    "zowie-s2-dw",
+    "zowie-za13-dw",
+    "zowie-u2",
+    "zowie-ec1-cw",
+    "zowie-ec2-cw",
+    "zowie-ec3-cw",
+    "zowie-ec1-c",
+    "zowie-ec2-c",
+    "zowie-ec3-c",
+    "zowie-fk1-c",
+    "zowie-fk1plus-c",
+    "zowie-fk2-c",
+    "zowie-s1-c",
+    "zowie-s2-c",
+    "zowie-za11-c",
+    "zowie-za12-c",
+    "zowie-za13-c",
+    "zowie-ec1-b",
+    "zowie-ec2-b",
+    "zowie-fk1-b",
+    "zowie-fk1plus-b",
+    "zowie-fk2-b",
+    "zowie-s1",
+    "zowie-s2",
+    "zowie-za11-b",
+    "zowie-za12-b",
+    "zowie-za13-b",
+    "zowie-ec1-a",
+    "zowie-ec2-a",
+    "zowie-fk1",
+    "zowie-fk1plus",
+    "zowie-fk2",
+    "zowie-za11",
+    "zowie-za12",
+    "zowie-za13",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -1070,6 +1119,54 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
             include_str!("../../specs/finalmouse-ulx-competition-classic.json")
         }
         "finalmouse-slx" => include_str!("../../specs/finalmouse-slx.json"),
+        "zowie-u2-ew" => include_str!("../../specs/zowie-u2-ew.json"),
+        "zowie-fk2-ew" => include_str!("../../specs/zowie-fk2-ew.json"),
+        "zowie-ec1-ew" => include_str!("../../specs/zowie-ec1-ew.json"),
+        "zowie-ec2-ew" => include_str!("../../specs/zowie-ec2-ew.json"),
+        "zowie-ec3-ew" => include_str!("../../specs/zowie-ec3-ew.json"),
+        "zowie-za13-ew" => include_str!("../../specs/zowie-za13-ew.json"),
+        "zowie-fk1-dw" => include_str!("../../specs/zowie-fk1-dw.json"),
+        "zowie-za12-dw" => include_str!("../../specs/zowie-za12-dw.json"),
+        "zowie-ec1-dw" => include_str!("../../specs/zowie-ec1-dw.json"),
+        "zowie-ec2-dw" => include_str!("../../specs/zowie-ec2-dw.json"),
+        "zowie-ec3-dw" => include_str!("../../specs/zowie-ec3-dw.json"),
+        "zowie-u2-dw" => include_str!("../../specs/zowie-u2-dw.json"),
+        "zowie-fk2-dw" => include_str!("../../specs/zowie-fk2-dw.json"),
+        "zowie-s2-dw" => include_str!("../../specs/zowie-s2-dw.json"),
+        "zowie-za13-dw" => include_str!("../../specs/zowie-za13-dw.json"),
+        "zowie-u2" => include_str!("../../specs/zowie-u2.json"),
+        "zowie-ec1-cw" => include_str!("../../specs/zowie-ec1-cw.json"),
+        "zowie-ec2-cw" => include_str!("../../specs/zowie-ec2-cw.json"),
+        "zowie-ec3-cw" => include_str!("../../specs/zowie-ec3-cw.json"),
+        "zowie-ec1-c" => include_str!("../../specs/zowie-ec1-c.json"),
+        "zowie-ec2-c" => include_str!("../../specs/zowie-ec2-c.json"),
+        "zowie-ec3-c" => include_str!("../../specs/zowie-ec3-c.json"),
+        "zowie-fk1-c" => include_str!("../../specs/zowie-fk1-c.json"),
+        "zowie-fk1plus-c" => include_str!("../../specs/zowie-fk1plus-c.json"),
+        "zowie-fk2-c" => include_str!("../../specs/zowie-fk2-c.json"),
+        "zowie-s1-c" => include_str!("../../specs/zowie-s1-c.json"),
+        "zowie-s2-c" => include_str!("../../specs/zowie-s2-c.json"),
+        "zowie-za11-c" => include_str!("../../specs/zowie-za11-c.json"),
+        "zowie-za12-c" => include_str!("../../specs/zowie-za12-c.json"),
+        "zowie-za13-c" => include_str!("../../specs/zowie-za13-c.json"),
+        "zowie-ec1-b" => include_str!("../../specs/zowie-ec1-b.json"),
+        "zowie-ec2-b" => include_str!("../../specs/zowie-ec2-b.json"),
+        "zowie-fk1-b" => include_str!("../../specs/zowie-fk1-b.json"),
+        "zowie-fk1plus-b" => include_str!("../../specs/zowie-fk1plus-b.json"),
+        "zowie-fk2-b" => include_str!("../../specs/zowie-fk2-b.json"),
+        "zowie-s1" => include_str!("../../specs/zowie-s1.json"),
+        "zowie-s2" => include_str!("../../specs/zowie-s2.json"),
+        "zowie-za11-b" => include_str!("../../specs/zowie-za11-b.json"),
+        "zowie-za12-b" => include_str!("../../specs/zowie-za12-b.json"),
+        "zowie-za13-b" => include_str!("../../specs/zowie-za13-b.json"),
+        "zowie-ec1-a" => include_str!("../../specs/zowie-ec1-a.json"),
+        "zowie-ec2-a" => include_str!("../../specs/zowie-ec2-a.json"),
+        "zowie-fk1" => include_str!("../../specs/zowie-fk1.json"),
+        "zowie-fk1plus" => include_str!("../../specs/zowie-fk1plus.json"),
+        "zowie-fk2" => include_str!("../../specs/zowie-fk2.json"),
+        "zowie-za11" => include_str!("../../specs/zowie-za11.json"),
+        "zowie-za12" => include_str!("../../specs/zowie-za12.json"),
+        "zowie-za13" => include_str!("../../specs/zowie-za13.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -1143,6 +1240,8 @@ impl MouseSpec {
             "Pulsar"
         } else if self.device_kind.starts_with("finalmouse-") {
             "Finalmouse"
+        } else if self.device_kind.starts_with("zowie-") {
+            "ZOWIE"
         } else {
             "LAMZU"
         }
@@ -1538,7 +1637,7 @@ mod tests {
         assert_eq!(razer_basilisk_v4.brand_name(), "Razer");
         assert!(razer_basilisk_v4.supports_bluetooth);
         assert!(razer_basilisk_v4.matches_bluetooth_device_name("Basilisk V4 Pro"));
-        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 344);
+        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 392);
 
         let pulsar_xlite_wired = builtin_spec("pulsar-xlite-wired-2021");
         assert_eq!(pulsar_xlite_wired.brand_name(), "Pulsar");
@@ -1582,6 +1681,39 @@ mod tests {
         assert_eq!(fm_slx.release_year, Some(2026));
         assert_eq!(fm_slx.max_polling_hz_wireless, 8000);
         assert_eq!(fm_slx.weight_grams, Some(38.0));
+
+        let zowie_u2_ew = builtin_spec("zowie-u2-ew");
+        assert_eq!(zowie_u2_ew.brand_name(), "ZOWIE");
+        assert!(!zowie_u2_ew.is_wired_only());
+        assert!(!zowie_u2_ew.supports_bluetooth);
+        assert_eq!(zowie_u2_ew.release_year, Some(2026));
+        assert_eq!(zowie_u2_ew.max_dpi, 42000);
+        assert_eq!(zowie_u2_ew.max_polling_hz_wireless, 8000);
+        assert_eq!(zowie_u2_ew.max_polling_hz_wired, 8000);
+        assert_eq!(zowie_u2_ew.official_max_hours_1000hz, 143.0);
+
+        let zowie_ec2_dw = builtin_spec("zowie-ec2-dw");
+        assert_eq!(zowie_ec2_dw.brand_name(), "ZOWIE");
+        assert!(!zowie_ec2_dw.is_wired_only());
+        assert_eq!(zowie_ec2_dw.max_polling_hz_wireless, 4000);
+        assert_eq!(zowie_ec2_dw.official_max_hours_1000hz, 80.0);
+
+        let zowie_ec2_cw = builtin_spec("zowie-ec2-cw");
+        assert_eq!(zowie_ec2_cw.brand_name(), "ZOWIE");
+        assert!(!zowie_ec2_cw.is_wired_only());
+        assert_eq!(zowie_ec2_cw.battery_capacity_mah, 300);
+        assert_eq!(zowie_ec2_cw.official_max_hours_1000hz, 70.0);
+
+        let zowie_ec2_c = builtin_spec("zowie-ec2-c");
+        assert_eq!(zowie_ec2_c.brand_name(), "ZOWIE");
+        assert!(zowie_ec2_c.is_wired_only());
+        assert_eq!(zowie_ec2_c.battery_capacity_mah, 0);
+        assert_eq!(zowie_ec2_c.max_polling_hz_wired, 1000);
+
+        let zowie_fk2 = builtin_spec("zowie-fk2");
+        assert_eq!(zowie_fk2.brand_name(), "ZOWIE");
+        assert!(zowie_fk2.is_wired_only());
+        assert_eq!(zowie_fk2.battery_capacity_mah, 0);
     }
 
     #[test]

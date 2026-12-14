@@ -86,6 +86,12 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     wordmarkScale: 1.2,
     fullScale: 1.25,
   },
+  zowie: {
+    full: '/brand-logos/zowie.svg',
+    wordmark: '/brand-logos/zowie-wordmark.svg',
+    wordmarkScale: 1.0,
+    fullScale: 1.25,
+  },
 };
 
 export function toBrandSlug(brand: string | null | undefined): string {
