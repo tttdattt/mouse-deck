@@ -38,6 +38,7 @@ BRANDS = [
     ('pulsar', 'pulsar.svg'),
     ('finalmouse', 'finalmouse.svg'),
     ('zowie', 'zowie.svg'),
+    ('gravastar', 'gravastar.webp'),
 ]
 
 

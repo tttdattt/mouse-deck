@@ -499,6 +499,7 @@ const KNOWN_OG_BRAND_SLUGS = new Set([
   'pulsar',
   'finalmouse',
   'zowie',
+  'gravastar',
 ]);
 
 const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
@@ -516,6 +517,7 @@ const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
   pulsar: 'Pulsar',
   finalmouse: 'Finalmouse',
   zowie: 'ZOWIE',
+  gravastar: 'GravaStar',
 };
 
 function toBrandSlugWorker(brand: string | null | undefined): string {

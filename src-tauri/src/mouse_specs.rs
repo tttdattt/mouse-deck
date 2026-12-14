@@ -668,6 +668,12 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "zowie-za11",
     "zowie-za12",
     "zowie-za13",
+    // GravaStar
+    "gravastar-mercury-m1-pro",
+    "gravastar-mercury-m2",
+    "gravastar-mercury-x",
+    "gravastar-mercury-x-pro",
+    "gravastar-mercury-x-air",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -1167,6 +1173,11 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "zowie-za11" => include_str!("../../specs/zowie-za11.json"),
         "zowie-za12" => include_str!("../../specs/zowie-za12.json"),
         "zowie-za13" => include_str!("../../specs/zowie-za13.json"),
+        "gravastar-mercury-m1-pro" => include_str!("../../specs/gravastar-mercury-m1-pro.json"),
+        "gravastar-mercury-m2" => include_str!("../../specs/gravastar-mercury-m2.json"),
+        "gravastar-mercury-x" => include_str!("../../specs/gravastar-mercury-x.json"),
+        "gravastar-mercury-x-pro" => include_str!("../../specs/gravastar-mercury-x-pro.json"),
+        "gravastar-mercury-x-air" => include_str!("../../specs/gravastar-mercury-x-air.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -1242,6 +1253,8 @@ impl MouseSpec {
             "Finalmouse"
         } else if self.device_kind.starts_with("zowie-") {
             "ZOWIE"
+        } else if self.device_kind.starts_with("gravastar-") {
+            "GravaStar"
         } else {
             "LAMZU"
         }
@@ -1637,7 +1650,7 @@ mod tests {
         assert_eq!(razer_basilisk_v4.brand_name(), "Razer");
         assert!(razer_basilisk_v4.supports_bluetooth);
         assert!(razer_basilisk_v4.matches_bluetooth_device_name("Basilisk V4 Pro"));
-        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 392);
+        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 397);
 
         let pulsar_xlite_wired = builtin_spec("pulsar-xlite-wired-2021");
         assert_eq!(pulsar_xlite_wired.brand_name(), "Pulsar");
@@ -1714,6 +1727,48 @@ mod tests {
         assert_eq!(zowie_fk2.brand_name(), "ZOWIE");
         assert!(zowie_fk2.is_wired_only());
         assert_eq!(zowie_fk2.battery_capacity_mah, 0);
+
+        let gs_m1_pro = builtin_spec("gravastar-mercury-m1-pro");
+        assert_eq!(gs_m1_pro.brand_name(), "GravaStar");
+        assert!(!gs_m1_pro.is_wired_only());
+        assert!(gs_m1_pro.supports_bluetooth);
+        assert!(gs_m1_pro.matches_bluetooth_device_name("GravaStar M1"));
+        assert_eq!(gs_m1_pro.vendor_id, "0x3554");
+        assert_eq!(gs_m1_pro.max_polling_hz_wireless, 4000);
+        assert_eq!(gs_m1_pro.battery_capacity_mah, 400);
+        assert_eq!(gs_m1_pro.official_max_hours_1000hz, 146.0);
+
+        let gs_m2 = builtin_spec("gravastar-mercury-m2");
+        assert_eq!(gs_m2.brand_name(), "GravaStar");
+        assert!(!gs_m2.is_wired_only());
+        assert!(gs_m2.supports_bluetooth);
+        assert_eq!(gs_m2.max_polling_hz_wireless, 1000);
+        assert_eq!(gs_m2.battery_capacity_mah, 300);
+
+        let gs_x = builtin_spec("gravastar-mercury-x");
+        assert_eq!(gs_x.brand_name(), "GravaStar");
+        assert!(!gs_x.is_wired_only());
+        assert!(gs_x.supports_bluetooth);
+        assert!(gs_x.matches_bluetooth_device_name("GravaStar X"));
+        assert_eq!(gs_x.max_dpi, 32000);
+        assert_eq!(gs_x.weight_grams, Some(49.0));
+
+        let gs_x_pro = builtin_spec("gravastar-mercury-x-pro");
+        assert_eq!(gs_x_pro.brand_name(), "GravaStar");
+        assert!(!gs_x_pro.is_wired_only());
+        assert!(gs_x_pro.supports_bluetooth);
+        assert_eq!(gs_x_pro.max_dpi, 32000);
+        assert_eq!(gs_x_pro.max_polling_hz_wireless, 8000);
+        assert_eq!(gs_x_pro.max_polling_hz_wired, 8000);
+        assert_eq!(gs_x_pro.battery_capacity_mah, 400);
+
+        let gs_x_air = builtin_spec("gravastar-mercury-x-air");
+        assert_eq!(gs_x_air.brand_name(), "GravaStar");
+        assert!(!gs_x_air.is_wired_only());
+        assert!(gs_x_air.supports_bluetooth);
+        assert_eq!(gs_x_air.release_year, Some(2026));
+        assert_eq!(gs_x_air.max_polling_hz_wireless, 8000);
+        assert_eq!(gs_x_air.weight_grams, Some(56.0));
     }
 
     #[test]

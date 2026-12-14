@@ -14650,5 +14650,238 @@
         ]
       }
     ]
+  },
+  "gravastar-mercury-m1-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "gunmetal-gray",
+            "label": "Gunmetal Gray",
+            "colorHex": "#6b7280",
+            "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-gunmetal-gray.webp"
+          },
+          {
+            "id": "gradient-black",
+            "label": "Gradient Black",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-gradient-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "battle-worn",
+        "label": "Battle-Worn Edition",
+        "officialName": "GravaStar Mercury M1 Pro Battle-Worn Edition",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "silver-mist",
+            "label": "Silver Mist",
+            "colorHex": "#cbd5e1",
+            "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-silver-mist.webp",
+            "officialName": "GravaStar Mercury M1 Pro Battle-Worn Edition"
+          },
+          {
+            "id": "battle-worn-yellow",
+            "label": "Battle-Worn Yellow",
+            "colorHex": "#eab308",
+            "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-battle-worn-yellow.webp",
+            "officialName": "GravaStar Mercury M1 Pro Battle-Worn Edition"
+          }
+        ]
+      },
+      {
+        "id": "special-edition",
+        "label": "Special Edition",
+        "officialName": "GravaStar Mercury M1 Pro Special Edition",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "sakura-pink",
+            "label": "Sakura Pink",
+            "colorHex": "#f9a8d4",
+            "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-sakura-pink.webp",
+            "officialName": "GravaStar Mercury M1 Pro Special Edition"
+          },
+          {
+            "id": "lavender-purple",
+            "label": "Lavender Purple",
+            "colorHex": "#c4b5fd",
+            "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-lavender-purple.webp",
+            "officialName": "GravaStar Mercury M1 Pro Special Edition"
+          },
+          {
+            "id": "ice-blue",
+            "label": "Ice Blue",
+            "colorHex": "#93c5fd",
+            "imageUrl": "/mouse-images/gravastar-mercury-m1-pro-ice-blue.webp",
+            "officialName": "GravaStar Mercury M1 Pro Special Edition"
+          }
+        ]
+      }
+    ]
+  },
+  "gravastar-mercury-m2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "stealth-black",
+            "label": "Stealth Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/gravastar-mercury-m2-stealth-black.webp"
+          },
+          {
+            "id": "transparent-black",
+            "label": "Transparent Black",
+            "colorHex": "#3f3f46",
+            "imageUrl": "/mouse-images/gravastar-mercury-m2-transparent-black.webp"
+          },
+          {
+            "id": "opaline-white",
+            "label": "Opaline White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/gravastar-mercury-m2-opaline-white.webp"
+          },
+          {
+            "id": "crystal-rose",
+            "label": "Crystal Rose",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/gravastar-mercury-m2-crystal-rose.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "gravastar-mercury-x": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "galaxy-black",
+            "label": "Galaxy Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/gravastar-mercury-x-galaxy-black.webp"
+          },
+          {
+            "id": "interstellar-silver",
+            "label": "Interstellar Silver",
+            "colorHex": "#a1a1aa",
+            "imageUrl": "/mouse-images/gravastar-mercury-x-interstellar-silver.webp"
+          }
+        ]
+      },
+      {
+        "id": "battle-worn-yellow",
+        "label": "Battle Worn-Yellow",
+        "officialName": "GravaStar Mercury X Special Edition Battle Worn-Yellow",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "battle-worn-yellow",
+            "label": "Battle Worn-Yellow",
+            "colorHex": "#eab308",
+            "imageUrl": "/mouse-images/gravastar-mercury-x-battle-worn-yellow.webp",
+            "officialName": "GravaStar Mercury X Special Edition Battle Worn-Yellow"
+          }
+        ]
+      }
+    ]
+  },
+  "gravastar-mercury-x-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "galaxy-black",
+            "label": "Galaxy Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/gravastar-mercury-x-pro-galaxy-black.webp"
+          },
+          {
+            "id": "interstellar-silver",
+            "label": "Interstellar Silver",
+            "colorHex": "#a1a1aa",
+            "imageUrl": "/mouse-images/gravastar-mercury-x-pro-interstellar-silver.webp"
+          }
+        ]
+      },
+      {
+        "id": "battle-worn-yellow",
+        "label": "Battle Worn-Yellow",
+        "officialName": "GravaStar Mercury X Pro Special Edition Battle Worn-Yellow",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "battle-worn-yellow",
+            "label": "Battle Worn-Yellow",
+            "colorHex": "#eab308",
+            "imageUrl": "/mouse-images/gravastar-mercury-x-pro-battle-worn-yellow.webp",
+            "officialName": "GravaStar Mercury X Pro Special Edition Battle Worn-Yellow"
+          }
+        ]
+      },
+      {
+        "id": "neon-graffiti",
+        "label": "Neon Graffiti",
+        "officialName": "GravaStar Mercury X Pro Special Edition Neon Graffiti",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "neon-graffiti",
+            "label": "Neon Graffiti",
+            "colorHex": "#ec4899",
+            "imageUrl": "/mouse-images/gravastar-mercury-x-pro-neon-graffiti.webp",
+            "officialName": "GravaStar Mercury X Pro Special Edition Neon Graffiti"
+          }
+        ]
+      }
+    ]
+  },
+  "gravastar-mercury-x-air": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "onyx-crystal",
+            "label": "Onyx Crystal",
+            "colorHex": "#27272a",
+            "imageUrl": "/mouse-images/gravastar-mercury-x-air-onyx-crystal.webp"
+          },
+          {
+            "id": "pearl-rose",
+            "label": "Pearl Rose",
+            "colorHex": "#fbcfe8",
+            "imageUrl": "/mouse-images/gravastar-mercury-x-air-pearl-rose.webp"
+          }
+        ]
+      }
+    ]
   }
 }
