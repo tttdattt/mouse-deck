@@ -12113,5 +12113,1005 @@
         ]
       }
     ]
+  },
+  "finalmouse-tournament-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/finalmouse-tournament-pro-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "finalmouse-scream-one": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "blue",
+            "label": "Scream Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/finalmouse-scream-one-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "finalmouse-ultralight-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/finalmouse-ultralight-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/finalmouse-ultralight-pro-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "sunset",
+        "label": "Ultralight Sunset",
+        "officialName": "Finalmouse Ultralight Sunset",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "sunset",
+            "label": "Sunset Orange",
+            "colorHex": "#ea580c",
+            "imageUrl": "/mouse-images/finalmouse-ultralight-pro-sunset.webp",
+            "officialName": "Finalmouse Ultralight Sunset"
+          }
+        ]
+      },
+      {
+        "id": "phantom",
+        "label": "Ultralight Phantom",
+        "officialName": "Finalmouse Ultralight Phantom",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "phantom",
+            "label": "Phantom",
+            "colorHex": "#1e293b",
+            "imageUrl": "/mouse-images/finalmouse-ultralight-pro-phantom.webp",
+            "officialName": "Finalmouse Ultralight Phantom"
+          }
+        ]
+      }
+    ]
+  },
+  "finalmouse-air58-ninja": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "cbr",
+            "label": "Cherry Blossom Red (CBR)",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/finalmouse-air58-ninja-cbr.webp"
+          },
+          {
+            "id": "cbb",
+            "label": "Cherry Blossom Blue (CBB)",
+            "colorHex": "#2dd4bf",
+            "imageUrl": "/mouse-images/finalmouse-air58-ninja-cbb.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "finalmouse-ultralight-2-cape-town": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "cape-town",
+            "label": "Cape Town",
+            "colorHex": "#e7dfd3",
+            "imageUrl": "/mouse-images/finalmouse-ultralight-2-cape-town-cape-town.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "finalmouse-starlight-12-small": {
+    "editions": [
+      {
+        "id": "phantom",
+        "label": "Phantom",
+        "officialName": "Finalmouse Starlight-12 Phantom Small",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "phantom",
+            "label": "Phantom",
+            "colorHex": "#1e293b",
+            "imageUrl": "/mouse-images/finalmouse-starlight-12-small-phantom.webp"
+          }
+        ]
+      },
+      {
+        "id": "achilles",
+        "label": "Achilles",
+        "officialName": "Finalmouse Starlight-12 Achilles Small",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "achilles",
+            "label": "Achilles (Gold)",
+            "colorHex": "#b48a3e",
+            "imageUrl": "/mouse-images/finalmouse-starlight-12-small-achilles.webp",
+            "officialName": "Finalmouse Starlight-12 Achilles Small"
+          }
+        ]
+      },
+      {
+        "id": "ares",
+        "label": "Ares",
+        "officialName": "Finalmouse Starlight-12 Ares Small",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "ares",
+            "label": "Ares (Red)",
+            "colorHex": "#991b1b",
+            "imageUrl": "/mouse-images/finalmouse-starlight-12-small-ares.webp",
+            "officialName": "Finalmouse Starlight-12 Ares Small"
+          }
+        ]
+      },
+      {
+        "id": "zeus",
+        "label": "Zeus",
+        "officialName": "Finalmouse Starlight-12 Zeus Small",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "zeus",
+            "label": "Zeus (White & Gold)",
+            "colorHex": "#e5e5e5",
+            "imageUrl": "/mouse-images/finalmouse-starlight-12-small-zeus.webp",
+            "officialName": "Finalmouse Starlight-12 Zeus Small"
+          }
+        ]
+      },
+      {
+        "id": "hades",
+        "label": "Hades",
+        "officialName": "Finalmouse Starlight-12 Hades Small",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "hades",
+            "label": "Hades (Black & Gold)",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/finalmouse-starlight-12-small-hades.webp",
+            "officialName": "Finalmouse Starlight-12 Hades Small"
+          }
+        ]
+      },
+      {
+        "id": "pegasus",
+        "label": "Pegasus",
+        "officialName": "Finalmouse Starlight-12 Pegasus Small",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "pegasus",
+            "label": "Pegasus (White)",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/finalmouse-starlight-12-small-pegasus.webp",
+            "officialName": "Finalmouse Starlight-12 Pegasus Small"
+          }
+        ]
+      },
+      {
+        "id": "poseidon",
+        "label": "Poseidon",
+        "officialName": "Finalmouse Starlight-12 Poseidon Small",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "poseidon",
+            "label": "Poseidon (Blue)",
+            "colorHex": "#0284c7",
+            "imageUrl": "/mouse-images/finalmouse-starlight-12-small-poseidon.webp",
+            "officialName": "Finalmouse Starlight-12 Poseidon Small"
+          }
+        ]
+      }
+    ]
+  },
+  "finalmouse-starlight-12-medium": {
+    "editions": [
+      {
+        "id": "phantom",
+        "label": "Phantom",
+        "officialName": "Finalmouse Starlight-12 Phantom Medium",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "phantom",
+            "label": "Phantom",
+            "colorHex": "#1e293b",
+            "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-phantom.webp"
+          }
+        ]
+      },
+      {
+        "id": "achilles",
+        "label": "Achilles",
+        "officialName": "Finalmouse Starlight-12 Achilles Medium",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "achilles",
+            "label": "Achilles (Gold)",
+            "colorHex": "#b48a3e",
+            "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-achilles.webp",
+            "officialName": "Finalmouse Starlight-12 Achilles Medium"
+          }
+        ]
+      },
+      {
+        "id": "ares",
+        "label": "Ares",
+        "officialName": "Finalmouse Starlight-12 Ares Medium",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "ares",
+            "label": "Ares (Red)",
+            "colorHex": "#991b1b",
+            "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-ares.webp",
+            "officialName": "Finalmouse Starlight-12 Ares Medium"
+          }
+        ]
+      },
+      {
+        "id": "zeus",
+        "label": "Zeus",
+        "officialName": "Finalmouse Starlight-12 Zeus Medium",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "zeus",
+            "label": "Zeus (White & Gold)",
+            "colorHex": "#e5e5e5",
+            "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-zeus.webp",
+            "officialName": "Finalmouse Starlight-12 Zeus Medium"
+          }
+        ]
+      },
+      {
+        "id": "hades",
+        "label": "Hades",
+        "officialName": "Finalmouse Starlight-12 Hades Medium",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "hades",
+            "label": "Hades (Black & Gold)",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-hades.webp",
+            "officialName": "Finalmouse Starlight-12 Hades Medium"
+          }
+        ]
+      },
+      {
+        "id": "pegasus",
+        "label": "Pegasus",
+        "officialName": "Finalmouse Starlight-12 Pegasus Medium",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "pegasus",
+            "label": "Pegasus (White)",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-pegasus.webp",
+            "officialName": "Finalmouse Starlight-12 Pegasus Medium"
+          }
+        ]
+      },
+      {
+        "id": "poseidon",
+        "label": "Poseidon",
+        "officialName": "Finalmouse Starlight-12 Poseidon Medium",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "poseidon",
+            "label": "Poseidon (Blue)",
+            "colorHex": "#0284c7",
+            "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-poseidon.webp",
+            "officialName": "Finalmouse Starlight-12 Poseidon Medium"
+          }
+        ]
+      }
+    ]
+  },
+  "finalmouse-starlight-pro-small": {
+    "editions": [
+      {
+        "id": "tenz",
+        "label": "TenZ",
+        "officialName": "Finalmouse Starlight Pro - TenZ Small",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "tenz",
+            "label": "Silver",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/finalmouse-starlight-pro-small-tenz.webp",
+            "officialName": "Finalmouse Starlight Pro - TenZ Small"
+          }
+        ]
+      },
+      {
+        "id": "the-last-legend",
+        "label": "The Last Legend",
+        "officialName": "Finalmouse Starlight Pro - The Last Legend Small",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "the-last-legend",
+            "label": "Silver & Black",
+            "colorHex": "#27272a",
+            "imageUrl": "/mouse-images/finalmouse-starlight-pro-small-the-last-legend.webp",
+            "officialName": "Finalmouse Starlight Pro - The Last Legend Small"
+          }
+        ]
+      }
+    ]
+  },
+  "finalmouse-starlight-pro-medium": {
+    "editions": [
+      {
+        "id": "tenz",
+        "label": "TenZ",
+        "officialName": "Finalmouse Starlight Pro - TenZ Medium",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "tenz",
+            "label": "Silver",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/finalmouse-starlight-pro-medium-tenz.webp",
+            "officialName": "Finalmouse Starlight Pro - TenZ Medium"
+          }
+        ]
+      },
+      {
+        "id": "the-last-legend",
+        "label": "The Last Legend",
+        "officialName": "Finalmouse Starlight Pro - The Last Legend Medium",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "the-last-legend",
+            "label": "Silver & Black",
+            "colorHex": "#27272a",
+            "imageUrl": "/mouse-images/finalmouse-starlight-pro-medium-the-last-legend.webp",
+            "officialName": "Finalmouse Starlight Pro - The Last Legend Medium"
+          }
+        ]
+      }
+    ]
+  },
+  "finalmouse-ultralightx-cheetah": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "phantom",
+            "label": "Phantom",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/finalmouse-ultralightx-cheetah-phantom.webp"
+          },
+          {
+            "id": "guardian",
+            "label": "Guardian",
+            "colorHex": "#a16207",
+            "imageUrl": "/mouse-images/finalmouse-ultralightx-cheetah-guardian.webp"
+          }
+        ]
+      },
+      {
+        "id": "pro-series-aceu",
+        "label": "ULX Pro Series - Aceu",
+        "officialName": "Finalmouse ULX Pro Series - Aceu Cheetah",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "aceu",
+            "label": "Aceu (White)",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/finalmouse-ultralightx-cheetah-aceu.webp",
+            "officialName": "Finalmouse ULX Pro Series - Aceu Cheetah"
+          }
+        ]
+      },
+      {
+        "id": "pro-series-tarik",
+        "label": "ULX Pro Series - Tarik",
+        "officialName": "Finalmouse ULX Pro Series - Tarik Cheetah",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "tarik",
+            "label": "Tarik (Glacier Blue)",
+            "colorHex": "#38bdf8",
+            "imageUrl": "/mouse-images/finalmouse-ultralightx-cheetah-tarik.webp",
+            "officialName": "Finalmouse ULX Pro Series - Tarik Cheetah"
+          }
+        ]
+      }
+    ]
+  },
+  "finalmouse-ultralightx-lion": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "phantom",
+            "label": "Phantom",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/finalmouse-ultralightx-lion-phantom.webp"
+          },
+          {
+            "id": "guardian",
+            "label": "Guardian",
+            "colorHex": "#a16207",
+            "imageUrl": "/mouse-images/finalmouse-ultralightx-lion-guardian.webp"
+          }
+        ]
+      },
+      {
+        "id": "pro-series-aceu",
+        "label": "ULX Pro Series - Aceu",
+        "officialName": "Finalmouse ULX Pro Series - Aceu Lion",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "aceu",
+            "label": "Aceu (White)",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/finalmouse-ultralightx-lion-aceu.webp",
+            "officialName": "Finalmouse ULX Pro Series - Aceu Lion"
+          }
+        ]
+      },
+      {
+        "id": "pro-series-tarik",
+        "label": "ULX Pro Series - Tarik",
+        "officialName": "Finalmouse ULX Pro Series - Tarik Lion",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "tarik",
+            "label": "Tarik (Glacier Blue)",
+            "colorHex": "#38bdf8",
+            "imageUrl": "/mouse-images/finalmouse-ultralightx-lion-tarik.webp",
+            "officialName": "Finalmouse ULX Pro Series - Tarik Lion"
+          }
+        ]
+      }
+    ]
+  },
+  "finalmouse-ultralightx-tiger": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "phantom",
+            "label": "Phantom",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/finalmouse-ultralightx-tiger-phantom.webp"
+          },
+          {
+            "id": "guardian",
+            "label": "Guardian",
+            "colorHex": "#a16207",
+            "imageUrl": "/mouse-images/finalmouse-ultralightx-tiger-guardian.webp"
+          }
+        ]
+      },
+      {
+        "id": "pro-series-aceu",
+        "label": "ULX Pro Series - Aceu",
+        "officialName": "Finalmouse ULX Pro Series - Aceu Tiger",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "aceu",
+            "label": "Aceu (White)",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/finalmouse-ultralightx-tiger-aceu.webp",
+            "officialName": "Finalmouse ULX Pro Series - Aceu Tiger"
+          }
+        ]
+      },
+      {
+        "id": "pro-series-tarik",
+        "label": "ULX Pro Series - Tarik",
+        "officialName": "Finalmouse ULX Pro Series - Tarik Tiger",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "tarik",
+            "label": "Tarik (Glacier Blue)",
+            "colorHex": "#38bdf8",
+            "imageUrl": "/mouse-images/finalmouse-ultralightx-tiger-tarik.webp",
+            "officialName": "Finalmouse ULX Pro Series - Tarik Tiger"
+          }
+        ]
+      }
+    ]
+  },
+  "finalmouse-ulx-competition-small": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Raw Carbon",
+        "officialName": "Finalmouse ULX Competition Small",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "raw-carbon",
+            "label": "Raw Carbon",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-raw-carbon.webp"
+          }
+        ]
+      },
+      {
+        "id": "prophecy-clix",
+        "label": "ULX Prophecy - Clix",
+        "officialName": "Finalmouse ULX Prophecy - Clix Small",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "prophecy-clix",
+            "label": "Clix (White)",
+            "colorHex": "#e4e4e7",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-prophecy-clix.webp",
+            "officialName": "Finalmouse ULX Prophecy - Clix Small"
+          }
+        ]
+      },
+      {
+        "id": "prophecy-scream",
+        "label": "ULX Prophecy - Scream",
+        "officialName": "Finalmouse ULX Prophecy - Scream Small",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "prophecy-scream",
+            "label": "Scream (Crimson Red)",
+            "colorHex": "#991b1b",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-prophecy-scream.webp",
+            "officialName": "Finalmouse ULX Prophecy - Scream Small"
+          }
+        ]
+      },
+      {
+        "id": "prophecy-tarik",
+        "label": "ULX Prophecy - Tarik",
+        "officialName": "Finalmouse ULX Prophecy - Tarik Small",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "prophecy-tarik",
+            "label": "Tarik (Emerald Green)",
+            "colorHex": "#065f46",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-prophecy-tarik.webp",
+            "officialName": "Finalmouse ULX Prophecy - Tarik Small"
+          }
+        ]
+      },
+      {
+        "id": "prophecy-tfue",
+        "label": "ULX Prophecy - Tfue",
+        "officialName": "Finalmouse ULX Prophecy - Tfue Small",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "prophecy-tfue",
+            "label": "Tfue (Royal Purple)",
+            "colorHex": "#3b0764",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-prophecy-tfue.webp",
+            "officialName": "Finalmouse ULX Prophecy - Tfue Small"
+          }
+        ]
+      },
+      {
+        "id": "sakura",
+        "label": "ULX Sakura",
+        "officialName": "Finalmouse ULX Sakura Small",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "sakura",
+            "label": "Sakura Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-sakura.webp",
+            "officialName": "Finalmouse ULX Sakura Small"
+          }
+        ]
+      },
+      {
+        "id": "frostlord",
+        "label": "ULX Frostlord",
+        "officialName": "Finalmouse ULX Frostlord Small",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "frostlord",
+            "label": "Frost White",
+            "colorHex": "#e2e8f0",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-small-frostlord.webp",
+            "officialName": "Finalmouse ULX Frostlord Small"
+          }
+        ]
+      }
+    ]
+  },
+  "finalmouse-ulx-competition-medium": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Raw Carbon",
+        "officialName": "Finalmouse ULX Competition Medium",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "raw-carbon",
+            "label": "Raw Carbon",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-raw-carbon.webp"
+          }
+        ]
+      },
+      {
+        "id": "prophecy-clix",
+        "label": "ULX Prophecy - Clix",
+        "officialName": "Finalmouse ULX Prophecy - Clix Medium",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "prophecy-clix",
+            "label": "Clix (White)",
+            "colorHex": "#e4e4e7",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-prophecy-clix.webp",
+            "officialName": "Finalmouse ULX Prophecy - Clix Medium"
+          }
+        ]
+      },
+      {
+        "id": "prophecy-scream",
+        "label": "ULX Prophecy - Scream",
+        "officialName": "Finalmouse ULX Prophecy - Scream Medium",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "prophecy-scream",
+            "label": "Scream (Crimson Red)",
+            "colorHex": "#991b1b",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-prophecy-scream.webp",
+            "officialName": "Finalmouse ULX Prophecy - Scream Medium"
+          }
+        ]
+      },
+      {
+        "id": "prophecy-tarik",
+        "label": "ULX Prophecy - Tarik",
+        "officialName": "Finalmouse ULX Prophecy - Tarik Medium",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "prophecy-tarik",
+            "label": "Tarik (Emerald Green)",
+            "colorHex": "#065f46",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-prophecy-tarik.webp",
+            "officialName": "Finalmouse ULX Prophecy - Tarik Medium"
+          }
+        ]
+      },
+      {
+        "id": "prophecy-tfue",
+        "label": "ULX Prophecy - Tfue",
+        "officialName": "Finalmouse ULX Prophecy - Tfue Medium",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "prophecy-tfue",
+            "label": "Tfue (Royal Purple)",
+            "colorHex": "#3b0764",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-prophecy-tfue.webp",
+            "officialName": "Finalmouse ULX Prophecy - Tfue Medium"
+          }
+        ]
+      },
+      {
+        "id": "sakura",
+        "label": "ULX Sakura",
+        "officialName": "Finalmouse ULX Sakura Medium",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "sakura",
+            "label": "Sakura Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-sakura.webp",
+            "officialName": "Finalmouse ULX Sakura Medium"
+          }
+        ]
+      },
+      {
+        "id": "frostlord",
+        "label": "ULX Frostlord",
+        "officialName": "Finalmouse ULX Frostlord Medium",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "frostlord",
+            "label": "Frost White",
+            "colorHex": "#e2e8f0",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-medium-frostlord.webp",
+            "officialName": "Finalmouse ULX Frostlord Medium"
+          }
+        ]
+      }
+    ]
+  },
+  "finalmouse-ulx-competition-classic": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Raw Carbon",
+        "officialName": "Finalmouse ULX Competition Classic",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "raw-carbon",
+            "label": "Raw Carbon",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-raw-carbon.webp"
+          }
+        ]
+      },
+      {
+        "id": "prophecy-clix",
+        "label": "ULX Prophecy - Clix",
+        "officialName": "Finalmouse ULX Prophecy - Clix Classic",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "prophecy-clix",
+            "label": "Clix (White)",
+            "colorHex": "#e4e4e7",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-prophecy-clix.webp",
+            "officialName": "Finalmouse ULX Prophecy - Clix Classic"
+          }
+        ]
+      },
+      {
+        "id": "prophecy-scream",
+        "label": "ULX Prophecy - Scream",
+        "officialName": "Finalmouse ULX Prophecy - Scream Classic",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "prophecy-scream",
+            "label": "Scream (Crimson Red)",
+            "colorHex": "#991b1b",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-prophecy-scream.webp",
+            "officialName": "Finalmouse ULX Prophecy - Scream Classic"
+          }
+        ]
+      },
+      {
+        "id": "prophecy-tarik",
+        "label": "ULX Prophecy - Tarik",
+        "officialName": "Finalmouse ULX Prophecy - Tarik Classic",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "prophecy-tarik",
+            "label": "Tarik (Emerald Green)",
+            "colorHex": "#065f46",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-prophecy-tarik.webp",
+            "officialName": "Finalmouse ULX Prophecy - Tarik Classic"
+          }
+        ]
+      },
+      {
+        "id": "prophecy-tfue",
+        "label": "ULX Prophecy - Tfue",
+        "officialName": "Finalmouse ULX Prophecy - Tfue Classic",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "prophecy-tfue",
+            "label": "Tfue (Royal Purple)",
+            "colorHex": "#3b0764",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-prophecy-tfue.webp",
+            "officialName": "Finalmouse ULX Prophecy - Tfue Classic"
+          }
+        ]
+      },
+      {
+        "id": "sakura",
+        "label": "ULX Sakura",
+        "officialName": "Finalmouse ULX Sakura Classic",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "sakura",
+            "label": "Sakura Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-sakura.webp",
+            "officialName": "Finalmouse ULX Sakura Classic"
+          }
+        ]
+      },
+      {
+        "id": "frostlord",
+        "label": "ULX Frostlord",
+        "officialName": "Finalmouse ULX Frostlord Classic",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "frostlord",
+            "label": "Frost White",
+            "colorHex": "#e2e8f0",
+            "imageUrl": "/mouse-images/finalmouse-ulx-competition-classic-frostlord.webp",
+            "officialName": "Finalmouse ULX Frostlord Classic"
+          }
+        ]
+      }
+    ]
+  },
+  "finalmouse-slx": {
+    "editions": [
+      {
+        "id": "nightfall",
+        "label": "Nightfall",
+        "officialName": "Finalmouse SLX Nightfall",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "nightfall",
+            "label": "Nightfall Black",
+            "colorHex": "#111827",
+            "imageUrl": "/mouse-images/finalmouse-slx-nightfall.webp"
+          }
+        ]
+      },
+      {
+        "id": "achilles-son-of-thetis",
+        "label": "Achilles, Son of Thetis",
+        "officialName": "Finalmouse SLX Achilles, Son of Thetis",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "achilles-son-of-thetis",
+            "label": "White & Gold",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/finalmouse-slx-achilles-son-of-thetis.webp",
+            "officialName": "Finalmouse SLX Achilles, Son of Thetis"
+          }
+        ]
+      },
+      {
+        "id": "achilles-son-of-peleus",
+        "label": "Achilles, Son of Peleus",
+        "officialName": "Finalmouse SLX Achilles, Son of Peleus",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "achilles-son-of-peleus",
+            "label": "Black & Gold",
+            "colorHex": "#1c1917",
+            "imageUrl": "/mouse-images/finalmouse-slx-achilles-son-of-peleus.webp",
+            "officialName": "Finalmouse SLX Achilles, Son of Peleus"
+          }
+        ]
+      }
+    ]
   }
 }

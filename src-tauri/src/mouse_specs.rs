@@ -602,6 +602,23 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "pulsar-pro-series-sta-x",
     "pulsar-pro-series-jinggg-x",
     "pulsar-pro-series-carpe-x",
+    // Finalmouse
+    "finalmouse-tournament-pro",
+    "finalmouse-scream-one",
+    "finalmouse-ultralight-pro",
+    "finalmouse-air58-ninja",
+    "finalmouse-ultralight-2-cape-town",
+    "finalmouse-starlight-12-small",
+    "finalmouse-starlight-12-medium",
+    "finalmouse-starlight-pro-small",
+    "finalmouse-starlight-pro-medium",
+    "finalmouse-ultralightx-cheetah",
+    "finalmouse-ultralightx-lion",
+    "finalmouse-ultralightx-tiger",
+    "finalmouse-ulx-competition-small",
+    "finalmouse-ulx-competition-medium",
+    "finalmouse-ulx-competition-classic",
+    "finalmouse-slx",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -1015,6 +1032,44 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "pulsar-pro-series-sta-x" => include_str!("../../specs/pulsar-pro-series-sta-x.json"),
         "pulsar-pro-series-jinggg-x" => include_str!("../../specs/pulsar-pro-series-jinggg-x.json"),
         "pulsar-pro-series-carpe-x" => include_str!("../../specs/pulsar-pro-series-carpe-x.json"),
+        "finalmouse-tournament-pro" => include_str!("../../specs/finalmouse-tournament-pro.json"),
+        "finalmouse-scream-one" => include_str!("../../specs/finalmouse-scream-one.json"),
+        "finalmouse-ultralight-pro" => include_str!("../../specs/finalmouse-ultralight-pro.json"),
+        "finalmouse-air58-ninja" => include_str!("../../specs/finalmouse-air58-ninja.json"),
+        "finalmouse-ultralight-2-cape-town" => {
+            include_str!("../../specs/finalmouse-ultralight-2-cape-town.json")
+        }
+        "finalmouse-starlight-12-small" => {
+            include_str!("../../specs/finalmouse-starlight-12-small.json")
+        }
+        "finalmouse-starlight-12-medium" => {
+            include_str!("../../specs/finalmouse-starlight-12-medium.json")
+        }
+        "finalmouse-starlight-pro-small" => {
+            include_str!("../../specs/finalmouse-starlight-pro-small.json")
+        }
+        "finalmouse-starlight-pro-medium" => {
+            include_str!("../../specs/finalmouse-starlight-pro-medium.json")
+        }
+        "finalmouse-ultralightx-cheetah" => {
+            include_str!("../../specs/finalmouse-ultralightx-cheetah.json")
+        }
+        "finalmouse-ultralightx-lion" => {
+            include_str!("../../specs/finalmouse-ultralightx-lion.json")
+        }
+        "finalmouse-ultralightx-tiger" => {
+            include_str!("../../specs/finalmouse-ultralightx-tiger.json")
+        }
+        "finalmouse-ulx-competition-small" => {
+            include_str!("../../specs/finalmouse-ulx-competition-small.json")
+        }
+        "finalmouse-ulx-competition-medium" => {
+            include_str!("../../specs/finalmouse-ulx-competition-medium.json")
+        }
+        "finalmouse-ulx-competition-classic" => {
+            include_str!("../../specs/finalmouse-ulx-competition-classic.json")
+        }
+        "finalmouse-slx" => include_str!("../../specs/finalmouse-slx.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -1086,6 +1141,8 @@ impl MouseSpec {
             "Razer"
         } else if self.device_kind.starts_with("pulsar-") {
             "Pulsar"
+        } else if self.device_kind.starts_with("finalmouse-") {
+            "Finalmouse"
         } else {
             "LAMZU"
         }
@@ -1481,7 +1538,7 @@ mod tests {
         assert_eq!(razer_basilisk_v4.brand_name(), "Razer");
         assert!(razer_basilisk_v4.supports_bluetooth);
         assert!(razer_basilisk_v4.matches_bluetooth_device_name("Basilisk V4 Pro"));
-        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 328);
+        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 344);
 
         let pulsar_xlite_wired = builtin_spec("pulsar-xlite-wired-2021");
         assert_eq!(pulsar_xlite_wired.brand_name(), "Pulsar");
@@ -1501,6 +1558,30 @@ mod tests {
         assert_eq!(pulsar_x5.max_dpi, 42000);
         assert_eq!(pulsar_x5.max_polling_hz_wireless, 8000);
         assert_eq!(pulsar_x5.max_polling_hz_wired, 8000);
+
+        let fm_ul2 = builtin_spec("finalmouse-ultralight-2-cape-town");
+        assert_eq!(fm_ul2.brand_name(), "Finalmouse");
+        assert!(fm_ul2.is_wired_only());
+        assert_eq!(fm_ul2.battery_capacity_mah, 0);
+        assert_eq!(fm_ul2.max_polling_hz_wired, 500);
+
+        let fm_sl12 = builtin_spec("finalmouse-starlight-12-small");
+        assert_eq!(fm_sl12.brand_name(), "Finalmouse");
+        assert!(!fm_sl12.is_wired_only());
+        assert_eq!(fm_sl12.battery_capacity_mah, 250);
+        assert_eq!(fm_sl12.official_max_hours_1000hz, 160.0);
+
+        let fm_ulx = builtin_spec("finalmouse-ultralightx-cheetah");
+        assert_eq!(fm_ulx.brand_name(), "Finalmouse");
+        assert_eq!(fm_ulx.vendor_id, "0x361D");
+        assert_eq!(fm_ulx.max_dpi, 26000);
+        assert_eq!(fm_ulx.max_polling_hz_wireless, 8000);
+
+        let fm_slx = builtin_spec("finalmouse-slx");
+        assert_eq!(fm_slx.brand_name(), "Finalmouse");
+        assert_eq!(fm_slx.release_year, Some(2026));
+        assert_eq!(fm_slx.max_polling_hz_wireless, 8000);
+        assert_eq!(fm_slx.weight_grams, Some(38.0));
     }
 
     #[test]

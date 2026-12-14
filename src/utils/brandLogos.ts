@@ -80,6 +80,12 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     wordmarkScale: 1.32,
     fullScale: 1.25,
   },
+  finalmouse: {
+    full: '/brand-logos/finalmouse.svg',
+    wordmark: '/brand-logos/finalmouse-wordmark.svg',
+    wordmarkScale: 1.2,
+    fullScale: 1.25,
+  },
 };
 
 export function toBrandSlug(brand: string | null | undefined): string {
