@@ -321,7 +321,7 @@ export interface DeviceSettings {
   telemetryOptIn?: boolean; // default: true
   anonId?: string;
   startupBehavior?: StartupBehavior; // default: 'last_active'
-  collectionGrayOffline?: boolean; // default: true
+  collectionGrayOffline?: boolean; // default: false
   collectionHideOffline?: boolean; // default: false
   collectionGalleryMode?: boolean; // default: false
   language?: 'ja' | 'en';

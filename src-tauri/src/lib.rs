@@ -2195,16 +2195,6 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
         .and_then(|p| *p)
         .unwrap_or(1);
 
-    let mut updated_prof = match state
-        .last_synced_profiles
-        .lock()
-        .ok()
-        .and_then(|m| m.get(&pid).cloned())
-    {
-        Some(p) => p,
-        None => return,
-    };
-
     let conn_mode = state
         .last_telemetry
         .lock()
@@ -2212,276 +2202,174 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
         .and_then(|t| t.as_ref().map(|x| x.connection_mode))
         .unwrap_or(ConnectionMode::Wireless24G);
 
-    state.mark_user_write();
-    let mut osd_msg: Option<(String, String, [u8; 3])> = None;
     let is_ja = state
         .settings
         .lock()
         .map(|s| s.language == "ja")
         .unwrap_or(false);
 
+    // Fast-path: resolve device_kind from already-connected client or last_telemetry (0ms)
+    // instead of running a slow 150-300ms full Windows USB HID enumeration on every taskbar click.
     let active_kind_opt = state.active_device_kind();
-    let (dev_kind, _, _) =
-        commands::detect_any_connected_hardware_for_active(active_kind_opt.as_deref());
-    if dev_kind == Some("attack-shark-x11") {
-        let Ok(mut xguard) = state.x11_client.lock() else {
-            return;
-        };
-        if xguard.is_none() {
-            *xguard = x11_protocol::X11HidClient::connect_with_mode(Some(conn_mode)).ok();
-        }
-        let Some(xclient) = xguard.as_ref() else {
-            return;
-        };
-
-        match action {
-            TaskbarClickAction::CycleMode => {
-                // Attack Shark X11 does not support Hyper / 20K FPS tracking modes
-                return;
-            }
-            TaskbarClickAction::CycleDpi => {
-                let cnt = updated_prof.stage_count.clamp(1, 5) as usize;
-                let next_idx = (updated_prof.active_stage_index + 1) % cnt;
-                let active_1based = (next_idx + 1) as u8;
-                updated_prof.active_stage_index = next_idx;
-                if xclient.set_dpi_profile(&updated_prof).is_err() {
-                    *xguard = None;
-                    return;
-                }
-                if let Ok(mut s) = state.shared_active_stage.lock() {
-                    *s = Some((pid, active_1based));
-                }
-                let dpi_val = updated_prof
-                    .stages
-                    .get(next_idx)
-                    .map(|s| s.x)
-                    .unwrap_or(800);
-                let dpi_title = if is_ja {
-                    format!("DPI ステージ 0{active_1based}")
-                } else {
-                    format!("DPI Stage 0{active_1based}")
-                };
-                osd_msg = Some((dpi_title, format!("{dpi_val} DPI"), [255, 85, 0]));
-                let _ = app.emit(
-                    "active-dpi-changed",
-                    &ActiveDpiChangedPayload {
-                        profile_id: pid,
-                        active_stage_index: next_idx,
-                    },
-                );
-            }
-            TaskbarClickAction::CyclePollingRate => {
-                let cur_hz = match conn_mode {
-                    ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => updated_prof.performance.polling_rate_wireless,
-                    ConnectionMode::Wired => updated_prof.performance.polling_rate_wired,
-                };
-                let next_hz = match cur_hz {
-                    125 => 250,
-                    250 => 500,
-                    500 => 1000,
-                    _ => 125,
-                };
-                if xclient.set_polling_rate_hz(pid, next_hz).is_err() {
-                    *xguard = None;
-                    return;
-                }
-                updated_prof.performance.polling_rate_wireless = next_hz;
-                updated_prof.performance.polling_rate_wired = next_hz;
-                if conn_mode == ConnectionMode::Wireless24G {
-                    state.remember_wireless_polling_rate(pid, next_hz);
-                }
-                let pr_title = if is_ja { "ポーリングレート" } else { "Polling Rate" };
-                osd_msg = Some((pr_title.to_string(), format!("{next_hz} Hz"), [255, 85, 0]));
-            }
-            TaskbarClickAction::ClickBattery => {}
-        }
-    } else if dev_kind
-        .map(compx_protocol::is_compx_or_bk_device_kind)
-        .unwrap_or(false)
-    {
-        let Ok(mut cguard) = state.compx_client.lock() else {
-            return;
-        };
-        if cguard.is_none() {
-            *cguard = compx_protocol::CompxHidClient::connect_with_mode(Some(conn_mode)).ok();
-        }
-        let Some(cclient) = cguard.as_ref() else {
-            return;
-        };
-        let spec = crate::mouse_specs::get_spec_for_device(&cclient.info.device_kind);
-
-        match action {
-            TaskbarClickAction::CycleMode => {
-                // CompX/BK mice do not expose Hyper / 20K FPS tracking mode switching
-                return;
-            }
-            TaskbarClickAction::CycleDpi => {
-                let cnt = updated_prof.stage_count.clamp(1, 5) as usize;
-                let next_idx = (updated_prof.active_stage_index + 1) % cnt;
-                let active_1based = (next_idx + 1) as u8;
-                if cclient.set_active_dpi_stage(next_idx).is_err() {
-                    *cguard = None;
-                    return;
-                }
-                updated_prof.active_stage_index = next_idx;
-                if let Ok(mut s) = state.shared_active_stage.lock() {
-                    *s = Some((pid, active_1based));
-                }
-                let dpi_val = updated_prof
-                    .stages
-                    .get(next_idx)
-                    .map(|s| s.x)
-                    .unwrap_or(800);
-                let dpi_title = if is_ja {
-                    format!("DPI ステージ 0{active_1based}")
-                } else {
-                    format!("DPI Stage 0{active_1based}")
-                };
-                osd_msg = Some((dpi_title, format!("{dpi_val} DPI"), [255, 85, 0]));
-                let _ = app.emit(
-                    "active-dpi-changed",
-                    &ActiveDpiChangedPayload {
-                        profile_id: pid,
-                        active_stage_index: next_idx,
-                    },
-                );
-            }
-            TaskbarClickAction::CyclePollingRate => {
-                let (rates, current_hz): (&[u16], u16) = match conn_mode {
-                    ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => (
-                        if spec.wireless_polling_rates.is_empty() {
-                            &[125, 250, 500, 1000]
-                        } else {
-                            spec.wireless_polling_rates.as_slice()
-                        },
-                        updated_prof.performance.polling_rate_wireless,
-                    ),
-                    ConnectionMode::Wired => (
-                        if spec.wired_polling_rates.is_empty() {
-                            &[125, 250, 500, 1000]
-                        } else {
-                            spec.wired_polling_rates.as_slice()
-                        },
-                        updated_prof.performance.polling_rate_wired,
-                    ),
-                };
-                let next_hz = rates
-                    .iter()
-                    .position(|&r| r == current_hz)
-                    .map(|idx| rates[(idx + 1) % rates.len()])
-                    .unwrap_or_else(|| {
-                        rates
-                            .iter()
-                            .copied()
-                            .find(|&r| r > current_hz)
-                            .unwrap_or(rates[0])
-                    });
-                if cclient.set_polling_rate_hz(next_hz).is_err() {
-                    *cguard = None;
-                    return;
-                }
-                match conn_mode {
-                    ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => {
-                        updated_prof.performance.polling_rate_wireless = next_hz;
-                        state.remember_wireless_polling_rate(pid, next_hz);
-                    }
-                    ConnectionMode::Wired => {
-                        updated_prof.performance.polling_rate_wired = next_hz;
-                    }
-                }
-                let pr_title = if is_ja { "ポーリングレート" } else { "Polling Rate" };
-                osd_msg = Some((pr_title.to_string(), format!("{next_hz} Hz"), [255, 85, 0]));
-            }
-            TaskbarClickAction::ClickBattery => {}
-        }
-    } else {
-        let Ok(mut guard) = state.client.lock() else {
-            return;
-        };
-        if guard.is_none() {
-            *guard = if let Some(kind) = dev_kind.or(active_kind_opt.as_deref()) {
-                MayaHidClient::connect_for_kind(kind, Some(conn_mode)).ok()
+    let cached_kind: Option<String> = active_kind_opt
+        .as_deref()
+        .and_then(|ak| {
+            if compx_protocol::is_compx_or_bk_device_kind(ak) {
+                state
+                    .compx_client
+                    .lock()
+                    .ok()
+                    .and_then(|g| g.is_some().then(|| ak.to_string()))
+            } else if x11_protocol::is_beken_x11_device_kind(ak) {
+                state
+                    .x11_client
+                    .lock()
+                    .ok()
+                    .and_then(|g| g.is_some().then(|| ak.to_string()))
             } else {
-                MayaHidClient::connect_with_mode(Some(conn_mode)).ok()
-            };
+                state
+                    .client
+                    .lock()
+                    .ok()
+                    .and_then(|g| g.is_some().then(|| ak.to_string()))
+            }
+        })
+        .or_else(|| {
+            state
+                .last_telemetry
+                .lock()
+                .ok()
+                .and_then(|t| t.as_ref().and_then(|x| x.device_kind.clone()))
+        });
+    let resolved_kind_str: String = match cached_kind {
+        Some(k) => k,
+        None => {
+            let (kind, _, _) =
+                commands::detect_any_connected_hardware_for_active(active_kind_opt.as_deref());
+            match kind {
+                Some(k) => k.to_string(),
+                None => return,
+            }
         }
-        let Some(client) = guard.as_ref() else {
+    };
+    let dev_kind = resolved_kind_str.as_str();
+    let is_x11 = x11_protocol::is_beken_x11_device_kind(dev_kind);
+    let is_compx = compx_protocol::is_compx_or_bk_device_kind(dev_kind);
+    let spec = crate::mouse_specs::get_spec_for_device(dev_kind);
+
+    enum PendingHidWrite {
+        Mode { hyper: bool, fps20k: bool },
+        Dpi { next_idx: usize, active_1based: u8 },
+        Polling { next_hz: u16 },
+    }
+
+    // Atomically compute next profile state & commit optimistic cache update BEFORE HID I/O
+    // so rapid clicks stay ordered and taskbar/OSD/overlay update instantaneously (<1ms).
+    let (prev_prof, updated_prof, pending_write, osd_msg) = {
+        let Ok(mut map) = state.last_synced_profiles.lock() else {
             return;
         };
-        let spec = crate::mouse_specs::get_spec_for_device(&client.info.device_kind);
-
-        match action {
+        let Some(prev_prof) = map.get(&pid).cloned() else {
+            return;
+        };
+        let mut next_prof = prev_prof.clone();
+        let (pending, osd) = match action {
             TaskbarClickAction::CycleMode => {
-                if !spec.supports_hyper_mode {
+                if is_x11 || is_compx || !spec.supports_hyper_mode {
                     return;
                 }
-                let (next_hyper, next_20k, label, rgb) = if !updated_prof.performance.hyper_mode {
-                    (true, false, if is_ja { "競技モード" } else { "Hyper Mode" }, [235, 235, 242])
-                } else if spec.supports_20k_fps && !updated_prof.performance.fps20k {
-                    (true, true, if is_ja { "20K FPS モード" } else { "20K FPS Mode" }, [255, 85, 0])
+                let (next_hyper, next_20k, label, rgb) = if !next_prof.performance.hyper_mode {
+                    (
+                        true,
+                        false,
+                        if is_ja { "競技モード" } else { "Hyper Mode" },
+                        [235, 235, 242],
+                    )
+                } else if spec.supports_20k_fps && !next_prof.performance.fps20k {
+                    (
+                        true,
+                        true,
+                        if is_ja { "20K FPS モード" } else { "20K FPS Mode" },
+                        [255, 85, 0],
+                    )
                 } else {
-                    (false, false, if is_ja { "通常モード (オフ)" } else { "Standard (Off)" }, [160, 160, 170])
+                    (
+                        false,
+                        false,
+                        if is_ja {
+                            "通常モード (オフ)"
+                        } else {
+                            "Standard (Off)"
+                        },
+                        [160, 160, 170],
+                    )
                 };
-                let ok = client.set_hyper_mode(pid, next_hyper).is_ok()
-                    && (!spec.supports_20k_fps || client.set_tracking_mode_20k(pid, next_20k).is_ok());
-                if !ok {
-                    *guard = None;
-                    return;
-                }
-                updated_prof.performance.hyper_mode = next_hyper;
-                updated_prof.performance.fps20k = next_20k;
-                let mode_title = if is_ja { "トラッキングモード" } else { "Tracking Mode" };
-                osd_msg = Some((mode_title.to_string(), label.to_string(), rgb));
+                next_prof.performance.hyper_mode = next_hyper;
+                next_prof.performance.fps20k = next_20k;
+                let mode_title = if is_ja {
+                    "トラッキングモード"
+                } else {
+                    "Tracking Mode"
+                };
+                (
+                    PendingHidWrite::Mode {
+                        hyper: next_hyper,
+                        fps20k: next_20k,
+                    },
+                    Some((mode_title.to_string(), label.to_string(), rgb)),
+                )
             }
             TaskbarClickAction::CycleDpi => {
-                let cnt = updated_prof.stage_count.clamp(1, 5) as usize;
-                let next_idx = (updated_prof.active_stage_index + 1) % cnt;
+                let cnt = next_prof.stage_count.clamp(1, 5) as usize;
+                let next_idx = (next_prof.active_stage_index + 1) % cnt;
                 let active_1based = (next_idx + 1) as u8;
-                if client.set_active_dpi_stage(pid, active_1based).is_err() {
-                    *guard = None;
-                    return;
-                }
-                updated_prof.active_stage_index = next_idx;
-                if let Ok(mut s) = state.shared_active_stage.lock() {
-                    *s = Some((pid, active_1based));
-                }
-                let dpi_val = updated_prof
-                    .stages
-                    .get(next_idx)
-                    .map(|s| s.x)
-                    .unwrap_or(800);
+                next_prof.active_stage_index = next_idx;
+                let dpi_val = next_prof.stages.get(next_idx).map(|s| s.x).unwrap_or(800);
                 let dpi_title = if is_ja {
                     format!("DPI ステージ 0{active_1based}")
                 } else {
                     format!("DPI Stage 0{active_1based}")
                 };
-                osd_msg = Some((dpi_title, format!("{dpi_val} DPI"), [255, 85, 0]));
-                let _ = app.emit(
-                    "active-dpi-changed",
-                    &ActiveDpiChangedPayload {
-                        profile_id: pid,
-                        active_stage_index: next_idx,
+                (
+                    PendingHidWrite::Dpi {
+                        next_idx,
+                        active_1based,
                     },
-                );
+                    Some((dpi_title, format!("{dpi_val} DPI"), [255, 85, 0])),
+                )
             }
             TaskbarClickAction::CyclePollingRate => {
-                let (rates, current_hz): (&[u16], u16) = match conn_mode {
-                    ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => (
-                        if spec.wireless_polling_rates.is_empty() {
-                            &[125, 250, 500, 1000, 2000, 4000, 8000]
-                        } else {
-                            spec.wireless_polling_rates.as_slice()
-                        },
-                        updated_prof.performance.polling_rate_wireless,
-                    ),
-                    ConnectionMode::Wired => (
-                        if spec.wired_polling_rates.is_empty() {
-                            &[125, 250, 500, 1000]
-                        } else {
-                            spec.wired_polling_rates.as_slice()
-                        },
-                        updated_prof.performance.polling_rate_wired,
-                    ),
+                let (rates, current_hz): (&[u16], u16) = if is_x11 {
+                    let cur = match conn_mode {
+                        ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => {
+                            next_prof.performance.polling_rate_wireless
+                        }
+                        ConnectionMode::Wired => next_prof.performance.polling_rate_wired,
+                    };
+                    (&[125, 250, 500, 1000], cur)
+                } else {
+                    match conn_mode {
+                        ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => (
+                            if spec.wireless_polling_rates.is_empty() {
+                                if is_compx {
+                                    &[125, 250, 500, 1000]
+                                } else {
+                                    &[125, 250, 500, 1000, 2000, 4000, 8000]
+                                }
+                            } else {
+                                spec.wireless_polling_rates.as_slice()
+                            },
+                            next_prof.performance.polling_rate_wireless,
+                        ),
+                        ConnectionMode::Wired => (
+                            if spec.wired_polling_rates.is_empty() {
+                                &[125, 250, 500, 1000]
+                            } else {
+                                spec.wired_polling_rates.as_slice()
+                            },
+                            next_prof.performance.polling_rate_wired,
+                        ),
+                    }
                 };
                 let next_hz = rates
                     .iter()
@@ -2494,29 +2382,64 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
                             .find(|&r| r > current_hz)
                             .unwrap_or(rates[0])
                     });
-                if client.set_polling_rate_hz(pid, next_hz).is_err() {
-                    *guard = None;
-                    return;
-                }
-                if conn_mode == ConnectionMode::Wireless24G {
-                    updated_prof.performance.polling_rate_wireless = next_hz;
-                    state.remember_wireless_polling_rate(pid, next_hz);
+                if is_x11 {
+                    next_prof.performance.polling_rate_wireless = next_hz;
+                    next_prof.performance.polling_rate_wired = next_hz;
                 } else {
-                    updated_prof.performance.polling_rate_wired = next_hz;
+                    match conn_mode {
+                        ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => {
+                            next_prof.performance.polling_rate_wireless = next_hz;
+                        }
+                        ConnectionMode::Wired => {
+                            next_prof.performance.polling_rate_wired = next_hz;
+                        }
+                    }
                 }
-                let pr_title = if is_ja { "ポーリングレート" } else { "Polling Rate" };
-                osd_msg = Some((pr_title.to_string(), format!("{next_hz} Hz"), [255, 85, 0]));
+                let pr_title = if is_ja {
+                    "ポーリングレート"
+                } else {
+                    "Polling Rate"
+                };
+                (
+                    PendingHidWrite::Polling { next_hz },
+                    Some((pr_title.to_string(), format!("{next_hz} Hz"), [255, 85, 0])),
+                )
             }
-            TaskbarClickAction::ClickBattery => {}
+            TaskbarClickAction::ClickBattery => return,
+        };
+        map.insert(pid, next_prof.clone());
+        (prev_prof, next_prof, pending, osd)
+    };
+
+    // Optimistically update shared state, taskbar strip, OSD, overlay, and main window immediately.
+    state.mark_user_write();
+    match pending_write {
+        PendingHidWrite::Dpi {
+            next_idx,
+            active_1based,
+        } => {
+            if let Ok(mut s) = state.shared_active_stage.lock() {
+                *s = Some((pid, active_1based));
+            }
+            let _ = app.emit(
+                "active-dpi-changed",
+                &ActiveDpiChangedPayload {
+                    profile_id: pid,
+                    active_stage_index: next_idx,
+                },
+            );
         }
+        PendingHidWrite::Polling { next_hz } => {
+            if conn_mode == ConnectionMode::Wireless24G
+                || (is_compx && conn_mode == ConnectionMode::Bluetooth)
+            {
+                state.remember_wireless_polling_rate(pid, next_hz);
+            }
+        }
+        PendingHidWrite::Mode { .. } => {}
     }
 
     bms::sync_active_profile_to_bms(&updated_prof, conn_mode);
-    if let Ok(mut map) = state.last_synced_profiles.lock() {
-        map.insert(pid, updated_prof.clone());
-    }
-    state.mark_user_write();
-
     if let Some((title, val, rgb)) = osd_msg {
         osd_overlay::show_osd(osd_enabled, &title, &val, rgb);
     }
@@ -2540,8 +2463,112 @@ fn handle_taskbar_click(app: &tauri::AppHandle, action: TaskbarClickAction) {
         }
         let _ = app.emit("telemetry-updated", &updated_tel);
     }
-
     let _ = app.emit("profile-updated", &updated_prof);
+
+    // Perform the actual HID write immediately after UI/taskbar feedback.
+    let write_ok = if is_x11 {
+        if let Ok(mut xguard) = state.x11_client.lock() {
+            if xguard.is_none() {
+                *xguard = x11_protocol::X11HidClient::connect_with_mode(Some(conn_mode)).ok();
+            }
+            if let Some(xclient) = xguard.as_ref() {
+                let res = match pending_write {
+                    PendingHidWrite::Dpi { .. } => xclient.set_dpi_profile(&updated_prof),
+                    PendingHidWrite::Polling { next_hz } => xclient.set_polling_rate_hz(pid, next_hz),
+                    PendingHidWrite::Mode { .. } => Ok(()),
+                };
+                if res.is_err() {
+                    *xguard = None;
+                }
+                res.is_ok()
+            } else {
+                false
+            }
+        } else {
+            false
+        }
+    } else if is_compx {
+        if let Ok(mut cguard) = state.compx_client.lock() {
+            if cguard.is_none() {
+                *cguard = compx_protocol::CompxHidClient::connect_with_mode(Some(conn_mode)).ok();
+            }
+            if let Some(cclient) = cguard.as_ref() {
+                let res = match pending_write {
+                    PendingHidWrite::Dpi { next_idx, .. } => cclient.set_active_dpi_stage(next_idx),
+                    PendingHidWrite::Polling { next_hz } => cclient.set_polling_rate_hz(next_hz),
+                    PendingHidWrite::Mode { .. } => Ok(()),
+                };
+                if res.is_err() {
+                    *cguard = None;
+                }
+                res.is_ok()
+            } else {
+                false
+            }
+        } else {
+            false
+        }
+    } else if let Ok(mut guard) = state.client.lock() {
+        if guard.is_none() {
+            *guard = MayaHidClient::connect_for_kind(dev_kind, Some(conn_mode))
+                .or_else(|_| MayaHidClient::connect_with_mode(Some(conn_mode)))
+                .ok();
+        }
+        if let Some(client) = guard.as_ref() {
+            let res = match pending_write {
+                PendingHidWrite::Mode { hyper, fps20k } => {
+                    let ok = client.set_hyper_mode(pid, hyper).is_ok()
+                        && (!spec.supports_20k_fps
+                            || client.set_tracking_mode_20k(pid, fps20k).is_ok());
+                    if ok {
+                        Ok(())
+                    } else {
+                        Err("failed to write tracking mode".to_string())
+                    }
+                }
+                PendingHidWrite::Dpi { active_1based, .. } => {
+                    client.set_active_dpi_stage(pid, active_1based)
+                }
+                PendingHidWrite::Polling { next_hz } => client.set_polling_rate_hz(pid, next_hz),
+            };
+            if res.is_err() {
+                *guard = None;
+            }
+            res.is_ok()
+        } else {
+            false
+        }
+    } else {
+        false
+    };
+
+    state.mark_user_write();
+
+    // Roll back optimistic state only if HID write failed and no newer click has superseded it.
+    if !write_ok {
+        let rolled_back = if let Ok(mut map) = state.last_synced_profiles.lock() {
+            if map.get(&pid) == Some(&updated_prof) {
+                map.insert(pid, prev_prof.clone());
+                true
+            } else {
+                false
+            }
+        } else {
+            false
+        };
+        if rolled_back {
+            bms::sync_active_profile_to_bms(&prev_prof, conn_mode);
+            if let Ok(mut s) = state.shared_active_stage.lock() {
+                *s = Some((pid, (prev_prof.active_stage_index + 1) as u8));
+            }
+            let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+            let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
+            if let Some(s) = settings_snap {
+                refresh_tray_appearance(app, &s, tel_opt.as_ref());
+            }
+            let _ = app.emit("profile-updated", &prev_prof);
+        }
+    }
 }
 
 #[cfg(test)]

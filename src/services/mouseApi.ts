@@ -135,7 +135,7 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.9.13';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.9.14';
 
 export interface AppUpdateInfo {
   available: boolean;
@@ -704,7 +704,7 @@ export function getInitialHubState(): MouseHubState {
       dongleFwVersion: 'v1.19.02 (8K ドングル)',
       telemetryOptIn: true,
       startupBehavior: 'last_active',
-      collectionGrayOffline: true,
+      collectionGrayOffline: false,
       collectionHideOffline: false,
       collectionGalleryMode: false,
       overlay: getDefaultOverlayConfig(),
@@ -1144,7 +1144,7 @@ export const mouseApi = {
                   : (defaults.settings.startupBehavior ?? 'last_active'),
               collectionGrayOffline: boolOrDefault(
                 parsed.settings?.collectionGrayOffline,
-                defaults.settings.collectionGrayOffline ?? true
+                defaults.settings.collectionGrayOffline ?? false
               ),
               collectionHideOffline: boolOrDefault(
                 parsed.settings?.collectionHideOffline,

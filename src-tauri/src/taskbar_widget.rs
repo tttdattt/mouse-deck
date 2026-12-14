@@ -1,9 +1,8 @@
 use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::thread;
-use std::time::Duration;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TaskbarClickAction {
@@ -71,6 +70,7 @@ static HOVER_HANDLER: OnceLock<Box<dyn Fn(TaskbarHoverEvent) + Send + Sync>> = O
 static BATTERY_HOVERING: AtomicBool = AtomicBool::new(false);
 static CLICK_THROUGH: AtomicBool = AtomicBool::new(false);
 static WIDGET_STARTED: AtomicBool = AtomicBool::new(false);
+static WIDGET_HWND: AtomicIsize = AtomicIsize::new(0);
 
 fn state() -> &'static Mutex<WidgetData> {
     WIDGET_DATA.get_or_init(|| Mutex::new(WidgetData::default()))
@@ -101,6 +101,12 @@ pub fn update_widget_full(data: WidgetData) {
     }
     if let Ok(mut guard) = state().lock() {
         *guard = data;
+    }
+    let hwnd = WIDGET_HWND.load(Ordering::Acquire);
+    if hwnd != 0 {
+        unsafe {
+            let _ = PostMessageW(hwnd, WM_APP_REFRESH, 0, 0);
+        }
     }
 }
 
@@ -235,7 +241,9 @@ const WM_MOUSEACTIVATE: u32 = 0x0021;
 const WM_MOUSEMOVE: u32 = 0x0200;
 const WM_LBUTTONUP: u32 = 0x0202;
 const WM_MOUSELEAVE: u32 = 0x02A3;
+const WM_APP_REFRESH: u32 = 0x8001;
 const TME_LEAVE: u32 = 0x0000_0002;
+const QS_ALLINPUT: u32 = 0x04FF;
 
 #[link(name = "user32")]
 unsafe extern "system" {
@@ -266,6 +274,14 @@ unsafe extern "system" {
     ) -> i32;
     fn TranslateMessage(lp_msg: *const MSG) -> i32;
     fn DispatchMessageW(lp_msg: *const MSG) -> LRESULT;
+    fn PostMessageW(h_wnd: HWND, msg: u32, w_param: WPARAM, l_param: LPARAM) -> i32;
+    fn MsgWaitForMultipleObjects(
+        n_count: u32,
+        p_handles: *const isize,
+        b_wait_all: i32,
+        dw_milliseconds: u32,
+        dw_wake_mask: u32,
+    ) -> u32;
     fn FindWindowW(lp_class_name: *const u16, lp_window_name: *const u16) -> HWND;
     fn FindWindowExW(
         h_wnd_parent: HWND,
@@ -430,6 +446,7 @@ extern "system" fn wnd_proc(hwnd: HWND, msg: u32, w_param: WPARAM, l_param: LPAR
             }
             0
         }
+        WM_APP_REFRESH => 0,
         _ => unsafe { DefWindowProcW(hwnd, msg, w_param, l_param) },
     }
 }
@@ -995,6 +1012,7 @@ fn run_widget_loop() {
                     || data.click_through != last_click_through)
             {
                 clear_battery_hover();
+                WIDGET_HWND.store(0, Ordering::Release);
                 DestroyWindow(hwnd);
                 hwnd = 0;
                 attached_taskbar = 0;
@@ -1024,6 +1042,7 @@ fn run_widget_loop() {
                     h_instance,
                     0,
                 );
+                WIDGET_HWND.store(hwnd, Ordering::Release);
                 attached_taskbar = hwnd_tray;
                 last_click_through = data.click_through;
                 is_shown = false;
@@ -1081,7 +1100,7 @@ fn run_widget_loop() {
                 }
             }
 
-            thread::sleep(Duration::from_millis(80));
+            MsgWaitForMultipleObjects(0, std::ptr::null(), 0, 80, QS_ALLINPUT);
         }
     }
 }

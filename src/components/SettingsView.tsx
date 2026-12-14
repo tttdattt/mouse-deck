@@ -390,7 +390,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const connectedMouseName =
     telemetry.deviceName?.trim() || deviceSpec?.displayName || 'MOUSE DECK';
   const currentStartupBehavior: StartupBehavior = settings.startupBehavior ?? 'last_active';
-  const collectionGrayOfflineEnabled = settings.collectionGrayOffline !== false;
+  const collectionGrayOfflineEnabled = Boolean(settings.collectionGrayOffline);
   const collectionHideOfflineEnabled = settings.collectionHideOffline === true;
   const collectionGalleryModeEnabled = settings.collectionGalleryMode === true;
 

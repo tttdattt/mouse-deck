@@ -1643,6 +1643,11 @@ pub async fn sync_profile_to_device(
         }
         crate::bms::sync_active_profile_to_bms(&profile, conn_mode);
         state.mark_user_write();
+        let settings_snap = state.settings.lock().ok().map(|s| s.clone());
+        if let Some(s) = settings_snap {
+            let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
+            crate::tray_ui::refresh_tray_appearance(&app, &s, tel_opt.as_ref());
+        }
         let _ = app.emit("profile-updated", &profile);
         return Ok(SyncResult {
             ok: true,

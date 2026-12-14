@@ -68,52 +68,6 @@ pub fn refresh_tray_appearance(
         ("Battery: Checking...".to_string(), "MOUSE DECK".to_string())
     };
 
-    if let Some(handles) = app.try_state::<TrayMenuHandles>() {
-        let _ = handles.show_item.set_text(if is_ja {
-            "MOUSE DECK を開く"
-        } else {
-            "Open MOUSE DECK"
-        });
-        let _ = handles.battery_item.set_text(&battery_label);
-        let _ = handles.tray_battery_icon_item.set_text(if is_ja {
-            "トレイアイコンに残量表示"
-        } else {
-            "Show Battery in Tray Icon"
-        });
-        let _ = handles.low_battery_notify_item.set_text(if is_ja {
-            "低バッテリー通知"
-        } else {
-            "Low Battery Alert"
-        });
-        let _ = handles.full_battery_notify_item.set_text(if is_ja {
-            "充電完了通知"
-        } else {
-            "Full Charge Alert"
-        });
-        let _ = handles.tray_resident_mode_item.set_text(if is_ja {
-            "タスクトレイ常駐モード"
-        } else {
-            "Keep Running in Tray"
-        });
-        let _ = handles.quit_item.set_text(if is_ja { "終了" } else { "Quit" });
-        let _ = handles
-            .tray_battery_icon_item
-            .set_checked(settings.tray_battery_icon);
-        let _ = handles
-            .low_battery_notify_item
-            .set_checked(settings.low_battery_notify);
-        let _ = handles
-            .full_battery_notify_item
-            .set_checked(settings.full_battery_notify);
-        let _ = handles
-            .tray_resident_mode_item
-            .set_checked(settings.tray_resident_mode);
-    }
-
-    if let Some(tray) = app.tray_by_id("main-tray") {
-        let _ = tray.set_tooltip(Some(&tooltip));
-    }
-
     let conn_mode = telemetry
         .map(|t| t.connection_mode)
         .unwrap_or(ConnectionMode::Wireless24G);
@@ -164,6 +118,8 @@ pub fn refresh_tray_appearance(
         (false, false, 800, 1000)
     };
 
+    // Update the taskbar strip FIRST so clicks/setting changes paint immediately (<1ms)
+    // before Win32 tray menu / tooltip IPC calls.
     taskbar_widget::update_widget_full(WidgetData {
         visible: (settings.tray_battery_icon
             || settings.taskbar_show_battery
@@ -183,4 +139,50 @@ pub fn refresh_tray_appearance(
         active_dpi,
         polling_hz,
     });
+
+    if let Some(handles) = app.try_state::<TrayMenuHandles>() {
+        let _ = handles.show_item.set_text(if is_ja {
+            "MOUSE DECK を開く"
+        } else {
+            "Open MOUSE DECK"
+        });
+        let _ = handles.battery_item.set_text(&battery_label);
+        let _ = handles.tray_battery_icon_item.set_text(if is_ja {
+            "トレイアイコンに残量表示"
+        } else {
+            "Show Battery in Tray Icon"
+        });
+        let _ = handles.low_battery_notify_item.set_text(if is_ja {
+            "低バッテリー通知"
+        } else {
+            "Low Battery Alert"
+        });
+        let _ = handles.full_battery_notify_item.set_text(if is_ja {
+            "充電完了通知"
+        } else {
+            "Full Charge Alert"
+        });
+        let _ = handles.tray_resident_mode_item.set_text(if is_ja {
+            "タスクトレイ常駐モード"
+        } else {
+            "Keep Running in Tray"
+        });
+        let _ = handles.quit_item.set_text(if is_ja { "終了" } else { "Quit" });
+        let _ = handles
+            .tray_battery_icon_item
+            .set_checked(settings.tray_battery_icon);
+        let _ = handles
+            .low_battery_notify_item
+            .set_checked(settings.low_battery_notify);
+        let _ = handles
+            .full_battery_notify_item
+            .set_checked(settings.full_battery_notify);
+        let _ = handles
+            .tray_resident_mode_item
+            .set_checked(settings.tray_resident_mode);
+    }
+
+    if let Some(tray) = app.tray_by_id("main-tray") {
+        let _ = tray.set_tooltip(Some(&tooltip));
+    }
 }

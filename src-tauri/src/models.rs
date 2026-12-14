@@ -407,7 +407,7 @@ pub struct DeviceSettings {
     pub language: String,
     #[serde(default = "default_startup_behavior")]
     pub startup_behavior: String,
-    #[serde(default = "default_true")]
+    #[serde(default)]
     pub collection_gray_offline: bool,
     #[serde(default)]
     pub collection_hide_offline: bool,
@@ -442,7 +442,7 @@ impl Default for DeviceSettings {
             previous_anon_id: None,
             language: default_language(),
             startup_behavior: default_startup_behavior(),
-            collection_gray_offline: true,
+            collection_gray_offline: false,
             collection_hide_offline: false,
             collection_gallery_mode: false,
             overlay: Some(OverlayConfig::default()),

@@ -474,7 +474,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
     };
   }, []);
 
-  const grayOffline = settings.collectionGrayOffline !== false;
+  const grayOffline = Boolean(settings.collectionGrayOffline);
   const hideOffline = settings.collectionHideOffline === true;
   const galleryMode = settings.collectionGalleryMode === true;
 
