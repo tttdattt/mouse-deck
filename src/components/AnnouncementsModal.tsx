@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Bell, ExternalLink, Pin, X } from 'lucide-react';
+import { Bell, ChevronDown, ExternalLink, Pin, X } from 'lucide-react';
 import { AnnouncementCategory, AnnouncementItem } from '../types/mouse';
 import { mouseApi } from '../services/mouseApi';
 import { useI18n } from '../i18n';
@@ -20,6 +20,22 @@ const FILTER_OPTIONS: AnnouncementFilter[] = [
 export function isSafeHttpUrl(url: string | null | undefined): url is string {
   if (!url || typeof url !== 'string') return false;
   return /^https?:\/\//i.test(url.trim());
+}
+
+export function formatAnnouncementDate(raw: string | null | undefined): string {
+  if (!raw || typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const isoDatePrefix = trimmed.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (isoDatePrefix) return isoDatePrefix[1];
+  const parsed = new Date(trimmed);
+  if (!Number.isNaN(parsed.getTime())) {
+    const y = parsed.getFullYear();
+    const m = String(parsed.getMonth() + 1).padStart(2, '0');
+    const d = String(parsed.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  return trimmed;
 }
 
 export function getAnnouncementCategoryStyle(category: AnnouncementCategory): string {
@@ -126,9 +142,13 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
 }) => {
   const { lang, t } = useI18n();
   const [activeCategory, setActiveCategory] = useState<AnnouncementFilter>('all');
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setExpandedIds({});
+      return;
+    }
     onMarkAllRead?.();
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -138,6 +158,18 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose, onMarkAllRead]);
+
+  const handleSelectCategory = (cat: AnnouncementFilter) => {
+    setActiveCategory(cat);
+    setExpandedIds({});
+  };
+
+  const toggleItem = (id: string) => {
+    setExpandedIds((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
 
   const sortedItems = useMemo(() => sortAnnouncements(items), [items]);
   const filteredItems = useMemo(
@@ -170,7 +202,7 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[620px] max-h-[82vh] flex flex-col bg-[#18181B] border border-white/[0.12] overflow-hidden"
+            className="w-full max-w-[660px] max-h-[82vh] flex flex-col bg-[#18181B] border border-white/[0.12] overflow-hidden"
           >
             <div className="h-[2px] w-full bg-[#FF5500] shrink-0" aria-hidden="true" />
 
@@ -206,7 +238,7 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                     key={cat}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => setActiveCategory(cat)}
+                    onClick={() => handleSelectCategory(cat)}
                     className={`px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                       active
                         ? 'border-[#FF5500] bg-[#FF5500]/15 text-[#F4F4F6]'
@@ -219,7 +251,7 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
               })}
             </div>
 
-            {/* Body */}
+            {/* Compact Accordion List */}
             <div className="flex-1 overflow-y-auto subtle-scrollbar divide-y divide-white/[0.07]">
               {filteredItems.length === 0 ? (
                 <div className="py-12 px-6 text-center text-xs text-[#8E8E96]">
@@ -229,47 +261,89 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                 filteredItems.map((item) => {
                   const title = lang === 'ja' ? item.titleJa : item.titleEn;
                   const body = lang === 'ja' ? item.bodyJa : item.bodyEn;
+                  const dateLabel = formatAnnouncementDate(item.publishedAt);
+                  const isOpen = Boolean(expandedIds[item.id]);
+                  const hasLink = isSafeHttpUrl(item.linkUrl);
+
                   return (
-                    <article key={item.id} className="px-6 py-5 space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
+                    <article key={item.id} className="bg-transparent">
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => toggleItem(item.id)}
+                        className="group w-full px-6 py-3.5 text-left flex items-center justify-between gap-3 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:bg-white/[0.04] transition-colors duration-150 cursor-pointer"
+                      >
+                        <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-2.5 gap-y-1.5 min-w-0 flex-1">
                           <span
-                            className={`inline-flex items-center px-2 py-0.5 border text-[10px] font-mono uppercase tracking-[0.06em] ${getAnnouncementCategoryStyle(
+                            className={`inline-flex items-center px-2 py-0.5 border text-[10px] font-mono tracking-[0.04em] shrink-0 whitespace-nowrap ${getAnnouncementCategoryStyle(
                               item.category
                             )}`}
                           >
                             {t.announcements.categories[item.category]}
                           </span>
+
+                          {dateLabel && (
+                            <time className="font-mono tabular-nums text-[11px] text-[#71717A] shrink-0 whitespace-nowrap">
+                              {dateLabel}
+                            </time>
+                          )}
+
                           {item.pinned && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#FF5500]">
-                              <Pin className="w-3 h-3 shrink-0" strokeWidth={1.75} />
-                              <span>{t.announcements.pinnedLabel}</span>
+                            <span
+                              title={t.announcements.pinnedLabel}
+                              aria-label={t.announcements.pinnedLabel}
+                              className="inline-flex items-center text-[#FF5500] shrink-0"
+                            >
+                              <Pin className="w-3 h-3" strokeWidth={1.85} />
                             </span>
                           )}
+
+                          <span className="text-[13px] sm:text-sm font-medium text-[#F4F4F6] group-hover:text-white leading-snug min-w-0 basis-full sm:basis-auto sm:flex-1 break-words">
+                            {title}
+                          </span>
                         </div>
-                        <time className="font-mono tabular-nums text-[11px] text-[#71717A]">
-                          {item.publishedAt}
-                        </time>
-                      </div>
 
-                      <h4 className="text-sm font-semibold text-[#F4F4F6] leading-snug">{title}</h4>
-                      <p className="text-xs text-[#A1A1AA] leading-relaxed whitespace-pre-line">
-                        {body}
-                      </p>
+                        <ChevronDown
+                          className={`w-4 h-4 text-[#71717A] group-hover:text-[#D4D4D8] shrink-0 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180 text-[#F4F4F6]' : ''
+                          }`}
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                      </button>
 
-                      {isSafeHttpUrl(item.linkUrl) && (
-                        <div className="pt-1">
-                          <a
-                            href={item.linkUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FF5500] hover:underline underline-offset-4"
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
+                          <motion.div
+                            key={`modal-announcement-body-${item.id}`}
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                            className="overflow-hidden"
                           >
-                            <span>{t.announcements.openLink}</span>
-                            <ExternalLink className="w-3 h-3 shrink-0" strokeWidth={1.75} />
-                          </a>
-                        </div>
-                      )}
+                            <div className="px-6 pb-4 pt-1 space-y-3 border-t border-white/[0.04] bg-white/[0.015]">
+                              <p className="text-xs text-[#A1A1AA] leading-relaxed whitespace-pre-line">
+                                {body}
+                              </p>
+
+                              {hasLink && (
+                                <div>
+                                  <a
+                                    href={item.linkUrl!}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FF5500] hover:underline underline-offset-4"
+                                  >
+                                    <span>{t.announcements.openLink}</span>
+                                    <ExternalLink className="w-3 h-3 shrink-0" strokeWidth={1.75} />
+                                  </a>
+                                </div>
+                              )}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </article>
                   );
                 })
