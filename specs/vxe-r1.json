@@ -35,7 +35,10 @@
   ],
   "supportsBluetooth": true,
   "bluetoothVersion": "5.0",
-  "bluetoothDeviceNames": [],
+  "bluetoothDeviceNames": [
+    "VXE R1",
+    "VXE Dragonfly R1"
+  ],
   "includedDongle": "1K Nano Dongle (2K Supported)",
   "cable": "Paracord USB-C to USB-A",
   "releaseYear": 2023,
@@ -113,5 +116,23 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK / VXE Official atk.store & vxe.com)",
-  "notes": "VXE Dragonfly R1 standard edition (PAW3395, Tri-Mode)."
+  "notes": "VXE Dragonfly R1 standard edition (PAW3395, Tri-Mode).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF58F"
+    ],
+    "wireless": [
+      "0xF58E",
+      "0xF590"
+    ]
+  },
+  "usbProductNameHints": [
+    "vxe r1",
+    "dragonfly r1",
+    "r1",
+    "VXE Dragonfly R1",
+    "Dragonfly R1"
+  ]
 }

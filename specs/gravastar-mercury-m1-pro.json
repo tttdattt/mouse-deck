@@ -113,5 +113,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (GravaStar Official gravastar.com / gravastar.jp & GS HUB: 146h 2.4G 1K / 200h BT)",
-  "notes": "2024 magnesium alloy hollowed-out exoskeleton wireless gaming mouse (VID 0x3554 / 1K 0xF548 / 4K shared 0xF54B) with PixArt PAW3395, Nordic nRF52833, GLOWSYNC RGB, and tri-mode connectivity (Wired + 2.4GHz + BT 5.1). Battle-Worn Silver Mist ships with 4K dongle included."
+  "notes": "2024 magnesium alloy hollowed-out exoskeleton wireless gaming mouse (VID 0x3554 / 1K 0xF548 / 4K shared 0xF54B) with PixArt PAW3395, Nordic nRF52833, GLOWSYNC RGB, and tri-mode connectivity (Wired + 2.4GHz + BT 5.1). Battle-Worn Silver Mist ships with 4K dongle included.",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF549"
+    ],
+    "wireless": [
+      "0xF548",
+      "0xF54B"
+    ]
+  },
+  "usbProductNameHints": [
+    "GravaStar Mercury M1 Pro",
+    "Mercury M1 Pro"
+  ]
 }

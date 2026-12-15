@@ -121,5 +121,20 @@
     "2": "Warrior Black",
     "3": "Warrior White"
   },
-  "imageUrl": "/mouse-images/lamzu-tachi.webp"
+  "imageUrl": "/mouse-images/lamzu-tachi.webp",
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0x0005"
+    ],
+    "wireless": [
+      "0x000C",
+      "0x000B"
+    ]
+  },
+  "usbProductNameHints": [
+    "LAMZU TACHI",
+    "TACHI"
+  ]
 }

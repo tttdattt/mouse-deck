@@ -113,5 +113,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "2026 tri-mode (Wired/2.4G/BT) egg-shape flagship (JP: G304 X SUPERLIGHT). HERO 44K, 59g (JP/AU)/60g (US)/61g (EU), 500 mAh / 130h+ (2min fast charge = 3.5h), translucent front LIGHTSYNC RGB island. Distinct hardware from G304 X LIGHTSPEED."
+  "notes": "2026 tri-mode (Wired/2.4G/BT) egg-shape flagship (JP: G304 X SUPERLIGHT). HERO 44K, 59g (JP/AU)/60g (US)/61g (EU), 500 mAh / 130h+ (2min fast charge = 3.5h), translucent front LIGHTSYNC RGB island. Distinct hardware from G304 X LIGHTSPEED.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC09B"
+    ],
+    "wireless": [
+      "0xC547"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G305 X SUPERLIGHT",
+    "G305 X SUPERLIGHT"
+  ]
 }

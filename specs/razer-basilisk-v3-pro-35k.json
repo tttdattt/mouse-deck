@@ -119,5 +119,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "35K Gen-2 refresh of Basilisk V3 Pro (112g, 140h 2.4GHz / 210h BT, 13-zone Chroma RGB underglow, Smart-Reel HyperScroll, wireless charging compatible)."
+  "notes": "35K Gen-2 refresh of Basilisk V3 Pro (112g, 140h 2.4GHz / 210h BT, 13-zone Chroma RGB underglow, Smart-Reel HyperScroll, wireless charging compatible).",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00CC"
+    ],
+    "wireless": [
+      "0x00CD"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Basilisk V3 Pro 35K",
+    "Basilisk V3 Pro 35K"
+  ]
 }

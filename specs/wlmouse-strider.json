@@ -117,5 +117,19 @@
   "bluetoothVersion": null,
   "bluetoothDeviceNames": [],
   "includedDongle": "8K Dongle + 1K Nano Dongle",
-  "releaseYear": 2025
+  "releaseYear": 2025,
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0xA873"
+    ],
+    "wireless": [
+      "0xA872"
+    ]
+  },
+  "usbProductNameHints": [
+    "WLMOUSE Strider",
+    "Strider"
+  ]
 }

@@ -132,5 +132,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK GEAR Official atk.store & ATK HUB)",
-  "notes": "ATK Blazing Sky F1 V3 Ultimate+ (VID 0x373B / PID 0x12A9, 0x12FA)."
+  "notes": "ATK Blazing Sky F1 V3 Ultimate+ (VID 0x373B / PID 0x12A9, 0x12FA).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0x12A9"
+    ],
+    "wireless": [
+      "0x12FA"
+    ]
+  },
+  "usbProductNameHints": [
+    "ATK Blazing Sky F1 V3 Ultimate+",
+    "Blazing Sky F1 V3 Ultimate+"
+  ]
 }

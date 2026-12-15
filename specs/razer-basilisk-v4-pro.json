@@ -122,5 +122,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "2026 flagship multi-button ergonomic mouse (~100g, 12g lighter than V3 Pro), 14 programmable controls, Focus Pro 50K Gen-3, HyperScroll Tilt Wheel Gen-2, True 8K tri-mode."
+  "notes": "2026 flagship multi-button ergonomic mouse (~100g, 12g lighter than V3 Pro), 14 programmable controls, Focus Pro 50K Gen-3, HyperScroll Tilt Wheel Gen-2, True 8K tri-mode.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00A5"
+    ],
+    "wireless": [
+      "0x00A6"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Basilisk V4 Pro",
+    "Basilisk V4 Pro"
+  ]
 }

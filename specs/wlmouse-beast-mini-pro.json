@@ -117,5 +117,19 @@
   "bluetoothVersion": null,
   "bluetoothDeviceNames": [],
   "includedDongle": "8K Dongle + 1K Nano Dongle",
-  "releaseYear": 2025
+  "releaseYear": 2025,
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0xA869"
+    ],
+    "wireless": [
+      "0xA868"
+    ]
+  },
+  "usbProductNameHints": [
+    "WLMOUSE Beast X Mini Pro",
+    "Beast X Mini Pro"
+  ]
 }

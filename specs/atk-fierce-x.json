@@ -132,5 +132,26 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK GEAR Official atk.store & ATK HUB)",
-  "notes": "ATK FIERCE X Lightweight Magnesium Alloy (VID 0x373B / 8K 0x101B)."
+  "notes": "ATK FIERCE X Lightweight Magnesium Alloy (VID 0x373B / 8K 0x101B).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0x101B"
+    ],
+    "wireless": [
+      "0x10F0",
+      "0x1148",
+      "0x2151",
+      "0x10F1",
+      "0x1178",
+      "0x1196",
+      "0x1283",
+      "0x2152"
+    ]
+  },
+  "usbProductNameHints": [
+    "ATK FIERCE X",
+    "FIERCE X"
+  ]
 }

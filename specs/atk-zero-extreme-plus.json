@@ -132,5 +132,26 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK GEAR Official atk.store & ATK HUB)",
-  "notes": "ATK Blazing Sky ZERO Extreme+ (VID 0x373B / PID 0x1289)."
+  "notes": "ATK Blazing Sky ZERO Extreme+ (VID 0x373B / PID 0x1289).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0x1289"
+    ],
+    "wireless": [
+      "0x10F0",
+      "0x1148",
+      "0x2151",
+      "0x10F1",
+      "0x1178",
+      "0x1196",
+      "0x1283",
+      "0x2152"
+    ]
+  },
+  "usbProductNameHints": [
+    "ATK Blazing Sky ZERO Extreme+",
+    "Blazing Sky ZERO Extreme+"
+  ]
 }

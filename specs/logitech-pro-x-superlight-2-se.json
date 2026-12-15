@@ -115,5 +115,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Value SE variant of PRO X SUPERLIGHT 2 with 1K receiver included (supports 8K with optional PRO LIGHTSPEED receiver), 88h battery, omits grip tape & PTFE puck."
+  "notes": "Value SE variant of PRO X SUPERLIGHT 2 with 1K receiver included (supports 8K with optional PRO LIGHTSPEED receiver), 88h battery, omits grip tape & PTFE puck.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC09B"
+    ],
+    "wireless": [
+      "0xC547"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G PRO X SUPERLIGHT 2 SE",
+    "G PRO X SUPERLIGHT 2 SE"
+  ]
 }

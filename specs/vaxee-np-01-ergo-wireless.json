@@ -115,5 +115,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "VAXEE Official Specs (Gen 3 Wireless (8K CoreLink))",
-  "notes": "2026 Gen 3 full right-handed ergonomic NP-01 with Core1 (custom PAW3955), PixArt PAR2863FJ MCU, CoreLink 8000Hz wired/wireless, and cylindrical 8K receiver with Cus/DPI/Hz buttons. Released 2026-07-17."
+  "notes": "2026 Gen 3 full right-handed ergonomic NP-01 with Core1 (custom PAW3955), PixArt PAR2863FJ MCU, CoreLink 8000Hz wired/wireless, and cylindrical 8K receiver with Cus/DPI/Hz buttons. Released 2026-07-17.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x1012"
+    ],
+    "wireless": [
+      "0x2001"
+    ]
+  },
+  "usbProductNameHints": [
+    "VAXEE NP-01 Ergo Wireless",
+    "NP-01 Ergo Wireless"
+  ]
 }

@@ -123,5 +123,19 @@
     "2": "Sword of Coming — Chen Ping'an",
     "3": "Sword of Coming — Sword Spirit",
     "4": "Sword of Coming — Ning Yao"
-  }
+  },
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0xA879"
+    ],
+    "wireless": [
+      "0xA878"
+    ]
+  },
+  "usbProductNameHints": [
+    "WLMOUSE Sword X",
+    "Sword X"
+  ]
 }

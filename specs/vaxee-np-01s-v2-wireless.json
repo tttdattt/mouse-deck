@@ -107,5 +107,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "VAXEE Official Specs (Gen 2 Lightweight Wireless (4K))",
-  "notes": "2025 Gen 2 lightweight 57g NP-01S V2 with PAW3950, PAR2862QC MCU, 4K wireless, and first wave VAXEE Web Driver (vcc.vaxee.co) support. Released 2025-01-04."
+  "notes": "2025 Gen 2 lightweight 57g NP-01S V2 with PAW3950, PAR2862QC MCU, 4K wireless, and first wave VAXEE Web Driver (vcc.vaxee.co) support. Released 2025-01-04.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x1011"
+    ],
+    "wireless": [
+      "0x1002",
+      "0x2001"
+    ]
+  },
+  "usbProductNameHints": [
+    "ZYGEN NP-01S V2 Wireless",
+    "NP-01S V2 Wireless"
+  ]
 }

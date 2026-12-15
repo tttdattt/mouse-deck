@@ -101,5 +101,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "VAXEE Official Specs (Gen 1 Wireless (4K))",
-  "notes": "2024 Gen 1 wireless edition of the original ZYGEN NP-01 shape, shipping with 4K receiver included from launch. PAW3395, 72g, 400mAh. Released 2024-02-01."
+  "notes": "2024 Gen 1 wireless edition of the original ZYGEN NP-01 shape, shipping with 4K receiver included from launch. PAW3395, 72g, 400mAh. Released 2024-02-01.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x1006"
+    ],
+    "wireless": [
+      "0x1001",
+      "0x1002"
+    ]
+  },
+  "usbProductNameHints": [
+    "ZYGEN NP-01 Wireless",
+    "NP-01 Wireless"
+  ]
 }

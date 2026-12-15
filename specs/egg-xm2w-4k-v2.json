@@ -121,5 +121,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Endgame Gear Official & Archisite)",
-  "notes": "Endgame Gear XM2w 4k v2 (VID 0x3367 / Wired 0x1982,0x1981 / 4K Dongle 0x1970). Custom PAW3950 U+1F95A 4000Hz wireless."
+  "notes": "Endgame Gear XM2w 4k v2 (VID 0x3367 / Wired 0x1982,0x1981 / 4K Dongle 0x1970). Custom PAW3950 U+1F95A 4000Hz wireless.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x1982"
+    ],
+    "wireless": [
+      "0x1981",
+      "0x1970"
+    ]
+  },
+  "usbProductNameHints": [
+    "Endgame Gear XM2w 4k v2",
+    "Gear XM2w 4k v2"
+  ]
 }

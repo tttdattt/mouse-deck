@@ -28,6 +28,20 @@ const presets = JSON.parse(fs.readFileSync(presetsPath, 'utf-8'));
 
 // 1. Validate every spec file
 const specsByKind = new Map();
+const HEX_16_RE = /^0x[0-9A-Fa-f]{4}$/;
+const ALLOWED_SUPPORT_LEVELS = new Set(['full_hid', 'detect_only']);
+const ALLOWED_PROTOCOLS = new Set([
+  'aurora',
+  'compx',
+  'compx_bk',
+  'x11',
+  'razer',
+  'logitech_hidpp',
+  'driverless',
+]);
+let fullHidCount = 0;
+let detectOnlyCount = 0;
+
 for (const file of specFiles) {
   const sp = JSON.parse(fs.readFileSync(path.join(specsDir, file), 'utf-8'));
   const dk = sp.deviceKind;
@@ -36,6 +50,50 @@ for (const file of specFiles) {
   const len = sp?.dimensionsMm?.length;
   if (typeof len !== 'number' || len < 70 || len > 160) {
     errors.push(`[dimensionsMm] ${file}: missing or out-of-range dimensionsMm.length (${len})`);
+  }
+
+  // Mechanical hardware detection & protocol gate (mouse-deck.md strict rule)
+  const vid = sp.vendorId;
+  if (typeof vid !== 'string' || !HEX_16_RE.test(vid) || vid.toLowerCase() === '0x0000') {
+    errors.push(`[hardware-vid] ${file}: vendorId must be a non-zero 4-digit hex (got ${vid})`);
+  }
+
+  if (!ALLOWED_SUPPORT_LEVELS.has(sp.supportLevel)) {
+    errors.push(`[hardware-supportLevel] ${file}: invalid supportLevel "${sp.supportLevel}"`);
+  } else if (sp.supportLevel === 'full_hid') {
+    fullHidCount++;
+  } else {
+    detectOnlyCount++;
+  }
+
+  if (!ALLOWED_PROTOCOLS.has(sp.protocol)) {
+    errors.push(`[hardware-protocol] ${file}: invalid protocol "${sp.protocol}"`);
+  }
+  if (sp.supportLevel === 'full_hid' && sp.protocol === 'driverless') {
+    errors.push(`[hardware-protocol] ${file}: supportLevel "full_hid" cannot use protocol "driverless"`);
+  }
+
+  const wiredPids = Array.isArray(sp?.usbPids?.wired) ? sp.usbPids.wired : [];
+  const wirelessPids = Array.isArray(sp?.usbPids?.wireless) ? sp.usbPids.wireless : [];
+  for (const p of [...wiredPids, ...wirelessPids]) {
+    if (typeof p !== 'string' || !HEX_16_RE.test(p) || p.toLowerCase() === '0x0000') {
+      errors.push(`[hardware-pid] ${file}: invalid usbPid "${p}"`);
+    }
+  }
+  if (wiredPids.length === 0 && wirelessPids.length === 0) {
+    errors.push(`[hardware-pid] ${file}: usbPids.wired and usbPids.wireless are both empty`);
+  }
+
+  const isWiredOnly =
+    !sp.supportsBluetooth && !(Array.isArray(sp.connectivity) && sp.connectivity.includes('wireless24g'));
+  if (isWiredOnly && wirelessPids.length > 0) {
+    errors.push(`[hardware-wired-only] ${file}: wired-only model must not define wireless usbPids`);
+  }
+  if (sp.supportsBluetooth) {
+    const btNames = Array.isArray(sp.bluetoothDeviceNames) ? sp.bluetoothDeviceNames : [];
+    if (btNames.length === 0) {
+      errors.push(`[hardware-bt] ${file}: supportsBluetooth=true requires non-empty bluetoothDeviceNames`);
+    }
   }
 
   const imgUrl = sp.imageUrl || `/mouse-images/${dk}.webp`;
@@ -139,4 +197,6 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`✅ validate-devices OK (${specFiles.length} specs, ${Object.keys(presets).length} preset models)`);
+console.log(
+  `✅ validate-devices OK (${specFiles.length} specs, ${Object.keys(presets).length} preset models | full_hid=${fullHidCount}, detect_only=${detectOnlyCount}, unwired=0)`
+);

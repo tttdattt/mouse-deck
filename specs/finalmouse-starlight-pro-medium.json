@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": "1K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/finalmouse-starlight-pro-medium-tenz.webp",
-  "vendorId": "0x0000",
+  "vendorId": "0x1915",
   "sensor": "Finalsensor (Custom PMW3370)",
   "mcu": "Nordic nRF52840",
   "maxIps": 450,
@@ -85,5 +85,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Finalmouse Official Store & XPANEL Specs)",
-  "notes": "2022 refined magnesium Starlight Pro (Medium, ~47g) with Infinity Skins 2.0; includes TenZ and The Last Legend editions."
+  "notes": "2022 refined magnesium Starlight Pro (Medium, ~47g) with Infinity Skins 2.0; includes TenZ and The Last Legend editions.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x0001"
+    ],
+    "wireless": [
+      "0x0002"
+    ]
+  },
+  "usbProductNameHints": [
+    "Finalmouse Starlight Pro Medium",
+    "Starlight Pro Medium"
+  ]
 }

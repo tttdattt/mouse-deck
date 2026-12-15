@@ -101,5 +101,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "Portable silent-click productivity wireless mouse (88g with 1x AA / 111g with 2x AA), 4-way HyperScroll tilt wheel, up to 465h 2.4GHz / 725h Bluetooth."
+  "notes": "Portable silent-click productivity wireless mouse (88g with 1x AA / 111g with 2x AA), 4-way HyperScroll tilt wheel, up to 465h 2.4GHz / 725h Bluetooth.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00A5"
+    ],
+    "wireless": [
+      "0x00A6"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Pro Click Mini",
+    "Pro Click Mini"
+  ]
 }

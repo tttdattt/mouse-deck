@@ -89,5 +89,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Wired-only ergonomic G403 HERO (87.3g + optional 10g removable weight), HERO 25K, LIGHTSYNC RGB."
+  "notes": "Wired-only ergonomic G403 HERO (87.3g + optional 10g removable weight), HERO 25K, LIGHTSYNC RGB.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC08F"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Logitech G403 HERO",
+    "G403 HERO"
+  ]
 }

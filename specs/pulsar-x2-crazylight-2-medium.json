@@ -121,5 +121,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "Second-generation 41g (dot skates) / 43g (regular) Medium CrazyLight with XS-2 42K DPI sensor and wired+wireless 8K polling."
+  "notes": "Second-generation 41g (dot skates) / 43g (regular) Medium CrazyLight with XS-2 42K DPI sensor and wired+wireless 8K polling.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar X2 CrazyLight 2 Medium",
+    "X2 CrazyLight 2 Medium"
+  ]
 }

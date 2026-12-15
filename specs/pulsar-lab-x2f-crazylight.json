@@ -121,5 +121,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "29g ultra-lightweight fingertip-grip backless mouse with XS-2 42K DPI sensor, Link 2 8K dongle, and Pulsar Optical switches."
+  "notes": "29g ultra-lightweight fingertip-grip backless mouse with XS-2 42K DPI sensor, Link 2 8K dongle, and Pulsar Optical switches.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar LAB X2F CrazyLight",
+    "LAB X2F CrazyLight"
+  ]
 }

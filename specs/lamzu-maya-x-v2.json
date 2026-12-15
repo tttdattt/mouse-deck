@@ -126,5 +126,21 @@
     "10": "EDG Edition",
     "11": "TYLOO Edition"
   },
-  "imageUrl": "/mouse-images/lamzu-maya-x-v2.webp"
+  "imageUrl": "/mouse-images/lamzu-maya-x-v2.webp",
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0x0044",
+      "0x001F"
+    ],
+    "wireless": [
+      "0x0016",
+      "0x0048"
+    ]
+  },
+  "usbProductNameHints": [
+    "LAMZU MAYA X V2",
+    "MAYA X V2"
+  ]
 }

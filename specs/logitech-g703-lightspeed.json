@@ -105,5 +105,22 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Ergonomic right-handed G703 LIGHTSPEED HERO (95g + optional 10g weight, 720 mAh / 60h RGB off / 35h RGB on, POWERPLAY compatible; original PMW3366 PID 0xC087/WPID 0x4070)."
+  "notes": "Ergonomic right-handed G703 LIGHTSPEED HERO (95g + optional 10g weight, 720 mAh / 60h RGB off / 35h RGB on, POWERPLAY compatible; original PMW3366 PID 0xC087/WPID 0x4070).",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC090",
+      "0xC087"
+    ],
+    "wireless": [
+      "0xC539",
+      "0x4086",
+      "0x4070"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G703 LIGHTSPEED",
+    "G703 LIGHTSPEED"
+  ]
 }

@@ -89,5 +89,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "ZOWIE Official Specs (ZA-B Series Wired)",
-  "notes": "2020 wired PMW3360 high-hump symmetrical mouse with left-side buttons only and 16-step scroll wheel. Includes Glossy White Edition."
+  "notes": "2020 wired PMW3360 high-hump symmetrical mouse with left-side buttons only and 16-step scroll wheel. Includes Glossy White Edition.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x8001"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "ZOWIE ZA12-B",
+    "ZA12-B"
+  ]
 }

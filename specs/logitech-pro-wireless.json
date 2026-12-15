@@ -105,5 +105,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Iconic 2018 true ambidextrous PRO Wireless (80g), removable magnetic side buttons on both sides, 60h (RGB off) / 48h (RGB on), bottom DPI button, POWERPLAY compatible."
+  "notes": "Iconic 2018 true ambidextrous PRO Wireless (80g), removable magnetic side buttons on both sides, 60h (RGB off) / 48h (RGB on), bottom DPI button, POWERPLAY compatible.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC09B"
+    ],
+    "wireless": [
+      "0xC547"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G PRO Wireless",
+    "G PRO Wireless"
+  ]
 }

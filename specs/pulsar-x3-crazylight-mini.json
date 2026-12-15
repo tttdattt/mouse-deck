@@ -118,5 +118,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "43g (dot skates) / 44g (regular) ultralight right-handed hybrid ergonomic Mini mouse with XS-1 sensor."
+  "notes": "43g (dot skates) / 44g (regular) ultralight right-handed hybrid ergonomic Mini mouse with XS-1 sensor.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar X3 CrazyLight Mini",
+    "X3 CrazyLight Mini"
+  ]
 }

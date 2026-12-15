@@ -118,5 +118,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "65g driverless OLED high-hump tournament mouse with 500mAh battery and 4K wireless / 8K wired polling."
+  "notes": "65g driverless OLED high-hump tournament mouse with 500mAh battery and 4K wireless / 8K wired polling.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar X2H eS",
+    "X2H eS"
+  ]
 }

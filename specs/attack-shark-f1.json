@@ -33,7 +33,10 @@
   ],
   "supportsBluetooth": true,
   "bluetoothVersion": "Bluetooth 5.2",
-  "bluetoothDeviceNames": [],
+  "bluetoothDeviceNames": [
+    "ATTACK SHARK F1",
+    "F1"
+  ],
   "includedDongle": "1K Nano Receiver",
   "cable": "Paracord USB-C",
   "releaseYear": 2025,
@@ -111,5 +114,19 @@
   "hasChargingDock": false,
   "editions": {},
   "calibrationSource": "Official Attack Shark Spec + Driver Baseline",
-  "notes": "Protocol: Beken-OEM (VID 0x1D57, x11_protocol)"
+  "notes": "Protocol: Beken-OEM (VID 0x1D57, x11_protocol)",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0xFA60"
+    ],
+    "wireless": [
+      "0xFA61"
+    ]
+  },
+  "usbProductNameHints": [
+    "ATTACK SHARK F1",
+    "SHARK F1"
+  ]
 }

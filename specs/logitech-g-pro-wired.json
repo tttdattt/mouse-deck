@@ -89,5 +89,18 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Wired-only classic egg-shape G PRO HERO (PID 0xC08C; original 2016 PMW3366 PID 0xC085), 83g without cable, LIGHTSYNC RGB."
+  "notes": "Wired-only classic egg-shape G PRO HERO (PID 0xC08C; original 2016 PMW3366 PID 0xC085), 83g without cable, LIGHTSYNC RGB.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC08C",
+      "0xC085"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Logitech G PRO (Wired)",
+    "G PRO (Wired)"
+  ]
 }

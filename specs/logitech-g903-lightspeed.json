@@ -105,5 +105,22 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Ambidextrous flagship G903 LIGHTSPEED HERO (110g + optional 10g weight, 720 mAh / 180h RGB off / 140h RGB on, dual-mode hyper-fast tilt wheel, POWERPLAY compatible)."
+  "notes": "Ambidextrous flagship G903 LIGHTSPEED HERO (110g + optional 10g weight, 720 mAh / 180h RGB off / 140h RGB on, dual-mode hyper-fast tilt wheel, POWERPLAY compatible).",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC091",
+      "0xC086"
+    ],
+    "wireless": [
+      "0xC539",
+      "0x4087",
+      "0x4067"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G903 LIGHTSPEED",
+    "G903 LIGHTSPEED"
+  ]
 }

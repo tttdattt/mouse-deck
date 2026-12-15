@@ -118,5 +118,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "51g Mini X2 v3 upgraded with Pulsar XS-1 32K DPI sensor and 8K wireless dongle compatibility."
+  "notes": "51g Mini X2 v3 upgraded with Pulsar XS-1 32K DPI sensor and 8K wireless dongle compatibility.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar X2 v3 Mini",
+    "X2 v3 Mini"
+  ]
 }

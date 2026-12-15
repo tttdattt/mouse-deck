@@ -115,5 +115,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "1st-gen HITS inductive trigger (10 actuation / 5 rapid trigger / 6 haptic levels), 61g (60g without puck), 290 mAh / 90h @ 1K, POWERPLAY compatible."
+  "notes": "1st-gen HITS inductive trigger (10 actuation / 5 rapid trigger / 6 haptic levels), 61g (60g without puck), 290 mAh / 90h @ 1K, POWERPLAY compatible.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC09B"
+    ],
+    "wireless": [
+      "0xC547"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G PRO X2 SUPERSTRIKE",
+    "G PRO X2 SUPERSTRIKE"
+  ]
 }

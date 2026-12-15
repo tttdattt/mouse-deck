@@ -115,5 +115,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "True ambidextrous successor to PRO Wireless with removable magnetic side buttons (left & right), HERO 2, LIGHTFORCE, LIGHTSYNC RGB, 95h (RGB off) / 60h (RGB on)."
+  "notes": "True ambidextrous successor to PRO Wireless with removable magnetic side buttons (left & right), HERO 2, LIGHTFORCE, LIGHTSYNC RGB, 95h (RGB off) / 60h (RGB on).",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC09B"
+    ],
+    "wireless": [
+      "0xC547"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G PRO 2 LIGHTSPEED",
+    "G PRO 2 LIGHTSPEED"
+  ]
 }

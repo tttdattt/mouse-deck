@@ -96,5 +96,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "Wired-only 59g ultralight ergonomic mouse with native 8,000 Hz HyperPolling and Focus Pro 30K sensor."
+  "notes": "Wired-only 59g ultralight ergonomic mouse with native 8,000 Hz HyperPolling and Focus Pro 30K sensor.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00B2"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Razer DeathAdder V3",
+    "DeathAdder V3"
+  ]
 }

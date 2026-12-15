@@ -124,5 +124,17 @@
     "4": "Arctic Blue",
     "5": "Purple Shadow"
   },
-  "imageUrl": "/mouse-images/lamzu-maya-s-v2.webp"
+  "imageUrl": "/mouse-images/lamzu-maya-s-v2.webp",
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0x0050"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "LAMZU MAYA S V2",
+    "MAYA S V2"
+  ]
 }

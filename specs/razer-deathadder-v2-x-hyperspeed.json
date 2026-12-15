@@ -101,5 +101,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "Dual-wireless (2.4GHz + Bluetooth) DeathAdder V2 powered by 1x AA or AAA hybrid battery slot; 7 programmable buttons including 2 top-edge buttons."
+  "notes": "Dual-wireless (2.4GHz + Bluetooth) DeathAdder V2 powered by 1x AA or AAA hybrid battery slot; 7 programmable buttons including 2 top-edge buttons.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [],
+    "wireless": [
+      "0x009C"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer DeathAdder V2 X HyperSpeed",
+    "DeathAdder V2 X HyperSpeed"
+  ]
 }

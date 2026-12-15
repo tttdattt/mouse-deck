@@ -118,5 +118,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "2026 flagship symmetrical esports mouse (49g Black / 50g White), Focus Pro 50K Gen-3 with Frame Sync, Gen-4 Optical switches, Optical scroll wheel, 180h @ 1KHz / 45h @ 8KHz."
+  "notes": "2026 flagship symmetrical esports mouse (49g Black / 50g White), Focus Pro 50K Gen-3 with Frame Sync, Gen-4 Optical switches, Optical scroll wheel, 180h @ 1KHz / 45h @ 8KHz.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00A5"
+    ],
+    "wireless": [
+      "0x00A6"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Viper V4 Pro",
+    "Viper V4 Pro"
+  ]
 }

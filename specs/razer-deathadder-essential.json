@@ -88,5 +88,18 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "Entry-level wired ergonomic gaming mouse with 6,400 DPI optical sensor and Sanrio collaboration editions."
+  "notes": "Entry-level wired ergonomic gaming mouse with 6,400 DPI optical sensor and Sanrio collaboration editions.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x0098",
+      "0x006E"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Razer DeathAdder Essential",
+    "DeathAdder Essential"
+  ]
 }

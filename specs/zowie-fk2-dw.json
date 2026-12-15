@@ -100,5 +100,19 @@
   "supportsSoh": false,
   "hasChargingDock": true,
   "calibrationSource": "ZOWIE Official Specs (DW Series: 80h 1K / 30h 2K / 24h 4K)",
-  "notes": "2024 4K wireless esports mouse (0x04A5:0x800A ER2-80 / 0x04A5:0x800D wired) with PixArt PAW3950 and 4K Enhanced Wireless Receiver. Includes limited Glossy White Edition."
+  "notes": "2024 4K wireless esports mouse (0x04A5:0x800A ER2-80 / 0x04A5:0x800D wired) with PixArt PAW3950 and 4K Enhanced Wireless Receiver. Includes limited Glossy White Edition.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x800A"
+    ],
+    "wireless": [
+      "0x800D"
+    ]
+  },
+  "usbProductNameHints": [
+    "ZOWIE FK2-DW",
+    "FK2-DW"
+  ]
 }

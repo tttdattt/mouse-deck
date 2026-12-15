@@ -108,5 +108,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Finalmouse Official Store & XPANEL Specs)",
-  "notes": "2023 Carbon Fiber Composite UltralightX (Cheetah S, ~31g) with PixArt PAW3395, Nordic nRF52840, 8K wireless, and XPANEL WebHID. Includes Phantom, Guardian, and 2024 ULX Pro Series (Aceu / Tarik) editions."
+  "notes": "2023 Carbon Fiber Composite UltralightX (Cheetah S, ~31g) with PixArt PAW3395, Nordic nRF52840, 8K wireless, and XPANEL WebHID. Includes Phantom, Guardian, and 2024 ULX Pro Series (Aceu / Tarik) editions.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x0101"
+    ],
+    "wireless": [
+      "0x0100"
+    ]
+  },
+  "usbProductNameHints": [
+    "Finalmouse UltralightX Cheetah (S)",
+    "UltralightX Cheetah (S)"
+  ]
 }

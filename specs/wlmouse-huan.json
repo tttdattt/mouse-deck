@@ -120,5 +120,19 @@
   "bluetoothVersion": null,
   "bluetoothDeviceNames": [],
   "includedDongle": "8K Smart Display Dongle",
-  "releaseYear": 2026
+  "releaseYear": 2026,
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0xA864"
+    ],
+    "wireless": [
+      "0xA863"
+    ]
+  },
+  "usbProductNameHints": [
+    "WLMOUSE Huan",
+    "Huan"
+  ]
 }

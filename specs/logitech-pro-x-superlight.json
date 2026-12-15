@@ -105,5 +105,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Original 2020 PRO X SUPERLIGHT (<63g), HERO 25K, Micro-USB, 240 mAh / 70h battery, POWERPLAY compatible."
+  "notes": "Original 2020 PRO X SUPERLIGHT (<63g), HERO 25K, Micro-USB, 240 mAh / 70h battery, POWERPLAY compatible.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC09B"
+    ],
+    "wireless": [
+      "0xC547"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G PRO X SUPERLIGHT",
+    "G PRO X SUPERLIGHT"
+  ]
 }

@@ -118,5 +118,22 @@
   "bluetoothDeviceNames": [],
   "includedDongle": "1K Receiver (8K Compatible)",
   "releaseYear": 2024,
-  "imageUrl": "/mouse-images/lamzu-atlantis-mini-champion.webp"
+  "imageUrl": "/mouse-images/lamzu-atlantis-mini-champion.webp",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF50F"
+    ],
+    "wireless": [
+      "0xF50D",
+      "0xF510",
+      "0xF517"
+    ]
+  },
+  "usbProductNameHints": [
+    "LAMZU Atlantis Mini Champion Edition",
+    "Atlantis Mini Champion Edition"
+  ],
+  "compxMid": 6
 }

@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": "4K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/ninjutso-sora-4k-black.webp",
-  "vendorId": "0x0000",
+  "vendorId": "0x1915",
   "sensor": "PixArt PAW3395",
   "mcu": "Nordic nRF52840",
   "maxIps": 650,
@@ -112,5 +112,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Ninjutso Official ninjutso.com & NinjaForce)",
-  "notes": "Sora 4K upgrade with Nordic nRF52840 & Omron Optical switches. All 4 colors (Black, White, Red, Pink) commercially confirmed via Fumoshop."
+  "notes": "Sora 4K upgrade with Nordic nRF52840 & Omron Optical switches. All 4 colors (Black, White, Red, Pink) commercially confirmed via Fumoshop.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x0101"
+    ],
+    "wireless": [
+      "0x0102"
+    ]
+  },
+  "usbProductNameHints": [
+    "Ninjutso Sora 4K",
+    "Sora 4K"
+  ]
 }

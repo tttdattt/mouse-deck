@@ -96,5 +96,19 @@
   "supportsSoh": false,
   "hasChargingDock": true,
   "calibrationSource": "ZOWIE Official Specs & Teardown (300mAh FT602030P / 70h 1K)",
-  "notes": "2023 1K wireless ergonomic mouse (0x04A5:0x8006 wireless / 0x04A5:0x8005 wired) with PixArt PAW3370, Nordic nRF52833, 300mAh LiPo battery, and ER-80 Enhanced Wireless Receiver."
+  "notes": "2023 1K wireless ergonomic mouse (0x04A5:0x8006 wireless / 0x04A5:0x8005 wired) with PixArt PAW3370, Nordic nRF52833, 300mAh LiPo battery, and ER-80 Enhanced Wireless Receiver.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x8005"
+    ],
+    "wireless": [
+      "0x8006"
+    ]
+  },
+  "usbProductNameHints": [
+    "ZOWIE EC1-CW",
+    "EC1-CW"
+  ]
 }

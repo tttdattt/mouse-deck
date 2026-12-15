@@ -101,5 +101,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "VAXEE Official Specs (Gen 2 Lightweight Wireless (4K) — Left-Handed)",
-  "notes": "2024 dedicated true left-handed physical mold of XE-S with right-side thumb buttons (VID 0x3057 / PID 0x1008), PAW3950, and 4K wireless. Released 2024-09-06."
+  "notes": "2024 dedicated true left-handed physical mold of XE-S with right-side thumb buttons (VID 0x3057 / PID 0x1008), PAW3950, and 4K wireless. Released 2024-09-06.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x1008"
+    ],
+    "wireless": [
+      "0x1002",
+      "0x2001"
+    ]
+  },
+  "usbProductNameHints": [
+    "VAXEE XE-S L Wireless",
+    "XE-S L Wireless"
+  ]
 }

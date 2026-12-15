@@ -89,5 +89,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Wired-only entry egg-shape gaming mouse (JP/Asia: G102 LIGHTSYNC). 85g, 3-zone LIGHTSYNC RGB, 200-8,000 DPI, 6 buttons."
+  "notes": "Wired-only entry egg-shape gaming mouse (JP/Asia: G102 LIGHTSYNC). 85g, 3-zone LIGHTSYNC RGB, 200-8,000 DPI, 6 buttons.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC092"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Logitech G203 LIGHTSYNC",
+    "G203 LIGHTSYNC"
+  ]
 }

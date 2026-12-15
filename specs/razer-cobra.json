@@ -88,5 +88,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "58g compact wired-only symmetrical mouse with Gen-3 Optical switches, Chroma RGB gradient underglow, and extensive official franchise collabs."
+  "notes": "58g compact wired-only symmetrical mouse with Gen-3 Optical switches, Chroma RGB gradient underglow, and extensive official franchise collabs.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00A3"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Razer Cobra",
+    "Cobra"
+  ]
 }

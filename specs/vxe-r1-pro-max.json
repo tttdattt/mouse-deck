@@ -114,5 +114,25 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK / VXE Official atk.store & vxe.com)",
-  "notes": "VXE Dragonfly R1 Pro Max (VID 0x3554:F58A/F58C, 0x373B:1273, 500mAh)."
+  "notes": "VXE Dragonfly R1 Pro Max (VID 0x3554:F58A/F58C, 0x373B:1273, 500mAh).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF58C"
+    ],
+    "wireless": [
+      "0xF58D",
+      "0xF58E",
+      "0xF510"
+    ]
+  },
+  "usbProductNameHints": [
+    "vxe r1 pro max",
+    "r1 pro max",
+    "pro max",
+    "max",
+    "VXE Dragonfly R1 Pro Max",
+    "Dragonfly R1 Pro Max"
+  ]
 }

@@ -118,5 +118,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Compact 51g (WW/JP) / 53g (EMEA) symmetrical PRO X SUPERLIGHT 2c, 8K wireless & 8K wired polling, 95h battery, POWERPLAY compatible."
+  "notes": "Compact 51g (WW/JP) / 53g (EMEA) symmetrical PRO X SUPERLIGHT 2c, 8K wireless & 8K wired polling, 95h battery, POWERPLAY compatible.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC09B"
+    ],
+    "wireless": [
+      "0xC547"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G PRO X SUPERLIGHT 2c",
+    "G PRO X SUPERLIGHT 2c"
+  ]
 }

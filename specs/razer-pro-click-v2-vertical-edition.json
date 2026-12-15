@@ -113,5 +113,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "2025 71.7-degree vertical ergonomic wireless mouse with Focus Pro 30K sensor, AI Prompt Master, 18-zone Chroma RGB underglow, up to 6-month battery life."
+  "notes": "2025 71.7-degree vertical ergonomic wireless mouse with Focus Pro 30K sensor, AI Prompt Master, 18-zone Chroma RGB underglow, up to 6-month battery life.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00A5"
+    ],
+    "wireless": [
+      "0x00A6"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Pro Click V2 Vertical Edition",
+    "Pro Click V2 Vertical Edition"
+  ]
 }

@@ -117,5 +117,19 @@
   "bluetoothVersion": null,
   "bluetoothDeviceNames": [],
   "includedDongle": "8K Dongle + 1K Cat Nano Dongle",
-  "releaseYear": 2025
+  "releaseYear": 2025,
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0xA867"
+    ],
+    "wireless": [
+      "0xA866"
+    ]
+  },
+  "usbProductNameHints": [
+    "WLMOUSE Beast Miao",
+    "Beast Miao"
+  ]
 }

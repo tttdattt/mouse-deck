@@ -114,5 +114,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Ninjutso Official ninjutso.com & NinjaForce)",
-  "notes": "39g polycarbonate Sora V2 (PAW3395, NinjaForce WebHID VID 0x1915). Includes independent collab edition ふもコレ × Nachoneko ゲーミングマウス."
+  "notes": "39g polycarbonate Sora V2 (PAW3395, NinjaForce WebHID VID 0x1915). Includes independent collab edition ふもコレ × Nachoneko ゲーミングマウス.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x0101"
+    ],
+    "wireless": [
+      "0x0102"
+    ]
+  },
+  "usbProductNameHints": [
+    "Ninjutso Sora V2",
+    "Sora V2"
+  ]
 }

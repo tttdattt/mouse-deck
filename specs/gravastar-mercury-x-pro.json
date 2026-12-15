@@ -35,7 +35,10 @@
   ],
   "supportsBluetooth": true,
   "bluetoothVersion": "5.1",
-  "bluetoothDeviceNames": [],
+  "bluetoothDeviceNames": [
+    "GravaStar Mercury X Pro",
+    "Mercury X Pro"
+  ],
   "includedDongle": "8K Wireless Dongle + 1K USB Receiver",
   "cable": "Paracord USB-A to USB-C Cable + USB A-to-C Adapter",
   "releaseYear": 2025,
@@ -119,5 +122,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (GravaStar Official gravastar.com / gravastar.de: 110h 1K / 43h 4K / 29h 8K / 113h BT; dpqp.jp 8K measured ~18h)",
-  "notes": "2025 flagship 49g magnesium alloy hollowed-out exoskeleton 8K wireless gaming mouse (VID 0x3554 / 8K shared 0xF54B) with PixArt PAW3950, Nordic nRF52833, dual 8K+1K dongles, GLOWSYNC RGB, and tri-mode connectivity (Wired + 2.4GHz + BT 5.1). Requires 5V/450mA max charging (no fast charge)."
+  "notes": "2025 flagship 49g magnesium alloy hollowed-out exoskeleton 8K wireless gaming mouse (VID 0x3554 / 8K shared 0xF54B) with PixArt PAW3950, Nordic nRF52833, dual 8K+1K dongles, GLOWSYNC RGB, and tri-mode connectivity (Wired + 2.4GHz + BT 5.1). Requires 5V/450mA max charging (no fast charge).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF54B"
+    ],
+    "wireless": [
+      "0xF54B"
+    ]
+  },
+  "usbProductNameHints": [
+    "GravaStar Mercury X Pro",
+    "Mercury X Pro"
+  ]
 }

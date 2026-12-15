@@ -118,5 +118,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "2025 flagship ergonomic esports mouse (56g Black / 57g White / 49g Carbon Fiber), Focus Pro 45K Gen-2, Gen-4 Optical switches, Optical scroll wheel, True 8K wired & wireless."
+  "notes": "2025 flagship ergonomic esports mouse (56g Black / 57g White / 49g Carbon Fiber), Focus Pro 45K Gen-2, Gen-4 Optical switches, Optical scroll wheel, True 8K wired & wireless.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00C0"
+    ],
+    "wireless": [
+      "0x00C1",
+      "0x00B3"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer DeathAdder V4 Pro",
+    "DeathAdder V4 Pro"
+  ]
 }

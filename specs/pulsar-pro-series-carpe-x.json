@@ -121,5 +121,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "60g Pro Series mouse co-developed with T1 carpe, XS-1 sensor and Link 8K Receiver."
+  "notes": "60g Pro Series mouse co-developed with T1 carpe, XS-1 sensor and Link 8K Receiver.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar Pro Series CARPE-X",
+    "Pro Series CARPE-X"
+  ]
 }

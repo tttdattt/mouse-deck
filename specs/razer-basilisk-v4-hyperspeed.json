@@ -113,5 +113,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "2026 lightweight 94g (Black) / 95g (White) Basilisk V4 wireless mouse with Focus X 33K Gen-3 sensor, Gen-4 Optical switches, 10 controls, tri-mode connectivity."
+  "notes": "2026 lightweight 94g (Black) / 95g (White) Basilisk V4 wireless mouse with Focus X 33K Gen-3 sensor, Gen-4 Optical switches, 10 controls, tri-mode connectivity.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00A5"
+    ],
+    "wireless": [
+      "0x00A6"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Basilisk V4 HyperSpeed",
+    "Basilisk V4 HyperSpeed"
+  ]
 }

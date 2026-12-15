@@ -115,5 +115,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "Compact 55g medium-sized DeathAdder V3 shape (122.2mm), Focus X 26K sensor, Gen-3 Optical switches, 100h battery."
+  "notes": "Compact 55g medium-sized DeathAdder V3 shape (122.2mm), Focus X 26K sensor, Gen-3 Optical switches, 100h battery.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00C2"
+    ],
+    "wireless": [
+      "0x00C3"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer DeathAdder V3 HyperSpeed",
+    "DeathAdder V3 HyperSpeed"
+  ]
 }

@@ -122,5 +122,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "2026 flagship modular MMO mouse (112g without side plate), up to 23 controls, Focus Pro 50K Gen-3, Gen-4 Optical switches, HyperScroll Tilt Wheel Gen-2, 155h 2.4GHz / 280h BT."
+  "notes": "2026 flagship modular MMO mouse (112g without side plate), up to 23 controls, Focus Pro 50K Gen-3, Gen-4 Optical switches, HyperScroll Tilt Wheel Gen-2, 155h 2.4GHz / 280h BT.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00A5"
+    ],
+    "wireless": [
+      "0x00A6"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Naga V3 Pro",
+    "Naga V3 Pro"
+  ]
 }

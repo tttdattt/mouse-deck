@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": "1K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/vxe-r1-s-black.webp",
-  "vendorId": "0x373B",
+  "vendorId": "0x3554",
   "sensor": "Xhero AI",
   "mcu": "BS20",
   "maxIps": 400,
@@ -35,7 +35,10 @@
   ],
   "supportsBluetooth": true,
   "bluetoothVersion": "5.0",
-  "bluetoothDeviceNames": [],
+  "bluetoothDeviceNames": [
+    "VXE R1 S",
+    "VXE R1S"
+  ],
   "includedDongle": "1K Nano Dongle",
   "cable": "Paracord USB-C to USB-A",
   "releaseYear": 2025,
@@ -111,5 +114,21 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK / VXE Official atk.store & vxe.com)",
-  "notes": "VXE Dragonfly R1 S (ATK/VXE ecosystem, Tri-Mode 1K)."
+  "notes": "VXE Dragonfly R1 S (ATK/VXE ecosystem, Tri-Mode 1K).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF58F"
+    ],
+    "wireless": [
+      "0xF58E"
+    ]
+  },
+  "usbProductNameHints": [
+    "r1s",
+    "r1 s",
+    "VXE Dragonfly R1 S",
+    "Dragonfly R1 S"
+  ]
 }

@@ -116,5 +116,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (HITSCAN Official hitscan.com & Hitscan Utility)",
-  "notes": "HITSCAN Hyperlight (Gen 1, VID 0x3770 / Wired 0x0100, 1K 0x0200, 8K 0x0300, CompX Report 0x08). Also base platform for HYPERLIGHT PRINTSTREAM EDITION."
+  "notes": "HITSCAN Hyperlight (Gen 1, VID 0x3770 / Wired 0x0100, 1K 0x0200, 8K 0x0300, CompX Report 0x08). Also base platform for HYPERLIGHT PRINTSTREAM EDITION.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x0100"
+    ],
+    "wireless": [
+      "0x0200",
+      "0x0300"
+    ]
+  },
+  "usbProductNameHints": [
+    "HITSCAN Hyperlight",
+    "Hyperlight"
+  ]
 }

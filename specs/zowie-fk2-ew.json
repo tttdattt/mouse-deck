@@ -105,5 +105,19 @@
   "supportsSoh": false,
   "hasChargingDock": true,
   "calibrationSource": "ZOWIE Official Specs (EW Series: 143h 1K / 93h 2K / 48h 4K / 29h 8K)",
-  "notes": "2026 8K wireless low-profile symmetrical flagship with ZOWIE Z1 sensor, Rhythm Click split-button design, Dry-Touch coating, and 8K display-equipped Enhanced Wireless Receiver."
+  "notes": "2026 8K wireless low-profile symmetrical flagship with ZOWIE Z1 sensor, Rhythm Click split-button design, Dry-Touch coating, and 8K display-equipped Enhanced Wireless Receiver.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x800A"
+    ],
+    "wireless": [
+      "0x800D"
+    ]
+  },
+  "usbProductNameHints": [
+    "ZOWIE FK2-EW",
+    "FK2-EW"
+  ]
 }

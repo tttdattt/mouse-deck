@@ -118,5 +118,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "2nd-gen HITS inductive trigger (10 actuation / 5 rapid trigger / 6 haptic levels), NxLOGI 4 Mbit/s RF chipset, 59g (WW/JP) / 61g (EMEA), 135h battery, POWERPLAY & POWERPLAY 2 compatible."
+  "notes": "2nd-gen HITS inductive trigger (10 actuation / 5 rapid trigger / 6 haptic levels), NxLOGI 4 Mbit/s RF chipset, 59g (WW/JP) / 61g (EMEA), 135h battery, POWERPLAY & POWERPLAY 2 compatible.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC09B"
+    ],
+    "wireless": [
+      "0xC547"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G PRO X3 SUPERSTRIKE",
+    "G PRO X3 SUPERSTRIKE"
+  ]
 }

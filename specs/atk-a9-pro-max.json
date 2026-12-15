@@ -116,5 +116,26 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK GEAR Official atk.store & ATK HUB)",
-  "notes": "ATK Dragonfly A9 Pro Max (VID 0x373B / 8K 0x1196)."
+  "notes": "ATK Dragonfly A9 Pro Max (VID 0x373B / 8K 0x1196).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0x1196"
+    ],
+    "wireless": [
+      "0x10F0",
+      "0x1148",
+      "0x2151",
+      "0x10F1",
+      "0x1178",
+      "0x1196",
+      "0x1283",
+      "0x2152"
+    ]
+  },
+  "usbProductNameHints": [
+    "ATK Dragonfly A9 Pro Max",
+    "Dragonfly A9 Pro Max"
+  ]
 }

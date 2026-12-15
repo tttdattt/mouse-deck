@@ -35,7 +35,9 @@
   ],
   "supportsBluetooth": true,
   "bluetoothVersion": null,
-  "bluetoothDeviceNames": [],
+  "bluetoothDeviceNames": [
+    "ATK Dragonfly A9 Plus"
+  ],
   "includedDongle": "1K / NearLink Dongle",
   "cable": "Paracord USB-C to USB-A",
   "releaseYear": 2025,
@@ -111,5 +113,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK GEAR Official atk.store & ATK HUB)",
-  "notes": "ATK Dragonfly A9 Plus (VID 0x373B / Wired 0x1115, NK 0x10C9)."
+  "notes": "ATK Dragonfly A9 Plus (VID 0x373B / Wired 0x1115, NK 0x10C9).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0x1115"
+    ],
+    "wireless": [
+      "0x10C9"
+    ]
+  },
+  "usbProductNameHints": [
+    "ATK Dragonfly A9 Plus",
+    "Dragonfly A9 Plus"
+  ]
 }

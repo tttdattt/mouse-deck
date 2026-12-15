@@ -120,5 +120,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (HITSCAN Official hitscan.com & Hitscan Control v1.0.33)",
-  "notes": "HITSCAN Hyperlight N (Gen 2 Rear-Hump Claw Shape, VID 0x3770 / Wired 0x0194, 8K 0x0300, Custom Huano SPDT, Fast Charge 1min=3h@1K)."
+  "notes": "HITSCAN Hyperlight N (Gen 2 Rear-Hump Claw Shape, VID 0x3770 / Wired 0x0194, 8K 0x0300, Custom Huano SPDT, Fast Charge 1min=3h@1K).",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x0194"
+    ],
+    "wireless": [
+      "0x0300"
+    ]
+  },
+  "usbProductNameHints": [
+    "HITSCAN Hyperlight N",
+    "Hyperlight N"
+  ]
 }

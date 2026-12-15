@@ -118,5 +118,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "43g (dot skates) / 45g (regular) narrow-waist symmetrical Medium mouse with XS-1 sensor and bundled 8K dongle."
+  "notes": "43g (dot skates) / 45g (regular) narrow-waist symmetrical Medium mouse with XS-1 sensor and bundled 8K dongle.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar X2N CrazyLight Medium",
+    "X2N CrazyLight Medium"
+  ]
 }

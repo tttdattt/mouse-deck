@@ -35,7 +35,9 @@
   ],
   "supportsBluetooth": true,
   "bluetoothVersion": null,
-  "bluetoothDeviceNames": [],
+  "bluetoothDeviceNames": [
+    "ATK Blazing Sky Ghost Ultimate"
+  ],
   "includedDongle": "GEM 8K Dongle",
   "cable": "8K Ultra-Spec Paracord USB-C to USB-A",
   "releaseYear": 2025,
@@ -133,5 +135,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK GEAR Official atk.store & ATK HUB)",
-  "notes": "ATK Blazing Sky Ghost Ultimate (VID 0x373B / PID 0x123A, 8K-L 0x11D9)."
+  "notes": "ATK Blazing Sky Ghost Ultimate (VID 0x373B / PID 0x123A, 8K-L 0x11D9).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0x123A"
+    ],
+    "wireless": [
+      "0x11D9"
+    ]
+  },
+  "usbProductNameHints": [
+    "ATK Blazing Sky Ghost Ultimate",
+    "Blazing Sky Ghost Ultimate"
+  ]
 }

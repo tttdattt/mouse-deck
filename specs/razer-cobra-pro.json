@@ -119,5 +119,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "Compact 77g tri-mode symmetrical mouse with Focus Pro 30K sensor, 11-zone Chroma RGB underglow, wireless charging puck compatible."
+  "notes": "Compact 77g tri-mode symmetrical mouse with Focus Pro 30K sensor, 11-zone Chroma RGB underglow, wireless charging puck compatible.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00AF"
+    ],
+    "wireless": [
+      "0x00B0"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Cobra Pro",
+    "Cobra Pro"
+  ]
 }

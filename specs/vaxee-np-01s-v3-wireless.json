@@ -115,5 +115,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "VAXEE Official Specs (Gen 3 Wireless (8K CoreLink))",
-  "notes": "2026 Gen 3 flagship NP-01S V3 with Core1 (custom PAW3955), PixArt PAR2863FJ MCU, CoreLink 8000Hz wired/wireless, 400mAh teardown-verified battery, and 0.75mm PTFE feet. Released 2026-04-28."
+  "notes": "2026 Gen 3 flagship NP-01S V3 with Core1 (custom PAW3955), PixArt PAR2863FJ MCU, CoreLink 8000Hz wired/wireless, 400mAh teardown-verified battery, and 0.75mm PTFE feet. Released 2026-04-28.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x1013"
+    ],
+    "wireless": [
+      "0x2001"
+    ]
+  },
+  "usbProductNameHints": [
+    "VAXEE NP-01S V3 Wireless",
+    "NP-01S V3 Wireless"
+  ]
 }

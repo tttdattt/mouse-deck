@@ -89,5 +89,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "ZOWIE Official Specs (C Series Wired)",
-  "notes": "2021 lightweight wired C-series mouse with paracord cable, raised stress relief, 24-step scroll wheel, and PixArt PMW3360 sensor."
+  "notes": "2021 lightweight wired C-series mouse with paracord cable, raised stress relief, 24-step scroll wheel, and PixArt PMW3360 sensor.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x8001"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "ZOWIE FK2-C",
+    "FK2-C"
+  ]
 }

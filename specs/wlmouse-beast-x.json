@@ -124,5 +124,19 @@
     "4": "Fabulous Beasts — White & Blue",
     "5": "Fabulous Beasts — White & Orange",
     "6": "Fabulous Beasts — White & Pink"
-  }
+  },
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0xA884"
+    ],
+    "wireless": [
+      "0xA883"
+    ]
+  },
+  "usbProductNameHints": [
+    "WLMOUSE Beast X 8K",
+    "Beast X 8K"
+  ]
 }

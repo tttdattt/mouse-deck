@@ -115,5 +115,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "49g CNC-machined magnesium alloy exoskeleton small symmetrical flagship with bundled 8K HyperPolling dongle."
+  "notes": "49g CNC-machined magnesium alloy exoskeleton small symmetrical flagship with bundled 8K HyperPolling dongle.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00A5"
+    ],
+    "wireless": [
+      "0x00B3",
+      "0x00C1"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Viper Mini Signature Edition",
+    "Viper Mini Signature Edition"
+  ]
 }

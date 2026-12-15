@@ -119,5 +119,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "Modular MMO tri-mode mouse with 3 swappable side plates (2/6/12 buttons), programmable HyperScroll Pro Wheel, Focus Pro 30K sensor."
+  "notes": "Modular MMO tri-mode mouse with 3 swappable side plates (2/6/12 buttons), programmable HyperScroll Pro Wheel, Focus Pro 30K sensor.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00A7"
+    ],
+    "wireless": [
+      "0x00A8"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Naga V2 Pro",
+    "Naga V2 Pro"
+  ]
 }

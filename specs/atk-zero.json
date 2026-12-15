@@ -132,5 +132,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK GEAR Official atk.store & ATK HUB)",
-  "notes": "ATK Blazing Sky ZERO (VID 0x373B / Wired 0x1154, 8K 0x1155, 0x11FE)."
+  "notes": "ATK Blazing Sky ZERO (VID 0x373B / Wired 0x1154, 8K 0x1155, 0x11FE).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0x1154"
+    ],
+    "wireless": [
+      "0x1155",
+      "0x11FE"
+    ]
+  },
+  "usbProductNameHints": [
+    "ATK Blazing Sky ZERO",
+    "Blazing Sky ZERO"
+  ]
 }

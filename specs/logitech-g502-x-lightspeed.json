@@ -105,5 +105,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Non-RGB wireless G502 X LIGHTSPEED (99.7g Black / 101.5g White), 500 mAh / 140h battery, LIGHTFORCE hybrid switches, POWERPLAY compatible."
+  "notes": "Non-RGB wireless G502 X LIGHTSPEED (99.7g Black / 101.5g White), 500 mAh / 140h battery, LIGHTFORCE hybrid switches, POWERPLAY compatible.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC098"
+    ],
+    "wireless": [
+      "0xC547",
+      "0x409F"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G502 X LIGHTSPEED",
+    "G502 X LIGHTSPEED"
+  ]
 }

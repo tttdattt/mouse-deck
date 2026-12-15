@@ -115,5 +115,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "58g low-profile symmetrical esports wireless mouse with Focus Pro 30K sensor and Gen-3 Optical switches."
+  "notes": "58g low-profile symmetrical esports wireless mouse with Focus Pro 30K sensor and Gen-3 Optical switches.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00A5"
+    ],
+    "wireless": [
+      "0x00A6",
+      "0x00B3"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Viper V2 Pro",
+    "Viper V2 Pro"
+  ]
 }

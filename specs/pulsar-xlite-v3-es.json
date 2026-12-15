@@ -118,5 +118,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "Driverless OLED-bottom tournament ergonomic mouse with 500mAh battery, 4K wireless / 8K wired polling."
+  "notes": "Driverless OLED-bottom tournament ergonomic mouse with 500mAh battery, 4K wireless / 8K wired polling.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar Xlite V3 eS",
+    "Xlite V3 eS"
+  ]
 }

@@ -111,5 +111,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "Original 52g Mini symmetrical wireless mouse with PAW3395 sensor and Kailh GM 8.0 switches."
+  "notes": "Original 52g Mini symmetrical wireless mouse with PAW3395 sensor and Kailh GM 8.0 switches.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0xFA70"
+    ],
+    "wireless": [
+      "0xFA71"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar X2 Mini",
+    "X2 Mini"
+  ]
 }

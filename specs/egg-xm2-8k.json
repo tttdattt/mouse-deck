@@ -94,5 +94,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Endgame Gear Official & Archisite)",
-  "notes": "Endgame Gear XM2 8k (VID 0x3367 / PID 0x1966). 8000Hz wired esports mouse with Kailh GX SPDT switches."
+  "notes": "Endgame Gear XM2 8k (VID 0x3367 / PID 0x1966). 8000Hz wired esports mouse with Kailh GX SPDT switches.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x1966"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Endgame Gear XM2 8k",
+    "Gear XM2 8k"
+  ]
 }

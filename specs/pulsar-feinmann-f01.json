@@ -118,5 +118,20 @@
   "supportsSoh": false,
   "hasChargingDock": true,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "46g CNC magnesium-alloy ergonomic flagship with XS-1 sensor, Kailh GO Optical switches, and magnetic 8K Charging Dock."
+  "notes": "46g CNC magnesium-alloy ergonomic flagship with XS-1 sensor, Kailh GO Optical switches, and magnetic 8K Charging Dock.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar Feinmann F01",
+    "Feinmann F01"
+  ]
 }

@@ -89,5 +89,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "ZOWIE Official Specs (B / S Series Wired)",
-  "notes": "2020 wired PMW3360 esports mouse with 16-step scroll wheel. Includes DIVINA Edition (Blue/Pink), RED V2, and WHITE V2 special editions."
+  "notes": "2020 wired PMW3360 esports mouse with 16-step scroll wheel. Includes DIVINA Edition (Blue/Pink), RED V2, and WHITE V2 special editions.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x8001"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "ZOWIE FK1-B",
+    "FK1-B"
+  ]
 }

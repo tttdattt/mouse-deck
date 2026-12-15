@@ -105,5 +105,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (VAXEE x Ninjutso Official)",
-  "notes": "Collaboration combining V1 Sora shape with VAXEE PAW3950 4K wireless platform (VID 0x3057 / PID 0x1009, Report 0x0E). White & Grey are VAXEE-exclusive; Black, Orange, Red, Blue, Pink via Ninjutso/retail."
+  "notes": "Collaboration combining V1 Sora shape with VAXEE PAW3950 4K wireless platform (VID 0x3057 / PID 0x1009, Report 0x0E). White & Grey are VAXEE-exclusive; Black, Orange, Red, Blue, Pink via Ninjutso/retail.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x1009"
+    ],
+    "wireless": [
+      "0x1002"
+    ]
+  },
+  "usbProductNameHints": [
+    "Vaxee x Ninjutso Sora 4K",
+    "x Ninjutso Sora 4K"
+  ]
 }

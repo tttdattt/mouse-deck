@@ -93,5 +93,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "Original 2021 ultra-lightweight 48.9g wired ergonomic mouse with perforated shell and PAW3370 sensor."
+  "notes": "Original 2021 ultra-lightweight 48.9g wired ergonomic mouse with perforated shell and PAW3370 sensor.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Pulsar Xlite Wired (2021)",
+    "Xlite Wired (2021)"
+  ]
 }

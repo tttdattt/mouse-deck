@@ -115,5 +115,21 @@
   "bluetoothDeviceNames": [],
   "includedDongle": "1K Dongle (4K Compatible)",
   "releaseYear": 2023,
-  "imageUrl": "/mouse-images/lamzu-maya-4k.webp"
+  "imageUrl": "/mouse-images/lamzu-maya-4k.webp",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF50F"
+    ],
+    "wireless": [
+      "0xF50D",
+      "0xF510"
+    ]
+  },
+  "usbProductNameHints": [
+    "LAMZU MAYA 4K",
+    "MAYA 4K"
+  ],
+  "compxMid": 4
 }

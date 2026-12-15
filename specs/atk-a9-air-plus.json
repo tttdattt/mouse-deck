@@ -132,5 +132,21 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK GEAR Official atk.store & ATK HUB)",
-  "notes": "ATK Dragonfly A9 Air+ (VID 0x373B / PID 0x1278, 0x127F, 0x1288, 0x1293)."
+  "notes": "ATK Dragonfly A9 Air+ (VID 0x373B / PID 0x1278, 0x127F, 0x1288, 0x1293).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0x1278"
+    ],
+    "wireless": [
+      "0x127F",
+      "0x1288",
+      "0x1293"
+    ]
+  },
+  "usbProductNameHints": [
+    "ATK Dragonfly A9 Air+",
+    "Dragonfly A9 Air+"
+  ]
 }

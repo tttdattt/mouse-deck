@@ -108,5 +108,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Ninjutso Official ninjutso.com & NinjaForce)",
-  "notes": "Original 1st-gen Ninjutso Sora 1K (VID 0x248A / PID 0x5B2F). All 4 colors (Black, White, Red, Pink) commercially confirmed via official distributor Fumoshop."
+  "notes": "Original 1st-gen Ninjutso Sora 1K (VID 0x248A / PID 0x5B2F). All 4 colors (Black, White, Red, Pink) commercially confirmed via official distributor Fumoshop.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5B2F"
+    ],
+    "wireless": [
+      "0x0102"
+    ]
+  },
+  "usbProductNameHints": [
+    "Ninjutso Sora",
+    "Sora"
+  ]
 }

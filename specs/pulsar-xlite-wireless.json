@@ -111,5 +111,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "First-generation 58g perforated ergonomic wireless mouse with PAW3370 and up to 70h battery life."
+  "notes": "First-generation 58g perforated ergonomic wireless mouse with PAW3370 and up to 70h battery life.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0xFA70"
+    ],
+    "wireless": [
+      "0xFA71"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar Xlite Wireless",
+    "Xlite Wireless"
+  ]
 }

@@ -33,7 +33,10 @@
   ],
   "supportsBluetooth": true,
   "bluetoothVersion": null,
-  "bluetoothDeviceNames": [],
+  "bluetoothDeviceNames": [
+    "ATTACK SHARK G3",
+    "G3"
+  ],
   "includedDongle": "1K Nano Receiver",
   "cable": "Paracord USB-C",
   "releaseYear": 2025,
@@ -108,5 +111,19 @@
   "hasChargingDock": false,
   "editions": {},
   "calibrationSource": "Official Attack Shark Spec + Driver Baseline",
-  "notes": "Protocol: Beken-OEM (VID 0x1D57, x11_protocol)"
+  "notes": "Protocol: Beken-OEM (VID 0x1D57, x11_protocol)",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0xFA60"
+    ],
+    "wireless": [
+      "0xFA61"
+    ]
+  },
+  "usbProductNameHints": [
+    "ATTACK SHARK G3",
+    "SHARK G3"
+  ]
 }

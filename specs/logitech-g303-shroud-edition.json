@@ -105,5 +105,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Dedicated diamond-shaped claw-grip shell co-designed with Shroud (75g, HERO 25K, 500 mAh / 145h battery, USB-C)."
+  "notes": "Dedicated diamond-shaped claw-grip shell co-designed with Shroud (75g, HERO 25K, 500 mAh / 145h battery, USB-C).",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC097"
+    ],
+    "wireless": [
+      "0xC547"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G303 Shroud Edition",
+    "G303 Shroud Edition"
+  ]
 }

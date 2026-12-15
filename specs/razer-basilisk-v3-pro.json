@@ -119,5 +119,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "Feature-rich tri-mode ergonomic wireless mouse with Focus Pro 30K sensor, 13-zone Chroma RGB underglow, Smart-Reel HyperScroll Tilt Wheel."
+  "notes": "Feature-rich tri-mode ergonomic wireless mouse with Focus Pro 30K sensor, 13-zone Chroma RGB underglow, Smart-Reel HyperScroll Tilt Wheel.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00AA"
+    ],
+    "wireless": [
+      "0x00AB"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Basilisk V3 Pro",
+    "Basilisk V3 Pro"
+  ]
 }

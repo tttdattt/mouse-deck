@@ -121,5 +121,20 @@
     "3": "Polar White",
     "4": "REJECT SPECIAL EDITION"
   },
-  "imageUrl": "/mouse-images/lamzu-paro-aurora.webp"
+  "imageUrl": "/mouse-images/lamzu-paro-aurora.webp",
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0x0007"
+    ],
+    "wireless": [
+      "0x000E",
+      "0x000D"
+    ]
+  },
+  "usbProductNameHints": [
+    "LAMZU PARO Aurora",
+    "PARO Aurora"
+  ]
 }

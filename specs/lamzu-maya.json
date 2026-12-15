@@ -121,5 +121,20 @@
     "2": "REJECT SPECIAL EDITION",
     "4": "Purple Shadow"
   },
-  "imageUrl": "/mouse-images/lamzu-maya.webp"
+  "imageUrl": "/mouse-images/lamzu-maya.webp",
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0x0011"
+    ],
+    "wireless": [
+      "0x0015",
+      "0x0013"
+    ]
+  },
+  "usbProductNameHints": [
+    "LAMZU MAYA 8K",
+    "MAYA 8K"
+  ]
 }
