@@ -1,11 +1,13 @@
 {
   "name": "mouse-deck",
   "private": true,
-  "version": "1.9.35",
+  "version": "1.9.36",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "node scripts/validate-devices.mjs && node scripts/generate-devices-json.mjs && vite build",
+    "validate:strict": "node scripts/validate-devices.mjs --strict-hid",
+    "verify:release": "node scripts/verify-release.mjs",
     "preview": "vite preview",
     "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
     "lint": "tsc --noEmit"

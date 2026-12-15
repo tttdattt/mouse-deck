@@ -119,14 +119,15 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
   "notes": "50g symmetrical Pro Series mouse co-developed with f0rsakeN & xccurate (Susanto Brothers), XS-1 sensor.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "pulsar",
   "usbPids": {
     "wired": [
+      "0x3414",
       "0x5401"
     ],
     "wireless": [
-      "0x5402",
+      "0x5406",
       "0x5403"
     ]
   },

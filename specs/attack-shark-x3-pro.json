@@ -5,7 +5,7 @@
   "displayName": "ATTACK SHARK X3 PRO",
   "shortDisplayName": "X3 PRO",
   "imageUrl": "/mouse-images/attack-shark-x3-pro.webp",
-  "vendorId": "0x1D57",
+  "vendorId": "0x3151",
   "sensor": "PixArt PAW3395",
   "mcu": "Broadcom BK3633",
   "mainSwitch": "Kailh Black Mamba (80M)",
@@ -117,14 +117,14 @@
   "editions": {},
   "calibrationSource": "Official Attack Shark Spec + Driver Baseline",
   "notes": "Protocol: Beken-OEM (VID 0x1D57, x11_protocol)",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "royuan",
   "usbPids": {
     "wired": [
-      "0xFA60"
+      "0x402A"
     ],
     "wireless": [
-      "0xFA61"
+      "0x402D"
     ]
   },
   "usbProductNameHints": [

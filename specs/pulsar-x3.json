@@ -119,11 +119,11 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
   "notes": "55g right-handed hybrid ergonomic Medium mouse with XS-1 sensor and Kailh Optical switches.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "pulsar",
   "usbPids": {
     "wired": [
-      "0x5401"
+      "0x3409"
     ],
     "wireless": [
       "0x5402",

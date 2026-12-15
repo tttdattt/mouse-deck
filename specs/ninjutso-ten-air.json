@@ -106,14 +106,15 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Ninjutso Official ninjutso.com & NinjaForce)",
   "notes": "45g ultralight variant of Ninjutso Ten with 300mAh battery (95h), AIMNINJA 30K & PixArt PAR2862 (VID 0x093A / 8K 0xEB01 / Wired 0xE020).",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "ninjutso",
   "usbPids": {
     "wired": [
-      "0xEB01"
+      "0xE020",
+      "0xEA01"
     ],
     "wireless": [
-      "0xE020"
+      "0xEB01"
     ]
   },
   "usbProductNameHints": [

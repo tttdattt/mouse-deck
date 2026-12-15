@@ -109,15 +109,16 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Endgame Gear Official & Archisite)",
   "notes": "Endgame Gear XM2w 4k (VID 0x3367 / Wired 0x1968,0x1969 / 4K Dongle 0x1970). 4000Hz wireless claw-grip mouse.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "endgame_gear",
   "usbPids": {
     "wired": [
-      "0x1968"
+      "0x1968",
+      "0x1967"
     ],
     "wireless": [
-      "0x1969",
-      "0x1970"
+      "0x1970",
+      "0x1969"
     ]
   },
   "usbProductNameHints": [

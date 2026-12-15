@@ -94,11 +94,11 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
   "notes": "51g wired-only version of the X2V2 Medium with PAW3395 sensor and optical switches.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "pulsar",
   "usbPids": {
     "wired": [
-      "0x5401"
+      "0x1402"
     ],
     "wireless": []
   },

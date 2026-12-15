@@ -119,10 +119,11 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
   "notes": "53g Medium X2H v3 upgraded with Pulsar XS-1 32K DPI sensor and 8K polling support.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "pulsar",
   "usbPids": {
     "wired": [
+      "0x3401",
       "0x5401"
     ],
     "wireless": [

@@ -88,8 +88,8 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Endgame Gear Official & Archisite)",
   "notes": "Endgame Gear XM1 (VID 0x22D4 / PID 0x1803). Wired gaming mouse with PMW3389 sensor.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "endgame_gear",
   "usbPids": {
     "wired": [
       "0x1803"

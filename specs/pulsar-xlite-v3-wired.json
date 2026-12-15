@@ -94,11 +94,11 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
   "notes": "52g wired-only version of the Xlite V3 Medium with PAW3395 sensor and optical switches.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "pulsar",
   "usbPids": {
     "wired": [
-      "0x5401"
+      "0x1401"
     ],
     "wireless": []
   },

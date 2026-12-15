@@ -95,11 +95,12 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Endgame Gear Official & Archisite)",
   "notes": "Endgame Gear OP1 8k (VID 0x3367 / PID 0x1964). 8000Hz wired mouse with Nuvoton M483 & Kailh GX switches.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "endgame_gear",
   "usbPids": {
     "wired": [
-      "0x1964"
+      "0x1964",
+      "0x1976"
     ],
     "wireless": []
   },

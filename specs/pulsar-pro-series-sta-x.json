@@ -122,14 +122,15 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
   "notes": "60g Pro Series mouse co-developed with T1 stax, XS-1 sensor and Link 8K Receiver.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "pulsar",
   "usbPids": {
     "wired": [
+      "0x3414",
       "0x5401"
     ],
     "wireless": [
-      "0x5402",
+      "0x5406",
       "0x5403"
     ]
   },

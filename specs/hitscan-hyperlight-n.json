@@ -44,13 +44,13 @@
   "communityMaxHours1000Hz": 100,
   "maxHoursAt100Pct": 100,
   "hoursByHz": {
-    "125": 115.0,
-    "250": 110.0,
-    "500": 105.0,
-    "1000": 100.0,
-    "2000": 62.0,
-    "4000": 40.0,
-    "8000": 25.0
+    "125": 115,
+    "250": 110,
+    "500": 105,
+    "1000": 100,
+    "2000": 62,
+    "4000": 40,
+    "8000": 25
   },
   "typicalFullChargeMinutes": null,
   "maxPollingHzWireless": 8000,
@@ -121,8 +121,8 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (HITSCAN Official hitscan.com & Hitscan Control v1.0.33)",
   "notes": "HITSCAN Hyperlight N (Gen 2 Rear-Hump Claw Shape, VID 0x3770 / Wired 0x0194, 8K 0x0300, Custom Huano SPDT, Fast Charge 1min=3h@1K).",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "hitscan",
   "usbPids": {
     "wired": [
       "0x0194"

@@ -2105,6 +2105,33 @@ mod tests {
 
     #[test]
     fn all_models_have_verified_usb_bt_detection_and_protocol_wiring() {
+        const PURE_DRIVERLESS_BRANDS: &[&str] = &["ZOWIE", "VAXEE"];
+        const PURE_DRIVERLESS_KINDS: &[&str] = &[
+            // Finalmouse legacy pure-driverless (5) + Starlight-12 / Starlight Pro (4)
+            "finalmouse-air58-ninja",
+            "finalmouse-scream-one",
+            "finalmouse-tournament-pro",
+            "finalmouse-ultralight-2-cape-town",
+            "finalmouse-ultralight-pro",
+            "finalmouse-starlight-12-small",
+            "finalmouse-starlight-12-medium",
+            "finalmouse-starlight-pro-small",
+            "finalmouse-starlight-pro-medium",
+            // Pulsar OLED eS pure-driverless series (9)
+            "pulsar-x2a-es",
+            "pulsar-x2h-es",
+            "pulsar-xlite-v3-es",
+            "pulsar-x2-v3-es-mini",
+            "pulsar-x2a-v3-es-mini",
+            "pulsar-x2h-v3-es",
+            "pulsar-x2h-v3-es-mini",
+            "pulsar-xlite-v4-es",
+            "pulsar-xlite-v4-es-mini",
+            // Ninjutso pure-driverless (2)
+            "ninjutso-vaxee-sora-4k",
+            "ninjutso-origin-one-x",
+        ];
+
         let mut full_hid_count = 0usize;
         let mut detect_only_count = 0usize;
 
@@ -2127,7 +2154,20 @@ mod tests {
                         "{kind} cannot be full_hid with driverless protocol"
                     );
                 }
-                "detect_only" => detect_only_count += 1,
+                "detect_only" => {
+                    let is_whitelisted = PURE_DRIVERLESS_BRANDS.contains(&spec.brand_name())
+                        || PURE_DRIVERLESS_KINDS.contains(&kind);
+                    assert!(
+                        is_whitelisted,
+                        "{kind} ({}) is detect_only but NOT in the pure-driverless whitelist",
+                        spec.brand_name()
+                    );
+                    assert_eq!(
+                        spec.protocol, "driverless",
+                        "pure-driverless {kind} must use protocol=\"driverless\""
+                    );
+                    detect_only_count += 1;
+                }
                 other => panic!("{kind} has invalid support_level: {other}"),
             }
             assert!(
@@ -2139,6 +2179,12 @@ mod tests {
                         | "x11"
                         | "razer"
                         | "logitech_hidpp"
+                        | "pulsar"
+                        | "hitscan"
+                        | "endgame_gear"
+                        | "finalmouse"
+                        | "ninjutso"
+                        | "royuan"
                         | "driverless"
                 ),
                 "{kind} has unknown protocol: {}",
@@ -2160,7 +2206,8 @@ mod tests {
         }
 
         assert_eq!(full_hid_count + detect_only_count, ALL_SUPPORTED_DEVICE_KINDS.len());
-        assert!(full_hid_count >= 200, "expected >= 200 full_hid models, got {full_hid_count}");
+        assert_eq!(detect_only_count, 84, "expected exactly 84 pure-driverless models, got {detect_only_count}");
+        assert_eq!(full_hid_count, 329, "expected exactly 329 full_hid models, got {full_hid_count}");
 
         // Direct USB & CompX resolution tests (VXE R1 series must NEVER be misidentified as LAMZU)
         assert_eq!(
@@ -2199,6 +2246,125 @@ mod tests {
         assert_eq!(
             find_spec_for_usb_device(0x3057, 0x1010, Some("VAXEE E1")),
             Some(("vaxee-e1-wireless", true))
+        );
+    }
+
+    #[test]
+    fn newly_wired_brands_resolve_usb_vid_pid_cleanly() {
+        // Pulsar P1-P5
+        assert_eq!(
+            find_spec_for_usb_device(0x3710, 0x1401, Some("Pulsar Xlite Wired (2021)")),
+            Some(("pulsar-xlite-wired-2021", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x25A7, 0xFA7C, Some("Pulsar X2")),
+            Some(("pulsar-x2", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3554, 0xF508, Some("Pulsar X2V2")),
+            Some(("pulsar-x2v2", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3710, 0x5402, Some("Pulsar X2 v3")),
+            Some(("pulsar-x2-v3", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3710, 0x5406, Some("Pulsar X2 CrazyLight Mini")),
+            Some(("pulsar-x2-crazylight-mini", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3710, 0x5406, Some("Pulsar Pro Series Susanto-X")),
+            Some(("pulsar-pro-series-susanto-x", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3710, 0x5404, Some("Pulsar Feinmann F01")),
+            Some(("pulsar-feinmann-f01", false))
+        );
+
+        // HITSCAN Gen1 / Gen2
+        assert_eq!(
+            find_spec_for_usb_device(0x3770, 0x0100, Some("HITSCAN Hyperlight")),
+            Some(("hitscan-hyperlight", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3770, 0x0136, Some("HITSCAN Hyperlight X")),
+            Some(("hitscan-hyperlight-x", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3770, 0x0194, Some("HITSCAN Hyperlight N")),
+            Some(("hitscan-hyperlight-n", true))
+        );
+
+        // Endgame Gear F1-F5
+        assert_eq!(
+            find_spec_for_usb_device(0x3367, 0x1970, Some("Endgame Gear OP1w 4k")),
+            Some(("egg-op1w-4k", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3367, 0x1964, Some("Endgame Gear OP1 8k")),
+            Some(("egg-op1-8k", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3367, 0x1988, Some("Endgame Gear EL1")),
+            Some(("egg-el1", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3367, 0x1961, Some("Endgame Gear XM2we")),
+            Some(("egg-xm2we", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3367, 0x1903, Some("Endgame Gear XM1r")),
+            Some(("egg-xm1r", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x22D4, 0x1803, Some("Endgame Gear XM1")),
+            Some(("egg-xm1", true))
+        );
+
+        // Finalmouse ULX / SLX
+        assert_eq!(
+            find_spec_for_usb_device(0x361D, 0x0100, Some("Finalmouse UltralightX Cheetah (S)")),
+            Some(("finalmouse-ultralightx-cheetah", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x361D, 0x0300, Some("Finalmouse SLX (Starlight X)")),
+            Some(("finalmouse-slx", false))
+        );
+
+        // Ninjutso Legacy / PixArt / CX248A / Holtek / Sora 4K (CompX)
+        assert_eq!(
+            find_spec_for_usb_device(0x1915, 0xAE1C, Some("Ninjutso Sora V2")),
+            Some(("ninjutso-sora-v2", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x093A, 0xEB02, Some("Ninjutso Sora V3")),
+            Some(("ninjutso-sora-v3", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x248A, 0x5B2F, Some("Ninjutso Sora")),
+            Some(("ninjutso-sora", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x04D9, 0xA23A, Some("Ninjutso Katana")),
+            Some(("ninjutso-katana", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3554, 0xF51B, Some("Ninjutso Sora 4K")),
+            Some(("ninjutso-sora-4k", false))
+        );
+
+        // Attack Shark X11-family & X3 Pro (Royuan)
+        assert_eq!(
+            find_spec_for_usb_device(0x1D57, 0xFA61, Some("ATTACK SHARK X11")),
+            Some(("attack-shark-x11", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x1D57, 0xFA65, Some("ATTACK SHARK X8 PRO")),
+            Some(("attack-shark-x8-pro", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3151, 0x402D, Some("ATTACK SHARK X3 PRO")),
+            Some(("attack-shark-x3-pro", false))
         );
     }
 }

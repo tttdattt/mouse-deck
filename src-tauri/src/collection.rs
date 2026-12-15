@@ -738,6 +738,26 @@ pub fn probe_background_battery(device_kind: &str) -> Option<(bool, u8, Connecti
         "logitech_hidpp" => {
             crate::logitech_protocol::LogitechHidClient::probe_battery_for_kind(device_kind)
         }
+        "pulsar" => crate::pulsar_protocol::PulsarHidClient::probe_battery_for_kind(device_kind),
+        "hitscan" => crate::hitscan_protocol::HitscanHidClient::probe_battery_for_kind(device_kind),
+        "endgame_gear" => crate::egg_protocol::EggHidClient::probe_battery_for_kind(device_kind),
+        "finalmouse" => {
+            crate::finalmouse_protocol::FinalmouseHidClient::probe_battery_for_kind(device_kind)
+        }
+        "ninjutso" => {
+            crate::ninjutso_protocol::NinjutsoHidClient::connect_for_kind(device_kind, None)
+                .ok()
+                .and_then(|c| {
+                    let mode = c.info.connection_mode;
+                    c.get_battery().map(|(chg, pct)| (chg, pct, mode, None))
+                })
+        }
+        "royuan" => crate::royuan_protocol::RoyuanHidClient::connect_for_kind(device_kind, None)
+            .ok()
+            .and_then(|c| {
+                let mode = c.info.connection_mode;
+                c.get_battery().map(|(chg, pct)| (chg, pct, mode, None))
+            }),
         // CompX / X11 use stateful interrupt channels best probed when active; driverless has no HID battery.
         _ => None,
     }
