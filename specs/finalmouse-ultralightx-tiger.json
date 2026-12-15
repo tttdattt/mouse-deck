@@ -109,11 +109,11 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Finalmouse Official Store & XPANEL Specs)",
   "notes": "2023 Carbon Fiber Composite UltralightX (Tiger L, ~37g) with PixArt PAW3395, Nordic nRF52840, 8K wireless, and XPANEL WebHID. Includes Phantom, Guardian, and 2024 ULX Pro Series (Aceu / Tarik) editions.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "finalmouse",
   "usbPids": {
     "wired": [
-      "0x0101"
+      "0x0102"
     ],
     "wireless": [
       "0x0100"

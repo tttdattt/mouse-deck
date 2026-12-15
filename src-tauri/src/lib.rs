@@ -5,13 +5,19 @@ pub mod charge_eta;
 pub mod collection;
 pub mod commands;
 pub mod compx_protocol;
+pub mod egg_protocol;
+pub mod finalmouse_protocol;
 pub mod hid_protocol;
+pub mod hitscan_protocol;
 pub mod logitech_protocol;
 pub mod models;
 pub mod mouse_specs;
+pub mod ninjutso_protocol;
 pub mod osd_overlay;
 pub mod overlay_window;
+pub mod pulsar_protocol;
 pub mod razer_protocol;
+pub mod royuan_protocol;
 pub mod taskbar_widget;
 pub mod telemetry_upload;
 pub mod tray_ui;
@@ -624,7 +630,9 @@ pub fn run() {
                         }
                         prev_device_kind = curr_device_kind;
                     }
-                    if dev_kind == Some("attack-shark-x11") {
+                    if let Some(x11_kind) =
+                        dev_kind.filter(|k| x11_protocol::is_beken_x11_device_kind(k))
+                    {
                         let state = app_handle.state::<AppState>();
                         if let Ok(mut ag) = state.client.lock() {
                             if ag.is_some() {
@@ -707,7 +715,7 @@ pub fn run() {
                                         .and_then(|p| *p)
                                         .unwrap_or(1);
                                     let idx = stage_1based.saturating_sub(1) as usize;
-                                    let x11_spec = crate::mouse_specs::get_spec_for_device("attack-shark-x11");
+                                    let x11_spec = crate::mouse_specs::get_spec_for_device(x11_kind);
                                     let prev_stage_idx = state
                                         .shared_active_stage
                                         .lock()
@@ -843,14 +851,14 @@ pub fn run() {
                             prev_mode = Some(x11_mode);
                             if x11_bat_updated {
                                 state.record_active_battery(
-                                    "attack-shark-x11",
+                                    x11_kind,
                                     x11_pct,
                                     x11_chg,
                                     x11_mode,
                                 );
                             }
                             let telemetry = build_telemetry_ex(
-                                active_kind_opt.as_deref().or(Some("attack-shark-x11")),
+                                active_kind_opt.as_deref().or(Some(x11_kind)),
                                 x11_mode,
                                 x11_chg,
                                 x11_pct,

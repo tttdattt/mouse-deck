@@ -122,14 +122,16 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Endgame Gear Official & Archisite)",
   "notes": "Endgame Gear OP1w 4k v2 (VID 0x3367 / Wired 0x1984 / 4K Dongle 0x1970). Custom PAW3950 U+1F95A 4000Hz wireless OP1.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "endgame_gear",
   "usbPids": {
     "wired": [
-      "0x1984"
+      "0x1984",
+      "0x1983"
     ],
     "wireless": [
-      "0x1970"
+      "0x1970",
+      "0x1969"
     ]
   },
   "usbProductNameHints": [

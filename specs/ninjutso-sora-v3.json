@@ -107,14 +107,14 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Ninjutso Official ninjutso.com & NinjaForce)",
   "notes": "40g Sora V3 with AIMNINJA 2 PRO 45K, SymVision lift-off power saving, HyperSwitch SPDT & PixArt PAR2862 (VID 0x093A / 8K 0xEB02 / Wired 0xE010).",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "ninjutso",
   "usbPids": {
     "wired": [
-      "0xEB02"
+      "0xE010"
     ],
     "wireless": [
-      "0xE010"
+      "0xEB02"
     ]
   },
   "usbProductNameHints": [

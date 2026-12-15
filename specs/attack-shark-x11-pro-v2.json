@@ -112,14 +112,14 @@
   "editions": {},
   "calibrationSource": "Official Attack Shark Spec + Driver Baseline",
   "notes": "Protocol: Beken-OEM (VID 0x1D57, x11_protocol)",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "x11",
   "usbPids": {
     "wired": [
-      "0xFA60"
+      "0x22A9"
     ],
     "wireless": [
-      "0xFA61"
+      "0xFA60"
     ]
   },
   "usbProductNameHints": [

@@ -119,15 +119,14 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
   "notes": "35g (dot skates) / 37g (regular) ultra-lightweight solid-shell symmetrical Mini mouse with XS-1 sensor and bundled 8K dongle.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "pulsar",
   "usbPids": {
     "wired": [
-      "0x5401"
+      "0x3414"
     ],
     "wireless": [
-      "0x5402",
-      "0x5403"
+      "0x5406"
     ]
   },
   "usbProductNameHints": [

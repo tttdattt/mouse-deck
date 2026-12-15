@@ -112,13 +112,15 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
   "notes": "Original 56g symmetrical claw-grip wireless mouse with PAW3395 sensor and Kailh GM 8.0 switches (Bruce Lee Edition uses optical switches).",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "pulsar",
   "usbPids": {
     "wired": [
+      "0xFA7B",
       "0xFA70"
     ],
     "wireless": [
+      "0xFA7C",
       "0xFA71"
     ]
   },

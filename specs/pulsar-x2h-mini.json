@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": "4K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/pulsar-x2h-mini-black.webp",
-  "vendorId": "0x3710",
+  "vendorId": "0x3554",
   "sensor": "PixArt PAW3395",
   "mcu": "Nordic 32-bit ARM",
   "maxIps": 650,
@@ -116,15 +116,15 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
   "notes": "52g high-hump Mini claw-grip symmetrical mouse with PAW3395 and 4K dongle support.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "pulsar",
   "usbPids": {
     "wired": [
-      "0x5401"
+      "0xF507"
     ],
     "wireless": [
-      "0x5402",
-      "0x5403"
+      "0xF508",
+      "0xF509"
     ]
   },
   "usbProductNameHints": [

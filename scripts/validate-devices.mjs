@@ -26,6 +26,42 @@ const specFiles = fs
 
 const presets = JSON.parse(fs.readFileSync(presetsPath, 'utf-8'));
 
+const STRICT_HID = process.argv.includes('--strict-hid');
+
+// Whitelist of pure driverless devices (no official PC software or WebHID configurator exists).
+// Any non-whitelisted model left at supportLevel="detect_only" is flagged as pending_hid
+// and HARD-BLOCKS release verification (--strict-hid).
+const PURE_DRIVERLESS_BRANDS = new Set(['ZOWIE', 'VAXEE']);
+const PURE_DRIVERLESS_DEVICE_KINDS = new Set([
+  // Finalmouse legacy pure-driverless (5) + Starlight-12 / Starlight Pro (4)
+  'finalmouse-air58-ninja',
+  'finalmouse-scream-one',
+  'finalmouse-tournament-pro',
+  'finalmouse-ultralight-2-cape-town',
+  'finalmouse-ultralight-pro',
+  'finalmouse-starlight-12-small',
+  'finalmouse-starlight-12-medium',
+  'finalmouse-starlight-pro-small',
+  'finalmouse-starlight-pro-medium',
+  // Pulsar OLED eS pure-driverless series (9)
+  'pulsar-x2a-es',
+  'pulsar-x2h-es',
+  'pulsar-xlite-v3-es',
+  'pulsar-x2-v3-es-mini',
+  'pulsar-x2a-v3-es-mini',
+  'pulsar-x2h-v3-es',
+  'pulsar-x2h-v3-es-mini',
+  'pulsar-xlite-v4-es',
+  'pulsar-xlite-v4-es-mini',
+  // Ninjutso pure-driverless (2)
+  'ninjutso-vaxee-sora-4k',
+  'ninjutso-origin-one-x',
+]);
+
+function isPureDriverless(sp) {
+  return PURE_DRIVERLESS_BRANDS.has(sp.brand) || PURE_DRIVERLESS_DEVICE_KINDS.has(sp.deviceKind);
+}
+
 // 1. Validate every spec file
 const specsByKind = new Map();
 const HEX_16_RE = /^0x[0-9A-Fa-f]{4}$/;
@@ -37,10 +73,17 @@ const ALLOWED_PROTOCOLS = new Set([
   'x11',
   'razer',
   'logitech_hidpp',
+  'pulsar',
+  'endgame_gear',
+  'finalmouse',
+  'ninjutso',
+  'hitscan',
+  'royuan',
   'driverless',
 ]);
 let fullHidCount = 0;
-let detectOnlyCount = 0;
+let pureDriverlessCount = 0;
+const pendingHidByBrand = new Map();
 
 for (const file of specFiles) {
   const sp = JSON.parse(fs.readFileSync(path.join(specsDir, file), 'utf-8'));
@@ -62,8 +105,17 @@ for (const file of specFiles) {
     errors.push(`[hardware-supportLevel] ${file}: invalid supportLevel "${sp.supportLevel}"`);
   } else if (sp.supportLevel === 'full_hid') {
     fullHidCount++;
+  } else if (isPureDriverless(sp)) {
+    pureDriverlessCount++;
   } else {
-    detectOnlyCount++;
+    const list = pendingHidByBrand.get(sp.brand) || [];
+    list.push(dk);
+    pendingHidByBrand.set(sp.brand, list);
+    if (STRICT_HID) {
+      errors.push(
+        `[hardware-strict-hid] ${file}: non-driverless model (${sp.brand}) is still supportLevel="detect_only" — implement full_hid driver or obtain explicit user approval`
+      );
+    }
   }
 
   if (!ALLOWED_PROTOCOLS.has(sp.protocol)) {
@@ -191,12 +243,25 @@ for (const [family, tagMap] of collabKeywordsByFamily.entries()) {
   }
 }
 
+const pendingHidTotal = Array.from(pendingHidByBrand.values()).reduce((sum, arr) => sum + arr.length, 0);
+
 if (errors.length > 0) {
   console.error(`\n❌ validate-devices FAILED (${errors.length} issue(s)):`);
-  for (const err of errors) console.error('  -', err);
+  if (STRICT_HID && pendingHidTotal > 0) {
+    console.error(`   Pending full_hid by brand (${pendingHidTotal} models total):`);
+    for (const [brand, list] of Array.from(pendingHidByBrand.entries()).sort((a, b) => b[1].length - a[1].length)) {
+      console.error(`     - ${brand}: ${list.length}`);
+    }
+  }
+  const nonStrictErrors = errors.filter((e) => !e.startsWith('[hardware-strict-hid]'));
+  const toShow = nonStrictErrors.length > 0 ? nonStrictErrors : errors.slice(0, 20);
+  for (const err of toShow) console.error('  -', err);
+  if (nonStrictErrors.length === 0 && errors.length > 20) {
+    console.error(`  ... and ${errors.length - 20} more [hardware-strict-hid] issue(s)`);
+  }
   process.exit(1);
 }
 
 console.log(
-  `✅ validate-devices OK (${specFiles.length} specs, ${Object.keys(presets).length} preset models | full_hid=${fullHidCount}, detect_only=${detectOnlyCount}, unwired=0)`
+  `✅ validate-devices OK (${specFiles.length} specs, ${Object.keys(presets).length} preset models | full_hid=${fullHidCount}, pure_driverless=${pureDriverlessCount}, pending_hid=${pendingHidTotal}, unwired=0)`
 );

@@ -108,8 +108,8 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Endgame Gear Official & Archisite)",
   "notes": "Endgame Gear OP1 8k v2 (VID 0x3367 / PID 0x1978). Custom PAW3950 U+1F95A 8000Hz wired OP1.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "endgame_gear",
   "usbPids": {
     "wired": [
       "0x1978"

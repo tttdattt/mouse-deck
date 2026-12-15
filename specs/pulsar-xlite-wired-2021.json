@@ -94,11 +94,11 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
   "notes": "Original 2021 ultra-lightweight 48.9g wired ergonomic mouse with perforated shell and PAW3370 sensor.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "pulsar",
   "usbPids": {
     "wired": [
-      "0x5401"
+      "0x1401"
     ],
     "wireless": []
   },

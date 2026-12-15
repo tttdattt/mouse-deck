@@ -25,32 +25,34 @@ use crate::models::{
 
 pub const X11_VENDOR_ID: u16 = 0x1D57;
 pub const X11_PID_DONGLE: u16 = 0xFA60;
+pub const X11_PID_DONGLE_ALT: u16 = 0xFA62;
 pub const X11_PID_DONGLE_4K: u16 = 0xFA65;
 pub const X11_PID_WIRED: u16 = 0xFA55;
 
+/// All verified wired USB PIDs across Attack Shark Beken X11-family models (`VID 0x1D57`).
+pub const X11_ALL_WIRED_PIDS: &[u16] = &[
+    0xFA55, 0xFA61, 0xFA50, 0xFA56, 0x201C, 0x2120, 0x2122, 0x2124, 0x2125, 0x2126, 0x212C,
+    0x2155, 0x2158, 0x215A, 0x2224, 0x2298, 0x2299, 0x22A9, 0x22D7, 0x22D8, 0x22D9, 0x22DA,
+    0x22DB, 0x22DC, 0x22DD, 0x2414, 0x2416,
+];
+
 /// Returns true for all Attack Shark Beken-OEM (`VID 0x1D57`) models sharing the X11 HID protocol.
 pub fn is_beken_x11_device_kind(kind: &str) -> bool {
+    crate::mouse_specs::get_spec_for_device(kind).protocol == "x11"
+}
+
+/// Returns true for Beken X11 models that pack LOD/Ripple into `buf[3]` and AngleSnap/MotionSync
+/// into `buf[4]` of Report `0x04` (`x8-pro`, `x8-plus`, `f1`, `x6`).
+pub fn uses_lod_sensor_layout(kind: &str) -> bool {
     matches!(
         kind,
-        "attack-shark-x11"
-            | "attack-shark-x11-se"
-            | "attack-shark-x11-pro-v2"
-            | "attack-shark-x1"
-            | "attack-shark-x3"
-            | "attack-shark-x3-pro"
-            | "attack-shark-x3-max"
-            | "attack-shark-x6"
-            | "attack-shark-x8-se"
-            | "attack-shark-x8-plus"
-            | "attack-shark-x8-pro"
-            | "attack-shark-r1"
-            | "attack-shark-v3"
-            | "attack-shark-v3-pro"
-            | "attack-shark-v6"
-            | "attack-shark-g3"
-            | "attack-shark-g3-pro"
-            | "attack-shark-f1"
+        "attack-shark-x8-pro" | "attack-shark-x8-plus" | "attack-shark-f1" | "attack-shark-x6"
     )
+}
+
+/// Returns true for wired/wireless PIDs belonging to `usesLodSensorLayout` models.
+pub fn pid_uses_lod_sensor_layout(pid: u16) -> bool {
+    matches!(pid, 0x2126 | 0xFA65 | 0x2124 | 0x2416 | 0x22DD | 0xFA56 | 0xFA62)
 }
 
 // Feature Report IDs
@@ -233,14 +235,20 @@ pub fn decode_event_report(buf: &[u8]) -> Option<X11Event> {
     if buf.len() < 5 || buf[0] != RID_EVENT {
         return None;
     }
+    let model_byte = buf[1];
     let code = buf[2];
     let p1 = buf[3];
     let p2 = buf[4];
     match code {
-        MSG_BATTERY | MSG_BATTERY_ALT => Some(X11Event::Battery {
-            state: p1,
-            percent: p2.min(100),
-        }),
+        MSG_BATTERY | MSG_BATTERY_ALT => {
+            // Model byte 0x10 (R1 / X6) reports battery in tens (0..=10 -> 0..=100%).
+            let percent = if model_byte == 0x10 && p2 <= 10 {
+                p2.saturating_mul(10).min(100)
+            } else {
+                p2.min(100)
+            };
+            Some(X11Event::Battery { state: p1, percent })
+        }
         MSG_DPI_CYCLE => Some(X11Event::DpiCycle {
             stage_1based: p1.max(1),
         }),
@@ -256,16 +264,33 @@ pub fn decode_event_report(buf: &[u8]) -> Option<X11Event> {
 }
 
 pub fn build_dpi_frame(profile: &ProfileConfig, base_raw: Option<&[u8; DPI_LEN]>) -> [u8; DPI_LEN] {
+    build_dpi_frame_for_layout(profile, base_raw, false)
+}
+
+pub fn build_dpi_frame_for_layout(
+    profile: &ProfileConfig,
+    base_raw: Option<&[u8; DPI_LEN]>,
+    uses_lod_layout: bool,
+) -> [u8; DPI_LEN] {
     let mut buf = base_raw.copied().unwrap_or([0u8; DPI_LEN]);
     buf[0] = RID_DPI;
     buf[1] = DPI_LEN as u8;
     buf[2] = profile.id.clamp(1, 3);
 
-    let lod = buf[3] & 0xF0;
-    buf[3] = lod | if profile.performance.angle_snap { 0x01 } else { 0x00 };
+    if uses_lod_layout {
+        let lod_nibble: u8 = if profile.performance.lod.contains('2') { 0x02 } else { 0x01 };
+        let ripple: u8 = if profile.performance.ripple_control { 0x01 } else { 0x00 };
+        let angle_snap: u8 = if profile.performance.angle_snap { 0x01 } else { 0x00 };
+        let motion_sync: u8 = if profile.performance.motion_sync { 0x01 } else { 0x00 };
+        buf[3] = ((lod_nibble & 0x0F) << 4) | (ripple & 0x0F);
+        buf[4] = ((angle_snap & 0x0F) << 4) | (motion_sync & 0x0F);
+    } else {
+        let lod = buf[3] & 0xF0;
+        buf[3] = lod | if profile.performance.angle_snap { 0x01 } else { 0x00 };
 
-    let msync = buf[4] & 0xF0;
-    buf[4] = msync | if profile.performance.ripple_control { 0x01 } else { 0x00 };
+        let msync = buf[4] & 0xF0;
+        buf[4] = msync | if profile.performance.ripple_control { 0x01 } else { 0x00 };
+    }
 
     let cnt = profile.stage_count.clamp(1, 5);
     buf[5] = ((1u16 << cnt) - 1) as u8;
@@ -328,13 +353,33 @@ pub fn build_sleep_debounce_frame(
 }
 
 pub fn build_poll_frame(profile_id: u8, hz: u16) -> [u8; POLL_LEN] {
+    build_poll_frame_for_pid(profile_id, hz, X11_PID_DONGLE)
+}
+
+/// Builds Report `0x06` polling frame. For X8 Pro 8K dongle (`0xFA65`), duplicates the rate nibble
+/// into both high and low nibbles: `buf[3] = ((rate & 0x0F) << 4) | (rate & 0x0F)`.
+pub fn build_poll_frame_for_pid(profile_id: u8, hz: u16, pid: u16) -> [u8; POLL_LEN] {
     let rate = poll_hz_to_byte(hz);
+    let encoded = if pid == X11_PID_DONGLE_4K {
+        ((rate & 0x0F) << 4) | (rate & 0x0F)
+    } else {
+        rate
+    };
     let mut buf = [0u8; POLL_LEN];
     buf[0] = RID_POLL;
     buf[1] = POLL_LEN as u8;
     buf[2] = profile_id.clamp(1, 3);
-    buf[3] = rate;
-    buf[4] = 0xFFu8.wrapping_sub(rate);
+    buf[3] = encoded;
+    buf[4] = 0xFFu8.wrapping_sub(encoded);
+    buf
+}
+
+/// Builds an 8K dongle (`0x1D57:0xFA65`) output-report commit frame (`0xC0` CRC / `0xC1` exec).
+pub fn build_8k_dongle_ack_frame(cmd: u8, payload: &[u8]) -> [u8; 64] {
+    let mut buf = [0u8; 64];
+    buf[0] = cmd; // 0xC0 or 0xC1
+    let len = payload.len().min(63);
+    buf[1..1 + len].copy_from_slice(&payload[..len]);
     buf
 }
 
@@ -546,9 +591,10 @@ impl X11HidClient {
         let mut wired = false;
         for d in api.device_list() {
             if d.vendor_id() == X11_VENDOR_ID {
-                if d.product_id() == X11_PID_DONGLE || d.product_id() == X11_PID_DONGLE_4K {
+                let pid = d.product_id();
+                if pid == X11_PID_DONGLE || pid == X11_PID_DONGLE_4K || pid == X11_PID_DONGLE_ALT {
                     dongle = true;
-                } else if d.product_id() == X11_PID_WIRED {
+                } else if X11_ALL_WIRED_PIDS.contains(&pid) {
                     wired = true;
                 }
             }
@@ -558,18 +604,29 @@ impl X11HidClient {
 
     pub fn connect_with_mode(preferred: Option<ConnectionMode>) -> Result<Self, String> {
         let api = HidApi::new().map_err(|e| format!("HID init failed: {e}"))?;
-        let target_pids: Vec<(u16, ConnectionMode)> = match preferred {
-            Some(ConnectionMode::Wired) => vec![(X11_PID_WIRED, ConnectionMode::Wired)],
-            Some(ConnectionMode::Wireless24G) => vec![
-                (X11_PID_DONGLE_4K, ConnectionMode::Wireless24G),
-                (X11_PID_DONGLE, ConnectionMode::Wireless24G),
-            ],
-            Some(ConnectionMode::Bluetooth) => return Err("Bluetooth mode does not use X11 USB HID".to_string()),
-            None => vec![
-                (X11_PID_WIRED, ConnectionMode::Wired),
-                (X11_PID_DONGLE_4K, ConnectionMode::Wireless24G),
-                (X11_PID_DONGLE, ConnectionMode::Wireless24G),
-            ],
+        let mut target_pids: Vec<(u16, ConnectionMode)> = Vec::new();
+        match preferred {
+            Some(ConnectionMode::Wired) => {
+                for &p in X11_ALL_WIRED_PIDS {
+                    target_pids.push((p, ConnectionMode::Wired));
+                }
+            }
+            Some(ConnectionMode::Wireless24G) => {
+                target_pids.push((X11_PID_DONGLE_4K, ConnectionMode::Wireless24G));
+                target_pids.push((X11_PID_DONGLE, ConnectionMode::Wireless24G));
+                target_pids.push((X11_PID_DONGLE_ALT, ConnectionMode::Wireless24G));
+            }
+            Some(ConnectionMode::Bluetooth) => {
+                return Err("Bluetooth mode does not use X11 USB HID".to_string())
+            }
+            None => {
+                for &p in X11_ALL_WIRED_PIDS {
+                    target_pids.push((p, ConnectionMode::Wired));
+                }
+                target_pids.push((X11_PID_DONGLE_4K, ConnectionMode::Wireless24G));
+                target_pids.push((X11_PID_DONGLE, ConnectionMode::Wireless24G));
+                target_pids.push((X11_PID_DONGLE_ALT, ConnectionMode::Wireless24G));
+            }
         };
 
         for (pid, mode) in target_pids {
@@ -714,18 +771,26 @@ impl X11HidClient {
 
     pub fn set_dpi_profile(&self, profile: &ProfileConfig) -> Result<(), String> {
         let base_dpi = self.read_dpi_raw(profile.id).ok();
-        let dpi_frame = build_dpi_frame(profile, base_dpi.as_ref());
+        let dpi_frame = build_dpi_frame_for_layout(
+            profile,
+            base_dpi.as_ref(),
+            pid_uses_lod_sensor_layout(self.info.pid),
+        );
         self.send_feature_with_fallback(&dpi_frame, Some(52))
     }
 
     pub fn set_polling_rate_hz(&self, profile_id: u8, hz: u16) -> Result<(), String> {
-        let poll_frame = build_poll_frame(profile_id, hz.min(1000));
+        let poll_frame = build_poll_frame_for_pid(profile_id, hz.min(1000), self.info.pid);
         self.send_feature_with_fallback(&poll_frame, None)
     }
 
     pub fn write_profile(&self, profile: &ProfileConfig) -> Result<(), String> {
         let base_dpi = self.read_dpi_raw(profile.id).ok();
-        let dpi_frame = build_dpi_frame(profile, base_dpi.as_ref());
+        let dpi_frame = build_dpi_frame_for_layout(
+            profile,
+            base_dpi.as_ref(),
+            pid_uses_lod_sensor_layout(self.info.pid),
+        );
         self.send_feature_with_fallback(&dpi_frame, Some(52))?;
 
         let base_light = self.read_light_raw(profile.id).ok();
@@ -736,7 +801,7 @@ impl X11HidClient {
             ConnectionMode::Wireless24G | ConnectionMode::Bluetooth => profile.performance.polling_rate_wireless.min(1000),
             ConnectionMode::Wired => profile.performance.polling_rate_wired.min(1000),
         };
-        let poll_frame = build_poll_frame(profile.id, hz);
+        let poll_frame = build_poll_frame_for_pid(profile.id, hz, self.info.pid);
         self.send_feature_with_fallback(&poll_frame, None)?;
 
         let base_btns = self.read_buttons_raw(profile.id).ok();
@@ -872,5 +937,19 @@ mod tests {
 
         let dpi = decode_event_report(&[0x03, 0x55, 0x10, 0x02, 0x00]).unwrap();
         assert_eq!(dpi, X11Event::DpiCycle { stage_1based: 2 });
+
+        // Model byte 0x10 (R1 / X6) scales tens 0..=10 -> 0..=100%
+        let bat_r1 = decode_event_report(&[0x03, 0x10, 0x40, 0x01, 0x07]).unwrap();
+        assert_eq!(bat_r1, X11Event::Battery { state: 0x01, percent: 70 });
+    }
+
+    #[test]
+    fn x11_8k_dongle_poll_frame_duplicates_nibble_and_lod_layout() {
+        let f8k = build_poll_frame_for_pid(1, 1000, X11_PID_DONGLE_4K);
+        assert_eq!(&f8k[..5], &[0x06, 0x09, 0x01, 0x11, 0xEE]);
+
+        assert!(uses_lod_sensor_layout("attack-shark-x8-pro"));
+        assert!(uses_lod_sensor_layout("attack-shark-f1"));
+        assert!(!uses_lod_sensor_layout("attack-shark-x11"));
     }
 }

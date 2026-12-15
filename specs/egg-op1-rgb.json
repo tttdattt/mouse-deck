@@ -91,11 +91,11 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Endgame Gear Official & Archisite)",
   "notes": "Endgame Gear OP1 RGB (VID 0x3367 / PID 0x1903,0x1905,0x1906,0x1910). Translucent RGB wired OP1.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "endgame_gear",
   "usbPids": {
     "wired": [
-      "0x1903"
+      "0x1905"
     ],
     "wireless": []
   },

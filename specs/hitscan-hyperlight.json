@@ -47,10 +47,10 @@
     "125": 86.2,
     "250": 82.5,
     "500": 78.8,
-    "1000": 75.0,
-    "2000": 22.0,
-    "4000": 20.0,
-    "8000": 14.0
+    "1000": 75,
+    "2000": 22,
+    "4000": 20,
+    "8000": 14
   },
   "typicalFullChargeMinutes": null,
   "maxPollingHzWireless": 8000,
@@ -117,8 +117,8 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (HITSCAN Official hitscan.com & Hitscan Utility)",
   "notes": "HITSCAN Hyperlight (Gen 1, VID 0x3770 / Wired 0x0100, 1K 0x0200, 8K 0x0300, CompX Report 0x08). Also base platform for HYPERLIGHT PRINTSTREAM EDITION.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "hitscan",
   "usbPids": {
     "wired": [
       "0x0100"

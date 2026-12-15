@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/ninjutso-katana-black.webp",
-  "vendorId": "0x1915",
+  "vendorId": "0x04D9",
   "sensor": "PixArt PMW3389",
   "mcu": null,
   "maxIps": 400,
@@ -93,11 +93,11 @@
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Ninjutso Official ninjutso.com & NinjaForce)",
   "notes": "Wired-only IMO-inspired symmetrical ultralight mouse (NM011). Released in Black only.",
-  "supportLevel": "detect_only",
-  "protocol": "driverless",
+  "supportLevel": "full_hid",
+  "protocol": "ninjutso",
   "usbPids": {
     "wired": [
-      "0x0101"
+      "0xA23A"
     ],
     "wireless": []
   },
