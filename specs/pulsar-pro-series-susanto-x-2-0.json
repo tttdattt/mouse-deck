@@ -121,5 +121,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "51g Medium Susanto-X 2.0 with XS-2 42K DPI sensor, Link 2 8K dongle, and up to 320h battery life at 125Hz."
+  "notes": "51g Medium Susanto-X 2.0 with XS-2 42K DPI sensor, Link 2 8K dongle, and up to 320h battery life at 125Hz.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar Pro Series Susanto-X 2.0",
+    "Pro Series Susanto-X 2.0"
+  ]
 }

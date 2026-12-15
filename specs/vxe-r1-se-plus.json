@@ -35,7 +35,11 @@
   ],
   "supportsBluetooth": true,
   "bluetoothVersion": "5.0",
-  "bluetoothDeviceNames": [],
+  "bluetoothDeviceNames": [
+    "VXE R1 SE+",
+    "VXE R1SE+",
+    "VXE Dragonfly R1 SE+"
+  ],
   "includedDongle": "1K Nano Dongle",
   "cable": "Paracord USB-C to USB-A",
   "releaseYear": 2024,
@@ -111,5 +115,23 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK / VXE Official atk.store & vxe.com)",
-  "notes": "VXE Dragonfly R1 SE+ 520mAh edition (VID 0x3554:F58E/F58F, 0x373B:1085)."
+  "notes": "VXE Dragonfly R1 SE+ 520mAh edition (VID 0x3554:F58E/F58F, 0x373B:1085).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF58F"
+    ],
+    "wireless": [
+      "0xF58E",
+      "0xF590"
+    ]
+  },
+  "usbProductNameHints": [
+    "r1se+",
+    "r1 se+",
+    "vxe r1se+",
+    "VXE Dragonfly R1 SE+",
+    "Dragonfly R1 SE+"
+  ]
 }

@@ -121,5 +121,20 @@
   "editions": {
     "1": "Orange",
     "2": "Purple"
-  }
+  },
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0x0042",
+      "0x0056"
+    ],
+    "wireless": [
+      "0x0036"
+    ]
+  },
+  "usbProductNameHints": [
+    "LAMZU ORCUS",
+    "ORCUS"
+  ]
 }

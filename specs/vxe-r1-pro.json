@@ -114,5 +114,23 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK / VXE Official atk.store & vxe.com)",
-  "notes": "VXE Dragonfly R1 Pro (Nordic nRF52840, Ice-Feel Coating, 4K supported)."
+  "notes": "VXE Dragonfly R1 Pro (Nordic nRF52840, Ice-Feel Coating, 4K supported).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF58C"
+    ],
+    "wireless": [
+      "0xF58D",
+      "0xF58E",
+      "0xF510"
+    ]
+  },
+  "usbProductNameHints": [
+    "r1 pro",
+    "vxe r1 pro",
+    "VXE Dragonfly R1 Pro",
+    "Dragonfly R1 Pro"
+  ]
 }

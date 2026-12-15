@@ -283,25 +283,13 @@ pub fn detect_any_connected_hardware_for_active(
 }
 
 pub fn detect_any_connected_hardware() -> (Option<&'static str>, bool, bool) {
-    let (aurora_kind, aurora_dongle, aurora_wired) = MayaHidClient::detect_connected_aurora_device();
-    if aurora_dongle || aurora_wired {
+    let connected = crate::collection::enumerate_all_connected_devices();
+    if let Some(first) = connected.into_iter().next() {
         return (
-            Some(aurora_kind.unwrap_or("lamzu-maya")),
-            aurora_dongle,
-            aurora_wired,
+            Some(first.device_kind),
+            first.dongle_connected,
+            first.wired_connected,
         );
-    }
-    let (compx_kind, compx_dongle, compx_wired) = CompxHidClient::detect_connected_compx_device();
-    if compx_dongle || compx_wired {
-        return (
-            Some(compx_kind.unwrap_or("lamzu-atlantis-og-v2-pro")),
-            compx_dongle,
-            compx_wired,
-        );
-    }
-    let (x11_dongle, x11_wired) = X11HidClient::detect_connected_hardware();
-    if x11_dongle || x11_wired {
-        return (Some("attack-shark-x11"), x11_dongle, x11_wired);
     }
     (None, false, false)
 }
@@ -372,6 +360,18 @@ pub fn detect_connected_vid_pid(
                 }
             }
             fallback.get_or_insert((vid, pid));
+        } else {
+            let spec = crate::mouse_specs::get_spec_for_device(kind);
+            if spec.vendor_id_u16() == Some(vid) {
+                let is_wired = spec.wired_pids_u16().contains(&pid);
+                let is_wireless = spec.wireless_pids_u16().contains(&pid);
+                if is_wired || is_wireless {
+                    if is_wired == prefer_wired {
+                        return (Some(vid), Some(pid));
+                    }
+                    fallback.get_or_insert((vid, pid));
+                }
+            }
         }
     }
 
@@ -1232,6 +1232,144 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
         });
     }
 
+    if let Some(k) = kind.filter(|k| {
+        let proto = crate::mouse_specs::get_spec_for_device(k).protocol;
+        matches!(proto.as_str(), "razer" | "logitech_hidpp" | "driverless")
+    }) {
+        let spec = crate::mouse_specs::get_spec_for_device(k);
+        let (_, dongle_c, wired_c) = detect_any_connected_hardware_for_active(Some(k));
+        let mode = if wired_c {
+            ConnectionMode::Wired
+        } else if dongle_c {
+            ConnectionMode::Wireless24G
+        } else {
+            ConnectionMode::Bluetooth
+        };
+        let base_profile = ProfileConfig {
+            id: 1,
+            name: "Profile 1".to_string(),
+            active_stage_index: 1,
+            stage_count: 4.min(spec.max_dpi_stages.max(1)),
+            xy_independent: false,
+            stages: vec![
+                crate::models::DpiStage { id: 1, x: 400, y: 400, color: "#FF5500".to_string() },
+                crate::models::DpiStage { id: 2, x: 800, y: 800, color: "#38BDF8".to_string() },
+                crate::models::DpiStage { id: 3, x: 1600, y: 1600, color: "#A3E635".to_string() },
+                crate::models::DpiStage { id: 4, x: 3200, y: 3200, color: "#E4E4E7".to_string() },
+            ],
+            performance: crate::models::PerformanceConfig {
+                polling_rate_wireless: spec.max_polling_hz_wireless.min(1000).max(125),
+                polling_rate_wired: spec.max_polling_hz_wired.min(1000).max(125),
+                lod: spec.lod_options.first().cloned().unwrap_or_else(|| "1mm".to_string()),
+                precise_lod_mode: None,
+                button_combinations: None,
+                debounce_ms: spec.debounce_min_ms.max(2),
+                angle_tune_deg: 0,
+                sleep_time: spec.sleep_time_options.first().cloned().unwrap_or_else(|| "5min".to_string()),
+                hyper_mode: false,
+                fps20k: false,
+                motion_sync: false,
+                angle_snap: false,
+                ripple_control: false,
+            },
+            buttons: crate::models::ButtonsConfig {
+                main: HashMap::new(),
+                btn_dpi: "DPI".to_string(),
+            },
+        };
+        let mut p1 = normalize_profile_config_for_spec(base_profile, &spec);
+        let (is_charging, battery_percent, hid_ok) = match spec.protocol.as_str() {
+            "razer" => {
+                if let Ok(client) = crate::razer_protocol::RazerHidClient::connect_for_kind(k, Some(mode)) {
+                    if let Some((dx, dy)) = client.get_dpi() {
+                        if let Some(st) = p1.stages.get_mut(p1.active_stage_index) {
+                            st.x = dx;
+                            st.y = dy;
+                        }
+                    }
+                    if let Some(hz) = client.get_polling_rate() {
+                        if mode == ConnectionMode::Wired {
+                            p1.performance.polling_rate_wired = hz;
+                        } else {
+                            p1.performance.polling_rate_wireless = hz;
+                        }
+                    }
+                    if spec.is_wired_only() {
+                        (false, 0, true)
+                    } else if let Some((chg, pct)) = client.get_battery() {
+                        (chg, pct, true)
+                    } else {
+                        (false, 80, true)
+                    }
+                } else {
+                    (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                }
+            }
+            "logitech_hidpp" => {
+                if let Ok(client) = crate::logitech_protocol::LogitechHidClient::connect_for_kind(k, Some(mode)) {
+                    if let Some(dpi) = client.get_dpi() {
+                        if let Some(st) = p1.stages.get_mut(p1.active_stage_index) {
+                            st.x = dpi;
+                            st.y = dpi;
+                        }
+                    }
+                    if let Some(hz) = client.get_polling_rate() {
+                        if mode == ConnectionMode::Wired {
+                            p1.performance.polling_rate_wired = hz;
+                        } else {
+                            p1.performance.polling_rate_wireless = hz;
+                        }
+                    }
+                    if spec.is_wired_only() {
+                        (false, 0, true)
+                    } else if let Some((chg, pct)) = client.get_battery() {
+                        (chg, pct, true)
+                    } else {
+                        (false, 80, true)
+                    }
+                } else {
+                    (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                }
+            }
+            _ => (false, 0, false),
+        };
+        let mut profiles = HashMap::new();
+        for pid in 1..=3u8 {
+            let mut p = p1.clone();
+            p.id = pid;
+            p.name = format!("Profile {pid}");
+            profiles.insert(pid, p);
+        }
+        if hid_ok && !spec.is_wired_only() {
+            state.record_active_battery(k, battery_percent, is_charging, mode);
+        }
+        let settings_snapshot = state.settings.lock().map_err(|e| e.to_string())?.clone();
+        let macros = {
+            let _mlock = state.macros_lock.lock();
+            load_macros_from_disk(&state.app_data_dir)
+        };
+        let telemetry = build_telemetry_ex(
+            Some(k),
+            mode,
+            is_charging,
+            battery_percent,
+            false,
+            hid_ok || wired_c || dongle_c,
+            hid_ok,
+        );
+        if let Ok(mut lt) = state.last_telemetry.lock() {
+            *lt = Some(telemetry.clone());
+        }
+        return Ok(MouseHubState {
+            device_spec: Some(spec),
+            telemetry,
+            active_profile_id: 1,
+            profiles,
+            macros,
+            settings: settings_snapshot,
+        });
+    }
+
     let mut guard = state.client.lock().map_err(|e| e.to_string())?;
     let client = ensure_connected_for_kind(
         &mut guard,
@@ -1474,6 +1612,46 @@ pub async fn get_telemetry(
                 *lt = Some(tel.clone());
             }
             tel
+        } else if dev_kind.is_some_and(|k| {
+            let proto = crate::mouse_specs::get_spec_for_device(k).protocol;
+            matches!(proto.as_str(), "razer" | "logitech_hidpp" | "driverless")
+        }) {
+            let k = dev_kind.unwrap();
+            let spec = crate::mouse_specs::get_spec_for_device(k);
+            let target_mode = if wired_connected {
+                ConnectionMode::Wired
+            } else {
+                ConnectionMode::Wireless24G
+            };
+            let (is_charging, battery_percent, hid_ok) = if spec.is_wired_only() {
+                (false, 0, true)
+            } else if spec.protocol == "razer" {
+                crate::razer_protocol::RazerHidClient::probe_battery_for_kind(k)
+                    .map(|(c, p, _, _)| (c, p, true))
+                    .unwrap_or((false, 80, false))
+            } else if spec.protocol == "logitech_hidpp" {
+                crate::logitech_protocol::LogitechHidClient::probe_battery_for_kind(k)
+                    .map(|(c, p, _, _)| (c, p, true))
+                    .unwrap_or((false, 80, false))
+            } else {
+                (false, 0, false)
+            };
+            if hid_ok && !spec.is_wired_only() {
+                state.record_active_battery(k, battery_percent, is_charging, target_mode);
+            }
+            let tel = build_telemetry_ex(
+                active_kind_opt.as_deref().or(Some(k)),
+                target_mode,
+                is_charging,
+                battery_percent,
+                false,
+                true,
+                hid_ok,
+            );
+            if let Ok(mut lt) = state.last_telemetry.lock() {
+                *lt = Some(tel.clone());
+            }
+            tel
         } else if !dongle_connected && !wired_connected {
             if let Ok(mut guard) = state.client.lock() {
                 *guard = None;
@@ -1614,6 +1792,55 @@ pub async fn sync_profile_to_device(
         .lock()
         .ok()
         .and_then(|a| *a);
+
+    if matches!(spec.protocol.as_str(), "razer" | "logitech_hidpp" | "driverless") {
+        let active_idx = profile
+            .active_stage_index
+            .min(profile.stages.len().saturating_sub(1));
+        let (dx, dy) = profile
+            .stages
+            .get(active_idx)
+            .map(|s| (s.x, s.y))
+            .unwrap_or((800, 800));
+        let hz = if spec.is_wired_only() {
+            profile.performance.polling_rate_wired
+        } else {
+            profile.performance.polling_rate_wireless
+        };
+        match spec.protocol.as_str() {
+            "razer" => {
+                let client =
+                    crate::razer_protocol::RazerHidClient::connect_for_kind(device_kind, None)?;
+                let _ = client.set_dpi(dx, dy);
+                let _ = client.set_polling_rate(hz);
+                if !spec.is_wired_only() {
+                    let secs = crate::models::sleep_label_to_sec(&profile.performance.sleep_time);
+                    let _ = client.set_idle_time_sec(secs as u16);
+                }
+            }
+            "logitech_hidpp" => {
+                let client = crate::logitech_protocol::LogitechHidClient::connect_for_kind(
+                    device_kind,
+                    None,
+                )?;
+                let _ = client.set_dpi(dx);
+                let _ = client.set_polling_rate(hz);
+            }
+            _ => {}
+        }
+        if let Ok(mut synced_map) = state.last_synced_profiles.lock() {
+            synced_map.insert(pid, profile.clone());
+        }
+        if let Ok(mut synced_active) = state.last_synced_active_profile.lock() {
+            *synced_active = Some(pid);
+        }
+        state.mark_user_write();
+        let _ = app.emit("profile-updated", &profile);
+        return Ok(SyncResult {
+            ok: true,
+            synced_at: "OK".to_string(),
+        });
+    }
 
     if is_compx_or_bk_device_kind(device_kind) {
         let conn_mode = {
@@ -2783,10 +3010,7 @@ pub async fn scan_unregistered_devices(
             continue;
         }
         let spec = crate::mouse_specs::get_spec_for_device(dev.device_kind);
-        let eid = if !dev.bluetooth_connected
-            && dev.device_kind != "attack-shark-x11"
-            && !crate::compx_protocol::is_compx_or_bk_device_kind(dev.device_kind)
-        {
+        let eid = if !dev.bluetooth_connected && spec.protocol == "aurora" {
             crate::collection::probe_background_battery(dev.device_kind).and_then(|(_, _, _, e)| e)
         } else {
             None

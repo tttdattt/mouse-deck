@@ -108,5 +108,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Finalmouse Official Store & XPANEL Specs)",
-  "notes": "2024–2025 Solid-Side ULX Competition chassis (Medium, ~36g) with Huano Transparent Blue Shell Pink Dot switches, TTC Gold Dustproof encoder, and UV matte coating. Includes Competition Raw Carbon, 2025 ULX Prophecy (Clix / Scream / Tarik / Tfue), ULX Sakura, and ULX Frostlord editions."
+  "notes": "2024–2025 Solid-Side ULX Competition chassis (Medium, ~36g) with Huano Transparent Blue Shell Pink Dot switches, TTC Gold Dustproof encoder, and UV matte coating. Includes Competition Raw Carbon, 2025 ULX Prophecy (Clix / Scream / Tarik / Tfue), ULX Sakura, and ULX Frostlord editions.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x0101"
+    ],
+    "wireless": [
+      "0x0100"
+    ]
+  },
+  "usbProductNameHints": [
+    "Finalmouse ULX Competition Medium",
+    "ULX Competition Medium"
+  ]
 }

@@ -107,5 +107,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Endgame Gear Official & Archisite)",
-  "notes": "Endgame Gear XM2 8k v2 (VID 0x3367 / PID 0x1980). Custom PAW3950 U+1F95A 8000Hz wired mouse."
+  "notes": "Endgame Gear XM2 8k v2 (VID 0x3367 / PID 0x1980). Custom PAW3950 U+1F95A 8000Hz wired mouse.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x1980"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Endgame Gear XM2 8k v2",
+    "Gear XM2 8k v2"
+  ]
 }

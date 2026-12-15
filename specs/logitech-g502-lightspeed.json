@@ -105,5 +105,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "2019 wireless G502 LIGHTSPEED (114g + optional 4x2g & 2x4g weights), 240 mAh / 60h (RGB off) / 48h (RGB on), POWERPLAY compatible."
+  "notes": "2019 wireless G502 LIGHTSPEED (114g + optional 4x2g & 2x4g weights), 240 mAh / 60h (RGB off) / 48h (RGB on), POWERPLAY compatible.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC08D"
+    ],
+    "wireless": [
+      "0xC539",
+      "0x407F"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G502 LIGHTSPEED",
+    "G502 LIGHTSPEED"
+  ]
 }

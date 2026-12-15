@@ -33,7 +33,10 @@
   ],
   "supportsBluetooth": true,
   "bluetoothVersion": null,
-  "bluetoothDeviceNames": [],
+  "bluetoothDeviceNames": [
+    "ATTACK SHARK X8 PRO",
+    "X8 PRO"
+  ],
   "includedDongle": "8K Dongle",
   "cable": "Paracord USB-C",
   "releaseYear": 2025,
@@ -114,5 +117,19 @@
   "hasChargingDock": false,
   "editions": {},
   "calibrationSource": "Official Attack Shark Spec + Driver Baseline",
-  "notes": "Protocol: Beken-OEM (VID 0x1D57, x11_protocol)"
+  "notes": "Protocol: Beken-OEM (VID 0x1D57, x11_protocol)",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0xFA60"
+    ],
+    "wireless": [
+      "0xFA61"
+    ]
+  },
+  "usbProductNameHints": [
+    "ATTACK SHARK X8 PRO",
+    "SHARK X8 PRO"
+  ]
 }

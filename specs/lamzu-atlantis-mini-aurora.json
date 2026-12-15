@@ -116,5 +116,20 @@
   "bluetoothDeviceNames": [],
   "includedDongle": null,
   "releaseYear": 2024,
-  "imageUrl": "/mouse-images/lamzu-atlantis-mini-aurora.webp"
+  "imageUrl": "/mouse-images/lamzu-atlantis-mini-aurora.webp",
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0x0028"
+    ],
+    "wireless": [
+      "0x002A",
+      "0x002B"
+    ]
+  },
+  "usbProductNameHints": [
+    "LAMZU Atlantis Mini Champion Edition (Aurora)",
+    "Atlantis Mini Champion Edition (Aurora)"
+  ]
 }

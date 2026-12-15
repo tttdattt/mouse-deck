@@ -112,5 +112,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (GravaStar Official gravastar.com: 65h 2.4G 1K / 83h BT)",
-  "notes": "2025 49g magnesium alloy hollowed-out exoskeleton 1K wireless gaming mouse (VID 0x3554 / 1K 0xF575, shared 0xF576) with PixArt PAW3950, Beken BK CX52850, GLOWSYNC RGB, and tri-mode connectivity (Wired + 2.4GHz + BT 5.1)."
+  "notes": "2025 49g magnesium alloy hollowed-out exoskeleton 1K wireless gaming mouse (VID 0x3554 / 1K 0xF575, shared 0xF576) with PixArt PAW3950, Beken BK CX52850, GLOWSYNC RGB, and tri-mode connectivity (Wired + 2.4GHz + BT 5.1).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF575"
+    ],
+    "wireless": [
+      "0xF576"
+    ]
+  },
+  "usbProductNameHints": [
+    "GravaStar Mercury X",
+    "Mercury X"
+  ]
 }

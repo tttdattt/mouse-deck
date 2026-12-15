@@ -105,5 +105,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "2022 HERO 25K G502 X PLUS (106g), 8-LED LIGHTSYNC RGB, 500 mAh / 120h (RGB off) / 37h (RGB on), reversible removable DPI-shift button, POWERPLAY compatible."
+  "notes": "2022 HERO 25K G502 X PLUS (106g), 8-LED LIGHTSYNC RGB, 500 mAh / 120h (RGB off) / 37h (RGB on), reversible removable DPI-shift button, POWERPLAY compatible.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC095"
+    ],
+    "wireless": [
+      "0xC547",
+      "0x4099"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G502 X PLUS",
+    "G502 X PLUS"
+  ]
 }

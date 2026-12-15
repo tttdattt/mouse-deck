@@ -126,5 +126,20 @@
     "7": "REJECT SPECIAL EDITION",
     "255": "FNATIC SPECIAL EDITION"
   },
-  "imageUrl": "/mouse-images/lamzu-maya-x.webp"
+  "imageUrl": "/mouse-images/lamzu-maya-x.webp",
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0x001C"
+    ],
+    "wireless": [
+      "0x001E",
+      "0x001D"
+    ]
+  },
+  "usbProductNameHints": [
+    "LAMZU MAYA X",
+    "MAYA X"
+  ]
 }

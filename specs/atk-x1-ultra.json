@@ -35,7 +35,9 @@
   ],
   "supportsBluetooth": true,
   "bluetoothVersion": "5.0",
-  "bluetoothDeviceNames": [],
+  "bluetoothDeviceNames": [
+    "ATK Blazing Sky X1 Ultra"
+  ],
   "includedDongle": "8K Dongle",
   "cable": "8K Ultra-Spec Paracord USB-C to USB-A",
   "releaseYear": 2024,
@@ -133,5 +135,26 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK GEAR Official atk.store & ATK HUB)",
-  "notes": "ATK Blazing Sky X1 Ultra (VID 0x373B / PID 0x1030)."
+  "notes": "ATK Blazing Sky X1 Ultra (VID 0x373B / PID 0x1030).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0x1030"
+    ],
+    "wireless": [
+      "0x10F0",
+      "0x1148",
+      "0x2151",
+      "0x10F1",
+      "0x1178",
+      "0x1196",
+      "0x1283",
+      "0x2152"
+    ]
+  },
+  "usbProductNameHints": [
+    "ATK Blazing Sky X1 Ultra",
+    "Blazing Sky X1 Ultra"
+  ]
 }

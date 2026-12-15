@@ -107,5 +107,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "VAXEE Official Specs (Gen 2 Lightweight Wireless (4K))",
-  "notes": "2024 Gen 2 right-handed classic ergonomic mouse (EC2-inspired lineage refined by VAXEE CEO Xanver) with PAW3950, PAR2862QC MCU, 60g solid shell, and 4K wireless. Released 2024-10-04."
+  "notes": "2024 Gen 2 right-handed classic ergonomic mouse (EC2-inspired lineage refined by VAXEE CEO Xanver) with PAW3950, PAR2862QC MCU, 60g solid shell, and 4K wireless. Released 2024-10-04.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x1010"
+    ],
+    "wireless": [
+      "0x1002",
+      "0x2001"
+    ]
+  },
+  "usbProductNameHints": [
+    "VAXEE E1 Wireless",
+    "E1 Wireless"
+  ]
 }

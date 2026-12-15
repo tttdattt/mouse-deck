@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": "1K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/ninjutso-origin-one-x-black.webp",
-  "vendorId": "0x0000",
+  "vendorId": "0x1915",
   "sensor": "PixArt PAW3335",
   "mcu": null,
   "maxIps": 400,
@@ -94,5 +94,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Ninjutso Official ninjutso.com & NinjaForce)",
-  "notes": "Plug-and-play ergonomic IE3.0-inspired ultralight mouse (NM001/NM002). No software required."
+  "notes": "Plug-and-play ergonomic IE3.0-inspired ultralight mouse (NM001/NM002). No software required.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x0101"
+    ],
+    "wireless": [
+      "0x0102"
+    ]
+  },
+  "usbProductNameHints": [
+    "Ninjutso Origin One X",
+    "Origin One X"
+  ]
 }

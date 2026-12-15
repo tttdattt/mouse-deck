@@ -115,5 +115,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "54g high-hump Medium symmetrical claw-grip mouse with PAW3395 and 4K dongle support."
+  "notes": "54g high-hump Medium symmetrical claw-grip mouse with PAW3395 and 4K dongle support.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar X2H",
+    "X2H"
+  ]
 }

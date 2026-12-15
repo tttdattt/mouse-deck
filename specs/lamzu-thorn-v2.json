@@ -123,5 +123,21 @@
     "2": "Purple",
     "3": "White",
     "4": "Orange"
-  }
+  },
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0x0030",
+      "0x0040"
+    ],
+    "wireless": [
+      "0x0032",
+      "0x002E"
+    ]
+  },
+  "usbProductNameHints": [
+    "LAMZU Thorn V2",
+    "Thorn V2"
+  ]
 }

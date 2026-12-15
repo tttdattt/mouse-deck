@@ -118,5 +118,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "55g Mini palm-grip ergonomic signature mouse co-designed with ZywOo, Huano Blue Shell Pink Dot v2 switches, optional 5.8g weight bar."
+  "notes": "55g Mini palm-grip ergonomic signature mouse co-designed with ZywOo, Huano Blue Shell Pink Dot v2 switches, optional 5.8g weight bar.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar ZywOo The Chosen Mouse Mini",
+    "ZywOo The Chosen Mouse Mini"
+  ]
 }

@@ -121,5 +121,20 @@
     "2": "Black",
     "3": "White"
   },
-  "imageUrl": "/mouse-images/lamzu-inca.webp"
+  "imageUrl": "/mouse-images/lamzu-inca.webp",
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0x0009"
+    ],
+    "wireless": [
+      "0x0010",
+      "0x000F"
+    ]
+  },
+  "usbProductNameHints": [
+    "LAMZU INCA",
+    "INCA"
+  ]
 }

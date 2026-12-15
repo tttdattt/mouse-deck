@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/vaxee-np-01s-full-matte-black.webp",
-  "vendorId": "0x0000",
+  "vendorId": "0x3057",
   "sensor": "PixArt PMW3389",
   "mcu": "Cypress CY7C64356-48LTXC",
   "maxIps": 400,
@@ -89,5 +89,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "VAXEE Official Specs (Gen 0 Wired)",
-  "notes": "2021 slim low-profile wired ZYGEN NP-01S with PMW3389, 71g, 24-step optical scroll encoder, and driverless bottom-button configuration. Released 2021-04-14."
+  "notes": "2021 slim low-profile wired ZYGEN NP-01S with PMW3389, 71g, 24-step optical scroll encoder, and driverless bottom-button configuration. Released 2021-04-14.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x0002"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "ZYGEN NP-01S",
+    "NP-01S"
+  ]
 }

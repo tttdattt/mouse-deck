@@ -148,26 +148,61 @@ pub fn resolve_startup_view(
     }
 }
 
+/// Spec-driven generic USB HID detector for all non-Aurora / non-CompX / non-X11 brands
+/// (Razer, Logitech G, Pulsar, Finalmouse, Endgame Gear, HITSCAN, Ninjutso, ZOWIE, VAXEE, etc.).
+pub fn enumerate_connected_spec_usb_devices() -> Vec<ConnectedDevicePresence> {
+    let Ok(api) = hidapi::HidApi::new() else {
+        return Vec::new();
+    };
+    let mut by_kind: HashMap<&'static str, ConnectedDevicePresence> = HashMap::new();
+    for d in api.device_list() {
+        let path_lower = d.path().to_string_lossy().to_ascii_lowercase();
+        let is_bt = matches!(d.bus_type(), hidapi::BusType::Bluetooth)
+            || path_lower.contains("bthledevice")
+            || path_lower.contains("bthenum")
+            || path_lower.contains("{00001812-0000-1000-8000-00805f9b34fb}");
+        if is_bt {
+            continue;
+        }
+        let vid = d.vendor_id();
+        let pid = d.product_id();
+        let pname = d.product_string();
+        let Some((kind, is_wired)) =
+            crate::mouse_specs::find_spec_for_usb_device(vid, pid, pname)
+        else {
+            continue;
+        };
+        let entry = by_kind.entry(kind).or_insert(ConnectedDevicePresence {
+            device_kind: kind,
+            dongle_connected: false,
+            wired_connected: false,
+            bluetooth_connected: false,
+            vid,
+            pid,
+        });
+        if is_wired {
+            entry.wired_connected = true;
+            entry.vid = vid;
+            entry.pid = pid;
+        } else {
+            entry.dongle_connected = true;
+        }
+    }
+    let mut list: Vec<ConnectedDevicePresence> = by_kind.into_values().collect();
+    list.sort_by_key(|p| p.device_kind);
+    list
+}
+
 /// Enumerates ALL physically connected supported mice across every supported protocol family.
 pub fn enumerate_all_connected_devices() -> Vec<ConnectedDevicePresence> {
     let mut list = MayaHidClient::enumerate_connected_aurora_devices();
 
-    let (compx_kind, compx_dongle, compx_wired) = CompxHidClient::detect_connected_compx_device();
-    if compx_dongle || compx_wired {
-        let kind = compx_kind.unwrap_or("lamzu-atlantis-og-v2-pro");
-        if !list.iter().any(|d| d.device_kind == kind) {
-            list.push(ConnectedDevicePresence {
-                device_kind: kind,
-                dongle_connected: compx_dongle,
-                wired_connected: compx_wired,
-                bluetooth_connected: false,
-                vid: crate::compx_protocol::COMPX_VID,
-                pid: if compx_wired {
-                    crate::compx_protocol::COMPX_WIRED_PID
-                } else {
-                    0
-                },
-            });
+    for compx in CompxHidClient::enumerate_connected_compx_devices() {
+        if let Some(existing) = list.iter_mut().find(|d| d.device_kind == compx.device_kind) {
+            existing.dongle_connected |= compx.dongle_connected;
+            existing.wired_connected |= compx.wired_connected;
+        } else {
+            list.push(compx);
         }
     }
 
@@ -185,6 +220,17 @@ pub fn enumerate_all_connected_devices() -> Vec<ConnectedDevicePresence> {
                 crate::x11_protocol::X11_PID_DONGLE
             },
         });
+    }
+
+    // Spec-driven USB HID detection covering Razer, Logitech G, Pulsar, Finalmouse,
+    // Endgame Gear, HITSCAN, Ninjutso, ZOWIE, VAXEE, and non-CompX Attack Shark devices.
+    for usb in enumerate_connected_spec_usb_devices() {
+        if let Some(existing) = list.iter_mut().find(|d| d.device_kind == usb.device_kind) {
+            existing.dongle_connected |= usb.dongle_connected;
+            existing.wired_connected |= usb.wired_connected;
+        } else {
+            list.push(usb);
+        }
     }
 
     // Spec-driven generic Bluetooth HID / BLE HOGP detection
@@ -682,12 +728,19 @@ pub fn build_snapshot(
 /// Stage 2 background battery probe for a single non-active connected mouse.
 /// Returns `Some((is_charging, battery_percent, connection_mode, eid))` on success.
 pub fn probe_background_battery(device_kind: &str) -> Option<(bool, u8, ConnectionMode, Option<u16>)> {
-    if device_kind == "attack-shark-x11" || crate::compx_protocol::is_compx_or_bk_device_kind(device_kind) {
-        // Compx / X11 use stateful interrupt channels that are best probed when active;
-        // skip aggressive open/close on them during background sweep.
+    let spec = get_spec_for_device(device_kind);
+    if spec.is_wired_only() {
         return None;
     }
-    MayaHidClient::probe_battery_for_kind(device_kind)
+    match spec.protocol.as_str() {
+        "aurora" => MayaHidClient::probe_battery_for_kind(device_kind),
+        "razer" => crate::razer_protocol::RazerHidClient::probe_battery_for_kind(device_kind),
+        "logitech_hidpp" => {
+            crate::logitech_protocol::LogitechHidClient::probe_battery_for_kind(device_kind)
+        }
+        // CompX / X11 use stateful interrupt channels best probed when active; driverless has no HID battery.
+        _ => None,
+    }
 }
 
 #[cfg(test)]

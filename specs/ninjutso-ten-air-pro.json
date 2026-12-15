@@ -106,5 +106,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Ninjutso Official ninjutso.com & NinjaForce)",
-  "notes": "45g Ten Air Pro with forward-positioned AIMNINJA Pro 50K, dual-core PixArt PAR2863, 306mAh (130h) battery (VID 0x093A / 8K 0xEB03 / Wired 0xE021 confirmed from NinjaForce JS)."
+  "notes": "45g Ten Air Pro with forward-positioned AIMNINJA Pro 50K, dual-core PixArt PAR2863, 306mAh (130h) battery (VID 0x093A / 8K 0xEB03 / Wired 0xE021 confirmed from NinjaForce JS).",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0xEB03"
+    ],
+    "wireless": [
+      "0xE021"
+    ]
+  },
+  "usbProductNameHints": [
+    "Ninjutso Ten Air Pro",
+    "Ten Air Pro"
+  ]
 }

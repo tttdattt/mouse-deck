@@ -105,5 +105,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "AA-battery powered 19-button MMO dual-wireless mouse (95g without battery), Focus Pro 30K sensor, 250h HyperSpeed / 400h Bluetooth."
+  "notes": "AA-battery powered 19-button MMO dual-wireless mouse (95g without battery), Focus Pro 30K sensor, 250h HyperSpeed / 400h Bluetooth.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [],
+    "wireless": [
+      "0x00B4"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Naga V2 HyperSpeed",
+    "Naga V2 HyperSpeed"
+  ]
 }

@@ -93,5 +93,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "56g wired-only true ambidextrous mouse with modular magnetic side buttons and PAW3395 sensor."
+  "notes": "56g wired-only true ambidextrous mouse with modular magnetic side buttons and PAW3395 sensor.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Pulsar X2A Wired",
+    "X2A Wired"
+  ]
 }

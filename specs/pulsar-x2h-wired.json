@@ -93,5 +93,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "51g wired-only version of the X2H Medium with PAW3395 sensor and optical switches."
+  "notes": "51g wired-only version of the X2H Medium with PAW3395 sensor and optical switches.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Pulsar X2H Wired",
+    "X2H Wired"
+  ]
 }

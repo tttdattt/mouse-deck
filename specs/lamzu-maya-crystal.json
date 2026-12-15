@@ -118,5 +118,22 @@
   "bluetoothDeviceNames": [],
   "includedDongle": "8K Dongle",
   "releaseYear": 2024,
-  "imageUrl": "/mouse-images/lamzu-maya-crystal.webp"
+  "imageUrl": "/mouse-images/lamzu-maya-crystal.webp",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF50F"
+    ],
+    "wireless": [
+      "0xF50D",
+      "0xF510",
+      "0xF517"
+    ]
+  },
+  "usbProductNameHints": [
+    "LAMZU MAYA 8K (CRYSTAL)",
+    "MAYA 8K (CRYSTAL)"
+  ],
+  "compxMid": 7
 }

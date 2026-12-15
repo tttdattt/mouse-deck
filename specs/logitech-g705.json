@@ -108,5 +108,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Aurora Collection compact ergonomic wireless mouse (85g), White Mist finish, 3-zone LIGHTSYNC RGB (40h with RGB on), LIGHTSPEED + Bluetooth + USB-C."
+  "notes": "Aurora Collection compact ergonomic wireless mouse (85g), White Mist finish, 3-zone LIGHTSYNC RGB (40h with RGB on), LIGHTSPEED + Bluetooth + USB-C.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC096"
+    ],
+    "wireless": [
+      "0xC547"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G705 LIGHTSPEED",
+    "G705 LIGHTSPEED"
+  ]
 }

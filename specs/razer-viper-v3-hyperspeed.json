@@ -109,5 +109,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "AA-battery powered Viper V3 shape (59g without battery / 82g with included AA), forward-placed Focus Pro 30K sensor, 280h battery life."
+  "notes": "AA-battery powered Viper V3 shape (59g without battery / 82g with included AA), forward-placed Focus Pro 30K sensor, 280h battery life.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [],
+    "wireless": [
+      "0x00B8"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Viper V3 HyperSpeed",
+    "Viper V3 HyperSpeed"
+  ]
 }

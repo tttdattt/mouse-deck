@@ -125,5 +125,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "62g large palm-grip ergonomic tri-mode mouse (Wired / 2.4GHz 8K / Bluetooth) with magnetic reversible snipe button, XS-2 42K sensor, 300mAh battery (183h at 1KHz / 236h at 125Hz)."
+  "notes": "62g large palm-grip ergonomic tri-mode mouse (Wired / 2.4GHz 8K / Bluetooth) with magnetic reversible snipe button, XS-2 42K sensor, 300mAh battery (183h at 1KHz / 236h at 125Hz).",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar X5",
+    "X5"
+  ]
 }

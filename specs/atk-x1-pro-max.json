@@ -120,5 +120,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK GEAR Official atk.store & ATK HUB)",
-  "notes": "ATK Blazing Sky X1 Pro Max (VID 0x373B / PID 0x1017, 0x101A)."
+  "notes": "ATK Blazing Sky X1 Pro Max (VID 0x373B / PID 0x1017, 0x101A).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0x1017"
+    ],
+    "wireless": [
+      "0x101A"
+    ]
+  },
+  "usbProductNameHints": [
+    "ATK Blazing Sky X1 Pro Max",
+    "Blazing Sky X1 Pro Max"
+  ]
 }

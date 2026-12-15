@@ -114,5 +114,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Ninjutso Official ninjutso.com & NinjaForce)",
-  "notes": "Refreshed Sora V2 8K with AIMNINJA 26K sensor and bundled SnappyFire 8K Receiver (NinjaForce VID 0x1915)."
+  "notes": "Refreshed Sora V2 8K with AIMNINJA 26K sensor and bundled SnappyFire 8K Receiver (NinjaForce VID 0x1915).",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x0101"
+    ],
+    "wireless": [
+      "0x0102"
+    ]
+  },
+  "usbProductNameHints": [
+    "Ninjutso Sora V2 8K",
+    "Sora V2 8K"
+  ]
 }

@@ -107,5 +107,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "VAXEE Official Specs (Gen 2 Lightweight Wireless (4K))",
-  "notes": "2025 Gen 2 lightweight refresh of VAXEE XE dropping weight to 59g with PAW3950, PAR2862QC MCU, 4K wireless, and VAXEE Web Driver support. Released 2025-05-07."
+  "notes": "2025 Gen 2 lightweight refresh of VAXEE XE dropping weight to 59g with PAW3950, PAR2862QC MCU, 4K wireless, and VAXEE Web Driver support. Released 2025-05-07.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x1012"
+    ],
+    "wireless": [
+      "0x1002",
+      "0x2001"
+    ]
+  },
+  "usbProductNameHints": [
+    "VAXEE XE V2 Wireless",
+    "XE V2 Wireless"
+  ]
 }

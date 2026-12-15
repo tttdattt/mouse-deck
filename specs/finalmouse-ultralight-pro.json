@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/finalmouse-ultralight-pro-black.webp",
-  "vendorId": "0x0000",
+  "vendorId": "0x04D9",
   "sensor": "PixArt PMW3360",
   "mcu": null,
   "maxIps": 250,
@@ -80,5 +80,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Finalmouse Official Store & XPANEL Specs)",
-  "notes": "2018 pioneering 67g honeycomb wired mouse with PixArt PMW3360; includes Sunset and Phantom (Phantomcord) special editions."
+  "notes": "2018 pioneering 67g honeycomb wired mouse with PixArt PMW3360; includes Sunset and Phantom (Phantomcord) special editions.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0xA09F"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Finalmouse Ultralight Pro",
+    "Ultralight Pro"
+  ]
 }

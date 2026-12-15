@@ -108,5 +108,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Finalmouse Official Store & XPANEL Specs)",
-  "notes": "2026 Starlight X (SLX) — Finalmouse's first new shape in 11 years (124.8x58.9x39.5mm, 38g), featuring Finalmouse F1 sensor, Nordic nRF54LM20 25nm MCU, TMR-DS magnetic analog clicks (0.01mm actuation + Rapid Trigger), and PerfectPolling. Includes Nightfall, Achilles Son of Thetis, and Achilles Son of Peleus."
+  "notes": "2026 Starlight X (SLX) — Finalmouse's first new shape in 11 years (124.8x58.9x39.5mm, 38g), featuring Finalmouse F1 sensor, Nordic nRF54LM20 25nm MCU, TMR-DS magnetic analog clicks (0.01mm actuation + Rapid Trigger), and PerfectPolling. Includes Nightfall, Achilles Son of Thetis, and Achilles Son of Peleus.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x0301"
+    ],
+    "wireless": [
+      "0x0300",
+      "0x0310"
+    ]
+  },
+  "usbProductNameHints": [
+    "Finalmouse SLX (Starlight X)",
+    "SLX (Starlight X)"
+  ]
 }

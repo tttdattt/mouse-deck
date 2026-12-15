@@ -113,5 +113,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "2025 30-degree ergonomic productivity & gaming mouse with Focus Pro 30K sensor, HyperScroll tilt wheel, AI Prompt Master shortcut, 14-zone Chroma RGB underglow, 5-device multi-host."
+  "notes": "2025 30-degree ergonomic productivity & gaming mouse with Focus Pro 30K sensor, HyperScroll tilt wheel, AI Prompt Master shortcut, 14-zone Chroma RGB underglow, 5-device multi-host.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x0077"
+    ],
+    "wireless": [
+      "0x0077"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Pro Click V2",
+    "Pro Click V2"
+  ]
 }

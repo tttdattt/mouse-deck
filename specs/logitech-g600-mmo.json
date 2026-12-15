@@ -89,5 +89,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Wired-only 20-button MMO gaming mouse with 12-button RGB thumb grid and dedicated ring-finger G-Shift button (133g mouse-only)."
+  "notes": "Wired-only 20-button MMO gaming mouse with 12-button RGB thumb grid and dedicated ring-finger G-Shift button (133g mouse-only).",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC24A"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Logitech G600 MMO",
+    "G600 MMO"
+  ]
 }

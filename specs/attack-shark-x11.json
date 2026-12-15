@@ -111,5 +111,19 @@
   ],
   "includedDongle": "2.4GHz USB Receiver + RGB Magnetic Charging Dock",
   "releaseYear": 2024,
-  "imageUrl": "/mouse-images/attack-shark-x11.webp"
+  "imageUrl": "/mouse-images/attack-shark-x11.webp",
+  "supportLevel": "full_hid",
+  "protocol": "x11",
+  "usbPids": {
+    "wired": [
+      "0xFA60"
+    ],
+    "wireless": [
+      "0xFA61"
+    ]
+  },
+  "usbProductNameHints": [
+    "ATTACK SHARK X11",
+    "SHARK X11"
+  ]
 }

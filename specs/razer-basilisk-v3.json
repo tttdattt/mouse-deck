@@ -92,5 +92,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "Wired-only ergonomic multi-button mouse with Focus+ 26K sensor, 11-zone Chroma RGB underglow, and Smart-Reel HyperScroll Tilt Wheel."
+  "notes": "Wired-only ergonomic multi-button mouse with Focus+ 26K sensor, 11-zone Chroma RGB underglow, and Smart-Reel HyperScroll Tilt Wheel.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x0099"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Razer Basilisk V3",
+    "Basilisk V3"
+  ]
 }

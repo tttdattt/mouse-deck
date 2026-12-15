@@ -117,5 +117,28 @@
   "hasChargingDock": false,
   "editions": {},
   "calibrationSource": "Official Attack Shark Spec + Driver Baseline",
-  "notes": "Protocol: CompX Report-8 (VID 0x3554, cid=124)"
+  "notes": "Protocol: CompX Report-8 (VID 0x3554, cid=124)",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF5F6",
+      "0xF515",
+      "0xF50E",
+      "0xF516"
+    ],
+    "wireless": [
+      "0xFB43",
+      "0xFB44",
+      "0xF517",
+      "0xF50D",
+      "0xF510"
+    ]
+  },
+  "usbProductNameHints": [
+    "ATTACK SHARK RS6 ULTRA",
+    "SHARK RS6 ULTRA"
+  ],
+  "compxCid": 124,
+  "compxMid": 16
 }

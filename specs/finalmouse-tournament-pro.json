@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/finalmouse-tournament-pro-black.webp",
-  "vendorId": "0x0000",
+  "vendorId": "0x04D9",
   "sensor": "PixArt PMW3310",
   "mcu": null,
   "maxIps": 130,
@@ -80,5 +80,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Finalmouse Official Store & XPANEL Specs)",
-  "notes": "2015 symmetrical wired classic with PixArt PMW3310 sensor and 4-stage hardware DPI (400/800/1600/3200)."
+  "notes": "2015 symmetrical wired classic with PixArt PMW3310 sensor and 4-stage hardware DPI (400/800/1600/3200).",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0xA09F"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Finalmouse Tournament Pro",
+    "Tournament Pro"
+  ]
 }

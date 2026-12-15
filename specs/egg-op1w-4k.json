@@ -108,5 +108,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Endgame Gear Official & Archisite)",
-  "notes": "Endgame Gear OP1w 4k (VID 0x3367 / Wired 0x1972 / 4K Dongle 0x1970). 4000Hz wireless OP1."
+  "notes": "Endgame Gear OP1w 4k (VID 0x3367 / Wired 0x1972 / 4K Dongle 0x1970). 4000Hz wireless OP1.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x1972"
+    ],
+    "wireless": [
+      "0x1970"
+    ]
+  },
+  "usbProductNameHints": [
+    "Endgame Gear OP1w 4k",
+    "Gear OP1w 4k"
+  ]
 }

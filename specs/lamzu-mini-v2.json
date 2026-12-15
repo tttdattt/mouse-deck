@@ -121,5 +121,19 @@
   "editions": {
     "1": "Panda White",
     "2": "Light Pink"
-  }
+  },
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0x0046"
+    ],
+    "wireless": [
+      "0x0054"
+    ]
+  },
+  "usbProductNameHints": [
+    "LAMZU Atlantis Mini V2",
+    "Atlantis Mini V2"
+  ]
 }

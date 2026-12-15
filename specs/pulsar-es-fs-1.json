@@ -121,5 +121,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "56g (w/o skates) esports symmetrical flagship co-developed with VAXEE, dual-MCU 8K wired/wireless, 400mAh 160h battery, Link 8K Receiver."
+  "notes": "56g (w/o skates) esports symmetrical flagship co-developed with VAXEE, dual-MCU 8K wired/wireless, 400mAh 160h battery, Link 8K Receiver.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar eS FS-1",
+    "eS FS-1"
+  ]
 }

@@ -119,5 +119,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "2025 lightweight 62g compact symmetrical tri-mode mouse with Focus X 26K sensor, Gen-4 Optical switches, Optical scroll wheel, 4-zone Chroma RGB underglow."
+  "notes": "2025 lightweight 62g compact symmetrical tri-mode mouse with Focus X 26K sensor, Gen-4 Optical switches, Optical scroll wheel, 4-zone Chroma RGB underglow.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00AF"
+    ],
+    "wireless": [
+      "0x00B0"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Cobra HyperSpeed",
+    "Cobra HyperSpeed"
+  ]
 }

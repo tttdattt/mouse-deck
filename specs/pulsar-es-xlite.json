@@ -121,5 +121,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "51g (w/o skates) esports ergonomic flagship with XS-2 42K DPI sensor, 500mAh battery (160h @ 500Hz / 35h @ 8K), and dual-button eS Link 8K dongle."
+  "notes": "51g (w/o skates) esports ergonomic flagship with XS-2 42K DPI sensor, 500mAh battery (160h @ 500Hz / 35h @ 8K), and dual-button eS Link 8K dongle.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar eS Xlite",
+    "eS Xlite"
+  ]
 }

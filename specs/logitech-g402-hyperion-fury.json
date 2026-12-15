@@ -89,5 +89,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Wired-only FPS ergonomic mouse with Fusion Engine accelerometer+gyro hybrid tracking (500+ IPS, 240-4000 DPI, 8 programmable buttons, 108g mouse-only)."
+  "notes": "Wired-only FPS ergonomic mouse with Fusion Engine accelerometer+gyro hybrid tracking (500+ IPS, 240-4000 DPI, 8 programmable buttons, 108g mouse-only).",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC07E"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Logitech G402 Hyperion Fury",
+    "G402 Hyperion Fury"
+  ]
 }

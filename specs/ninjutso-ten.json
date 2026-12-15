@@ -105,5 +105,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Ninjutso Official ninjutso.com & NinjaForce)",
-  "notes": "Large-battery 480mAh (140h) Ten model with AIMNINJA 30K & PixArt PAR2862 (VID 0x093A / 8K 0xEB01 / Wired 0xE020)."
+  "notes": "Large-battery 480mAh (140h) Ten model with AIMNINJA 30K & PixArt PAR2862 (VID 0x093A / 8K 0xEB01 / Wired 0xE020).",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0xEB01"
+    ],
+    "wireless": [
+      "0xE020"
+    ]
+  },
+  "usbProductNameHints": [
+    "Ninjutso Ten",
+    "Ten"
+  ]
 }

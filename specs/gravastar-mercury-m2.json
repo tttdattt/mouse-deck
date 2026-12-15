@@ -35,7 +35,10 @@
   ],
   "supportsBluetooth": true,
   "bluetoothVersion": "5.1",
-  "bluetoothDeviceNames": [],
+  "bluetoothDeviceNames": [
+    "GravaStar Mercury M2",
+    "Mercury M2"
+  ],
   "includedDongle": "1K USB Receiver",
   "cable": "2.1m Paracord USB-A to USB-C Cable + USB A-to-C Adapter",
   "releaseYear": 2024,
@@ -109,5 +112,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (GravaStar Official gravastar.com / gravastar.jp: 63h 2.4G 1K / 82h BT)",
-  "notes": "2024 hollowed-out PVC/plastic skeleton 1K wireless gaming mouse (VID 0x3554 / 0xF575, 0xF576, 0xF577) with PixArt PAW3395, Beken BK CX52850, GLOWSYNC RGB, and tri-mode connectivity (Wired + 2.4GHz + BT 5.1)."
+  "notes": "2024 hollowed-out PVC/plastic skeleton 1K wireless gaming mouse (VID 0x3554 / 0xF575, 0xF576, 0xF577) with PixArt PAW3395, Beken BK CX52850, GLOWSYNC RGB, and tri-mode connectivity (Wired + 2.4GHz + BT 5.1).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF575"
+    ],
+    "wireless": [
+      "0xF576",
+      "0xF577"
+    ]
+  },
+  "usbProductNameHints": [
+    "GravaStar Mercury M2",
+    "Mercury M2"
+  ]
 }

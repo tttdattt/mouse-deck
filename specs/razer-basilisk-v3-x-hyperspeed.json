@@ -105,5 +105,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "AA-battery powered dual-wireless Basilisk V3 (110g with AA) with 5G 18K optical sensor, 9 programmable buttons, Chroma RGB scroll wheel."
+  "notes": "AA-battery powered dual-wireless Basilisk V3 (110g with AA) with 5G 18K optical sensor, 9 programmable buttons, Chroma RGB scroll wheel.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [],
+    "wireless": [
+      "0x00B9"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Basilisk V3 X HyperSpeed",
+    "Basilisk V3 X HyperSpeed"
+  ]
 }

@@ -89,5 +89,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Wired-only classic G502 HERO (121g + 5x3.6g tunable weights), HERO 25K, 11 programmable buttons, LIGHTSYNC RGB."
+  "notes": "Wired-only classic G502 HERO (121g + 5x3.6g tunable weights), HERO 25K, 11 programmable buttons, LIGHTSYNC RGB.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC08B"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Logitech G502 HERO",
+    "G502 HERO"
+  ]
 }

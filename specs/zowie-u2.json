@@ -96,5 +96,19 @@
   "supportsSoh": false,
   "hasChargingDock": true,
   "calibrationSource": "ZOWIE Official Specs & Teardown (PAW3395 / nRF52833 / 70h 1K)",
-  "notes": "2024 original 1K wireless U2 (0x04A5:0x8008) with inward-curved claw-grip sides, PixArt PAW3395, Nordic nRF52833, and 1K Enhanced Wireless Receiver."
+  "notes": "2024 original 1K wireless U2 (0x04A5:0x8008) with inward-curved claw-grip sides, PixArt PAW3395, Nordic nRF52833, and 1K Enhanced Wireless Receiver.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x8005"
+    ],
+    "wireless": [
+      "0x8006"
+    ]
+  },
+  "usbProductNameHints": [
+    "ZOWIE U2",
+    "U2"
+  ]
 }

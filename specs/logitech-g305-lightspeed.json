@@ -99,5 +99,18 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Classic 2018 AA-powered egg-shape wireless mouse (JP: G304). 99g with 1x AA battery, 250h performance mode, HERO 12K, no wired mode."
+  "notes": "Classic 2018 AA-powered egg-shape wireless mouse (JP: G304). 99g with 1x AA battery, 250h performance mode, HERO 12K, no wired mode.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [],
+    "wireless": [
+      "0xC53F",
+      "0x4074"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G305 LIGHTSPEED",
+    "G305 LIGHTSPEED"
+  ]
 }

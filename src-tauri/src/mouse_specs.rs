@@ -28,6 +28,15 @@ pub struct DimensionsMm {
     pub height: f64,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct UsbPids {
+    #[serde(default)]
+    pub wired: Vec<String>,
+    #[serde(default)]
+    pub wireless: Vec<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct MouseSpec {
@@ -46,6 +55,18 @@ pub struct MouseSpec {
     #[serde(default)]
     pub image_url: Option<String>,
     pub vendor_id: String,
+    #[serde(default = "default_support_level")]
+    pub support_level: String,
+    #[serde(default = "default_protocol")]
+    pub protocol: String,
+    #[serde(default)]
+    pub usb_pids: UsbPids,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub usb_product_name_hints: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compx_cid: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compx_mid: Option<u8>,
     pub sensor: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mcu: Option<String>,
@@ -176,6 +197,14 @@ pub struct MouseSpec {
 
 fn default_schema_version() -> u32 {
     4
+}
+
+fn default_support_level() -> String {
+    "detect_only".to_string()
+}
+
+fn default_protocol() -> String {
+    "driverless".to_string()
 }
 
 fn default_bms_calibration_tier() -> String {
@@ -1369,15 +1398,166 @@ impl MouseSpec {
     }
 }
 
-/// Finds a supported `device_kind` whose `MouseSpec` declares Bluetooth support matching `product_name`.
-pub fn find_spec_for_bluetooth_device(product_name: &str) -> Option<&'static str> {
+/// Parses a hexadecimal USB ID string such as `"0x3554"` or `"3554"` into `u16`.
+pub fn parse_hex_u16(raw: &str) -> Option<u16> {
+    let trimmed = raw.trim();
+    let hex = trimmed
+        .strip_prefix("0x")
+        .or_else(|| trimmed.strip_prefix("0X"))
+        .unwrap_or(trimmed);
+    if hex.is_empty() || hex.len() > 4 {
+        return None;
+    }
+    u16::from_str_radix(hex, 16).ok()
+}
+
+impl MouseSpec {
+    pub fn vendor_id_u16(&self) -> Option<u16> {
+        parse_hex_u16(&self.vendor_id).filter(|&v| v != 0)
+    }
+
+    pub fn wired_pids_u16(&self) -> Vec<u16> {
+        self.usb_pids
+            .wired
+            .iter()
+            .filter_map(|s| parse_hex_u16(s))
+            .filter(|&p| p != 0)
+            .collect()
+    }
+
+    pub fn wireless_pids_u16(&self) -> Vec<u16> {
+        self.usb_pids
+            .wireless
+            .iter()
+            .filter_map(|s| parse_hex_u16(s))
+            .filter(|&p| p != 0)
+            .collect()
+    }
+
+    pub fn has_any_usb_pid(&self) -> bool {
+        !self.wired_pids_u16().is_empty() || !self.wireless_pids_u16().is_empty()
+    }
+
+    pub fn is_full_hid(&self) -> bool {
+        self.support_level == "full_hid"
+    }
+}
+
+/// Finds a supported `device_kind` and connection type (`is_wired`) matching a USB `(vid, pid)`
+/// using `MouseSpec.vendor_id`, `MouseSpec.usb_pids`, and optional `product_name` disambiguation.
+pub fn find_spec_for_usb_device(
+    vid: u16,
+    pid: u16,
+    product_name: Option<&str>,
+) -> Option<(&'static str, bool)> {
+    if vid == 0 || pid == 0 {
+        return None;
+    }
+    let mut matches: Vec<(&'static str, bool, MouseSpec)> = Vec::new();
     for &kind in ALL_SUPPORTED_DEVICE_KINDS {
         let spec = get_spec_for_device(kind);
-        if spec.matches_bluetooth_device_name(product_name) {
+        if spec.vendor_id_u16() != Some(vid) {
+            continue;
+        }
+        if spec.wired_pids_u16().contains(&pid) {
+            matches.push((kind, true, spec));
+        } else if spec.wireless_pids_u16().contains(&pid) {
+            matches.push((kind, false, spec));
+        }
+    }
+    if matches.is_empty() {
+        return None;
+    }
+    if matches.len() == 1 {
+        return Some((matches[0].0, matches[0].1));
+    }
+    if let Some(pname) = product_name {
+        let pnorm = pname.trim().to_ascii_lowercase();
+        if !pnorm.is_empty() {
+            // Longest hint match wins (e.g., "r1se+" beats "r1se" beats "r1", "pro max" beats "pro")
+            let mut best: Option<(&'static str, bool, usize)> = None;
+            for (kind, is_wired, spec) in &matches {
+                for hint in &spec.usb_product_name_hints {
+                    let h = hint.trim().to_ascii_lowercase();
+                    if !h.is_empty() && pnorm.contains(&h) {
+                        let score = h.len() * 10 + if h == pnorm { 1000 } else { 0 };
+                        if best.map_or(true, |(_, _, s)| score > s) {
+                            best = Some((*kind, *is_wired, score));
+                        }
+                    }
+                }
+                let disp = spec.display_name.to_ascii_lowercase();
+                if pnorm == disp {
+                    let score = 2000 + disp.len();
+                    if best.map_or(true, |(_, _, s)| score > s) {
+                        best = Some((*kind, *is_wired, score));
+                    }
+                } else if pnorm.contains(&disp) {
+                    let score = 500 + disp.len();
+                    if best.map_or(true, |(_, _, s)| score > s) {
+                        best = Some((*kind, *is_wired, score));
+                    }
+                } else if disp.contains(&pnorm) {
+                    let score = 400usize.saturating_sub(disp.len().saturating_sub(pnorm.len()));
+                    if best.map_or(true, |(_, _, s)| score > s) {
+                        best = Some((*kind, *is_wired, score));
+                    }
+                }
+            }
+            if let Some((k, w, _)) = best {
+                return Some((k, w));
+            }
+        }
+    }
+    Some((matches[0].0, matches[0].1))
+}
+
+/// Resolves a CompX `(vid, cid, mid)` tuple to a `device_kind` from `MouseSpec` metadata.
+pub fn find_spec_for_compx_cid_mid(vid: u16, cid: u8, mid: u8) -> Option<&'static str> {
+    for &kind in ALL_SUPPORTED_DEVICE_KINDS {
+        let spec = get_spec_for_device(kind);
+        if (spec.protocol == "compx" || spec.protocol == "compx_bk")
+            && spec.vendor_id_u16() == Some(vid)
+            && spec.compx_cid == Some(cid)
+            && spec.compx_mid == Some(mid)
+        {
             return Some(kind);
         }
     }
     None
+}
+
+/// Finds a supported `device_kind` whose `MouseSpec` declares Bluetooth support matching `product_name`.
+/// Uses exact / longest-name scoring so generic short names (e.g. `"R1"`) never hijack specific names (e.g. `"VXE R1"`).
+pub fn find_spec_for_bluetooth_device(product_name: &str) -> Option<&'static str> {
+    let candidate = product_name.trim().to_ascii_lowercase();
+    if candidate.is_empty() {
+        return None;
+    }
+    let mut best: Option<(&'static str, usize)> = None;
+    for &kind in ALL_SUPPORTED_DEVICE_KINDS {
+        let spec = get_spec_for_device(kind);
+        if !spec.supports_bluetooth {
+            continue;
+        }
+        for name in &spec.bluetooth_device_names {
+            let target = name.trim().to_ascii_lowercase();
+            if target.is_empty() {
+                continue;
+            }
+            let matched = candidate == target
+                || candidate.starts_with(&format!("{target} "))
+                || candidate.ends_with(&format!(" {target}"))
+                || candidate.contains(&format!(" {target} "));
+            if matched {
+                let score = target.len() * 10 + if candidate == target { 1000 } else { 0 };
+                if best.map_or(true, |(_, s)| score > s) {
+                    best = Some((kind, score));
+                }
+            }
+        }
+    }
+    best.map(|(k, _)| k)
 }
 
 /// Strict sanity/bounds validation for cached or remotely fetched `MouseSpec` JSON.
@@ -1921,5 +2101,104 @@ mod tests {
         let mut bad_mode = valid.clone();
         bad_mode.bottom_dpi_mode = Some("invalid".to_string());
         assert!(!validate_remote_spec(&bad_mode, "lamzu-maya"));
+    }
+
+    #[test]
+    fn all_models_have_verified_usb_bt_detection_and_protocol_wiring() {
+        let mut full_hid_count = 0usize;
+        let mut detect_only_count = 0usize;
+
+        for &kind in ALL_SUPPORTED_DEVICE_KINDS {
+            let spec = builtin_spec(kind);
+            assert!(
+                spec.vendor_id_u16().is_some(),
+                "{kind} must have non-zero hex vendorId (got {})",
+                spec.vendor_id
+            );
+            assert!(
+                spec.has_any_usb_pid(),
+                "{kind} must have at least one wired or wireless USB PID"
+            );
+            match spec.support_level.as_str() {
+                "full_hid" => {
+                    full_hid_count += 1;
+                    assert_ne!(
+                        spec.protocol, "driverless",
+                        "{kind} cannot be full_hid with driverless protocol"
+                    );
+                }
+                "detect_only" => detect_only_count += 1,
+                other => panic!("{kind} has invalid support_level: {other}"),
+            }
+            assert!(
+                matches!(
+                    spec.protocol.as_str(),
+                    "aurora"
+                        | "compx"
+                        | "compx_bk"
+                        | "x11"
+                        | "razer"
+                        | "logitech_hidpp"
+                        | "driverless"
+                ),
+                "{kind} has unknown protocol: {}",
+                spec.protocol
+            );
+            if spec.is_wired_only() {
+                assert!(
+                    spec.wireless_pids_u16().is_empty(),
+                    "wired-only {kind} must not define wireless PIDs"
+                );
+                assert_eq!(spec.battery_capacity_mah, 0);
+            }
+            if spec.supports_bluetooth {
+                assert!(
+                    !spec.bluetooth_device_names.is_empty(),
+                    "BT-capable {kind} must have non-empty bluetooth_device_names"
+                );
+            }
+        }
+
+        assert_eq!(full_hid_count + detect_only_count, ALL_SUPPORTED_DEVICE_KINDS.len());
+        assert!(full_hid_count >= 200, "expected >= 200 full_hid models, got {full_hid_count}");
+
+        // Direct USB & CompX resolution tests (VXE R1 series must NEVER be misidentified as LAMZU)
+        assert_eq!(
+            find_spec_for_usb_device(0x3554, 0xF58F, Some("VXE R1")),
+            Some(("vxe-r1", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3554, 0xF58F, Some("VXE R1SE+")),
+            Some(("vxe-r1-se-plus", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3554, 0xF58F, Some("VXE R1SE")),
+            Some(("vxe-r1-se", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3554, 0xF58C, Some("VXE R1 Pro Max")),
+            Some(("vxe-r1-pro-max", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3554, 0xF58E, Some("VXE R1")),
+            Some(("vxe-r1", false))
+        );
+        assert_eq!(
+            crate::compx_protocol::resolve_compx_device_kind(0x3554, 0xF58F, None, Some("VXE R1")),
+            "vxe-r1"
+        );
+        assert_eq!(find_spec_for_bluetooth_device("VXE R1"), Some("vxe-r1"));
+        assert_eq!(
+            find_spec_for_usb_device(0x1532, 0x00C1, Some("Razer Viper V3 Pro")),
+            Some(("razer-viper-v3-pro", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x046D, 0xC09B, Some("Logitech G PRO X SUPERLIGHT 2")),
+            Some(("logitech-pro-x-superlight-2", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3057, 0x1010, Some("VAXEE E1")),
+            Some(("vaxee-e1-wireless", true))
+        );
     }
 }

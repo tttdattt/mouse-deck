@@ -93,5 +93,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "Wired-only ergonomic multi-button mouse upgraded to Focus Pro 35K Gen-2 sensor, 11-zone Chroma RGB underglow, HyperScroll Tilt Wheel."
+  "notes": "Wired-only ergonomic multi-button mouse upgraded to Focus Pro 35K Gen-2 sensor, 11-zone Chroma RGB underglow, HyperScroll Tilt Wheel.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00A5"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Razer Basilisk V3 35K",
+    "Basilisk V3 35K"
+  ]
 }

@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": "1K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/finalmouse-starlight-12-medium-phantom.webp",
-  "vendorId": "0x0000",
+  "vendorId": "0x1915",
   "sensor": "Finalsensor (Custom PMW3370)",
   "mcu": "Nordic nRF52840",
   "maxIps": 450,
@@ -85,5 +85,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Finalmouse Official Store & XPANEL Specs)",
-  "notes": "Magnesium alloy wireless mouse (Medium, ~47g) with Finalsensor (PMW3370 custom), Nordic nRF52840, and 250mAh Jauch Li-ion battery (~160h). Includes Phantom, Achilles, Ares, Zeus, Hades, Pegasus, and Poseidon editions."
+  "notes": "Magnesium alloy wireless mouse (Medium, ~47g) with Finalsensor (PMW3370 custom), Nordic nRF52840, and 250mAh Jauch Li-ion battery (~160h). Includes Phantom, Achilles, Ares, Zeus, Hades, Pegasus, and Poseidon editions.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x0001"
+    ],
+    "wireless": [
+      "0x0002"
+    ]
+  },
+  "usbProductNameHints": [
+    "Finalmouse Starlight-12 Medium",
+    "Starlight-12 Medium"
+  ]
 }

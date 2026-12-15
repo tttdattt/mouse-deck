@@ -113,5 +113,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "2025 compact 76g portable ergonomic Basilisk with 10 programmable controls, 4D tilt wheel, Focus X 18K sensor, tri-mode connectivity, 105h battery."
+  "notes": "2025 compact 76g portable ergonomic Basilisk with 10 programmable controls, 4D tilt wheel, Focus X 18K sensor, tri-mode connectivity, 105h battery.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00A5"
+    ],
+    "wireless": [
+      "0x00A6"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Basilisk Mobile",
+    "Basilisk Mobile"
+  ]
 }

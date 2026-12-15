@@ -115,5 +115,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "63g Black / 64g White ergonomic esports wireless mouse, Focus Pro 30K (PAW3950), supports up to 8K wireless with HyperPolling Wireless Dongle."
+  "notes": "63g Black / 64g White ergonomic esports wireless mouse, Focus Pro 30K (PAW3950), supports up to 8K wireless with HyperPolling Wireless Dongle.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00B6"
+    ],
+    "wireless": [
+      "0x00B7",
+      "0x00B3"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer DeathAdder V3 Pro",
+    "DeathAdder V3 Pro"
+  ]
 }

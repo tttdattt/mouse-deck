@@ -17,6 +17,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 pub const COMPX_VID: u16 = 0x3554;
+pub const ATK_VID: u16 = 0x373B;
 pub const COMPX_WIRED_PID: u16 = 0xF50F;
 pub const COMPX_1K_DONGLE_PID: u16 = 0xF50D;
 pub const COMPX_4K_DONGLE_PID: u16 = 0xF510;
@@ -61,34 +62,76 @@ pub struct CompxHidClient {
 }
 
 pub fn is_compx_or_bk_device_kind(kind: &str) -> bool {
-    matches!(
-        kind,
-        "lamzu-atlantis-og-v2-pro"
-            | "lamzu-atlantis-mini-pro"
-            | "lamzu-thorn-4k"
-            | "lamzu-maya-4k"
-            | "lamzu-paro-crystal"
-            | "lamzu-atlantis-mini-champion"
-            | "lamzu-maya-crystal"
-            | "lamzu-atlantis-og-bk"
-            | "lamzu-atlantis-mini-bk"
-            | "attack-shark-r2"
-            | "attack-shark-r3"
-            | "attack-shark-r5-ultra"
-            | "attack-shark-r5-turbo"
-            | "attack-shark-r6"
-            | "attack-shark-r11-ultra"
-            | "attack-shark-rs3-ultra"
-            | "attack-shark-rs6-ultra"
-            | "attack-shark-v2-air"
-            | "attack-shark-v5"
-            | "attack-shark-v8"
-            | "attack-shark-f1-air"
-            | "attack-shark-x11-ultra"
-            | "attack-shark-x8-ultra"
-            | "attack-shark-x8-ultimate"
-            | "attack-shark-mega-b2"
-    )
+    let spec = crate::mouse_specs::get_spec_for_device(kind);
+    matches!(spec.protocol.as_str(), "compx" | "compx_bk")
+}
+
+/// Collects all deduplicated `(vid, pid, is_wired)` tuples across all `compx` / `compx_bk` specs.
+pub fn collect_compx_candidates(preferred: Option<ConnectionMode>) -> Vec<(u16, u16, bool)> {
+    let mut wired: Vec<(u16, u16, bool)> = Vec::new();
+    let mut wireless: Vec<(u16, u16, bool)> = Vec::new();
+    for &kind in crate::mouse_specs::ALL_SUPPORTED_DEVICE_KINDS {
+        let spec = crate::mouse_specs::get_spec_for_device(kind);
+        if !matches!(spec.protocol.as_str(), "compx" | "compx_bk") {
+            continue;
+        }
+        let Some(vid) = spec.vendor_id_u16() else {
+            continue;
+        };
+        for pid in spec.wired_pids_u16() {
+            if !wired.contains(&(vid, pid, true)) {
+                wired.push((vid, pid, true));
+            }
+        }
+        for pid in spec.wireless_pids_u16() {
+            if !wireless.contains(&(vid, pid, false)) {
+                wireless.push((vid, pid, false));
+            }
+        }
+    }
+    match preferred {
+        Some(ConnectionMode::Wired) => wired,
+        Some(ConnectionMode::Wireless24G) => wireless,
+        Some(ConnectionMode::Bluetooth) => Vec::new(),
+        None => {
+            wired.extend(wireless);
+            wired
+        }
+    }
+}
+
+/// Resolves a CompX `(vid, pid, cid, mid, product_name)` to the exact `device_kind` without
+/// misidentifying non-LAMZU CompX mice (e.g. VXE R1, ATK, GravaStar, AIM1) as LAMZU.
+pub fn resolve_compx_device_kind(
+    vid: u16,
+    pid: u16,
+    cid_mid: Option<(u8, u8)>,
+    product_name: Option<&str>,
+) -> &'static str {
+    if let Some((cid, mid)) = cid_mid {
+        if let Some(kind) = crate::mouse_specs::find_spec_for_compx_cid_mid(vid, cid, mid) {
+            return kind;
+        }
+        if cid == ATTACK_SHARK_COMPX_CID {
+            return attack_shark_device_kind_from_mid(mid);
+        }
+        let is_lamzu_shared_pid = (vid == COMPX_VID
+            && matches!(
+                pid,
+                COMPX_WIRED_PID
+                    | COMPX_1K_DONGLE_PID
+                    | COMPX_4K_DONGLE_PID
+                    | COMPX_8K_CRYSTAL_PID
+            ))
+            || vid == BK_VID;
+        if is_lamzu_shared_pid {
+            return device_kind_from_mid(vid, mid);
+        }
+    }
+    if let Some((kind, _)) = crate::mouse_specs::find_spec_for_usb_device(vid, pid, product_name) {
+        return kind;
+    }
+    default_kind_for_vid_pid(vid, pid)
 }
 
 /// Maps Attack Shark ControlHub CompX (`cid == 124`) `mid` to `device_kind`.
@@ -465,97 +508,77 @@ pub fn decode_compx_button(rec: &[u8]) -> Option<ButtonAssignment> {
 }
 
 impl CompxHidClient {
-    /// Detects any connected LAMZU CompX (`0x3554`) or BK (`0x25A7`) mouse/receiver.
-    pub fn detect_connected_compx_device() -> (Option<&'static str>, bool, bool) {
+    /// Enumerates ALL physically connected CompX (`0x3554` / `0x373B`) and BK (`0x25A7`) devices
+    /// driven by `MouseSpec.usb_pids` and `MouseSpec.protocol`.
+    pub fn enumerate_connected_compx_devices() -> Vec<crate::hid_protocol::ConnectedDevicePresence> {
         let Ok(api) = HidApi::new() else {
-            return (None, false, false);
+            return Vec::new();
         };
-        let mut dongle_connected = false;
-        let mut wired_connected = false;
-        let mut primary_vid_pid: Option<(u16, u16)> = None;
+        let mut by_kind: HashMap<&'static str, crate::hid_protocol::ConnectedDevicePresence> =
+            HashMap::new();
+        let cached = last_compx_kind_lock().lock().ok().and_then(|g| *g);
 
         for d in api.device_list() {
             let vid = d.vendor_id();
             let pid = d.product_id();
-            if vid == COMPX_VID {
-                if pid == COMPX_WIRED_PID || COMPX_AS_WIRED_PIDS.contains(&pid) {
-                    wired_connected = true;
-                    primary_vid_pid = Some((vid, pid));
-                } else if matches!(
+            let pname = d.product_string();
+            let Some((spec_kind, is_wired)) =
+                crate::mouse_specs::find_spec_for_usb_device(vid, pid, pname)
+            else {
+                continue;
+            };
+            let spec = crate::mouse_specs::get_spec_for_device(spec_kind);
+            if !matches!(spec.protocol.as_str(), "compx" | "compx_bk") {
+                continue;
+            }
+            let resolved_kind = cached
+                .and_then(|(cv, cp, k)| if cv == vid && cp == pid { Some(k) } else { None })
+                .unwrap_or(spec_kind);
+            let entry = by_kind.entry(resolved_kind).or_insert(
+                crate::hid_protocol::ConnectedDevicePresence {
+                    device_kind: resolved_kind,
+                    dongle_connected: false,
+                    wired_connected: false,
+                    bluetooth_connected: false,
+                    vid,
                     pid,
-                    COMPX_1K_DONGLE_PID | COMPX_4K_DONGLE_PID | COMPX_8K_CRYSTAL_PID
-                ) || COMPX_AS_WIRELESS_PIDS.contains(&pid)
-                {
-                    dongle_connected = true;
-                    primary_vid_pid.get_or_insert((vid, pid));
-                }
-            } else if vid == BK_VID {
-                match pid {
-                    BK_WIRED_PID => {
-                        wired_connected = true;
-                        primary_vid_pid = Some((vid, pid));
-                    }
-                    BK_DONGLE_PID => {
-                        dongle_connected = true;
-                        primary_vid_pid.get_or_insert((vid, pid));
-                    }
-                    _ => {}
-                }
+                },
+            );
+            if is_wired {
+                entry.wired_connected = true;
+                entry.vid = vid;
+                entry.pid = pid;
+            } else {
+                entry.dongle_connected = true;
             }
         }
+        let mut list: Vec<_> = by_kind.into_values().collect();
+        list.sort_by_key(|p| p.device_kind);
+        list
+    }
 
-        if !dongle_connected && !wired_connected {
-            if let Ok(mut g) = last_compx_kind_lock().lock() {
-                *g = None;
-            }
-            return (None, false, false);
+    /// Detects any connected CompX (`0x3554` / `0x373B`) or BK (`0x25A7`) mouse/receiver.
+    pub fn detect_connected_compx_device() -> (Option<&'static str>, bool, bool) {
+        let list = Self::enumerate_connected_compx_devices();
+        if let Some(first) = list.first() {
+            return (
+                Some(first.device_kind),
+                first.dongle_connected,
+                first.wired_connected,
+            );
         }
-
-        let (vid, pid) = primary_vid_pid.unwrap_or((COMPX_VID, COMPX_1K_DONGLE_PID));
-        let resolved = last_compx_kind_lock()
-            .lock()
-            .ok()
-            .and_then(|g| g.and_then(|(cv, cp, k)| if cv == vid && cp == pid { Some(k) } else { None }))
-            .unwrap_or_else(|| default_kind_for_vid_pid(vid, pid));
-        (Some(resolved), dongle_connected, wired_connected)
+        if let Ok(mut g) = last_compx_kind_lock().lock() {
+            *g = None;
+        }
+        (None, false, false)
     }
 
     pub fn connect_with_mode(preferred: Option<ConnectionMode>) -> Result<Self, String> {
+        if preferred == Some(ConnectionMode::Bluetooth) {
+            return Err("Bluetooth mode does not use CompX USB HID".to_string());
+        }
         let api = HidApi::new().map_err(|e| format!("HidApi init failed: {e}"))?;
-
-        let candidates_list: Vec<(u16, u16, bool)> = match preferred {
-            Some(ConnectionMode::Wired) => vec![
-                (COMPX_VID, COMPX_WIRED_PID, true),
-                (COMPX_VID, 0xF5F6, true),
-                (COMPX_VID, 0xF515, true),
-                (COMPX_VID, 0xF50E, true),
-                (COMPX_VID, 0xF516, true),
-                (BK_VID, BK_WIRED_PID, true),
-            ],
-            Some(ConnectionMode::Wireless24G) => vec![
-                (COMPX_VID, COMPX_8K_CRYSTAL_PID, false),
-                (COMPX_VID, COMPX_4K_DONGLE_PID, false),
-                (COMPX_VID, COMPX_1K_DONGLE_PID, false),
-                (COMPX_VID, 0xFB43, false),
-                (COMPX_VID, 0xFB44, false),
-                (BK_VID, BK_DONGLE_PID, false),
-            ],
-            Some(ConnectionMode::Bluetooth) => return Err("Bluetooth mode does not use CompX USB HID".to_string()),
-            None => vec![
-                (COMPX_VID, COMPX_WIRED_PID, true),
-                (COMPX_VID, 0xF5F6, true),
-                (COMPX_VID, 0xF515, true),
-                (COMPX_VID, 0xF50E, true),
-                (COMPX_VID, 0xF516, true),
-                (COMPX_VID, COMPX_8K_CRYSTAL_PID, false),
-                (COMPX_VID, COMPX_4K_DONGLE_PID, false),
-                (COMPX_VID, COMPX_1K_DONGLE_PID, false),
-                (COMPX_VID, 0xFB43, false),
-                (COMPX_VID, 0xFB44, false),
-                (BK_VID, BK_WIRED_PID, true),
-                (BK_VID, BK_DONGLE_PID, false),
-            ],
-        };
+        let candidates_list = collect_compx_candidates(preferred);
 
         for (vid, pid, is_wired) in candidates_list {
             let mut devs: Vec<_> = api
@@ -568,8 +591,8 @@ impl CompxHidClient {
             // Prefer Interface 1 / vendor usage page >= 0xFF00 (control interface)
             devs.sort_by_key(|d| {
                 (
-                    if d.interface_number() == 1 { 0 } else { 1 },
                     if d.usage_page() >= 0xFF00 { 0 } else { 1 },
+                    if d.interface_number() == 1 { 0 } else { 1 },
                 )
             });
 
@@ -582,39 +605,31 @@ impl CompxHidClient {
                     };
                     let product_name = dev_info
                         .product_string()
-                        .unwrap_or("LAMZU COMPX")
+                        .unwrap_or("COMPX MOUSE")
                         .to_string();
+                    let initial_kind =
+                        resolve_compx_device_kind(vid, pid, None, Some(&product_name));
                     let mut client = Self {
                         device: dev,
                         info: CompxDeviceInfo {
                             vid,
                             pid,
                             connection_mode: mode,
-                            device_kind: default_kind_for_vid_pid(vid, pid).to_string(),
-                            product_name,
+                            device_kind: initial_kind.to_string(),
+                            product_name: product_name.clone(),
                         },
                     };
                     // Probe battery or firmware to confirm control interface
                     let probe_ok = client.get_battery().is_some()
                         || client.get_firmware_version().is_ok();
                     if probe_ok {
-                        let resolved = client
-                            .query_cid_and_mid()
-                            .map(|(cid, mid)| {
-                                if cid == ATTACK_SHARK_COMPX_CID {
-                                    attack_shark_device_kind_from_mid(mid)
-                                } else {
-                                    device_kind_from_mid(vid, mid)
-                                }
-                            })
-                            .or_else(|| {
-                                last_compx_kind_lock().lock().ok().and_then(|g| {
-                                    g.and_then(|(cv, cp, k)| {
-                                        if cv == vid && cp == pid { Some(k) } else { None }
-                                    })
-                                })
-                            })
-                            .unwrap_or_else(|| default_kind_for_vid_pid(vid, pid));
+                        let cid_mid = client.query_cid_and_mid();
+                        let resolved = resolve_compx_device_kind(
+                            vid,
+                            pid,
+                            cid_mid,
+                            Some(&product_name),
+                        );
                         client.info.device_kind = resolved.to_string();
                         if let Ok(mut g) = last_compx_kind_lock().lock() {
                             *g = Some((vid, pid, resolved));
@@ -625,7 +640,7 @@ impl CompxHidClient {
             }
         }
 
-        Err("No LAMZU CompX/BK device (VID 0x3554 / 0x25A7) found.".to_string())
+        Err("No CompX/BK device (VID 0x3554 / 0x373B / 0x25A7) found.".to_string())
     }
 
     fn send_and_query(&self, frame: &[u8; FRAME_LEN], expected_cmd: u8, timeout_ms: u64) -> Option<[u8; FRAME_LEN]> {

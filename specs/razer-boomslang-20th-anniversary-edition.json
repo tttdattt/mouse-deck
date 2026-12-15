@@ -118,5 +118,19 @@
   "supportsSoh": false,
   "hasChargingDock": true,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "Limited-edition (1,337 serialized units) collector's revival of the original Boomslang with Focus Pro 45K Gen-2 sensor, Gen-4 Optical switches, True 8K wireless, and bundled Mouse Dock Pro."
+  "notes": "Limited-edition (1,337 serialized units) collector's revival of the original Boomslang with Focus Pro 45K Gen-2 sensor, Gen-4 Optical switches, True 8K wireless, and bundled Mouse Dock Pro.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00A5"
+    ],
+    "wireless": [
+      "0x00A6"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Boomslang 20th Anniversary Edition",
+    "Boomslang 20th Anniversary Edition"
+  ]
 }

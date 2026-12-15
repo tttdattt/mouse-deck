@@ -118,5 +118,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "39g (dot skates) / 41g (regular) Medium CrazyLight symmetrical mouse with XS-1 sensor and TTC Golden Encoder."
+  "notes": "39g (dot skates) / 41g (regular) Medium CrazyLight symmetrical mouse with XS-1 sensor and TTC Golden Encoder.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar X2 CrazyLight Medium",
+    "X2 CrazyLight Medium"
+  ]
 }

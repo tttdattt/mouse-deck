@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/vaxee-xe-black.webp",
-  "vendorId": "0x0000",
+  "vendorId": "0x3057",
   "sensor": "PixArt PMW3389",
   "mcu": "Cypress CY7C64356-48LTXC",
   "maxIps": 400,
@@ -89,5 +89,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "VAXEE Official Specs (Gen 0 Wired)",
-  "notes": "2022 VAXEE's first symmetrical wired gaming mouse with PMW3389, 68g, mechanical ALPS scroll wheel, and top function button. Driverless onboard settings. Released 2022-08-04."
+  "notes": "2022 VAXEE's first symmetrical wired gaming mouse with PMW3389, 68g, mechanical ALPS scroll wheel, and top function button. Driverless onboard settings. Released 2022-08-04.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x0002"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "VAXEE XE",
+    "XE"
+  ]
 }

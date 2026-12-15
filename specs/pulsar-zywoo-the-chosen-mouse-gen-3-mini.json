@@ -121,5 +121,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "59g Gen.3 Mini with XS-2 42K DPI sensor, contactless TTC IR Optical Encoder, and Link 2 8K Dongle."
+  "notes": "59g Gen.3 Mini with XS-2 42K DPI sensor, contactless TTC IR Optical Encoder, and Link 2 8K Dongle.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar ZywOo The Chosen Mouse Gen.3 Mini",
+    "ZywOo The Chosen Mouse Gen.3 Mini"
+  ]
 }

@@ -109,5 +109,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "2026 HERO 44K refresh of G502 X PLUS with Dark Lilac & Mint Green colorways, 8-LED LIGHTSYNC RGB, 130h (US) / 120h (JP) RGB off, 37h RGB on, POWERPLAY compatible."
+  "notes": "2026 HERO 44K refresh of G502 X PLUS with Dark Lilac & Mint Green colorways, 8-LED LIGHTSYNC RGB, 130h (US) / 120h (JP) RGB off, 37h RGB on, POWERPLAY compatible.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC09B"
+    ],
+    "wireless": [
+      "0xC547"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G502 X PLUS (2026 HERO 44K)",
+    "G502 X PLUS (2026 HERO 44K)"
+  ]
 }

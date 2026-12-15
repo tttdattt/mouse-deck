@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/vaxee-np-01-white.webp",
-  "vendorId": "0x0000",
+  "vendorId": "0x3057",
   "sensor": "PixArt PMW3389",
   "mcu": "Cypress CY7C64356-48LTXC",
   "maxIps": 400,
@@ -89,5 +89,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "VAXEE Official Specs (Gen 0 Wired)",
-  "notes": "2020 VAXEE's debut esports gaming mouse co-designed with ZYGEN (noppo). Hybrid ergonomic/symmetrical shape, PMW3389, 75g, 24-step optical scroll encoder. Released 2020-10-01."
+  "notes": "2020 VAXEE's debut esports gaming mouse co-designed with ZYGEN (noppo). Hybrid ergonomic/symmetrical shape, PMW3389, 75g, 24-step optical scroll encoder. Released 2020-10-01.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x0002"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "ZYGEN NP-01",
+    "NP-01"
+  ]
 }

@@ -118,5 +118,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "47g symmetrical claw-grip signature mouse co-designed with TenZ, XS-1 sensor, 300mAh battery (up to 112h at 1KHz / 18h at 8KHz)."
+  "notes": "47g symmetrical claw-grip signature mouse co-designed with TenZ, XS-1 sensor, 300mAh battery (up to 112h at 1KHz / 18h at 8KHz).",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar TenZ Signature Edition",
+    "TenZ Signature Edition"
+  ]
 }

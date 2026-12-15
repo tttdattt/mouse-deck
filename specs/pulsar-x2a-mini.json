@@ -115,5 +115,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "55g true ambidextrous Mini mouse with modular magnetic left/right side buttons and PAW3395 sensor."
+  "notes": "55g true ambidextrous Mini mouse with modular magnetic left/right side buttons and PAW3395 sensor.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar X2A Mini",
+    "X2A Mini"
+  ]
 }

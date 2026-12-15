@@ -118,5 +118,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "43g (dot skates) / 45g (regular) ultralight high-hump Medium mouse with XS-1 sensor and TTC Golden Encoder."
+  "notes": "43g (dot skates) / 45g (regular) ultralight high-hump Medium mouse with XS-1 sensor and TTC Golden Encoder.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar X2H CrazyLight Medium",
+    "X2H CrazyLight Medium"
+  ]
 }

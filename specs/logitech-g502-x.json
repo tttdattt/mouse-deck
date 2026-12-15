@@ -89,5 +89,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Wired-only G502 X (89g), LIGHTFORCE hybrid switches, HERO 25K, dual-mode hyper-fast tilt wheel, reversible DPI-shift button."
+  "notes": "Wired-only G502 X (89g), LIGHTFORCE hybrid switches, HERO 25K, dual-mode hyper-fast tilt wheel, reversible DPI-shift button.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC099"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Logitech G502 X (Wired)",
+    "G502 X (Wired)"
+  ]
 }

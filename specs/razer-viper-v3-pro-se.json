@@ -115,5 +115,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "Value edition of Viper V3 Pro (54g, Focus Pro 35K Gen-2) bundled with 1K HyperSpeed dongle; supports 8K via optional HyperPolling dongle."
+  "notes": "Value edition of Viper V3 Pro (54g, Focus Pro 35K Gen-2) bundled with 1K HyperSpeed dongle; supports 8K via optional HyperPolling dongle.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00A5"
+    ],
+    "wireless": [
+      "0x00A6"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Viper V3 Pro SE",
+    "Viper V3 Pro SE"
+  ]
 }

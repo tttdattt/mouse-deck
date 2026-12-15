@@ -100,5 +100,19 @@
   "supportsSoh": false,
   "hasChargingDock": true,
   "calibrationSource": "ZOWIE Official Specs (DW Series: 80h 1K / 30h 2K / 24h 4K)",
-  "notes": "2026 55g large low-profile 4K wireless mouse in Matte Gray finish with 4K ER2-80 Enhanced Wireless Receiver."
+  "notes": "2026 55g large low-profile 4K wireless mouse in Matte Gray finish with 4K ER2-80 Enhanced Wireless Receiver.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x800A"
+    ],
+    "wireless": [
+      "0x800D"
+    ]
+  },
+  "usbProductNameHints": [
+    "ZOWIE FK1-DW",
+    "FK1-DW"
+  ]
 }

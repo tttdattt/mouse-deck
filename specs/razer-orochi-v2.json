@@ -105,5 +105,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "Ultralight (<60g without battery) compact egg-shaped dual-wireless mouse supporting 1x AA or AAA battery, up to 425h HyperSpeed / 950h Bluetooth."
+  "notes": "Ultralight (<60g without battery) compact egg-shaped dual-wireless mouse supporting 1x AA or AAA battery, up to 425h HyperSpeed / 950h Bluetooth.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [],
+    "wireless": [
+      "0x0094"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Orochi V2",
+    "Orochi V2"
+  ]
 }

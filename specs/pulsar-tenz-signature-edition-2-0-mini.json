@@ -121,5 +121,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "42g Mini TenZ Signature Edition 2.0 with XS-2 42K DPI sensor, LinK 2 8K dongle, and dust-proof optical switches."
+  "notes": "42g Mini TenZ Signature Edition 2.0 with XS-2 42K DPI sensor, LinK 2 8K dongle, and dust-proof optical switches.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar TenZ Signature Edition 2.0 Mini",
+    "TenZ Signature Edition 2.0 Mini"
+  ]
 }

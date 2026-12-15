@@ -121,5 +121,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "59g Gen.2 Mini update featuring 100M Pulsar Optical switches and Link 8K Receiver."
+  "notes": "59g Gen.2 Mini update featuring 100M Pulsar Optical switches and Link 8K Receiver.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar ZywOo The Chosen Mouse Gen.2 Mini",
+    "ZywOo The Chosen Mouse Gen.2 Mini"
+  ]
 }

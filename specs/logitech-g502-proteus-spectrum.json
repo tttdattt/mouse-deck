@@ -89,5 +89,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "Legacy wired-only G502 Proteus Spectrum (PMW3366 12,000 DPI, 121g + 5x3.6g weights, RGB lighting)."
+  "notes": "Legacy wired-only G502 Proteus Spectrum (PMW3366 12,000 DPI, 121g + 5x3.6g weights, RGB lighting).",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [
+      "0xC332"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Logitech G502 Proteus Spectrum",
+    "G502 Proteus Spectrum"
+  ]
 }

@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/gravastar-mercury-x-air-onyx-crystal.webp",
-  "vendorId": "0x0000",
+  "vendorId": "0x3554",
   "sensor": "PixArt PAW3950",
   "mcu": null,
   "maxIps": 750,
@@ -35,7 +35,10 @@
   ],
   "supportsBluetooth": true,
   "bluetoothVersion": "5.1",
-  "bluetoothDeviceNames": [],
+  "bluetoothDeviceNames": [
+    "GravaStar Mercury X Air",
+    "Mercury X Air"
+  ],
   "includedDongle": "8K Wireless Dongle",
   "cable": "USB-A to USB-C Cable + USB A-to-C Adapter",
   "releaseYear": 2026,
@@ -118,5 +121,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (GravaStar Official gravastar.com / gravastar.jp / gravastar.de: 114h 1K / 28h 4K / 26h 8K / 124h BT)",
-  "notes": "2026 56g hollowed-out transparent polycarbonate 8K wireless gaming mouse (FCC ID: 2ASXF-GSXAIR) with PixArt PAW3950, 8K wireless dongle, GLOWSYNC RGB, and tri-mode connectivity (Wired + 2.4GHz + BT 5.1)."
+  "notes": "2026 56g hollowed-out transparent polycarbonate 8K wireless gaming mouse (FCC ID: 2ASXF-GSXAIR) with PixArt PAW3950, 8K wireless dongle, GLOWSYNC RGB, and tri-mode connectivity (Wired + 2.4GHz + BT 5.1).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF549"
+    ],
+    "wireless": [
+      "0xF54B"
+    ]
+  },
+  "usbProductNameHints": [
+    "GravaStar Mercury X Air",
+    "Mercury X Air"
+  ]
 }

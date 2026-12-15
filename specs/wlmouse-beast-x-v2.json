@@ -132,5 +132,19 @@
   "bluetoothVersion": null,
   "bluetoothDeviceNames": [],
   "includedDongle": "BEAST HUB (Touchscreen 8K Receiver)",
-  "releaseYear": 2026
+  "releaseYear": 2026,
+  "supportLevel": "full_hid",
+  "protocol": "aurora",
+  "usbPids": {
+    "wired": [
+      "0xA857"
+    ],
+    "wireless": [
+      "0xA856"
+    ]
+  },
+  "usbProductNameHints": [
+    "WLMOUSE Beast X V2",
+    "Beast X V2"
+  ]
 }

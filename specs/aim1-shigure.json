@@ -117,5 +117,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (AIM1 Official aim1.gg & AIM1 Link)",
-  "notes": "AIM1 時雨 (SHIGURE) (VID 0x3554 / Wired 0xFB19, 8K 0xFB1A, CompX Report 0x08, MID 1=Black / 2=White)."
+  "notes": "AIM1 時雨 (SHIGURE) (VID 0x3554 / Wired 0xFB19, 8K 0xFB1A, CompX Report 0x08, MID 1=Black / 2=White).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xFB19"
+    ],
+    "wireless": [
+      "0xFB1A"
+    ]
+  },
+  "usbProductNameHints": [
+    "AIM1 時雨",
+    "時雨"
+  ]
 }

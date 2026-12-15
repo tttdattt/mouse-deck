@@ -118,5 +118,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "XS-1 flagship sensor update to the Xlite Mini ergonomic shape, 52g, 8K polling ready."
+  "notes": "XS-1 flagship sensor update to the Xlite Mini ergonomic shape, 52g, 8K polling ready.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar Xlite v4 Mini",
+    "Xlite v4 Mini"
+  ]
 }

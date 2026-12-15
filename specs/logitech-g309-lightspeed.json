@@ -102,5 +102,18 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "2024 dual-wireless (LIGHTSPEED + Bluetooth) AA/POWERPLAY mouse. 86g with AA (300h LS / 600h BT) or 68g battery-less on POWERPLAY, LIGHTFORCE switches, HERO 25K."
+  "notes": "2024 dual-wireless (LIGHTSPEED + Bluetooth) AA/POWERPLAY mouse. 86g with AA (300h LS / 600h BT) or 68g battery-less on POWERPLAY, LIGHTFORCE switches, HERO 25K.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [],
+    "wireless": [
+      "0xC547",
+      "0x40A2"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G309 LIGHTSPEED",
+    "G309 LIGHTSPEED"
+  ]
 }

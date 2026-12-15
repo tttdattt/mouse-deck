@@ -102,5 +102,18 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Logitech G Official, Solaar, libratbag, TechPowerUp)",
-  "notes": "15-button multi-genre wireless mouse (6 thumb buttons, dual-mode hyper-fast tilt wheel), 1x AA battery (240h LS / 5.5 months BT), HERO 25K."
+  "notes": "15-button multi-genre wireless mouse (6 thumb buttons, dual-mode hyper-fast tilt wheel), 1x AA battery (240h LS / 5.5 months BT), HERO 25K.",
+  "supportLevel": "full_hid",
+  "protocol": "logitech_hidpp",
+  "usbPids": {
+    "wired": [],
+    "wireless": [
+      "0xC53F",
+      "0x4085"
+    ]
+  },
+  "usbProductNameHints": [
+    "Logitech G604 LIGHTSPEED",
+    "G604 LIGHTSPEED"
+  ]
 }

@@ -117,5 +117,22 @@
   "bluetoothDeviceNames": [],
   "includedDongle": null,
   "releaseYear": 2024,
-  "imageUrl": "/mouse-images/lamzu-paro-crystal.webp"
+  "imageUrl": "/mouse-images/lamzu-paro-crystal.webp",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF50F"
+    ],
+    "wireless": [
+      "0xF50D",
+      "0xF510",
+      "0xF517"
+    ]
+  },
+  "usbProductNameHints": [
+    "LAMZU PARO",
+    "PARO"
+  ],
+  "compxMid": 5
 }

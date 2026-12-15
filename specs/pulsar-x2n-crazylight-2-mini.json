@@ -121,5 +121,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "40g (dot skates) / 43g (regular) XS-2 42K DPI generation of the X2N CrazyLight Mini with Micro 8K dongle."
+  "notes": "40g (dot skates) / 43g (regular) XS-2 42K DPI generation of the X2N CrazyLight Mini with Micro 8K dongle.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar X2N CrazyLight 2 Mini",
+    "X2N CrazyLight 2 Mini"
+  ]
 }

@@ -118,5 +118,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (AIM1 Official aim1.gg & AIM1 Link v0.3.2)",
-  "notes": "AIM1 VELA (VID 0x3554 / Wired 0xF515, 8K 0xF517, CID 100, MID 3=Black / 4=White, Scroll Bhop, X/Y Split DPI, 20K FPS; battery mAh unpublished, 300mAh baseline)."
+  "notes": "AIM1 VELA (VID 0x3554 / Wired 0xF515, 8K 0xF517, CID 100, MID 3=Black / 4=White, Scroll Bhop, X/Y Split DPI, 20K FPS; battery mAh unpublished, 300mAh baseline).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF515"
+    ],
+    "wireless": [
+      "0xF517"
+    ]
+  },
+  "usbProductNameHints": [
+    "AIM1 VELA",
+    "VELA"
+  ]
 }

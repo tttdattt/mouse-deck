@@ -110,5 +110,20 @@
   "bluetoothDeviceNames": [],
   "includedDongle": "1K 2.4GHz Receiver",
   "releaseYear": 2023,
-  "imageUrl": "/mouse-images/lamzu-atlantis-mini-bk.webp"
+  "imageUrl": "/mouse-images/lamzu-atlantis-mini-bk.webp",
+  "supportLevel": "full_hid",
+  "protocol": "compx_bk",
+  "usbPids": {
+    "wired": [
+      "0xFA7B"
+    ],
+    "wireless": [
+      "0xFA7C"
+    ]
+  },
+  "usbProductNameHints": [
+    "LAMZU Atlantis Mini",
+    "Atlantis Mini"
+  ],
+  "compxMid": 2
 }

@@ -105,5 +105,19 @@
   "supportsSoh": false,
   "hasChargingDock": true,
   "calibrationSource": "ZOWIE Official Specs (EW Series: 143h 1K / 93h 2K / 48h 4K / 29h 8K)",
-  "notes": "2026 8K wireless small ergonomic flagship with ZOWIE Z1 sensor, Rhythm Click split-button design, Dry-Touch coating, and 8K display-equipped Enhanced Wireless Receiver (announced Nov 2026, staggered regional rollout)."
+  "notes": "2026 8K wireless small ergonomic flagship with ZOWIE Z1 sensor, Rhythm Click split-button design, Dry-Touch coating, and 8K display-equipped Enhanced Wireless Receiver (announced Nov 2026, staggered regional rollout).",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x800A"
+    ],
+    "wireless": [
+      "0x800D"
+    ]
+  },
+  "usbProductNameHints": [
+    "ZOWIE EC3-EW",
+    "EC3-EW"
+  ]
 }

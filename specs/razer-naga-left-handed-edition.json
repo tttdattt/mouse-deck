@@ -92,5 +92,17 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "True left-handed ergonomic wired MMO gaming mouse with 12-button thumb grid on the right side and Focus+ 20K sensor."
+  "notes": "True left-handed ergonomic wired MMO gaming mouse with 12-button thumb grid on the right side and Focus+ 20K sensor.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00A5"
+    ],
+    "wireless": []
+  },
+  "usbProductNameHints": [
+    "Razer Naga Left-Handed Edition",
+    "Naga Left-Handed Edition"
+  ]
 }

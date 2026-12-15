@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": "1K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/vxe-r1-black.webp",
-  "vendorId": "0x373B",
+  "vendorId": "0x3554",
   "sensor": "Xhero AI",
   "mcu": "BS20 (NearLink)",
   "maxIps": 400,
@@ -35,7 +35,10 @@
   ],
   "supportsBluetooth": true,
   "bluetoothVersion": "5.0",
-  "bluetoothDeviceNames": [],
+  "bluetoothDeviceNames": [
+    "VXE R1 N",
+    "VXE R1N"
+  ],
   "includedDongle": "NearLink 1K Nano Dongle",
   "cable": "Paracord USB-C to USB-A",
   "releaseYear": 2025,
@@ -111,5 +114,21 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (ATK / VXE Official atk.store & vxe.com)",
-  "notes": "VXE Dragonfly R1 N NearLink edition (VID 0x373B / PID 0x1216)."
+  "notes": "VXE Dragonfly R1 N NearLink edition (VID 0x373B / PID 0x1216).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF58F"
+    ],
+    "wireless": [
+      "0xF58E"
+    ]
+  },
+  "usbProductNameHints": [
+    "r1n",
+    "r1 n",
+    "VXE Dragonfly R1 N",
+    "Dragonfly R1 N"
+  ]
 }

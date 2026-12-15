@@ -115,5 +115,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Razer Official, OpenRazer, TechPowerUp)",
-  "notes": "54g Black / 55g White symmetrical esports flagship, Focus Pro 35K Gen-2 with 1-DPI increments & Dynamic Sensitivity, bundled 8K HyperPolling dongle."
+  "notes": "54g Black / 55g White symmetrical esports flagship, Focus Pro 35K Gen-2 with 1-DPI increments & Dynamic Sensitivity, bundled 8K HyperPolling dongle.",
+  "supportLevel": "full_hid",
+  "protocol": "razer",
+  "usbPids": {
+    "wired": [
+      "0x00C0"
+    ],
+    "wireless": [
+      "0x00C1"
+    ]
+  },
+  "usbProductNameHints": [
+    "Razer Viper V3 Pro",
+    "Viper V3 Pro"
+  ]
 }

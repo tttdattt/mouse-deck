@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": "1K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/ninjutso-katana-superlight-black.webp",
-  "vendorId": "0x0000",
+  "vendorId": "0x1915",
   "sensor": "PixArt PAW3370",
   "mcu": null,
   "maxIps": 400,
@@ -105,5 +105,19 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Ninjutso Official ninjutso.com & NinjaForce)",
-  "notes": "Wireless IMO-inspired mouse (NM021/NM022) with proprietary MagEase magnetic cable."
+  "notes": "Wireless IMO-inspired mouse (NM021/NM022) with proprietary MagEase magnetic cable.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x0101"
+    ],
+    "wireless": [
+      "0x0102"
+    ]
+  },
+  "usbProductNameHints": [
+    "Ninjutso Katana Superlight",
+    "Katana Superlight"
+  ]
 }

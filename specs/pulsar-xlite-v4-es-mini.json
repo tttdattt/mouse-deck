@@ -121,5 +121,20 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (Pulsar Official Store & Product Specs)",
-  "notes": "Driverless OLED Mini ergonomic tournament mouse with XS-1 sensor, 500mAh battery, and bundled 8K dongle."
+  "notes": "Driverless OLED Mini ergonomic tournament mouse with XS-1 sensor, 500mAh battery, and bundled 8K dongle.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
+  "usbPids": {
+    "wired": [
+      "0x5401"
+    ],
+    "wireless": [
+      "0x5402",
+      "0x5403"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pulsar Xlite v4 eS Mini",
+    "Xlite v4 eS Mini"
+  ]
 }
