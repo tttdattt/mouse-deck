@@ -28,6 +28,18 @@ mod win_rgn {
     const WS_CLIPCHILDREN: u32 = 0x0200_0000;
     const SWP_NOACTIVATE: u32 = 0x0010;
     const SWP_FRAMECHANGED: u32 = 0x0020;
+    const DWMWA_NCRENDERING_POLICY: u32 = 2;
+    const DWMNCRP_DISABLED: u32 = 1;
+
+    #[link(name = "dwmapi")]
+    unsafe extern "system" {
+        fn DwmSetWindowAttribute(
+            hwnd: *mut c_void,
+            dw_attribute: u32,
+            pv_attribute: *const c_void,
+            cb_attribute: u32,
+        ) -> i32;
+    }
 
     #[link(name = "gdi32")]
     unsafe extern "system" {
@@ -57,9 +69,21 @@ mod win_rgn {
         ) -> i32;
     }
 
-    /// Force pure `WS_POPUP` style (no `WS_CAPTION`, no `WS_THICKFRAME`, no `WS_BORDER`)
-    /// and apply exact physical monitor bounds in one atomic `SetWindowPos` call so
-    /// Windows DWM can never draw a classic titlebar and WebView2 never drifts past the monitor edge.
+    /// Compute pure `WS_POPUP` style and borderless extended style masks,
+    /// stripping caption/system-menu/thick-frame/edge flags while preserving
+    /// visibility, click-through (`WS_EX_TRANSPARENT | WS_EX_LAYERED`), and topmost flags.
+    pub fn compute_popup_style_masks(current_style: u32, current_ex_style: u32) -> (u32, u32) {
+        let desired_style =
+            WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | (current_style & WS_VISIBLE);
+        let desired_ex_style = current_ex_style
+            & !(WS_EX_DLGMODALFRAME | WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE | WS_EX_STATICEDGE);
+        (desired_style, desired_ex_style)
+    }
+
+    /// Force pure `WS_POPUP` style (no `WS_CAPTION`, no `WS_THICKFRAME`, no `WS_BORDER`),
+    /// disable DWM non-client frame rendering, and apply exact physical monitor bounds in
+    /// one atomic `SetWindowPos` call. Must run on the UI thread AFTER `tao`'s async
+    /// `show()` / `set_ignore_cursor_events()` have executed `apply_diff`.
     pub fn enforce_pure_popup_bounds(
         hwnd: *mut c_void,
         phys_x: i32,
@@ -69,12 +93,16 @@ mod win_rgn {
     ) {
         const HWND_TOPMOST: isize = -1;
         unsafe {
+            let policy: u32 = DWMNCRP_DISABLED;
+            let _ = DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_NCRENDERING_POLICY,
+                (&policy as *const u32) as *const c_void,
+                core::mem::size_of::<u32>() as u32,
+            );
             let current = GetWindowLongW(hwnd, GWL_STYLE) as u32;
-            let desired =
-                WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | (current & WS_VISIBLE);
             let cur_ex = GetWindowLongW(hwnd, GWL_EXSTYLE) as u32;
-            let des_ex = cur_ex
-                & !(WS_EX_DLGMODALFRAME | WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE | WS_EX_STATICEDGE);
+            let (desired, des_ex) = compute_popup_style_masks(current, cur_ex);
             let mut flags = SWP_NOACTIVATE;
             if current != desired {
                 SetWindowLongW(hwnd, GWL_STYLE, desired as i32);
@@ -245,6 +273,9 @@ pub fn sync_overlay_window_with_hover(
         .skip_taskbar(true)
         .shadow(false)
         .resizable(false)
+        .minimizable(false)
+        .maximizable(false)
+        .closable(false)
         .focused(false)
         .visible(false)
         .inner_size(mon_w, mon_h)
@@ -259,29 +290,16 @@ pub fn sync_overlay_window_with_hover(
         }
     };
 
-    #[cfg(windows)]
-    if let Ok(hwnd) = win.hwnd() {
-        let raw_hwnd = hwnd.0 as *mut core::ffi::c_void;
-        win_rgn::enforce_pure_popup_bounds(
-            raw_hwnd,
-            phys_x,
-            phys_y,
-            phys_w as i32,
-            phys_h as i32,
-        );
-    }
-
     let _ = win.set_always_on_top(true);
     let _ = win.set_position(PhysicalPosition::new(phys_x, phys_y));
     let _ = win.set_size(PhysicalSize::new(phys_w, phys_h));
     let _ = win.set_ignore_cursor_events(cfg.locked);
+    let _ = win.show();
 
     #[cfg(windows)]
-    if let Ok(hwnd) = win.hwnd() {
-        let raw_hwnd = hwnd.0 as *mut core::ffi::c_void;
-        if cfg.locked {
-            // Full monitor click-through; clear region so nothing ever clips.
-            win_rgn::clear_window_region(raw_hwnd);
+    {
+        let rects: Vec<(i32, i32, i32, i32)> = if cfg.locked {
+            Vec::new()
         } else {
             // Clip window strictly to enabled tile rectangles in physical pixels so empty space
             // around or between tiles passes clicks straight through to the desktop/game.
@@ -313,7 +331,7 @@ pub fn sync_overlay_window_with_hover(
                 }
             };
 
-            let mut rects: Vec<(i32, i32, i32, i32)> = Vec::with_capacity(enabled_tiles.len() + 1);
+            let mut out: Vec<(i32, i32, i32, i32)> = Vec::with_capacity(enabled_tiles.len() + 1);
             for t in &enabled_tiles {
                 let lx = anchor_x + (t.x - min_x) * scale;
                 let ly = anchor_y + (t.y - min_y) * scale;
@@ -323,7 +341,7 @@ pub fn sync_overlay_window_with_hover(
                 let top = (ly * dpi_scale).floor() as i32;
                 let r = ((lx + lw) * dpi_scale).ceil() as i32;
                 let b = ((ly + lh) * dpi_scale).ceil() as i32;
-                rects.push((l, top, r, b));
+                out.push((l, top, r, b));
             }
             if battery_hovered {
                 // Temporarily include generous popover area around the entire overlay bounds while hovered
@@ -334,23 +352,95 @@ pub fn sync_overlay_window_with_hover(
                 let pt = ((anchor_y - pad_y).max(0.0) * dpi_scale).floor() as i32;
                 let pr = ((anchor_x + scaled_w + pad_x).min(mon_w) * dpi_scale).ceil() as i32;
                 let pb = ((anchor_y + scaled_h + pad_y).min(mon_h) * dpi_scale).ceil() as i32;
-                rects.push((pl, pt, pr, pb));
+                out.push((pl, pt, pr, pb));
             }
-            win_rgn::apply_rects_region(raw_hwnd, &rects);
-        }
-    }
+            out
+        };
 
-    let _ = win.show();
-    #[cfg(windows)]
-    if let Ok(hwnd) = win.hwnd() {
-        let raw_hwnd = hwnd.0 as *mut core::ffi::c_void;
-        win_rgn::enforce_pure_popup_bounds(
-            raw_hwnd,
-            phys_x,
-            phys_y,
-            phys_w as i32,
-            phys_h as i32,
-        );
+        // Queue Win32 style enforcement and region clipping on the main UI thread AFTER
+        // `set_ignore_cursor_events` and `show()` so `tao`'s async `apply_diff` cannot
+        // overwrite `GWL_STYLE` back to `WS_CAPTION | WS_SYSMENU | WS_EX_WINDOWEDGE`.
+        let win_for_main = win.clone();
+        let locked = cfg.locked;
+        let _ = app.run_on_main_thread(move || {
+            if let Ok(hwnd) = win_for_main.hwnd() {
+                let raw_hwnd = hwnd.0 as *mut core::ffi::c_void;
+                win_rgn::enforce_pure_popup_bounds(
+                    raw_hwnd,
+                    phys_x,
+                    phys_y,
+                    phys_w as i32,
+                    phys_h as i32,
+                );
+                if locked {
+                    win_rgn::clear_window_region(raw_hwnd);
+                } else {
+                    win_rgn::apply_rects_region(raw_hwnd, &rects);
+                }
+            }
+        });
     }
     let _ = win.emit("overlay-config-synced", cfg);
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::win_rgn::compute_popup_style_masks;
+
+    #[test]
+    fn compute_popup_style_masks_strips_tao_caption_and_edges_while_preserving_overlay_flags() {
+        const WS_CAPTION: u32 = 0x00C0_0000;
+        const WS_SYSMENU: u32 = 0x0008_0000;
+        const WS_THICKFRAME: u32 = 0x0004_0000;
+        const WS_MINIMIZEBOX: u32 = 0x0002_0000;
+        const WS_MAXIMIZEBOX: u32 = 0x0001_0000;
+        const WS_VISIBLE: u32 = 0x1000_0000;
+        const WS_POPUP: u32 = 0x8000_0000;
+        const WS_CLIPSIBLINGS: u32 = 0x0400_0000;
+        const WS_CLIPCHILDREN: u32 = 0x0200_0000;
+
+        const WS_EX_DLGMODALFRAME: u32 = 0x0000_0001;
+        const WS_EX_TOPMOST: u32 = 0x0000_0008;
+        const WS_EX_TRANSPARENT: u32 = 0x0000_0020;
+        const WS_EX_WINDOWEDGE: u32 = 0x0000_0100;
+        const WS_EX_CLIENTEDGE: u32 = 0x0000_0200;
+        const WS_EX_STATICEDGE: u32 = 0x0002_0000;
+        const WS_EX_LAYERED: u32 = 0x0008_0000;
+        const WS_EX_NOACTIVATE: u32 = 0x0800_0000;
+
+        let tao_style = WS_CAPTION
+            | WS_SYSMENU
+            | WS_THICKFRAME
+            | WS_MINIMIZEBOX
+            | WS_MAXIMIZEBOX
+            | WS_CLIPSIBLINGS
+            | WS_VISIBLE;
+        let tao_ex_style = WS_EX_TOPMOST
+            | WS_EX_TRANSPARENT
+            | WS_EX_LAYERED
+            | WS_EX_NOACTIVATE
+            | WS_EX_WINDOWEDGE
+            | WS_EX_DLGMODALFRAME
+            | WS_EX_CLIENTEDGE
+            | WS_EX_STATICEDGE;
+
+        let (style, ex_style) = compute_popup_style_masks(tao_style, tao_ex_style);
+
+        assert_eq!(
+            style,
+            WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | WS_VISIBLE
+        );
+        assert_eq!(
+            style & (WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX),
+            0
+        );
+        assert_eq!(
+            ex_style,
+            WS_EX_TOPMOST | WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_NOACTIVATE
+        );
+        assert_eq!(
+            ex_style & (WS_EX_WINDOWEDGE | WS_EX_DLGMODALFRAME | WS_EX_CLIENTEDGE | WS_EX_STATICEDGE),
+            0
+        );
+    }
 }
