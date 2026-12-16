@@ -5,7 +5,9 @@
 //! - Win32 `SetWindowRgn` clipped strictly to the union of enabled tile rectangles
 //!   when Unlocked so empty canvas space NEVER blocks desktop/game clicks!
 
-use tauri::{Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindowBuilder};
+use tauri::{Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
+#[cfg(not(windows))]
+use tauri::{PhysicalPosition, PhysicalSize};
 
 use crate::models::{MonitorInfo, OverlayConfig};
 
@@ -19,27 +21,23 @@ mod win_rgn {
     const GWL_STYLE: i32 = -16;
     const GWL_EXSTYLE: i32 = -20;
     const WS_EX_DLGMODALFRAME: u32 = 0x0000_0001;
+    const WS_EX_TOPMOST: u32 = 0x0000_0008;
+    const WS_EX_TRANSPARENT: u32 = 0x0000_0020;
+    const WS_EX_TOOLWINDOW: u32 = 0x0000_0080;
     const WS_EX_WINDOWEDGE: u32 = 0x0000_0100;
     const WS_EX_CLIENTEDGE: u32 = 0x0000_0200;
     const WS_EX_STATICEDGE: u32 = 0x0002_0000;
+    const WS_EX_APPWINDOW: u32 = 0x0004_0000;
+    const WS_EX_LAYERED: u32 = 0x0008_0000;
+    const WS_EX_NOACTIVATE: u32 = 0x0800_0000;
     const WS_POPUP: u32 = 0x8000_0000;
     const WS_VISIBLE: u32 = 0x1000_0000;
     const WS_CLIPSIBLINGS: u32 = 0x0400_0000;
     const WS_CLIPCHILDREN: u32 = 0x0200_0000;
     const SWP_NOACTIVATE: u32 = 0x0010;
     const SWP_FRAMECHANGED: u32 = 0x0020;
-    const DWMWA_NCRENDERING_POLICY: u32 = 2;
-    const DWMNCRP_DISABLED: u32 = 1;
-
-    #[link(name = "dwmapi")]
-    unsafe extern "system" {
-        fn DwmSetWindowAttribute(
-            hwnd: *mut c_void,
-            dw_attribute: u32,
-            pv_attribute: *const c_void,
-            cb_attribute: u32,
-        ) -> i32;
-    }
+    const SWP_SHOWWINDOW: u32 = 0x0040;
+    const SW_HIDE: i32 = 0;
 
     #[link(name = "gdi32")]
     unsafe extern "system" {
@@ -58,6 +56,7 @@ mod win_rgn {
         fn SetWindowRgn(hwnd: *mut c_void, hrgn: *mut c_void, b_redraw: i32) -> i32;
         fn GetWindowLongW(hwnd: *mut c_void, n_index: i32) -> i32;
         fn SetWindowLongW(hwnd: *mut c_void, n_index: i32, dw_new_long: i32) -> i32;
+        fn ShowWindow(hwnd: isize, n_cmd_show: i32) -> i32;
         fn SetWindowPos(
             hwnd: isize,
             hwnd_insert_after: isize,
@@ -70,40 +69,62 @@ mod win_rgn {
     }
 
     /// Compute pure `WS_POPUP` style and borderless extended style masks,
-    /// stripping caption/system-menu/thick-frame/edge flags while preserving
-    /// visibility, click-through (`WS_EX_TRANSPARENT | WS_EX_LAYERED`), and topmost flags.
-    pub fn compute_popup_style_masks(current_style: u32, current_ex_style: u32) -> (u32, u32) {
+    /// stripping caption/system-menu/thick-frame/edge/appwindow flags while
+    /// enforcing `WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE` and
+    /// toggling `WS_EX_TRANSPARENT | WS_EX_LAYERED` according to `locked`.
+    pub fn compute_popup_style_masks(
+        current_style: u32,
+        current_ex_style: u32,
+        locked: bool,
+    ) -> (u32, u32) {
         let desired_style =
             WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | (current_style & WS_VISIBLE);
-        let desired_ex_style = current_ex_style
-            & !(WS_EX_DLGMODALFRAME | WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE | WS_EX_STATICEDGE);
+        let mut desired_ex_style = (current_ex_style
+            & !(WS_EX_DLGMODALFRAME
+                | WS_EX_WINDOWEDGE
+                | WS_EX_CLIENTEDGE
+                | WS_EX_STATICEDGE
+                | WS_EX_APPWINDOW
+                | WS_EX_TRANSPARENT
+                | WS_EX_LAYERED))
+            | WS_EX_TOPMOST
+            | WS_EX_TOOLWINDOW
+            | WS_EX_NOACTIVATE;
+        if locked {
+            desired_ex_style |= WS_EX_TRANSPARENT | WS_EX_LAYERED;
+        }
         (desired_style, desired_ex_style)
     }
 
+    /// Hide the overlay window directly via Win32 `ShowWindow(SW_HIDE)` without
+    /// going through `tao`'s `apply_diff` (which re-injects `WS_CAPTION`).
+    pub fn hide_window(hwnd: *mut c_void) {
+        unsafe {
+            let _ = ShowWindow(hwnd as isize, SW_HIDE);
+        }
+    }
+
     /// Force pure `WS_POPUP` style (no `WS_CAPTION`, no `WS_THICKFRAME`, no `WS_BORDER`),
-    /// disable DWM non-client frame rendering, and apply exact physical monitor bounds in
-    /// one atomic `SetWindowPos` call. Must run on the UI thread AFTER `tao`'s async
-    /// `show()` / `set_ignore_cursor_events()` have executed `apply_diff`.
-    pub fn enforce_pure_popup_bounds(
+    /// update click-through (`WS_EX_TRANSPARENT | WS_EX_LAYERED`), clip `SetWindowRgn`
+    /// BEFORE showing, and apply exact physical monitor bounds in one atomic `SetWindowPos`
+    /// call. Never invokes `tao` setters (`set_ignore_cursor_events`/`show`/`set_size`),
+    /// so `tao`'s `apply_diff` can never re-inject `WS_CAPTION | WS_SYSMENU | WS_EX_WINDOWEDGE`,
+    /// and never sets `DWMNCRP_DISABLED` (which forces Windows Classic titlebar rendering).
+    pub fn sync_pure_popup_window(
         hwnd: *mut c_void,
         phys_x: i32,
         phys_y: i32,
         phys_w: i32,
         phys_h: i32,
+        locked: bool,
+        rects: &[(i32, i32, i32, i32)],
     ) {
         const HWND_TOPMOST: isize = -1;
         unsafe {
-            let policy: u32 = DWMNCRP_DISABLED;
-            let _ = DwmSetWindowAttribute(
-                hwnd,
-                DWMWA_NCRENDERING_POLICY,
-                (&policy as *const u32) as *const c_void,
-                core::mem::size_of::<u32>() as u32,
-            );
             let current = GetWindowLongW(hwnd, GWL_STYLE) as u32;
             let cur_ex = GetWindowLongW(hwnd, GWL_EXSTYLE) as u32;
-            let (desired, des_ex) = compute_popup_style_masks(current, cur_ex);
-            let mut flags = SWP_NOACTIVATE;
+            let (desired, des_ex) = compute_popup_style_masks(current, cur_ex, locked);
+            let mut flags = SWP_NOACTIVATE | SWP_SHOWWINDOW;
             if current != desired {
                 SetWindowLongW(hwnd, GWL_STYLE, desired as i32);
                 flags |= SWP_FRAMECHANGED;
@@ -111,6 +132,11 @@ mod win_rgn {
             if cur_ex != des_ex {
                 SetWindowLongW(hwnd, GWL_EXSTYLE, des_ex as i32);
                 flags |= SWP_FRAMECHANGED;
+            }
+            if locked {
+                clear_window_region(hwnd);
+            } else {
+                apply_rects_region(hwnd, rects);
             }
             SetWindowPos(
                 hwnd as isize,
@@ -210,6 +236,23 @@ pub fn sync_overlay_window(app: &tauri::AppHandle, cfg: &OverlayConfig) {
     sync_overlay_window_with_hover(app, cfg, false);
 }
 
+fn hide_overlay_window(app: &tauri::AppHandle, win: &tauri::WebviewWindow) {
+    #[cfg(windows)]
+    {
+        let win_for_main = win.clone();
+        let _ = app.run_on_main_thread(move || {
+            if let Ok(hwnd) = win_for_main.hwnd() {
+                win_rgn::hide_window(hwnd.0 as *mut core::ffi::c_void);
+            }
+        });
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = app;
+        let _ = win.hide();
+    }
+}
+
 /// Synchronize the `"overlay"` WebviewWindow, optionally expanding the Win32 region for the battery hover card.
 pub fn sync_overlay_window_with_hover(
     app: &tauri::AppHandle,
@@ -218,7 +261,7 @@ pub fn sync_overlay_window_with_hover(
 ) {
     if !cfg.enabled {
         if let Some(win) = app.get_webview_window(OVERLAY_WINDOW_LABEL) {
-            let _ = win.hide();
+            hide_overlay_window(app, &win);
         }
         return;
     }
@@ -228,7 +271,7 @@ pub fn sync_overlay_window_with_hover(
     let enabled_tiles: Vec<_> = cfg.tiles.iter().filter(|t| t.enabled).collect();
     if enabled_tiles.is_empty() {
         if let Some(win) = app.get_webview_window(OVERLAY_WINDOW_LABEL) {
-            let _ = win.hide();
+            hide_overlay_window(app, &win);
         }
         return;
     }
@@ -290,11 +333,16 @@ pub fn sync_overlay_window_with_hover(
         }
     };
 
-    let _ = win.set_always_on_top(true);
-    let _ = win.set_position(PhysicalPosition::new(phys_x, phys_y));
-    let _ = win.set_size(PhysicalSize::new(phys_w, phys_h));
-    let _ = win.set_ignore_cursor_events(cfg.locked);
-    let _ = win.show();
+    #[cfg(not(windows))]
+    {
+        let _ = dpi_scale;
+        let _ = battery_hovered;
+        let _ = win.set_always_on_top(true);
+        let _ = win.set_position(PhysicalPosition::new(phys_x, phys_y));
+        let _ = win.set_size(PhysicalSize::new(phys_w, phys_h));
+        let _ = win.set_ignore_cursor_events(cfg.locked);
+        let _ = win.show();
+    }
 
     #[cfg(windows)]
     {
@@ -357,26 +405,23 @@ pub fn sync_overlay_window_with_hover(
             out
         };
 
-        // Queue Win32 style enforcement and region clipping on the main UI thread AFTER
-        // `set_ignore_cursor_events` and `show()` so `tao`'s async `apply_diff` cannot
-        // overwrite `GWL_STYLE` back to `WS_CAPTION | WS_SYSMENU | WS_EX_WINDOWEDGE`.
+        // Manage style, click-through, region clipping, bounds, and visibility purely via
+        // Win32 on the main UI thread so `tao`'s `apply_diff` is NEVER triggered after
+        // creation and can never re-inject `WS_CAPTION | WS_SYSMENU | WS_EX_WINDOWEDGE`.
         let win_for_main = win.clone();
         let locked = cfg.locked;
         let _ = app.run_on_main_thread(move || {
             if let Ok(hwnd) = win_for_main.hwnd() {
                 let raw_hwnd = hwnd.0 as *mut core::ffi::c_void;
-                win_rgn::enforce_pure_popup_bounds(
+                win_rgn::sync_pure_popup_window(
                     raw_hwnd,
                     phys_x,
                     phys_y,
                     phys_w as i32,
                     phys_h as i32,
+                    locked,
+                    &rects,
                 );
-                if locked {
-                    win_rgn::clear_window_region(raw_hwnd);
-                } else {
-                    win_rgn::apply_rects_region(raw_hwnd, &rects);
-                }
             }
         });
     }
@@ -402,9 +447,11 @@ mod tests {
         const WS_EX_DLGMODALFRAME: u32 = 0x0000_0001;
         const WS_EX_TOPMOST: u32 = 0x0000_0008;
         const WS_EX_TRANSPARENT: u32 = 0x0000_0020;
+        const WS_EX_TOOLWINDOW: u32 = 0x0000_0080;
         const WS_EX_WINDOWEDGE: u32 = 0x0000_0100;
         const WS_EX_CLIENTEDGE: u32 = 0x0000_0200;
         const WS_EX_STATICEDGE: u32 = 0x0002_0000;
+        const WS_EX_APPWINDOW: u32 = 0x0004_0000;
         const WS_EX_LAYERED: u32 = 0x0008_0000;
         const WS_EX_NOACTIVATE: u32 = 0x0800_0000;
 
@@ -416,31 +463,47 @@ mod tests {
             | WS_CLIPSIBLINGS
             | WS_VISIBLE;
         let tao_ex_style = WS_EX_TOPMOST
-            | WS_EX_TRANSPARENT
-            | WS_EX_LAYERED
-            | WS_EX_NOACTIVATE
+            | WS_EX_APPWINDOW
             | WS_EX_WINDOWEDGE
             | WS_EX_DLGMODALFRAME
             | WS_EX_CLIENTEDGE
             | WS_EX_STATICEDGE;
 
-        let (style, ex_style) = compute_popup_style_masks(tao_style, tao_ex_style);
-
+        // Locked: click-through enabled via WS_EX_TRANSPARENT | WS_EX_LAYERED
+        let (locked_style, locked_ex) = compute_popup_style_masks(tao_style, tao_ex_style, true);
         assert_eq!(
-            style,
+            locked_style,
             WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | WS_VISIBLE
         );
         assert_eq!(
-            style & (WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX),
+            locked_style & (WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX),
             0
         );
         assert_eq!(
-            ex_style,
-            WS_EX_TOPMOST | WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_NOACTIVATE
+            locked_ex,
+            WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT | WS_EX_LAYERED
         );
         assert_eq!(
-            ex_style & (WS_EX_WINDOWEDGE | WS_EX_DLGMODALFRAME | WS_EX_CLIENTEDGE | WS_EX_STATICEDGE),
+            locked_ex
+                & (WS_EX_WINDOWEDGE
+                    | WS_EX_DLGMODALFRAME
+                    | WS_EX_CLIENTEDGE
+                    | WS_EX_STATICEDGE
+                    | WS_EX_APPWINDOW),
             0
         );
+
+        // Unlocked: click-through cleared, still pure WS_POPUP + TOOLWINDOW + NOACTIVATE
+        let (unlocked_style, unlocked_ex) =
+            compute_popup_style_masks(tao_style, locked_ex, false);
+        assert_eq!(
+            unlocked_style,
+            WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | WS_VISIBLE
+        );
+        assert_eq!(
+            unlocked_ex,
+            WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE
+        );
+        assert_eq!(unlocked_ex & (WS_EX_TRANSPARENT | WS_EX_LAYERED), 0);
     }
 }
