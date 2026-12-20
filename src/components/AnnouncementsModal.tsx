@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { AnnouncementCategory, AnnouncementItem } from '../types/mouse';
@@ -184,6 +184,11 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const onMarkAllReadRef = useRef(onMarkAllRead);
+  onMarkAllReadRef.current = onMarkAllRead;
+
   useEffect(() => {
     if (!open) {
       setExpandedIds({});
@@ -191,15 +196,19 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
       return;
     }
     setActiveCategory(initialCategory);
-    onMarkAllRead?.();
+    onMarkAllReadRef.current?.();
+  }, [open, initialCategory]);
+
+  useEffect(() => {
+    if (!open) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose, onMarkAllRead, initialCategory]);
+  }, [open]);
 
   const handleSelectCategory = (cat: AnnouncementFilter) => {
     setActiveCategory(cat);
