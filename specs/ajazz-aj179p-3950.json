@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "ajazz-aj179p-3950",
+  "brand": "AJAZZ",
+  "displayName": "AJAZZ AJ179P-3950",
+  "shortDisplayName": "AJAZZ AJ179P-3950",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/ajazz-aj179p-3950-black.webp",
+  "vendorId": "0x248A",
+  "sensor": "PAW3950",
+  "mcu": null,
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": null,
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 58,
+  "weightLabel": "58g",
+  "dimensionsMm": {
+    "length": 117.8,
+    "width": 65.5,
+    "height": 41.3
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Mini",
+  "shellMaterial": "ABS Plastic",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.1",
+  "bluetoothDeviceNames": [
+    "AJAZZ AJ179P"
+  ],
+  "includedDongle": "8K Dongle",
+  "cable": "USB-A to USB-C Paracord Cable",
+  "releaseYear": 2025,
+  "batteryCapacityMah": 400,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 80,
+  "communityMaxHours1000Hz": 80,
+  "maxHoursAt100Pct": 80,
+  "hoursByHz": {
+    "125": 92,
+    "250": 88,
+    "500": 84,
+    "1000": 80,
+    "2000": 36,
+    "4000": 24,
+    "8000": 17.6
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 30000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 20,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "5min",
+    "10min",
+    "15min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 8,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (AJAZZ Official / ajazz_driver_x)",
+  "notes": "AJAZZ AJ179P-3950 (ajazz_driver_x, VID 0x248A, devIds=[\"P179\"])",
+  "supportLevel": "full_hid",
+  "protocol": "ajazz",
+  "usbPids": {
+    "wired": [
+      "0x5C2E",
+      "0x5D2E",
+      "0x5E2E"
+    ],
+    "wireless": [
+      "0x5C2F"
+    ]
+  },
+  "usbProductNameHints": [
+    "AJAZZ AJ179P-3950",
+    "AJ179P-3950"
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "ajazz-aj139-v2-pro",
+  "brand": "AJAZZ",
+  "displayName": "AJAZZ AJ139 V2 PRO",
+  "shortDisplayName": "AJAZZ AJ139 V2 PRO",
+  "wirelessReceiverLabel": "2.4G RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/ajazz-aj139-v2-pro-black.webp",
+  "vendorId": "0x248A",
+  "sensor": "PAW3395",
+  "mcu": null,
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": null,
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 66,
+  "weightLabel": "66g",
+  "dimensionsMm": {
+    "length": 125.4,
+    "width": 63.3,
+    "height": 38.2
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Large",
+  "shellMaterial": "ABS Plastic",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.1",
+  "bluetoothDeviceNames": [
+    "AJAZZ AJ139 V2 PRO"
+  ],
+  "includedDongle": "1K Dongle",
+  "cable": "USB-A to USB-C Paracord Cable",
+  "releaseYear": 2025,
+  "batteryCapacityMah": 800,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 160,
+  "communityMaxHours1000Hz": 160,
+  "maxHoursAt100Pct": 160,
+  "hoursByHz": {
+    "125": 184,
+    "250": 176,
+    "500": 168,
+    "1000": 160
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 20,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "5min",
+    "10min",
+    "15min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 8,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": true,
+  "calibrationSource": "SpecBaseline (AJAZZ Official / ajazz_driver_x)",
+  "notes": "AJAZZ AJ139 V2 PRO (ajazz_driver_x, VID 0x248A, devIds=[\"M139\"])",
+  "supportLevel": "full_hid",
+  "protocol": "ajazz",
+  "usbPids": {
+    "wired": [
+      "0x5C2E",
+      "0x5D2E",
+      "0x5E2E"
+    ],
+    "wireless": [
+      "0x5C2F"
+    ]
+  },
+  "usbProductNameHints": [
+    "AJAZZ AJ139 V2 PRO",
+    "AJ139 V2 PRO"
+  ]
+}

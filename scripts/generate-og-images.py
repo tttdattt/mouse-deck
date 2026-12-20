@@ -40,6 +40,8 @@ BRANDS = [
     ('zowie', 'zowie.svg'),
     ('gravastar', 'gravastar.webp'),
     ('vaxee', 'vaxee.webp'),
+    ('sonyinzone', 'sony-inzone.svg'),
+    ('ajazz', 'ajazz.webp'),
 ]
 
 

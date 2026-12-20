@@ -758,6 +758,13 @@ pub fn probe_background_battery(device_kind: &str) -> Option<(bool, u8, Connecti
                 let mode = c.info.connection_mode;
                 c.get_battery().map(|(chg, pct)| (chg, pct, mode, None))
             }),
+        "inzone" => crate::inzone_protocol::InzoneHidClient::probe_battery_for_kind(device_kind),
+        "ajazz" => crate::ajazz_protocol::AjazzHidClient::connect_for_kind(device_kind, None)
+            .ok()
+            .and_then(|c| {
+                let mode = c.info.connection_mode;
+                c.get_battery().map(|(chg, pct)| (chg, pct, mode, None))
+            }),
         // CompX / X11 use stateful interrupt channels best probed when active; driverless has no HID battery.
         _ => None,
     }

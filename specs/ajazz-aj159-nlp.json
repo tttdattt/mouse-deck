@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "ajazz-aj159-nlp",
+  "brand": "AJAZZ",
+  "displayName": "AJAZZ AJ159 NL P",
+  "shortDisplayName": "AJAZZ AJ159 NL P",
+  "wirelessReceiverLabel": "4K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/ajazz-aj159-nlp-black.webp",
+  "vendorId": "0x7768",
+  "sensor": "PAW3395",
+  "mcu": null,
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": null,
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 56,
+  "weightLabel": "56g",
+  "dimensionsMm": {
+    "length": 118.1,
+    "width": 63.1,
+    "height": 37.7
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.1",
+  "bluetoothDeviceNames": [
+    "AJAZZ AJ159 NL P",
+    "AJ159 P"
+  ],
+  "includedDongle": "4K Dongle",
+  "cable": "USB-A to USB-C Paracord Cable",
+  "releaseYear": 2025,
+  "batteryCapacityMah": 400,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 80,
+  "communityMaxHours1000Hz": 80,
+  "maxHoursAt100Pct": 80,
+  "hoursByHz": {
+    "125": 92,
+    "250": 88,
+    "500": 84,
+    "1000": 80,
+    "2000": 36,
+    "4000": 24
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 4000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 20,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "5min",
+    "10min",
+    "15min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 8,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (AJAZZ Official / ajazz_nearlink_w1)",
+  "notes": "AJAZZ AJ159 NL P (ajazz_nearlink_w1, VID 0x7768)",
+  "supportLevel": "full_hid",
+  "protocol": "ajazz",
+  "usbPids": {
+    "wired": [
+      "0x6D25"
+    ],
+    "wireless": [
+      "0x6425"
+    ]
+  },
+  "usbProductNameHints": [
+    "AJAZZ AJ159 NL P",
+    "AJ159 NL P"
+  ]
+}

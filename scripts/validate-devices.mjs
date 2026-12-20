@@ -79,6 +79,8 @@ const ALLOWED_PROTOCOLS = new Set([
   'ninjutso',
   'hitscan',
   'royuan',
+  'inzone',
+  'ajazz',
   'driverless',
 ]);
 let fullHidCount = 0;

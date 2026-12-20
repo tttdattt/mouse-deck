@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "ajazz-aj199-4k",
+  "brand": "AJAZZ",
+  "displayName": "AJAZZ AJ199 4K",
+  "shortDisplayName": "AJAZZ AJ199 4K",
+  "wirelessReceiverLabel": "4K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/ajazz-aj199-4k-black.webp",
+  "vendorId": "0x3554",
+  "sensor": "PAW3395",
+  "mcu": null,
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": null,
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 63,
+  "weightLabel": "63g",
+  "dimensionsMm": {
+    "length": 118,
+    "width": 61.6,
+    "height": 38.6
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "4K Dongle",
+  "cable": "USB-A to USB-C Paracord Cable",
+  "releaseYear": 2024,
+  "batteryCapacityMah": 900,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 180,
+  "communityMaxHours1000Hz": 180,
+  "maxHoursAt100Pct": 180,
+  "hoursByHz": {
+    "125": 207,
+    "250": 198,
+    "500": 189,
+    "1000": 180,
+    "2000": 81,
+    "4000": 54
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 4000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 20,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "5min",
+    "10min",
+    "15min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 8,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (AJAZZ Official / compx_driver_j)",
+  "notes": "AJAZZ AJ199 4K (compx_driver_j, VID 0x3554, CID=20 MID=3)",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF500",
+      "0xF566",
+      "0xF546",
+      "0xF511"
+    ],
+    "wireless": [
+      "0xF501",
+      "0xF564",
+      "0xF567",
+      "0xF545",
+      "0xF547",
+      "0xF5D5",
+      "0xF514"
+    ]
+  },
+  "usbProductNameHints": [
+    "AJAZZ AJ199 4K",
+    "AJ199 4K"
+  ],
+  "compxCid": 20,
+  "compxMid": 3
+}

@@ -113,7 +113,7 @@ pub fn build_royuan_dpi_payload(
     p[2] = active_stage.min(7);
     p[3] = stage_count.clamp(1, 8);
     for (i, &dpi) in dpi_stages.iter().take(8).enumerate() {
-        let [lo, hi] = dpi.clamp(50, 26_000).to_le_bytes();
+        let [lo, hi] = dpi.clamp(50, 42_000).to_le_bytes();
         p[8 + i * 2] = lo;
         p[8 + i * 2 + 1] = hi;
         p[24 + i * 2] = lo;
@@ -279,6 +279,19 @@ impl RoyuanHidClient {
                 }
             }
         }
+        // AJAZZ 8K OLED dock fallback: SET_FEATURE 0xF7 status poll, settle 30ms, GET_FEATURE report 0x05
+        let mut poll = [0u8; 64];
+        poll[0] = 0xF7;
+        if self.write_feature(&poll, false).is_ok() {
+            thread::sleep(Duration::from_millis(30));
+            let mut resp = [0u8; ROYUAN_REPORT_LEN];
+            resp[0] = 0x05;
+            if let Ok(n) = self.device.get_feature_report(&mut resp) {
+                if let Some(res) = parse_ajazz_f7_battery(&resp[..n]) {
+                    return Some(res);
+                }
+            }
+        }
         None
     }
 
@@ -286,7 +299,7 @@ impl RoyuanHidClient {
         let opt1 = self.read_opt1(0).ok()?;
         let active = (opt1[2] as usize).min(7);
         let dpi = u16::from_le_bytes([opt1[8 + active * 2], opt1[8 + active * 2 + 1]]);
-        if (50..=26_000).contains(&dpi) {
+        if (50..=42_000).contains(&dpi) {
             Some(dpi)
         } else {
             None
@@ -302,7 +315,7 @@ impl RoyuanHidClient {
         if payload[3] == 0 {
             payload[3] = 1;
         }
-        let [lo, hi] = dpi.clamp(50, 26_000).to_le_bytes();
+        let [lo, hi] = dpi.clamp(50, 42_000).to_le_bytes();
         payload[8 + active * 2] = lo;
         payload[8 + active * 2 + 1] = hi;
         payload[24 + active * 2] = lo;
@@ -340,6 +353,41 @@ impl RoyuanHidClient {
         let req = build_royuan_sleep_payload(secs);
         self.write_feature(&req, false)
     }
+}
+
+/// Disambiguates AJAZZ Royuan / GearHub-V5 shared PIDs (`0x3151:0x4026/0x402D/0x5007/0x5008`)
+/// via `GET_USB_VERSION` device ID extracted from `iotdriver.qmk.top`.
+pub fn resolve_ajazz_royuan_device_id(device_id: u16) -> Option<&'static str> {
+    match device_id {
+        1754 => Some("ajazz-aj159-pro"),
+        1755 | 2349 => Some("ajazz-aj159-apex"),
+        1851 => Some("ajazz-aj179-pro"),
+        1852 | 2360 | 2725 => Some("ajazz-aj179-apex"),
+        2070 => Some("ajazz-aj139-v2-max"),
+        _ => None,
+    }
+}
+
+/// Parses AJAZZ 8K OLED dock `0xF7` -> GET_FEATURE report `0x05` battery frame.
+/// Windows hidapi keeps report-id `0x05` at byte 0 (`05 00 00 64 01 01 01 02`), so charge is at byte 3.
+pub fn parse_ajazz_f7_battery(frame: &[u8]) -> Option<(bool, u8)> {
+    let (charge_idx, status_idx) = if frame.first() == Some(&0x05) {
+        if frame.len() < 5 || frame[1] != 0x00 {
+            return None;
+        }
+        (3usize, 4usize)
+    } else {
+        if frame.len() < 4 || frame[0] != 0x00 {
+            return None;
+        }
+        (2usize, 3usize)
+    };
+    let pct = frame[charge_idx];
+    if pct == 0 || pct > 100 {
+        return None;
+    }
+    let charging = frame[status_idx] == 2;
+    Some((charging, pct))
 }
 
 pub fn probe_battery_for_kind(
@@ -385,5 +433,22 @@ mod tests {
         assert_eq!(u16::from_le_bytes([sl[8], sl[9]]), 120);
         assert_eq!(u16::from_le_bytes([sl[10], sl[11]]), 120);
         assert_eq!(u16::from_le_bytes([sl[12], sl[13]]), 600);
+    }
+
+    #[test]
+    fn ajazz_royuan_device_id_and_f7_battery() {
+        assert_eq!(resolve_ajazz_royuan_device_id(1754), Some("ajazz-aj159-pro"));
+        assert_eq!(resolve_ajazz_royuan_device_id(1755), Some("ajazz-aj159-apex"));
+        assert_eq!(resolve_ajazz_royuan_device_id(1851), Some("ajazz-aj179-pro"));
+        assert_eq!(resolve_ajazz_royuan_device_id(1852), Some("ajazz-aj179-apex"));
+        assert_eq!(resolve_ajazz_royuan_device_id(2070), Some("ajazz-aj139-v2-max"));
+        assert_eq!(
+            parse_ajazz_f7_battery(&[0x05, 0x00, 0x00, 0x64, 0x01, 0x01, 0x01, 0x02]),
+            Some((false, 100))
+        );
+        assert_eq!(
+            parse_ajazz_f7_battery(&[0x05, 0x00, 0x00, 0x4B, 0x02, 0x01, 0x01, 0x02]),
+            Some((true, 75))
+        );
     }
 }

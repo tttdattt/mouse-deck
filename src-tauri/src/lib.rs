@@ -16,9 +16,9 @@ pub mod tray_ui;
 pub mod updater;
 
 pub use protocols::{
-    compx_protocol, egg_protocol, finalmouse_protocol, hid_protocol, hitscan_protocol,
-    logitech_protocol, ninjutso_protocol, pulsar_protocol, razer_protocol, royuan_protocol,
-    x11_protocol,
+    ajazz_protocol, compx_protocol, egg_protocol, finalmouse_protocol, hid_protocol,
+    hitscan_protocol, inzone_protocol, logitech_protocol, ninjutso_protocol, pulsar_protocol,
+    razer_protocol, royuan_protocol, x11_protocol,
 };
 
 use std::thread;

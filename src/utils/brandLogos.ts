@@ -104,6 +104,18 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     wordmarkScale: 1.08,
     fullScale: 1.22,
   },
+  sonyinzone: {
+    full: '/brand-logos/sony-inzone.svg',
+    wordmark: '/brand-logos/sony-inzone-wordmark.svg',
+    wordmarkScale: 1.05,
+    fullScale: 1.15,
+  },
+  ajazz: {
+    full: '/brand-logos/ajazz.webp',
+    wordmark: '/brand-logos/ajazz-wordmark.webp',
+    wordmarkScale: 0.96,
+    fullScale: 1.28,
+  },
 };
 
 export function toBrandSlug(brand: string | null | undefined): string {

@@ -724,6 +724,77 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "vaxee-np-01s",
     "vaxee-outset-ax",
     "vaxee-np-01",
+    // SONY INZONE
+    "sony-inzone-mouse-a",
+    // AJAZZ (68 models)
+    "ajazz-aj159-pro",
+    "ajazz-aj159-apex",
+    "ajazz-aj179-pro",
+    "ajazz-aj179-apex",
+    "ajazz-aj139-v2-max",
+    "ajazz-aj159",
+    "ajazz-aj159p",
+    "ajazz-aj159-mc",
+    "ajazz-aj159p-mc",
+    "ajazz-aj159p-3950",
+    "ajazz-aj179",
+    "ajazz-aj179p",
+    "ajazz-aj179p-3950",
+    "ajazz-aj179-v2",
+    "ajazz-aj179-v2-max",
+    "ajazz-aj139-pro",
+    "ajazz-aj139-v2-pro",
+    "ajazz-am3",
+    "ajazz-am3-pro",
+    "ajazz-am3-max",
+    "ajazz-aj139",
+    "ajazz-aj139-pro-4k",
+    "ajazz-aj139-max",
+    "ajazz-aj139-v2-apex",
+    "ajazz-aj179-v2-titan",
+    "ajazz-aj199",
+    "ajazz-aj199-4k",
+    "ajazz-aj199-mc",
+    "ajazz-aj199-max",
+    "ajazz-aj199-carbon-fiber",
+    "ajazz-aj200-nl-ai-mc",
+    "ajazz-aj200p-nl-ai-mc",
+    "ajazz-aj200-nl-ai-pro-plus",
+    "ajazz-aj200p-nl-ai-ultra",
+    "ajazz-aj200p-nl-ai-ultra-plus",
+    "ajazz-aj200p-nl-ai-ultra-3955",
+    "ajazz-aj200p-ai-master",
+    "ajazz-aj200p-nl-ai-s-ultra",
+    "ajazz-aj139-v2-mc",
+    "ajazz-aj139p-v3-mc",
+    "ajazz-aj139p-v3-max",
+    "ajazz-aj139-ai-se",
+    "ajazz-aj159-v2-se",
+    "ajazz-aj179p-v3-mc",
+    "ajazz-aj039-v2",
+    "ajazz-aj039-v3",
+    "ajazz-nj07",
+    "ajazz-nj07-mc",
+    "ajazz-nj07-mc-pro",
+    "ajazz-nj07-v2",
+    "ajazz-nj08",
+    "ajazz-nj08-mc",
+    "ajazz-nj08-mc-pro",
+    "ajazz-nj08-v2",
+    "ajazz-nj08p-se",
+    "ajazz-aj159-nl",
+    "ajazz-aj159-nlp",
+    "ajazz-aj179-nl",
+    "ajazz-aj179-nlp",
+    "ajazz-aj179-v2-nl",
+    "ajazz-aj179-v2-nlp",
+    "ajazz-aj139-v2-nl",
+    "ajazz-aj139-v2-nlp",
+    "ajazz-aj159-v2",
+    "ajazz-aj159-v2-mc",
+    "ajazz-aj159-v2-max",
+    "ajazz-aj159-v2-ultra",
+    "ajazz-aj159-v2-ultra-3955",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -1244,6 +1315,75 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "vaxee-np-01s" => include_str!("../../specs/vaxee-np-01s.json"),
         "vaxee-outset-ax" => include_str!("../../specs/vaxee-outset-ax.json"),
         "vaxee-np-01" => include_str!("../../specs/vaxee-np-01.json"),
+        "sony-inzone-mouse-a" => include_str!("../../specs/sony-inzone-mouse-a.json"),
+        "ajazz-aj159-pro" => include_str!("../../specs/ajazz-aj159-pro.json"),
+        "ajazz-aj159-apex" => include_str!("../../specs/ajazz-aj159-apex.json"),
+        "ajazz-aj179-pro" => include_str!("../../specs/ajazz-aj179-pro.json"),
+        "ajazz-aj179-apex" => include_str!("../../specs/ajazz-aj179-apex.json"),
+        "ajazz-aj139-v2-max" => include_str!("../../specs/ajazz-aj139-v2-max.json"),
+        "ajazz-aj159" => include_str!("../../specs/ajazz-aj159.json"),
+        "ajazz-aj159p" => include_str!("../../specs/ajazz-aj159p.json"),
+        "ajazz-aj159-mc" => include_str!("../../specs/ajazz-aj159-mc.json"),
+        "ajazz-aj159p-mc" => include_str!("../../specs/ajazz-aj159p-mc.json"),
+        "ajazz-aj159p-3950" => include_str!("../../specs/ajazz-aj159p-3950.json"),
+        "ajazz-aj179" => include_str!("../../specs/ajazz-aj179.json"),
+        "ajazz-aj179p" => include_str!("../../specs/ajazz-aj179p.json"),
+        "ajazz-aj179p-3950" => include_str!("../../specs/ajazz-aj179p-3950.json"),
+        "ajazz-aj179-v2" => include_str!("../../specs/ajazz-aj179-v2.json"),
+        "ajazz-aj179-v2-max" => include_str!("../../specs/ajazz-aj179-v2-max.json"),
+        "ajazz-aj139-pro" => include_str!("../../specs/ajazz-aj139-pro.json"),
+        "ajazz-aj139-v2-pro" => include_str!("../../specs/ajazz-aj139-v2-pro.json"),
+        "ajazz-am3" => include_str!("../../specs/ajazz-am3.json"),
+        "ajazz-am3-pro" => include_str!("../../specs/ajazz-am3-pro.json"),
+        "ajazz-am3-max" => include_str!("../../specs/ajazz-am3-max.json"),
+        "ajazz-aj139" => include_str!("../../specs/ajazz-aj139.json"),
+        "ajazz-aj139-pro-4k" => include_str!("../../specs/ajazz-aj139-pro-4k.json"),
+        "ajazz-aj139-max" => include_str!("../../specs/ajazz-aj139-max.json"),
+        "ajazz-aj139-v2-apex" => include_str!("../../specs/ajazz-aj139-v2-apex.json"),
+        "ajazz-aj179-v2-titan" => include_str!("../../specs/ajazz-aj179-v2-titan.json"),
+        "ajazz-aj199" => include_str!("../../specs/ajazz-aj199.json"),
+        "ajazz-aj199-4k" => include_str!("../../specs/ajazz-aj199-4k.json"),
+        "ajazz-aj199-mc" => include_str!("../../specs/ajazz-aj199-mc.json"),
+        "ajazz-aj199-max" => include_str!("../../specs/ajazz-aj199-max.json"),
+        "ajazz-aj199-carbon-fiber" => include_str!("../../specs/ajazz-aj199-carbon-fiber.json"),
+        "ajazz-aj200-nl-ai-mc" => include_str!("../../specs/ajazz-aj200-nl-ai-mc.json"),
+        "ajazz-aj200p-nl-ai-mc" => include_str!("../../specs/ajazz-aj200p-nl-ai-mc.json"),
+        "ajazz-aj200-nl-ai-pro-plus" => include_str!("../../specs/ajazz-aj200-nl-ai-pro-plus.json"),
+        "ajazz-aj200p-nl-ai-ultra" => include_str!("../../specs/ajazz-aj200p-nl-ai-ultra.json"),
+        "ajazz-aj200p-nl-ai-ultra-plus" => include_str!("../../specs/ajazz-aj200p-nl-ai-ultra-plus.json"),
+        "ajazz-aj200p-nl-ai-ultra-3955" => include_str!("../../specs/ajazz-aj200p-nl-ai-ultra-3955.json"),
+        "ajazz-aj200p-ai-master" => include_str!("../../specs/ajazz-aj200p-ai-master.json"),
+        "ajazz-aj200p-nl-ai-s-ultra" => include_str!("../../specs/ajazz-aj200p-nl-ai-s-ultra.json"),
+        "ajazz-aj139-v2-mc" => include_str!("../../specs/ajazz-aj139-v2-mc.json"),
+        "ajazz-aj139p-v3-mc" => include_str!("../../specs/ajazz-aj139p-v3-mc.json"),
+        "ajazz-aj139p-v3-max" => include_str!("../../specs/ajazz-aj139p-v3-max.json"),
+        "ajazz-aj139-ai-se" => include_str!("../../specs/ajazz-aj139-ai-se.json"),
+        "ajazz-aj159-v2-se" => include_str!("../../specs/ajazz-aj159-v2-se.json"),
+        "ajazz-aj179p-v3-mc" => include_str!("../../specs/ajazz-aj179p-v3-mc.json"),
+        "ajazz-aj039-v2" => include_str!("../../specs/ajazz-aj039-v2.json"),
+        "ajazz-aj039-v3" => include_str!("../../specs/ajazz-aj039-v3.json"),
+        "ajazz-nj07" => include_str!("../../specs/ajazz-nj07.json"),
+        "ajazz-nj07-mc" => include_str!("../../specs/ajazz-nj07-mc.json"),
+        "ajazz-nj07-mc-pro" => include_str!("../../specs/ajazz-nj07-mc-pro.json"),
+        "ajazz-nj07-v2" => include_str!("../../specs/ajazz-nj07-v2.json"),
+        "ajazz-nj08" => include_str!("../../specs/ajazz-nj08.json"),
+        "ajazz-nj08-mc" => include_str!("../../specs/ajazz-nj08-mc.json"),
+        "ajazz-nj08-mc-pro" => include_str!("../../specs/ajazz-nj08-mc-pro.json"),
+        "ajazz-nj08-v2" => include_str!("../../specs/ajazz-nj08-v2.json"),
+        "ajazz-nj08p-se" => include_str!("../../specs/ajazz-nj08p-se.json"),
+        "ajazz-aj159-nl" => include_str!("../../specs/ajazz-aj159-nl.json"),
+        "ajazz-aj159-nlp" => include_str!("../../specs/ajazz-aj159-nlp.json"),
+        "ajazz-aj179-nl" => include_str!("../../specs/ajazz-aj179-nl.json"),
+        "ajazz-aj179-nlp" => include_str!("../../specs/ajazz-aj179-nlp.json"),
+        "ajazz-aj179-v2-nl" => include_str!("../../specs/ajazz-aj179-v2-nl.json"),
+        "ajazz-aj179-v2-nlp" => include_str!("../../specs/ajazz-aj179-v2-nlp.json"),
+        "ajazz-aj139-v2-nl" => include_str!("../../specs/ajazz-aj139-v2-nl.json"),
+        "ajazz-aj139-v2-nlp" => include_str!("../../specs/ajazz-aj139-v2-nlp.json"),
+        "ajazz-aj159-v2" => include_str!("../../specs/ajazz-aj159-v2.json"),
+        "ajazz-aj159-v2-mc" => include_str!("../../specs/ajazz-aj159-v2-mc.json"),
+        "ajazz-aj159-v2-max" => include_str!("../../specs/ajazz-aj159-v2-max.json"),
+        "ajazz-aj159-v2-ultra" => include_str!("../../specs/ajazz-aj159-v2-ultra.json"),
+        "ajazz-aj159-v2-ultra-3955" => include_str!("../../specs/ajazz-aj159-v2-ultra-3955.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -1872,7 +2012,7 @@ mod tests {
         assert_eq!(razer_basilisk_v4.brand_name(), "Razer");
         assert!(razer_basilisk_v4.supports_bluetooth);
         assert!(razer_basilisk_v4.matches_bluetooth_device_name("Basilisk V4 Pro"));
-        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 413);
+        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 482);
 
         let pulsar_xlite_wired = builtin_spec("pulsar-xlite-wired-2021");
         assert_eq!(pulsar_xlite_wired.brand_name(), "Pulsar");
@@ -2192,6 +2332,8 @@ mod tests {
                         | "finalmouse"
                         | "ninjutso"
                         | "royuan"
+                        | "inzone"
+                        | "ajazz"
                         | "driverless"
                 ),
                 "{kind} has unknown protocol: {}",
@@ -2214,7 +2356,21 @@ mod tests {
 
         assert_eq!(full_hid_count + detect_only_count, ALL_SUPPORTED_DEVICE_KINDS.len());
         assert_eq!(detect_only_count, 84, "expected exactly 84 pure-driverless models, got {detect_only_count}");
-        assert_eq!(full_hid_count, 329, "expected exactly 329 full_hid models, got {full_hid_count}");
+        assert_eq!(full_hid_count, 398, "expected exactly 398 full_hid models, got {full_hid_count}");
+
+        // SONY INZONE Mouse-A USB resolution (must NOT match INZONE KBD-H75 0x0FB0)
+        assert_eq!(
+            find_spec_for_usb_device(0x054C, 0x0FAE, Some("INZONE Mouse-A")),
+            Some(("sony-inzone-mouse-a", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x054C, 0x0FAF, Some("INZONE Mouse-A")),
+            Some(("sony-inzone-mouse-a", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x054C, 0x0FB0, Some("INZONE KBD-H75")),
+            None
+        );
 
         // Direct USB & CompX resolution tests (VXE R1 series must NEVER be misidentified as LAMZU)
         assert_eq!(
@@ -2373,5 +2529,53 @@ mod tests {
             find_spec_for_usb_device(0x3151, 0x402D, Some("ATTACK SHARK X3 PRO")),
             Some(("attack-shark-x3-pro", false))
         );
+    }
+
+    #[test]
+    fn ajazz_all_protocol_families_resolve_cleanly() {
+        // CompX Driver (J) VID 0x3554 CID=20 MID disambiguation
+        assert_eq!(find_spec_for_compx_cid_mid(0x3554, 20, 10), Some("ajazz-am3-max"));
+        assert_eq!(find_spec_for_compx_cid_mid(0x3554, 20, 9), Some("ajazz-am3-pro"));
+        assert_eq!(find_spec_for_compx_cid_mid(0x3554, 20, 2), Some("ajazz-aj139-pro-4k"));
+        assert_eq!(find_spec_for_compx_cid_mid(0x3554, 20, 15), Some("ajazz-aj139-v2-apex"));
+        assert_eq!(find_spec_for_compx_cid_mid(0x3554, 20, 16), Some("ajazz-aj179-v2-titan"));
+
+        // NearLink Driver (W1) unique PIDs on VID 0x7768
+        assert_eq!(
+            find_spec_for_usb_device(0x7768, 0x6D26, Some("AJAZZ AJ159 NL")),
+            Some(("ajazz-aj159-nl", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x7768, 0x6425, Some("AJAZZ NearLink")),
+            Some(("ajazz-aj159-nlp", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x7768, 0x642E, Some("AJAZZ NearLink")),
+            Some(("ajazz-aj179-nlp", false))
+        );
+
+        // AJ200 / AJ200P AI unique PIDs on VID 0x363C
+        assert_eq!(
+            find_spec_for_usb_device(0x363C, 0xED1B, Some("AJ200P AI MASTER")),
+            Some(("ajazz-aj200p-ai-master", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x363C, 0xED1C, Some("AJ200P AI MASTER")),
+            Some(("ajazz-aj200p-ai-master", false))
+        );
+
+        // YJX2012 / NACODEX unique PIDs on VID 0xA8A4 / 0xA8A7
+        assert_eq!(
+            find_spec_for_usb_device(0xA8A7, 0x2222, Some("AJAZZ AJ159 V2 SE")),
+            Some(("ajazz-aj159-v2-se", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0xA8A4, 0x2167, Some("NJ07 MC")),
+            Some(("ajazz-nj07-mc", true))
+        );
+
+        // Bluetooth name resolution
+        assert_eq!(find_spec_for_bluetooth_device("AJAZZ AM3 MAX"), Some("ajazz-am3-max"));
+        assert_eq!(find_spec_for_bluetooth_device("AJAZZ AJ159 NL"), Some("ajazz-aj159-nl"));
     }
 }

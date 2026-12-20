@@ -1,10 +1,12 @@
 //! HID protocol implementations for supported mouse brands and chipsets.
 
+pub mod ajazz_protocol;
 pub mod compx_protocol;
 pub mod egg_protocol;
 pub mod finalmouse_protocol;
 pub mod hid_protocol;
 pub mod hitscan_protocol;
+pub mod inzone_protocol;
 pub mod logitech_protocol;
 pub mod ninjutso_protocol;
 pub mod pulsar_protocol;

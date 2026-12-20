@@ -15363,5 +15363,1847 @@
         ]
       }
     ]
+  },
+  "sony-inzone-mouse-a": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/sony-inzone-mouse-a-black.webp",
+            "autoDetected": true
+          }
+        ]
+      },
+      {
+        "id": "fnatic-edition",
+        "label": "Fnatic Edition",
+        "officialName": "INZONE Mouse-A Fnatic Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "fnatic-edition",
+            "label": "Orange",
+            "colorHex": "#ff5900",
+            "imageUrl": "/mouse-images/sony-inzone-mouse-a-fnatic-edition.webp",
+            "officialName": "INZONE Mouse-A Fnatic Edition",
+            "autoDetected": true
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj159-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj159-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj159-pro-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj159-apex": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj159-apex-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj159-apex-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/ajazz-aj159-apex-blue.webp"
+          },
+          {
+            "id": "orange",
+            "label": "Orange",
+            "colorHex": "#f97316",
+            "imageUrl": "/mouse-images/ajazz-aj159-apex-orange.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj179-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj179-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj179-pro-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj179-apex": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj179-apex-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj179-apex-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/ajazz-aj179-apex-blue.webp"
+          },
+          {
+            "id": "orange",
+            "label": "Orange",
+            "colorHex": "#f97316",
+            "imageUrl": "/mouse-images/ajazz-aj179-apex-orange.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj139-v2-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj139-v2-max-white.webp"
+          },
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj139-v2-max-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj159": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj159-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj159-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj159p": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj159p-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj159p-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj159-mc": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj159-mc-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj159-mc-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj159p-mc": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj159p-mc-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj159p-mc-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj159p-3950": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj159p-3950-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj159p-3950-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj179": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj179-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj179-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj179p": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj179p-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj179p-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj179p-3950": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj179p-3950-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj179p-3950-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj179-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj179-v2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj179-v2-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj179-v2-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj179-v2-max-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj179-v2-max-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj139-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj139-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj139-pro-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/ajazz-aj139-pro-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj139-v2-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj139-v2-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj139-v2-pro-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/ajazz-aj139-v2-pro-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-am3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-am3-white.webp"
+          },
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-am3-black.webp"
+          },
+          {
+            "id": "flame-red",
+            "label": "Flame Red",
+            "colorHex": "#ef4444",
+            "imageUrl": "/mouse-images/ajazz-am3-flame-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-am3-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-am3-pro-white.webp"
+          },
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-am3-pro-black.webp"
+          },
+          {
+            "id": "flame-red",
+            "label": "Flame Red",
+            "colorHex": "#ef4444",
+            "imageUrl": "/mouse-images/ajazz-am3-pro-flame-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-am3-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-am3-max-white.webp"
+          },
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-am3-max-black.webp"
+          },
+          {
+            "id": "flame-red",
+            "label": "Flame Red",
+            "colorHex": "#ef4444",
+            "imageUrl": "/mouse-images/ajazz-am3-max-flame-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj139": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj139-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj139-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/ajazz-aj139-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj139-pro-4k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj139-pro-4k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj139-pro-4k-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/ajazz-aj139-pro-4k-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj139-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj139-max-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj139-max-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/ajazz-aj139-max-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj139-v2-apex": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj139-v2-apex-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj139-v2-apex-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/ajazz-aj139-v2-apex-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj179-v2-titan": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj179-v2-titan-black.webp"
+          },
+          {
+            "id": "orange",
+            "label": "Orange",
+            "colorHex": "#f97316",
+            "imageUrl": "/mouse-images/ajazz-aj179-v2-titan-orange.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj199": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj199-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj199-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/ajazz-aj199-blue.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/ajazz-aj199-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj199-4k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj199-4k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj199-4k-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/ajazz-aj199-4k-blue.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/ajazz-aj199-4k-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj199-mc": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj199-mc-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj199-mc-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/ajazz-aj199-mc-blue.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/ajazz-aj199-mc-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj199-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj199-max-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj199-max-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/ajazz-aj199-max-blue.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/ajazz-aj199-max-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj199-carbon-fiber": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj199-carbon-fiber-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj200-nl-ai-mc": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj200-nl-ai-mc-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj200-nl-ai-mc-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/ajazz-aj200-nl-ai-mc-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj200p-nl-ai-mc": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-mc-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-mc-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-mc-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj200-nl-ai-pro-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj200-nl-ai-pro-plus-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj200-nl-ai-pro-plus-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/ajazz-aj200-nl-ai-pro-plus-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj200p-nl-ai-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-ultra-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-ultra-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-ultra-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj200p-nl-ai-ultra-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-ultra-plus-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-ultra-plus-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-ultra-plus-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj200p-nl-ai-ultra-3955": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-ultra-3955-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-ultra-3955-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-ultra-3955-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj200p-ai-master": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj200p-ai-master-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj200p-ai-master-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/ajazz-aj200p-ai-master-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj200p-nl-ai-s-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-s-ultra-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-s-ultra-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-s-ultra-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj139-v2-mc": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj139-v2-mc-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj139-v2-mc-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/ajazz-aj139-v2-mc-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj139p-v3-mc": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj139p-v3-mc-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj139p-v3-mc-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/ajazz-aj139p-v3-mc-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj139p-v3-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj139p-v3-max-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj139p-v3-max-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/ajazz-aj139p-v3-max-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj139-ai-se": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj139-ai-se-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj159-v2-se": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj159-v2-se-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj179p-v3-mc": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj179p-v3-mc-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj179p-v3-mc-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj039-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj039-v2-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj039-v3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj039-v3-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-nj07": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-nj07-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-nj07-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-nj07-mc": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-nj07-mc-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-nj07-mc-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-nj07-mc-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-nj07-mc-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-nj07-mc-pro-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-nj07-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-nj07-v2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-nj07-v2-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-nj08": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-nj08-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-nj08-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-nj08-mc": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-nj08-mc-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-nj08-mc-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-nj08-mc-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-nj08-mc-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-nj08-mc-pro-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-nj08-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-nj08-v2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-nj08-v2-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-nj08p-se": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-nj08p-se-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-nj08p-se-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj159-nl": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj159-nl-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj159-nl-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj159-nlp": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj159-nlp-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj159-nlp-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj179-nl": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj179-nl-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj179-nl-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#e11d48",
+            "imageUrl": "/mouse-images/ajazz-aj179-nl-rose-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj179-nlp": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj179-nlp-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj179-nlp-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#e11d48",
+            "imageUrl": "/mouse-images/ajazz-aj179-nlp-rose-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj179-v2-nl": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj179-v2-nl-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj179-v2-nl-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj179-v2-nlp": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj179-v2-nlp-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj179-v2-nlp-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj139-v2-nl": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj139-v2-nl-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj139-v2-nl-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj139-v2-nlp": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj139-v2-nlp-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj139-v2-nlp-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj159-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj159-v2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj159-v2-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj159-v2-mc": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj159-v2-mc-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj159-v2-mc-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj159-v2-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj159-v2-max-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj159-v2-max-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj159-v2-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj159-v2-ultra-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj159-v2-ultra-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "ajazz-aj159-v2-ultra-3955": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/ajazz-aj159-v2-ultra-3955-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/ajazz-aj159-v2-ultra-3955-white.webp"
+          }
+        ]
+      }
+    ]
   }
 }

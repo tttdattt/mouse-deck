@@ -608,6 +608,8 @@ const KNOWN_OG_BRAND_SLUGS = new Set([
   'zowie',
   'gravastar',
   'vaxee',
+  'sonyinzone',
+  'ajazz',
 ]);
 
 const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
@@ -627,6 +629,8 @@ const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
   zowie: 'ZOWIE',
   gravastar: 'GravaStar',
   vaxee: 'VAXEE',
+  sonyinzone: 'SONY INZONE',
+  ajazz: 'AJAZZ',
 };
 
 function toBrandSlugWorker(brand: string | null | undefined): string {

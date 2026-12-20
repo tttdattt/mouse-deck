@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "ajazz-aj200-nl-ai-mc",
+  "brand": "AJAZZ",
+  "displayName": "AJAZZ AJ200 NL AI MC",
+  "shortDisplayName": "AJAZZ AJ200 NL AI MC",
+  "wirelessReceiverLabel": "2.4G RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/ajazz-aj200-nl-ai-mc-black.webp",
+  "vendorId": "0x363C",
+  "sensor": "PAW3311",
+  "mcu": null,
+  "maxIps": 300,
+  "maxAccelG": 35,
+  "mainSwitch": null,
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 58,
+  "weightLabel": "58g",
+  "dimensionsMm": {
+    "length": 125,
+    "width": 63,
+    "height": 39
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Large",
+  "shellMaterial": "ABS Plastic",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.1",
+  "bluetoothDeviceNames": [
+    "AJ200 NL AI MC",
+    "AJAZZ AJ200 NL AI MC"
+  ],
+  "includedDongle": "1K Dongle",
+  "cable": "USB-A to USB-C Paracord Cable",
+  "releaseYear": 2026,
+  "batteryCapacityMah": 500,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 100,
+  "communityMaxHours1000Hz": 100,
+  "maxHoursAt100Pct": 100,
+  "hoursByHz": {
+    "125": 115,
+    "250": 110,
+    "500": 105,
+    "1000": 100
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 24000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 20,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "5min",
+    "10min",
+    "15min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 8,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": true,
+  "calibrationSource": "SpecBaseline (AJAZZ Official / ajazz_aj200)",
+  "notes": "AJAZZ AJ200 NL AI MC (ajazz_aj200, VID 0x363C)",
+  "supportLevel": "full_hid",
+  "protocol": "ajazz",
+  "usbPids": {
+    "wired": [
+      "0xED03"
+    ],
+    "wireless": [
+      "0xED05"
+    ]
+  },
+  "usbProductNameHints": [
+    "AJAZZ AJ200 NL AI MC",
+    "AJ200 NL AI MC"
+  ]
+}

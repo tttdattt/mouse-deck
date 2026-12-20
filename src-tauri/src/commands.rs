@@ -315,6 +315,8 @@ fn is_direct_spec_protocol(proto: &str) -> bool {
             | "finalmouse"
             | "ninjutso"
             | "royuan"
+            | "inzone"
+            | "ajazz"
             | "driverless"
     )
 }
@@ -1392,6 +1394,43 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
                     (false, if spec.is_wired_only() { 0 } else { 80 }, false)
                 }
             }
+            "inzone" => {
+                if let Ok(client) =
+                    crate::inzone_protocol::InzoneHidClient::connect_for_kind(k, Some(mode))
+                {
+                    let active_profile = client
+                        .get_device_info()
+                        .map(|info| info.current_profile)
+                        .unwrap_or(1);
+                    if let Some(pf) = client.get_profile_function(active_profile) {
+                        if let Some(st) = p1.stages.get_mut(p1.active_stage_index) {
+                            st.x = pf.dpi;
+                            st.y = pf.dpi;
+                        }
+                        if mode == ConnectionMode::Wired {
+                            p1.performance.polling_rate_wired = pf.polling_hz.min(1000);
+                        } else {
+                            p1.performance.polling_rate_wireless = pf.polling_hz;
+                        }
+                        if let Some(lod_str) =
+                            crate::inzone_protocol::decode_inzone_lod(pf.lod_code)
+                        {
+                            p1.performance.lod = lod_str.to_string();
+                        }
+                        p1.performance.motion_sync = pf.motion_sync;
+                        p1.performance.angle_snap = pf.angle_snap;
+                    }
+                    if spec.is_wired_only() {
+                        (false, 0, true)
+                    } else if let Some((chg, pct)) = client.get_battery() {
+                        (chg, pct, true)
+                    } else {
+                        (false, 80, true)
+                    }
+                } else {
+                    (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                }
+            }
             "endgame_gear" => {
                 if let Ok(client) = crate::egg_protocol::EggHidClient::open_for_device_kind(k, Some(mode)) {
                     if let Some(dpi) = client.get_dpi() {
@@ -1472,6 +1511,32 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
             }
             "royuan" => {
                 if let Ok(client) = crate::royuan_protocol::RoyuanHidClient::connect_for_kind(k, Some(mode)) {
+                    if let Some(dpi) = client.get_dpi() {
+                        if let Some(st) = p1.stages.get_mut(p1.active_stage_index) {
+                            st.x = dpi;
+                            st.y = dpi;
+                        }
+                    }
+                    if let Some(hz) = client.get_polling_rate() {
+                        if mode == ConnectionMode::Wired {
+                            p1.performance.polling_rate_wired = hz;
+                        } else {
+                            p1.performance.polling_rate_wireless = hz;
+                        }
+                    }
+                    if spec.is_wired_only() {
+                        (false, 0, true)
+                    } else if let Some((chg, pct)) = client.get_battery() {
+                        (chg, pct, true)
+                    } else {
+                        (false, 80, true)
+                    }
+                } else {
+                    (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                }
+            }
+            "ajazz" => {
+                if let Ok(client) = crate::ajazz_protocol::AjazzHidClient::connect_for_kind(k, Some(mode)) {
                     if let Some(dpi) = client.get_dpi() {
                         if let Some(st) = p1.stages.get_mut(p1.active_stage_index) {
                             st.x = dpi;
@@ -1828,6 +1893,16 @@ pub async fn get_telemetry(
                             .map(|(c, p)| (c, p, true))
                             .unwrap_or((false, 80, false))
                     }
+                    "inzone" => {
+                        crate::inzone_protocol::InzoneHidClient::probe_battery_for_kind(k)
+                            .map(|(c, p, _, _)| (c, p, true))
+                            .unwrap_or((false, 80, false))
+                    }
+                    "ajazz" => {
+                        crate::ajazz_protocol::probe_battery_for_kind(k, Some(target_mode))
+                            .map(|(c, p)| (c, p, true))
+                            .unwrap_or((false, 80, false))
+                    }
                     _ => (false, 0, false),
                 }
             };
@@ -2091,6 +2166,55 @@ pub async fn sync_profile_to_device(
             "royuan" => {
                 let client =
                     crate::royuan_protocol::RoyuanHidClient::connect_for_kind(device_kind, None)?;
+                let _ = client.set_dpi(dx);
+                let _ = client.set_polling_rate(hz);
+                if let Some(lod) = lod_mm {
+                    let _ = client.set_lod(lod.round().clamp(1.0, 2.0) as u8);
+                }
+                let _ = client.set_debounce(debounce_ms);
+                if !spec.is_wired_only() {
+                    let _ = client.set_sleep_secs(sleep_secs);
+                }
+            }
+            "inzone" => {
+                let client =
+                    crate::inzone_protocol::InzoneHidClient::connect_for_kind(device_kind, None)?;
+                let active_profile = client
+                    .get_device_info()
+                    .map(|info| info.current_profile)
+                    .unwrap_or(1);
+                let mut pf = client.get_profile_function(active_profile).unwrap_or(
+                    crate::inzone_protocol::InzoneProfileFunction {
+                        report_rate_code: crate::inzone_protocol::encode_inzone_polling(hz),
+                        polling_hz: hz,
+                        angle_snap: profile.performance.angle_snap,
+                        lod_code: lod_mm
+                            .map(crate::inzone_protocol::encode_inzone_lod)
+                            .unwrap_or(1),
+                        dpi: dx,
+                        motion_sync: profile.performance.motion_sync,
+                        led_alpha: 100,
+                        led_rgb: [255, 255, 255],
+                    },
+                );
+                let _ = client.set_dpi(active_profile, dx);
+                pf.dpi = dx;
+                let _ = client.set_polling_rate(active_profile, hz);
+                pf.report_rate_code = crate::inzone_protocol::encode_inzone_polling(hz);
+                pf.polling_hz = hz;
+                if let Some(lod) = lod_mm {
+                    let _ = client.set_lod(active_profile, lod);
+                    pf.lod_code = crate::inzone_protocol::encode_inzone_lod(lod);
+                }
+                let _ = client.set_motion_sync(active_profile, profile.performance.motion_sync);
+                pf.motion_sync = profile.performance.motion_sync;
+                let _ = client.set_angle_snap(active_profile, profile.performance.angle_snap);
+                pf.angle_snap = profile.performance.angle_snap;
+                let _ = client.save_profile_function(active_profile, &pf);
+            }
+            "ajazz" => {
+                let client =
+                    crate::ajazz_protocol::AjazzHidClient::connect_for_kind(device_kind, None)?;
                 let _ = client.set_dpi(dx);
                 let _ = client.set_polling_rate(hz);
                 if let Some(lod) = lod_mm {

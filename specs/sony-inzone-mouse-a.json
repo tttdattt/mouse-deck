@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "sony-inzone-mouse-a",
+  "brand": "SONY INZONE",
+  "displayName": "INZONE Mouse-A",
+  "shortDisplayName": "INZONE Mouse-A",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/sony-inzone-mouse-a-black.webp",
+  "vendorId": "0x054C",
+  "sensor": "3950IZ (Custom PixArt PAW3950)",
+  "mcu": "Nordic nRF52833-QIAA",
+  "maxIps": 750,
+  "maxAccelG": 70,
+  "mainSwitch": "RAESHA Optical",
+  "sideSwitch": null,
+  "encoder": "TTC",
+  "weightGrams": 48.4,
+  "weightLabel": "48.4g",
+  "dimensionsMm": {
+    "length": 119.8,
+    "width": 64.2,
+    "height": 40.8
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "Solid Polyamide (Hollow Glass Microsphere Frame)",
+  "coating": null,
+  "feet": "PTFE (≥97.95% Purity)",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K Dongle (YY2994)",
+  "cable": "USB-A to USB-C Charging Cable",
+  "releaseYear": 2025,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 90,
+  "communityMaxHours1000Hz": 90,
+  "maxHoursAt100Pct": 90,
+  "hoursByHz": {
+    "500": 95,
+    "1000": 90,
+    "2000": 55,
+    "4000": 32,
+    "8000": 20
+  },
+  "typicalFullChargeMinutes": 90,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    500,
+    1000
+  ],
+  "minDpi": 100,
+  "maxDpi": 30000,
+  "dpiStep": 50,
+  "maxDpiStages": 4,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 0,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "5min"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "Disable"
+  ],
+  "supportsOnboardMacros": false,
+  "onboardMacroSlots": 0,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (Sony Official MSE-G500 Spec & INZONE Hub for Web)",
+  "notes": "SONY INZONE Mouse-A (MSE-G500 / YY2991, VID 0x054C / Wired 0x0FAE IF2 FF00:0001, 8K Dongle 0x0FAF IF2 FF90:FF00). Also base platform for INZONE Mouse-A Fnatic Edition (MSE-G500 DQ, mouseColorSku=1).",
+  "supportLevel": "full_hid",
+  "protocol": "inzone",
+  "usbPids": {
+    "wired": [
+      "0x0FAE"
+    ],
+    "wireless": [
+      "0x0FAF"
+    ]
+  },
+  "usbProductNameHints": [
+    "INZONE Mouse-A",
+    "MSE-G500"
+  ]
+}

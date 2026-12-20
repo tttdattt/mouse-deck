@@ -48,7 +48,10 @@ test('supportPref full_hid_only excludes pure driverless detect_only models', ()
     supportPref: 'full_hid_only',
   });
 
-  assert.equal(res.strictMatchCount, 329);
+  assert.equal(
+    res.strictMatchCount,
+    allDevices.filter((d) => d.supportLevel !== 'detect_only').length,
+  );
   assert.ok(
     res.candidates.every((c) => c.device.supportLevel !== 'detect_only'),
     'No detect_only devices should remain when full_hid_only is active'
