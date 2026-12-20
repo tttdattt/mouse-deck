@@ -1093,13 +1093,202 @@ export interface Translations {
     editionsCount: (count: number) => string;
     extraEditionsCount: (count: number) => string;
     sortLabel: string;
+    sortRecommended: string;
     sortReleaseDesc: string;
     sortReleaseAsc: string;
     sortWeightAsc: string;
     sortWeightDesc: string;
-    sortPollingDesc: string;
     sortNameAsc: string;
+    shuffleRecommendedAria: string;
+    finderLink: string;
     footerRequestHint: string;
+  };
+  mouseFinder: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    backToDevices: string;
+    backToHome: string;
+    loadingText: string;
+    errorTitle: string;
+    errorDescription: string;
+    retryBtn: string;
+    stepCounter: (current: number, total: number) => string;
+    prevStep: string;
+    nextStep: string;
+    showResults: string;
+    skipToResults: string;
+    advancedToggle: string;
+    advancedActiveCount: (count: number) => string;
+    advancedHint: string;
+    advancedSizeLabel: string;
+    advancedPollingLabel: string;
+    advancedShellLabel: string;
+    advancedBatteryLabel: string;
+    advancedBrandsLabel: string;
+    advancedBrandsSearchPlaceholder: string;
+    advancedBrandsClear: string;
+    questions: {
+      grip: {
+        title: string;
+        desc: string;
+        palm: string;
+        palmDesc: string;
+        claw: string;
+        clawDesc: string;
+        fingertip: string;
+        fingertipDesc: string;
+        any: string;
+        anyDesc: string;
+      };
+      handSize: {
+        title: string;
+        desc: string;
+        small: string;
+        smallDesc: string;
+        medium: string;
+        mediumDesc: string;
+        large: string;
+        largeDesc: string;
+        any: string;
+        anyDesc: string;
+      };
+      shape: {
+        title: string;
+        desc: string;
+        symmetrical: string;
+        symmetricalDesc: string;
+        ergonomic: string;
+        ergonomicDesc: string;
+        any: string;
+        anyDesc: string;
+      };
+      weight: {
+        title: string;
+        desc: string;
+        ultralight: string;
+        ultralightDesc: string;
+        light: string;
+        lightDesc: string;
+        standard: string;
+        standardDesc: string;
+        any: string;
+        anyDesc: string;
+      };
+      connectivity: {
+        title: string;
+        desc: string;
+        wireless24g: string;
+        wireless24gDesc: string;
+        bluetoothNeeded: string;
+        bluetoothNeededDesc: string;
+        wiredOk: string;
+        wiredOkDesc: string;
+        any: string;
+        anyDesc: string;
+      };
+      era: {
+        title: string;
+        desc: string;
+        recent: string;
+        recentDesc: string;
+        allEras: string;
+        allErasDesc: string;
+      };
+    };
+    advancedOptions: {
+      pollingAny: string;
+      polling8k: string;
+      polling4k: string;
+      polling1k: string;
+      shellAny: string;
+      shellSolid: string;
+      shellPerforated: string;
+      shellMagnesium: string;
+      batteryAny: string;
+      batteryLong: string;
+    };
+    results: {
+      modeBestMatch: string;
+      modeCompare: string;
+      matchScoreLabel: string;
+      topPickBadge: string;
+      candidateRank: (rank: number) => string;
+      pageIndicator: (current: number, total: number) => string;
+      totalAnalyzed: (total: number) => string;
+      viewSpecsBtn: string;
+      addToCompareBtn: string;
+      inCompareBadge: string;
+      relaxedBannerTitle: string;
+      relaxedBannerDesc: string;
+      relaxedConstraintLabels: {
+        brands: string;
+        shell: string;
+        battery: string;
+        minPolling: string;
+        sizeClasses: string;
+        weight: string;
+        connectivity: string;
+        shape: string;
+      };
+      reasonTags: {
+        grip_fit: string;
+        size_fit: string;
+        shape_fit: string;
+        weight_fit: string;
+        connectivity_fit: string;
+        recent_model: string;
+        flagship_polling: string;
+        shell_fit: string;
+        long_battery: string;
+        brand_match: string;
+      };
+      actionMoreCandidates: string;
+      actionEditConditions: string;
+      actionRestart: string;
+      subSectionTitle: string;
+      subSectionDesc: string;
+      subAngleLabels: {
+        alt_brand: string;
+        alt_lighter: string;
+        alt_size: string;
+        alt_pick: string;
+      };
+      specWeight: string;
+      specDimensions: string;
+      specShapeSize: string;
+      specSensor: string;
+      specPolling: string;
+      specConnectivity: string;
+      specReleaseYear: string;
+      specBattery: string;
+      compareTitle: string;
+      compareScaleBadge: string;
+      compareHint: string;
+      compareSelectHint: string;
+      alignLabel: string;
+      alignCenter: string;
+      alignRear: string;
+      alignFront: string;
+      referenceBadge: string;
+      setAsReference: string;
+      opacityLabel: string;
+      tintLabel: string;
+      tintNatural: string;
+      showLayerAria: string;
+      hideLayerAria: string;
+      removeFromCompareAria: string;
+      addAnyModelBtn: string;
+      addAnyModelPlaceholder: string;
+      addAnyModelEmpty: string;
+      compareMaxReached: string;
+      diffLength: string;
+      diffWidth: string;
+      diffHeight: string;
+      diffWeight: string;
+      diffBaseLabel: string;
+      quickSummaryLabel: string;
+    };
   };
   webAbout: {
     kicker: string;
@@ -2597,13 +2786,203 @@ export const translations: Record<Language, Translations> = {
       editionsCount: (count) => `${count} エディション`,
       extraEditionsCount: (count) => `+${count} エディション`,
       sortLabel: '並び替え',
+      sortRecommended: 'おすすめ',
       sortReleaseDesc: '発売が新しい順',
       sortReleaseAsc: '発売が古い順',
       sortWeightAsc: '軽い順',
       sortWeightDesc: '重い順',
-      sortPollingDesc: 'ポーリングレートが高い順',
       sortNameAsc: '名前順 (A–Z)',
+      shuffleRecommendedAria: 'おすすめをシャッフルし直す',
+      finderLink: '自分に合ったモデルを探す',
       footerRequestHint: 'お探しのマウスがない場合は →',
+    },
+    mouseFinder: {
+      kicker: 'MOUSE FINDER & REAL-SCALE COMPARE',
+      title: '自分に合ったマウスを探す',
+      subtitle:
+        '持ち方や手のサイズ、好みのスペックから全対応モデルをスコアリングし、1 mm = 3.2 px の実寸シルエット重ね合わせで比較できます。',
+      backToDevices: '対応デバイス一覧へ戻る',
+      backToHome: 'トップへ戻る',
+      loadingText: '対応マウスデータを読み込み中...',
+      errorTitle: 'マウスデータを読み込めませんでした',
+      errorDescription: 'ネットワーク接続をご確認のうえ、再試行してください。',
+      retryBtn: '再読み込み',
+      stepCounter: (current, total) => `STEP ${current} / ${total}`,
+      prevStep: '前の質問へ',
+      nextStep: '次へ',
+      showResults: '診断結果を見る',
+      skipToResults: 'この条件で結果を見る',
+      advancedToggle: 'さらに詳しく絞る（詳細オプション）',
+      advancedActiveCount: (count) => `${count} 件指定中`,
+      advancedHint: 'サイズ区分・ポーリングレート・筐体素材・バッテリー・好きなメーカーを追加指定できます。',
+      advancedSizeLabel: 'サイズ区分（実寸全長基準）',
+      advancedPollingLabel: '最大ポーリングレート',
+      advancedShellLabel: '筐体素材・構造',
+      advancedBatteryLabel: 'バッテリー持続',
+      advancedBrandsLabel: '好きなメーカー（複数選択可）',
+      advancedBrandsSearchPlaceholder: 'メーカー名で絞り込み...',
+      advancedBrandsClear: 'クリア',
+      questions: {
+        grip: {
+          title: '普段の持ち方はどれに近いですか？',
+          desc: '持ち方によって理想的な全長や背の高さ（ハンプ）が大きく変わります。',
+          palm: 'かぶせ持ち',
+          palmDesc: '手のひら全体をマウスに預け、フィット感と安定性を重視する持ち方',
+          claw: 'つかみ持ち',
+          clawDesc: '手のひらの付け根を当て、指先を立てて素早く操作するバランス型',
+          fingertip: 'つまみ持ち',
+          fingertipDesc: '指先だけで保持し、小型・軽量なモデルで微調整しやすい持ち方',
+          any: 'こだわらない / 分からない',
+          anyDesc: '幅広い持ち方に合いやすい万能バランスで提案します',
+        },
+        handSize: {
+          title: '手のサイズ感を教えてください',
+          desc: '全長（dimensionsMm）の実測値から無理なく握れるサイズ帯を算出します。',
+          small: '小さめ',
+          smallDesc: '手首〜中指先端が ~17.5 cm 程度。コンパクトなモデルが馴染みやすい',
+          medium: '普通',
+          mediumDesc: '手首〜中指先端が 17.5〜19 cm 程度。最も選択肢が広い標準サイズ',
+          large: '大きめ',
+          largeDesc: '手首〜中指先端が 19 cm〜。全長に余裕のあるモデルが安定しやすい',
+          any: 'こだわらない',
+          anyDesc: 'サイズ帯を固定せず、総合バランスの良いモデルから提案します',
+        },
+        shape: {
+          title: '好みのマウス形状はありますか？',
+          desc: '操作の自由度重視なら左右対称、自然な傾斜とホールド感ならエルゴが定番です。',
+          symmetrical: '左右対称',
+          symmetricalDesc: 'クセが少なく、つかみ・つまみ・かぶせ全般で扱いやすい形状',
+          ergonomic: 'エルゴノミクス（右手用）',
+          ergonomicDesc: '手首の自然な傾きに沿う非対称シェイプで長時間の疲労を軽減',
+          any: 'こだわらない',
+          anyDesc: '左右対称・エルゴノミクスの両方から相性の良いモデルを選びます',
+        },
+        weight: {
+          title: 'どのくらいの重さが好みですか？',
+          desc: '切り返しの軽快さと、エイムの止めやすさのバランスで選びます。',
+          ultralight: '超軽量（〜45g）',
+          ultralightDesc: '羽のように軽く、初動やトラッキングの速さを極限まで引き出す帯域',
+          light: '軽量（46〜60g）',
+          lightDesc: '軽快さと剛性・安定感のバランスに優れた現在の主流帯域',
+          standard: '標準（61g〜）',
+          standardDesc: 'ほどよい重みでストッピングが安定しやすいしっかりした操作感',
+          any: 'こだわらない',
+          anyDesc: '重量にこだわらず、形状や総合スペックを優先して提案します',
+        },
+        connectivity: {
+          title: '必要な接続方式を選んでください',
+          desc: 'PC とのゲーム用接続に加え、サブ機での Bluetooth 併用が必要かも選べます。',
+          wireless24g: '2.4GHz 無線必須',
+          wireless24gDesc: '低遅延の専用ドングルによるワイヤレス接続に対応したモデル',
+          bluetoothNeeded: 'Bluetooth も必要',
+          bluetoothNeededDesc: 'ゲーム用の無線に加え、ノート PC 等と Bluetooth でも繋ぎたい',
+          wiredOk: '有線 OK・有線専用可',
+          wiredOkDesc: '充電不要の有線モデルや、有線運用も視野に入れて幅広く探す',
+          any: 'こだわらない',
+          anyDesc: '接続方式を問わず最適なモデルを優先して選びます',
+        },
+        era: {
+          title: 'モデルの世代・発売時期の好みは？',
+          desc: '最新センサーや最新設計を重視するか、評価の確立された定番名機も含めるか選びます。',
+          recent: '近年の新しいモデル重視',
+          recentDesc: '最新世代の軽量設計・高ポーリング・最新センサー搭載機を優先',
+          allEras: '定番・名機も含める',
+          allErasDesc: '発売年にとらわれず、実績あるロングセラーや定番シェイプも広く比較',
+        },
+      },
+      advancedOptions: {
+        pollingAny: '指定なし',
+        polling8k: '8K 対応',
+        polling4k: '4K 以上',
+        polling1k: '1K 以上',
+        shellAny: '指定なし',
+        shellSolid: 'ソリッド（穴なし）',
+        shellPerforated: '穴あり（軽量シェル）',
+        shellMagnesium: 'マグネシウム系',
+        batteryAny: '指定なし',
+        batteryLong: 'バッテリー持続重視',
+      },
+      results: {
+        modeBestMatch: 'ベストマッチ',
+        modeCompare: '複数候補・実寸比較',
+        matchScoreLabel: 'マッチ度',
+        topPickBadge: 'BEST MATCH',
+        candidateRank: (rank) => `候補 #${rank}`,
+        pageIndicator: (current, total) => `${current} / ${total}`,
+        totalAnalyzed: (total) => `全 ${total} 機種から診断`,
+        viewSpecsBtn: '詳細スペックを見る',
+        addToCompareBtn: '比較に追加',
+        inCompareBadge: '比較中',
+        relaxedBannerTitle: '厳密一致が 0 件だったため、一部条件を自動で緩和しました',
+        relaxedBannerDesc: '優先度の低い条件から順に緩めて、最も希望に近い代替モデルを提案しています。',
+        relaxedConstraintLabels: {
+          brands: 'メーカー指定',
+          shell: '筐体素材',
+          battery: 'バッテリー重視',
+          minPolling: 'ポーリングレート',
+          sizeClasses: 'サイズ区分',
+          weight: '重量帯',
+          connectivity: '接続方式',
+          shape: '形状',
+        },
+        reasonTags: {
+          grip_fit: '持ち方に好適',
+          size_fit: 'サイズ感が一致',
+          shape_fit: '希望の形状',
+          weight_fit: '希望の重量帯',
+          connectivity_fit: '接続条件に一致',
+          recent_model: '最新世代モデル',
+          flagship_polling: '高ポーリング対応',
+          shell_fit: '希望の筐体仕様',
+          long_battery: 'ロングバッテリー',
+          brand_match: '指定メーカー',
+        },
+        actionMoreCandidates: 'ほかの候補を探す',
+        actionEditConditions: '条件を変更する',
+        actionRestart: '再診断する',
+        subSectionTitle: 'こちらもどうですか？',
+        subSectionDesc: 'メイン候補とは別切り口（別メーカーの近い形状・軽量モデル・サイズ違い）の提案です。',
+        subAngleLabels: {
+          alt_brand: '近い形状の別メーカー',
+          alt_lighter: 'より軽量な代替案',
+          alt_size: 'サイズ違いの別案',
+          alt_pick: '注目のおすすめ別案',
+        },
+        specWeight: '重量',
+        specDimensions: 'サイズ（実寸）',
+        specShapeSize: '形状 / サイズ区分',
+        specSensor: 'センサー',
+        specPolling: '最大ポーリング',
+        specConnectivity: '接続方式',
+        specReleaseYear: '発売年',
+        specBattery: 'バッテリー',
+        compareTitle: '実寸シルエット重ね合わせ比較',
+        compareScaleBadge: '1 mm = 3.2 px 統一縮尺',
+        compareHint: 'MOUSE DECK の真上 90° 透過画像を使い、最大 3 台を正確な実寸比のまま重ねて比較できます。',
+        compareSelectHint: '下の一覧またはモデル追加から比較したい 2〜3 台を選んでください。',
+        alignLabel: '揃え基準',
+        alignCenter: '中心揃え',
+        alignRear: 'お尻（リア）揃え',
+        alignFront: '前端（フロント）揃え',
+        referenceBadge: '基準',
+        setAsReference: '基準にする',
+        opacityLabel: '不透明度',
+        tintLabel: '色ティント',
+        tintNatural: '実色',
+        showLayerAria: '表示する',
+        hideLayerAria: '非表示にする',
+        removeFromCompareAria: '比較から外す',
+        addAnyModelBtn: '好きなモデルを追加',
+        addAnyModelPlaceholder: 'メーカー名・モデル名で検索（413+ 機種）...',
+        addAnyModelEmpty: '該当するモデルが見つかりません',
+        compareMaxReached: '最大 3 台まで同時に重ねられます（外してから追加してください）',
+        diffLength: '全長',
+        diffWidth: '全幅',
+        diffHeight: '高さ',
+        diffWeight: '重量',
+        diffBaseLabel: '基準モデル',
+        quickSummaryLabel: '現在の条件',
+      },
     },
     webAbout: {
       kicker: 'ABOUT',
@@ -4179,13 +4558,203 @@ export const translations: Record<Language, Translations> = {
       editionsCount: (count) => (count === 1 ? '1 Edition' : `${count} Editions`),
       extraEditionsCount: (count) => (count === 1 ? '+1 Edition' : `+${count} Editions`),
       sortLabel: 'Sort',
+      sortRecommended: 'Recommended',
       sortReleaseDesc: 'Newest first',
       sortReleaseAsc: 'Oldest first',
       sortWeightAsc: 'Lightest first',
       sortWeightDesc: 'Heaviest first',
-      sortPollingDesc: 'Highest polling rate',
       sortNameAsc: 'Name (A–Z)',
+      shuffleRecommendedAria: 'Reshuffle recommendations',
+      finderLink: 'Find the right mouse for you',
       footerRequestHint: 'Missing a mouse? →',
+    },
+    mouseFinder: {
+      kicker: 'MOUSE FINDER & REAL-SCALE COMPARE',
+      title: 'Find the Right Mouse',
+      subtitle:
+        'Score every supported mouse by grip style, hand size, and spec preferences, then overlay silhouettes at true 1 mm = 3.2 px scale.',
+      backToDevices: 'Back to Supported Devices',
+      backToHome: 'Back to Home',
+      loadingText: 'Loading supported mouse catalog...',
+      errorTitle: 'Failed to load mouse catalog',
+      errorDescription: 'Please check your connection and try again.',
+      retryBtn: 'Retry',
+      stepCounter: (current, total) => `STEP ${current} / ${total}`,
+      prevStep: 'Previous',
+      nextStep: 'Next',
+      showResults: 'See Recommendations',
+      skipToResults: 'See Results Now',
+      advancedToggle: 'Refine Further (Advanced Options)',
+      advancedActiveCount: (count) => `${count} active`,
+      advancedHint: 'Optionally narrow down by objective size class, polling rate, shell material, battery life, or favorite brands.',
+      advancedSizeLabel: 'Objective Size Class (Length)',
+      advancedPollingLabel: 'Max Polling Rate',
+      advancedShellLabel: 'Shell Material / Style',
+      advancedBatteryLabel: 'Battery Priority',
+      advancedBrandsLabel: 'Preferred Brands (Multi-select)',
+      advancedBrandsSearchPlaceholder: 'Filter brands...',
+      advancedBrandsClear: 'Clear',
+      questions: {
+        grip: {
+          title: 'How do you hold your mouse?',
+          desc: 'Grip style strongly determines ideal length and hump profile.',
+          palm: 'Palm Grip',
+          palmDesc: 'Full palm contact for relaxed comfort and steady control',
+          claw: 'Claw Grip',
+          clawDesc: 'Rear palm anchor with arched fingers for fast micro-adjustments',
+          fingertip: 'Fingertip Grip',
+          fingertipDesc: 'Fingers-only control favoring compact, ultra-maneuverable shapes',
+          any: 'No Preference / Not Sure',
+          anyDesc: 'Recommend versatile all-rounder shapes across grip styles',
+        },
+        handSize: {
+          title: 'What is your hand size?',
+          desc: 'Matches objective physical length (dimensionsMm) to your comfort zone.',
+          small: 'Small',
+          smallDesc: 'Under ~17.5 cm wrist-to-fingertip; compact shapes feel natural',
+          medium: 'Medium',
+          mediumDesc: '17.5–19 cm wrist-to-fingertip; fits the widest range of mice',
+          large: 'Large',
+          largeDesc: '19 cm+ wrist-to-fingertip; longer shells offer better support',
+          any: 'No Preference',
+          anyDesc: 'Keep all size brackets open and prioritize overall fit',
+        },
+        shape: {
+          title: 'Do you prefer a specific shape?',
+          desc: 'Choose symmetrical for agility or ergonomic for natural wrist tilt.',
+          symmetrical: 'Symmetrical',
+          symmetricalDesc: 'Neutral profile well suited for claw, fingertip, and hybrid grips',
+          ergonomic: 'Ergonomic (Right-Handed)',
+          ergonomicDesc: 'Contoured asymmetric shell designed for natural hand posture',
+          any: 'No Preference',
+          anyDesc: 'Consider both symmetrical and ergonomic designs',
+        },
+        weight: {
+          title: 'What weight range do you prefer?',
+          desc: 'Balance effortless flick speed against controlled stopping power.',
+          ultralight: 'Ultralight (≤ 45g)',
+          ultralightDesc: 'Featherweight feel for maximum speed and minimal inertia',
+          light: 'Light (46–60g)',
+          lightDesc: 'Modern sweet spot balancing agility with solid structural feel',
+          standard: 'Standard (61g+)',
+          standardDesc: 'Grounded weight for controlled tracking and steady stops',
+          any: 'No Preference',
+          anyDesc: 'Prioritize shape and features regardless of weight class',
+        },
+        connectivity: {
+          title: 'Which connectivity do you need?',
+          desc: 'Decide if low-latency 2.4GHz wireless or multi-device Bluetooth is essential.',
+          wireless24g: '2.4GHz Wireless Required',
+          wireless24gDesc: 'Low-latency wireless dongle connection for untethered play',
+          bluetoothNeeded: 'Bluetooth Also Needed',
+          bluetoothNeededDesc: 'Dual wireless + Bluetooth support for laptops and secondary devices',
+          wiredOk: 'Wired OK / Wired-Only Fine',
+          wiredOkDesc: 'Open to zero-charging wired mice as well as wireless options',
+          any: 'No Preference',
+          anyDesc: 'Include all connectivity types and rank by best fit',
+        },
+        era: {
+          title: 'Model generation preference?',
+          desc: 'Focus on recent releases or also include proven timeless classics.',
+          recent: 'Favor Recent Releases',
+          recentDesc: 'Prioritize latest-gen sensors, light shells, and modern polling rates',
+          allEras: 'Include Proven Classics',
+          allErasDesc: 'Evaluate both recent releases and iconic staple shapes equally',
+        },
+      },
+      advancedOptions: {
+        pollingAny: 'Any',
+        polling8k: '8K Capable',
+        polling4k: '4K+',
+        polling1k: '1K+',
+        shellAny: 'Any',
+        shellSolid: 'Solid Shell',
+        shellPerforated: 'Perforated / Cutout',
+        shellMagnesium: 'Magnesium / Alloy',
+        batteryAny: 'Any',
+        batteryLong: 'Long Battery Life',
+      },
+      results: {
+        modeBestMatch: 'Best Match',
+        modeCompare: 'Compare & Overlay',
+        matchScoreLabel: 'Match',
+        topPickBadge: 'BEST MATCH',
+        candidateRank: (rank) => `Pick #${rank}`,
+        pageIndicator: (current, total) => `${current} / ${total}`,
+        totalAnalyzed: (total) => `Scored across ${total} models`,
+        viewSpecsBtn: 'View Full Specs',
+        addToCompareBtn: 'Compare',
+        inCompareBadge: 'Comparing',
+        relaxedBannerTitle: 'No exact matches — lower-priority filters were automatically relaxed',
+        relaxedBannerDesc: 'Showing the closest alternatives by loosening less critical constraints first.',
+        relaxedConstraintLabels: {
+          brands: 'Brand filter',
+          shell: 'Shell material',
+          battery: 'Long battery',
+          minPolling: 'Polling rate',
+          sizeClasses: 'Size class',
+          weight: 'Weight range',
+          connectivity: 'Connectivity',
+          shape: 'Shape',
+        },
+        reasonTags: {
+          grip_fit: 'Great for your grip',
+          size_fit: 'Ideal size match',
+          shape_fit: 'Preferred shape',
+          weight_fit: 'Target weight class',
+          connectivity_fit: 'Matches connectivity',
+          recent_model: 'Recent generation',
+          flagship_polling: 'High polling rate',
+          shell_fit: 'Preferred shell',
+          long_battery: 'Long battery life',
+          brand_match: 'Preferred brand',
+        },
+        actionMoreCandidates: 'Find Other Candidates',
+        actionEditConditions: 'Edit Conditions',
+        actionRestart: 'Start Over',
+        subSectionTitle: 'You Might Also Like',
+        subSectionDesc: 'Alternative angles beyond the top picks — similar shapes from other brands, lighter options, or alternate sizes.',
+        subAngleLabels: {
+          alt_brand: 'Similar Shape · Other Brand',
+          alt_lighter: 'Lighter Alternative',
+          alt_size: 'Alternate Size',
+          alt_pick: 'Notable Alternative',
+        },
+        specWeight: 'Weight',
+        specDimensions: 'Dimensions',
+        specShapeSize: 'Shape / Size Class',
+        specSensor: 'Sensor',
+        specPolling: 'Max Polling',
+        specConnectivity: 'Connectivity',
+        specReleaseYear: 'Release Year',
+        specBattery: 'Battery',
+        compareTitle: 'True-Scale Silhouette Overlay',
+        compareScaleBadge: '1 mm = 3.2 px True Scale',
+        compareHint: 'Overlay up to 3 top-down 90° silhouettes at exact physical proportions.',
+        compareSelectHint: 'Select 2–3 models below or add any mouse from the full catalog.',
+        alignLabel: 'Alignment',
+        alignCenter: 'Center',
+        alignRear: 'Rear (Back)',
+        alignFront: 'Front (Nose)',
+        referenceBadge: 'BASE',
+        setAsReference: 'Set Base',
+        opacityLabel: 'Opacity',
+        tintLabel: 'Tint',
+        tintNatural: 'Natural',
+        showLayerAria: 'Show layer',
+        hideLayerAria: 'Hide layer',
+        removeFromCompareAria: 'Remove from comparison',
+        addAnyModelBtn: 'Add Any Model',
+        addAnyModelPlaceholder: 'Search brand or model (413+ mice)...',
+        addAnyModelEmpty: 'No matching models found',
+        compareMaxReached: 'Up to 3 mice can be overlaid at once (remove one to add another)',
+        diffLength: 'Length',
+        diffWidth: 'Width',
+        diffHeight: 'Height',
+        diffWeight: 'Weight',
+        diffBaseLabel: 'Base Model',
+        quickSummaryLabel: 'Active Criteria',
+      },
     },
     webAbout: {
       kicker: 'ABOUT',

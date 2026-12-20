@@ -106,6 +106,124 @@ export function formatMouseShape(shape: string | null | undefined, lang: Languag
   return raw;
 }
 
+export type ObjectiveSizeKey = 'xs' | 's' | 'm' | 'l';
+
+/**
+ * Derive an objective mouse size classification from physical length (mm):
+ * - < 112 mm       -> 'xs' (超小型 / Ultra Small (XS))
+ * - 112 – 118.9 mm -> 's'  (小型   / Small (S))
+ * - 119 – 125.9 mm -> 'm'  (中型   / Medium (M))
+ * - >= 126 mm      -> 'l'  (大型   / Large (L))
+ * Falls back to legacy sizeClass string only when dimensionsMm.length is unavailable.
+ */
+export function getObjectiveSizeKey(
+  dimensionsMm: MouseDimensionsMm | null | undefined,
+  fallbackSizeClass?: string | null
+): ObjectiveSizeKey | null {
+  const len = finitePos(dimensionsMm?.length);
+  if (len !== null) {
+    if (len < 112) return 'xs';
+    if (len < 119) return 's';
+    if (len < 126) return 'm';
+    return 'l';
+  }
+
+  const raw = nonEmpty(fallbackSizeClass);
+  if (!raw) return null;
+  const key = raw.toLowerCase().replace(/[\s_/-]+/g, '');
+  if (
+    key === 'mini' ||
+    key === 'xs' ||
+    key === 'extrasmall' ||
+    key === 'ultrasmall' ||
+    key === '超小型'
+  ) {
+    return 'xs';
+  }
+  if (
+    key === 'small' ||
+    key === 's' ||
+    key === 'compact' ||
+    key === '小型' ||
+    key === 'smallmedium' ||
+    key === 'sm' ||
+    key === '小中型' ||
+    key === '小〜中型'
+  ) {
+    return 's';
+  }
+  if (
+    key === 'medium' ||
+    key === 'm' ||
+    key === 'mid' ||
+    key === '中型' ||
+    key === 'mediumlarge' ||
+    key === 'ml' ||
+    key === '中大型' ||
+    key === '中〜大型'
+  ) {
+    return 'm';
+  }
+  if (key === 'large' || key === 'l' || key === '大型') {
+    return 'l';
+  }
+  return null;
+}
+
+export function formatObjectiveSizeKey(
+  sizeKey: ObjectiveSizeKey,
+  lang: Language,
+  options?: { shortEn?: boolean }
+): string {
+  if (lang === 'ja') {
+    switch (sizeKey) {
+      case 'xs':
+        return '超小型';
+      case 's':
+        return '小型';
+      case 'm':
+        return '中型';
+      case 'l':
+        return '大型';
+    }
+  }
+  if (options?.shortEn) {
+    switch (sizeKey) {
+      case 'xs':
+        return 'Ultra Small';
+      case 's':
+        return 'Small';
+      case 'm':
+        return 'Medium';
+      case 'l':
+        return 'Large';
+    }
+  }
+  switch (sizeKey) {
+    case 'xs':
+      return 'Ultra Small (XS)';
+    case 's':
+      return 'Small (S)';
+    case 'm':
+      return 'Medium (M)';
+    case 'l':
+      return 'Large (L)';
+  }
+}
+
+export function formatObjectiveSizeClass(
+  dimensionsMm: MouseDimensionsMm | null | undefined,
+  fallbackSizeClass: string | null | undefined,
+  lang: Language,
+  options?: { shortEn?: boolean }
+): string | null {
+  const key = getObjectiveSizeKey(dimensionsMm, fallbackSizeClass);
+  if (key) {
+    return formatObjectiveSizeKey(key, lang, options);
+  }
+  return formatMouseSizeClass(fallbackSizeClass, lang);
+}
+
 export function formatMouseSizeClass(
   sizeClass: string | null | undefined,
   lang: Language
@@ -120,22 +238,22 @@ export function formatMouseSizeClass(
     key === 'ultrasmall' ||
     key === '超小型'
   ) {
-    return lang === 'ja' ? '超小型' : 'Mini';
+    return lang === 'ja' ? '超小型' : 'Ultra Small (XS)';
   }
   if (key === 'small' || key === 's' || key === 'compact' || key === '小型') {
-    return lang === 'ja' ? '小型' : 'Small';
+    return lang === 'ja' ? '小型' : 'Small (S)';
   }
   if (key === 'smallmedium' || key === 'sm' || key === '小中型' || key === '小〜中型') {
-    return lang === 'ja' ? '小〜中型' : 'Small–Medium';
+    return lang === 'ja' ? '小型' : 'Small (S)';
   }
   if (key === 'medium' || key === 'm' || key === 'mid' || key === '中型') {
-    return lang === 'ja' ? '中型' : 'Medium';
+    return lang === 'ja' ? '中型' : 'Medium (M)';
   }
   if (key === 'mediumlarge' || key === 'ml' || key === '中大型' || key === '中〜大型') {
-    return lang === 'ja' ? '中〜大型' : 'Medium–Large';
+    return lang === 'ja' ? '中型' : 'Medium (M)';
   }
   if (key === 'large' || key === 'l' || key === '大型') {
-    return lang === 'ja' ? '大型' : 'Large';
+    return lang === 'ja' ? '大型' : 'Large (L)';
   }
   return raw;
 }
@@ -143,11 +261,13 @@ export function formatMouseSizeClass(
 export function formatShapeSize(
   shape: string | null | undefined,
   sizeClass: string | null | undefined,
-  lang: Language
+  lang: Language,
+  dimensionsMm?: MouseDimensionsMm | null
 ): string | null {
-  const parts = [formatMouseShape(shape, lang), formatMouseSizeClass(sizeClass, lang)].filter(
-    (v): v is string => Boolean(v)
-  );
+  const parts = [
+    formatMouseShape(shape, lang),
+    formatObjectiveSizeClass(dimensionsMm, sizeClass, lang),
+  ].filter((v): v is string => Boolean(v));
   return parts.length > 0 ? parts.join(' / ') : null;
 }
 
@@ -473,15 +593,22 @@ export function buildHardwareSpecRows(
     Number.isFinite(dims.height) &&
     dims.height > 0
   ) {
+    const dimText = `${dims.length} × ${dims.width} × ${dims.height} mm`;
+    const objectiveSize = formatObjectiveSizeClass(dims, spec?.sizeClass, lang, { shortEn: true });
+    const dimValue = objectiveSize
+      ? lang === 'ja'
+        ? `${objectiveSize}（${dimText}）`
+        : `${objectiveSize} (${dimText})`
+      : dimText;
     rows.push({
       key: 'dimensions',
       label: labels.dimensions,
-      value: `${dims.length} × ${dims.width} × ${dims.height} mm`,
+      value: dimValue,
       mono: true,
     });
   }
 
-  const shapeSizeValue = formatShapeSize(spec?.shape, spec?.sizeClass, lang);
+  const shapeSizeValue = formatShapeSize(spec?.shape, spec?.sizeClass, lang, spec?.dimensionsMm);
   if (shapeSizeValue) {
     rows.push({
       key: 'shapeSize',

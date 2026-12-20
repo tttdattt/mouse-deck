@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "MOUSE DECK",
-  "version": "1.9.40",
+  "version": "1.9.41",
   "identifier": "com.lamzu.maya.hub",
   "build": {
     "frontendDist": "../dist",

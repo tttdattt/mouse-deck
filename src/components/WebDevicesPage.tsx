@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowUpDown, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, ChevronDown, Shuffle, SlidersHorizontal, X } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { BrandLockup } from './BrandLockup';
 import {
@@ -13,9 +13,11 @@ import { mouseApi } from '../services/mouseApi';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
 import {
   DeviceSpecsModal,
+  ObjectiveSizeKey,
   findMatchingEditionAndColor,
   findMatchingVariationId,
   formatShapeSize,
+  getObjectiveSizeKey,
 } from './HardwareSpecsView';
 import { DualRangeSlider } from './DualRangeSlider';
 import {
@@ -38,6 +40,7 @@ export interface WebDevicesPageProps {
   onSelectBrandSlug?: (slug: string | null, options?: { replace?: boolean }) => void;
   onBackToHome?: () => void;
   onBack?: () => void;
+  onOpenFinder?: () => void;
   onOpenAbout?: () => void;
   onOpenContact?: () => void;
   onOpenTerms?: () => void;
@@ -60,12 +63,27 @@ interface DrawerFilterState {
 }
 
 type DeviceSortOption =
+  | 'recommended'
   | 'release_desc'
   | 'release_asc'
   | 'weight_asc'
   | 'weight_desc'
-  | 'polling_desc'
   | 'name_asc';
+
+const DEFAULT_SORT_OPTION: DeviceSortOption = 'recommended';
+
+const VALID_SORT_OPTIONS = new Set<DeviceSortOption>([
+  'recommended',
+  'release_desc',
+  'release_asc',
+  'weight_asc',
+  'weight_desc',
+  'name_asc',
+]);
+
+const VIEW_PREFS_STORAGE_KEY = 'mousedeck.devices.viewPrefs.v1';
+const RECOMMEND_SEED_SESSION_KEY = 'mousedeck.devices.recommendSeed.v1';
+const MAX_VIEW_PREF_ENTRIES = 24;
 
 const EMPTY_DRAWER_FILTERS: DrawerFilterState = {
   wirelessPollingHz: [],
@@ -490,10 +508,497 @@ function compareReleaseDescThenName(a: SupportedDeviceItem, b: SupportedDeviceIt
   return a.displayName.localeCompare(b.displayName);
 }
 
+type WeightBracket = 'ultralight' | 'light' | 'mid' | 'heavy';
+
+interface DeviceViewPrefEntry {
+  brand: string;
+  shape: string | null;
+  sizeKey: ObjectiveSizeKey | null;
+  weightBracket: WeightBracket | null;
+  connectivity: ConnectivityFilterKey[];
+  ts: number;
+}
+
+function normalizeShapePreferenceKey(shape: string | null | undefined): string | null {
+  if (typeof shape !== 'string') return null;
+  const key = shape.trim().toLowerCase().replace(/[\s_-]+/g, '');
+  if (!key) return null;
+  if (
+    key === 'symmetrical' ||
+    key === 'symmetric' ||
+    key === 'ambidextrous' ||
+    key === '左右対称' ||
+    key === '対称'
+  ) {
+    return 'symmetrical';
+  }
+  if (
+    key === 'ergonomic' ||
+    key === 'ergo' ||
+    key === 'asymmetrical' ||
+    key === 'asymmetric' ||
+    key === 'righthanded' ||
+    key === 'エルゴノミクス' ||
+    key === 'エルゴ' ||
+    key === '非対称' ||
+    key === '右手用'
+  ) {
+    return 'ergonomic';
+  }
+  if (key === 'fingertip' || key === 'つまみ持ち専用' || key === 'つまみ持ち') {
+    return 'fingertip';
+  }
+  return key;
+}
+
+function getWeightBracket(weightGrams: number | null | undefined): WeightBracket | null {
+  if (typeof weightGrams !== 'number' || !Number.isFinite(weightGrams) || weightGrams <= 0) {
+    return null;
+  }
+  if (weightGrams < 48) return 'ultralight';
+  if (weightGrams < 60) return 'light';
+  if (weightGrams < 75) return 'mid';
+  return 'heavy';
+}
+
+function loadViewPreferences(): DeviceViewPrefEntry[] {
+  try {
+    const raw = window.localStorage.getItem(VIEW_PREFS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const entries: DeviceViewPrefEntry[] = [];
+    for (const item of parsed) {
+      if (!item || typeof item !== 'object') continue;
+      const obj = item as Record<string, unknown>;
+      const brand = typeof obj.brand === 'string' ? obj.brand.trim() : '';
+      if (!brand) continue;
+      const shape = typeof obj.shape === 'string' ? obj.shape : null;
+      const sizeKey =
+        obj.sizeKey === 'xs' || obj.sizeKey === 's' || obj.sizeKey === 'm' || obj.sizeKey === 'l'
+          ? obj.sizeKey
+          : null;
+      const weightBracket =
+        obj.weightBracket === 'ultralight' ||
+        obj.weightBracket === 'light' ||
+        obj.weightBracket === 'mid' ||
+        obj.weightBracket === 'heavy'
+          ? obj.weightBracket
+          : null;
+      const connectivity = Array.isArray(obj.connectivity)
+        ? obj.connectivity.filter(
+            (c): c is ConnectivityFilterKey =>
+              c === 'wired' || c === 'wireless' || c === 'bluetooth'
+          )
+        : [];
+      const ts = typeof obj.ts === 'number' && Number.isFinite(obj.ts) ? obj.ts : 0;
+      entries.push({ brand, shape, sizeKey, weightBracket, connectivity, ts });
+    }
+    return entries.slice(0, MAX_VIEW_PREF_ENTRIES);
+  } catch {
+    return [];
+  }
+}
+
+function recordDeviceViewPreference(dev: SupportedDeviceItem): void {
+  try {
+    const entry: DeviceViewPrefEntry = {
+      brand: dev.brand.trim(),
+      shape: normalizeShapePreferenceKey(dev.shape),
+      sizeKey: getObjectiveSizeKey(dev.dimensionsMm, dev.sizeClass),
+      weightBracket: getWeightBracket(dev.weightGrams),
+      connectivity: extractConnectivityModes(dev),
+      ts: Date.now(),
+    };
+    const existing = loadViewPreferences();
+    const next = [entry, ...existing].slice(0, MAX_VIEW_PREF_ENTRIES);
+    window.localStorage.setItem(VIEW_PREFS_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota or private-mode restrictions
+  }
+}
+
+function generateRandomSeed(): number {
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    return buf[0] || 1;
+  }
+  return Math.max(1, Math.floor(Math.random() * 0xffffffff) >>> 0);
+}
+
+function getInitialSessionSeed(): number {
+  try {
+    const saved = window.sessionStorage.getItem(RECOMMEND_SEED_SESSION_KEY);
+    if (saved) {
+      const parsed = Number.parseInt(saved, 10);
+      if (Number.isFinite(parsed) && parsed > 0) return parsed >>> 0;
+    }
+    const created = generateRandomSeed();
+    window.sessionStorage.setItem(RECOMMEND_SEED_SESSION_KEY, String(created));
+    return created;
+  } catch {
+    return generateRandomSeed();
+  }
+}
+
+function saveSessionSeed(seed: number): void {
+  try {
+    window.sessionStorage.setItem(RECOMMEND_SEED_SESSION_KEY, String(seed >>> 0));
+  } catch {
+    // Ignore sessionStorage restrictions
+  }
+}
+
+function seededUnitFloat(seed: number, key: string): number {
+  let h = (2166136261 ^ (seed >>> 0)) >>> 0;
+  for (let i = 0; i < key.length; i += 1) {
+    h ^= key.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  // Mulberry32 finalizer
+  h = (h + 0x6d2b79f5) >>> 0;
+  let t = Math.imul(h ^ (h >>> 15), 1 | h);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+function extractDeviceFamilyKey(dev: SupportedDeviceItem): string {
+  const brandNorm = dev.brand.trim().toLowerCase();
+  const stripped = dev.displayName
+    .trim()
+    .toLowerCase()
+    .replace(brandNorm, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .trim();
+  const words = stripped.split(/\s+/).filter(Boolean);
+  const familyToken = words.slice(0, 2).join(' ') || dev.id.toLowerCase();
+  return `${brandNorm}:${familyToken}`;
+}
+
+function sortRecommendedDevices(
+  devices: SupportedDeviceItem[],
+  seed: number,
+  viewPrefs: DeviceViewPrefEntry[]
+): SupportedDeviceItem[] {
+  if (devices.length <= 1) return [...devices];
+
+  let maxYear = 0;
+  for (const dev of devices) {
+    const yr = finiteReleaseYear(dev);
+    if (yr !== null && yr > maxYear) maxYear = yr;
+  }
+  if (maxYear <= 0) maxYear = new Date().getFullYear();
+
+  // Aggregate recency-decayed browsing preference affinities
+  const brandWeights = new Map<string, number>();
+  const shapeWeights = new Map<string, number>();
+  const sizeWeights = new Map<ObjectiveSizeKey, number>();
+  const weightWeights = new Map<WeightBracket, number>();
+  const connWeights = new Map<ConnectivityFilterKey, number>();
+  let totalWeight = 0;
+
+  viewPrefs.forEach((entry, idx) => {
+    const decay = Math.pow(0.88, idx);
+    totalWeight += decay;
+    if (entry.brand) {
+      const bKey = entry.brand.toLowerCase();
+      brandWeights.set(bKey, (brandWeights.get(bKey) ?? 0) + decay);
+    }
+    if (entry.shape) {
+      shapeWeights.set(entry.shape, (shapeWeights.get(entry.shape) ?? 0) + decay);
+    }
+    if (entry.sizeKey) {
+      sizeWeights.set(entry.sizeKey, (sizeWeights.get(entry.sizeKey) ?? 0) + decay);
+    }
+    if (entry.weightBracket) {
+      weightWeights.set(
+        entry.weightBracket,
+        (weightWeights.get(entry.weightBracket) ?? 0) + decay
+      );
+    }
+    for (const c of entry.connectivity) {
+      connWeights.set(c, (connWeights.get(c) ?? 0) + decay);
+    }
+  });
+
+  const prefConfidence = totalWeight > 0 ? Math.min(1, viewPrefs.length / 4) : 0;
+
+  interface ScoredDevice {
+    dev: SupportedDeviceItem;
+    baseScore: number;
+    brandKey: string;
+    familyKey: string;
+  }
+
+  const scored: ScoredDevice[] = devices.map((dev) => {
+    // 1. Balanced recency (recent flagships compete evenly; older models gently taper)
+    const yr = finiteReleaseYear(dev);
+    let recencyScore = 2;
+    if (yr !== null) {
+      const age = Math.max(0, maxYear - yr);
+      if (age === 0) recencyScore = 22;
+      else if (age === 1) recencyScore = 20;
+      else if (age === 2) recencyScore = 14;
+      else if (age === 3) recencyScore = 8;
+      else recencyScore = Math.max(2, 6 - age);
+    }
+
+    // 2. Staple / flagship presence (editions, colorways, modern wireless spec)
+    const editionCount = dev.editions?.length ?? 0;
+    const colorCount = dev.editions
+      ? dev.editions.reduce((acc, ed) => acc + ed.colors.length, 0)
+      : (dev.variations?.length ?? 0);
+    const richnessScore = Math.min(
+      14,
+      Math.max(0, editionCount - 1) * 4 + Math.min(8, colorCount * 1.4)
+    );
+    const pollingSignal =
+      dev.maxPollingHzWireless >= 4000 ? 6 : dev.maxPollingHzWireless >= 1000 ? 3 : 0;
+    const hardwareSignal = dev.sensor ? 2 : 0;
+
+    // 3. Personalized preference boost (from localStorage view history)
+    let prefBoost = 0;
+    if (totalWeight > 0 && prefConfidence > 0) {
+      const bKey = dev.brand.trim().toLowerCase();
+      const sKey = normalizeShapePreferenceKey(dev.shape);
+      const szKey = getObjectiveSizeKey(dev.dimensionsMm, dev.sizeClass);
+      const wKey = getWeightBracket(dev.weightGrams);
+      const cModes = extractConnectivityModes(dev);
+
+      if (bKey) {
+        prefBoost += ((brandWeights.get(bKey) ?? 0) / totalWeight) * 10;
+      }
+      if (sKey) {
+        prefBoost += ((shapeWeights.get(sKey) ?? 0) / totalWeight) * 14;
+      }
+      if (szKey) {
+        prefBoost += ((sizeWeights.get(szKey) ?? 0) / totalWeight) * 12;
+      }
+      if (wKey) {
+        prefBoost += ((weightWeights.get(wKey) ?? 0) / totalWeight) * 10;
+      }
+      if (cModes.length > 0) {
+        let bestConnRatio = 0;
+        for (const mode of cModes) {
+          const ratio = (connWeights.get(mode) ?? 0) / totalWeight;
+          if (ratio > bestConnRatio) bestConnRatio = ratio;
+        }
+        prefBoost += bestConnRatio * 6;
+      }
+      prefBoost *= prefConfidence;
+    }
+
+    // 4. Session-stable seeded exploration jitter
+    const jitter = seededUnitFloat(seed, dev.id) * 18;
+
+    return {
+      dev,
+      baseScore: recencyScore + richnessScore + pollingSignal + hardwareSignal + prefBoost + jitter,
+      brandKey: dev.brand.trim().toLowerCase(),
+      familyKey: extractDeviceFamilyKey(dev),
+    };
+  });
+
+  // Initial sort by base score descending
+  scored.sort(
+    (a, b) => b.baseScore - a.baseScore || a.dev.displayName.localeCompare(b.dev.displayName)
+  );
+
+  // Greedy diversity / anti-clumping pass so identical brands or model families don't cluster
+  const remaining = [...scored];
+  const result: SupportedDeviceItem[] = [];
+  const recentBrands: string[] = [];
+  const recentFamilies: string[] = [];
+  const WINDOW = 12;
+
+  while (remaining.length > 0) {
+    const limit = Math.min(WINDOW, remaining.length);
+    let bestIdx = 0;
+    let bestEffective = Number.NEGATIVE_INFINITY;
+
+    for (let i = 0; i < limit; i += 1) {
+      const cand = remaining[i];
+      let penalty = 0;
+      const n = recentBrands.length;
+
+      if (n >= 1 && recentBrands[n - 1] === cand.brandKey) {
+        penalty += 26;
+      } else if (n >= 2 && recentBrands[n - 2] === cand.brandKey) {
+        penalty += 12;
+      }
+
+      // Limit brand saturation across recent 5 cards
+      let recentBrandCount = 0;
+      for (let j = Math.max(0, n - 5); j < n; j += 1) {
+        if (recentBrands[j] === cand.brandKey) recentBrandCount += 1;
+      }
+      if (recentBrandCount >= 2) {
+        penalty += 10 * (recentBrandCount - 1);
+      }
+
+      // Avoid placing same model family close together
+      for (let j = Math.max(0, recentFamilies.length - 3); j < recentFamilies.length; j += 1) {
+        if (recentFamilies[j] === cand.familyKey) {
+          penalty += 22;
+          break;
+        }
+      }
+
+      const effective = cand.baseScore - penalty;
+      if (effective > bestEffective) {
+        bestEffective = effective;
+        bestIdx = i;
+      }
+    }
+
+    const [picked] = remaining.splice(bestIdx, 1);
+    result.push(picked.dev);
+    recentBrands.push(picked.brandKey);
+    recentFamilies.push(picked.familyKey);
+  }
+
+  return result;
+}
+
+function parseNumberListParam(params: URLSearchParams, key: string): number[] {
+  const rawValues = params.getAll(key);
+  const set = new Set<number>();
+  for (const raw of rawValues) {
+    for (const part of raw.split(',')) {
+      const n = Number(part.trim());
+      if (Number.isFinite(n) && n > 0) set.add(n);
+    }
+  }
+  return Array.from(set).sort((a, b) => a - b);
+}
+
+function parseStringListParam(params: URLSearchParams, key: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of params.getAll(key)) {
+    const trimmed = raw.trim();
+    if (trimmed && !seen.has(trimmed)) {
+      seen.add(trimmed);
+      out.push(trimmed);
+    }
+  }
+  return out;
+}
+
+function parseConnectivityListParam(params: URLSearchParams, key: string): ConnectivityFilterKey[] {
+  const seen = new Set<ConnectivityFilterKey>();
+  const out: ConnectivityFilterKey[] = [];
+  for (const raw of params.getAll(key)) {
+    for (const part of raw.split(',')) {
+      const tok = part.trim().toLowerCase();
+      if (
+        (tok === 'wired' || tok === 'wireless' || tok === 'bluetooth') &&
+        !seen.has(tok)
+      ) {
+        seen.add(tok);
+        out.push(tok);
+      }
+    }
+  }
+  return out;
+}
+
+function parseRangeParam(params: URLSearchParams, key: string): [number, number] | null {
+  const raw = params.get(key);
+  if (!raw) return null;
+  const match = raw.trim().match(/^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/);
+  if (!match) return null;
+  const lo = Number(match[1]);
+  const hi = Number(match[2]);
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return null;
+  return lo <= hi ? [lo, hi] : [hi, lo];
+}
+
+function parseDevicesUrlSearch(search: string): {
+  searchQuery: string;
+  filters: DrawerFilterState;
+  sortBy: DeviceSortOption;
+} {
+  const params = new URLSearchParams(search);
+  const searchQuery = params.get('q') ?? '';
+  const rawSort = params.get('sort') as DeviceSortOption | null;
+  const sortBy: DeviceSortOption =
+    rawSort && VALID_SORT_OPTIONS.has(rawSort) ? rawSort : DEFAULT_SORT_OPTION;
+
+  const filters: DrawerFilterState = {
+    wirelessPollingHz: parseNumberListParam(params, 'w_hz'),
+    wiredPollingHz: parseNumberListParam(params, 'c_hz'),
+    sensors: parseStringListParam(params, 'sensor'),
+    mainSwitches: parseStringListParam(params, 'sw'),
+    connectivity: parseConnectivityListParam(params, 'conn'),
+    dpiRange: parseRangeParam(params, 'dpi'),
+    batteryRange: parseRangeParam(params, 'bat'),
+    yearRange: parseRangeParam(params, 'yr'),
+  };
+
+  return { searchQuery, filters, sortBy };
+}
+
+function serializeDevicesUrlSearch(
+  searchQuery: string,
+  filters: DrawerFilterState,
+  sortBy: DeviceSortOption,
+  meta: FilterMetadata
+): string {
+  const params = new URLSearchParams();
+
+  const trimmedQ = searchQuery.trim();
+  if (trimmedQ) {
+    params.set('q', trimmedQ);
+  }
+  if (filters.wirelessPollingHz.length > 0) {
+    params.set(
+      'w_hz',
+      [...filters.wirelessPollingHz].sort((a, b) => a - b).join(',')
+    );
+  }
+  if (filters.wiredPollingHz.length > 0) {
+    params.set(
+      'c_hz',
+      [...filters.wiredPollingHz].sort((a, b) => a - b).join(',')
+    );
+  }
+  for (const s of filters.sensors) {
+    params.append('sensor', s);
+  }
+  for (const sw of filters.mainSwitches) {
+    params.append('sw', sw);
+  }
+  if (filters.connectivity.length > 0) {
+    params.set('conn', filters.connectivity.join(','));
+  }
+  if (isRangeActive(filters.dpiRange, meta.dpiBounds)) {
+    params.set('dpi', `${filters.dpiRange[0]}-${filters.dpiRange[1]}`);
+  }
+  if (isRangeActive(filters.batteryRange, meta.batteryBounds)) {
+    params.set('bat', `${filters.batteryRange[0]}-${filters.batteryRange[1]}`);
+  }
+  if (isRangeActive(filters.yearRange, meta.yearBounds)) {
+    params.set('yr', `${filters.yearRange[0]}-${filters.yearRange[1]}`);
+  }
+  if (sortBy !== DEFAULT_SORT_OPTION) {
+    params.set('sort', sortBy);
+  }
+
+  const serialized = params.toString();
+  return serialized ? `?${serialized}` : '';
+}
+
 function sortDevicesList(
   devices: SupportedDeviceItem[],
-  sortBy: DeviceSortOption
+  sortBy: DeviceSortOption,
+  recommendSeed: number,
+  viewPrefs: DeviceViewPrefEntry[]
 ): SupportedDeviceItem[] {
+  if (sortBy === 'recommended') {
+    return sortRecommendedDevices(devices, recommendSeed, viewPrefs);
+  }
   const copy = [...devices];
   copy.sort((a, b) => {
     switch (sortBy) {
@@ -529,12 +1034,6 @@ function sortDevicesList(
         if (aW !== null && bW === null) return -1;
         return compareReleaseDescThenName(a, b);
       }
-      case 'polling_desc': {
-        const aP = Math.max(a.maxPollingHzWireless ?? 0, a.maxPollingHzWired ?? 0);
-        const bP = Math.max(b.maxPollingHzWireless ?? 0, b.maxPollingHzWired ?? 0);
-        if (aP !== bP) return bP - aP;
-        return compareReleaseDescThenName(a, b);
-      }
       case 'name_asc':
         return a.displayName.localeCompare(b.displayName);
     }
@@ -546,6 +1045,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   mode = 'web',
   onBackToHome,
   onBack,
+  onOpenFinder,
   onOpenAbout,
   onOpenContact,
   onOpenTerms,
@@ -559,6 +1059,20 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 }) => {
   const { lang, setLang, t } = useI18n();
   const isAppMode = mode === 'app';
+
+  const initialUrlState = useMemo(
+    () =>
+      !isAppMode && typeof window !== 'undefined'
+        ? parseDevicesUrlSearch(window.location.search)
+        : {
+            searchQuery: '',
+            filters: EMPTY_DRAWER_FILTERS,
+            sortBy: DEFAULT_SORT_OPTION,
+          },
+    // Intentionally read initial URL query once at mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
 
   const [webDevices, setWebDevices] = useState<SupportedDeviceItem[]>([]);
   const [webStatus, setWebStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -574,12 +1088,19 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     Boolean(externalColorPresetsMap && externalEditionPresetsMap)
   );
 
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>(initialUrlState.searchQuery);
   const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState<DeviceSortOption>('release_desc');
-  const [appliedFilters, setAppliedFilters] = useState<DrawerFilterState>(EMPTY_DRAWER_FILTERS);
-  const [draftFilters, setDraftFilters] = useState<DrawerFilterState>(EMPTY_DRAWER_FILTERS);
+  const [sortBy, setSortBy] = useState<DeviceSortOption>(initialUrlState.sortBy);
+  const [appliedFilters, setAppliedFilters] = useState<DrawerFilterState>(initialUrlState.filters);
+  const [draftFilters, setDraftFilters] = useState<DrawerFilterState>(initialUrlState.filters);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState<boolean>(false);
+
+  // Session-stable seed & preference snapshot for recommended sort (modal open/close never reshuffles)
+  const [recommendSeed, setRecommendSeed] = useState<number>(() => getInitialSessionSeed());
+  const [recommendPrefs, setRecommendPrefs] = useState<DeviceViewPrefEntry[]>(() =>
+    loadViewPreferences()
+  );
+  const [shuffleSpinCount, setShuffleSpinCount] = useState<number>(0);
 
   const [selectedSpecsModal, setSelectedSpecsModal] = useState<{
     device: SupportedDeviceItem;
@@ -760,6 +1281,32 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       onSelectBrandSlug(null, { replace: true });
     }
   }, [isAppMode, status, selectedBrandSlug, brandStats, onSelectBrandSlug]);
+
+  // Web mode: restore search, filters, and sort on browser Back / Forward (popstate)
+  useEffect(() => {
+    if (isAppMode) return;
+    const handlePopState = () => {
+      const parsed = parseDevicesUrlSearch(window.location.search);
+      setSearchQuery(parsed.searchQuery);
+      setAppliedFilters(parsed.filters);
+      setDraftFilters(parsed.filters);
+      setSortBy(parsed.sortBy);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [isAppMode]);
+
+  // Web mode: sync active search, drawer filters, and sort -> URL query params via replaceState
+  useEffect(() => {
+    if (isAppMode || status !== 'ready') return;
+    const nextSearch = serializeDevicesUrlSearch(searchQuery, appliedFilters, sortBy, filterMeta);
+    if (window.location.search !== nextSearch) {
+      const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
+      window.history.replaceState(window.history.state, '', nextUrl);
+    }
+  }, [isAppMode, status, searchQuery, appliedFilters, sortBy, filterMeta]);
 
   // Observe whether the horizontal brand strip overflows so we can show grab cursor only when scrollable
   useEffect(() => {
@@ -974,8 +1521,30 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       appliedFilters,
       filterMeta
     );
-    return sortDevicesList(matched, sortBy);
-  }, [devices, searchQuery, selectedBrand, appliedFilters, filterMeta, sortBy]);
+    return sortDevicesList(matched, sortBy, recommendSeed, recommendPrefs);
+  }, [
+    devices,
+    searchQuery,
+    selectedBrand,
+    appliedFilters,
+    filterMeta,
+    sortBy,
+    recommendSeed,
+    recommendPrefs,
+  ]);
+
+  const handleReshuffleRecommended = useCallback(() => {
+    setRecommendSeed((prev) => {
+      let next = generateRandomSeed();
+      if (next === prev) {
+        next = ((prev + 0x9e3779b9) >>> 0) || 1;
+      }
+      saveSessionSeed(next);
+      return next;
+    });
+    setRecommendPrefs(loadViewPreferences());
+    setShuffleSpinCount((c) => c + 1);
+  }, []);
 
   const draftMatchCount = useMemo(
     () =>
@@ -992,6 +1561,102 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       filteredDevices.length,
     ]
   );
+
+  // Per-option match counts inside filter drawer (for zero-result prevention UX)
+  const draftFacetCounts = useMemo(() => {
+    const wirelessPolling = new Map<number, number>();
+    const wiredPolling = new Map<number, number>();
+    const sensors = new Map<string, number>();
+    const mainSwitches = new Map<string, number>();
+    const connectivity = new Map<ConnectivityFilterKey, number>();
+
+    if (!isFilterDrawerOpen) {
+      return { wirelessPolling, wiredPolling, sensors, mainSwitches, connectivity };
+    }
+
+    const poolForWireless = filterDevicesList(
+      devices,
+      searchQuery,
+      selectedBrand,
+      { ...draftFilters, wirelessPollingHz: [] },
+      filterMeta
+    );
+    for (const dev of poolForWireless) {
+      if (
+        typeof dev.maxPollingHzWireless === 'number' &&
+        Number.isFinite(dev.maxPollingHzWireless) &&
+        dev.maxPollingHzWireless > 0
+      ) {
+        wirelessPolling.set(
+          dev.maxPollingHzWireless,
+          (wirelessPolling.get(dev.maxPollingHzWireless) ?? 0) + 1
+        );
+      }
+    }
+
+    const poolForWired = filterDevicesList(
+      devices,
+      searchQuery,
+      selectedBrand,
+      { ...draftFilters, wiredPollingHz: [] },
+      filterMeta
+    );
+    for (const dev of poolForWired) {
+      if (
+        typeof dev.maxPollingHzWired === 'number' &&
+        Number.isFinite(dev.maxPollingHzWired) &&
+        dev.maxPollingHzWired > 0
+      ) {
+        wiredPolling.set(
+          dev.maxPollingHzWired,
+          (wiredPolling.get(dev.maxPollingHzWired) ?? 0) + 1
+        );
+      }
+    }
+
+    const poolForSensors = filterDevicesList(
+      devices,
+      searchQuery,
+      selectedBrand,
+      { ...draftFilters, sensors: [] },
+      filterMeta
+    );
+    for (const dev of poolForSensors) {
+      const key = dev.sensor?.trim();
+      if (key) {
+        sensors.set(key, (sensors.get(key) ?? 0) + 1);
+      }
+    }
+
+    const poolForSwitches = filterDevicesList(
+      devices,
+      searchQuery,
+      selectedBrand,
+      { ...draftFilters, mainSwitches: [] },
+      filterMeta
+    );
+    for (const dev of poolForSwitches) {
+      const key = dev.mainSwitch?.trim();
+      if (key) {
+        mainSwitches.set(key, (mainSwitches.get(key) ?? 0) + 1);
+      }
+    }
+
+    const poolForConnectivity = filterDevicesList(
+      devices,
+      searchQuery,
+      selectedBrand,
+      { ...draftFilters, connectivity: [] },
+      filterMeta
+    );
+    for (const dev of poolForConnectivity) {
+      for (const mode of extractConnectivityModes(dev)) {
+        connectivity.set(mode, (connectivity.get(mode) ?? 0) + 1);
+      }
+    }
+
+    return { wirelessPolling, wiredPolling, sensors, mainSwitches, connectivity };
+  }, [isFilterDrawerOpen, devices, searchQuery, selectedBrand, draftFilters, filterMeta]);
 
   const connectivityLabel = useCallback(
     (key: ConnectivityFilterKey): string => {
@@ -1109,6 +1774,9 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
   const handleOpenDeviceSpecs = useCallback(
     (dev: SupportedDeviceItem) => {
+      // Silently record lightweight browsing preferences without reshuffling current session order
+      recordDeviceViewPreference(dev);
+
       const baseHaystack = `${dev.displayName} ${dev.brand} ${dev.sensor ?? ''} ${dev.id}`;
       if (dev.editions && dev.editions.length > 0) {
         const matched = findMatchingEditionAndColor(searchQuery, dev.editions, baseHaystack);
@@ -1238,7 +1906,15 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
               {t.webDevices.title}
             </h1>
             <p className="mt-3 text-[13px] sm:text-sm text-[#A1A1AA] leading-relaxed">
-              {t.webDevices.subtitle}
+              {t.webDevices.subtitle}{' '}
+              <button
+                type="button"
+                data-testid="devices-finder-link"
+                onClick={() => onOpenFinder?.()}
+                className="inline font-medium text-[#F4F4F6] hover:text-[#FF5500] underline decoration-[#FF5500] decoration-[1.5px] underline-offset-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                {t.webDevices.finderLink}
+              </button>
             </p>
           </motion.div>
         </section>
@@ -1558,44 +2234,67 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 </AnimatePresence>
               </div>
 
-              {/* Compact Sort Selector */}
-              <div className="relative inline-flex items-center bg-[#141417] border border-white/[0.12] hover:border-white/25 focus-within:border-[#FF5500] transition-colors duration-150 shrink-0">
-                <ArrowUpDown
-                  className="w-3.5 h-3.5 text-[#8E8E96] absolute left-2.5 pointer-events-none shrink-0"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-                <select
-                  data-testid="devices-sort-select"
-                  aria-label={t.webDevices.sortLabel}
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as DeviceSortOption)}
-                  className="appearance-none bg-transparent pl-8 pr-7 h-8 text-xs font-medium text-[#E4E4E7] focus:outline-none cursor-pointer"
-                >
-                  <option value="release_desc" className="bg-[#141417] text-[#F4F4F6]">
-                    {t.webDevices.sortReleaseDesc}
-                  </option>
-                  <option value="release_asc" className="bg-[#141417] text-[#F4F4F6]">
-                    {t.webDevices.sortReleaseAsc}
-                  </option>
-                  <option value="weight_asc" className="bg-[#141417] text-[#F4F4F6]">
-                    {t.webDevices.sortWeightAsc}
-                  </option>
-                  <option value="weight_desc" className="bg-[#141417] text-[#F4F4F6]">
-                    {t.webDevices.sortWeightDesc}
-                  </option>
-                  <option value="polling_desc" className="bg-[#141417] text-[#F4F4F6]">
-                    {t.webDevices.sortPollingDesc}
-                  </option>
-                  <option value="name_asc" className="bg-[#141417] text-[#F4F4F6]">
-                    {t.webDevices.sortNameAsc}
-                  </option>
-                </select>
-                <ChevronDown
-                  className="w-3.5 h-3.5 text-[#8E8E96] absolute right-2 pointer-events-none shrink-0"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
+              {/* Compact Sort Selector + Optional Recommended Reshuffle Button */}
+              <div className="inline-flex items-center gap-1.5 shrink-0">
+                <div className="relative inline-flex items-center bg-[#141417] border border-white/[0.12] hover:border-white/25 focus-within:border-[#FF5500] transition-colors duration-150 shrink-0">
+                  <ArrowUpDown
+                    className="w-3.5 h-3.5 text-[#8E8E96] absolute left-2.5 pointer-events-none shrink-0"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <select
+                    data-testid="devices-sort-select"
+                    aria-label={t.webDevices.sortLabel}
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as DeviceSortOption)}
+                    className="appearance-none bg-transparent pl-8 pr-7 h-8 text-xs font-medium text-[#E4E4E7] focus:outline-none cursor-pointer"
+                  >
+                    <option value="recommended" className="bg-[#141417] text-[#F4F4F6]">
+                      {t.webDevices.sortRecommended}
+                    </option>
+                    <option value="release_desc" className="bg-[#141417] text-[#F4F4F6]">
+                      {t.webDevices.sortReleaseDesc}
+                    </option>
+                    <option value="release_asc" className="bg-[#141417] text-[#F4F4F6]">
+                      {t.webDevices.sortReleaseAsc}
+                    </option>
+                    <option value="weight_asc" className="bg-[#141417] text-[#F4F4F6]">
+                      {t.webDevices.sortWeightAsc}
+                    </option>
+                    <option value="weight_desc" className="bg-[#141417] text-[#F4F4F6]">
+                      {t.webDevices.sortWeightDesc}
+                    </option>
+                    <option value="name_asc" className="bg-[#141417] text-[#F4F4F6]">
+                      {t.webDevices.sortNameAsc}
+                    </option>
+                  </select>
+                  <ChevronDown
+                    className="w-3.5 h-3.5 text-[#8E8E96] absolute right-2 pointer-events-none shrink-0"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </div>
+
+                {sortBy === 'recommended' && (
+                  <button
+                    type="button"
+                    data-testid="devices-sort-shuffle-btn"
+                    title={t.webDevices.shuffleRecommendedAria}
+                    aria-label={t.webDevices.shuffleRecommendedAria}
+                    onClick={handleReshuffleRecommended}
+                    className="inline-flex items-center justify-center w-8 h-8 bg-[#141417] border border-white/[0.12] hover:border-[#FF5500]/75 text-[#8E8E96] hover:text-[#FF5500] active:scale-[0.95] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+                  >
+                    <motion.span
+                      key={shuffleSpinCount}
+                      initial={shuffleSpinCount > 0 ? { rotate: -180 } : false}
+                      animate={{ rotate: 0 }}
+                      transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+                      className="inline-flex items-center justify-center"
+                    >
+                      <Shuffle className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    </motion.span>
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -1747,7 +2446,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     dev.maxPollingHzWired
                   );
                   const shapeSizeText =
-                    formatShapeSize(dev.shape, dev.sizeClass, lang) ?? '—';
+                    formatShapeSize(dev.shape, dev.sizeClass, lang, dev.dimensionsMm) ?? '—';
                   const imageKey = `${dev.id}:${dev.imageUrl ?? ''}`;
                   const showImage = Boolean(dev.imageUrl) && !failedImages[imageKey];
 
@@ -2052,12 +2751,15 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                         <div className="flex flex-wrap gap-2">
                           {filterMeta.wirelessPollingOptions.map((hz) => {
                             const active = draftFilters.wirelessPollingHz.includes(hz);
+                            const count = draftFacetCounts.wirelessPolling.get(hz) ?? 0;
+                            const disabledZero = !active && count === 0;
                             return (
                               <button
                                 key={`w-${hz}`}
                                 type="button"
                                 data-testid={`filter-wireless-hz-${hz}`}
                                 aria-pressed={active}
+                                disabled={disabledZero}
                                 onClick={() =>
                                   setDraftFilters((prev) => ({
                                     ...prev,
@@ -2067,13 +2769,26 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                                     ),
                                   }))
                                 }
-                                className={`px-3 py-1.5 text-xs font-mono tabular-nums border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono tabular-nums border transition-[background-color,border-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                                   active
-                                    ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
-                                    : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white'
+                                    ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
+                                    : disabledZero
+                                      ? 'border-white/[0.05] bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
+                                      : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white active:scale-[0.97] cursor-pointer'
                                 }`}
                               >
-                                {formatHzCompact(hz)}
+                                <span>{formatHzCompact(hz)}</span>
+                                <span
+                                  className={`text-[10px] tabular-nums ${
+                                    active
+                                      ? 'text-[#FF5500]/80'
+                                      : disabledZero
+                                        ? 'text-[#52525B]'
+                                        : 'text-[#71717A]'
+                                  }`}
+                                >
+                                  {count}
+                                </span>
                               </button>
                             );
                           })}
@@ -2089,25 +2804,41 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                         <div className="flex flex-wrap gap-2">
                           {filterMeta.wiredPollingOptions.map((hz) => {
                             const active = draftFilters.wiredPollingHz.includes(hz);
+                            const count = draftFacetCounts.wiredPolling.get(hz) ?? 0;
+                            const disabledZero = !active && count === 0;
                             return (
                               <button
                                 key={`c-${hz}`}
                                 type="button"
                                 data-testid={`filter-wired-hz-${hz}`}
                                 aria-pressed={active}
+                                disabled={disabledZero}
                                 onClick={() =>
                                   setDraftFilters((prev) => ({
                                     ...prev,
                                     wiredPollingHz: toggleArrayValue(prev.wiredPollingHz, hz),
                                   }))
                                 }
-                                className={`px-3 py-1.5 text-xs font-mono tabular-nums border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono tabular-nums border transition-[background-color,border-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                                   active
-                                    ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
-                                    : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white'
+                                    ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
+                                    : disabledZero
+                                      ? 'border-white/[0.05] bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
+                                      : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white active:scale-[0.97] cursor-pointer'
                                 }`}
                               >
-                                {formatHzCompact(hz)}
+                                <span>{formatHzCompact(hz)}</span>
+                                <span
+                                  className={`text-[10px] tabular-nums ${
+                                    active
+                                      ? 'text-[#FF5500]/80'
+                                      : disabledZero
+                                        ? 'text-[#52525B]'
+                                        : 'text-[#71717A]'
+                                  }`}
+                                >
+                                  {count}
+                                </span>
                               </button>
                             );
                           })}
@@ -2126,25 +2857,41 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     <div className="flex flex-wrap gap-2">
                       {filterMeta.sensorOptions.map((sensor) => {
                         const active = draftFilters.sensors.includes(sensor);
+                        const count = draftFacetCounts.sensors.get(sensor) ?? 0;
+                        const disabledZero = !active && count === 0;
                         return (
                           <button
                             key={sensor}
                             type="button"
                             data-testid={`filter-sensor-${sensor}`}
                             aria-pressed={active}
+                            disabled={disabledZero}
                             onClick={() =>
                               setDraftFilters((prev) => ({
                                 ...prev,
                                 sensors: toggleArrayValue(prev.sensors, sensor),
                               }))
                             }
-                            className={`px-3 py-1.5 text-xs font-mono border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono border transition-[background-color,border-color,color,opacity,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                               active
-                                ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
-                                : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white'
+                                ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
+                                : disabledZero
+                                  ? 'border-white/[0.05] bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
+                                  : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white active:scale-[0.97] cursor-pointer'
                             }`}
                           >
-                            {sensor}
+                            <span>{sensor}</span>
+                            <span
+                              className={`text-[10px] tabular-nums ${
+                                active
+                                  ? 'text-[#FF5500]/80'
+                                  : disabledZero
+                                    ? 'text-[#52525B]'
+                                    : 'text-[#71717A]'
+                              }`}
+                            >
+                              {count}
+                            </span>
                           </button>
                         );
                       })}
@@ -2161,25 +2908,41 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     <div className="flex flex-wrap gap-2">
                       {filterMeta.mainSwitchOptions.map((sw) => {
                         const active = draftFilters.mainSwitches.includes(sw);
+                        const count = draftFacetCounts.mainSwitches.get(sw) ?? 0;
+                        const disabledZero = !active && count === 0;
                         return (
                           <button
                             key={sw}
                             type="button"
                             data-testid={`filter-switch-${sw}`}
                             aria-pressed={active}
+                            disabled={disabledZero}
                             onClick={() =>
                               setDraftFilters((prev) => ({
                                 ...prev,
                                 mainSwitches: toggleArrayValue(prev.mainSwitches, sw),
                               }))
                             }
-                            className={`px-3 py-1.5 text-xs border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border transition-[background-color,border-color,color,opacity,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                               active
-                                ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
-                                : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white'
+                                ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
+                                : disabledZero
+                                  ? 'border-white/[0.05] bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
+                                  : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white active:scale-[0.97] cursor-pointer'
                             }`}
                           >
-                            {sw}
+                            <span>{sw}</span>
+                            <span
+                              className={`font-mono text-[10px] tabular-nums ${
+                                active
+                                  ? 'text-[#FF5500]/80'
+                                  : disabledZero
+                                    ? 'text-[#52525B]'
+                                    : 'text-[#71717A]'
+                              }`}
+                            >
+                              {count}
+                            </span>
                           </button>
                         );
                       })}
@@ -2196,25 +2959,41 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     <div className="flex flex-wrap gap-2">
                       {filterMeta.connectivityOptions.map((conn) => {
                         const active = draftFilters.connectivity.includes(conn);
+                        const count = draftFacetCounts.connectivity.get(conn) ?? 0;
+                        const disabledZero = !active && count === 0;
                         return (
                           <button
                             key={conn}
                             type="button"
                             data-testid={`filter-connectivity-${conn}`}
                             aria-pressed={active}
+                            disabled={disabledZero}
                             onClick={() =>
                               setDraftFilters((prev) => ({
                                 ...prev,
                                 connectivity: toggleArrayValue(prev.connectivity, conn),
                               }))
                             }
-                            className={`px-3 py-1.5 text-xs border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border transition-[background-color,border-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                               active
-                                ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
-                                : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white'
+                                ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
+                                : disabledZero
+                                  ? 'border-white/[0.05] bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
+                                  : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white active:scale-[0.97] cursor-pointer'
                             }`}
                           >
-                            {connectivityLabel(conn)}
+                            <span>{connectivityLabel(conn)}</span>
+                            <span
+                              className={`font-mono text-[10px] tabular-nums ${
+                                active
+                                  ? 'text-[#FF5500]/80'
+                                  : disabledZero
+                                    ? 'text-[#52525B]'
+                                    : 'text-[#71717A]'
+                              }`}
+                            >
+                              {count}
+                            </span>
                           </button>
                         );
                       })}

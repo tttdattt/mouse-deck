@@ -671,10 +671,27 @@ async function rewriteHtmlOgp(
     : 'Lightweight Windows desktop hub, customizable overlay & Virtual BMS for gaming mice. Direct USB HID, portable single .exe.';
   let ogImage = `${origin}/og/default.png`;
 
-  const brandMatch = pathname.match(/^\/(?:(?:jp|en)\/)?devices\/([a-z0-9-]+)\/?$/i);
-  const devicesRootMatch = !brandMatch && /^\/(?:(?:jp|en)\/)?devices\/?$/i.test(pathname);
+  const finderMatch = /^\/(?:(?:jp|en)\/)?devices\/finder\/?$/i.test(pathname);
+  const brandMatch = !finderMatch
+    ? pathname.match(/^\/(?:(?:jp|en)\/)?devices\/([a-z0-9-]+)\/?$/i)
+    : null;
+  const devicesRootMatch =
+    !finderMatch && !brandMatch && /^\/(?:(?:jp|en)\/)?devices\/?$/i.test(pathname);
 
-  if (brandMatch) {
+  if (finderMatch) {
+    const snapshot = await fetchSupportedDevicesSnapshot(env, ctx);
+    const total = snapshot?.summary.total ?? 0;
+    title = isJa
+      ? '自分に合ったモデルを探す — MOUSE DECK'
+      : 'Find Your Gaming Mouse — MOUSE DECK';
+    description = isJa
+      ? total > 0
+        ? `持ち方・手のサイズ・重さ・形状などの質問から全${total}機種より最適なゲーミングマウスを診断し、実寸（3.2 px/mm）の重ね合わせ比較もできます。`
+        : '持ち方・手のサイズ・重さ・形状などの質問から最適なゲーミングマウスを診断し、実寸（3.2 px/mm）の重ね合わせ比較もできます。'
+      : total > 0
+        ? `Find your ideal gaming mouse across ${total} models by grip, hand size, weight, and shape — with real-size (3.2 px/mm) top-down shape comparison.`
+        : 'Find your ideal gaming mouse by grip, hand size, weight, and shape — with real-size (3.2 px/mm) top-down shape comparison.';
+  } else if (brandMatch) {
     const slug = toBrandSlugWorker(brandMatch[1]);
     const snapshot = await fetchSupportedDevicesSnapshot(env, ctx);
     const matched = snapshot?.summary.brands.get(slug);

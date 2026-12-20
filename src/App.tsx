@@ -51,6 +51,7 @@ import {
 import { ConnectionGate } from './components/ConnectionGate';
 import { WebLandingPage } from './components/WebLandingPage';
 import { WebDevicesPage } from './components/WebDevicesPage';
+import { MouseFinderPage } from './components/MouseFinderPage';
 import { WebAboutPage } from './components/WebAboutPage';
 import { WebTermsPage } from './components/WebTermsPage';
 import { WebPrivacyPage } from './components/WebPrivacyPage';
@@ -118,7 +119,15 @@ function normalizeAppUpdatePayload(raw: unknown): AppUpdateInfo | null {
   };
 }
 
-type WebRoute = 'landing' | 'devices' | 'about' | 'contact' | 'terms' | 'privacy' | 'demo';
+type WebRoute =
+  | 'landing'
+  | 'devices'
+  | 'finder'
+  | 'about'
+  | 'contact'
+  | 'terms'
+  | 'privacy'
+  | 'demo';
 
 interface ParsedWebUrl {
   route: WebRoute;
@@ -134,6 +143,7 @@ function langToUrlSegment(language: Language): 'jp' | 'en' {
 function buildWebPath(language: Language, route: WebRoute, brandSlug?: string | null): string {
   const seg = langToUrlSegment(language);
   if (route === 'demo') return `/${seg}/demo`;
+  if (route === 'finder') return `/${seg}/devices/finder`;
   if (route === 'devices') {
     const normalizedSlug = brandSlug ? toBrandSlug(brandSlug) : '';
     return normalizedSlug ? `/${seg}/devices/${normalizedSlug}` : `/${seg}/devices`;
@@ -179,6 +189,14 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
       return { route: 'landing', lang: urlLang, canonicalNeeded: false };
     }
     if (second === 'devices') {
+      if (parts[2]?.toLowerCase() === 'finder') {
+        return {
+          route: 'finder',
+          lang: urlLang,
+          brandSlug: null,
+          canonicalNeeded: parts[2] !== 'finder' || parts.length > 3,
+        };
+      }
       const { slug, changed } = parseBrandSlugSegment(parts[2]);
       return {
         route: 'devices',
@@ -209,6 +227,9 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
   }
 
   if (first === 'devices') {
+    if (parts[1]?.toLowerCase() === 'finder') {
+      return { route: 'finder', lang: null, brandSlug: null, canonicalNeeded: true };
+    }
     const { slug } = parseBrandSlugSegment(parts[1]);
     return { route: 'devices', lang: null, brandSlug: slug, canonicalNeeded: true };
   }
@@ -276,6 +297,7 @@ export default function App() {
   const [showReturnCollectionModal, setShowReturnCollectionModal] = useState<boolean>(false);
   const [isReturningToCollection, setIsReturningToCollection] = useState<boolean>(false);
   const [showAppDevicesScreen, setShowAppDevicesScreen] = useState<boolean>(false);
+  const [showAppFinderScreen, setShowAppFinderScreen] = useState<boolean>(false);
   const [showAppContactScreen, setShowAppContactScreen] = useState<boolean>(false);
 
   const [showLanguageWelcomeModal, setShowLanguageWelcomeModal] = useState<boolean>(
@@ -312,7 +334,8 @@ export default function App() {
     if (parsed.canonicalNeeded) {
       const targetPath = buildWebPath(effectiveLang, parsed.route, effectiveBrandSlug);
       if (window.location.pathname !== targetPath) {
-        window.history.replaceState({}, '', targetPath);
+        const searchSuffix = parsed.route === 'devices' ? window.location.search : '';
+        window.history.replaceState({}, '', `${targetPath}${searchSuffix}${window.location.hash}`);
       }
     }
 
@@ -354,7 +377,8 @@ export default function App() {
     ) {
       const targetPath = buildWebPath(lang, webRoute, activeBrandSlug);
       if (window.location.pathname !== targetPath) {
-        window.history.pushState({}, '', targetPath);
+        const searchSuffix = webRoute === 'devices' ? window.location.search : '';
+        window.history.pushState({}, '', `${targetPath}${searchSuffix}${window.location.hash}`);
       }
     }
   }, [isTauri, lang, webRoute, webDevicesBrandSlug]);
@@ -367,7 +391,8 @@ export default function App() {
       const activeBrandSlug = webRoute === 'devices' ? webDevicesBrandSlug : null;
       const targetPath = buildWebPath(nextLang, webRoute, activeBrandSlug);
       if (window.location.pathname !== targetPath) {
-        window.history.pushState({}, '', targetPath);
+        const searchSuffix = webRoute === 'devices' ? window.location.search : '';
+        window.history.pushState({}, '', `${targetPath}${searchSuffix}${window.location.hash}`);
       }
     },
     [isTauri, setLang, webRoute, webDevicesBrandSlug]
@@ -379,10 +404,11 @@ export default function App() {
       const normalizedSlug = slug ? toBrandSlug(slug) || null : null;
       const targetPath = buildWebPath(lang, 'devices', normalizedSlug);
       if (window.location.pathname !== targetPath) {
+        const targetUrl = `${targetPath}${window.location.search}${window.location.hash}`;
         if (options?.replace) {
-          window.history.replaceState({}, '', targetPath);
+          window.history.replaceState({}, '', targetUrl);
         } else {
-          window.history.pushState({}, '', targetPath);
+          window.history.pushState({}, '', targetUrl);
         }
       }
       setWebDevicesBrandSlug(normalizedSlug);
@@ -427,6 +453,17 @@ export default function App() {
     }
     setWebDevicesBrandSlug(null);
     setWebRoute('devices');
+    window.scrollTo(0, 0);
+  }, [isTauri, lang]);
+
+  const navigateToWebFinder = useCallback(() => {
+    if (isTauri) return;
+    const targetPath = buildWebPath(lang, 'finder');
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setWebDevicesBrandSlug(null);
+    setWebRoute('finder');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
 
@@ -1625,20 +1662,6 @@ export default function App() {
     return await mouseApi.scanUnregisteredDevices();
   }, []);
 
-  const handleDevAddAllModels = useCallback(async () => {
-    const nextSnap = await mouseApi.devAddAllModelsToCollection();
-    if (!mountedRef.current) return;
-    prevInCollectionRef.current = nextSnap.inCollectionView;
-    setCollectionSnapshot(nextSnap);
-  }, []);
-
-  const handleDevResetCollection = useCallback(async () => {
-    const nextSnap = await mouseApi.devResetCollection();
-    if (!mountedRef.current) return;
-    prevInCollectionRef.current = nextSnap.inCollectionView;
-    setCollectionSnapshot(nextSnap);
-  }, []);
-
   const handleRegisterDetectedDevice = useCallback(
     async (
       deviceKind: string,
@@ -1659,8 +1682,23 @@ export default function App() {
     []
   );
 
+  const handleDevAddAllModels = useCallback(async () => {
+    const nextSnap = await mouseApi.devAddAllModelsToCollection();
+    if (!mountedRef.current) return;
+    prevInCollectionRef.current = nextSnap.inCollectionView;
+    setCollectionSnapshot(nextSnap);
+  }, []);
+
+  const handleDevResetCollection = useCallback(async () => {
+    const nextSnap = await mouseApi.devResetCollection();
+    if (!mountedRef.current) return;
+    prevInCollectionRef.current = nextSnap.inCollectionView;
+    setCollectionSnapshot(nextSnap);
+  }, []);
+
   const isWebLanding = !isTauri && webRoute === 'landing';
   const isWebDevices = !isTauri && webRoute === 'devices';
+  const isWebFinder = !isTauri && webRoute === 'finder';
   const isWebAbout = !isTauri && webRoute === 'about';
   const isWebContact = !isTauri && webRoute === 'contact';
   const isWebTerms = !isTauri && webRoute === 'terms';
@@ -1677,6 +1715,7 @@ export default function App() {
   const showConnectionGate =
     !isWebLanding &&
     !isWebDevices &&
+    !isWebFinder &&
     !isWebAbout &&
     !isWebContact &&
     !isWebTerms &&
@@ -1685,16 +1724,18 @@ export default function App() {
     Boolean(collectionSnapshot?.inCollectionView);
 
   useEffect(() => {
-    if (!showConnectionGate && showAppDevicesScreen) {
+    if (!showConnectionGate && (showAppDevicesScreen || showAppFinderScreen)) {
       setShowAppDevicesScreen(false);
+      setShowAppFinderScreen(false);
     }
-  }, [showConnectionGate, showAppDevicesScreen]);
+  }, [showConnectionGate, showAppDevicesScreen, showAppFinderScreen]);
 
   useEffect(() => {
     if (
       (showConnectionGate ||
         isWebLanding ||
         isWebDevices ||
+        isWebFinder ||
         isWebAbout ||
         isWebContact ||
         isWebTerms ||
@@ -1707,6 +1748,7 @@ export default function App() {
     showConnectionGate,
     isWebLanding,
     isWebDevices,
+    isWebFinder,
     isWebAbout,
     isWebContact,
     isWebTerms,
@@ -1764,6 +1806,27 @@ export default function App() {
               mode="web"
               selectedBrandSlug={webDevicesBrandSlug}
               onSelectBrandSlug={handleSelectWebDevicesBrandSlug}
+              onBackToHome={navigateToWebLanding}
+              onOpenFinder={navigateToWebFinder}
+              onOpenAbout={navigateToWebAbout}
+              onOpenContact={navigateToWebContact}
+              onOpenTerms={navigateToWebTerms}
+              onOpenPrivacy={navigateToWebPrivacy}
+              onSelectLang={handleSelectWebLang}
+            />
+          </motion.div>
+        ) : isWebFinder ? (
+          <motion.div
+            key="web-finder-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <MouseFinderPage
+              mode="web"
+              onBack={navigateToWebDevices}
               onBackToHome={navigateToWebLanding}
               onOpenAbout={navigateToWebAbout}
               onOpenContact={navigateToWebContact}
@@ -1857,6 +1920,24 @@ export default function App() {
               {t.app.loadingSub}
             </p>
           </motion.div>
+        ) : showConnectionGate && collectionSnapshot && showAppFinderScreen ? (
+          <motion.div
+            key="app-finder-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <MouseFinderPage
+              mode="app"
+              appCatalogItems={collectionSnapshot.catalog ?? []}
+              onBack={() => {
+                setShowAppFinderScreen(false);
+                setShowAppDevicesScreen(true);
+              }}
+            />
+          </motion.div>
         ) : showConnectionGate && collectionSnapshot && showAppDevicesScreen ? (
           <motion.div
             key="app-devices-screen"
@@ -1870,6 +1951,7 @@ export default function App() {
               mode="app"
               appCatalogItems={collectionSnapshot.catalog ?? []}
               onBack={() => setShowAppDevicesScreen(false)}
+              onOpenFinder={() => setShowAppFinderScreen(true)}
             />
           </motion.div>
         ) : showConnectionGate && collectionSnapshot ? (
