@@ -39,6 +39,7 @@ const steps = [
       'src/services/mouseApi.test.ts',
       'src/utils/diagnostics.test.ts',
       'src/utils/formatTime.test.ts',
+      'src/utils/mouseFinderEngine.test.ts',
       'src/utils/releaseNotes.test.ts',
     ],
     cwd: repoRoot,

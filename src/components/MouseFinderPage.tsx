@@ -3,10 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
   ArrowLeft,
-  ArrowRight,
   Check,
-  ChevronDown,
-  ChevronUp,
   Eye,
   EyeOff,
   Layers,
@@ -38,7 +35,6 @@ import {
 import { mouseApi } from '../services/mouseApi';
 import {
   DeviceEditionItem,
-  SupportedDeviceItem,
   catalogItemToSupportedDevice,
   expandDevicesWithEditions,
   extractConnectivityModes,
@@ -46,20 +42,24 @@ import {
   normalizeEditions,
 } from '../utils/expandDevices';
 import {
-  BatteryPref,
+  ButtonPref,
   ConnectivityPref,
   DEFAULT_FINDER_ANSWERS,
   EraPref,
   FinderAnswers,
+  FinderDeviceItem,
   GripStyle,
   HandSize,
+  PerformanceTierPref,
   PollingPref,
   ScoredCandidate,
   ShapePref,
   ShellPref,
+  SupportPref,
+  SwitchTypePref,
+  UseCasePref,
   WeightPref,
   buildSubRecommendations,
-  countActiveAdvancedOptions,
   evaluateFinderMatches,
 } from '../utils/mouseFinderEngine';
 
@@ -124,7 +124,8 @@ const TINT_PRESETS: Array<{ id: TintId; hex: string; filter: string }> = [
 const DEFAULT_SLOT_TINTS: TintId[] = ['orange', 'cyan', 'lime'];
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const DEVICES_API_URL = '/api/devices';
-const TOTAL_BASIC_STEPS = 6;
+const TOTAL_BASIC_STEPS = 12;
+const LAST_STEP_INDEX = TOTAL_BASIC_STEPS - 1;
 const CANDIDATES_PER_PAGE = 4;
 const MAX_COMPARE_SLOTS = 3;
 // Every MOUSE DECK top-down transparent PNG uses 1 mm = 3.2 px on a 512x512 canvas.
@@ -176,7 +177,7 @@ function asStringArray(val: unknown): string[] | null {
   return items.length > 0 ? items : null;
 }
 
-function normalizeDeviceItem(raw: unknown): SupportedDeviceItem | null {
+function normalizeDeviceItem(raw: unknown): FinderDeviceItem | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
   const id = typeof obj.id === 'string' ? obj.id.trim() : '';
@@ -220,10 +221,11 @@ function normalizeDeviceItem(raw: unknown): SupportedDeviceItem | null {
     bmsCalibrationTier: asTrimmedString(obj.bmsCalibrationTier) ?? undefined,
     variations: normalizeColorPresetsList(obj.variations),
     editions: normalizeEditions(obj.editions),
+    supportLevel: asTrimmedString(obj.supportLevel),
   };
 }
 
-function parseDevicesPayload(raw: unknown): SupportedDeviceItem[] {
+function parseDevicesPayload(raw: unknown): FinderDeviceItem[] {
   if (!raw || typeof raw !== 'object') {
     throw new Error('Invalid devices response');
   }
@@ -233,7 +235,7 @@ function parseDevicesPayload(raw: unknown): SupportedDeviceItem[] {
   }
   return obj.devices
     .map(normalizeDeviceItem)
-    .filter((item): item is SupportedDeviceItem => item !== null);
+    .filter((item): item is FinderDeviceItem => item !== null);
 }
 
 function formatHzCompact(hz: number | null | undefined): string {
@@ -243,7 +245,7 @@ function formatHzCompact(hz: number | null | undefined): string {
   return `${Math.round(hz)}Hz`;
 }
 
-function formatPollingSummary(dev: SupportedDeviceItem): string {
+function formatPollingSummary(dev: FinderDeviceItem): string {
   const w = dev.maxPollingHzWireless;
   const c = dev.maxPollingHzWired;
   if (w > 0 && c && c > 0) return `${formatHzCompact(w)} / ${formatHzCompact(c)}`;
@@ -252,7 +254,7 @@ function formatPollingSummary(dev: SupportedDeviceItem): string {
   return '—';
 }
 
-function formatDimensionsWithClass(dev: SupportedDeviceItem, lang: Language): string {
+function formatDimensionsWithClass(dev: FinderDeviceItem, lang: Language): string {
   const dims = dev.dimensionsMm;
   const sizeLabel = formatObjectiveSizeClass(dims, dev.sizeClass, lang, { shortEn: true });
   if (dims) {
@@ -265,7 +267,7 @@ function formatDimensionsWithClass(dev: SupportedDeviceItem, lang: Language): st
   return sizeLabel ?? '—';
 }
 
-function formatConnectivitySummary(dev: SupportedDeviceItem, lang: Language): string {
+function formatConnectivitySummary(dev: FinderDeviceItem, lang: Language): string {
   const modes = extractConnectivityModes(dev);
   if (modes.length === 0) return '—';
   return modes
@@ -326,7 +328,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   const isAppMode = mode === 'app';
 
   // Dataset loading (identical between Web /api/devices and App catalog)
-  const [webDevices, setWebDevices] = useState<SupportedDeviceItem[]>([]);
+  const [webDevices, setWebDevices] = useState<FinderDeviceItem[]>([]);
   const [webStatus, setWebStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [fetchNonce, setFetchNonce] = useState<number>(0);
 
@@ -395,7 +397,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         const json: unknown = await res.json();
         const parsed = parseDevicesPayload(json);
         if (!mountedRef.current) return;
-        setWebDevices(expandDevicesWithEditions(parsed));
+        setWebDevices(expandDevicesWithEditions(parsed) as FinderDeviceItem[]);
         setWebStatus('ready');
       } catch (err) {
         if ((err as { name?: string })?.name === 'AbortError') return;
@@ -411,13 +413,25 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   const effectiveColorPresetsMap = externalColorPresetsMap ?? loadedColorPresets;
   const effectiveEditionPresetsMap = externalEditionPresetsMap ?? loadedEditionPresets;
 
-  const appDevices = useMemo(() => {
+  const appDevices = useMemo<FinderDeviceItem[]>(() => {
     if (!isAppMode) return [];
     const rawItems = Array.isArray(appCatalogItems) ? appCatalogItems : [];
-    const converted = rawItems.map((item) =>
-      catalogItemToSupportedDevice(item, effectiveColorPresetsMap, effectiveEditionPresetsMap)
-    );
-    return expandDevicesWithEditions(converted);
+    const converted: FinderDeviceItem[] = rawItems.map((item) => {
+      const base = catalogItemToSupportedDevice(
+        item,
+        effectiveColorPresetsMap,
+        effectiveEditionPresetsMap
+      );
+      const rawSupportLevel = (item as SupportedDeviceCatalogItem & { supportLevel?: unknown })
+        .supportLevel;
+      const specSupportLevel = (item.spec as { supportLevel?: unknown } | null | undefined)
+        ?.supportLevel;
+      return {
+        ...base,
+        supportLevel: asTrimmedString(rawSupportLevel) ?? asTrimmedString(specSupportLevel),
+      };
+    });
+    return expandDevicesWithEditions(converted) as FinderDeviceItem[];
   }, [isAppMode, appCatalogItems, effectiveColorPresetsMap, effectiveEditionPresetsMap]);
 
   const devices = isAppMode ? appDevices : webDevices;
@@ -428,7 +442,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     : webStatus;
 
   const deviceById = useMemo(() => {
-    const map = new Map<string, SupportedDeviceItem>();
+    const map = new Map<string, FinderDeviceItem>();
     for (const dev of devices) {
       map.set(dev.id, dev);
     }
@@ -447,13 +461,11 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       .sort((a, b) => b.count - a.count || a.brand.localeCompare(b.brand));
   }, [devices]);
 
-  // Finder questionnaire & result state
+  // 12-Step questionnaire & result state
   const [phase, setPhase] = useState<'questions' | 'results'>('questions');
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [answers, setAnswers] = useState<FinderAnswers>(DEFAULT_FINDER_ANSWERS);
-  const [advancedOpen, setAdvancedOpen] = useState<boolean>(false);
   const [brandSearch, setBrandSearch] = useState<string>('');
-  const [hasCompletedOnce, setHasCompletedOnce] = useState<boolean>(false);
 
   // Result display mode & pagination
   const [resultMode, setResultMode] = useState<'best' | 'compare'>('best');
@@ -467,7 +479,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   const [pickerQuery, setPickerQuery] = useState<string>('');
 
   // Shared DeviceSpecsModal & broken image tracking
-  const [selectedSpecsDevice, setSelectedSpecsDevice] = useState<SupportedDeviceItem | null>(null);
+  const [selectedSpecsDevice, setSelectedSpecsDevice] = useState<FinderDeviceItem | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   const evaluation = useMemo(
@@ -504,7 +516,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   const handleEnterResults = useCallback(
     (targetMode?: 'best' | 'compare') => {
       setCandidatePage(0);
-      setHasCompletedOnce(true);
       setPhase('results');
       if (targetMode) setResultMode(targetMode);
       const topInitial = evaluation.candidates.slice(0, CANDIDATES_PER_PAGE);
@@ -535,9 +546,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     setAnswers(DEFAULT_FINDER_ANSWERS);
     setStepIndex(0);
     setCandidatePage(0);
-    setAdvancedOpen(false);
     setBrandSearch('');
-    setHasCompletedOnce(false);
     setResultMode('best');
     setCompareSlots([]);
     setReferenceDeviceId(null);
@@ -561,7 +570,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         }
         if (prev.length >= MAX_COMPARE_SLOTS) {
           if (openCompareTab) {
-            const replaced = [
+            return [
               ...prev.slice(0, MAX_COMPARE_SLOTS - 1),
               {
                 deviceId,
@@ -570,7 +579,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 tint: DEFAULT_SLOT_TINTS[MAX_COMPARE_SLOTS - 1] ?? 'lime',
               },
             ];
-            return replaced;
           }
           return prev;
         }
@@ -601,9 +609,13 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     [referenceDeviceId]
   );
 
-  // Ensure compare slots stay populated when entering compare mode
   useEffect(() => {
-    if (phase === 'results' && resultMode === 'compare' && compareSlots.length === 0 && pageCandidates.length > 0) {
+    if (
+      phase === 'results' &&
+      resultMode === 'compare' &&
+      compareSlots.length === 0 &&
+      pageCandidates.length > 0
+    ) {
       seedCompareSlotsFromCandidates(pageCandidates);
     }
   }, [phase, resultMode, compareSlots.length, pageCandidates, seedCompareSlotsFromCandidates]);
@@ -617,7 +629,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
 
   const referenceDevice = activeReferenceId ? deviceById.get(activeReferenceId) ?? null : null;
 
-  const filteredBrandsForAdvanced = useMemo(() => {
+  const filteredBrandsForStep12 = useMemo(() => {
     const q = brandSearch.trim().toLowerCase();
     if (!q) return availableBrands;
     return availableBrands.filter((b) => b.brand.toLowerCase().includes(q));
@@ -633,8 +645,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     });
     return list.slice(0, 48);
   }, [devices, pickerQuery]);
-
-  const activeAdvancedCount = useMemo(() => countActiveAdvancedOptions(answers), [answers]);
 
   const homeHref = lang === 'ja' ? '/jp' : '/en';
   const devicesHref = lang === 'ja' ? '/jp/devices' : '/en/devices';
@@ -666,16 +676,36 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
 
   const mf = t.mouseFinder;
 
-  // Compute compact summary chips for active criteria in Results view
+  // Compact active criteria summary chips for Results screen (click to jump directly to step)
   const activeSummaryChips = useMemo(() => {
     const chips: Array<{ key: string; label: string; step: number }> = [];
+
+    if (answers.useCase !== 'any') {
+      const map: Record<Exclude<UseCasePref, 'any'>, string> = {
+        fps_competitive: mf.questions.useCase.fpsCompetitive,
+        all_round: mf.questions.useCase.allRound,
+        mmo_work: mf.questions.useCase.mmoWork,
+        office_portable: mf.questions.useCase.officePortable,
+      };
+      chips.push({ key: 'useCase', label: map[answers.useCase], step: 0 });
+    }
+    if (answers.performanceTier !== 'any') {
+      chips.push({
+        key: 'performanceTier',
+        label:
+          answers.performanceTier === 'flagship'
+            ? mf.questions.performanceTier.flagship
+            : mf.questions.performanceTier.highEnd,
+        step: 1,
+      });
+    }
     if (answers.grip !== 'any') {
       const map: Record<Exclude<GripStyle, 'any'>, string> = {
         palm: mf.questions.grip.palm,
         claw: mf.questions.grip.claw,
         fingertip: mf.questions.grip.fingertip,
       };
-      chips.push({ key: 'grip', label: map[answers.grip], step: 0 });
+      chips.push({ key: 'grip', label: map[answers.grip], step: 2 });
     }
     if (answers.handSize !== 'any') {
       const map: Record<Exclude<HandSize, 'any'>, string> = {
@@ -683,7 +713,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         medium: mf.questions.handSize.medium,
         large: mf.questions.handSize.large,
       };
-      chips.push({ key: 'hand', label: map[answers.handSize], step: 1 });
+      chips.push({ key: 'handSize', label: map[answers.handSize], step: 3 });
     }
     if (answers.shape !== 'any') {
       chips.push({
@@ -692,57 +722,62 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
           answers.shape === 'symmetrical'
             ? mf.questions.shape.symmetrical
             : mf.questions.shape.ergonomic,
-        step: 2,
+        step: 4,
       });
     }
     if (answers.weight !== 'any') {
       const map: Record<Exclude<WeightPref, 'any'>, string> = {
         ultralight: mf.questions.weight.ultralight,
         light: mf.questions.weight.light,
-        standard: mf.questions.weight.standard,
+        medium: mf.questions.weight.medium,
+        heavy: mf.questions.weight.heavy,
       };
-      chips.push({ key: 'weight', label: map[answers.weight], step: 3 });
+      chips.push({ key: 'weight', label: map[answers.weight], step: 5 });
     }
     if (answers.connectivity !== 'any') {
       const map: Record<Exclude<ConnectivityPref, 'any'>, string> = {
         wireless_24g: mf.questions.connectivity.wireless24g,
+        wireless_long_battery: mf.questions.connectivity.wirelessLongBattery,
         bluetooth_needed: mf.questions.connectivity.bluetoothNeeded,
         wired_ok: mf.questions.connectivity.wiredOk,
       };
-      chips.push({ key: 'conn', label: map[answers.connectivity], step: 4 });
-    }
-    chips.push({
-      key: 'era',
-      label:
-        answers.era === 'recent' ? mf.questions.era.recent : mf.questions.era.allEras,
-      step: 5,
-    });
-    if (answers.sizeClasses.length > 0) {
-      chips.push({
-        key: 'sizeClasses',
-        label: answers.sizeClasses
-          .map((sz) => formatObjectiveSizeKey(sz, lang, { shortEn: true }))
-          .join(' / '),
-        step: 5,
-      });
+      chips.push({ key: 'connectivity', label: map[answers.connectivity], step: 6 });
     }
     if (answers.minPolling !== 'any') {
+      const map: Record<Exclude<PollingPref, 'any'>, string> = {
+        '8000': mf.questions.polling.hz8000,
+        '4000': mf.questions.polling.hz4000,
+        '1000': mf.questions.polling.hz1000,
+      };
+      chips.push({ key: 'polling', label: map[answers.minPolling], step: 7 });
+    }
+    if (answers.switchType !== 'any') {
       chips.push({
-        key: 'polling',
-        label: `${Number(answers.minPolling) / 1000}K+`,
-        step: 5,
+        key: 'switchType',
+        label:
+          answers.switchType === 'optical'
+            ? mf.questions.switchType.optical
+            : mf.questions.switchType.mechanical,
+        step: 8,
+      });
+    }
+    if (answers.buttonPref !== 'any') {
+      chips.push({
+        key: 'buttonPref',
+        label:
+          answers.buttonPref === 'standard_5'
+            ? mf.questions.buttonPref.standard5
+            : mf.questions.buttonPref.multi6plus,
+        step: 9,
       });
     }
     if (answers.shell !== 'any') {
       const map: Record<Exclude<ShellPref, 'any'>, string> = {
-        solid: mf.advancedOptions.shellSolid,
-        perforated: mf.advancedOptions.shellPerforated,
-        magnesium: mf.advancedOptions.shellMagnesium,
+        solid: mf.questions.shell.solid,
+        perforated: mf.questions.shell.perforated,
+        magnesium: mf.questions.shell.magnesium,
       };
-      chips.push({ key: 'shell', label: map[answers.shell], step: 5 });
-    }
-    if (answers.batteryPriority === 'long') {
-      chips.push({ key: 'battery', label: mf.advancedOptions.batteryLong, step: 5 });
+      chips.push({ key: 'shell', label: map[answers.shell], step: 10 });
     }
     if (answers.preferredBrands.length > 0) {
       chips.push({
@@ -751,102 +786,231 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
           answers.preferredBrands.length <= 2
             ? answers.preferredBrands.join(', ')
             : `${answers.preferredBrands[0]} +${answers.preferredBrands.length - 1}`,
-        step: 5,
+        step: LAST_STEP_INDEX,
       });
     }
+    if (answers.sizeClasses.length > 0) {
+      chips.push({
+        key: 'sizeClasses',
+        label: answers.sizeClasses
+          .map((sz) => formatObjectiveSizeKey(sz, lang, { shortEn: true }))
+          .join(' / '),
+        step: LAST_STEP_INDEX,
+      });
+    }
+    if (answers.era === 'all_eras') {
+      chips.push({ key: 'era', label: mf.questions.extra.eraAll, step: LAST_STEP_INDEX });
+    }
+    if (answers.supportPref === 'full_hid_only') {
+      chips.push({
+        key: 'supportPref',
+        label: mf.questions.extra.supportFullHidOnly,
+        step: LAST_STEP_INDEX,
+      });
+    }
+
     return chips;
   }, [answers, mf, lang]);
 
-  // Question definitions for steps 0..5
-  const currentQuestion = useMemo(() => {
+  // Single-select question definitions for Steps 1–11 (indices 0..10), instant click-to-advance
+  const currentSingleQuestion = useMemo(() => {
+    const advance = () => setStepIndex((prev) => Math.min(LAST_STEP_INDEX, prev + 1));
+
     switch (stepIndex) {
       case 0:
         return {
-          id: 'grip',
-          title: mf.questions.grip.title,
-          desc: mf.questions.grip.desc,
-          value: answers.grip,
+          id: 'useCase',
+          title: mf.questions.useCase.title,
+          hint: null as string | null,
+          value: answers.useCase,
           options: [
-            { value: 'palm' as GripStyle, label: mf.questions.grip.palm, desc: mf.questions.grip.palmDesc },
-            { value: 'claw' as GripStyle, label: mf.questions.grip.claw, desc: mf.questions.grip.clawDesc },
-            { value: 'fingertip' as GripStyle, label: mf.questions.grip.fingertip, desc: mf.questions.grip.fingertipDesc },
-            { value: 'any' as GripStyle, label: mf.questions.grip.any, desc: mf.questions.grip.anyDesc },
+            { value: 'fps_competitive' as UseCasePref, label: mf.questions.useCase.fpsCompetitive },
+            { value: 'all_round' as UseCasePref, label: mf.questions.useCase.allRound },
+            { value: 'mmo_work' as UseCasePref, label: mf.questions.useCase.mmoWork },
+            { value: 'office_portable' as UseCasePref, label: mf.questions.useCase.officePortable },
+            { value: 'any' as UseCasePref, label: mf.questions.useCase.any },
           ],
-          onSelect: (val: string) =>
-            setAnswers((prev) => ({ ...prev, grip: val as GripStyle })),
+          onSelect: (val: string) => {
+            setAnswers((prev) => ({ ...prev, useCase: val as UseCasePref }));
+            advance();
+          },
         };
       case 1:
         return {
-          id: 'handSize',
-          title: mf.questions.handSize.title,
-          desc: mf.questions.handSize.desc,
-          value: answers.handSize,
+          id: 'performanceTier',
+          title: mf.questions.performanceTier.title,
+          hint: null as string | null,
+          value: answers.performanceTier,
           options: [
-            { value: 'small' as HandSize, label: mf.questions.handSize.small, desc: mf.questions.handSize.smallDesc },
-            { value: 'medium' as HandSize, label: mf.questions.handSize.medium, desc: mf.questions.handSize.mediumDesc },
-            { value: 'large' as HandSize, label: mf.questions.handSize.large, desc: mf.questions.handSize.largeDesc },
-            { value: 'any' as HandSize, label: mf.questions.handSize.any, desc: mf.questions.handSize.anyDesc },
+            { value: 'flagship' as PerformanceTierPref, label: mf.questions.performanceTier.flagship },
+            { value: 'high_end' as PerformanceTierPref, label: mf.questions.performanceTier.highEnd },
+            { value: 'any' as PerformanceTierPref, label: mf.questions.performanceTier.any },
           ],
-          onSelect: (val: string) =>
-            setAnswers((prev) => ({ ...prev, handSize: val as HandSize })),
+          onSelect: (val: string) => {
+            setAnswers((prev) => ({ ...prev, performanceTier: val as PerformanceTierPref }));
+            advance();
+          },
         };
       case 2:
         return {
-          id: 'shape',
-          title: mf.questions.shape.title,
-          desc: mf.questions.shape.desc,
-          value: answers.shape,
+          id: 'grip',
+          title: mf.questions.grip.title,
+          hint: null as string | null,
+          value: answers.grip,
           options: [
-            { value: 'symmetrical' as ShapePref, label: mf.questions.shape.symmetrical, desc: mf.questions.shape.symmetricalDesc },
-            { value: 'ergonomic' as ShapePref, label: mf.questions.shape.ergonomic, desc: mf.questions.shape.ergonomicDesc },
-            { value: 'any' as ShapePref, label: mf.questions.shape.any, desc: mf.questions.shape.anyDesc },
+            { value: 'palm' as GripStyle, label: mf.questions.grip.palm },
+            { value: 'claw' as GripStyle, label: mf.questions.grip.claw },
+            { value: 'fingertip' as GripStyle, label: mf.questions.grip.fingertip },
+            { value: 'any' as GripStyle, label: mf.questions.grip.any },
           ],
-          onSelect: (val: string) =>
-            setAnswers((prev) => ({ ...prev, shape: val as ShapePref })),
+          onSelect: (val: string) => {
+            setAnswers((prev) => ({ ...prev, grip: val as GripStyle }));
+            advance();
+          },
         };
       case 3:
         return {
-          id: 'weight',
-          title: mf.questions.weight.title,
-          desc: mf.questions.weight.desc,
-          value: answers.weight,
+          id: 'handSize',
+          title: mf.questions.handSize.title,
+          hint: mf.questions.handSize.measureHint,
+          value: answers.handSize,
           options: [
-            { value: 'ultralight' as WeightPref, label: mf.questions.weight.ultralight, desc: mf.questions.weight.ultralightDesc },
-            { value: 'light' as WeightPref, label: mf.questions.weight.light, desc: mf.questions.weight.lightDesc },
-            { value: 'standard' as WeightPref, label: mf.questions.weight.standard, desc: mf.questions.weight.standardDesc },
-            { value: 'any' as WeightPref, label: mf.questions.weight.any, desc: mf.questions.weight.anyDesc },
+            { value: 'small' as HandSize, label: mf.questions.handSize.small },
+            { value: 'medium' as HandSize, label: mf.questions.handSize.medium },
+            { value: 'large' as HandSize, label: mf.questions.handSize.large },
+            { value: 'any' as HandSize, label: mf.questions.handSize.any },
           ],
-          onSelect: (val: string) =>
-            setAnswers((prev) => ({ ...prev, weight: val as WeightPref })),
+          onSelect: (val: string) => {
+            setAnswers((prev) => ({ ...prev, handSize: val as HandSize }));
+            advance();
+          },
         };
       case 4:
         return {
+          id: 'shape',
+          title: mf.questions.shape.title,
+          hint: null as string | null,
+          value: answers.shape,
+          options: [
+            { value: 'symmetrical' as ShapePref, label: mf.questions.shape.symmetrical },
+            { value: 'ergonomic' as ShapePref, label: mf.questions.shape.ergonomic },
+            { value: 'any' as ShapePref, label: mf.questions.shape.any },
+          ],
+          onSelect: (val: string) => {
+            setAnswers((prev) => ({ ...prev, shape: val as ShapePref }));
+            advance();
+          },
+        };
+      case 5:
+        return {
+          id: 'weight',
+          title: mf.questions.weight.title,
+          hint: null as string | null,
+          value: answers.weight,
+          options: [
+            { value: 'ultralight' as WeightPref, label: mf.questions.weight.ultralight },
+            { value: 'light' as WeightPref, label: mf.questions.weight.light },
+            { value: 'medium' as WeightPref, label: mf.questions.weight.medium },
+            { value: 'heavy' as WeightPref, label: mf.questions.weight.heavy },
+            { value: 'any' as WeightPref, label: mf.questions.weight.any },
+          ],
+          onSelect: (val: string) => {
+            setAnswers((prev) => ({ ...prev, weight: val as WeightPref }));
+            advance();
+          },
+        };
+      case 6:
+        return {
           id: 'connectivity',
           title: mf.questions.connectivity.title,
-          desc: mf.questions.connectivity.desc,
+          hint: null as string | null,
           value: answers.connectivity,
           options: [
-            { value: 'wireless_24g' as ConnectivityPref, label: mf.questions.connectivity.wireless24g, desc: mf.questions.connectivity.wireless24gDesc },
-            { value: 'bluetooth_needed' as ConnectivityPref, label: mf.questions.connectivity.bluetoothNeeded, desc: mf.questions.connectivity.bluetoothNeededDesc },
-            { value: 'wired_ok' as ConnectivityPref, label: mf.questions.connectivity.wiredOk, desc: mf.questions.connectivity.wiredOkDesc },
-            { value: 'any' as ConnectivityPref, label: mf.questions.connectivity.any, desc: mf.questions.connectivity.anyDesc },
+            { value: 'wireless_24g' as ConnectivityPref, label: mf.questions.connectivity.wireless24g },
+            {
+              value: 'wireless_long_battery' as ConnectivityPref,
+              label: mf.questions.connectivity.wirelessLongBattery,
+            },
+            {
+              value: 'bluetooth_needed' as ConnectivityPref,
+              label: mf.questions.connectivity.bluetoothNeeded,
+            },
+            { value: 'wired_ok' as ConnectivityPref, label: mf.questions.connectivity.wiredOk },
+            { value: 'any' as ConnectivityPref, label: mf.questions.connectivity.any },
           ],
-          onSelect: (val: string) =>
-            setAnswers((prev) => ({ ...prev, connectivity: val as ConnectivityPref })),
+          onSelect: (val: string) => {
+            setAnswers((prev) => ({ ...prev, connectivity: val as ConnectivityPref }));
+            advance();
+          },
+        };
+      case 7:
+        return {
+          id: 'polling',
+          title: mf.questions.polling.title,
+          hint: null as string | null,
+          value: answers.minPolling,
+          options: [
+            { value: '8000' as PollingPref, label: mf.questions.polling.hz8000 },
+            { value: '4000' as PollingPref, label: mf.questions.polling.hz4000 },
+            { value: '1000' as PollingPref, label: mf.questions.polling.hz1000 },
+            { value: 'any' as PollingPref, label: mf.questions.polling.any },
+          ],
+          onSelect: (val: string) => {
+            setAnswers((prev) => ({ ...prev, minPolling: val as PollingPref }));
+            advance();
+          },
+        };
+      case 8:
+        return {
+          id: 'switchType',
+          title: mf.questions.switchType.title,
+          hint: null as string | null,
+          value: answers.switchType,
+          options: [
+            { value: 'optical' as SwitchTypePref, label: mf.questions.switchType.optical },
+            { value: 'mechanical' as SwitchTypePref, label: mf.questions.switchType.mechanical },
+            { value: 'any' as SwitchTypePref, label: mf.questions.switchType.any },
+          ],
+          onSelect: (val: string) => {
+            setAnswers((prev) => ({ ...prev, switchType: val as SwitchTypePref }));
+            advance();
+          },
+        };
+      case 9:
+        return {
+          id: 'buttonPref',
+          title: mf.questions.buttonPref.title,
+          hint: null as string | null,
+          value: answers.buttonPref,
+          options: [
+            { value: 'standard_5' as ButtonPref, label: mf.questions.buttonPref.standard5 },
+            { value: 'multi_6plus' as ButtonPref, label: mf.questions.buttonPref.multi6plus },
+            { value: 'any' as ButtonPref, label: mf.questions.buttonPref.any },
+          ],
+          onSelect: (val: string) => {
+            setAnswers((prev) => ({ ...prev, buttonPref: val as ButtonPref }));
+            advance();
+          },
+        };
+      case 10:
+        return {
+          id: 'shell',
+          title: mf.questions.shell.title,
+          hint: null as string | null,
+          value: answers.shell,
+          options: [
+            { value: 'solid' as ShellPref, label: mf.questions.shell.solid },
+            { value: 'perforated' as ShellPref, label: mf.questions.shell.perforated },
+            { value: 'magnesium' as ShellPref, label: mf.questions.shell.magnesium },
+            { value: 'any' as ShellPref, label: mf.questions.shell.any },
+          ],
+          onSelect: (val: string) => {
+            setAnswers((prev) => ({ ...prev, shell: val as ShellPref }));
+            advance();
+          },
         };
       default:
-        return {
-          id: 'era',
-          title: mf.questions.era.title,
-          desc: mf.questions.era.desc,
-          value: answers.era,
-          options: [
-            { value: 'recent' as EraPref, label: mf.questions.era.recent, desc: mf.questions.era.recentDesc },
-            { value: 'all_eras' as EraPref, label: mf.questions.era.allEras, desc: mf.questions.era.allErasDesc },
-          ],
-          onSelect: (val: string) =>
-            setAnswers((prev) => ({ ...prev, era: val as EraPref })),
-        };
+        return null;
     }
   }, [stepIndex, answers, mf]);
 
@@ -989,31 +1153,36 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
               </button>
             </div>
           ) : phase === 'questions' ? (
-            /* ========================= QUESTIONNAIRE PHASE ========================= */
-            <div data-testid="finder-questions-phase" className="max-w-[960px] mx-auto space-y-5">
-              {/* Step Progress Bar & Direct Jump Bar */}
+            /* ========================= 12-STEP QUESTIONNAIRE PHASE ========================= */
+            <div data-testid="finder-questions-phase" className="max-w-[820px] mx-auto space-y-5">
+              {/* 12-Step Progress Bar + Real-time Match Count + Skip to Results */}
               <div className="border border-white/[0.08] bg-[#141417] p-4 sm:p-5 space-y-3">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="font-mono text-xs font-semibold tracking-[0.12em] text-[#FF5500] tabular-nums">
                     {mf.stepCounter(stepIndex + 1, TOTAL_BASIC_STEPS)}
                   </span>
 
-                  <div className="flex items-center gap-3">
-                    {(hasCompletedOnce || stepIndex > 0) && (
-                      <button
-                        type="button"
-                        data-testid="finder-skip-to-results"
-                        onClick={() => handleEnterResults()}
-                        className="text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] underline decoration-[#FF5500]/60 underline-offset-4 transition-colors cursor-pointer"
-                      >
-                        {mf.skipToResults}
-                      </button>
-                    )}
+                  <div className="flex items-center gap-4">
+                    <span
+                      data-testid="finder-live-match-count"
+                      className="font-mono text-xs font-semibold tabular-nums text-[#E4E4E7]"
+                    >
+                      {mf.matchingCount(evaluation.strictMatchCount)}
+                    </span>
+
+                    <button
+                      type="button"
+                      data-testid="finder-skip-to-results"
+                      onClick={() => handleEnterResults()}
+                      className="text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] underline decoration-[#FF5500]/65 underline-offset-4 transition-colors cursor-pointer"
+                    >
+                      {mf.skipToResults}
+                    </button>
                   </div>
                 </div>
 
-                {/* Clickable 6-Segment Progress Track */}
-                <div className="grid grid-cols-6 gap-1.5">
+                {/* Clickable 12-Segment Progress Track */}
+                <div className="grid grid-cols-12 gap-1">
                   {Array.from({ length: TOTAL_BASIC_STEPS }).map((_, idx) => {
                     const isCurrent = idx === stepIndex;
                     const isCompleted = idx < stepIndex;
@@ -1027,7 +1196,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           isCurrent
                             ? 'bg-[#FF5500]'
                             : isCompleted
-                              ? 'bg-[#FF5500]/45 hover:bg-[#FF5500]/70'
+                              ? 'bg-[#FF5500]/45 hover:bg-[#FF5500]/75'
                               : 'bg-white/[0.1] hover:bg-white/20'
                         }`}
                       />
@@ -1041,158 +1210,153 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
                 <div className="p-6 sm:p-8">
                   <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                      key={currentQuestion.id}
-                      initial={{ opacity: 0, x: 10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -10 }}
-                      transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                      className="space-y-6"
-                    >
-                      <div className="space-y-1.5">
-                        <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6]">
-                          {currentQuestion.title}
-                        </h2>
-                        <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
-                          {currentQuestion.desc}
-                        </p>
-                      </div>
-
-                      <div
-                        className={`grid grid-cols-1 ${
-                          currentQuestion.options.length === 2
-                            ? 'sm:grid-cols-2'
-                            : 'sm:grid-cols-2'
-                        } gap-3`}
+                    {currentSingleQuestion ? (
+                      /* Steps 1–11: Title + Single-Line Options (Click to Immediately Advance) */
+                      <motion.div
+                        key={currentSingleQuestion.id}
+                        initial={{ opacity: 0, x: 10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -10 }}
+                        transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                        className="space-y-5"
                       >
-                        {currentQuestion.options.map((opt) => {
-                          const selected = currentQuestion.value === opt.value;
-                          return (
-                            <button
-                              key={opt.value}
-                              type="button"
-                              data-testid={`finder-opt-${currentQuestion.id}-${opt.value}`}
-                              aria-pressed={selected}
-                              onClick={() => currentQuestion.onSelect(opt.value)}
-                              className={`group text-left p-4 sm:p-5 border transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                                selected
-                                  ? 'border-[#FF5500] bg-[#FF5500]/[0.11]'
-                                  : 'border-white/[0.09] bg-[#0E0E11] hover:border-white/25 hover:bg-[#111114]'
-                              }`}
+                        <div>
+                          <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6]">
+                            {currentSingleQuestion.title}
+                          </h2>
+                          {currentSingleQuestion.hint && (
+                            <p
+                              data-testid="finder-handsize-measure-hint"
+                              className="mt-1.5 font-mono text-xs text-[#A1A1AA]"
                             >
-                              <div className="flex items-start justify-between gap-3">
+                              {currentSingleQuestion.hint}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {currentSingleQuestion.options.map((opt) => {
+                            const selected = currentSingleQuestion.value === opt.value;
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                data-testid={`finder-opt-${currentSingleQuestion.id}-${opt.value}`}
+                                aria-pressed={selected}
+                                onClick={() => currentSingleQuestion.onSelect(opt.value)}
+                                className={`group text-left px-4 py-3.5 border flex items-center justify-between gap-3 transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                  selected
+                                    ? 'border-[#FF5500] bg-[#FF5500]/[0.12]'
+                                    : 'border-white/[0.09] bg-[#0E0E11] hover:border-[#FF5500]/55 hover:bg-[#121216]'
+                                }`}
+                              >
                                 <span
-                                  className={`text-sm font-semibold leading-snug ${
-                                    selected ? 'text-[#FF5500]' : 'text-[#F4F4F6] group-hover:text-white'
+                                  className={`text-sm font-medium leading-snug ${
+                                    selected
+                                      ? 'text-[#FF5500] font-semibold'
+                                      : 'text-[#F4F4F6] group-hover:text-white'
                                   }`}
                                 >
                                   {opt.label}
                                 </span>
                                 <span
-                                  className={`mt-0.5 w-4 h-4 border flex items-center justify-center shrink-0 transition-colors ${
+                                  className={`w-4 h-4 border flex items-center justify-center shrink-0 transition-colors ${
                                     selected
                                       ? 'border-[#FF5500] bg-[#FF5500] text-[#0B0B0D]'
-                                      : 'border-white/20 bg-transparent'
+                                      : 'border-white/20 bg-transparent group-hover:border-white/40'
                                   }`}
                                 >
                                   {selected && <Check className="w-3 h-3" strokeWidth={2.5} />}
                                 </span>
-                              </div>
-                              <p className="mt-2 text-xs text-[#9A9AA4] leading-relaxed">
-                                {opt.desc}
-                              </p>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </motion.div>
-                  </AnimatePresence>
-
-                  {/* Step Navigation Footer */}
-                  <div className="mt-7 pt-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      data-testid="finder-prev-step"
-                      disabled={stepIndex === 0}
-                      onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 border border-white/[0.12] hover:border-white/30 text-xs font-medium text-[#D4D4D8] hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
-                      <span>{mf.prevStep}</span>
-                    </button>
-
-                    {stepIndex < TOTAL_BASIC_STEPS - 1 ? (
-                      <button
-                        type="button"
-                        data-testid="finder-next-step"
-                        onClick={() => setStepIndex((i) => Math.min(TOTAL_BASIC_STEPS - 1, i + 1))}
-                        className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs sm:text-[13px] font-semibold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
-                      >
-                        <span>{mf.nextStep}</span>
-                        <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
-                      </button>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </motion.div>
                     ) : (
-                      <button
-                        type="button"
-                        data-testid="finder-show-results"
-                        onClick={() => handleEnterResults()}
-                        className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs sm:text-[13px] font-semibold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+                      /* Step 12 (Optional): Compact Chip Groups + Confirm Button */
+                      <motion.div
+                        key="step-12-extra"
+                        data-testid="finder-step-12"
+                        initial={{ opacity: 0, x: 10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -10 }}
+                        transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                        className="space-y-6"
                       >
-                        <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
-                        <span>{mf.showResults}</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
+                        <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6]">
+                          {mf.questions.extra.title}
+                        </h2>
 
-              {/* Stage 2: Collapsible Advanced Refinement Panel */}
-              <div className="border border-white/[0.08] bg-[#141417]">
-                <button
-                  type="button"
-                  data-testid="finder-advanced-toggle"
-                  aria-expanded={advancedOpen}
-                  onClick={() => setAdvancedOpen((o) => !o)}
-                  className="w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-white/[0.02] transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <SlidersHorizontal
-                      className="w-4 h-4 text-[#FF5500] shrink-0"
-                      strokeWidth={1.75}
-                    />
-                    <span className="text-xs sm:text-[13px] font-semibold text-[#F4F4F6]">
-                      {mf.advancedToggle}
-                    </span>
-                    {activeAdvancedCount > 0 && (
-                      <span className="px-2 py-0.5 bg-[#FF5500]/15 border border-[#FF5500]/45 font-mono text-[10px] font-semibold text-[#FF5500]">
-                        {mf.advancedActiveCount(activeAdvancedCount)}
-                      </span>
-                    )}
-                  </div>
-                  {advancedOpen ? (
-                    <ChevronUp className="w-4 h-4 text-[#8E8E96] shrink-0" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-[#8E8E96] shrink-0" />
-                  )}
-                </button>
+                        {/* 1. Preferred Brands (Multi-select) */}
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A1A1AA]">
+                              {mf.questions.extra.brandsLabel}
+                            </span>
+                            {answers.preferredBrands.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setAnswers((prev) => ({ ...prev, preferredBrands: [] }))
+                                }
+                                className="text-[11px] text-[#FF5500] hover:underline cursor-pointer"
+                              >
+                                {mf.questions.extra.brandsClear} ({answers.preferredBrands.length})
+                              </button>
+                            )}
+                          </div>
 
-                <AnimatePresence initial={false}>
-                  {advancedOpen && (
-                    <motion.div
-                      key="advanced-panel-body"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                      className="overflow-hidden border-t border-white/[0.08]"
-                    >
-                      <div className="p-5 sm:p-6 space-y-6">
-                        <p className="text-xs text-[#8E8E96]">{mf.advancedHint}</p>
+                          <div className="relative max-w-xs">
+                            <Search
+                              className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                              strokeWidth={1.75}
+                            />
+                            <input
+                              type="text"
+                              value={brandSearch}
+                              onChange={(e) => setBrandSearch(e.target.value)}
+                              placeholder={mf.questions.extra.brandsSearchPlaceholder}
+                              className="w-full h-8 pl-8 pr-3 bg-[#0E0E11] border border-white/[0.1] focus:border-[#FF5500] text-xs text-[#F4F4F6] placeholder:text-[#71717A] focus:outline-none"
+                            />
+                          </div>
 
-                        {/* 1. Objective Size Class (XS / S / M / L) */}
+                          <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto subtle-scrollbar pr-1">
+                            {filteredBrandsForStep12.map(({ brand, count }) => {
+                              const active = answers.preferredBrands.includes(brand);
+                              return (
+                                <button
+                                  key={brand}
+                                  type="button"
+                                  aria-pressed={active}
+                                  onClick={() =>
+                                    setAnswers((prev) => ({
+                                      ...prev,
+                                      preferredBrands: active
+                                        ? prev.preferredBrands.filter((b) => b !== brand)
+                                        : [...prev.preferredBrands, brand],
+                                    }))
+                                  }
+                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border transition-colors cursor-pointer ${
+                                    active
+                                      ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
+                                      : 'border-white/[0.08] bg-[#0E0E11] text-[#D4D4D8] hover:border-white/25'
+                                  }`}
+                                >
+                                  <span>{brand}</span>
+                                  <span className="font-mono text-[10px] opacity-55 tabular-nums">
+                                    {count}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {/* 2. Objective Size Classes (XS / S / M / L) */}
                         <div className="space-y-2.5">
                           <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A1A1AA]">
-                            {mf.advancedSizeLabel}
+                            {mf.questions.extra.sizeLabel}
                           </div>
                           <div className="flex flex-wrap gap-2">
                             {(
@@ -1233,65 +1397,27 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
                         </div>
 
-                        {/* 2. Max Polling Rate */}
-                        <div className="space-y-2.5">
-                          <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A1A1AA]">
-                            {mf.advancedPollingLabel}
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            {(
-                              [
-                                { value: 'any' as PollingPref, label: mf.advancedOptions.pollingAny },
-                                { value: '8000' as PollingPref, label: mf.advancedOptions.polling8k },
-                                { value: '4000' as PollingPref, label: mf.advancedOptions.polling4k },
-                                { value: '1000' as PollingPref, label: mf.advancedOptions.polling1k },
-                              ]
-                            ).map((opt) => {
-                              const active = answers.minPolling === opt.value;
-                              return (
-                                <button
-                                  key={opt.value}
-                                  type="button"
-                                  aria-pressed={active}
-                                  onClick={() =>
-                                    setAnswers((prev) => ({ ...prev, minPolling: opt.value }))
-                                  }
-                                  className={`px-3 py-1.5 text-xs font-mono border transition-colors cursor-pointer ${
-                                    active
-                                      ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
-                                      : 'border-white/[0.1] bg-[#0E0E11] text-[#D4D4D8] hover:border-white/25'
-                                  }`}
-                                >
-                                  {opt.label}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* 3. Shell Material & 4. Battery Priority */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {/* 3. Release Era & 4. MOUSE DECK Support Mode */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                           <div className="space-y-2.5">
                             <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A1A1AA]">
-                              {mf.advancedShellLabel}
+                              {mf.questions.extra.eraLabel}
                             </div>
                             <div className="flex flex-wrap gap-2">
                               {(
                                 [
-                                  { value: 'any' as ShellPref, label: mf.advancedOptions.shellAny },
-                                  { value: 'solid' as ShellPref, label: mf.advancedOptions.shellSolid },
-                                  { value: 'perforated' as ShellPref, label: mf.advancedOptions.shellPerforated },
-                                  { value: 'magnesium' as ShellPref, label: mf.advancedOptions.shellMagnesium },
+                                  { value: 'recent' as EraPref, label: mf.questions.extra.eraRecent },
+                                  { value: 'all_eras' as EraPref, label: mf.questions.extra.eraAll },
                                 ]
                               ).map((opt) => {
-                                const active = answers.shell === opt.value;
+                                const active = answers.era === opt.value;
                                 return (
                                   <button
                                     key={opt.value}
                                     type="button"
                                     aria-pressed={active}
                                     onClick={() =>
-                                      setAnswers((prev) => ({ ...prev, shell: opt.value }))
+                                      setAnswers((prev) => ({ ...prev, era: opt.value }))
                                     }
                                     className={`px-3 py-1.5 text-xs border transition-colors cursor-pointer ${
                                       active
@@ -1308,26 +1434,26 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
 
                           <div className="space-y-2.5">
                             <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A1A1AA]">
-                              {mf.advancedBatteryLabel}
+                              {mf.questions.extra.supportLabel}
                             </div>
                             <div className="flex flex-wrap gap-2">
                               {(
                                 [
-                                  { value: 'any' as BatteryPref, label: mf.advancedOptions.batteryAny },
-                                  { value: 'long' as BatteryPref, label: mf.advancedOptions.batteryLong },
+                                  { value: 'all' as SupportPref, label: mf.questions.extra.supportAll },
+                                  {
+                                    value: 'full_hid_only' as SupportPref,
+                                    label: mf.questions.extra.supportFullHidOnly,
+                                  },
                                 ]
                               ).map((opt) => {
-                                const active = answers.batteryPriority === opt.value;
+                                const active = answers.supportPref === opt.value;
                                 return (
                                   <button
                                     key={opt.value}
                                     type="button"
                                     aria-pressed={active}
                                     onClick={() =>
-                                      setAnswers((prev) => ({
-                                        ...prev,
-                                        batteryPriority: opt.value,
-                                      }))
+                                      setAnswers((prev) => ({ ...prev, supportPref: opt.value }))
                                     }
                                     className={`px-3 py-1.5 text-xs border transition-colors cursor-pointer ${
                                       active
@@ -1342,75 +1468,36 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                             </div>
                           </div>
                         </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
 
-                        {/* 5. Preferred Brands (Multi-select) */}
-                        <div className="space-y-2.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A1A1AA]">
-                              {mf.advancedBrandsLabel}
-                            </div>
-                            {answers.preferredBrands.length > 0 && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setAnswers((prev) => ({ ...prev, preferredBrands: [] }))
-                                }
-                                className="text-[11px] text-[#FF5500] hover:underline cursor-pointer"
-                              >
-                                {mf.advancedBrandsClear} ({answers.preferredBrands.length})
-                              </button>
-                            )}
-                          </div>
+                  {/* Compact Footer Navigation */}
+                  <div className="mt-7 pt-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      data-testid="finder-prev-step"
+                      disabled={stepIndex === 0}
+                      onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+                      className="inline-flex items-center gap-2 px-4 py-2 border border-white/[0.12] hover:border-white/30 text-xs font-medium text-[#D4D4D8] hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
+                      <span>{mf.prevStep}</span>
+                    </button>
 
-                          <div className="relative max-w-xs">
-                            <Search
-                              className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                              strokeWidth={1.75}
-                            />
-                            <input
-                              type="text"
-                              value={brandSearch}
-                              onChange={(e) => setBrandSearch(e.target.value)}
-                              placeholder={mf.advancedBrandsSearchPlaceholder}
-                              className="w-full h-8 pl-8 pr-3 bg-[#0E0E11] border border-white/[0.1] focus:border-[#FF5500] text-xs text-[#F4F4F6] placeholder:text-[#71717A] focus:outline-none"
-                            />
-                          </div>
-
-                          <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto subtle-scrollbar pr-1">
-                            {filteredBrandsForAdvanced.map(({ brand, count }) => {
-                              const active = answers.preferredBrands.includes(brand);
-                              return (
-                                <button
-                                  key={brand}
-                                  type="button"
-                                  aria-pressed={active}
-                                  onClick={() =>
-                                    setAnswers((prev) => ({
-                                      ...prev,
-                                      preferredBrands: active
-                                        ? prev.preferredBrands.filter((b) => b !== brand)
-                                        : [...prev.preferredBrands, brand],
-                                    }))
-                                  }
-                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border transition-colors cursor-pointer ${
-                                    active
-                                      ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
-                                      : 'border-white/[0.08] bg-[#0E0E11] text-[#D4D4D8] hover:border-white/25'
-                                  }`}
-                                >
-                                  <span>{brand}</span>
-                                  <span className="font-mono text-[10px] opacity-55 tabular-nums">
-                                    {count}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                    {stepIndex === LAST_STEP_INDEX && (
+                      <button
+                        type="button"
+                        data-testid="finder-show-results"
+                        onClick={() => handleEnterResults()}
+                        className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs sm:text-[13px] font-semibold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
+                        <span>{mf.showResults}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
           ) : (
@@ -1457,7 +1544,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                     </button>
                   </div>
 
-                  {/* Page Indicator & Mandatory Actions (Top Shortcut) */}
+                  {/* Page Indicator & Mandatory Actions */}
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-[11px] tabular-nums text-[#8E8E96] mr-1">
                       {mf.results.pageIndicator(safePage + 1, totalPages)}
@@ -1492,22 +1579,24 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                   </div>
                 </div>
 
-                {/* Active Criteria Quick-Jump Strip */}
-                <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-1.5">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#71717A] mr-1">
-                    {mf.results.quickSummaryLabel}:
-                  </span>
-                  {activeSummaryChips.map((chip) => (
-                    <button
-                      key={chip.key}
-                      type="button"
-                      onClick={() => handleEditConditions(chip.step)}
-                      className="px-2 py-0.5 border border-white/[0.09] hover:border-[#FF5500]/60 bg-[#0E0E11] text-[11px] text-[#D4D4D8] hover:text-[#FF5500] transition-colors cursor-pointer"
-                    >
-                      {chip.label}
-                    </button>
-                  ))}
-                </div>
+                {/* Active Criteria Quick-Jump Strip (Click any chip to edit that exact step) */}
+                {activeSummaryChips.length > 0 && (
+                  <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-1.5">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#71717A] mr-1">
+                      {mf.results.quickSummaryLabel}:
+                    </span>
+                    {activeSummaryChips.map((chip) => (
+                      <button
+                        key={chip.key}
+                        type="button"
+                        onClick={() => handleEditConditions(chip.step)}
+                        className="px-2 py-0.5 border border-white/[0.09] hover:border-[#FF5500]/60 bg-[#0E0E11] text-[11px] text-[#D4D4D8] hover:text-[#FF5500] transition-colors cursor-pointer"
+                      >
+                        {chip.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Zero-Result Graceful Fallback Notice */}
@@ -1555,7 +1644,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                   <div className="grid grid-cols-1 lg:grid-cols-12">
                     {/* Left Visual Stage */}
                     <div className="lg:col-span-5 relative bg-[#0D0D10] border-b lg:border-b-0 lg:border-r border-white/[0.08] p-6 sm:p-8 flex flex-col items-center justify-center min-h-[340px] sm:min-h-[400px]">
-                      {/* Subtle 1cm engineering grid background */}
                       <div
                         className="pointer-events-none absolute inset-0 opacity-[0.06]"
                         style={{
@@ -1822,7 +1910,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           data-testid="finder-overlay-stage"
                           className="relative w-full max-w-[430px] aspect-square bg-[#0D0D10] border border-white/[0.1] overflow-hidden select-none"
                         >
-                          {/* Architectural 10mm (32px) & 5mm (16px) Engineering Grid in 512x512 viewBox */}
                           <svg
                             viewBox="0 0 512 512"
                             className="pointer-events-none absolute inset-0 w-full h-full"
@@ -1859,7 +1946,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                             </defs>
                             <rect width="512" height="512" fill="url(#finder-grid-10mm)" />
 
-                            {/* Vertical Centerline */}
                             <line
                               x1="256"
                               y1="0"
@@ -1870,7 +1956,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                               strokeDasharray="4 4"
                             />
 
-                            {/* Active Horizontal Alignment Datum Line */}
                             <line
                               x1="0"
                               y1={alignmentDatumY}
@@ -1934,7 +2019,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                             );
                           })}
 
-                          {/* Bottom-Left 10 mm Scale Bar Indicator */}
                           <div className="pointer-events-none absolute bottom-3 left-3 z-30 flex items-center gap-2 bg-[#0B0B0D]/85 border border-white/[0.1] px-2.5 py-1">
                             <span
                               className="inline-block h-[2px] bg-[#FF5500]"
@@ -1992,7 +2076,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                         : 'border-white/[0.09] bg-[#0E0E11]'
                                     }`}
                                   >
-                                    {/* Slot Header */}
                                     <div className="flex items-start justify-between gap-2">
                                       <div className="flex items-start gap-2.5 min-w-0">
                                         <span
@@ -2220,7 +2303,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                     </div>
                   </div>
 
-                  {/* Multi-Candidate Side-by-Side Comparison Grid (Top 4 Candidates of Page) */}
+                  {/* Multi-Candidate Side-by-Side Comparison Grid */}
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
                     {pageCandidates.map((cand, idx) => {
                       const rank = safePage * CANDIDATES_PER_PAGE + idx + 1;
@@ -2493,7 +2576,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         </section>
       </main>
 
-      {/* Web-Only Footer (consistent with WebDevicesPage) */}
+      {/* Web-Only Footer */}
       {!isAppMode && (
         <footer className="w-full border-t border-white/[0.08] bg-[#0B0B0D] mt-auto">
           <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#71717A]">

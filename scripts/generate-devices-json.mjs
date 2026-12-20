@@ -219,6 +219,9 @@ const devices = files
     if (bmsCalibrationTier !== 'spec_baseline') {
       entry.bmsCalibrationTier = bmsCalibrationTier;
     }
+    if (typeof raw.supportLevel === 'string' && raw.supportLevel.trim() === 'detect_only') {
+      entry.supportLevel = 'detect_only';
+    }
 
     return entry;
   })

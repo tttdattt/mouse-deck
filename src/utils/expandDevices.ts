@@ -47,6 +47,7 @@ export interface SupportedDeviceItem {
   includedDongle?: string | null;
   releaseYear?: number | null;
   bmsCalibrationTier?: 'empirical' | 'spec_baseline' | string;
+  supportLevel?: string | null;
   variations?: ColorPresetItem[];
   editions?: DeviceEditionItem[];
   isEdition?: boolean;
@@ -441,6 +442,7 @@ export function catalogItemToSupportedDevice(
     includedDongle: trimOrNull(spec?.includedDongle),
     releaseYear: spec?.releaseYear ?? null,
     bmsCalibrationTier: spec?.bmsCalibrationTier ?? undefined,
+    supportLevel: trimOrNull(spec?.supportLevel),
     variations: resolvedVariations,
     editions: resolvedEditions,
   };

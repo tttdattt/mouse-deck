@@ -115,6 +115,7 @@ interface SupportedDeviceItem {
   batteryCapacityMah: number | null;
   officialMaxHours1000Hz?: number | null;
   bmsCalibrationTier: string;
+  supportLevel?: string | null;
 }
 
 interface SupportedDevicesResponse {

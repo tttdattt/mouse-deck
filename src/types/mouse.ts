@@ -231,6 +231,7 @@ export interface MouseSpec {
   wirelessReceiverLabel?: string;
   wiredLabel?: string;
   bmsCalibrationTier?: 'empirical' | 'spec_baseline';
+  supportLevel?: string;
   hoursByHz?: Record<string, number>;
   typicalFullChargeMinutes?: number;
   onboardMacroSlots?: number;
