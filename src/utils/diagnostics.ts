@@ -1,7 +1,15 @@
-import { APP_VERSION } from '../services/mouseApi';
+import {
+  APP_VERSION,
+  getHidDiagnosticSnapshot,
+  type HidDiagnosticEntry,
+  type HidDiagnosticSnapshot,
+} from '../services/mouseApi';
 import { DeviceSettings, MouseTelemetry } from '../types/mouse';
 
+export type { HidDiagnosticEntry, HidDiagnosticSnapshot };
+
 const ANONYMOUS_USER_ID_STORAGE_KEY = 'mouse_deck_anonymous_user_id_v1';
+export const DIAGNOSTICS_MAX_LENGTH = 4000;
 
 export function formatHexId(value: number | undefined): string {
   if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
@@ -45,13 +53,110 @@ export function resolveAnonymousUserId(settings?: DeviceSettings): string {
   }
 }
 
+export function formatHidDiagnosticEntry(entry: HidDiagnosticEntry): string {
+  const names = [entry.manufacturerString?.trim(), entry.productString?.trim()]
+    .filter((v): v is string => Boolean(v))
+    .join(' / ');
+  const nameSegment = names ? ` | ${names}` : '';
+
+  let specSegment = 'spec:unmatched';
+  if (entry.matchedSpecId) {
+    const details = [entry.supportLevel, entry.connectionMode].filter(Boolean).join(', ');
+    specSegment = details
+      ? `spec:${entry.matchedSpecId} (${details})`
+      : `spec:${entry.matchedSpecId}`;
+  } else if (entry.connectionMode) {
+    specSegment = `spec:unmatched (${entry.connectionMode})`;
+  }
+
+  return `- ${entry.vid}:${entry.pid} | UP:${entry.usagePage} U:${entry.usage} IF:${entry.interfaceNumber} | ${entry.busType}${nameSegment} | ${specSegment}`;
+}
+
+export function formatHidDiagnosticSnapshot(
+  snapshot?: HidDiagnosticSnapshot | null,
+  maxLength?: number
+): string {
+  if (!snapshot) {
+    return '';
+  }
+
+  const header = `HID Snapshot (v${snapshot.schemaVersion}, ${snapshot.os}/${snapshot.arch}, mouse_if: ${snapshot.mouseInterfaceCount}/${snapshot.totalHidInterfaces}):`;
+  const entries = Array.isArray(snapshot.entries) ? snapshot.entries : [];
+
+  if (entries.length === 0) {
+    const emptyText = `${header}\n- (no mouse-relevant HID interfaces detected)`;
+    return typeof maxLength === 'number' && maxLength > 0 && emptyText.length > maxLength
+      ? emptyText.slice(0, maxLength)
+      : emptyText;
+  }
+
+  const lines: string[] = [header];
+  let currentLength = header.length;
+
+  for (let i = 0; i < entries.length; i++) {
+    const line = formatHidDiagnosticEntry(entries[i]);
+    const remainingAfter = entries.length - i - 1;
+    const truncationReserve =
+      remainingAfter > 0 ? `\n- ... (+${remainingAfter + 1} more interfaces truncated)`.length : 0;
+
+    if (
+      typeof maxLength === 'number' &&
+      maxLength > 0 &&
+      currentLength + 1 + line.length + (remainingAfter > 0 ? truncationReserve : 0) > maxLength
+    ) {
+      const skipped = entries.length - i;
+      const notice = `- ... (+${skipped} more interfaces truncated)`;
+      if (currentLength + 1 + notice.length <= maxLength) {
+        lines.push(notice);
+      }
+      break;
+    }
+
+    lines.push(line);
+    currentLength += 1 + line.length;
+  }
+
+  const output = lines.join('\n');
+  if (typeof maxLength === 'number' && maxLength > 0 && output.length > maxLength) {
+    return output.slice(0, maxLength);
+  }
+  return output;
+}
+
 export function buildAppDiagnostics(
   telemetry: MouseTelemetry,
-  settings?: DeviceSettings
+  settings?: DeviceSettings,
+  hidSnapshot?: HidDiagnosticSnapshot | null
 ): string {
   const userId = resolveAnonymousUserId(settings);
   const deviceName = telemetry.deviceName?.trim() || 'Unknown';
   const kind = telemetry.deviceKind ?? 'unknown';
   const mode = telemetry.connectionMode || 'Unknown';
-  return `MOUSE DECK Diagnostics | App: ${APP_VERSION} | User ID: ${userId} | Device: ${deviceName} | Kind: ${kind} | Mode: ${mode} | VID: ${formatHexId(telemetry.vid)} | PID: ${formatHexId(telemetry.pid)}`;
+  const baseLine = `MOUSE DECK Diagnostics | App: ${APP_VERSION} | User ID: ${userId} | Device: ${deviceName} | Kind: ${kind} | Mode: ${mode} | VID: ${formatHexId(telemetry.vid)} | PID: ${formatHexId(telemetry.pid)}`;
+
+  if (!hidSnapshot) {
+    return baseLine;
+  }
+
+  const remainingBudget = Math.max(0, DIAGNOSTICS_MAX_LENGTH - baseLine.length - 1);
+  if (remainingBudget === 0) {
+    return baseLine;
+  }
+
+  const formattedSnapshot = formatHidDiagnosticSnapshot(hidSnapshot, remainingBudget);
+  return formattedSnapshot ? `${baseLine}\n${formattedSnapshot}` : baseLine;
+}
+
+export async function buildAppDiagnosticsWithHidSnapshot(
+  telemetry: MouseTelemetry,
+  settings?: DeviceSettings,
+  fetchSnapshot: () => Promise<HidDiagnosticSnapshot | null> = getHidDiagnosticSnapshot
+): Promise<string> {
+  let snapshot: HidDiagnosticSnapshot | null = null;
+  try {
+    snapshot = await fetchSnapshot();
+  } catch {
+    snapshot = null;
+  }
+  return buildAppDiagnostics(telemetry, settings, snapshot);
 }

@@ -282,6 +282,8 @@ export function expandDevicesWithEditions(
     unified.push({
       ...device,
       imageUrl: baseImageUrl,
+      supportsBluetooth: Boolean(device.supportsBluetooth),
+      bmsCalibrationTier: device.bmsCalibrationTier ?? 'spec_baseline',
       variations: mergedVariations,
       editions: normalizedEditions,
       isEdition: false,

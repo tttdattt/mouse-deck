@@ -5,10 +5,12 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+const configDir = import.meta.dirname;
+
 function resolveAppVersion(): string {
   // 1. Primary source of truth: src-tauri/tauri.conf.json (kept in lockstep with Cargo.toml & Git release tags)
   try {
-    const confPath = path.resolve(__dirname, 'src-tauri/tauri.conf.json');
+    const confPath = path.resolve(configDir, 'src-tauri/tauri.conf.json');
     const conf = JSON.parse(fs.readFileSync(confPath, 'utf-8')) as {version?: string};
     if (conf.version) {
       return conf.version.startsWith('v') ? conf.version : `v${conf.version}`;
@@ -38,6 +40,36 @@ export default defineConfig(() => {
     define: {
       __APP_VERSION__: JSON.stringify(appVersion),
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'vendor-three',
+                test: /node_modules[\\/]three[\\/]/,
+                priority: 30,
+              },
+              {
+                name: 'vendor-motion',
+                test: /node_modules[\\/](motion|framer-motion)[\\/]/,
+                priority: 25,
+              },
+              {
+                name: 'vendor-lucide',
+                test: /node_modules[\\/]lucide-react[\\/]/,
+                priority: 20,
+              },
+              {
+                name: 'vendor-react',
+                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                priority: 15,
+              },
+            ],
+          },
+        },
+      },
+    },
     plugins: [
       react(),
       tailwindcss(),
@@ -51,8 +83,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(configDir, 'dist');
+          const srcAssets = path.resolve(configDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -62,7 +94,7 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(configDir, '.'),
       },
     },
     server: {

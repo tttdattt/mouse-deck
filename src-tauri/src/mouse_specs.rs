@@ -190,6 +190,10 @@ pub struct MouseSpec {
     #[serde(default)]
     pub has_charging_dock: bool,
     #[serde(default)]
+    pub wireless_only: bool,
+    #[serde(default)]
+    pub hot_swap_battery: bool,
+    #[serde(default)]
     pub calibration_source: String,
     #[serde(default)]
     pub notes: String,
@@ -1282,6 +1286,9 @@ impl MouseSpec {
 
     /// Returns true when this model is wired-only (no 2.4GHz wireless and no Bluetooth, or 0 mAh battery).
     pub fn is_wired_only(&self) -> bool {
+        if self.wireless_only {
+            return false;
+        }
         (!self.supports_bluetooth && !self.connectivity.iter().any(|c| c == "wireless24g"))
             || self.battery_capacity_mah == 0
     }

@@ -27,6 +27,38 @@ function inferBrand(id, displayName, explicitBrand) {
   return firstToken || 'Other';
 }
 
+function isStandardEditionIdentifier(id, label) {
+  const idLower = String(id).trim().toLowerCase();
+  const labelLower = String(label).trim().toLowerCase();
+  return (
+    idLower === 'standard' ||
+    idLower === 'default' ||
+    idLower === 'base' ||
+    labelLower === 'standard' ||
+    labelLower === 'standard edition' ||
+    labelLower === '通常版' ||
+    labelLower === 'スタンダード'
+  );
+}
+
+function compactVariation(v, fallbackImageUrl, editionKeys) {
+  const autoDetected =
+    typeof v.id === 'string' && v.id.startsWith('eid') && editionKeys.has(v.id.slice(3));
+  const item = {
+    id: String(v.id ?? ''),
+    label: String(v.label ?? ''),
+    colorHex: String(v.colorHex ?? '#8E8E96'),
+    imageUrl: String(v.imageUrl ?? fallbackImageUrl),
+  };
+  if (typeof v.officialName === 'string' && v.officialName.trim()) {
+    item.officialName = v.officialName.trim();
+  }
+  if (autoDetected) {
+    item.autoDetected = true;
+  }
+  return item;
+}
+
 const files = fs
   .readdirSync(specsDir)
   .filter((f) => f.endsWith('.json'))
@@ -85,59 +117,72 @@ const devices = files
       raw.editions && typeof raw.editions === 'object' ? Object.keys(raw.editions) : []
     );
     const rawPresetEntry = colorPresets[id];
-    const flatPresetItems = Array.isArray(rawPresetEntry)
-      ? rawPresetEntry
-      : rawPresetEntry && Array.isArray(rawPresetEntry.editions)
-        ? rawPresetEntry.editions.flatMap((ed) => (Array.isArray(ed.colors) ? ed.colors : []))
-        : [];
-    const variations = flatPresetItems.map((v) => ({
-      id: String(v.id ?? ''),
-      label: String(v.label ?? ''),
-      ...(typeof v.officialName === 'string' && v.officialName.trim()
-        ? { officialName: v.officialName.trim() }
-        : {}),
-      colorHex: String(v.colorHex ?? '#8E8E96'),
-      imageUrl: String(v.imageUrl ?? imageUrl),
-      autoDetected:
-        typeof v.id === 'string' &&
-        v.id.startsWith('eid') &&
-        editionKeys.has(v.id.slice(3)),
-    }));
-    const editions =
-      rawPresetEntry && Array.isArray(rawPresetEntry.editions)
-        ? rawPresetEntry.editions.map((ed) => ({
-            id: String(ed.id ?? 'standard'),
-            label: String(ed.label ?? 'Standard'),
-            ...(typeof ed.officialName === 'string' && ed.officialName.trim()
-              ? { officialName: ed.officialName.trim() }
-              : {}),
-            isCollab: Boolean(ed.isCollab),
-            hasColorVariants: Boolean(ed.hasColorVariants),
-            colors: Array.isArray(ed.colors)
-              ? ed.colors.map((v) => ({
-                  id: String(v.id ?? ''),
-                  label: String(v.label ?? ''),
-                  ...(typeof v.officialName === 'string' && v.officialName.trim()
-                    ? { officialName: v.officialName.trim() }
-                    : {}),
-                  colorHex: String(v.colorHex ?? '#8E8E96'),
-                  imageUrl: String(v.imageUrl ?? imageUrl),
-                  autoDetected:
-                    typeof v.id === 'string' &&
-                    v.id.startsWith('eid') &&
-                    editionKeys.has(v.id.slice(3)),
-                }))
-              : [],
-          }))
+    const hasStructuredEditions =
+      Boolean(rawPresetEntry) &&
+      Array.isArray(rawPresetEntry.editions) &&
+      rawPresetEntry.editions.length > 0;
+
+    const editions = hasStructuredEditions
+      ? rawPresetEntry.editions.map((ed) => {
+          const edId = String(ed.id ?? 'standard');
+          const edLabel = String(ed.label ?? 'Standard');
+          const colors = Array.isArray(ed.colors)
+            ? ed.colors.map((v) => compactVariation(v, imageUrl, editionKeys))
+            : [];
+          const isCollab = Boolean(ed.isCollab);
+          const hasColorVariants = Boolean(ed.hasColorVariants);
+          const defaultIsCollab = !isStandardEditionIdentifier(edId, edLabel);
+          const defaultHasColorVariants = colors.length >= 2;
+          const edObj = {
+            id: edId,
+            label: edLabel,
+            colors,
+          };
+          if (typeof ed.officialName === 'string' && ed.officialName.trim()) {
+            edObj.officialName = ed.officialName.trim();
+          }
+          if (isCollab !== defaultIsCollab) {
+            edObj.isCollab = isCollab;
+          }
+          if (hasColorVariants !== defaultHasColorVariants) {
+            edObj.hasColorVariants = hasColorVariants;
+          }
+          return edObj;
+        })
+      : [];
+
+    const variations =
+      !hasStructuredEditions && Array.isArray(rawPresetEntry)
+        ? rawPresetEntry.map((v) => compactVariation(v, imageUrl, editionKeys))
         : [];
 
-    return {
+    // Omit device.imageUrl when expandDevicesWithEditions resolves the exact same URL from standardEdition.colors[0]
+    const stdEdition = hasStructuredEditions
+      ? (editions.find((ed) => {
+          const isCollab =
+            typeof ed.isCollab === 'boolean'
+              ? ed.isCollab
+              : !isStandardEditionIdentifier(ed.id, ed.label);
+          return !isCollab;
+        }) ?? editions[0])
+      : null;
+    const derivedImageUrl = stdEdition?.colors?.[0]?.imageUrl ?? variations[0]?.imageUrl ?? null;
+
+    const entry = {
       id,
       displayName,
       brand: inferBrand(id, displayName, raw.brand),
-      imageUrl,
-      variations,
-      editions,
+      connectivity,
+      maxDpi,
+      maxPollingHzWireless,
+      maxPollingHzWired,
+    };
+
+    if (imageUrl !== derivedImageUrl) entry.imageUrl = imageUrl;
+    if (editions.length > 0) entry.editions = editions;
+    else if (variations.length > 0) entry.variations = variations;
+
+    const optionalFields = {
       sensor,
       mcu: strOrNull(raw.mcu),
       maxIps: numOrNull(raw.maxIps),
@@ -154,19 +199,28 @@ const devices = files
       coating: strOrNull(raw.coating),
       feet: strOrNull(raw.feet),
       buttonCount: numOrNull(raw.buttonCount),
-      connectivity,
-      supportsBluetooth: Boolean(raw.supportsBluetooth),
       bluetoothVersion: strOrNull(raw.bluetoothVersion),
       includedDongle: strOrNull(raw.includedDongle),
       releaseYear: numOrNull(raw.releaseYear),
-      maxDpi,
       dpiStep: numOrNull(raw.dpiStep),
-      maxPollingHzWireless,
-      maxPollingHzWired,
       batteryCapacityMah,
       officialMaxHours1000Hz: numOrNull(raw.officialMaxHours1000Hz),
-      bmsCalibrationTier,
     };
+
+    for (const [key, value] of Object.entries(optionalFields)) {
+      if (value !== null) {
+        entry[key] = value;
+      }
+    }
+
+    if (raw.supportsBluetooth) {
+      entry.supportsBluetooth = true;
+    }
+    if (bmsCalibrationTier !== 'spec_baseline') {
+      entry.bmsCalibrationTier = bmsCalibrationTier;
+    }
+
+    return entry;
   })
   .sort((a, b) => {
     const aEmp = a.bmsCalibrationTier === 'empirical' ? 0 : 1;
@@ -180,7 +234,7 @@ const devices = files
 fs.mkdirSync(path.dirname(outFile), { recursive: true });
 fs.writeFileSync(
   outFile,
-  JSON.stringify({ devices, updatedAt: new Date().toISOString() }, null, 2) + '\n',
+  JSON.stringify({ devices, updatedAt: new Date().toISOString() }),
   'utf8'
 );
 console.log(`Generated ${outFile} (${devices.length} devices)`);

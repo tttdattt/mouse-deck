@@ -61,9 +61,10 @@ const GITHUB_RELEASES_FALLBACK = 'https://github.com/tttdattt/mouse-deck/release
 const GITHUB_DEVICES_RAW_FALLBACK =
   'https://raw.githubusercontent.com/tttdattt/mouse-deck/main/public/devices-fallback.json';
 const CACHE_KEY_URL = 'https://mouse-deck.internal/cache/latest-release-v1';
-const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v12';
+const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v13';
 const CACHE_TTL_SECONDS = 300;
 const DEVICES_CACHE_TTL_SECONDS = 600;
+const DEVICES_CLIENT_CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600';
 
 interface DimensionsMm {
   length: number;
@@ -134,30 +135,112 @@ function inferBrand(id: string, displayName: string, explicitBrand?: unknown): s
   return firstToken || 'Other';
 }
 
-async function fetchSupportedDevices(
+interface DevicesBrandSummary {
+  total: number;
+  brands: Map<string, { name: string; count: number }>;
+}
+
+interface CachedDevicesSnapshot {
+  body: string;
+  etag: string;
+  fetchedAt: number;
+  summary: DevicesBrandSummary;
+}
+
+let isolateDevicesSnapshot: CachedDevicesSnapshot | null = null;
+
+async function computeWeakEtag(body: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body));
+  const bytes = new Uint8Array(digest);
+  let hex = '';
+  for (let i = 0; i < 8; i++) {
+    hex += bytes[i].toString(16).padStart(2, '0');
+  }
+  return `"${hex}"`;
+}
+
+function etagMatches(ifNoneMatch: string | null, etag: string): boolean {
+  if (!ifNoneMatch) return false;
+  const trimmed = ifNoneMatch.trim();
+  if (trimmed === '*') return true;
+  const normalizeTag = (tag: string) => tag.trim().replace(/^W\//i, '');
+  const target = normalizeTag(etag);
+  return trimmed.split(',').some((candidate) => normalizeTag(candidate) === target);
+}
+
+function buildDevicesSummary(parsed: SupportedDevicesResponse): DevicesBrandSummary {
+  const brands = new Map<string, { name: string; count: number }>();
+  for (const device of parsed.devices) {
+    const slug = toBrandSlugWorker(device.brand);
+    const existing = brands.get(slug);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      brands.set(slug, { name: device.brand, count: 1 });
+    }
+  }
+  return { total: parsed.devices.length, brands };
+}
+
+function parseDevicesBody(body: string): SupportedDevicesResponse | null {
+  try {
+    const parsed = JSON.parse(body) as SupportedDevicesResponse;
+    if (Array.isArray(parsed.devices) && parsed.devices.length > 0) {
+      return parsed;
+    }
+  } catch {
+    // Invalid JSON
+  }
+  return null;
+}
+
+async function fetchSupportedDevicesSnapshot(
   env: Env,
   ctx: WorkerExecutionContext
-): Promise<SupportedDevicesResponse | null> {
+): Promise<CachedDevicesSnapshot | null> {
+  const now = Date.now();
+  if (
+    isolateDevicesSnapshot &&
+    now - isolateDevicesSnapshot.fetchedAt < DEVICES_CACHE_TTL_SECONDS * 1000
+  ) {
+    return isolateDevicesSnapshot;
+  }
+
   const cache = (caches as unknown as CloudflareCacheStorage).default;
   const cacheReq = new Request(DEVICES_CACHE_KEY_URL);
   const cached = await cache.match(cacheReq);
   if (cached) {
     try {
-      return (await cached.json()) as SupportedDevicesResponse;
+      const body = await cached.text();
+      const parsed = parseDevicesBody(body);
+      if (parsed) {
+        const etag = cached.headers.get('ETag') ?? (await computeWeakEtag(body));
+        const snapshot: CachedDevicesSnapshot = {
+          body,
+          etag,
+          fetchedAt: now,
+          summary: buildDevicesSummary(parsed),
+        };
+        isolateDevicesSnapshot = snapshot;
+        return snapshot;
+      }
     } catch {
       // Refresh on corrupted cache
     }
   }
 
-  let payload: SupportedDevicesResponse | null = null;
+  let rawBody: string | null = null;
+  let parsed: SupportedDevicesResponse | null = null;
 
   // Tier 1: Bundled edge-local devices-fallback.json (always complete, 0 subrequests, avoids Cloudflare's 50-subrequest limit)
   try {
     const assetRes = await env.ASSETS.fetch(new Request('https://assets.local/devices-fallback.json'));
     if (assetRes.ok) {
-      const parsed = (await assetRes.json()) as SupportedDevicesResponse;
-      if (Array.isArray(parsed.devices) && parsed.devices.length > 0) {
-        payload = parsed;
+      const text = await assetRes.text();
+      const candidate = parseDevicesBody(text);
+      if (candidate) {
+        rawBody = text;
+        parsed = candidate;
       }
     }
   } catch {
@@ -165,15 +248,17 @@ async function fetchSupportedDevices(
   }
 
   // Tier 2: GitHub raw devices-fallback.json (single subrequest CDN fallback)
-  if (!payload) {
+  if (!rawBody || !parsed) {
     try {
       const rawRes = await fetch(GITHUB_DEVICES_RAW_FALLBACK, {
         headers: { 'User-Agent': 'MOUSE-DECK-Web/1.0' },
       });
       if (rawRes.ok) {
-        const parsed = (await rawRes.json()) as SupportedDevicesResponse;
-        if (Array.isArray(parsed.devices) && parsed.devices.length > 0) {
-          payload = parsed;
+        const text = await rawRes.text();
+        const candidate = parseDevicesBody(text);
+        if (candidate) {
+          rawBody = text;
+          parsed = candidate;
         }
       }
     } catch {
@@ -181,16 +266,26 @@ async function fetchSupportedDevices(
     }
   }
 
-  if (!payload) return null;
+  if (!rawBody || !parsed) return null;
 
-  const toCache = new Response(JSON.stringify(payload), {
+  const etag = await computeWeakEtag(rawBody);
+  const snapshot: CachedDevicesSnapshot = {
+    body: rawBody,
+    etag,
+    fetchedAt: now,
+    summary: buildDevicesSummary(parsed),
+  };
+  isolateDevicesSnapshot = snapshot;
+
+  const toCache = new Response(rawBody, {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': `public, max-age=${DEVICES_CACHE_TTL_SECONDS}`,
+      ETag: etag,
     },
   });
   ctx.waitUntil(cache.put(cacheReq, toCache));
-  return payload;
+  return snapshot;
 }
 
 async function fetchLatestRelease(ctx: WorkerExecutionContext): Promise<LatestReleaseInfo | null> {
@@ -312,8 +407,8 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === '/api/devices') {
-      const payload = await fetchSupportedDevices(env, ctx);
-      if (!payload) {
+      const snapshot = await fetchSupportedDevicesSnapshot(env, ctx);
+      if (!snapshot) {
         return withSecurityHeaders(
           new Response(JSON.stringify({ error: 'Unable to fetch supported devices' }), {
             status: 502,
@@ -324,13 +419,24 @@ export default {
           })
         );
       }
+      const cacheHeaders = {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': DEVICES_CLIENT_CACHE_CONTROL,
+        ETag: snapshot.etag,
+        Vary: 'Accept-Encoding',
+      };
+      if (etagMatches(request.headers.get('If-None-Match'), snapshot.etag)) {
+        return withSecurityHeaders(
+          new Response(null, {
+            status: 304,
+            headers: cacheHeaders,
+          })
+        );
+      }
       return withSecurityHeaders(
-        new Response(JSON.stringify(payload), {
+        new Response(request.method === 'HEAD' ? null : snapshot.body, {
           status: 200,
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'Cache-Control': 'no-cache, must-revalidate',
-          },
+          headers: cacheHeaders,
         })
       );
     }
@@ -570,12 +676,12 @@ async function rewriteHtmlOgp(
 
   if (brandMatch) {
     const slug = toBrandSlugWorker(brandMatch[1]);
-    const payload = await fetchSupportedDevices(env, ctx);
-    const matched = payload?.devices?.filter((d) => toBrandSlugWorker(d.brand) === slug) ?? [];
-    const brandName = matched[0]?.brand || BRAND_DISPLAY_FALLBACK[slug] || '';
+    const snapshot = await fetchSupportedDevicesSnapshot(env, ctx);
+    const matched = snapshot?.summary.brands.get(slug);
+    const brandName = matched?.name || BRAND_DISPLAY_FALLBACK[slug] || '';
 
     if (brandName) {
-      const count = matched.length;
+      const count = matched?.count ?? 0;
       title = isJa
         ? `${brandName} 対応マウス一覧 — MOUSE DECK`
         : `${brandName} Supported Mice — MOUSE DECK`;
@@ -591,8 +697,8 @@ async function rewriteHtmlOgp(
       }
     }
   } else if (devicesRootMatch) {
-    const payload = await fetchSupportedDevices(env, ctx);
-    const total = payload?.devices?.length ?? 0;
+    const snapshot = await fetchSupportedDevicesSnapshot(env, ctx);
+    const total = snapshot?.summary.total ?? 0;
     title = isJa ? '対応マウス一覧 — MOUSE DECK' : 'Supported Mice — MOUSE DECK';
     description = isJa
       ? total > 0

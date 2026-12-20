@@ -141,6 +141,26 @@ for (const file of specFiles) {
   if (isWiredOnly && wirelessPids.length > 0) {
     errors.push(`[hardware-wired-only] ${file}: wired-only model must not define wireless usbPids`);
   }
+  if (sp.wirelessOnly !== undefined && typeof sp.wirelessOnly !== 'boolean') {
+    errors.push(`[hardware-wireless-only] ${file}: wirelessOnly must be a boolean`);
+  }
+  if (sp.hotSwapBattery !== undefined && typeof sp.hotSwapBattery !== 'boolean') {
+    errors.push(`[hardware-hot-swap] ${file}: hotSwapBattery must be a boolean`);
+  }
+  if (sp.wirelessOnly === true) {
+    if (isWiredOnly) {
+      errors.push(`[hardware-wireless-only] ${file}: wirelessOnly=true conflicts with wired-only connectivity`);
+    }
+    if (wiredPids.length > 0) {
+      errors.push(`[hardware-wireless-only] ${file}: wirelessOnly=true model must not define wired usbPids`);
+    }
+    if (Array.isArray(sp.connectivity) && sp.connectivity.includes('wired')) {
+      errors.push(`[hardware-wireless-only] ${file}: wirelessOnly=true model must not include "wired" in connectivity`);
+    }
+  }
+  if (sp.hotSwapBattery === true && isWiredOnly) {
+    errors.push(`[hardware-hot-swap] ${file}: hotSwapBattery=true conflicts with wired-only connectivity`);
+  }
   if (sp.supportsBluetooth) {
     const btNames = Array.isArray(sp.bluetoothDeviceNames) ? sp.bluetoothDeviceNames : [];
     if (btNames.length === 0) {

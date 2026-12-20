@@ -145,6 +145,7 @@ pub struct ChargeEtaInput {
     pub is_connected: bool,
     pub is_wired: bool,
     pub is_charging: bool,
+    pub wireless_only: bool,
     pub hid_sample_arrived: bool,
     pub hid_ok: bool,
     pub raw_hw_pct: u8,
@@ -712,6 +713,28 @@ pub fn charge_eta_step(state: &mut ChargeEtaState, input: &ChargeEtaInput) -> Ch
     let now = input.mono_ms;
     let wall = input.wall_ms;
     let mut persist_request = false;
+
+    // Spec-driven wireless-only protection (no USB port):
+    // Prevent false wired/charging transitions from starting a charging session
+    // or corrupting learned ChargeEta shape/tail parameters.
+    if input.wireless_only {
+        if state.session_active {
+            reset_session_volatile(state);
+        }
+        state.prev_tick_mono_ms = Some(now);
+        state.prev_tick_wall_ms = Some(wall);
+        state.prev_is_charging = false;
+        state.prev_cum_active_us = Some(input.cum_active_us);
+        return ChargeEtaOutput {
+            status: ChargeStatus::Inactive,
+            pause_reason: None,
+            done_reason: DoneReason::None,
+            estimated_charge_minutes: None,
+            confidence_pct: None,
+            persist_request: false,
+            diag_row: None,
+        };
+    }
 
     // Step 1: monotonic / wall elapsed time
     let (mono_backward, delta_mono_ms) = match state.prev_tick_mono_ms {
@@ -1477,6 +1500,7 @@ mod tests {
             is_connected: true,
             is_wired,
             is_charging,
+            wireless_only: false,
             hid_sample_arrived: hid,
             hid_ok: hid,
             raw_hw_pct: pct,
@@ -1765,5 +1789,26 @@ mod tests {
         assert!(m120.tail_ms > INITIAL_TAIL_MS);
         let m_none = PersistedChargeModel::from_typical_charge_minutes(None);
         assert_eq!(m_none, PersistedChargeModel::default());
+    }
+
+    #[test]
+    fn wireless_only_never_starts_session_or_corrupts_charge_model() {
+        let mut s = ChargeEtaState::default();
+        let persisted_before = s.to_persisted();
+
+        // Feed a sequence of bogus wired+charging ticks with rising battery %
+        for (i, pct) in [40u8, 41, 42, 43, 100].iter().enumerate() {
+            let mut inp = mk_in(1_000 + (i as u64) * 25_000, true, true, true, *pct);
+            inp.wireless_only = true;
+            let out = charge_eta_step(&mut s, &inp);
+            assert_eq!(out.status, ChargeStatus::Inactive);
+            assert_eq!(out.pause_reason, None);
+            assert_eq!(out.estimated_charge_minutes, None);
+            assert!(!out.persist_request);
+            assert!(!s.session_active);
+            assert!(!s.prev_is_charging);
+        }
+
+        assert_eq!(s.to_persisted(), persisted_before);
     }
 }

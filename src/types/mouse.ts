@@ -237,6 +237,8 @@ export interface MouseSpec {
   supportsOnboardMacros?: boolean;
   supportsSoh?: boolean;
   hasChargingDock?: boolean;
+  wirelessOnly?: boolean;
+  hotSwapBattery?: boolean;
   maxDpiStages?: number;
   supportsXyIndependent?: boolean;
   lodOptions?: LodValue[];

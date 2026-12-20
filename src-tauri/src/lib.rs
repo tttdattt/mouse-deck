@@ -4,25 +4,22 @@ pub mod bms_logger;
 pub mod charge_eta;
 pub mod collection;
 pub mod commands;
-pub mod compx_protocol;
-pub mod egg_protocol;
-pub mod finalmouse_protocol;
-pub mod hid_protocol;
-pub mod hitscan_protocol;
-pub mod logitech_protocol;
+pub mod hid_diagnostics;
 pub mod models;
 pub mod mouse_specs;
-pub mod ninjutso_protocol;
 pub mod osd_overlay;
 pub mod overlay_window;
-pub mod pulsar_protocol;
-pub mod razer_protocol;
-pub mod royuan_protocol;
+pub mod protocols;
 pub mod taskbar_widget;
 pub mod telemetry_upload;
 pub mod tray_ui;
 pub mod updater;
-pub mod x11_protocol;
+
+pub use protocols::{
+    compx_protocol, egg_protocol, finalmouse_protocol, hid_protocol, hitscan_protocol,
+    logitech_protocol, ninjutso_protocol, pulsar_protocol, razer_protocol, royuan_protocol,
+    x11_protocol,
+};
 
 use std::thread;
 use std::time::Duration;
@@ -1984,6 +1981,7 @@ pub fn run() {
             commands::factory_reset_device,
             commands::disconnect_device,
             commands::open_external_url,
+            commands::get_hid_diagnostic_snapshot,
             commands::get_bms_usage_snapshot,
             commands::log_user_label,
             commands::select_bms_log_dir,

@@ -145,6 +145,29 @@ export interface AppUpdateInfo {
   error?: string | null;
 }
 
+export interface HidDiagnosticEntry {
+  vid: string;
+  pid: string;
+  usagePage: string;
+  usage: string;
+  interfaceNumber: number;
+  busType: string;
+  productString?: string | null;
+  manufacturerString?: string | null;
+  matchedSpecId?: string | null;
+  supportLevel?: string | null;
+  connectionMode?: string | null;
+}
+
+export interface HidDiagnosticSnapshot {
+  schemaVersion: number;
+  os: string;
+  arch: string;
+  totalHidInterfaces: number;
+  mouseInterfaceCount: number;
+  entries: HidDiagnosticEntry[];
+}
+
 export const DEFAULT_LAMZU_MAYA_SPEC: MouseSpec = {
   id: 'lamzu-maya',
   brand: 'LAMZU',
@@ -1829,7 +1852,26 @@ export const mouseApi = {
     }
     window.open(url, '_blank', 'noopener,noreferrer');
   },
+
+  async getHidDiagnosticSnapshot(): Promise<HidDiagnosticSnapshot | null> {
+    if (!isTauriRuntime()) {
+      return null;
+    }
+    try {
+      const snapshot = await invoke<HidDiagnosticSnapshot | null>('get_hid_diagnostic_snapshot');
+      if (!snapshot || !Array.isArray(snapshot.entries)) {
+        return null;
+      }
+      return snapshot;
+    } catch {
+      return null;
+    }
+  },
 };
+
+export async function getHidDiagnosticSnapshot(): Promise<HidDiagnosticSnapshot | null> {
+  return mouseApi.getHidDiagnosticSnapshot();
+}
 
 const DEMO_COLOR_PRESETS: Record<string, ColorPresetItem[]> = {
   'wlmouse-beast-x-v2': [

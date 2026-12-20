@@ -8,15 +8,15 @@ use std::thread;
 use std::time::{Duration, Instant};
 use tauri::{Emitter, Manager, State};
 
-use crate::compx_protocol::{is_compx_or_bk_device_kind, CompxHidClient};
-use crate::hid_protocol::{ConnectionMode, MayaHidClient};
+use crate::protocols::compx_protocol::{is_compx_or_bk_device_kind, CompxHidClient};
+use crate::protocols::hid_protocol::{ConnectionMode, MayaHidClient};
 use crate::models::{
     button_key_to_hw_id, decode_bottom_dpi_btn, decode_button_assignment, encode_bottom_dpi_btn,
     encode_button_assignment, encode_macro_events, sleep_label_to_sec, sleep_sec_to_label,
     AppUpdateInfo, ButtonAssignment, ButtonsConfig, DeviceSettings, DpiStage, MacroSlot,
     MonitorInfo, MouseHubState, MouseTelemetry, PerformanceConfig, ProfileConfig,
 };
-use crate::x11_protocol::{X11Event, X11HidClient, BATTERY_CHARGING, BATTERY_FULL};
+use crate::protocols::x11_protocol::{X11Event, X11HidClient, BATTERY_CHARGING, BATTERY_FULL};
 
 pub struct AppState {
     pub client: Mutex<Option<MayaHidClient>>,
@@ -3498,6 +3498,11 @@ pub async fn clear_collection_device_image(
     };
     let _ = app.emit("collection-updated", &snapshot);
     Ok(snapshot)
+}
+
+#[tauri::command]
+pub fn get_hid_diagnostic_snapshot() -> crate::hid_diagnostics::HidDiagnosticSnapshot {
+    crate::hid_diagnostics::collect_anonymous_hid_snapshot()
 }
 
 #[cfg(test)]

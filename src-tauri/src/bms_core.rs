@@ -33,6 +33,9 @@ pub const DEFAULT_SOH_MAX_CYCLE_DELTA_PCT: f64 = 5.0;
 pub const RESYNC_CAND_EXPIRY_MS: u64 = 30_000;
 pub const EXT_CHG_CAND_EXPIRY_MS: u64 = 30_000;
 pub const TAU_Z_DISPLAY_FAST_SEC: f64 = 12.0;
+/// Minimum upward hardware battery jump (%) that triggers immediate hot-swap cell resync
+/// when `BmsParams::hot_swap_battery` is enabled.
+pub const HOT_SWAP_JUMP_MIN_PCT: u8 = 20;
 
 /// Valid profile enable bitmask (bits 0..11).
 pub const VALID_PROFILE_MASK: u32 = 0x0FFF;
@@ -483,6 +486,10 @@ pub struct BmsParams {
     pub soh_max_cycle_delta_pct: f64,
     #[serde(default)]
     pub soh_enabled_profile_mask: u32,
+    #[serde(default)]
+    pub wireless_only: bool,
+    #[serde(default)]
+    pub hot_swap_battery: bool,
 }
 
 impl BmsParams {
@@ -549,6 +556,8 @@ impl BmsParams {
             soh_slew_k_per_hw_pct,
             soh_max_cycle_delta_pct,
             soh_enabled_profile_mask,
+            wireless_only: _,
+            hot_swap_battery: _,
         } = self;
 
         let BmsFeatureFlags {
@@ -739,6 +748,8 @@ impl Default for BmsParams {
             soh_slew_k_per_hw_pct: DEFAULT_SOH_SLEW_K_PER_HW_PCT,
             soh_max_cycle_delta_pct: DEFAULT_SOH_MAX_CYCLE_DELTA_PCT,
             soh_enabled_profile_mask: 1 << 11, // V16 Part 2 calibrated primary profile (8000Hz / hyper / 20K)
+            wireless_only: false,
+            hot_swap_battery: false,
         };
         p.with_recomputed_hash()
     }
@@ -2529,6 +2540,47 @@ fn apply_external_charge_sync(
     }
 }
 
+/// Safely resyncs the BMS discharge session when a hot-swap battery mouse jumps up
+/// by >= `HOT_SWAP_JUMP_MIN_PCT` (fresh cell inserted during wireless discharge).
+/// Preserves Kalman `q_eff` / `p_var` and avoids tripping `Confidence::Low`.
+fn apply_hot_swap_battery_resync(
+    state: &mut BmsState,
+    hw_pct: u8,
+    cur_band: BandKey,
+    in_unplug_guard: bool,
+    params: &BmsParams,
+    bypass_slew: &mut bool,
+    bypass_slew_to_th: &mut bool,
+) {
+    state.z_true = z_target_for_hw(hw_pct, params);
+    state.session_min_hw_pct = hw_pct;
+    state.anchor = None;
+    clear_ext_chg_cand(state);
+    clear_resync_cand(state);
+    state.needs_hw_resync = false;
+    state.guard_min_hw_pct = if in_unplug_guard { Some(hw_pct) } else { None };
+    state.h_disp_hours = None;
+    state.h_disp_to_th_hours = None;
+    *bypass_slew = true;
+    *bypass_slew_to_th = true;
+    state.consec_anom_count = 0;
+    state.consec_same_sign_anom = 0;
+    state.last_anom_sign = 0;
+    state.consec_normal_count = 0;
+    if state.confidence == Confidence::Low {
+        state.confidence = if state.bands[cur_band as usize].update_count >= 1 {
+            Confidence::Locked
+        } else {
+            Confidence::Calibrating
+        };
+    }
+    state.soh_stable_step_streak = 0;
+    if hw_pct >= 95 {
+        state.soh_cycle_cum_delta_pct = 0.0;
+    }
+    state.soh_cycle_min_hw_pct = Some(hw_pct);
+}
+
 #[allow(clippy::too_many_arguments)]
 fn build_output(
     state: &BmsState,
@@ -2712,22 +2764,39 @@ pub fn bms_step(state: &BmsState, input: &BmsInput, params: &BmsParams) -> (BmsS
         state.anchor = None;
     }
 
+    // Spec-driven wireless-only protection (no USB port):
+    // Sanitize any false wired/charging flags before ChargeEta (G4) and discharge BMS priorities.
+    let effective_input = if params.wireless_only {
+        state.prev_is_charging = false;
+        state.prev_is_wired = false;
+        BmsInput {
+            is_wired: false,
+            is_charging: false,
+            ..*input
+        }
+    } else {
+        *input
+    };
+
     // G4: ChargeEta v1.22 Write-Only Sink called once per non-duplicate forward tick.
     let charge_eta_out = if params.flags.enable_cc_cv_charge {
         if !state.prev_enable_cc_cv_charge {
             crate::charge_eta::charge_eta_on_enable(&mut state.charge_eta);
         }
         state.prev_enable_cc_cv_charge = true;
-        state.charge_cum_active_us = state.charge_cum_active_us.saturating_add(input.active_us);
+        state.charge_cum_active_us = state
+            .charge_cum_active_us
+            .saturating_add(effective_input.active_us);
         let chg_in = crate::charge_eta::ChargeEtaInput {
-            mono_ms: input.mono_ms,
-            wall_ms: input.epoch_ms as i64,
-            is_connected: input.is_connected,
-            is_wired: input.is_wired,
-            is_charging: input.is_charging,
-            hid_sample_arrived: input.hid_sample_arrived,
-            hid_ok: input.hid_ok,
-            raw_hw_pct: input.hw_pct,
+            mono_ms: effective_input.mono_ms,
+            wall_ms: effective_input.epoch_ms as i64,
+            is_connected: effective_input.is_connected,
+            is_wired: effective_input.is_wired,
+            is_charging: effective_input.is_charging,
+            wireless_only: params.wireless_only,
+            hid_sample_arrived: effective_input.hid_sample_arrived,
+            hid_ok: effective_input.hid_ok,
+            raw_hw_pct: effective_input.hw_pct,
             cum_active_us: state.charge_cum_active_us,
         };
         Some(crate::charge_eta::charge_eta_step(&mut state.charge_eta, &chg_in))
@@ -2736,7 +2805,7 @@ pub fn bms_step(state: &BmsState, input: &BmsInput, params: &BmsParams) -> (BmsS
         None
     };
 
-    let (next_state, mut out) = bms_step_after_priority1(state, input, params);
+    let (next_state, mut out) = bms_step_after_priority1(state, &effective_input, params);
     out.charge_eta = charge_eta_out;
     (next_state, out)
 }
@@ -3320,12 +3389,30 @@ fn bms_step_after_priority1(
         // Branch 3b: !hid_comm_stalled && Some(t) && age_ms > fresh_limit_ms (Stale)
         if state.hid_comm_stalled {
             // Branch 1 (StallRecovery)
-            clear_resync_cand(&mut state);
-            if state.ext_chg_cand_hw_pct.is_some() {
-                clear_ext_chg_cand(&mut state);
-                ext_chg_event = Some(ExtChgEvent::Drop);
+            let hot_swap_base = state
+                .prev_hw_pct
+                .map_or(state.session_min_hw_pct, |p| p.min(state.session_min_hw_pct));
+            if params.hot_swap_battery
+                && hw_pct >= hot_swap_base.saturating_add(HOT_SWAP_JUMP_MIN_PCT)
+            {
+                apply_hot_swap_battery_resync(
+                    &mut state,
+                    hw_pct,
+                    cur_band,
+                    in_unplug_guard,
+                    params,
+                    &mut bypass_slew,
+                    &mut bypass_slew_to_th,
+                );
+                display_resync_event = true;
+            } else {
+                clear_resync_cand(&mut state);
+                if state.ext_chg_cand_hw_pct.is_some() {
+                    clear_ext_chg_cand(&mut state);
+                    ext_chg_event = Some(ExtChgEvent::Drop);
+                }
+                state.anchor = None;
             }
-            state.anchor = None;
         } else if let Some(t_hid) = state.last_valid_hid_mono_ms {
             let age_ms = input.mono_ms - t_hid; // guaranteed >= 0 by G0
             if age_ms <= fresh_limit_ms {
@@ -3335,51 +3422,68 @@ fn bms_step_after_priority1(
                 let dt_hid = (age_ms as f64 / 1000.0).clamp(0.0, discont_sec);
                 let mut ext_chg_confirmed_this_tick = false;
 
-                // Step 4-0 (Highest priority): ExternalChargeSync (+2%, 2-sample confirm, checked_sub <= 30s)
+                // Step 4-0 (Highest priority): Hot-Swap Battery Resync (if spec enabled)
+                // or ExternalChargeSync (+2%, 2-sample confirm, checked_sub <= 30s)
                 let base_min = if in_unplug_guard {
                     state.guard_min_hw_pct.unwrap_or(state.session_min_hw_pct)
                 } else {
                     state.session_min_hw_pct
                 };
-                let is_upward = hw_pct >= base_min.saturating_add(2);
+                let hot_swap_base = state.prev_hw_pct.map_or(base_min, |p| p.min(base_min));
+                let hot_swap_resynced = params.hot_swap_battery
+                    && hw_pct >= hot_swap_base.saturating_add(HOT_SWAP_JUMP_MIN_PCT);
+                if hot_swap_resynced {
+                    apply_hot_swap_battery_resync(
+                        &mut state,
+                        hw_pct,
+                        cur_band,
+                        in_unplug_guard,
+                        params,
+                        &mut bypass_slew,
+                        &mut bypass_slew_to_th,
+                    );
+                    display_resync_event = true;
+                } else {
+                    let is_upward = hw_pct >= base_min.saturating_add(2);
 
-                if let (Some(cand_hw), Some(cand_base), Some(cand_mono)) = (
-                    state.ext_chg_cand_hw_pct,
-                    state.ext_chg_cand_base_hw_pct,
-                    state.ext_chg_cand_mono_ms,
-                ) {
-                    let within_window = input
-                        .mono_ms
-                        .checked_sub(cand_mono)
-                        .is_some_and(|d| d <= EXT_CHG_CAND_EXPIRY_MS);
-                    if within_window
-                        && hw_pct >= cand_hw
-                        && hw_pct >= cand_base.saturating_add(2)
-                        && is_upward
-                    {
-                        apply_external_charge_sync(
-                            &mut state,
-                            hw_pct,
-                            cur_band,
-                            params,
-                            &mut bypass_slew,
-                            &mut bypass_slew_to_th,
-                        );
-                        ext_chg_event = Some(ExtChgEvent::Confirmed);
-                        ext_chg_confirmed_this_tick = true;
-                    } else {
-                        clear_ext_chg_cand(&mut state);
-                        ext_chg_event = Some(ExtChgEvent::Drop);
+                    if let (Some(cand_hw), Some(cand_base), Some(cand_mono)) = (
+                        state.ext_chg_cand_hw_pct,
+                        state.ext_chg_cand_base_hw_pct,
+                        state.ext_chg_cand_mono_ms,
+                    ) {
+                        let within_window = input
+                            .mono_ms
+                            .checked_sub(cand_mono)
+                            .is_some_and(|d| d <= EXT_CHG_CAND_EXPIRY_MS);
+                        if within_window
+                            && hw_pct >= cand_hw
+                            && hw_pct >= cand_base.saturating_add(2)
+                            && is_upward
+                        {
+                            apply_external_charge_sync(
+                                &mut state,
+                                hw_pct,
+                                cur_band,
+                                params,
+                                &mut bypass_slew,
+                                &mut bypass_slew_to_th,
+                            );
+                            ext_chg_event = Some(ExtChgEvent::Confirmed);
+                            ext_chg_confirmed_this_tick = true;
+                        } else {
+                            clear_ext_chg_cand(&mut state);
+                            ext_chg_event = Some(ExtChgEvent::Drop);
+                        }
+                    } else if is_upward {
+                        state.ext_chg_cand_hw_pct = Some(hw_pct);
+                        state.ext_chg_cand_base_hw_pct = Some(base_min);
+                        state.ext_chg_cand_mono_ms = Some(input.mono_ms);
+                        ext_chg_event = Some(ExtChgEvent::Cand);
                     }
-                } else if is_upward {
-                    state.ext_chg_cand_hw_pct = Some(hw_pct);
-                    state.ext_chg_cand_base_hw_pct = Some(base_min);
-                    state.ext_chg_cand_mono_ms = Some(input.mono_ms);
-                    ext_chg_event = Some(ExtChgEvent::Cand);
                 }
 
-                // Step 4-1 (Next priority, skipped if ExternalChargeSync confirmed on this tick): DisplayResync
-                if !ext_chg_confirmed_this_tick {
+                // Step 4-1 (Next priority, skipped if HotSwapResync or ExternalChargeSync confirmed on this tick): DisplayResync
+                if !hot_swap_resynced && !ext_chg_confirmed_this_tick {
                     let z_tgt = z_target_for_hw(hw_pct, params);
                     let err = z_tgt - state.z_true;
 
@@ -3634,30 +3738,66 @@ fn bms_step_after_priority1(
             } else {
                 // Branch 3b (Stale: fresh_limit_ms < age_ms <= hid_comm_timeout_ms):
                 // Break DisplayResync continuity; retain ExternalChargeSync candidate iff checked_sub <= 30s
-                clear_resync_cand(&mut state);
-                if let Some(cand_mono) = state.ext_chg_cand_mono_ms {
-                    let within_window = input
-                        .mono_ms
-                        .checked_sub(cand_mono)
-                        .is_some_and(|d| d <= EXT_CHG_CAND_EXPIRY_MS);
-                    if !within_window {
-                        clear_ext_chg_cand(&mut state);
-                        ext_chg_event = Some(ExtChgEvent::Drop);
+                let hot_swap_base = state
+                    .prev_hw_pct
+                    .map_or(state.session_min_hw_pct, |p| p.min(state.session_min_hw_pct));
+                if params.hot_swap_battery
+                    && hw_pct >= hot_swap_base.saturating_add(HOT_SWAP_JUMP_MIN_PCT)
+                {
+                    apply_hot_swap_battery_resync(
+                        &mut state,
+                        hw_pct,
+                        cur_band,
+                        in_unplug_guard,
+                        params,
+                        &mut bypass_slew,
+                        &mut bypass_slew_to_th,
+                    );
+                    display_resync_event = true;
+                } else {
+                    clear_resync_cand(&mut state);
+                    if let Some(cand_mono) = state.ext_chg_cand_mono_ms {
+                        let within_window = input
+                            .mono_ms
+                            .checked_sub(cand_mono)
+                            .is_some_and(|d| d <= EXT_CHG_CAND_EXPIRY_MS);
+                        if !within_window {
+                            clear_ext_chg_cand(&mut state);
+                            ext_chg_event = Some(ExtChgEvent::Drop);
+                        }
                     }
-                }
-                state.anchor = None;
-                if !in_unplug_guard {
-                    state.session_min_hw_pct = state.session_min_hw_pct.min(hw_pct);
+                    state.anchor = None;
+                    if !in_unplug_guard {
+                        state.session_min_hw_pct = state.session_min_hw_pct.min(hw_pct);
+                    }
                 }
             }
         } else {
             // Branch 2 (InitSync: !hid_comm_stalled && last_valid_hid_mono_ms.is_none())
-            clear_resync_cand(&mut state);
-            if state.ext_chg_cand_hw_pct.is_some() {
-                clear_ext_chg_cand(&mut state);
-                ext_chg_event = Some(ExtChgEvent::Drop);
+            let hot_swap_base = state
+                .prev_hw_pct
+                .map_or(state.session_min_hw_pct, |p| p.min(state.session_min_hw_pct));
+            if params.hot_swap_battery
+                && hw_pct >= hot_swap_base.saturating_add(HOT_SWAP_JUMP_MIN_PCT)
+            {
+                apply_hot_swap_battery_resync(
+                    &mut state,
+                    hw_pct,
+                    cur_band,
+                    in_unplug_guard,
+                    params,
+                    &mut bypass_slew,
+                    &mut bypass_slew_to_th,
+                );
+                display_resync_event = true;
+            } else {
+                clear_resync_cand(&mut state);
+                if state.ext_chg_cand_hw_pct.is_some() {
+                    clear_ext_chg_cand(&mut state);
+                    ext_chg_event = Some(ExtChgEvent::Drop);
+                }
+                state.anchor = None;
             }
-            state.anchor = None;
         }
 
         // Common tail for all valid HID observations (also clears hid_comm_stalled on recovery)
@@ -5737,5 +5877,140 @@ mod tests {
         assert_eq!(s_chg_after.soh_cum_clean_hw_pct, 40);
         assert_eq!(s_chg_after.soh_soc_band_mask, 0b011);
         assert_eq!(s_chg_after.soh_cycle_cum_delta_pct, 0.0);
+    }
+
+    #[test]
+    fn hot_swap_battery_large_jump_resyncs_cleanly_without_low_confidence_or_kalman_corruption() {
+        let mut params = BmsParams::default();
+        params.hot_swap_battery = true;
+        params.flags.enable_lipo_knots = false;
+        let prof = ProfileSnapshot::default();
+        let cur_band = band_key(prof.cfg_hz, prof.hyper);
+        let idx = cur_band as usize;
+
+        // 1) Branch 3a (Fresh): discharge down to 30%, establish active anchor & Locked confidence,
+        // then swap in a fresh cell (30% -> 95%, +65% >= 20%)
+        let mut s = BmsState::new(prof, &params);
+        (s, _) = bms_step(&s, &mk_input(1_000, 32, true), &params);
+        s.bands[idx].q_eff_mah = 280.0;
+        s.bands[idx].update_count = 3;
+        s.confidence = Confidence::Locked;
+        s.consec_anom_count = 1;
+        // Exact -1 step 32 -> 31 -> 30 to arm an EdgeAnchor
+        (s, _) = bms_step(&s, &mk_input(2_000, 31, true), &params);
+        (s, _) = bms_step(&s, &mk_input(3_000, 30, true), &params);
+        assert!(s.anchor.is_some());
+        assert_eq!(s.session_min_hw_pct, 30);
+        let q_before = s.bands[idx].q_eff_mah;
+        let p_before = s.bands[idx].p_var;
+
+        let (s_swap, o_swap) = bms_step(&s, &mk_input(4_000, 95, true), &params);
+        assert!(o_swap.display_resync_event);
+        assert_eq!(o_swap.ext_chg_event, None);
+        assert_eq!(s_swap.session_min_hw_pct, 95);
+        assert!(s_swap.anchor.is_none());
+        assert!((s_swap.z_true - z_target_for_hw(95, &params)).abs() < 1e-6);
+        assert_eq!(s_swap.confidence, Confidence::Locked);
+        assert_eq!(s_swap.consec_anom_count, 0);
+        assert_eq!(s_swap.bands[idx].q_eff_mah, q_before);
+        assert_eq!(s_swap.bands[idx].p_var, p_before);
+        assert!(!o_swap.kalman_updated);
+        assert!(!o_swap.kalman_judged);
+
+        // Next tick drops 95 -> 94: fresh session tracks cleanly without Low confidence
+        let (s_after, o_after) = bms_step(&s_swap, &mk_input(5_000, 94, true), &params);
+        assert_eq!(s_after.session_min_hw_pct, 94);
+        assert_eq!(s_after.confidence, Confidence::Locked);
+        assert_eq!(s_after.bands[idx].q_eff_mah, q_before);
+        assert!(!o_after.kalman_updated);
+
+        // 2) Small rebound (+5% < 20%) does NOT trigger immediate hot-swap resync
+        let (s_small, o_small) = bms_step(&s, &mk_input(4_000, 35, true), &params);
+        assert!(!o_small.display_resync_event);
+        assert_eq!(s_small.session_min_hw_pct, 30);
+
+        // 3) Branch 3b (Stale: 16s < age <= 25s) with >= 20% jump also resyncs cleanly
+        let mut s_stale = s.clone();
+        s_stale.last_valid_hid_mono_ms = Some(3_000);
+        s_stale.last_mono_ms = Some(20_000);
+        let (s_stale_after, o_stale_after) =
+            bms_step(&s_stale, &mk_input(21_000, 100, true), &params);
+        assert!(o_stale_after.display_resync_event);
+        assert_eq!(s_stale_after.session_min_hw_pct, 100);
+        assert!(s_stale_after.anchor.is_none());
+        assert!((s_stale_after.z_true - z_target_for_hw(100, &params)).abs() < 1e-6);
+        assert_eq!(s_stale_after.bands[idx].q_eff_mah, q_before);
+
+        // 4) Branch 1 (StallRecovery) with >= 20% jump also resyncs cleanly
+        let mut s_stall = s.clone();
+        s_stall.hid_comm_stalled = true;
+        let (s_stall_after, o_stall_after) =
+            bms_step(&s_stall, &mk_input(4_000, 90, true), &params);
+        assert!(o_stall_after.display_resync_event);
+        assert_eq!(s_stall_after.session_min_hw_pct, 90);
+        assert!(s_stall_after.anchor.is_none());
+        assert!((s_stall_after.z_true - z_target_for_hw(90, &params)).abs() < 1e-6);
+        assert_eq!(s_stall_after.bands[idx].q_eff_mah, q_before);
+    }
+
+    #[test]
+    fn wireless_only_ignores_false_wired_and_charging_signals() {
+        let mut params = BmsParams::default();
+        params.wireless_only = true;
+        params.flags.enable_cc_cv_charge = true;
+        params.flags.enable_lipo_knots = false;
+        let prof = ProfileSnapshot::default();
+
+        let mut s = BmsState::new(prof, &params);
+        (s, _) = bms_step(&s, &mk_input(1_000, 80, true), &params);
+        let charge_model_before = s.charge_eta.to_persisted();
+
+        // Inject bogus wired + charging flags during wireless discharge
+        let mut bogus = mk_input(2_000, 79, true);
+        bogus.is_wired = true;
+        bogus.is_charging = true;
+        let (s2, o2) = bms_step(&s, &bogus, &params);
+
+        // BMS must stay in wireless discharge mode, never entering Priority 5/6/7
+        assert!(!s2.prev_is_wired);
+        assert!(!s2.prev_is_charging);
+        assert_eq!(s2.session_min_hw_pct, 79);
+        assert!(o2.raw_remaining_hours.is_some());
+        assert!(!is_in_unplug_guard(&s2, &params));
+
+        // ChargeEta must stay Inactive and never corrupt or request persist
+        let chg = o2.charge_eta.expect("charge_eta output present when flag enabled");
+        assert_eq!(chg.status, crate::charge_eta::ChargeStatus::Inactive);
+        assert!(!chg.persist_request);
+        assert!(!s2.charge_eta.session_active);
+        assert_eq!(s2.charge_eta.to_persisted(), charge_model_before);
+    }
+
+    #[test]
+    fn normal_mouse_non_regression_without_wireless_only_or_hot_swap() {
+        let params = BmsParams::default();
+        assert!(!params.wireless_only);
+        assert!(!params.hot_swap_battery);
+        let (_, len) = params.compute_param_hash_with_len();
+        assert_eq!(len, 571);
+
+        let prof = ProfileSnapshot::default();
+        let mut s = BmsState::new(prof, &params);
+        (s, _) = bms_step(&s, &mk_input(1_000, 30, true), &params);
+
+        // Normal mouse: +65% jump on 1st sample is only ExternalChargeSync Cand, NOT immediate hot-swap resync
+        let (s1, o1) = bms_step(&s, &mk_input(2_000, 95, true), &params);
+        assert_eq!(o1.ext_chg_event, Some(ExtChgEvent::Cand));
+        assert!(!o1.display_resync_event);
+        assert_eq!(s1.session_min_hw_pct, 30);
+
+        // Normal mouse: wired + charging still enters Priority 5 charging state
+        let mut chg_in = mk_input(3_000, 95, true);
+        chg_in.is_wired = true;
+        chg_in.is_charging = true;
+        let (s2, o2) = bms_step(&s1, &chg_in, &params);
+        assert!(s2.prev_is_wired);
+        assert!(s2.prev_is_charging);
+        assert!(o2.raw_remaining_hours.is_none());
     }
 }

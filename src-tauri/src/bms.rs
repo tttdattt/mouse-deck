@@ -957,7 +957,9 @@ pub(crate) fn charge_model_path_for_device(app_data_dir: &Path, device_kind: &st
 /// `compute_param_hash` layout. Empirical MAYA (`lamzu-maya`) stays bit-for-bit identical to V16.
 pub(crate) fn bms_params_for_spec(spec: &crate::mouse_specs::MouseSpec) -> BmsParams {
     let mut params = BmsParams::default();
-    params.flags.enable_cc_cv_charge = true;
+    params.wireless_only = spec.wireless_only;
+    params.hot_swap_battery = spec.hot_swap_battery;
+    params.flags.enable_cc_cv_charge = !spec.wireless_only;
     if spec.device_kind == "lamzu-maya" || spec.bms_calibration_tier == "empirical" {
         return params.with_recomputed_hash();
     }
@@ -1014,14 +1016,10 @@ pub fn enrich_telemetry_with_bms_ex(
     let epoch_ms = current_epoch_ms();
 
     let (prof, _packed_wired) = unpack_profile_snapshot();
-    let is_wired = tel.connection_mode == ConnectionMode::Wired;
-    let is_charging = tel.is_charging;
-    let is_connected = tel.dongle_connected || tel.wired_connected;
-    let hw_pct = tel.battery_percent.min(100);
-
     // Isolate BMS learning state & Charge ETA model per mouse model so swapping mice on the same PC never mixes data.
     let resolved_kind = tel.device_kind.as_deref().unwrap_or("lamzu-maya");
-    if crate::mouse_specs::get_spec_for_device(resolved_kind).is_wired_only() {
+    let device_spec = crate::mouse_specs::get_spec_for_device(resolved_kind);
+    if device_spec.is_wired_only() {
         tel.battery_percent = 0;
         tel.is_charging = false;
         tel.virtual_battery_percent = None;
@@ -1041,6 +1039,14 @@ pub fn enrich_telemetry_with_bms_ex(
         tel.today_battery_drain_pct = None;
         return tel;
     }
+    if device_spec.wireless_only {
+        tel.is_charging = false;
+        tel.wired_connected = false;
+    }
+    let is_wired = !device_spec.wireless_only && tel.connection_mode == ConnectionMode::Wired;
+    let is_charging = !device_spec.wireless_only && tel.is_charging;
+    let is_connected = tel.dongle_connected || tel.wired_connected;
+    let hw_pct = tel.battery_percent.min(100);
     if is_connected {
         crate::mouse_specs::ensure_spec_loaded_for_device(&rt.app_data_dir, resolved_kind);
         if rt.active_device_kind != resolved_kind {
@@ -1474,7 +1480,8 @@ pub fn enrich_telemetry_with_bms_ex(
 
     let is_online_now = tel.wired_connected || tel.dongle_connected || tel.bluetooth_connected;
     let is_sleeping_now = state_label == "SLEEP";
-    let is_charging_or_wired_now = tel.is_charging || tel.wired_connected;
+    let is_charging_or_wired_now =
+        !device_spec.wireless_only && (tel.is_charging || tel.wired_connected);
     let today_date = crate::bms_logger::current_local_date_str();
     let rolled_over = rt.daily_usage.record_tick(
         &today_date,
@@ -1484,9 +1491,12 @@ pub fn enrich_telemetry_with_bms_ex(
         is_charging_or_wired_now,
         Some(out.virtual_soc_pct),
     );
-    let full_charge_recorded = rt
-        .daily_usage
-        .record_full_charge_if_reached(tel.is_charging, tel.battery_percent, epoch_ms);
+    let full_charge_recorded = if device_spec.wireless_only {
+        false
+    } else {
+        rt.daily_usage
+            .record_full_charge_if_reached(tel.is_charging, tel.battery_percent, epoch_ms)
+    };
     if rolled_over
         || full_charge_recorded
         || rt.last_daily_usage_save.elapsed() >= Duration::from_secs(60)
@@ -2376,6 +2386,20 @@ mod tests {
         assert_eq!(actual_x11.q_eff_init_mah, 300.0);
         assert!(!actual_x11.flags.enable_lipo_knots);
         assert_eq!(actual_x11.soh_enabled_profile_mask, 0);
+        assert!(!actual_x11.wireless_only);
+        assert!(!actual_x11.hot_swap_battery);
+        assert!(actual_x11.flags.enable_cc_cv_charge);
+    }
+
+    #[test]
+    fn bms_params_for_spec_wires_wireless_only_and_hot_swap_battery() {
+        let mut spec = crate::mouse_specs::builtin_spec("attack-shark-x11");
+        spec.wireless_only = true;
+        spec.hot_swap_battery = true;
+        let params = bms_params_for_spec(&spec);
+        assert!(params.wireless_only);
+        assert!(params.hot_swap_battery);
+        assert!(!params.flags.enable_cc_cv_charge);
     }
 
     #[test]
