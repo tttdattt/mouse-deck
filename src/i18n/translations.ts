@@ -1004,22 +1004,6 @@ export interface Translations {
       body: string;
       tag: string;
     }>;
-    finderSection: {
-      kicker: string;
-      title: string;
-      body: string;
-      dynamicCountLabel: (count: number) => string;
-      fallbackCountLabel: string;
-      ctaPrimary: string;
-      ctaDevices: string;
-      scaleBadge: string;
-      visualCaption: string;
-      highlights: Array<{
-        num: string;
-        title: string;
-        body: string;
-      }>;
-    };
     smartScreenTitle: string;
     smartScreenBody: string;
     smartScreenSteps: string;
@@ -1354,14 +1338,14 @@ export interface Translations {
       alignCenter: string;
       alignRear: string;
       alignFront: string;
-      showAllOriginal: string;
-      bringToFrontActual: string;
-      frontActualActive: string;
-      referenceBadge: string;
-      setAsReference: string;
+      gridScaleLegend: string;
+      appearanceOriginal: string;
+      appearanceTint: string;
+      dragToReorderHint: string;
+      dragHandleAria: string;
+      baselineTag: string;
       opacityLabel: string;
       tintLabel: string;
-      tintNatural: string;
       showLayerAria: string;
       hideLayerAria: string;
       removeFromCompareAria: string;
@@ -2785,34 +2769,6 @@ export const translations: Record<Language, Translations> = {
           body: '単体の実行ファイル（.exe）ですぐ起動でき、常駐時もメモリ消費を最小限に抑えます。アプリ内からの自動アップデートに対応し、ソースコードも GitHub で公開しています。',
         },
       ],
-      finderSection: {
-        kicker: 'MOUSE FINDER',
-        title: 'あなたの手とプレイスタイルに合う 1 台を、12 問診断と実寸比較で。',
-        body: '用途・センサー性能クラス・持ち方・手のサイズ・重量・接続方式など 12 問に答えるだけで、対応ラインナップから候補をピンポイントに絞り込み。さらに 1 mm = 3.2 px の実寸シルエットを重ね合わせて、形状やサイズ感のわずかな違いまで比較できます。',
-        dynamicCountLabel: (count) => `対応全 ${count} 機種から診断`,
-        fallbackCountLabel: '全対応機種から診断',
-        ctaPrimary: 'MOUSE FINDER をはじめる',
-        ctaDevices: '対応デバイス一覧を見る',
-        scaleBadge: '実寸 3.2 px/mm 重ね比較',
-        visualCaption: '最大 3 機種のトップダウン実寸シルエットを中央・後端・先端基準で重ねて比較',
-        highlights: [
-          {
-            num: '01',
-            title: '12 問のシンプル診断',
-            body: '1 タップで進む質問に答えるだけで、条件に合う該当機種数をリアルタイムに表示しながら最適候補を抽出。',
-          },
-          {
-            num: '02',
-            title: '実寸 3.2 px/mm シルエット比較',
-            body: '全対応マウスの正確な寸法データにもとづき、実際のサイズ比のまま重ねて横幅・全長・くびれを確認。',
-          },
-          {
-            num: '03',
-            title: '詳細スペックもその場で比較',
-            body: 'センサー・重量・最大ポーリングレート・スイッチ構成まで一画面で並べて見比べられます。',
-          },
-        ],
-      },
       smartScreenTitle: '初回起動時のご案内（Windows Defender SmartScreen）',
       smartScreenBody:
         '未署名のオープンソースアプリのため、初回起動時に Windows の保護警告が表示される場合があります。警告画面内の「詳細情報」をクリックし、続けて「実行」を押して起動してください。',
@@ -2921,7 +2877,7 @@ export const translations: Record<Language, Translations> = {
       kicker: 'MOUSE FINDER',
       title: 'MOUSE FINDER',
       subtitle:
-        '持ち方や手の大きさ、好みの仕様に合わせて自分に合ったマウスを見つけ、1 mm = 3.2 px の実寸重ね合わせで比較できます。',
+        '持ち方や手の大きさから候補を絞り込み、実寸サイズで重ねて比較できます。',
       backToDevices: '対応デバイス一覧へ戻る',
       backToHome: 'トップへ戻る',
       loadingText: '対応マウスデータを読み込み中...',
@@ -2936,8 +2892,8 @@ export const translations: Record<Language, Translations> = {
       changeMode: 'モードを選び直す',
       landing: {
         modesHeading: '診断モードを選択',
-        visualCaption: '真上 90° の実機透過画像を 1 mm = 3.2 px の実寸比でそのまま重ねて比較できます。',
-        visualScaleText: '1 mm = 3.2 px 実寸比較',
+        visualCaption: '最大 3 台を同じ縮尺で重ね、長さや横幅・くびれの違いを見比べられます。',
+        visualScaleText: '実寸比（1 マス = 10 mm）',
         openCompareDirectly: '診断せず実寸比較だけ使う',
         modes: {
           quick: {
@@ -2952,7 +2908,7 @@ export const translations: Record<Language, Translations> = {
           },
           deep: {
             title: 'Deep',
-            desc: '完璧に自分の合うモデルを見つける',
+            desc: '自分に合うモデルを徹底的に見つける',
             countLabel: '全 16 問',
           },
         },
@@ -3071,14 +3027,14 @@ export const translations: Record<Language, Translations> = {
           sizeLabel: '本体サイズクラス',
           supportLabel: 'MOUSE DECK 対応方式',
           supportAll: 'すべて',
-          supportFullHidOnly: 'MOUSE DECK フル HID 対応機のみ',
+          supportFullHidOnly: 'アプリでフル設定できる機種のみ',
         },
       },
       results: {
         modeBestMatch: 'ベストマッチ',
         modeCompare: '複数候補・実寸比較',
         matchScoreLabel: 'マッチ度',
-        matchScoreInsufficientHint: '条件を追加するとマッチ度が表示されます',
+        matchScoreInsufficientHint: '条件を増やすとマッチ度を表示',
         topPickBadge: 'BEST MATCH',
         candidateRank: (rank) => `候補 #${rank}`,
         pageIndicator: (current, total) => `${current} / ${total}`,
@@ -3123,7 +3079,7 @@ export const translations: Record<Language, Translations> = {
           long_battery: 'ロングバッテリー',
           recent_model: '最新世代モデル',
           brand_match: '指定メーカー',
-          full_hid_support: 'MOUSE DECK フル対応',
+          full_hid_support: 'アプリでフル設定対応',
         },
         actionMoreCandidates: 'ほかの候補を探す',
         actionEditConditions: '条件を変更する',
@@ -3145,21 +3101,21 @@ export const translations: Record<Language, Translations> = {
         specReleaseYear: '発売年',
         specBattery: 'バッテリー',
         compareTitle: '実寸シルエット重ね合わせ比較',
-        compareScaleBadge: '1 mm = 3.2 px 統一縮尺',
-        compareHint: 'MOUSE DECK の真上 90° 透過画像を使い、最大 3 台を正確な実寸比のまま重ねて比較できます。',
+        compareScaleBadge: '実寸比',
+        compareHint: '最大 3 台を実寸のまま重ねて、サイズや形状の違いを比較できます。',
         compareSelectHint: '下の一覧またはモデル追加から比較したい 2〜3 台を選んでください。',
         alignLabel: '揃え基準',
         alignCenter: '中心揃え',
         alignRear: 'お尻（リア）揃え',
         alignFront: '前端（フロント）揃え',
-        showAllOriginal: 'すべて実物表示',
-        bringToFrontActual: '最前面へ（実物）',
-        frontActualActive: '最前面（実物）',
-        referenceBadge: '差分基準',
-        setAsReference: '差分基準',
+        gridScaleLegend: '1 マス = 10 mm',
+        appearanceOriginal: 'そのまま',
+        appearanceTint: '色付き',
+        dragToReorderHint: 'カードをドラッグして重ね順・比較基準を変更（1 番上が最前面＆基準）',
+        dragHandleAria: 'ドラッグして並び替え',
+        baselineTag: '最前面・基準',
         opacityLabel: '不透明度',
         tintLabel: '色ティント',
-        tintNatural: '実物',
         showLayerAria: '表示する',
         hideLayerAria: '非表示にする',
         removeFromCompareAria: '比較から外す',
@@ -4664,34 +4620,6 @@ export const translations: Record<Language, Translations> = {
           body: 'Runs directly from a single standalone .exe with minimal background memory usage while you game. Supports one-click in-app updates with full source code published on GitHub.',
         },
       ],
-      finderSection: {
-        kicker: 'MOUSE FINDER',
-        title: 'Pinpoint the right mouse for your hand in 12 questions & true-scale overlay.',
-        body: 'Answer 12 focused questions covering play style, sensor tier, grip, hand size, weight, and connectivity to narrow down the entire supported lineup—then overlay up to 3 mice at exact 1 mm = 3.2 px scale to compare shape contours side by side.',
-        dynamicCountLabel: (count) => `Diagnostically matched across all ${count} models`,
-        fallbackCountLabel: 'Matched across all supported models',
-        ctaPrimary: 'Launch MOUSE FINDER',
-        ctaDevices: 'Browse Supported Devices',
-        scaleBadge: 'True 3.2 px/mm Overlay',
-        visualCaption: 'Overlay up to 3 top-down silhouettes aligned by center, rear hump, or front edge',
-        highlights: [
-          {
-            num: '01',
-            title: '12-Question Guided Diagnosis',
-            body: 'Click-to-advance steps with live matching counts pinpoint top candidates without manual filter juggling.',
-          },
-          {
-            num: '02',
-            title: 'True 3.2 px/mm Scale Overlay',
-            body: 'Compare real millimeter footprints directly to inspect length, grip width, and curvature differences.',
-          },
-          {
-            num: '03',
-            title: 'Full Hardware Spec Comparison',
-            body: 'Review sensor tier, weight, max polling rate, and switch type side by side before choosing.',
-          },
-        ],
-      },
       smartScreenTitle: 'First Launch Note (Windows Defender SmartScreen)',
       smartScreenBody:
         'Because MOUSE DECK is an unsigned open-source app, Windows Defender SmartScreen may display a warning on first launch. Click "More info" and then "Run anyway" to open the app.',
@@ -4799,7 +4727,7 @@ export const translations: Record<Language, Translations> = {
       kicker: 'MOUSE FINDER',
       title: 'MOUSE FINDER',
       subtitle:
-        'Find the right mouse for your grip, hand size, and preferences, then compare silhouettes at true 1 mm = 3.2 px scale.',
+        'Narrow down models by your grip and hand size, then compare them overlaid at true physical scale.',
       backToDevices: 'Back to Supported Devices',
       backToHome: 'Back to Home',
       loadingText: 'Loading supported mouse catalog...',
@@ -4814,8 +4742,8 @@ export const translations: Record<Language, Translations> = {
       changeMode: 'Change Mode',
       landing: {
         modesHeading: 'Choose a Mode',
-        visualCaption: 'Overlay real 90° top-down mouse photos at exact 1 mm = 3.2 px physical proportions.',
-        visualScaleText: '1 mm = 3.2 px True Scale',
+        visualCaption: 'Overlay up to 3 mice at the same scale to compare length, width, and waist contours.',
+        visualScaleText: 'True Scale (1 grid = 10 mm)',
         openCompareDirectly: 'Open Real-Scale Compare Directly',
         modes: {
           quick: {
@@ -4949,14 +4877,14 @@ export const translations: Record<Language, Translations> = {
           sizeLabel: 'Objective Size Class',
           supportLabel: 'MOUSE DECK Support Mode',
           supportAll: 'All Models',
-          supportFullHidOnly: 'MOUSE DECK Full HID Control Only',
+          supportFullHidOnly: 'Full App Control Only',
         },
       },
       results: {
         modeBestMatch: 'Best Match',
         modeCompare: 'Compare & Overlay',
         matchScoreLabel: 'Match',
-        matchScoreInsufficientHint: 'Add more preferences to see match scores',
+        matchScoreInsufficientHint: 'Answer more to see match %',
         topPickBadge: 'BEST MATCH',
         candidateRank: (rank) => `Pick #${rank}`,
         pageIndicator: (current, total) => `${current} / ${total}`,
@@ -5001,7 +4929,7 @@ export const translations: Record<Language, Translations> = {
           long_battery: 'Long battery life',
           recent_model: 'Recent generation',
           brand_match: 'Preferred brand',
-          full_hid_support: 'MOUSE DECK Full HID',
+          full_hid_support: 'Full App Control',
         },
         actionMoreCandidates: 'Find Other Candidates',
         actionEditConditions: 'Edit Conditions',
@@ -5023,21 +4951,21 @@ export const translations: Record<Language, Translations> = {
         specReleaseYear: 'Release Year',
         specBattery: 'Battery',
         compareTitle: 'True-Scale Silhouette Overlay',
-        compareScaleBadge: '1 mm = 3.2 px True Scale',
-        compareHint: 'Overlay up to 3 top-down 90° silhouettes at exact physical proportions.',
+        compareScaleBadge: 'True Scale',
+        compareHint: 'Overlay up to 3 mice at true physical scale to compare size and shape differences.',
         compareSelectHint: 'Select 2–3 models below or add any mouse from the full catalog.',
         alignLabel: 'Alignment',
         alignCenter: 'Center',
         alignRear: 'Rear (Back)',
         alignFront: 'Front (Nose)',
-        showAllOriginal: 'Show All Original',
-        bringToFrontActual: 'Bring to Front (Actual)',
-        frontActualActive: 'Front (Actual)',
-        referenceBadge: 'Diff Baseline',
-        setAsReference: 'Diff Baseline',
+        gridScaleLegend: '1 grid = 10 mm',
+        appearanceOriginal: 'Actual',
+        appearanceTint: 'Tint',
+        dragToReorderHint: 'Drag cards to reorder layers & baseline (top card is front & baseline)',
+        dragHandleAria: 'Drag to reorder',
+        baselineTag: 'Front · Baseline',
         opacityLabel: 'Opacity',
         tintLabel: 'Tint',
-        tintNatural: 'Actual',
         showLayerAria: 'Show layer',
         hideLayerAria: 'Hide layer',
         removeFromCompareAria: 'Remove from comparison',

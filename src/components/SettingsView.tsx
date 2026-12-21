@@ -1478,7 +1478,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <div className="mt-4 pl-4 border-l border-white/[0.1] divide-y divide-white/[0.06]">
                     {/* 説明文 + 診断情報をコピー */}
                     <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <p className="text-xs text-[#8E8E96] max-w-[56ch] leading-relaxed">
+                      <p className="text-xs text-[#8E8E96] max-w-2xl leading-relaxed [word-break:auto-phrase]">
                         {t.settings.supportDesc}
                       </p>
 

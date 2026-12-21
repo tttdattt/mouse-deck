@@ -171,7 +171,7 @@ export const HelpTooltip: React.FC<HelpTooltipProps> = ({ text, label, className
                     ? `${coords.arrowLeft}px ${coords.placement === 'top' ? '100%' : '0%'}`
                     : 'center',
                 }}
-                className="z-[60] pointer-events-none max-w-xs px-3 py-2.5 bg-[#18181C] border border-white/15 text-[#D4D4D8] text-xs leading-relaxed font-sans font-normal tracking-normal shadow-[0_12px_32px_rgba(0,0,0,0.65)]"
+                className="z-[60] pointer-events-none max-w-xs px-3 py-2.5 bg-[#18181C] border border-white/15 text-[#D4D4D8] text-xs leading-relaxed font-sans font-normal tracking-normal [word-break:auto-phrase] shadow-[0_12px_32px_rgba(0,0,0,0.65)]"
               >
                 {text}
                 {coords && (

@@ -1569,7 +1569,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
       {/* Quiet Footer */}
       <footer className="w-full border-t border-white/[0.08] bg-[#0D0D0F]">
         <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <p className="text-xs text-[#8E8E96] max-w-[52ch] leading-relaxed">
+          <p className="text-xs text-[#8E8E96] max-w-xl leading-relaxed [word-break:auto-phrase]">
             {t.webLanding.footerAbout}
           </p>
 

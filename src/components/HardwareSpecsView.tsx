@@ -1208,45 +1208,55 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                   )}
 
                   {/* Tier 2: Color Selector for Selected Edition ONLY (shown only when >= 2 colors) */}
-                  {showColorTier && selectedEdition && (
-                    <div data-testid="device-specs-colors" className="space-y-2">
-                      <h4
-                        data-testid="device-specs-variations-heading"
-                        className="text-xs font-semibold uppercase tracking-[0.06em] text-[#A1A1AA]"
+                  <AnimatePresence mode="wait" initial={false}>
+                    {showColorTier && selectedEdition && (
+                      <motion.div
+                        key={selectedEdition.id}
+                        data-testid="device-specs-colors"
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                        className="space-y-2"
                       >
-                        {t.hardwareSpecs.variationsColorTitle}
-                      </h4>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-40 overflow-y-auto subtle-scrollbar pr-0.5">
-                        {selectedEdition.colors.map((color) => {
-                          const isActive = selectedColor?.id === color.id;
-                          return (
-                            <button
-                              key={color.id}
-                              type="button"
-                              data-testid={`device-specs-variation-${color.id}`}
-                              aria-pressed={isActive}
-                              title={color.label}
-                              onClick={() => setSelectedColorId(color.id)}
-                              className={`flex items-center gap-2 px-2.5 py-2 text-left border transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
-                                isActive
-                                  ? 'border-[#FF5500] bg-[#FF5500]/[0.09] text-[#F4F4F6]'
-                                  : 'border-white/[0.08] bg-[#111113] text-[#A1A1AA] hover:border-white/25 hover:text-[#F4F4F6]'
-                              }`}
-                            >
-                              <span
-                                className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
-                                style={{ backgroundColor: color.colorHex || '#52525B' }}
-                                aria-hidden="true"
-                              />
-                              <span className="text-xs font-medium truncate min-w-0">
-                                {color.label}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
+                        <h4
+                          data-testid="device-specs-variations-heading"
+                          className="text-xs font-semibold uppercase tracking-[0.06em] text-[#A1A1AA]"
+                        >
+                          {t.hardwareSpecs.variationsColorTitle}
+                        </h4>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-40 overflow-y-auto subtle-scrollbar pr-0.5">
+                          {selectedEdition.colors.map((color) => {
+                            const isActive = selectedColor?.id === color.id;
+                            return (
+                              <button
+                                key={color.id}
+                                type="button"
+                                data-testid={`device-specs-variation-${color.id}`}
+                                aria-pressed={isActive}
+                                title={color.label}
+                                onClick={() => setSelectedColorId(color.id)}
+                                className={`flex items-center gap-2 px-2.5 py-2 text-left border transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
+                                  isActive
+                                    ? 'border-[#FF5500] bg-[#FF5500]/[0.09] text-[#F4F4F6]'
+                                    : 'border-white/[0.08] bg-[#111113] text-[#A1A1AA] hover:border-white/25 hover:text-[#F4F4F6]'
+                                }`}
+                              >
+                                <span
+                                  className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
+                                  style={{ backgroundColor: color.colorHex || '#52525B' }}
+                                  aria-hidden="true"
+                                />
+                                <span className="text-xs font-medium truncate min-w-0">
+                                  {color.label}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </section>
               )}
 

@@ -2059,9 +2059,9 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
           </motion.div>
         </section>
 
-        {/* Search & Filter Controls */}
+        {/* Search & Filter Controls (Unboxed, Quiet Bottom Divider) */}
         <section className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 pb-6">
-          <div className="border border-white/[0.08] bg-[#18181B]/60 p-4 sm:p-5 space-y-4">
+          <div className="pb-5 border-b border-white/[0.08] space-y-4">
             {/* Search Box + Filter Drawer Trigger Button */}
             <div className="flex items-center gap-3">
               {/* Keyword Search */}
@@ -2198,10 +2198,10 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     data-testid="devices-brand-filter-all"
                     aria-pressed={selectedBrand === null}
                     onClick={() => handleSelectBrand(null)}
-                    className={`inline-flex items-center justify-center h-[26px] px-2.5 text-[11px] leading-none border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                    className={`inline-flex items-center justify-center h-[28px] px-2.5 text-[11px] leading-none border-b-2 transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                       selectedBrand === null
-                        ? 'border-white/40 bg-white/[0.1] text-[#F4F4F6]'
-                        : 'border-white/[0.08] bg-[#111113] text-[#8E8E96] hover:text-[#F4F4F6] hover:border-white/20'
+                        ? 'border-[#FF5500] bg-white/[0.08] text-[#F4F4F6]'
+                        : 'border-transparent text-[#8E8E96] hover:text-[#F4F4F6] hover:bg-white/[0.05]'
                     }`}
                   >
                     <span className="font-sans font-medium">{t.webDevices.brandAll}</span>
@@ -2263,12 +2263,12 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                             if (suppressBrandClickRef.current) return;
                             handleSelectBrand(selectedBrand === brand ? null : brand);
                           }}
-                          className={`group/brand inline-flex items-center justify-center h-8 px-3 text-xs font-medium border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                          className={`group/brand inline-flex items-center justify-center h-8 px-3 text-xs font-medium border-b-2 transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                             isDraggingBrands ? 'cursor-grabbing' : 'cursor-pointer'
                           } ${
                             active
-                              ? 'border-[#FF5500]/75 bg-[#FF5500]/14 text-[#FF5500]'
-                              : 'border-white/[0.08] bg-[#111113] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/20'
+                              ? 'border-[#FF5500] bg-[#FF5500]/12 text-[#FF5500]'
+                              : 'border-transparent text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-white/[0.05]'
                           }`}
                         >
                           {showWordmark && wordmarkSrc ? (
@@ -2314,7 +2314,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                           animate={{ opacity: 1, x: 0 }}
                           exit={{ opacity: 0, x: 6 }}
                           transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                          className="pointer-events-none absolute right-0 inset-y-0 z-10 flex items-center bg-gradient-to-l from-[#151518] via-[#151518]/95 via-70% to-transparent pl-14 pr-1 select-none"
+                          className="pointer-events-none absolute right-0 inset-y-0 z-10 flex items-center bg-gradient-to-l from-[#0B0B0D] via-[#0B0B0D]/95 via-70% to-transparent pl-14 pr-1 select-none"
                         >
                           {showFullLogo && fullLogoSrc ? (
                             <img
@@ -2415,26 +2415,33 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                   />
                 </div>
 
-                {sortBy === 'recommended' && (
-                  <button
-                    type="button"
-                    data-testid="devices-sort-shuffle-btn"
-                    title={t.webDevices.shuffleRecommendedAria}
-                    aria-label={t.webDevices.shuffleRecommendedAria}
-                    onClick={handleReshuffleRecommended}
-                    className="inline-flex items-center justify-center w-8 h-8 bg-[#141417] border border-white/[0.12] hover:border-[#FF5500]/75 text-[#8E8E96] hover:text-[#FF5500] active:scale-[0.95] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
-                  >
-                    <motion.span
-                      key={shuffleSpinCount}
-                      initial={shuffleSpinCount > 0 ? { rotate: -180 } : false}
-                      animate={{ rotate: 0 }}
-                      transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
-                      className="inline-flex items-center justify-center"
+                <AnimatePresence initial={false}>
+                  {sortBy === 'recommended' && (
+                    <motion.button
+                      key="devices-sort-shuffle"
+                      type="button"
+                      data-testid="devices-sort-shuffle-btn"
+                      title={t.webDevices.shuffleRecommendedAria}
+                      aria-label={t.webDevices.shuffleRecommendedAria}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                      onClick={handleReshuffleRecommended}
+                      className="inline-flex items-center justify-center w-8 h-8 bg-[#141417] border border-white/[0.12] hover:border-[#FF5500]/75 text-[#8E8E96] hover:text-[#FF5500] active:scale-[0.95] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
                     >
-                      <Shuffle className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    </motion.span>
-                  </button>
-                )}
+                      <motion.span
+                        key={shuffleSpinCount}
+                        initial={shuffleSpinCount > 0 ? { rotate: -180 } : false}
+                        animate={{ rotate: 0 }}
+                        transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+                        className="inline-flex items-center justify-center"
+                      >
+                        <Shuffle className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      </motion.span>
+                    </motion.button>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
           )}
