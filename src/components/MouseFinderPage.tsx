@@ -7,6 +7,7 @@ import {
   Eye,
   EyeOff,
   GripVertical,
+  HelpCircle,
   Layers,
   Plus,
   RefreshCw,
@@ -570,9 +571,19 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   const [isPickerOpen, setIsPickerOpen] = useState<boolean>(false);
   const [pickerQuery, setPickerQuery] = useState<string>('');
 
-  // Shared DeviceSpecsModal & broken image tracking
+  // Shared DeviceSpecsModal, Polling Rate explainer modal & broken image tracking
   const [selectedSpecsDevice, setSelectedSpecsDevice] = useState<FinderDeviceItem | null>(null);
+  const [isPollingHelpOpen, setIsPollingHelpOpen] = useState<boolean>(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!isPollingHelpOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsPollingHelpOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isPollingHelpOpen]);
 
   const referenceMouseDevice = useMemo(
     () => (answers.referenceMouseId ? deviceById.get(answers.referenceMouseId) ?? null : null),
@@ -1026,7 +1037,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         questionId: 'shape',
       });
     }
-    const skipWeightQ = Boolean(referenceMouseDevice && answers.referenceAdjust.weight !== 'same');
+    const skipWeightQ = Boolean(referenceMouseDevice);
     if (!skipWeightQ && answers.weight !== 'any') {
       const map: Record<Exclude<WeightPref, 'any'>, string> = {
         ultralight: mf.questions.weight.ultralight,
@@ -1232,7 +1243,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         return {
           id: 'polling',
           title: mf.questions.polling.title,
-          hint: mf.questions.polling.hint,
+          hint: null as string | null,
           value: answers.polling,
           options: [
             { value: '8000' as PollingPref, label: mf.questions.polling.hz8000 },
@@ -1720,9 +1731,22 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           className="space-y-5"
                         >
                           <div className="space-y-3">
-                            <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
-                              {currentSingleQuestion.title}
-                            </h2>
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
+                              <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
+                                {currentSingleQuestion.title}
+                              </h2>
+                              {currentSingleQuestion.id === 'polling' && (
+                                <button
+                                  type="button"
+                                  data-testid="finder-polling-help-trigger"
+                                  onClick={() => setIsPollingHelpOpen(true)}
+                                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] underline decoration-white/25 hover:decoration-[#FF5500] underline-offset-4 transition-colors cursor-pointer"
+                                >
+                                  <HelpCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                                  <span>{mf.questions.polling.learnMoreLink}</span>
+                                </button>
+                              )}
+                            </div>
 
                             {currentSingleQuestion.id === 'grip' && (
                               <GripGuideDiagram
@@ -4148,6 +4172,101 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                     );
                   })
                 )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Polling Rate Explainer Modal */}
+      <AnimatePresence>
+        {isPollingHelpOpen && (
+          <motion.div
+            key="finder-polling-help-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="finder-polling-help-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => setIsPollingHelpOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 py-6"
+          >
+            <motion.div
+              data-testid="finder-polling-help-modal"
+              initial={{ opacity: 0, scale: 0.96, y: 6 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 6 }}
+              transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[480px] bg-[#141417] border border-white/[0.14] overflow-hidden"
+            >
+              <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
+              <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3">
+                <h3
+                  id="finder-polling-help-title"
+                  className="text-sm sm:text-base font-bold text-[#F4F4F6] [word-break:auto-phrase]"
+                >
+                  {mf.questions.polling.modalTitle}
+                </h3>
+                <button
+                  type="button"
+                  data-testid="finder-polling-help-close"
+                  aria-label={t.common.close}
+                  onClick={() => setIsPollingHelpOpen(false)}
+                  className="p-1 text-[#8E8E96] hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <dl className="px-5 py-2 divide-y divide-white/[0.07]">
+                <div className="py-3.5 space-y-1">
+                  <dt className="text-xs font-semibold text-[#FF5500]">
+                    {mf.questions.polling.overviewHeading}
+                  </dt>
+                  <dd className="text-xs sm:text-[13px] text-[#E4E4E7] leading-relaxed tabular-nums [word-break:auto-phrase]">
+                    {mf.questions.polling.overviewBody}
+                  </dd>
+                </div>
+
+                <div className="py-3.5 space-y-1">
+                  <dt className="text-xs font-semibold text-[#F4F4F6]">
+                    {mf.questions.polling.benefitHeading}
+                  </dt>
+                  <dd className="text-xs sm:text-[13px] text-[#D4D4D8] leading-relaxed tabular-nums [word-break:auto-phrase]">
+                    {mf.questions.polling.benefitBody}
+                  </dd>
+                </div>
+
+                <div className="py-3.5 space-y-1">
+                  <dt className="text-xs font-semibold text-[#F4F4F6]">
+                    {mf.questions.polling.cautionHeading}
+                  </dt>
+                  <dd className="text-xs sm:text-[13px] text-[#D4D4D8] leading-relaxed tabular-nums [word-break:auto-phrase]">
+                    {mf.questions.polling.cautionBody}
+                  </dd>
+                </div>
+
+                <div className="py-3.5 space-y-1">
+                  <dt className="text-xs font-semibold text-[#F4F4F6]">
+                    {mf.questions.polling.guideHeading}
+                  </dt>
+                  <dd className="text-xs sm:text-[13px] text-[#D4D4D8] leading-relaxed tabular-nums [word-break:auto-phrase]">
+                    {mf.questions.polling.guideBody}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="px-5 py-3.5 border-t border-white/[0.08] flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setIsPollingHelpOpen(false)}
+                  className="px-4 py-1.5 bg-white/[0.07] hover:bg-white/[0.13] text-xs font-semibold text-[#F4F4F6] transition-colors cursor-pointer"
+                >
+                  {t.common.close}
+                </button>
               </div>
             </motion.div>
           </motion.div>

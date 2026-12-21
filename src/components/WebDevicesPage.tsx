@@ -115,7 +115,18 @@ interface FilterMetadata {
 }
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const COLLAPSED_FACET_OPTION_LIMIT = 8;
+const BRAND_MARQUEE_PX_PER_SEC = 34;
+const BRAND_MARQUEE_RESUME_MS = 30_000;
+const BRAND_DRAG_THRESHOLD_PX = 5;
 const DEVICES_API_URL = '/api/devices';
+
+function wrapMarqueePosition(pos: number, cycleWidth: number): number {
+  if (cycleWidth <= 0) return 0;
+  let wrapped = pos % cycleWidth;
+  if (wrapped < 0) wrapped += cycleWidth;
+  return wrapped;
+}
 
 const LANG_OPTIONS: Array<{ value: Language; label: string }> = [
   { value: 'ja', label: '日本語' },
@@ -245,8 +256,8 @@ function parseDevicesPayload(raw: unknown): SupportedDeviceItem[] {
 function computeFilterMetadata(devices: SupportedDeviceItem[]): FilterMetadata {
   const wirelessSet = new Set<number>();
   const wiredSet = new Set<number>();
-  const sensorSet = new Set<string>();
-  const switchSet = new Set<string>();
+  const sensorCounts = new Map<string, number>();
+  const switchCounts = new Map<string, number>();
   const connectivitySet = new Set<ConnectivityFilterKey>();
 
   let minDpi = Number.POSITIVE_INFINITY;
@@ -272,10 +283,12 @@ function computeFilterMetadata(devices: SupportedDeviceItem[]): FilterMetadata {
       wiredSet.add(dev.maxPollingHzWired);
     }
     if (dev.sensor && dev.sensor.trim()) {
-      sensorSet.add(dev.sensor.trim());
+      const key = dev.sensor.trim();
+      sensorCounts.set(key, (sensorCounts.get(key) ?? 0) + 1);
     }
     if (dev.mainSwitch && dev.mainSwitch.trim()) {
-      switchSet.add(dev.mainSwitch.trim());
+      const key = dev.mainSwitch.trim();
+      switchCounts.set(key, (switchCounts.get(key) ?? 0) + 1);
     }
     for (const mode of extractConnectivityModes(dev)) {
       connectivitySet.add(mode);
@@ -328,11 +341,16 @@ function computeFilterMetadata(devices: SupportedDeviceItem[]): FilterMetadata {
       ? { min: minYear, max: maxYear, step: 1 }
       : null;
 
+  const sortByCountDescThenName = (counts: Map<string, number>): string[] =>
+    Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([name]) => name);
+
   return {
     wirelessPollingOptions: Array.from(wirelessSet).sort((a, b) => a - b),
     wiredPollingOptions: Array.from(wiredSet).sort((a, b) => a - b),
-    sensorOptions: Array.from(sensorSet).sort((a, b) => a.localeCompare(b)),
-    mainSwitchOptions: Array.from(switchSet).sort((a, b) => a.localeCompare(b)),
+    sensorOptions: sortByCountDescThenName(sensorCounts),
+    mainSwitchOptions: sortByCountDescThenName(switchCounts),
     connectivityOptions,
     dpiBounds,
     batteryBounds,
@@ -1184,6 +1202,10 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   const [appliedFilters, setAppliedFilters] = useState<DrawerFilterState>(initialUrlState.filters);
   const [draftFilters, setDraftFilters] = useState<DrawerFilterState>(initialUrlState.filters);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState<boolean>(false);
+  const [isSensorsExpanded, setIsSensorsExpanded] = useState<boolean>(false);
+  const [isSwitchesExpanded, setIsSwitchesExpanded] = useState<boolean>(false);
+  const [pinnedSensors, setPinnedSensors] = useState<string[]>([]);
+  const [pinnedSwitches, setPinnedSwitches] = useState<string[]>([]);
 
   // Session-stable seed & preference snapshot for recommended sort (modal open/close never reshuffles)
   const [recommendSeed, setRecommendSeed] = useState<number>(() => getInitialSessionSeed());
@@ -1204,20 +1226,39 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   const [failedBrandLogos, setFailedBrandLogos] = useState<Record<string, boolean>>({});
   const [canScrollBrands, setCanScrollBrands] = useState<boolean>(false);
   const [isDraggingBrands, setIsDraggingBrands] = useState<boolean>(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
   const mountedRef = useRef<boolean>(true);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const brandScrollRef = useRef<HTMLDivElement | null>(null);
+  const brandMarqueePrimarySetRef = useRef<HTMLDivElement | null>(null);
+  const brandScrollPosRef = useRef<number>(0);
+  const brandMarqueePausedRef = useRef<boolean>(false);
+  const brandMarqueeResumeTimerRef = useRef<number | null>(null);
+  const brandProgrammaticScrollRef = useRef<boolean>(false);
   const brandDragRef = useRef<{
     active: boolean;
     pointerId: number | null;
     startX: number;
-    startScrollLeft: number;
+    lastX: number;
     moved: boolean;
   }>({
     active: false,
     pointerId: null,
     startX: 0,
-    startScrollLeft: 0,
+    lastX: 0,
+    moved: false,
+  });
+  const brandTouchDragRef = useRef<{
+    active: boolean;
+    startX: number;
+    moved: boolean;
+  }>({
+    active: false,
+    startX: 0,
     moved: false,
   });
   const suppressBrandClickRef = useRef<boolean>(false);
@@ -1439,30 +1480,109 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     selectedSpecsModal,
   ]);
 
-  // Observe whether the horizontal brand strip overflows so we can show grab cursor only when scrollable
+  // Track prefers-reduced-motion so auto-scroll is disabled when reduced motion is requested
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = () => setPrefersReducedMotion(mq.matches);
+    handleChange();
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', handleChange);
+      return () => mq.removeEventListener('change', handleChange);
+    }
+    mq.addListener(handleChange);
+    return () => mq.removeListener(handleChange);
+  }, []);
+
+  const clearBrandResumeTimer = useCallback(() => {
+    if (brandMarqueeResumeTimerRef.current !== null) {
+      window.clearTimeout(brandMarqueeResumeTimerRef.current);
+      brandMarqueeResumeTimerRef.current = null;
+    }
+  }, []);
+
+  const pauseBrandMarquee = useCallback(() => {
+    brandMarqueePausedRef.current = true;
+    clearBrandResumeTimer();
+  }, [clearBrandResumeTimer]);
+
+  const scheduleBrandMarqueeResume = useCallback(() => {
+    clearBrandResumeTimer();
+    brandMarqueeResumeTimerRef.current = window.setTimeout(() => {
+      brandMarqueeResumeTimerRef.current = null;
+      const el = brandScrollRef.current;
+      const cycleWidth = brandMarqueePrimarySetRef.current?.offsetWidth ?? 0;
+      if (el) {
+        brandScrollPosRef.current =
+          cycleWidth > 0 ? wrapMarqueePosition(el.scrollLeft, cycleWidth) : el.scrollLeft;
+      }
+      brandMarqueePausedRef.current = false;
+    }, BRAND_MARQUEE_RESUME_MS);
+  }, [clearBrandResumeTimer]);
+
+  useEffect(() => () => clearBrandResumeTimer(), [clearBrandResumeTimer]);
+
+  // Observe whether the primary brand set overflows the horizontal strip
   useEffect(() => {
     const el = brandScrollRef.current;
-    if (!el) {
+    const primarySet = brandMarqueePrimarySetRef.current;
+    if (!el || !primarySet) {
       setCanScrollBrands(false);
       return;
     }
     const updateScrollable = () => {
-      setCanScrollBrands(el.scrollWidth > el.clientWidth + 1);
+      setCanScrollBrands(primarySet.offsetWidth > el.clientWidth + 1);
     };
     updateScrollable();
 
     const ro =
       typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateScrollable) : null;
     ro?.observe(el);
+    ro?.observe(primarySet);
     window.addEventListener('resize', updateScrollable);
     return () => {
       ro?.disconnect();
       window.removeEventListener('resize', updateScrollable);
     };
-  }, [brandStats, selectedBrand, status]);
+  }, [brandStats, status]);
+
+  // Constant-speed right-to-left seamless infinite marquee via requestAnimationFrame
+  useEffect(() => {
+    if (status !== 'ready' || !canScrollBrands || prefersReducedMotion) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dtMs = Math.min(Math.max(0, now - lastTime), 64);
+      lastTime = now;
+
+      const el = brandScrollRef.current;
+      const primarySet = brandMarqueePrimarySetRef.current;
+      if (el && primarySet && !brandMarqueePausedRef.current) {
+        const cycleWidth = primarySet.offsetWidth;
+        if (cycleWidth > 0) {
+          const nextPos = wrapMarqueePosition(
+            brandScrollPosRef.current + (dtMs / 1000) * BRAND_MARQUEE_PX_PER_SEC,
+            cycleWidth
+          );
+          brandScrollPosRef.current = nextPos;
+          brandProgrammaticScrollRef.current = true;
+          el.scrollLeft = nextPos;
+        }
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [status, canScrollBrands, prefersReducedMotion]);
 
   const handleBrandPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
     const el = brandScrollRef.current;
     if (!el) return;
     suppressBrandClickRef.current = false;
@@ -1470,58 +1590,172 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       active: true,
       pointerId: e.pointerId,
       startX: e.clientX,
-      startScrollLeft: el.scrollLeft,
+      lastX: e.clientX,
       moved: false,
     };
   }, []);
 
-  const handleBrandPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const drag = brandDragRef.current;
-    if (!drag.active) return;
-    const el = brandScrollRef.current;
-    if (!el) return;
-    const deltaX = e.clientX - drag.startX;
-    if (!drag.moved && Math.abs(deltaX) > 4) {
-      drag.moved = true;
-      suppressBrandClickRef.current = true;
-      setIsDraggingBrands(true);
-      try {
-        el.setPointerCapture(e.pointerId);
-      } catch {
-        // Ignore if pointer capture is unavailable
-      }
-    }
-    if (drag.moved) {
-      el.scrollLeft = drag.startScrollLeft - deltaX;
-    }
-  }, []);
-
-  const finishBrandDrag = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const drag = brandDragRef.current;
-    if (!drag.active) return;
-    const wasMoved = drag.moved;
-    const capturedId = drag.pointerId;
-    drag.active = false;
-    drag.pointerId = null;
-    drag.moved = false;
-    if (wasMoved) {
-      setIsDraggingBrands(false);
+  const handleBrandPointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const drag = brandDragRef.current;
+      if (!drag.active) return;
       const el = brandScrollRef.current;
-      if (el && capturedId !== null) {
+      if (!el) return;
+      const totalDeltaX = e.clientX - drag.startX;
+      if (!drag.moved && Math.abs(totalDeltaX) >= BRAND_DRAG_THRESHOLD_PX) {
+        drag.moved = true;
+        suppressBrandClickRef.current = true;
+        setIsDraggingBrands(true);
+        pauseBrandMarquee();
+        brandScrollPosRef.current = el.scrollLeft;
         try {
-          if (el.hasPointerCapture(capturedId)) {
-            el.releasePointerCapture(capturedId);
-          }
+          el.setPointerCapture(e.pointerId);
         } catch {
-          // Ignore release errors
+          // Ignore if pointer capture is unavailable
         }
       }
-      // Clear click suppression after the trailing click event fires
-      window.setTimeout(() => {
-        suppressBrandClickRef.current = false;
-      }, 0);
-    }
+      if (drag.moved) {
+        const stepDx = e.clientX - drag.lastX;
+        drag.lastX = e.clientX;
+        const cycleWidth = brandMarqueePrimarySetRef.current?.offsetWidth ?? 0;
+        const rawNext = brandScrollPosRef.current - stepDx;
+        const nextPos =
+          canScrollBrands && cycleWidth > 0
+            ? wrapMarqueePosition(rawNext, cycleWidth)
+            : Math.max(0, rawNext);
+        brandScrollPosRef.current = nextPos;
+        brandProgrammaticScrollRef.current = true;
+        el.scrollLeft = nextPos;
+      }
+    },
+    [canScrollBrands, pauseBrandMarquee]
+  );
+
+  const finishBrandDrag = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const drag = brandDragRef.current;
+      if (!drag.active) return;
+      const wasMoved = drag.moved;
+      const capturedId = drag.pointerId;
+      drag.active = false;
+      drag.pointerId = null;
+      drag.moved = false;
+      if (wasMoved) {
+        setIsDraggingBrands(false);
+        const el = brandScrollRef.current;
+        if (el && capturedId !== null) {
+          try {
+            if (el.hasPointerCapture(capturedId)) {
+              el.releasePointerCapture(capturedId);
+            }
+          } catch {
+            // Ignore release errors
+          }
+        }
+        scheduleBrandMarqueeResume();
+        // Clear click suppression after the trailing click event fires
+        window.setTimeout(() => {
+          suppressBrandClickRef.current = false;
+        }, 0);
+      }
+    },
+    [scheduleBrandMarqueeResume]
+  );
+
+  const handleBrandTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    brandTouchDragRef.current = {
+      active: true,
+      startX: touch.clientX,
+      moved: false,
+    };
   }, []);
+
+  const handleBrandTouchMove = useCallback(
+    (e: React.TouchEvent<HTMLDivElement>) => {
+      const touchDrag = brandTouchDragRef.current;
+      const touch = e.touches[0];
+      if (!touchDrag.active || !touch) return;
+      if (!touchDrag.moved && Math.abs(touch.clientX - touchDrag.startX) >= BRAND_DRAG_THRESHOLD_PX) {
+        touchDrag.moved = true;
+        pauseBrandMarquee();
+      }
+    },
+    [pauseBrandMarquee]
+  );
+
+  const finishBrandTouch = useCallback(() => {
+    const touchDrag = brandTouchDragRef.current;
+    if (!touchDrag.active) return;
+    const wasMoved = touchDrag.moved;
+    touchDrag.active = false;
+    touchDrag.moved = false;
+    if (wasMoved) {
+      scheduleBrandMarqueeResume();
+    }
+  }, [scheduleBrandMarqueeResume]);
+
+  // Non-passive horizontal wheel listener for seamless bidirectional wrapping without passive warnings
+  useEffect(() => {
+    const el = brandScrollRef.current;
+    if (!el || status !== 'ready' || !canScrollBrands) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      const hasHorizontalDelta = Math.abs(e.deltaX) > 0 || (e.shiftKey && Math.abs(e.deltaY) > 0);
+      if (!hasHorizontalDelta) return;
+      const cycleWidth = brandMarqueePrimarySetRef.current?.offsetWidth ?? 0;
+      if (cycleWidth <= 0) return;
+
+      e.preventDefault();
+      pauseBrandMarquee();
+      const delta = Math.abs(e.deltaX) > 0 ? e.deltaX : e.deltaY;
+      const nextPos = wrapMarqueePosition(el.scrollLeft + delta, cycleWidth);
+      brandScrollPosRef.current = nextPos;
+      brandProgrammaticScrollRef.current = true;
+      el.scrollLeft = nextPos;
+      scheduleBrandMarqueeResume();
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => {
+      el.removeEventListener('wheel', handleWheel);
+    };
+  }, [status, canScrollBrands, pauseBrandMarquee, scheduleBrandMarqueeResume]);
+
+  const handleBrandNativeScroll = useCallback(() => {
+    const el = brandScrollRef.current;
+    if (!el) return;
+
+    if (brandProgrammaticScrollRef.current) {
+      brandProgrammaticScrollRef.current = false;
+      if (Math.abs(el.scrollLeft - brandScrollPosRef.current) <= 2) {
+        return;
+      }
+    }
+
+    const cycleWidth = brandMarqueePrimarySetRef.current?.offsetWidth ?? 0;
+    const prevPos = brandScrollPosRef.current;
+    let nextPos = el.scrollLeft;
+
+    if (canScrollBrands && cycleWidth > 0) {
+      if (nextPos >= cycleWidth) {
+        nextPos = wrapMarqueePosition(nextPos, cycleWidth);
+        brandProgrammaticScrollRef.current = true;
+        el.scrollLeft = nextPos;
+      } else if (nextPos <= 1 && prevPos > nextPos) {
+        nextPos = wrapMarqueePosition(nextPos + cycleWidth - 1, cycleWidth);
+        brandProgrammaticScrollRef.current = true;
+        el.scrollLeft = nextPos;
+      }
+    }
+
+    brandScrollPosRef.current = nextPos;
+    pauseBrandMarquee();
+    if (!brandDragRef.current.moved && !brandTouchDragRef.current.moved) {
+      scheduleBrandMarqueeResume();
+    }
+  }, [canScrollBrands, pauseBrandMarquee, scheduleBrandMarqueeResume]);
 
   // Close filter drawer on Escape & lock background scroll when open
   useEffect(() => {
@@ -1607,6 +1841,10 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
   const handleOpenDrawer = useCallback(() => {
     setDraftFilters(appliedFilters);
+    setIsSensorsExpanded(false);
+    setIsSwitchesExpanded(false);
+    setPinnedSensors(appliedFilters.sensors);
+    setPinnedSwitches(appliedFilters.mainSwitches);
     setIsFilterDrawerOpen(true);
   }, [appliedFilters]);
 
@@ -1617,6 +1855,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
   const handleResetDraft = useCallback(() => {
     setDraftFilters(EMPTY_DRAWER_FILTERS);
+    setPinnedSensors([]);
+    setPinnedSwitches([]);
   }, []);
 
   const handleClearDrawerFilters = useCallback(() => {
@@ -2213,8 +2453,24 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                   />
                 </div>
 
-                {/* Horizontally Scrollable & Pointer-Draggable Brand Wordmark Strip + Right-Edge Full Logo Overlay */}
+                {/* Horizontally Scrollable Infinite Marquee Brand Wordmark Strip + Right-Edge Full Logo Overlay */}
                 <div className="relative flex-1 min-w-0 flex items-center">
+                  {/* Subtle Left Fade Mask */}
+                  {canScrollBrands && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0 inset-y-0 w-6 z-[5] bg-gradient-to-r from-[#0B0B0D] to-transparent"
+                    />
+                  )}
+
+                  {/* Subtle Right Fade Mask (when right-edge selected full logo overlay is not shown) */}
+                  {canScrollBrands && !selectedBrand && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-0 inset-y-0 w-8 z-[5] bg-gradient-to-l from-[#0B0B0D] to-transparent"
+                    />
+                  )}
+
                   <div
                     ref={brandScrollRef}
                     data-testid="devices-brand-scroll-strip"
@@ -2227,6 +2483,11 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                         finishBrandDrag(e);
                       }
                     }}
+                    onTouchStart={handleBrandTouchStart}
+                    onTouchMove={handleBrandTouchMove}
+                    onTouchEnd={finishBrandTouch}
+                    onTouchCancel={finishBrandTouch}
+                    onScroll={handleBrandNativeScroll}
                     onClickCapture={(e) => {
                       if (suppressBrandClickRef.current) {
                         e.preventDefault();
@@ -2234,67 +2495,91 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                         suppressBrandClickRef.current = false;
                       }
                     }}
-                    className={`flex items-center gap-2 overflow-x-auto flex-nowrap w-full py-0.5 ${
-                      selectedBrand ? 'pr-44 sm:pr-52' : 'pr-1'
-                    } ${
+                    className={`flex items-center overflow-x-auto flex-nowrap w-full py-0.5 select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
                       isDraggingBrands
-                        ? 'cursor-grabbing select-none'
+                        ? 'cursor-grabbing'
                         : canScrollBrands
                           ? 'cursor-grab'
                           : ''
                     }`}
                   >
-                    {brandStats.map(({ brand }) => {
-                      const active = selectedBrand === brand;
-                      const wordmarkSrc = getBrandLogoPath(brand, 'wordmark');
-                      const showWordmark =
-                        Boolean(wordmarkSrc) && !failedBrandLogos[wordmarkSrc!];
-                      const wordmarkScale = getBrandLogoScale(brand, 'wordmark');
-                      const wordmarkHeightPx = Math.min(22, Math.round(14 * wordmarkScale));
+                    {(() => {
+                      const renderBrandButton = (brand: string, isDuplicate: boolean) => {
+                        const active = selectedBrand === brand;
+                        const wordmarkSrc = getBrandLogoPath(brand, 'wordmark');
+                        const showWordmark =
+                          Boolean(wordmarkSrc) && !failedBrandLogos[wordmarkSrc!];
+                        const wordmarkScale = getBrandLogoScale(brand, 'wordmark');
+                        const wordmarkHeightPx = Math.min(22, Math.round(14 * wordmarkScale));
+
+                        return (
+                          <button
+                            key={isDuplicate ? `dup-${brand}` : brand}
+                            type="button"
+                            tabIndex={isDuplicate ? -1 : undefined}
+                            data-testid={
+                              isDuplicate
+                                ? `devices-brand-filter-dup-${brand}`
+                                : `devices-brand-filter-${brand}`
+                            }
+                            aria-label={brand}
+                            aria-pressed={active}
+                            onClick={() => {
+                              if (suppressBrandClickRef.current) return;
+                              handleSelectBrand(selectedBrand === brand ? null : brand);
+                            }}
+                            className={`group/brand inline-flex items-center justify-center h-8 px-3 text-xs font-medium border-b-2 transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                              isDraggingBrands ? 'cursor-grabbing' : 'cursor-pointer'
+                            } ${
+                              active
+                                ? 'border-[#FF5500] bg-[#FF5500]/12 text-[#FF5500]'
+                                : 'border-transparent text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-white/[0.05]'
+                            }`}
+                          >
+                            {showWordmark && wordmarkSrc ? (
+                              <img
+                                src={wordmarkSrc}
+                                alt={brand}
+                                draggable={false}
+                                style={{ height: `${wordmarkHeightPx}px`, maxHeight: '22px' }}
+                                onError={() =>
+                                  setFailedBrandLogos((prev) => ({
+                                    ...prev,
+                                    [wordmarkSrc]: true,
+                                  }))
+                                }
+                                className={`w-auto max-w-[136px] object-contain pointer-events-none select-none transition-opacity duration-150 ${
+                                  active
+                                    ? 'opacity-100'
+                                    : 'opacity-65 group-hover/brand:opacity-95'
+                                }`}
+                              />
+                            ) : (
+                              <span>{brand}</span>
+                            )}
+                          </button>
+                        );
+                      };
 
                       return (
-                        <button
-                          key={brand}
-                          type="button"
-                          data-testid={`devices-brand-filter-${brand}`}
-                          aria-label={brand}
-                          aria-pressed={active}
-                          onClick={() => {
-                            if (suppressBrandClickRef.current) return;
-                            handleSelectBrand(selectedBrand === brand ? null : brand);
-                          }}
-                          className={`group/brand inline-flex items-center justify-center h-8 px-3 text-xs font-medium border-b-2 transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                            isDraggingBrands ? 'cursor-grabbing' : 'cursor-pointer'
-                          } ${
-                            active
-                              ? 'border-[#FF5500] bg-[#FF5500]/12 text-[#FF5500]'
-                              : 'border-transparent text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-white/[0.05]'
-                          }`}
-                        >
-                          {showWordmark && wordmarkSrc ? (
-                            <img
-                              src={wordmarkSrc}
-                              alt={brand}
-                              draggable={false}
-                              style={{ height: `${wordmarkHeightPx}px`, maxHeight: '22px' }}
-                              onError={() =>
-                                setFailedBrandLogos((prev) => ({
-                                  ...prev,
-                                  [wordmarkSrc]: true,
-                                }))
-                              }
-                              className={`w-auto max-w-[136px] object-contain pointer-events-none select-none transition-opacity duration-150 ${
-                                active
-                                  ? 'opacity-100'
-                                  : 'opacity-65 group-hover/brand:opacity-95'
-                              }`}
-                            />
-                          ) : (
-                            <span>{brand}</span>
+                        <>
+                          <div
+                            ref={brandMarqueePrimarySetRef}
+                            className="flex items-center gap-2 pr-2 shrink-0"
+                          >
+                            {brandStats.map(({ brand }) => renderBrandButton(brand, false))}
+                          </div>
+                          {canScrollBrands && (
+                            <div
+                              aria-hidden="true"
+                              className="flex items-center gap-2 pr-2 shrink-0"
+                            >
+                              {brandStats.map(({ brand }) => renderBrandButton(brand, true))}
+                            </div>
                           )}
-                        </button>
+                        </>
                       );
-                    })}
+                    })()}
                   </div>
 
                   {/* Right-Edge Selected Brand Full Logo Overlay with Leftward Fade Gradient */}
@@ -3006,106 +3291,250 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 )}
 
                 {/* 2. Sensor */}
-                {filterMeta.sensorOptions.length > 0 && (
-                  <div className="px-6 py-5 space-y-3">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
-                      {t.webDevices.filterSensorTitle}
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {filterMeta.sensorOptions.map((sensor) => {
-                        const active = draftFilters.sensors.includes(sensor);
-                        const count = draftFacetCounts.sensors.get(sensor) ?? 0;
-                        const disabledZero = !active && count === 0;
-                        return (
-                          <button
-                            key={sensor}
-                            type="button"
-                            data-testid={`filter-sensor-${sensor}`}
-                            aria-pressed={active}
-                            disabled={disabledZero}
-                            onClick={() =>
-                              setDraftFilters((prev) => ({
-                                ...prev,
-                                sensors: toggleArrayValue(prev.sensors, sensor),
-                              }))
-                            }
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border transition-[background-color,border-color,color,opacity,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                {filterMeta.sensorOptions.length > 0 &&
+                  (() => {
+                    const sortedSensors = [...filterMeta.sensorOptions].sort((a, b) => {
+                      const diff =
+                        (draftFacetCounts.sensors.get(b) ?? 0) -
+                        (draftFacetCounts.sensors.get(a) ?? 0);
+                      if (diff !== 0) return diff;
+                      return (
+                        filterMeta.sensorOptions.indexOf(a) -
+                        filterMeta.sensorOptions.indexOf(b)
+                      );
+                    });
+                    const topSensors = sortedSensors.slice(0, COLLAPSED_FACET_OPTION_LIMIT);
+                    const topSet = new Set(topSensors);
+                    const pinnedSet = new Set(pinnedSensors);
+                    const pinnedExtraSensors = sortedSensors.filter(
+                      (s) => !topSet.has(s) && pinnedSet.has(s)
+                    );
+                    const visibleSensors = [...topSensors, ...pinnedExtraSensors];
+                    const visibleSet = new Set(visibleSensors);
+                    const overflowSensors = sortedSensors.filter((s) => !visibleSet.has(s));
+
+                    const renderSensorOption = (sensor: string) => {
+                      const active = draftFilters.sensors.includes(sensor);
+                      const count = draftFacetCounts.sensors.get(sensor) ?? 0;
+                      const disabledZero = !active && count === 0;
+                      return (
+                        <button
+                          key={sensor}
+                          type="button"
+                          data-testid={`filter-sensor-${sensor}`}
+                          aria-pressed={active}
+                          disabled={disabledZero}
+                          onClick={() =>
+                            setDraftFilters((prev) => ({
+                              ...prev,
+                              sensors: toggleArrayValue(prev.sensors, sensor),
+                            }))
+                          }
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border transition-[background-color,border-color,color,opacity,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                            active
+                              ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
+                              : disabledZero
+                                ? 'border-white/[0.05] bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
+                                : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white active:scale-[0.97] cursor-pointer'
+                          }`}
+                        >
+                          <span>{sensor}</span>
+                          <span
+                            className={`text-[11px] tabular-nums ${
                               active
-                                ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
+                                ? 'text-[#FF5500]/85'
                                 : disabledZero
-                                  ? 'border-white/[0.05] bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
-                                  : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white active:scale-[0.97] cursor-pointer'
+                                  ? 'text-[#52525B]'
+                                  : 'text-[#A1A1AA]'
                             }`}
                           >
-                            <span>{sensor}</span>
-                            <span
-                              className={`text-[11px] tabular-nums ${
-                                active
-                                  ? 'text-[#FF5500]/85'
-                                  : disabledZero
-                                    ? 'text-[#52525B]'
-                                    : 'text-[#A1A1AA]'
-                              }`}
+                            {count}
+                          </span>
+                        </button>
+                      );
+                    };
+
+                    return (
+                      <div className="px-6 py-5 space-y-3">
+                        <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
+                          {t.webDevices.filterSensorTitle}
+                        </h3>
+                        <div className="flex flex-wrap gap-2">
+                          {visibleSensors.map(renderSensorOption)}
+                        </div>
+                        {overflowSensors.length > 0 && (
+                          <div>
+                            <AnimatePresence initial={false}>
+                              {isSensorsExpanded && (
+                                <motion.div
+                                  key="filter-sensors-overflow"
+                                  initial={{ height: 0, opacity: 0 }}
+                                  animate={{ height: 'auto', opacity: 1 }}
+                                  exit={{ height: 0, opacity: 0 }}
+                                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                                  className="overflow-hidden"
+                                >
+                                  <div className="pt-2 flex flex-wrap gap-2">
+                                    {overflowSensors.map(renderSensorOption)}
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                            <button
+                              type="button"
+                              data-testid="filter-sensors-toggle"
+                              aria-expanded={isSensorsExpanded}
+                              onClick={() => {
+                                if (isSensorsExpanded) {
+                                  setPinnedSensors(draftFilters.sensors);
+                                  setIsSensorsExpanded(false);
+                                } else {
+                                  setIsSensorsExpanded(true);
+                                }
+                              }}
+                              className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium tabular-nums text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                             >
-                              {count}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+                              <span>
+                                {isSensorsExpanded
+                                  ? t.webDevices.filterShowLess
+                                  : t.webDevices.filterShowAll(overflowSensors.length)}
+                              </span>
+                              <ChevronDown
+                                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                                  isSensorsExpanded ? 'rotate-180' : ''
+                                }`}
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                 {/* 3. Main Switch */}
-                {filterMeta.mainSwitchOptions.length > 0 && (
-                  <div className="px-6 py-5 space-y-3">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
-                      {t.webDevices.filterMainSwitchTitle}
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {filterMeta.mainSwitchOptions.map((sw) => {
-                        const active = draftFilters.mainSwitches.includes(sw);
-                        const count = draftFacetCounts.mainSwitches.get(sw) ?? 0;
-                        const disabledZero = !active && count === 0;
-                        return (
-                          <button
-                            key={sw}
-                            type="button"
-                            data-testid={`filter-switch-${sw}`}
-                            aria-pressed={active}
-                            disabled={disabledZero}
-                            onClick={() =>
-                              setDraftFilters((prev) => ({
-                                ...prev,
-                                mainSwitches: toggleArrayValue(prev.mainSwitches, sw),
-                              }))
-                            }
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border transition-[background-color,border-color,color,opacity,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                {filterMeta.mainSwitchOptions.length > 0 &&
+                  (() => {
+                    const sortedSwitches = [...filterMeta.mainSwitchOptions].sort((a, b) => {
+                      const diff =
+                        (draftFacetCounts.mainSwitches.get(b) ?? 0) -
+                        (draftFacetCounts.mainSwitches.get(a) ?? 0);
+                      if (diff !== 0) return diff;
+                      return (
+                        filterMeta.mainSwitchOptions.indexOf(a) -
+                        filterMeta.mainSwitchOptions.indexOf(b)
+                      );
+                    });
+                    const topSwitches = sortedSwitches.slice(0, COLLAPSED_FACET_OPTION_LIMIT);
+                    const topSet = new Set(topSwitches);
+                    const pinnedSet = new Set(pinnedSwitches);
+                    const pinnedExtraSwitches = sortedSwitches.filter(
+                      (sw) => !topSet.has(sw) && pinnedSet.has(sw)
+                    );
+                    const visibleSwitches = [...topSwitches, ...pinnedExtraSwitches];
+                    const visibleSet = new Set(visibleSwitches);
+                    const overflowSwitches = sortedSwitches.filter((sw) => !visibleSet.has(sw));
+
+                    const renderSwitchOption = (sw: string) => {
+                      const active = draftFilters.mainSwitches.includes(sw);
+                      const count = draftFacetCounts.mainSwitches.get(sw) ?? 0;
+                      const disabledZero = !active && count === 0;
+                      return (
+                        <button
+                          key={sw}
+                          type="button"
+                          data-testid={`filter-switch-${sw}`}
+                          aria-pressed={active}
+                          disabled={disabledZero}
+                          onClick={() =>
+                            setDraftFilters((prev) => ({
+                              ...prev,
+                              mainSwitches: toggleArrayValue(prev.mainSwitches, sw),
+                            }))
+                          }
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border transition-[background-color,border-color,color,opacity,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                            active
+                              ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
+                              : disabledZero
+                                ? 'border-white/[0.05] bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
+                                : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white active:scale-[0.97] cursor-pointer'
+                          }`}
+                        >
+                          <span>{sw}</span>
+                          <span
+                            className={`text-[11px] tabular-nums ${
                               active
-                                ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
+                                ? 'text-[#FF5500]/85'
                                 : disabledZero
-                                  ? 'border-white/[0.05] bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
-                                  : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white active:scale-[0.97] cursor-pointer'
+                                  ? 'text-[#52525B]'
+                                  : 'text-[#A1A1AA]'
                             }`}
                           >
-                            <span>{sw}</span>
-                            <span
-                              className={`text-[11px] tabular-nums ${
-                                active
-                                  ? 'text-[#FF5500]/85'
-                                  : disabledZero
-                                    ? 'text-[#52525B]'
-                                    : 'text-[#A1A1AA]'
-                              }`}
+                            {count}
+                          </span>
+                        </button>
+                      );
+                    };
+
+                    return (
+                      <div className="px-6 py-5 space-y-3">
+                        <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
+                          {t.webDevices.filterMainSwitchTitle}
+                        </h3>
+                        <div className="flex flex-wrap gap-2">
+                          {visibleSwitches.map(renderSwitchOption)}
+                        </div>
+                        {overflowSwitches.length > 0 && (
+                          <div>
+                            <AnimatePresence initial={false}>
+                              {isSwitchesExpanded && (
+                                <motion.div
+                                  key="filter-switches-overflow"
+                                  initial={{ height: 0, opacity: 0 }}
+                                  animate={{ height: 'auto', opacity: 1 }}
+                                  exit={{ height: 0, opacity: 0 }}
+                                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                                  className="overflow-hidden"
+                                >
+                                  <div className="pt-2 flex flex-wrap gap-2">
+                                    {overflowSwitches.map(renderSwitchOption)}
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                            <button
+                              type="button"
+                              data-testid="filter-switches-toggle"
+                              aria-expanded={isSwitchesExpanded}
+                              onClick={() => {
+                                if (isSwitchesExpanded) {
+                                  setPinnedSwitches(draftFilters.mainSwitches);
+                                  setIsSwitchesExpanded(false);
+                                } else {
+                                  setIsSwitchesExpanded(true);
+                                }
+                              }}
+                              className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium tabular-nums text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                             >
-                              {count}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+                              <span>
+                                {isSwitchesExpanded
+                                  ? t.webDevices.filterShowLess
+                                  : t.webDevices.filterShowAll(overflowSwitches.length)}
+                              </span>
+                              <ChevronDown
+                                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                                  isSwitchesExpanded ? 'rotate-180' : ''
+                                }`}
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                 {/* 4. Connectivity */}
                 {filterMeta.connectivityOptions.length > 0 && (

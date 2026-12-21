@@ -148,7 +148,7 @@ function gaussianProximity(actual: number, target: number, sigma: number): numbe
  * Returns the exact active question sequence for the selected mode and current answers,
  * automatically omitting contradictory or duplicate steps:
  * - Q2 (referenceAdjust): only shown when Q1 selected a reference mouse
- * - Q8 (weight): skipped when Q1 selected a reference mouse AND Q2 requested a weight change
+ * - Q8 (weight): skipped whenever Q1 selected a reference mouse (weight is already known/handled via Q1+Q2)
  * - Q10 (charging): skipped when user selected wired-only in Q6
  * - Q12 (palmContact): skipped when Q1/Q2 already compared against a reference mouse
  */
@@ -157,7 +157,6 @@ export function getActiveQuestions(
   answers: FinderAnswers
 ): FinderQuestionId[] {
   const hasRef = Boolean(answers.referenceMouseId);
-  const hasRefWeightChange = hasRef && answers.referenceAdjust.weight !== 'same';
   const isWiredOnly =
     answers.connectivityModes.length === 1 && answers.connectivityModes[0] === 'wired';
 
@@ -170,9 +169,9 @@ export function getActiveQuestions(
 
   if (mode === 'quick') return list;
 
-  // Normal (+ up to 4 questions)
+  // Normal (+ up to 4 questions without ref, + up to 3 with ref -> max 9 total)
   list.push('shape');
-  if (!hasRefWeightChange) {
+  if (!hasRef) {
     list.push('weight');
   }
   list.push('sideButtons');
@@ -192,14 +191,18 @@ export function getActiveQuestions(
   return list;
 }
 
+export function countExplicitRefChanges(adj: ReferenceAdjustments): number {
+  let count = 0;
+  if (adj.weight !== 'same') count += 1;
+  if (adj.length !== 'same') count += 1;
+  if (adj.width !== 'same') count += 1;
+  if (adj.palmContact !== 'same') count += 1;
+  if (adj.sideButtons !== 'ok') count += 1;
+  return count;
+}
+
 export function hasAnyReferenceAdjustment(adj: ReferenceAdjustments): boolean {
-  return (
-    adj.weight !== 'same' ||
-    adj.length !== 'same' ||
-    adj.width !== 'same' ||
-    adj.palmContact !== 'same' ||
-    adj.sideButtons !== 'ok'
-  );
+  return countExplicitRefChanges(adj) > 0;
 }
 
 /**
@@ -214,10 +217,7 @@ export function countAnsweredConditions(answers: FinderAnswers): number {
   if (answers.handSize !== 'any') count += 1;
   if (answers.connectivityModes.length > 0) count += 1;
   if (answers.shape !== 'any' || answers.leftHanded) count += 1;
-  if (
-    answers.weight !== 'any' &&
-    !(answers.referenceMouseId && answers.referenceAdjust.weight !== 'same')
-  ) {
+  if (answers.weight !== 'any' && !answers.referenceMouseId) {
     count += 1;
   }
   if (answers.sideButtons !== 'any') count += 1;
@@ -783,8 +783,8 @@ function scoreDevice(
     fitEarned += 1.5;
   }
 
-  // A4. Weight Preference (Q8 — active unless skipped via Q1+Q2 weight change)
-  const skipWeightQ = Boolean(referenceDevice && answers.referenceAdjust.weight !== 'same');
+  // A4. Weight Preference (Q8 — skipped whenever Q1 selected a reference mouse)
+  const skipWeightQ = Boolean(referenceDevice);
   if (!skipWeightQ && answers.weight !== 'any') {
     const wWeight = 18;
     fitMax += wWeight;
@@ -1033,10 +1033,32 @@ function scoreDevice(
 
   let displayScore: number | null = null;
   if (answeredCount >= 2 && (hasFit || hasSpec)) {
-    const cap = getScoreCapByAnsweredCount(answeredCount);
+    let effectiveCap = getScoreCapByAnsweredCount(answeredCount);
+    if (referenceDevice) {
+      const refChangedAxes = countExplicitRefChanges(answers.referenceAdjust);
+      const nonRefAnswered = Math.max(
+        0,
+        answeredCount - 1 - (refChangedAxes > 0 ? 1 : 0)
+      );
+      if (refChangedAxes === 0) {
+        // When Q2 stays all "Keep same", moderate match % ceiling based on other answered conditions
+        // without changing rawScore or ranking order.
+        const unchangedCap =
+          nonRefAnswered <= 2
+            ? 81
+            : nonRefAnswered <= 4
+              ? 85
+              : nonRefAnswered <= 6
+                ? 88
+                : 90;
+        effectiveCap = Math.min(effectiveCap, unchangedCap);
+      } else if (refChangedAxes === 1 && nonRefAnswered <= 2) {
+        effectiveCap = Math.min(effectiveCap, 88);
+      }
+    }
     const shaped = Math.pow(combinedRatio, 1.08);
-    const rawPct = Math.round(shaped * cap);
-    displayScore = Math.max(18, Math.min(cap, rawPct));
+    const rawPct = Math.round(shaped * effectiveCap);
+    displayScore = Math.max(18, Math.min(effectiveCap, rawPct));
   }
 
   const rawScore = combinedRatio * 100 + tieBreakQuality * 0.68;
@@ -1532,7 +1554,7 @@ export function buildRecommendationCopy(
   }
 
   // Q8 Weight preference unmet (when Q8 was not skipped)
-  const skipWeightQ = Boolean(referenceDevice && answers.referenceAdjust.weight !== 'same');
+  const skipWeightQ = Boolean(referenceDevice);
   if (!skipWeightQ && answers.weight !== 'any' && weight !== null) {
     if (answers.weight === 'ultralight' && weight > 48) {
       caveats.push({

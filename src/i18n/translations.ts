@@ -1062,6 +1062,8 @@ export interface Translations {
     filterPollingWired: string;
     filterSensorTitle: string;
     filterMainSwitchTitle: string;
+    filterShowAll: (remaining: number) => string;
+    filterShowLess: string;
     filterConnectivityTitle: string;
     connectivityWired: string;
     connectivityWireless: string;
@@ -1273,7 +1275,16 @@ export interface Translations {
       };
       polling: {
         title: string;
-        hint: string;
+        learnMoreLink: string;
+        modalTitle: string;
+        overviewHeading: string;
+        overviewBody: string;
+        benefitHeading: string;
+        benefitBody: string;
+        cautionHeading: string;
+        cautionBody: string;
+        guideHeading: string;
+        guideBody: string;
         hz8000: string;
         hz4000: string;
         hz1000: string;
@@ -2832,6 +2843,8 @@ export const translations: Record<Language, Translations> = {
       filterPollingWired: '有線',
       filterSensorTitle: 'センサー',
       filterMainSwitchTitle: 'メインスイッチ',
+      filterShowAll: (remaining) => `すべて表示（+${remaining}件）`,
+      filterShowLess: '折りたたむ',
       filterConnectivityTitle: '接続方式',
       connectivityWired: 'USB 有線',
       connectivityWireless: '2.4GHz 無線',
@@ -2907,7 +2920,7 @@ export const translations: Record<Language, Translations> = {
           normal: {
             title: 'ノーマル',
             desc: '形・重さ・ボタン・充電まで含めてしっかり探す',
-            countLabel: '最大 10 問',
+            countLabel: '最大 9 問',
           },
           deep: {
             title: 'Deep',
@@ -2964,10 +2977,10 @@ export const translations: Record<Language, Translations> = {
         },
         useCase: {
           title: '主な使い方',
-          fpsTps: 'FPS・TPS など素早い操作を重視するゲーム',
-          mmoMoba: 'MMO・MOBA などボタンを多く使うゲーム',
-          allRound: 'いろいろなゲームを幅広く遊ぶ',
-          workPortable: '仕事・ブラウジング・持ち運びも兼用',
+          fpsTps: 'FPS・TPS（競技向け）',
+          mmoMoba: 'MMO・MOBA（多ボタン）',
+          allRound: 'ゲーム全般',
+          workPortable: '仕事・日常使い兼用',
           any: 'こだわらない',
         },
         grip: {
@@ -2975,10 +2988,10 @@ export const translations: Record<Language, Translations> = {
           palmShort: 'かぶせ持ち',
           clawShort: 'つかみ持ち',
           fingertipShort: 'つまみ持ち',
-          palm: 'かぶせ持ち（手のひらと指を広く乗せる）',
-          claw: 'つかみ持ち（手のひらの付け根を後ろに当て、指を曲げる）',
-          fingertip: 'つまみ持ち（手のひらを浮かせて指先で挟む）',
-          any: '状況で使い分ける / わからない',
+          palm: 'かぶせ持ち（手のひら全体を乗せる）',
+          claw: 'つかみ持ち（後ろを当て指を曲げる）',
+          fingertip: 'つまみ持ち（指先だけで操作）',
+          any: '使い分ける / わからない',
         },
         handSize: {
           title: '手の大きさ（長さ）',
@@ -2994,9 +3007,9 @@ export const translations: Record<Language, Translations> = {
         connectivity: {
           title: '外せない接続条件',
           hint: '複数選択可（2.4GHz 無線と有線はどちらか一方のみ選択できます）',
-          wireless24g: '2.4GHz 無線で使いたい',
-          bluetooth: 'Bluetooth でも使いたい',
-          wired: '有線でもよい / 有線がいい',
+          wireless24g: '2.4GHz 無線',
+          bluetooth: 'Bluetooth 対応',
+          wired: '有線',
           any: 'こだわらない',
         },
         shape: {
@@ -3010,47 +3023,56 @@ export const translations: Record<Language, Translations> = {
         },
         weight: {
           title: '好みの重さ',
-          ultralight: 'とにかく軽く素早く動かしたい（〜45g 目安）',
-          light: '軽めで疲れにくい方がいい（46〜58g 目安）',
-          medium: 'ほどよい標準の重さ（59〜75g 目安）',
-          heavy: '重めで安定感がほしい（76g〜 目安）',
+          ultralight: '超軽量（〜45g）',
+          light: '軽量（46〜58g）',
+          medium: '標準（59〜75g）',
+          heavy: '重め・安定感（76g〜）',
           any: 'こだわらない',
         },
         sideButtons: {
           title: 'サイドボタンはいくつ必要ですか？',
-          none: '使わない／なくてもよい',
-          two: '2 個あれば十分',
-          threePlus: '3 個以上・多ボタンがほしい',
+          none: '不要・使わない',
+          two: '2 個（標準）',
+          threePlus: '3 個以上（多ボタン）',
           any: 'こだわらない',
         },
         charging: {
           title: '充電についての希望',
-          lightweightOverBattery: 'バッテリー持ちより軽さを優先したい',
-          longBattery: 'できるだけ充電の回数を減らしたい',
+          lightweightOverBattery: '軽さ優先',
+          longBattery: '電池持ち優先',
           any: 'どちらでもよい',
         },
         handWidth: {
           title: '手の横幅',
           measureHint: '測り方：親指を除いた指の付け根付近の横幅',
-          measureSubHint: '手を軽く閉じて、人差し指〜小指の付け根の横幅を目安にしてください',
-          narrow: '細め',
-          medium: '普通',
-          wide: '広め',
+          measureSubHint: '定規がなければ、クレジットカード・キャッシュカードの長い辺（約 8.5cm）と比べると目安になります',
+          narrow: '細め（8.0cm 未満）',
+          medium: '普通（8.0cm 以上 9.0cm 未満）',
+          wide: '広め（9.0cm 以上）',
           any: 'わからない',
         },
         palmContact: {
           title: '手のひらの当たり方の好み',
-          full: '手のひらにしっかり当たる安心感',
-          balanced: 'ほどよく支えてくれるバランス型',
-          minimal: '手のひらに余裕があり指先で動かしやすい',
+          full: 'しっかり当たる',
+          balanced: 'ほどよく当たる',
+          minimal: '当たりは控えめ',
           any: 'こだわらない',
         },
         polling: {
-          title: '反応の速さ（ポーリングレート）',
-          hint: '数値が高いほど PC への入力間隔が短くなりますが、電池消費と PC 負荷も増えます',
-          hz8000: '8K 対応＋専用ドングル同梱を優先',
-          hz4000: '4K 以上に対応していればよい',
-          hz1000: '標準 1K で十分',
+          title: 'ポーリングレート',
+          learnMoreLink: 'ポーリングレートとは？',
+          modalTitle: 'ポーリングレートとは？',
+          overviewHeading: '概要',
+          overviewBody: 'マウスから PC へ操作情報を送る回数です（1K＝1 秒間に 1,000 回 ／ 8K＝8,000 回）。',
+          benefitHeading: '変わること',
+          benefitBody: '遅延がわずかに短くなり、240Hz 以上の高リフレッシュレートモニターでは視点移動がより滑らかに感じられます。',
+          cautionHeading: '注意点',
+          cautionBody: '8K にするとワイヤレスの電池持ちが大きく短くなり、PC（CPU）への負荷も増えます。',
+          guideHeading: '選び方の目安',
+          guideBody: '多くの人は 1K〜4K で十分です。8K は 240Hz 以上のモニターと高性能 PC で競技 FPS を遊ぶ人向けです。',
+          hz8000: '8K（8K ドングル同梱優先）',
+          hz4000: '4K 以上',
+          hz1000: '1K で十分',
           any: 'こだわらない',
         },
       },
@@ -4686,6 +4708,8 @@ export const translations: Record<Language, Translations> = {
       filterPollingWired: 'Wired',
       filterSensorTitle: 'Sensor',
       filterMainSwitchTitle: 'Main Switch',
+      filterShowAll: (remaining) => `Show all (+${remaining})`,
+      filterShowLess: 'Show less',
       filterConnectivityTitle: 'Connectivity',
       connectivityWired: 'USB Wired',
       connectivityWireless: '2.4GHz Wireless',
@@ -4761,7 +4785,7 @@ export const translations: Record<Language, Translations> = {
           normal: {
             title: 'Normal',
             desc: 'Dial in shape, weight, buttons, and charging preferences',
-            countLabel: 'Up to 10 questions',
+            countLabel: 'Up to 9 questions',
           },
           deep: {
             title: 'Deep',
@@ -4818,10 +4842,10 @@ export const translations: Record<Language, Translations> = {
         },
         useCase: {
           title: 'Primary Use Case',
-          fpsTps: 'FPS / TPS & fast-paced competitive games',
-          mmoMoba: 'MMO / MOBA & multi-button games',
-          allRound: 'All-round gaming across genres',
-          workPortable: 'Work, browsing & portable use',
+          fpsTps: 'FPS / TPS (Competitive)',
+          mmoMoba: 'MMO / MOBA (Multi-button)',
+          allRound: 'All-round gaming',
+          workPortable: 'Work & everyday use',
           any: 'No preference',
         },
         grip: {
@@ -4829,10 +4853,10 @@ export const translations: Record<Language, Translations> = {
           palmShort: 'Palm Grip',
           clawShort: 'Claw Grip',
           fingertipShort: 'Fingertip Grip',
-          palm: 'Palm grip (rest full palm and fingers on the mouse)',
-          claw: 'Claw grip (back of palm touches rear, fingers arched)',
-          fingertip: 'Fingertip grip (palm lifted, control with fingertips)',
-          any: 'Switches by situation / Not sure',
+          palm: 'Palm grip (full palm rests on mouse)',
+          claw: 'Claw grip (rear palm touches, fingers arched)',
+          fingertip: 'Fingertip grip (fingertips only)',
+          any: 'Varies / Not sure',
         },
         handSize: {
           title: 'Hand Size (Length)',
@@ -4848,9 +4872,9 @@ export const translations: Record<Language, Translations> = {
         connectivity: {
           title: 'Must-Have Connectivity',
           hint: 'Multi-select (2.4GHz wireless and wired are mutually exclusive)',
-          wireless24g: '2.4GHz low-latency wireless',
-          bluetooth: 'Also supports Bluetooth',
-          wired: 'Wired / Wired is fine',
+          wireless24g: '2.4GHz wireless',
+          bluetooth: 'Bluetooth',
+          wired: 'Wired',
           any: 'No preference',
         },
         shape: {
@@ -4864,47 +4888,56 @@ export const translations: Record<Language, Translations> = {
         },
         weight: {
           title: 'Preferred Weight',
-          ultralight: 'Ultralight for fastest flicks (≤ 45g)',
-          light: 'Light & low-fatigue (46–58g)',
-          medium: 'Balanced standard weight (59–75g)',
-          heavy: 'Heavier for steady control (76g+)',
+          ultralight: 'Ultralight (≤ 45g)',
+          light: 'Light (46–58g)',
+          medium: 'Standard (59–75g)',
+          heavy: 'Heavy & steady (76g+)',
           any: 'No preference',
         },
         sideButtons: {
           title: 'How many side buttons do you need?',
-          none: 'None / Not needed',
-          two: '2 side buttons are enough',
-          threePlus: '3+ / multi-button layout',
+          none: 'None needed',
+          two: '2 buttons (standard)',
+          threePlus: '3+ buttons (multi-button)',
           any: 'No preference',
         },
         charging: {
           title: 'Charging & Battery Preference',
-          lightweightOverBattery: 'Prioritize lighter weight over battery life',
-          longBattery: 'Minimize how often I need to recharge',
+          lightweightOverBattery: 'Prioritize lighter weight',
+          longBattery: 'Prioritize battery life',
           any: 'Either is fine',
         },
         handWidth: {
           title: 'Hand Width',
           measureHint: 'Measure across the knuckle line (excluding the thumb)',
-          measureSubHint: 'Keep fingers gently together and gauge width from index to pinky knuckle',
-          narrow: 'Narrow',
-          medium: 'Average',
-          wide: 'Wide',
+          measureSubHint: 'No ruler? Compare against the long edge of a credit or debit card (~8.5 cm)',
+          narrow: 'Narrow (under 8.0 cm)',
+          medium: 'Average (8.0 cm to under 9.0 cm)',
+          wide: 'Wide (9.0 cm and above)',
           any: 'Not sure',
         },
         palmContact: {
           title: 'Palm Contact Preference',
-          full: 'Full, reassuring palm support',
-          balanced: 'Moderate, balanced palm support',
-          minimal: 'Extra palm clearance for agile finger control',
+          full: 'Full palm support',
+          balanced: 'Balanced support',
+          minimal: 'Minimal contact',
           any: 'No preference',
         },
         polling: {
-          title: 'Responsiveness (Polling Rate)',
-          hint: 'Higher rates shorten input intervals to your PC, but also increase battery drain and CPU load',
-          hz8000: '8K capable + 8K dongle included',
-          hz4000: '4K or higher is fine',
-          hz1000: 'Standard 1K is enough',
+          title: 'Polling Rate',
+          learnMoreLink: 'What is polling rate?',
+          modalTitle: 'What is Polling Rate?',
+          overviewHeading: 'Overview',
+          overviewBody: 'How many times per second your mouse reports input to your PC (1K = 1,000 times/sec, 8K = 8,000 times/sec).',
+          benefitHeading: 'What Changes',
+          benefitBody: 'Input latency drops slightly, and camera movement feels smoother on 240Hz+ high-refresh monitors.',
+          cautionHeading: 'Things to Keep in Mind',
+          cautionBody: 'Running at 8K significantly shortens wireless battery life and increases CPU usage.',
+          guideHeading: 'How to Choose',
+          guideBody: '1K–4K is plenty for most players. 8K is best for competitive FPS on a 240Hz+ monitor and high-end PC.',
+          hz8000: '8K (8K dongle included)',
+          hz4000: '4K or higher',
+          hz1000: '1K is enough',
           any: 'No preference',
         },
       },
