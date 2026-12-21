@@ -2633,7 +2633,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                     {/* 2 Result Display Modes (Borderless Underline Tabs with Sliding Orange Bar) */}
                     <div
                       role="tablist"
-                      className="inline-flex items-center gap-6 self-start"
+                      className="inline-flex items-center gap-7 self-start"
                     >
                       <button
                         type="button"
@@ -2641,14 +2641,14 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         data-testid="finder-mode-best"
                         aria-selected={resultMode === 'best'}
                         onClick={() => setResultMode('best')}
-                        className={`relative inline-flex items-center gap-2 pb-2 text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer focus-visible:outline-none ${
+                        className={`relative inline-flex items-center gap-2 pb-2.5 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none ${
                           resultMode === 'best'
                             ? 'text-[#F4F4F6]'
                             : 'text-[#8E8E96] hover:text-[#D4D4D8]'
                         }`}
                       >
                         <Target
-                          className={`w-3.5 h-3.5 ${
+                          className={`w-4 h-4 ${
                             resultMode === 'best' ? 'text-[#FF5500]' : ''
                           }`}
                           strokeWidth={1.85}
@@ -2669,14 +2669,14 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         data-testid="finder-mode-compare"
                         aria-selected={resultMode === 'compare'}
                         onClick={() => setResultMode('compare')}
-                        className={`relative inline-flex items-center gap-2 pb-2 text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer focus-visible:outline-none ${
+                        className={`relative inline-flex items-center gap-2 pb-2.5 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none ${
                           resultMode === 'compare'
                             ? 'text-[#F4F4F6]'
                             : 'text-[#8E8E96] hover:text-[#D4D4D8]'
                         }`}
                       >
                         <Layers
-                          className={`w-3.5 h-3.5 ${
+                          className={`w-4 h-4 ${
                             resultMode === 'compare' ? 'text-[#FF5500]' : ''
                           }`}
                           strokeWidth={1.85}
@@ -2693,35 +2693,35 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                     </div>
 
                     {/* Page Indicator & Borderless Actions */}
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-0.5">
-                      <span className="text-xs font-medium tabular-nums text-[#8E8E96]">
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pb-1">
+                      <span className="text-[13px] font-medium tabular-nums text-[#8E8E96]">
                         {mf.results.pageIndicator(safePage + 1, totalPages)}
                       </span>
                       <button
                         type="button"
                         data-testid="finder-action-more"
                         onClick={handleMoreCandidates}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FF5500]/12 hover:bg-[#FF5500]/22 text-[#FF5500] text-xs font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#FF5500]/12 hover:bg-[#FF5500]/22 text-[#FF5500] text-[13px] font-semibold transition-colors cursor-pointer"
                       >
-                        <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        <RefreshCw className="w-4 h-4" strokeWidth={1.75} />
                         <span>{mf.results.actionMoreCandidates}</span>
                       </button>
                       <button
                         type="button"
                         data-testid="finder-action-edit"
                         onClick={() => handleEditConditions()}
-                        className="inline-flex items-center gap-1.5 py-1.5 text-xs font-medium text-[#D4D4D8] hover:text-white transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-1 py-2 text-[13px] font-medium text-[#D4D4D8] hover:text-white transition-colors cursor-pointer"
                       >
-                        <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        <SlidersHorizontal className="w-4 h-4" strokeWidth={1.75} />
                         <span>{mf.results.actionEditConditions}</span>
                       </button>
                       <button
                         type="button"
                         data-testid="finder-action-restart"
                         onClick={handleRestart}
-                        className="inline-flex items-center gap-1.5 py-1.5 text-xs font-medium text-[#8E8E96] hover:text-white transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-1 py-2 text-[13px] font-medium text-[#8E8E96] hover:text-white transition-colors cursor-pointer"
                       >
-                        <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        <RotateCcw className="w-4 h-4" strokeWidth={1.75} />
                         <span>{mf.results.actionRestart}</span>
                       </button>
                     </div>
@@ -3149,7 +3149,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         {/* Structured Key Specs Grid */}
                         <dl className="grid grid-cols-2 sm:grid-cols-2 gap-x-6 gap-y-3.5 pt-2 border-t border-white/[0.08]">
                           <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA]">
+                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                               {mf.results.specWeight}
                             </dt>
                             <dd className="mt-0.5 text-sm font-semibold tabular-nums text-[#F4F4F6]">
@@ -3161,7 +3161,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
 
                           <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA]">
+                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                               {mf.results.specShapeSize}
                             </dt>
                             <dd className="mt-0.5 text-sm font-semibold text-[#F4F4F6]">
@@ -3175,7 +3175,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
 
                           <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA]">
+                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                               {mf.results.specDimensions}
                             </dt>
                             <dd className="mt-0.5 text-xs sm:text-sm font-semibold tabular-nums text-[#F4F4F6]">
@@ -3184,7 +3184,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
 
                           <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA]">
+                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                               {mf.results.specPolling}
                             </dt>
                             <dd className="mt-0.5 text-sm font-semibold tabular-nums text-[#F4F4F6]">
@@ -3193,7 +3193,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
 
                           <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA]">
+                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                               {mf.results.specSensor}
                             </dt>
                             <dd className="mt-0.5 text-xs sm:text-sm font-semibold tabular-nums text-[#F4F4F6] truncate">
@@ -3202,7 +3202,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
 
                           <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA]">
+                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                               {mf.results.specConnectivity}
                             </dt>
                             <dd className="mt-0.5 text-xs sm:text-sm font-semibold text-[#F4F4F6]">
@@ -3211,7 +3211,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
 
                           <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA]">
+                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                               {mf.results.specReleaseYear}
                             </dt>
                             <dd className="mt-0.5 text-sm font-semibold tabular-nums text-[#F4F4F6]">
@@ -3220,7 +3220,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
 
                           <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA]">
+                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                               {mf.results.specBattery}
                             </dt>
                             <dd className="mt-0.5 text-xs sm:text-sm font-semibold tabular-nums text-[#F4F4F6]">
@@ -3956,7 +3956,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
 
                                     <dl className="space-y-1.5 text-xs border-t border-white/[0.06] pt-2.5">
                                       <div className="flex items-baseline justify-between gap-2">
-                                        <dt className="font-medium text-[#A1A1AA]">
+                                        <dt className="font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                                           {mf.results.specWeight}
                                         </dt>
                                         <dd className="font-semibold tabular-nums text-[#F4F4F6]">
@@ -3966,7 +3966,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                         </dd>
                                       </div>
                                       <div className="flex items-baseline justify-between gap-2">
-                                        <dt className="font-medium text-[#A1A1AA]">
+                                        <dt className="font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                                           {mf.results.specDimensions}
                                         </dt>
                                         <dd className="font-semibold tabular-nums text-[#F4F4F6] truncate">
@@ -3976,7 +3976,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                         </dd>
                                       </div>
                                       <div className="flex items-baseline justify-between gap-2">
-                                        <dt className="font-medium text-[#A1A1AA]">
+                                        <dt className="font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                                           {mf.results.specShapeSize}
                                         </dt>
                                         <dd className="font-semibold text-[#F4F4F6] truncate">
@@ -3989,7 +3989,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                         </dd>
                                       </div>
                                       <div className="flex items-baseline justify-between gap-2">
-                                        <dt className="font-medium text-[#A1A1AA]">
+                                        <dt className="font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                                           {mf.results.specPolling}
                                         </dt>
                                         <dd className="font-semibold tabular-nums text-[#F4F4F6]">
@@ -4134,34 +4134,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                     </div>
                   </div>
                 )}
-
-                {/* Bottom Mandatory Action Bar (Primary CTA + Borderless Secondary Links) */}
-                <div className="pt-6 border-t border-white/[0.08] flex flex-wrap items-center justify-center gap-5">
-                  <button
-                    type="button"
-                    onClick={handleMoreCandidates}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.85} />
-                    <span>{mf.results.actionMoreCandidates}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleEditConditions()}
-                    className="inline-flex items-center gap-1.5 py-2 text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-white transition-colors cursor-pointer"
-                  >
-                    <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.75} />
-                    <span>{mf.results.actionEditConditions}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleRestart}
-                    className="inline-flex items-center gap-1.5 py-2 text-xs sm:text-[13px] font-medium text-[#8E8E96] hover:text-white transition-colors cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
-                    <span>{mf.results.actionRestart}</span>
-                  </button>
-                </div>
               </motion.div>
             )}
           </AnimatePresence>

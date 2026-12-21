@@ -2939,7 +2939,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
                           <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 [text-shadow:0_1px_8px_rgba(13,13,16,0.9)]">
                             <div className="min-w-0">
-                              <dt className="text-[11px] font-medium text-[#A1A1AA]">
+                              <dt className="text-[11px] font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                                 {t.webDevices.specBrand}
                               </dt>
                               <dd
@@ -2951,7 +2951,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                             </div>
 
                             <div className="min-w-0">
-                              <dt className="text-[11px] font-medium text-[#A1A1AA]">
+                              <dt className="text-[11px] font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                                 {t.webDevices.specShapeSize}
                               </dt>
                               <dd
@@ -2963,7 +2963,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                             </div>
 
                             <div className="min-w-0">
-                              <dt className="text-[11px] font-medium text-[#A1A1AA]">
+                              <dt className="text-[11px] font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                                 {t.webDevices.specPolling}
                               </dt>
                               <dd className="mt-0.5 text-xs font-semibold tabular-nums text-[#F4F4F6] truncate">
@@ -2972,7 +2972,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                             </div>
 
                             <div className="min-w-0">
-                              <dt className="text-[11px] font-medium text-[#A1A1AA]">
+                              <dt className="text-[11px] font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                                 {t.webDevices.specSensor}
                               </dt>
                               <dd

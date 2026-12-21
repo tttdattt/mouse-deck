@@ -77,32 +77,86 @@ function formatPollingRate(hz: number): string {
 export function formatMouseShape(shape: string | null | undefined, lang: Language): string | null {
   const raw = nonEmpty(shape);
   if (!raw) return null;
-  const key = raw.toLowerCase().replace(/[\s_-]+/g, '');
-  if (
-    key === 'symmetrical' ||
-    key === 'symmetric' ||
+  const lower = raw.toLowerCase();
+  const key = lower.replace(/[\s_()（）\-/・]+/g, '');
+
+  const hasLeft =
+    lower.includes('left') ||
+    lower.includes('左手') ||
+    /(?:^|[\s_(（\-/])lh(?:$|[\s_)）\-/])/.test(lower);
+  const hasAsymOrErgo =
+    lower.includes('ergo') ||
+    lower.includes('asymmetr') ||
+    lower.includes('エルゴ') ||
+    lower.includes('非対称');
+  const hasSymm =
+    (lower.includes('symmetr') && !lower.includes('asymmetr')) ||
+    lower.includes('左右対称') ||
+    key === '対称';
+  const hasAmbi =
     key === 'ambidextrous' ||
-    key === '左右対称' ||
-    key === '対称'
-  ) {
+    key === 'ambi' ||
+    lower.includes('ambidextrous') ||
+    lower.includes('両手') ||
+    lower.includes('両利き');
+
+  // Left-handed symmetrical (e.g. "Symmetrical (Left-Handed)")
+  if ((hasSymm || hasAmbi) && hasLeft) {
+    return lang === 'ja' ? '左右対称（左手用）' : 'Symmetrical (Left)';
+  }
+
+  // Left-handed ergonomic / asymmetrical
+  if (hasAsymOrErgo && hasLeft) {
+    return lang === 'ja' ? 'エルゴノミクス（左手用）' : 'Ergonomic (Left)';
+  }
+
+  // Ambidextrous
+  if (hasAmbi) {
+    return lang === 'ja' ? '両手対応' : 'Ambidextrous';
+  }
+
+  // Fingertip-dedicated shapes
+  if (lower.includes('fingertip') || lower.includes('つまみ')) {
+    return lang === 'ja' ? 'つまみ持ち専用' : 'Fingertip';
+  }
+
+  // Symmetrical
+  if (hasSymm) {
     return lang === 'ja' ? '左右対称' : 'Symmetrical';
   }
+
+  // Vertical ergonomic
+  if (lower.includes('vertical') || lower.includes('縦型')) {
+    return lang === 'ja' ? 'エルゴノミクス（縦型）' : 'Vertical Ergonomic';
+  }
+
+  // Ergonomic / asymmetrical / right-handed
   if (
-    key === 'ergonomic' ||
-    key === 'ergo' ||
-    key === 'asymmetrical' ||
-    key === 'asymmetric' ||
-    key === 'righthanded' ||
-    key === 'エルゴノミクス' ||
-    key === 'エルゴ' ||
-    key === '非対称' ||
-    key === '右手用'
+    hasAsymOrErgo ||
+    lower.includes('right-handed') ||
+    lower.includes('righthanded') ||
+    lower.includes('right hand') ||
+    lower.includes('右手')
   ) {
     return lang === 'ja' ? 'エルゴノミクス' : 'Ergonomic';
   }
-  if (key === 'fingertip' || key === 'つまみ持ち専用' || key === 'つまみ持ち') {
-    return lang === 'ja' ? 'つまみ持ち専用' : 'Fingertip';
+
+  // Standalone left-handed
+  if (hasLeft) {
+    return lang === 'ja' ? '左手用' : 'Left-Handed';
   }
+
+  // Hybrid / partial-match fallbacks so raw English never leaks into Japanese mode
+  if (lower.includes('hybrid') || lower.includes('ハイブリッド')) {
+    return lang === 'ja' ? 'ハイブリッド' : 'Hybrid';
+  }
+  if (lang === 'ja' && /[a-zA-Z]/.test(raw)) {
+    if (lower.includes('claw')) return 'つかみ持ち向け';
+    if (lower.includes('palm')) return 'かぶせ持ち向け';
+    if (lower.includes('trackball')) return 'トラックボール';
+    return 'その他';
+  }
+
   return raw;
 }
 
@@ -130,15 +184,40 @@ export function getObjectiveSizeKey(
 
   const raw = nonEmpty(fallbackSizeClass);
   if (!raw) return null;
-  const key = raw.toLowerCase().replace(/[\s_/-]+/g, '');
+  const lower = raw.toLowerCase();
+  const key = lower.replace(/[\s_()（）/・\-]+/g, '');
   if (
     key === 'mini' ||
     key === 'xs' ||
+    key === 'xxs' ||
     key === 'extrasmall' ||
     key === 'ultrasmall' ||
-    key === '超小型'
+    key === '超小型' ||
+    lower.includes('extra small') ||
+    lower.includes('ultra small') ||
+    lower.includes('extrasmall') ||
+    lower.includes('ultrasmall') ||
+    lower.includes('mini') ||
+    lower.includes('micro') ||
+    lower.includes('tiny') ||
+    lower.includes('超小型')
   ) {
     return 'xs';
+  }
+  if (
+    key === 'xl' ||
+    key === 'xxl' ||
+    key === 'extralarge' ||
+    key === 'verylarge' ||
+    key === '特大' ||
+    key === '超大型' ||
+    lower.includes('extra large') ||
+    lower.includes('extralarge') ||
+    lower.includes('extra-large') ||
+    lower.includes('very large') ||
+    /(?:^|[\s_(（\-/])x{1,2}l(?:$|[\s_)）\-/])/.test(lower)
+  ) {
+    return 'l';
   }
   if (
     key === 'small' ||
@@ -148,7 +227,12 @@ export function getObjectiveSizeKey(
     key === 'smallmedium' ||
     key === 'sm' ||
     key === '小中型' ||
-    key === '小〜中型'
+    key === '小〜中型' ||
+    lower.includes('small') ||
+    lower.includes('compact') ||
+    lower.includes('小型') ||
+    lower.includes('小中') ||
+    lower.includes('小〜中')
   ) {
     return 's';
   }
@@ -156,15 +240,32 @@ export function getObjectiveSizeKey(
     key === 'medium' ||
     key === 'm' ||
     key === 'mid' ||
+    key === 'standard' ||
+    key === 'regular' ||
     key === '中型' ||
     key === 'mediumlarge' ||
     key === 'ml' ||
     key === '中大型' ||
-    key === '中〜大型'
+    key === '中〜大型' ||
+    lower.includes('medium') ||
+    lower.includes('mid') ||
+    lower.includes('standard') ||
+    lower.includes('regular') ||
+    lower.includes('中型') ||
+    lower.includes('中大') ||
+    lower.includes('中〜大')
   ) {
     return 'm';
   }
-  if (key === 'large' || key === 'l' || key === '大型') {
+  if (
+    key === 'large' ||
+    key === 'l' ||
+    key === 'big' ||
+    key === '大型' ||
+    lower.includes('large') ||
+    lower.includes('big') ||
+    lower.includes('大型')
+  ) {
     return 'l';
   }
   return null;
@@ -230,30 +331,12 @@ export function formatMouseSizeClass(
 ): string | null {
   const raw = nonEmpty(sizeClass);
   if (!raw) return null;
-  const key = raw.toLowerCase().replace(/[\s_/-]+/g, '');
-  if (
-    key === 'mini' ||
-    key === 'xs' ||
-    key === 'extrasmall' ||
-    key === 'ultrasmall' ||
-    key === '超小型'
-  ) {
-    return lang === 'ja' ? '超小型' : 'Ultra Small (XS)';
+  const parsedKey = getObjectiveSizeKey(null, raw);
+  if (parsedKey) {
+    return formatObjectiveSizeKey(parsedKey, lang);
   }
-  if (key === 'small' || key === 's' || key === 'compact' || key === '小型') {
-    return lang === 'ja' ? '小型' : 'Small (S)';
-  }
-  if (key === 'smallmedium' || key === 'sm' || key === '小中型' || key === '小〜中型') {
-    return lang === 'ja' ? '小型' : 'Small (S)';
-  }
-  if (key === 'medium' || key === 'm' || key === 'mid' || key === '中型') {
-    return lang === 'ja' ? '中型' : 'Medium (M)';
-  }
-  if (key === 'mediumlarge' || key === 'ml' || key === '中大型' || key === '中〜大型') {
-    return lang === 'ja' ? '中型' : 'Medium (M)';
-  }
-  if (key === 'large' || key === 'l' || key === '大型') {
-    return lang === 'ja' ? '大型' : 'Large (L)';
+  if (lang === 'ja' && /[a-zA-Z]/.test(raw)) {
+    return null;
   }
   return raw;
 }
@@ -757,7 +840,9 @@ export const HardwareSpecsList: React.FC<HardwareSpecsListProps> = ({
             compact ? 'py-2' : 'py-2.5'
           }`}
         >
-          <dt className="text-xs font-medium text-[#A1A1AA] shrink-0">{row.label}</dt>
+          <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
+            {row.label}
+          </dt>
           <dd
             title={row.value}
             className={`text-right text-xs text-[#F4F4F6] min-w-0 truncate ${
