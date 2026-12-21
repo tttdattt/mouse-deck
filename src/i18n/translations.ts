@@ -1117,6 +1117,8 @@ export interface Translations {
     stepCounter: (current: number, total: number) => string;
     matchingCount: (count: number) => string;
     prevStep: string;
+    nextStep: string;
+    skipStep: string;
     showResults: string;
     skipToResults: string;
     changeMode: string;
@@ -1169,13 +1171,34 @@ export interface Translations {
       handSize: {
         title: string;
         measureHint: string;
+        tipLabel: string;
+        wristLabel: string;
         small: string;
         medium: string;
         large: string;
         any: string;
       };
+      movement: {
+        title: string;
+        styleLabel: string;
+        arm: string;
+        wrist: string;
+        fingertipMicro: string;
+        any: string;
+        liftLabel: string;
+        liftHigh: string;
+        liftMedium: string;
+        liftLow: string;
+        liftAny: string;
+      };
       shape: {
         title: string;
+        handednessLabel: string;
+        handRight: string;
+        handLeft: string;
+        handAny: string;
+        leftHint: string;
+        shapeLabel: string;
         symmetrical: string;
         ergonomic: string;
         any: string;
@@ -1243,11 +1266,25 @@ export interface Translations {
         glossy: string;
         any: string;
       };
-      era: {
+      referenceChange: {
         title: string;
-        recent: string;
-        allEras: string;
-        any: string;
+        mouseLabel: string;
+        searchPlaceholder: string;
+        clearMouse: string;
+        noMatch: string;
+        changesLabel: string;
+        options: {
+          lighter: string;
+          heavier_stable: string;
+          smaller: string;
+          larger: string;
+          more_palm_contact: string;
+          less_palm_contact: string;
+          longer_fingers: string;
+          more_finger_room: string;
+          side_button_issue: string;
+          keep_similar: string;
+        };
       };
       extra: {
         title: string;
@@ -1359,6 +1396,17 @@ export interface Translations {
       diffWeight: string;
       diffBaseLabel: string;
       quickSummaryLabel: string;
+      filters: {
+        brandLabel: string;
+        brandAll: string;
+        eraLabel: string;
+        eraAll: string;
+        eraRecent: string;
+        eraClassic: string;
+        clearFilters: string;
+        filteredEmptyTitle: string;
+        filteredEmptyAction: string;
+      };
     };
   };
   webAbout: {
@@ -2887,6 +2935,8 @@ export const translations: Record<Language, Translations> = {
       stepCounter: (current, total) => `STEP ${current} / ${total}`,
       matchingCount: (count) => `該当 ${count} 機種`,
       prevStep: '前の質問へ',
+      nextStep: '次へ',
+      skipStep: 'スキップして次へ',
       showResults: '診断結果を見る',
       skipToResults: '結果を見る',
       changeMode: 'モードを選び直す',
@@ -2899,17 +2949,17 @@ export const translations: Record<Language, Translations> = {
           quick: {
             title: '最速',
             desc: '簡単な質問ですぐに見つける',
-            countLabel: '全 5 問',
+            countLabel: '全 6 問',
           },
           normal: {
             title: 'ノーマル',
             desc: '重要な質問に絞りより合うモデルを見つける',
-            countLabel: '全 10 問',
+            countLabel: '全 12 問',
           },
           deep: {
             title: 'Deep',
             desc: '自分に合うモデルを徹底的に見つける',
-            countLabel: '全 16 問',
+            countLabel: '全 17 問',
           },
         },
       },
@@ -2939,15 +2989,36 @@ export const translations: Record<Language, Translations> = {
         handSize: {
           title: '手の大きさ',
           measureHint: '測り方：中指の先〜手首の最初のしわまで',
-          small: 'S：15〜17.5cm（17.5cm 以下）',
-          medium: 'M：17.5〜19cm',
-          large: 'L：19cm 以上',
+          tipLabel: '中指の先',
+          wristLabel: '手首の最初のしわ',
+          small: '小さめ（S）：17.4cm 以下',
+          medium: '普通（M）：17.5〜18.9cm',
+          large: '大きめ（L）：19.0cm 以上',
           any: 'わからない',
         },
+        movement: {
+          title: '動かし方・持ち上げ頻度',
+          styleLabel: '主な動かし方',
+          arm: '腕メインで大きく動かす',
+          wrist: '手首メインで細かく動かす',
+          fingertipMicro: '指先メインで微調整する',
+          any: 'わからない',
+          liftLabel: 'マウスを持ち上げる頻度（任意）',
+          liftHigh: '多い',
+          liftMedium: '普通',
+          liftLow: '少ない',
+          liftAny: 'わからない',
+        },
         shape: {
-          title: '形状の好み',
+          title: '利き手と本体の形',
+          handednessLabel: '利き手',
+          handRight: '右手',
+          handLeft: '左手',
+          handAny: 'どちらでも',
+          leftHint: '左右対称モデルや左手用エルゴを優先して提案します',
+          shapeLabel: '本体の形の好み',
           symmetrical: '左右対称',
-          ergonomic: 'エルゴノミクス（右手用）',
+          ergonomic: 'エルゴノミクス（非対称）',
           any: 'こだわらない',
         },
         weight: {
@@ -3013,11 +3084,25 @@ export const translations: Record<Language, Translations> = {
           glossy: 'グロス（光沢）',
           any: 'こだわらない',
         },
-        era: {
-          title: '発売世代',
-          recent: '最新 2025〜2026 年モデル優先',
-          allEras: '定番・過去モデルも含める',
-          any: 'こだわらない',
+        referenceChange: {
+          title: '今使っているマウスからどう変えたい？（任意・複数選択可）',
+          mouseLabel: '今のマウス・気になる基準モデル（任意）',
+          searchPlaceholder: 'モデル名・メーカー名で検索...',
+          clearMouse: '基準を外す',
+          noMatch: '該当するモデルが見つかりません',
+          changesLabel: '気になっている点・変えたい方向（複数選択可）',
+          options: {
+            lighter: 'もっと軽くしたい',
+            heavier_stable: 'もっと重さ・安定感がほしい',
+            smaller: 'もっと小さくしたい',
+            larger: 'もっと大きくしたい',
+            more_palm_contact: '手のひらにもっと当たってほしい',
+            less_palm_contact: '手のひらにあまり当たらない方がいい',
+            longer_fingers: '指が余る・もう少し長さがほしい',
+            more_finger_room: '指が窮屈・もう少し余裕がほしい',
+            side_button_issue: 'サイドボタンを誤爆しやすい／押しにくい',
+            keep_similar: '特に不満はない・近いサイズ感のまま別モデルを探したい',
+          },
         },
         extra: {
           title: 'こだわり条件（任意）',
@@ -3130,6 +3215,17 @@ export const translations: Record<Language, Translations> = {
         diffWeight: '重量',
         diffBaseLabel: '差分基準モデル',
         quickSummaryLabel: '現在の条件',
+        filters: {
+          brandLabel: 'メーカー',
+          brandAll: 'すべて',
+          eraLabel: '発売世代',
+          eraAll: 'すべて',
+          eraRecent: '2025–2026 新作',
+          eraClassic: '定番・〜2024',
+          clearFilters: '絞込解除',
+          filteredEmptyTitle: 'このメーカー・発売世代の絞り込みに一致する候補がありません',
+          filteredEmptyAction: '絞り込みを解除して全候補を表示',
+        },
       },
     },
     webAbout: {
@@ -4737,6 +4833,8 @@ export const translations: Record<Language, Translations> = {
       stepCounter: (current, total) => `STEP ${current} / ${total}`,
       matchingCount: (count) => `${count} matching`,
       prevStep: 'Previous',
+      nextStep: 'Next',
+      skipStep: 'Skip',
       showResults: 'See Recommendations',
       skipToResults: 'See Results',
       changeMode: 'Change Mode',
@@ -4749,17 +4847,17 @@ export const translations: Record<Language, Translations> = {
           quick: {
             title: 'Quick',
             desc: 'Find great matches fast with essential questions',
-            countLabel: '5 questions',
+            countLabel: '6 questions',
           },
           normal: {
             title: 'Normal',
             desc: 'Focus on key specs to narrow down a closer fit',
-            countLabel: '10 questions',
+            countLabel: '12 questions',
           },
           deep: {
             title: 'Deep',
             desc: 'Dial in every detail to find your exact match',
-            countLabel: '16 questions',
+            countLabel: '17 questions',
           },
         },
       },
@@ -4789,15 +4887,36 @@ export const translations: Record<Language, Translations> = {
         handSize: {
           title: 'Hand Size',
           measureHint: 'Measure from tip of middle finger to first wrist crease',
-          small: 'S: 15–17.5 cm (≤ 17.5 cm)',
-          medium: 'M: 17.5–19 cm',
-          large: 'L: 19 cm+',
+          tipLabel: 'Tip of middle finger',
+          wristLabel: 'First wrist crease',
+          small: 'Small (S): ≤ 17.4 cm',
+          medium: 'Medium (M): 17.5–18.9 cm',
+          large: 'Large (L): ≥ 19.0 cm',
           any: 'Not Sure',
         },
+        movement: {
+          title: 'Aim Style & Lifting',
+          styleLabel: 'Primary Movement',
+          arm: 'Arm-focused (wide sweeps)',
+          wrist: 'Wrist-focused (compact control)',
+          fingertipMicro: 'Fingertip-focused (micro-aim)',
+          any: 'Not Sure',
+          liftLabel: 'How Often You Lift the Mouse (Optional)',
+          liftHigh: 'Frequent',
+          liftMedium: 'Moderate',
+          liftLow: 'Rare',
+          liftAny: 'Not Sure',
+        },
         shape: {
-          title: 'Mouse Shape',
+          title: 'Handedness & Shape',
+          handednessLabel: 'Dominant Hand',
+          handRight: 'Right',
+          handLeft: 'Left',
+          handAny: 'Either',
+          leftHint: 'Prioritizes symmetrical & left-handed ergonomic models',
+          shapeLabel: 'Shape Preference',
           symmetrical: 'Symmetrical',
-          ergonomic: 'Ergonomic (Right-Handed)',
+          ergonomic: 'Ergonomic (Contoured)',
           any: 'Any',
         },
         weight: {
@@ -4863,11 +4982,25 @@ export const translations: Record<Language, Translations> = {
           glossy: 'Glossy',
           any: 'Any',
         },
-        era: {
-          title: 'Release Generation',
-          recent: 'Prioritize 2025–2026 Models',
-          allEras: 'Include Classics & Earlier Models',
-          any: 'Any',
+        referenceChange: {
+          title: 'What Would You Change From Your Current Mouse? (Optional · Multi-Select)',
+          mouseLabel: 'Current or Reference Mouse (Optional)',
+          searchPlaceholder: 'Search by brand or model...',
+          clearMouse: 'Clear',
+          noMatch: 'No matching models found',
+          changesLabel: 'What to Improve (Select Any)',
+          options: {
+            lighter: 'Make it lighter',
+            heavier_stable: 'Want more weight & stability',
+            smaller: 'Make it smaller',
+            larger: 'Make it larger',
+            more_palm_contact: 'More palm contact & support',
+            less_palm_contact: 'Less palm contact / more clearance',
+            longer_fingers: 'Fingers hang off · want more length',
+            more_finger_room: 'Fingers feel cramped · want more room',
+            side_button_issue: 'Side buttons feel awkward or misclick',
+            keep_similar: 'No major issues · find a similar-sized alternative',
+          },
         },
         extra: {
           title: 'Additional Preferences (Optional)',
@@ -4980,6 +5113,17 @@ export const translations: Record<Language, Translations> = {
         diffWeight: 'Weight',
         diffBaseLabel: 'Baseline Model',
         quickSummaryLabel: 'Active Criteria',
+        filters: {
+          brandLabel: 'Brand',
+          brandAll: 'All',
+          eraLabel: 'Release Era',
+          eraAll: 'All',
+          eraRecent: '2025–2026 New',
+          eraClassic: 'Classics (≤2024)',
+          clearFilters: 'Reset Filters',
+          filteredEmptyTitle: 'No candidates match this brand / release era filter',
+          filteredEmptyAction: 'Clear filters to show all matches',
+        },
       },
     },
     webAbout: {

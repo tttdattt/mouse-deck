@@ -21,6 +21,7 @@ import {
 import { Language, useI18n } from '../i18n';
 import { DISCORD_INVITE_URL } from '../constants/links';
 import { BrandLockup } from './BrandLockup';
+import { GripGuideDiagram, HandMeasureDiagram } from './FinderGuideDiagrams';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
 import {
   DeviceSpecsModal,
@@ -49,7 +50,6 @@ import {
   CoatingPref,
   ConnectivityPref,
   DEFAULT_FINDER_ANSWERS,
-  EraPref,
   FINDER_MODE_QUESTIONS,
   FinderAnswers,
   FinderDeviceItem,
@@ -57,9 +57,13 @@ import {
   FinderQuestionId,
   GripStyle,
   HandSize,
+  HandednessPref,
   HeightPref,
+  LiftFrequencyPref,
+  MovementStylePref,
   PerformanceTierPref,
   PollingPref,
+  ReferenceChangePref,
   ScoredCandidate,
   ShapePref,
   ShellPref,
@@ -68,6 +72,7 @@ import {
   UseCasePref,
   WeightPref,
   WidthPref,
+  buildRecommendationSentence,
   buildSubRecommendations,
   evaluateFinderMatches,
 } from '../utils/mouseFinderEngine';
@@ -89,6 +94,29 @@ export interface MouseFinderPageProps {
 type AlignMode = 'center' | 'rear' | 'front';
 type TintColorId = 'orange' | 'cyan' | 'lime' | 'rose' | 'violet';
 type TintId = 'natural' | TintColorId;
+type ResultEraFilter = 'all' | 'recent' | 'classic';
+
+const REFERENCE_CHANGE_OPTIONS_ORDER: ReferenceChangePref[] = [
+  'lighter',
+  'heavier_stable',
+  'smaller',
+  'larger',
+  'more_palm_contact',
+  'less_palm_contact',
+  'longer_fingers',
+  'more_finger_room',
+  'side_button_issue',
+  'keep_similar',
+];
+
+const REFERENCE_CHANGE_OPPOSITES: Partial<Record<ReferenceChangePref, ReferenceChangePref>> = {
+  lighter: 'heavier_stable',
+  heavier_stable: 'lighter',
+  smaller: 'larger',
+  larger: 'smaller',
+  more_palm_contact: 'less_palm_contact',
+  less_palm_contact: 'more_palm_contact',
+};
 
 interface CompareSlot {
   deviceId: string;
@@ -529,29 +557,17 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     return map;
   }, [devices]);
 
-  const availableBrands = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const dev of devices) {
-      const b = dev.brand.trim();
-      if (!b) continue;
-      counts.set(b, (counts.get(b) ?? 0) + 1);
-    }
-    return Array.from(counts.entries())
-      .map(([brand, count]) => ({ brand, count }))
-      .sort((a, b) => b.count - a.count || a.brand.localeCompare(b.brand));
-  }, [devices]);
-
   const landingPreviewDevices = useMemo(
     () => pickLandingPreviewDevices(devices),
     [devices]
   );
 
-  // 3-phase flow: landing (mode selection) -> questions (5 / 10 / 16 steps) -> results
+  // 3-phase flow: landing (mode selection) -> questions (6 / 12 / 17 steps) -> results
   const [phase, setPhase] = useState<'landing' | 'questions' | 'results'>('landing');
   const [finderMode, setFinderMode] = useState<FinderMode>('normal');
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [answers, setAnswers] = useState<FinderAnswers>(DEFAULT_FINDER_ANSWERS);
-  const [brandSearch, setBrandSearch] = useState<string>('');
+  const [refMouseQuery, setRefMouseQuery] = useState<string>('');
 
   const activeQuestions = FINDER_MODE_QUESTIONS[finderMode];
   const totalSteps = activeQuestions.length;
@@ -559,9 +575,11 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   const safeStepIndex = Math.min(stepIndex, lastStepIndex);
   const currentQuestionId: FinderQuestionId = activeQuestions[safeStepIndex] ?? 'useCase';
 
-  // Result display mode & pagination
+  // Result display mode, result-screen Brand/Era filters & pagination
   const [resultMode, setResultMode] = useState<'best' | 'compare'>('best');
   const [candidatePage, setCandidatePage] = useState<number>(0);
+  const [resultBrandFilter, setResultBrandFilter] = useState<string>('all');
+  const [resultEraFilter, setResultEraFilter] = useState<ResultEraFilter>('all');
 
   // Real-scale overlay comparison state (index 0 is always frontmost layer & diff baseline)
   const [compareSlots, setCompareSlots] = useState<CompareSlot[]>([]);
@@ -573,43 +591,108 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   const [selectedSpecsDevice, setSelectedSpecsDevice] = useState<FinderDeviceItem | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
+  const referenceMouseDevice = useMemo(
+    () => (answers.referenceMouseId ? deviceById.get(answers.referenceMouseId) ?? null : null),
+    [answers.referenceMouseId, deviceById]
+  );
+
   const evaluation = useMemo(
     () => evaluateFinderMatches(devices, answers),
     [devices, answers]
   );
 
-  const totalPages = Math.max(1, Math.ceil(evaluation.candidates.length / CANDIDATES_PER_PAGE));
+  const resultAvailableBrands = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const c of evaluation.candidates) {
+      const b = c.device.brand.trim();
+      if (!b) continue;
+      counts.set(b, (counts.get(b) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([brand, count]) => ({ brand, count }))
+      .sort((a, b) => b.count - a.count || a.brand.localeCompare(b.brand));
+  }, [evaluation.candidates]);
+
+  const filteredCandidates = useMemo(() => {
+    return evaluation.candidates.filter((c) => {
+      if (
+        resultBrandFilter !== 'all' &&
+        c.device.brand.trim().toLowerCase() !== resultBrandFilter.toLowerCase()
+      ) {
+        return false;
+      }
+      if (resultEraFilter === 'recent') {
+        if ((c.device.releaseYear ?? 0) < 2025) return false;
+      } else if (resultEraFilter === 'classic') {
+        if (c.device.releaseYear && c.device.releaseYear >= 2025) return false;
+      }
+      return true;
+    });
+  }, [evaluation.candidates, resultBrandFilter, resultEraFilter]);
+
+  const hasActiveResultFilters = resultBrandFilter !== 'all' || resultEraFilter !== 'all';
+
+  const totalPages = Math.max(1, Math.ceil(filteredCandidates.length / CANDIDATES_PER_PAGE));
   const safePage = candidatePage % totalPages;
 
   const pageCandidates = useMemo<ScoredCandidate[]>(() => {
     const start = safePage * CANDIDATES_PER_PAGE;
-    return evaluation.candidates.slice(start, start + CANDIDATES_PER_PAGE);
-  }, [evaluation.candidates, safePage]);
+    return filteredCandidates.slice(start, start + CANDIDATES_PER_PAGE);
+  }, [filteredCandidates, safePage]);
 
   const primaryCandidate = pageCandidates[0] ?? null;
 
   const subRecommendations = useMemo(() => {
     const excluded = new Set(pageCandidates.map((c) => c.device.id));
-    return buildSubRecommendations(devices, primaryCandidate, excluded, evaluation.candidates);
-  }, [devices, primaryCandidate, pageCandidates, evaluation.candidates]);
+    return buildSubRecommendations(devices, primaryCandidate, excluded, filteredCandidates);
+  }, [devices, primaryCandidate, pageCandidates, filteredCandidates]);
 
-  const seedCompareSlotsFromCandidates = useCallback((list: ScoredCandidate[]) => {
-    const initial: CompareSlot[] = list.slice(0, 2).map((c, idx) => ({
-      deviceId: c.device.id,
-      visible: true,
-      opacity: idx === 0 ? 0.92 : 0.7,
-      useTint: idx !== 0,
-      tint: DEFAULT_SLOT_TINTS[idx] ?? 'orange',
-    }));
-    setCompareSlots(initial);
-  }, []);
+  const seedCompareSlotsFromCandidates = useCallback(
+    (list: ScoredCandidate[], refId?: string | null) => {
+      const primary = list[0];
+      if (!primary) {
+        setCompareSlots([]);
+        return;
+      }
+      if (refId && refId !== primary.device.id && deviceById.has(refId)) {
+        setCompareSlots([
+          {
+            deviceId: primary.device.id,
+            visible: true,
+            opacity: 0.92,
+            useTint: false,
+            tint: 'orange',
+          },
+          {
+            deviceId: refId,
+            visible: true,
+            opacity: 0.7,
+            useTint: true,
+            tint: 'cyan',
+          },
+        ]);
+        return;
+      }
+      const initial: CompareSlot[] = list.slice(0, 2).map((c, idx) => ({
+        deviceId: c.device.id,
+        visible: true,
+        opacity: idx === 0 ? 0.92 : 0.7,
+        useTint: idx !== 0,
+        tint: DEFAULT_SLOT_TINTS[idx] ?? 'orange',
+      }));
+      setCompareSlots(initial);
+    },
+    [deviceById]
+  );
 
   const handleSelectMode = useCallback((nextMode: FinderMode) => {
     setFinderMode(nextMode);
     setAnswers(DEFAULT_FINDER_ANSWERS);
     setStepIndex(0);
     setCandidatePage(0);
-    setBrandSearch('');
+    setRefMouseQuery('');
+    setResultBrandFilter('all');
+    setResultEraFilter('all');
     setResultMode('best');
     setCompareSlots([]);
     setPhase('questions');
@@ -619,26 +702,35 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   const handleEnterResults = useCallback(
     (targetMode?: 'best' | 'compare', overrideAnswers?: FinderAnswers) => {
       setCandidatePage(0);
+      setResultBrandFilter('all');
+      setResultEraFilter('all');
       setPhase('results');
       if (targetMode) setResultMode(targetMode);
+      const effectiveAnswers = overrideAnswers ?? answers;
       const sourceCandidates = overrideAnswers
         ? evaluateFinderMatches(devices, overrideAnswers).candidates
         : evaluation.candidates;
       const topInitial = sourceCandidates.slice(0, CANDIDATES_PER_PAGE);
-      seedCompareSlotsFromCandidates(topInitial);
+      seedCompareSlotsFromCandidates(topInitial, effectiveAnswers.referenceMouseId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [devices, evaluation.candidates, seedCompareSlotsFromCandidates]
+    [answers, devices, evaluation.candidates, seedCompareSlotsFromCandidates]
   );
 
   const handleMoreCandidates = useCallback(() => {
     const nextPage = (safePage + 1) % totalPages;
     setCandidatePage(nextPage);
     const start = nextPage * CANDIDATES_PER_PAGE;
-    const nextSlice = evaluation.candidates.slice(start, start + CANDIDATES_PER_PAGE);
-    seedCompareSlotsFromCandidates(nextSlice);
+    const nextSlice = filteredCandidates.slice(start, start + CANDIDATES_PER_PAGE);
+    seedCompareSlotsFromCandidates(nextSlice, answers.referenceMouseId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [safePage, totalPages, evaluation.candidates, seedCompareSlotsFromCandidates]);
+  }, [
+    safePage,
+    totalPages,
+    filteredCandidates,
+    answers.referenceMouseId,
+    seedCompareSlotsFromCandidates,
+  ]);
 
   const handleEditConditions = useCallback(
     (jumpQuestionId?: FinderQuestionId) => {
@@ -662,11 +754,33 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     setAnswers(DEFAULT_FINDER_ANSWERS);
     setStepIndex(0);
     setCandidatePage(0);
-    setBrandSearch('');
+    setRefMouseQuery('');
+    setResultBrandFilter('all');
+    setResultEraFilter('all');
     setResultMode('best');
     setCompareSlots([]);
     setPhase('landing');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleToggleReferenceChange = useCallback((pref: ReferenceChangePref) => {
+    setAnswers((prev) => {
+      const current = prev.referenceChanges;
+      const exists = current.includes(pref);
+      if (pref === 'keep_similar') {
+        return {
+          ...prev,
+          referenceChanges: exists ? [] : ['keep_similar'],
+        };
+      }
+      const opposite = REFERENCE_CHANGE_OPPOSITES[pref];
+      const cleaned = current.filter((item) => item !== 'keep_similar' && item !== opposite);
+      const next = exists ? cleaned.filter((item) => item !== pref) : [...cleaned, pref];
+      return {
+        ...prev,
+        referenceChanges: next,
+      };
+    });
   }, []);
 
   const handleToggleCompareDevice = useCallback(
@@ -725,19 +839,32 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       compareSlots.length === 0 &&
       pageCandidates.length > 0
     ) {
-      seedCompareSlotsFromCandidates(pageCandidates);
+      seedCompareSlotsFromCandidates(pageCandidates, answers.referenceMouseId);
     }
-  }, [phase, resultMode, compareSlots.length, pageCandidates, seedCompareSlotsFromCandidates]);
+  }, [
+    phase,
+    resultMode,
+    compareSlots.length,
+    pageCandidates,
+    answers.referenceMouseId,
+    seedCompareSlotsFromCandidates,
+  ]);
 
   // Top card (index 0) is ALWAYS the diff baseline & frontmost layer
   const activeReferenceId = compareSlots[0]?.deviceId ?? null;
   const referenceDevice = activeReferenceId ? deviceById.get(activeReferenceId) ?? null : null;
 
-  const filteredBrandsForExtraStep = useMemo(() => {
-    const q = brandSearch.trim().toLowerCase();
-    if (!q) return availableBrands;
-    return availableBrands.filter((b) => b.brand.toLowerCase().includes(q));
-  }, [availableBrands, brandSearch]);
+  const refMouseSuggestions = useMemo(() => {
+    const q = refMouseQuery.trim().toLowerCase();
+    if (!q) return [];
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return devices
+      .filter((dev) => {
+        const hay = `${dev.brand} ${dev.displayName} ${dev.sensor ?? ''} ${dev.id}`.toLowerCase();
+        return tokens.every((tok) => hay.includes(tok));
+      })
+      .slice(0, 6);
+  }, [devices, refMouseQuery]);
 
   const pickerResults = useMemo(() => {
     const q = pickerQuery.trim().toLowerCase();
@@ -809,6 +936,49 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         large: mf.questions.handSize.large,
       };
       chips.push({ key: 'handSize', label: map[answers.handSize], questionId: 'handSize' });
+    }
+    if (answers.movementStyle !== 'any') {
+      const map: Record<Exclude<MovementStylePref, 'any'>, string> = {
+        arm: mf.questions.movement.arm,
+        wrist: mf.questions.movement.wrist,
+        fingertip_micro: mf.questions.movement.fingertipMicro,
+      };
+      chips.push({
+        key: 'movementStyle',
+        label: map[answers.movementStyle],
+        questionId: 'movement',
+      });
+    }
+    if (answers.liftFrequency !== 'any') {
+      const map: Record<Exclude<LiftFrequencyPref, 'any'>, string> = {
+        high: `${mf.questions.movement.liftLabel.split('（')[0]}: ${mf.questions.movement.liftHigh}`,
+        medium: `${mf.questions.movement.liftLabel.split('（')[0]}: ${mf.questions.movement.liftMedium}`,
+        low: `${mf.questions.movement.liftLabel.split('（')[0]}: ${mf.questions.movement.liftLow}`,
+      };
+      chips.push({
+        key: 'liftFrequency',
+        label:
+          lang === 'ja'
+            ? `持ち上げ: ${
+                answers.liftFrequency === 'high'
+                  ? mf.questions.movement.liftHigh
+                  : answers.liftFrequency === 'medium'
+                    ? mf.questions.movement.liftMedium
+                    : mf.questions.movement.liftLow
+              }`
+            : map[answers.liftFrequency],
+        questionId: 'movement',
+      });
+    }
+    if (answers.handedness !== 'any') {
+      chips.push({
+        key: 'handedness',
+        label:
+          answers.handedness === 'left'
+            ? mf.questions.shape.handLeft
+            : mf.questions.shape.handRight,
+        questionId: 'shape',
+      });
     }
     if (answers.shape !== 'any') {
       chips.push({
@@ -916,21 +1086,22 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         questionId: 'coatingPref',
       });
     }
-    if (answers.era !== 'any') {
+    if (referenceMouseDevice) {
       chips.push({
-        key: 'era',
-        label: answers.era === 'recent' ? mf.questions.era.recent : mf.questions.era.allEras,
-        questionId: 'era',
+        key: 'referenceMouse',
+        label: referenceMouseDevice.displayName,
+        questionId: 'referenceChange',
       });
     }
-    if (answers.preferredBrands.length > 0) {
+    if (answers.referenceChanges.length > 0) {
+      const firstLabel = mf.questions.referenceChange.options[answers.referenceChanges[0]];
       chips.push({
-        key: 'brands',
+        key: 'referenceChanges',
         label:
-          answers.preferredBrands.length <= 2
-            ? answers.preferredBrands.join(', ')
-            : `${answers.preferredBrands[0]} +${answers.preferredBrands.length - 1}`,
-        questionId: 'extra',
+          answers.referenceChanges.length === 1
+            ? firstLabel
+            : `${firstLabel} +${answers.referenceChanges.length - 1}`,
+        questionId: 'referenceChange',
       });
     }
     if (answers.sizeClasses.length > 0) {
@@ -951,7 +1122,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     }
 
     return chips;
-  }, [answers, mf, lang]);
+  }, [answers, mf, lang, referenceMouseDevice]);
 
   // Single-select question definitions driven by active mode & currentQuestionId
   const currentSingleQuestion = useMemo(() => {
@@ -1010,19 +1181,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
           ],
           onSelect: (val: string) =>
             commitAndAdvance({ ...answers, handSize: val as HandSize }),
-        };
-      case 'shape':
-        return {
-          id: 'shape',
-          title: mf.questions.shape.title,
-          hint: null as string | null,
-          value: answers.shape,
-          options: [
-            { value: 'symmetrical' as ShapePref, label: mf.questions.shape.symmetrical },
-            { value: 'ergonomic' as ShapePref, label: mf.questions.shape.ergonomic },
-            { value: 'any' as ShapePref, label: mf.questions.shape.any },
-          ],
-          onSelect: (val: string) => commitAndAdvance({ ...answers, shape: val as ShapePref }),
         };
       case 'weight':
         return {
@@ -1177,19 +1335,9 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
           onSelect: (val: string) =>
             commitAndAdvance({ ...answers, coatingPref: val as CoatingPref }),
         };
-      case 'era':
-        return {
-          id: 'era',
-          title: mf.questions.era.title,
-          hint: null as string | null,
-          value: answers.era,
-          options: [
-            { value: 'recent' as EraPref, label: mf.questions.era.recent },
-            { value: 'all_eras' as EraPref, label: mf.questions.era.allEras },
-            { value: 'any' as EraPref, label: mf.questions.era.any },
-          ],
-          onSelect: (val: string) => commitAndAdvance({ ...answers, era: val as EraPref }),
-        };
+      case 'movement':
+      case 'shape':
+      case 'referenceChange':
       case 'extra':
       default:
         return null;
@@ -1656,264 +1804,744 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                   </div>
                 </div>
 
-              {/* Active Question Card */}
-              <div className="border border-white/[0.08] bg-[#141417] overflow-hidden">
-                <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
-                <div className="p-6 sm:p-8">
-                  <AnimatePresence mode="wait" initial={false}>
-                    {currentSingleQuestion ? (
-                      <motion.div
-                        key={currentSingleQuestion.id}
-                        initial={{ opacity: 0, x: 10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -10 }}
-                        transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                        className="space-y-5"
-                      >
-                        <div>
-                          <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6]">
-                            {currentSingleQuestion.title}
-                          </h2>
-                          {currentSingleQuestion.hint && (
-                            <p
-                              data-testid="finder-handsize-measure-hint"
-                              className="mt-1.5 text-xs font-medium text-[#A1A1AA]"
-                            >
-                              {currentSingleQuestion.hint}
-                            </p>
-                          )}
-                        </div>
+                {/* Active Question Card */}
+                <div className="border border-white/[0.08] bg-[#141417] overflow-hidden">
+                  <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
+                  <div className="p-6 sm:p-8">
+                    <AnimatePresence mode="wait" initial={false}>
+                      {currentSingleQuestion ? (
+                        <motion.div
+                          key={currentSingleQuestion.id}
+                          initial={{ opacity: 0, x: 10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -10 }}
+                          transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                          className="space-y-5"
+                        >
+                          <div className="space-y-3">
+                            <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
+                              {currentSingleQuestion.title}
+                            </h2>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          {currentSingleQuestion.options.map((opt) => {
-                            const selected = currentSingleQuestion.value === opt.value;
-                            return (
-                              <button
-                                key={opt.value}
-                                type="button"
-                                data-testid={`finder-opt-${currentSingleQuestion.id}-${opt.value}`}
-                                aria-pressed={selected}
-                                onClick={() => currentSingleQuestion.onSelect(opt.value)}
-                                className={`group text-left px-4 py-3.5 border flex items-center justify-between gap-3 transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                                  selected
-                                    ? 'border-[#FF5500] bg-[#FF5500]/[0.12]'
-                                    : 'border-white/[0.09] bg-[#0E0E11] hover:border-[#FF5500]/55 hover:bg-[#121216]'
-                                }`}
-                              >
-                                <span
-                                  className={`text-sm font-medium leading-snug ${
-                                    selected
-                                      ? 'text-[#FF5500] font-semibold'
-                                      : 'text-[#F4F4F6] group-hover:text-white'
-                                  }`}
-                                >
-                                  {opt.label}
-                                </span>
-                                <span
-                                  className={`w-4 h-4 border flex items-center justify-center shrink-0 transition-colors ${
-                                    selected
-                                      ? 'border-[#FF5500] bg-[#FF5500] text-[#0B0B0D]'
-                                      : 'border-white/20 bg-transparent group-hover:border-white/40'
-                                  }`}
-                                >
-                                  {selected && <Check className="w-3 h-3" strokeWidth={2.5} />}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </motion.div>
-                    ) : (
-                      /* Final Deep Step (Extra Optional Refinements): Brands, Size Classes, Support Mode */
-                      <motion.div
-                        key="step-extra"
-                        data-testid="finder-step-extra"
-                        initial={{ opacity: 0, x: 10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -10 }}
-                        transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                        className="space-y-6"
-                      >
-                        <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6]">
-                          {mf.questions.extra.title}
-                        </h2>
+                            {currentSingleQuestion.id === 'grip' && (
+                              <GripGuideDiagram
+                                selectedGrip={answers.grip}
+                                labels={{
+                                  palm: mf.questions.grip.palm,
+                                  claw: mf.questions.grip.claw,
+                                  fingertip: mf.questions.grip.fingertip,
+                                }}
+                                onSelect={(g) => currentSingleQuestion.onSelect(g)}
+                              />
+                            )}
 
-                        {/* 1. Preferred Brands (Multi-select) */}
-                        <div className="space-y-2.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-[#A1A1AA]">
-                              {mf.questions.extra.brandsLabel}
-                            </span>
-                            {answers.preferredBrands.length > 0 && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setAnswers((prev) => ({ ...prev, preferredBrands: [] }))
-                                }
-                                className="text-xs text-[#FF5500] hover:underline underline-offset-4 cursor-pointer"
-                              >
-                                {mf.questions.extra.brandsClear} ({answers.preferredBrands.length})
-                              </button>
+                            {currentSingleQuestion.id === 'handSize' ? (
+                              <HandMeasureDiagram
+                                tipLabel={mf.questions.handSize.tipLabel}
+                                wristLabel={mf.questions.handSize.wristLabel}
+                                hintText={mf.questions.handSize.measureHint}
+                              />
+                            ) : (
+                              currentSingleQuestion.hint && (
+                                <p className="text-xs font-medium text-[#A1A1AA] [word-break:auto-phrase]">
+                                  {currentSingleQuestion.hint}
+                                </p>
+                              )
                             )}
                           </div>
 
-                          <div className="relative max-w-xs">
-                            <Search
-                              className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                              strokeWidth={1.75}
-                            />
-                            <input
-                              type="text"
-                              value={brandSearch}
-                              onChange={(e) => setBrandSearch(e.target.value)}
-                              placeholder={mf.questions.extra.brandsSearchPlaceholder}
-                              className="w-full h-8 pl-8 pr-3 bg-[#0E0E11] border border-white/[0.1] focus:border-[#FF5500] text-xs text-[#F4F4F6] placeholder:text-[#71717A] focus:outline-none"
-                            />
-                          </div>
-
-                          <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto subtle-scrollbar pr-1">
-                            {filteredBrandsForExtraStep.map(({ brand, count }) => {
-                              const active = answers.preferredBrands.includes(brand);
-                              return (
-                                <button
-                                  key={brand}
-                                  type="button"
-                                  aria-pressed={active}
-                                  onClick={() =>
-                                    setAnswers((prev) => ({
-                                      ...prev,
-                                      preferredBrands: active
-                                        ? prev.preferredBrands.filter((b) => b !== brand)
-                                        : [...prev.preferredBrands, brand],
-                                    }))
-                                  }
-                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border transition-colors cursor-pointer ${
-                                    active
-                                      ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
-                                      : 'border-white/[0.08] bg-[#0E0E11] text-[#D4D4D8] hover:border-white/25'
-                                  }`}
-                                >
-                                  <span>{brand}</span>
-                                  <span className="text-[11px] font-medium opacity-70 tabular-nums">
-                                    {count}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* 2. Objective Size Classes (XS / S / M / L) */}
-                        <div className="space-y-2.5">
-                          <div className="text-xs font-semibold text-[#A1A1AA]">
-                            {mf.questions.extra.sizeLabel}
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            {(
-                              [
-                                { key: 'xs' as ObjectiveSizeKey, range: '< 112 mm' },
-                                { key: 's' as ObjectiveSizeKey, range: '112–118.9 mm' },
-                                { key: 'm' as ObjectiveSizeKey, range: '119–125.9 mm' },
-                                { key: 'l' as ObjectiveSizeKey, range: '≥ 126 mm' },
-                              ]
-                            ).map((item) => {
-                              const active = answers.sizeClasses.includes(item.key);
-                              return (
-                                <button
-                                  key={item.key}
-                                  type="button"
-                                  aria-pressed={active}
-                                  onClick={() =>
-                                    setAnswers((prev) => ({
-                                      ...prev,
-                                      sizeClasses: active
-                                        ? prev.sizeClasses.filter((v) => v !== item.key)
-                                        : [...prev.sizeClasses, item.key],
-                                    }))
-                                  }
-                                  className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs border transition-colors cursor-pointer ${
-                                    active
-                                      ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
-                                      : 'border-white/[0.1] bg-[#0E0E11] text-[#D4D4D8] hover:border-white/25'
-                                  }`}
-                                >
-                                  <span>{formatObjectiveSizeKey(item.key, lang)}</span>
-                                  <span className="text-[11px] font-medium tabular-nums opacity-75">
-                                    {item.range}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* 3. MOUSE DECK Support Mode */}
-                        <div className="space-y-2.5">
-                          <div className="text-xs font-semibold text-[#A1A1AA]">
-                            {mf.questions.extra.supportLabel}
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            {(
-                              [
-                                { value: 'all' as SupportPref, label: mf.questions.extra.supportAll },
-                                {
-                                  value: 'full_hid_only' as SupportPref,
-                                  label: mf.questions.extra.supportFullHidOnly,
-                                },
-                              ]
-                            ).map((opt) => {
-                              const active = answers.supportPref === opt.value;
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            {currentSingleQuestion.options.map((opt) => {
+                              const selected = currentSingleQuestion.value === opt.value;
                               return (
                                 <button
                                   key={opt.value}
                                   type="button"
-                                  aria-pressed={active}
-                                  onClick={() =>
-                                    setAnswers((prev) => ({ ...prev, supportPref: opt.value }))
-                                  }
-                                  className={`px-3 py-1.5 text-xs border transition-colors cursor-pointer ${
-                                    active
-                                      ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold'
-                                      : 'border-white/[0.1] bg-[#0E0E11] text-[#D4D4D8] hover:border-white/25'
+                                  data-testid={`finder-opt-${currentSingleQuestion.id}-${opt.value}`}
+                                  aria-pressed={selected}
+                                  onClick={() => currentSingleQuestion.onSelect(opt.value)}
+                                  className={`group text-left px-4 py-3.5 border flex items-center justify-between gap-3 transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                    selected
+                                      ? 'border-[#FF5500] bg-[#FF5500]/[0.12]'
+                                      : 'border-white/[0.09] bg-[#0E0E11] hover:border-[#FF5500]/55 hover:bg-[#121216]'
                                   }`}
                                 >
-                                  {opt.label}
+                                  <span
+                                    className={`text-sm font-medium leading-snug [word-break:auto-phrase] ${
+                                      selected
+                                        ? 'text-[#FF5500] font-semibold'
+                                        : 'text-[#F4F4F6] group-hover:text-white'
+                                    }`}
+                                  >
+                                    {opt.label}
+                                  </span>
+                                  <span
+                                    className={`w-4 h-4 border flex items-center justify-center shrink-0 transition-colors ${
+                                      selected
+                                        ? 'border-[#FF5500] bg-[#FF5500] text-[#0B0B0D]'
+                                        : 'border-white/20 bg-transparent group-hover:border-white/40'
+                                    }`}
+                                  >
+                                    {selected && <Check className="w-3 h-3" strokeWidth={2.5} />}
+                                  </span>
                                 </button>
                               );
                             })}
                           </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                        </motion.div>
+                      ) : currentQuestionId === 'movement' ? (
+                        /* Movement Style + Lift Frequency Step */
+                        <motion.div
+                          key="step-movement"
+                          data-testid="finder-step-movement"
+                          initial={{ opacity: 0, x: 10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -10 }}
+                          transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                          className="space-y-6"
+                        >
+                          <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
+                            {mf.questions.movement.title}
+                          </h2>
 
-                  {/* Compact Footer Navigation */}
-                  <div className="mt-7 pt-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      data-testid="finder-prev-step"
-                      disabled={safeStepIndex === 0}
-                      onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-                      className="inline-flex items-center gap-1.5 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
-                      <span>{mf.prevStep}</span>
-                    </button>
+                          {/* Part 1: Primary Movement Style */}
+                          <div className="space-y-2.5">
+                            <div className="text-xs font-semibold text-[#A1A1AA]">
+                              {mf.questions.movement.styleLabel}
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              {(
+                                [
+                                  {
+                                    value: 'arm' as MovementStylePref,
+                                    label: mf.questions.movement.arm,
+                                  },
+                                  {
+                                    value: 'wrist' as MovementStylePref,
+                                    label: mf.questions.movement.wrist,
+                                  },
+                                  {
+                                    value: 'fingertip_micro' as MovementStylePref,
+                                    label: mf.questions.movement.fingertipMicro,
+                                  },
+                                  {
+                                    value: 'any' as MovementStylePref,
+                                    label: mf.questions.movement.any,
+                                  },
+                                ]
+                              ).map((opt) => {
+                                const selected = answers.movementStyle === opt.value;
+                                return (
+                                  <button
+                                    key={opt.value}
+                                    type="button"
+                                    data-testid={`finder-opt-movement-${opt.value}`}
+                                    aria-pressed={selected}
+                                    onClick={() =>
+                                      setAnswers((prev) => ({
+                                        ...prev,
+                                        movementStyle: opt.value,
+                                      }))
+                                    }
+                                    className={`group text-left px-4 py-3.5 border flex items-center justify-between gap-3 transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                      selected
+                                        ? 'border-[#FF5500] bg-[#FF5500]/[0.12]'
+                                        : 'border-white/[0.09] bg-[#0E0E11] hover:border-[#FF5500]/55 hover:bg-[#121216]'
+                                    }`}
+                                  >
+                                    <span
+                                      className={`text-sm font-medium leading-snug [word-break:auto-phrase] ${
+                                        selected
+                                          ? 'text-[#FF5500] font-semibold'
+                                          : 'text-[#F4F4F6] group-hover:text-white'
+                                      }`}
+                                    >
+                                      {opt.label}
+                                    </span>
+                                    <span
+                                      className={`w-4 h-4 border flex items-center justify-center shrink-0 transition-colors ${
+                                        selected
+                                          ? 'border-[#FF5500] bg-[#FF5500] text-[#0B0B0D]'
+                                          : 'border-white/20 bg-transparent group-hover:border-white/40'
+                                      }`}
+                                    >
+                                      {selected && <Check className="w-3 h-3" strokeWidth={2.5} />}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
 
-                    {currentQuestionId === 'extra' && (
+                          {/* Part 2: Mouse Lift Frequency (Optional, borderless quiet selector) */}
+                          <div className="space-y-2.5 pt-2 border-t border-white/[0.06]">
+                            <div className="text-xs font-semibold text-[#A1A1AA]">
+                              {mf.questions.movement.liftLabel}
+                            </div>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                              {(
+                                [
+                                  {
+                                    value: 'high' as LiftFrequencyPref,
+                                    label: mf.questions.movement.liftHigh,
+                                  },
+                                  {
+                                    value: 'medium' as LiftFrequencyPref,
+                                    label: mf.questions.movement.liftMedium,
+                                  },
+                                  {
+                                    value: 'low' as LiftFrequencyPref,
+                                    label: mf.questions.movement.liftLow,
+                                  },
+                                  {
+                                    value: 'any' as LiftFrequencyPref,
+                                    label: mf.questions.movement.liftAny,
+                                  },
+                                ]
+                              ).map((opt) => {
+                                const selected = answers.liftFrequency === opt.value;
+                                return (
+                                  <button
+                                    key={opt.value}
+                                    type="button"
+                                    data-testid={`finder-opt-lift-${opt.value}`}
+                                    aria-pressed={selected}
+                                    onClick={() =>
+                                      setAnswers((prev) => ({
+                                        ...prev,
+                                        liftFrequency: opt.value,
+                                      }))
+                                    }
+                                    className={`px-3 py-2.5 text-xs font-medium text-center transition-colors cursor-pointer ${
+                                      selected
+                                        ? 'bg-[#FF5500]/16 text-[#FF5500] font-semibold'
+                                        : 'bg-[#0E0E11] text-[#D4D4D8] hover:bg-white/[0.06] hover:text-white'
+                                    }`}
+                                  >
+                                    {opt.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </motion.div>
+                      ) : currentQuestionId === 'shape' ? (
+                        /* Handedness + Mouse Shape Step */
+                        <motion.div
+                          key="step-shape"
+                          data-testid="finder-step-shape"
+                          initial={{ opacity: 0, x: 10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -10 }}
+                          transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                          className="space-y-6"
+                        >
+                          <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
+                            {mf.questions.shape.title}
+                          </h2>
+
+                          {/* Part 1: Dominant Hand */}
+                          <div className="space-y-2.5">
+                            <div className="text-xs font-semibold text-[#A1A1AA]">
+                              {mf.questions.shape.handednessLabel}
+                            </div>
+                            <div className="grid grid-cols-3 gap-2">
+                              {(
+                                [
+                                  {
+                                    value: 'right' as HandednessPref,
+                                    label: mf.questions.shape.handRight,
+                                  },
+                                  {
+                                    value: 'left' as HandednessPref,
+                                    label: mf.questions.shape.handLeft,
+                                  },
+                                  {
+                                    value: 'any' as HandednessPref,
+                                    label: mf.questions.shape.handAny,
+                                  },
+                                ]
+                              ).map((opt) => {
+                                const selected = answers.handedness === opt.value;
+                                return (
+                                  <button
+                                    key={opt.value}
+                                    type="button"
+                                    data-testid={`finder-opt-handedness-${opt.value}`}
+                                    aria-pressed={selected}
+                                    onClick={() =>
+                                      setAnswers((prev) => ({
+                                        ...prev,
+                                        handedness: opt.value,
+                                      }))
+                                    }
+                                    className={`px-3 py-2.5 text-xs sm:text-sm font-medium text-center transition-colors cursor-pointer ${
+                                      selected
+                                        ? 'bg-[#FF5500]/16 text-[#FF5500] font-semibold'
+                                        : 'bg-[#0E0E11] text-[#D4D4D8] hover:bg-white/[0.06] hover:text-white'
+                                    }`}
+                                  >
+                                    {opt.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {answers.handedness === 'left' && (
+                              <p
+                                data-testid="finder-left-handed-hint"
+                                className="text-xs text-[#FF5500]/90 [word-break:auto-phrase]"
+                              >
+                                {mf.questions.shape.leftHint}
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Part 2: Shape Preference */}
+                          <div className="space-y-2.5 pt-2 border-t border-white/[0.06]">
+                            <div className="text-xs font-semibold text-[#A1A1AA]">
+                              {mf.questions.shape.shapeLabel}
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              {(
+                                [
+                                  {
+                                    value: 'symmetrical' as ShapePref,
+                                    label: mf.questions.shape.symmetrical,
+                                  },
+                                  {
+                                    value: 'ergonomic' as ShapePref,
+                                    label: mf.questions.shape.ergonomic,
+                                  },
+                                  {
+                                    value: 'any' as ShapePref,
+                                    label: mf.questions.shape.any,
+                                  },
+                                ]
+                              ).map((opt) => {
+                                const selected = answers.shape === opt.value;
+                                return (
+                                  <button
+                                    key={opt.value}
+                                    type="button"
+                                    data-testid={`finder-opt-shape-${opt.value}`}
+                                    aria-pressed={selected}
+                                    onClick={() => {
+                                      const nextAnswers: FinderAnswers = {
+                                        ...answers,
+                                        shape: opt.value,
+                                      };
+                                      setAnswers(nextAnswers);
+                                      if (safeStepIndex >= lastStepIndex) {
+                                        handleEnterResults(undefined, nextAnswers);
+                                      } else {
+                                        setStepIndex(safeStepIndex + 1);
+                                      }
+                                    }}
+                                    className={`group text-left px-4 py-3.5 border flex items-center justify-between gap-3 transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                      selected
+                                        ? 'border-[#FF5500] bg-[#FF5500]/[0.12]'
+                                        : 'border-white/[0.09] bg-[#0E0E11] hover:border-[#FF5500]/55 hover:bg-[#121216]'
+                                    }`}
+                                  >
+                                    <span
+                                      className={`text-sm font-medium leading-snug [word-break:auto-phrase] ${
+                                        selected
+                                          ? 'text-[#FF5500] font-semibold'
+                                          : 'text-[#F4F4F6] group-hover:text-white'
+                                      }`}
+                                    >
+                                      {opt.label}
+                                    </span>
+                                    <span
+                                      className={`w-4 h-4 border flex items-center justify-center shrink-0 transition-colors ${
+                                        selected
+                                          ? 'border-[#FF5500] bg-[#FF5500] text-[#0B0B0D]'
+                                          : 'border-white/20 bg-transparent group-hover:border-white/40'
+                                      }`}
+                                    >
+                                      {selected && <Check className="w-3 h-3" strokeWidth={2.5} />}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </motion.div>
+                      ) : currentQuestionId === 'referenceChange' ? (
+                        /* Multi-Select Reference Mouse & Pain-Point Step (Optional across all modes) */
+                        <motion.div
+                          key="step-reference-change"
+                          data-testid="finder-step-reference-change"
+                          initial={{ opacity: 0, x: 10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -10 }}
+                          transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                          className="space-y-6"
+                        >
+                          <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
+                            {mf.questions.referenceChange.title}
+                          </h2>
+
+                          {/* Optional Reference / Current Mouse Selector */}
+                          <div className="space-y-2.5">
+                            <div className="text-xs font-semibold text-[#A1A1AA]">
+                              {mf.questions.referenceChange.mouseLabel}
+                            </div>
+
+                            {referenceMouseDevice ? (
+                              <div
+                                data-testid="finder-selected-reference-mouse"
+                                className="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-[#0E0E11] border-l-2 border-[#FF5500]"
+                              >
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <div className="w-9 h-9 bg-[#141417] flex items-center justify-center shrink-0">
+                                    {referenceMouseDevice.imageUrl &&
+                                    !failedImages[referenceMouseDevice.id] ? (
+                                      <img
+                                        src={referenceMouseDevice.imageUrl}
+                                        alt={referenceMouseDevice.displayName}
+                                        referrerPolicy="no-referrer"
+                                        draggable={false}
+                                        className="w-7 h-7 object-contain"
+                                      />
+                                    ) : (
+                                      <TopDownMouseSilhouette online={true} size="compact" />
+                                    )}
+                                  </div>
+                                  <div className="min-w-0">
+                                    <div className="text-xs sm:text-sm font-semibold text-[#F4F4F6] truncate">
+                                      {referenceMouseDevice.displayName}
+                                    </div>
+                                    <div className="text-[11px] text-[#A1A1AA] tabular-nums truncate">
+                                      {referenceMouseDevice.brand}
+                                      {referenceMouseDevice.dimensionsMm
+                                        ? ` · ${referenceMouseDevice.dimensionsMm.length}×${referenceMouseDevice.dimensionsMm.width}×${referenceMouseDevice.dimensionsMm.height} mm`
+                                        : ''}
+                                      {referenceMouseDevice.weightGrams
+                                        ? ` · ${referenceMouseDevice.weightGrams} g`
+                                        : ''}
+                                    </div>
+                                  </div>
+                                </div>
+                                <button
+                                  type="button"
+                                  data-testid="finder-clear-reference-mouse"
+                                  onClick={() => {
+                                    setAnswers((prev) => ({ ...prev, referenceMouseId: null }));
+                                    setRefMouseQuery('');
+                                  }}
+                                  className="text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] whitespace-nowrap shrink-0 cursor-pointer"
+                                >
+                                  {mf.questions.referenceChange.clearMouse}
+                                </button>
+                              </div>
+                            ) : (
+                              <div className="space-y-1.5">
+                                <div className="relative">
+                                  <Search
+                                    className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                                    strokeWidth={1.75}
+                                  />
+                                  <input
+                                    type="text"
+                                    data-testid="finder-reference-mouse-input"
+                                    value={refMouseQuery}
+                                    onChange={(e) => setRefMouseQuery(e.target.value)}
+                                    placeholder={mf.questions.referenceChange.searchPlaceholder}
+                                    className="w-full h-9 pl-9 pr-8 bg-[#0E0E11] border-b border-white/[0.14] focus:border-[#FF5500] text-xs sm:text-[13px] text-[#F4F4F6] placeholder:text-[#71717A] focus:outline-none transition-colors"
+                                  />
+                                  {refMouseQuery && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setRefMouseQuery('')}
+                                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-white cursor-pointer"
+                                      aria-label="Clear"
+                                    >
+                                      <X className="w-3.5 h-3.5" strokeWidth={1.75} />
+                                    </button>
+                                  )}
+                                </div>
+
+                                {refMouseQuery.trim().length > 0 && (
+                                  <div className="bg-[#0E0E11] divide-y divide-white/[0.06] max-h-52 overflow-y-auto subtle-scrollbar">
+                                    {refMouseSuggestions.length > 0 ? (
+                                      refMouseSuggestions.map((dev) => (
+                                        <button
+                                          key={dev.id}
+                                          type="button"
+                                          data-testid={`finder-ref-suggestion-${dev.id}`}
+                                          onClick={() => {
+                                            setAnswers((prev) => ({
+                                              ...prev,
+                                              referenceMouseId: dev.id,
+                                            }));
+                                            setRefMouseQuery('');
+                                          }}
+                                          className="w-full px-3 py-2 flex items-center justify-between gap-3 text-left hover:bg-white/[0.05] transition-colors cursor-pointer"
+                                        >
+                                          <div className="flex items-center gap-2.5 min-w-0">
+                                            <div className="w-7 h-7 bg-[#141417] flex items-center justify-center shrink-0">
+                                              {dev.imageUrl && !failedImages[dev.id] ? (
+                                                <img
+                                                  src={dev.imageUrl}
+                                                  alt={dev.displayName}
+                                                  referrerPolicy="no-referrer"
+                                                  draggable={false}
+                                                  className="w-6 h-6 object-contain"
+                                                />
+                                              ) : (
+                                                <TopDownMouseSilhouette online={true} size="compact" />
+                                              )}
+                                            </div>
+                                            <div className="min-w-0">
+                                              <div className="text-xs font-semibold text-[#F4F4F6] truncate">
+                                                {dev.displayName}
+                                              </div>
+                                              <div className="text-[11px] text-[#8E8E96] tabular-nums truncate">
+                                                {dev.brand}
+                                                {dev.dimensionsMm
+                                                  ? ` · ${dev.dimensionsMm.length}×${dev.dimensionsMm.width} mm`
+                                                  : ''}
+                                                {dev.weightGrams ? ` · ${dev.weightGrams} g` : ''}
+                                              </div>
+                                            </div>
+                                          </div>
+                                          <Plus
+                                            className="w-3.5 h-3.5 text-[#FF5500] shrink-0"
+                                            strokeWidth={2}
+                                          />
+                                        </button>
+                                      ))
+                                    ) : (
+                                      <div className="px-3 py-3 text-xs text-[#8E8E96]">
+                                        {mf.questions.referenceChange.noMatch}
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Multi-Select Pain Points */}
+                          <div className="space-y-2.5 pt-2 border-t border-white/[0.06]">
+                            <div className="text-xs font-semibold text-[#A1A1AA]">
+                              {mf.questions.referenceChange.changesLabel}
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              {REFERENCE_CHANGE_OPTIONS_ORDER.map((prefKey) => {
+                                const selected = answers.referenceChanges.includes(prefKey);
+                                return (
+                                  <button
+                                    key={prefKey}
+                                    type="button"
+                                    data-testid={`finder-opt-refchange-${prefKey}`}
+                                    aria-pressed={selected}
+                                    onClick={() => handleToggleReferenceChange(prefKey)}
+                                    className={`group text-left px-3.5 py-3 border flex items-center justify-between gap-3 transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                      selected
+                                        ? 'border-[#FF5500] bg-[#FF5500]/[0.12]'
+                                        : 'border-white/[0.09] bg-[#0E0E11] hover:border-[#FF5500]/55 hover:bg-[#121216]'
+                                    }`}
+                                  >
+                                    <span
+                                      className={`text-xs sm:text-[13px] font-medium leading-snug [word-break:auto-phrase] ${
+                                        selected
+                                          ? 'text-[#FF5500] font-semibold'
+                                          : 'text-[#F4F4F6] group-hover:text-white'
+                                      }`}
+                                    >
+                                      {mf.questions.referenceChange.options[prefKey]}
+                                    </span>
+                                    <span
+                                      className={`w-4 h-4 border flex items-center justify-center shrink-0 transition-colors ${
+                                        selected
+                                          ? 'border-[#FF5500] bg-[#FF5500] text-[#0B0B0D]'
+                                          : 'border-white/20 bg-transparent group-hover:border-white/40'
+                                      }`}
+                                    >
+                                      {selected && <Check className="w-3 h-3" strokeWidth={2.5} />}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </motion.div>
+                      ) : (
+                        /* Final Deep Step (Extra Optional Refinements): Size Classes & App Support Mode */
+                        <motion.div
+                          key="step-extra"
+                          data-testid="finder-step-extra"
+                          initial={{ opacity: 0, x: 10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -10 }}
+                          transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                          className="space-y-6"
+                        >
+                          <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
+                            {mf.questions.extra.title}
+                          </h2>
+
+                          {/* 1. Objective Size Classes (XS / S / M / L) */}
+                          <div className="space-y-2.5">
+                            <div className="text-xs font-semibold text-[#A1A1AA]">
+                              {mf.questions.extra.sizeLabel}
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              {(
+                                [
+                                  { key: 'xs' as ObjectiveSizeKey, range: '< 112 mm' },
+                                  { key: 's' as ObjectiveSizeKey, range: '112–118.9 mm' },
+                                  { key: 'm' as ObjectiveSizeKey, range: '119–125.9 mm' },
+                                  { key: 'l' as ObjectiveSizeKey, range: '≥ 126 mm' },
+                                ]
+                              ).map((item) => {
+                                const active = answers.sizeClasses.includes(item.key);
+                                return (
+                                  <button
+                                    key={item.key}
+                                    type="button"
+                                    aria-pressed={active}
+                                    onClick={() =>
+                                      setAnswers((prev) => ({
+                                        ...prev,
+                                        sizeClasses: active
+                                          ? prev.sizeClasses.filter((v) => v !== item.key)
+                                          : [...prev.sizeClasses, item.key],
+                                      }))
+                                    }
+                                    className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs transition-colors cursor-pointer ${
+                                      active
+                                        ? 'bg-[#FF5500]/16 text-[#FF5500] font-semibold'
+                                        : 'bg-[#0E0E11] text-[#D4D4D8] hover:bg-white/[0.06] hover:text-white'
+                                    }`}
+                                  >
+                                    <span>{formatObjectiveSizeKey(item.key, lang)}</span>
+                                    <span className="text-[11px] font-medium tabular-nums opacity-75">
+                                      {item.range}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {/* 2. MOUSE DECK Support Mode */}
+                          <div className="space-y-2.5 pt-2 border-t border-white/[0.06]">
+                            <div className="text-xs font-semibold text-[#A1A1AA]">
+                              {mf.questions.extra.supportLabel}
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              {(
+                                [
+                                  {
+                                    value: 'all' as SupportPref,
+                                    label: mf.questions.extra.supportAll,
+                                  },
+                                  {
+                                    value: 'full_hid_only' as SupportPref,
+                                    label: mf.questions.extra.supportFullHidOnly,
+                                  },
+                                ]
+                              ).map((opt) => {
+                                const active = answers.supportPref === opt.value;
+                                return (
+                                  <button
+                                    key={opt.value}
+                                    type="button"
+                                    aria-pressed={active}
+                                    onClick={() =>
+                                      setAnswers((prev) => ({ ...prev, supportPref: opt.value }))
+                                    }
+                                    className={`px-3 py-1.5 text-xs transition-colors cursor-pointer ${
+                                      active
+                                        ? 'bg-[#FF5500]/16 text-[#FF5500] font-semibold'
+                                        : 'bg-[#0E0E11] text-[#D4D4D8] hover:bg-white/[0.06] hover:text-white'
+                                    }`}
+                                  >
+                                    {opt.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    {/* Compact Footer Navigation */}
+                    <div className="mt-7 pt-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
                       <button
                         type="button"
-                        data-testid="finder-show-results"
-                        onClick={() => handleEnterResults()}
-                        className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs sm:text-[13px] font-semibold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+                        data-testid="finder-prev-step"
+                        disabled={safeStepIndex === 0}
+                        onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+                        className="inline-flex items-center gap-1.5 py-1.5 text-xs font-medium text-[#A1A1AA] hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
                       >
-                        <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
-                        <span>{mf.showResults}</span>
+                        <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        <span>{mf.prevStep}</span>
                       </button>
-                    )}
+
+                      {(currentQuestionId === 'movement' || currentQuestionId === 'shape') && (
+                        <button
+                          type="button"
+                          data-testid="finder-next-step"
+                          onClick={() => {
+                            if (safeStepIndex >= lastStepIndex) {
+                              handleEnterResults();
+                            } else {
+                              setStepIndex(safeStepIndex + 1);
+                            }
+                          }}
+                          className="inline-flex items-center gap-2 px-5 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs sm:text-[13px] font-semibold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+                        >
+                          <span>{mf.nextStep}</span>
+                          <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+                        </button>
+                      )}
+
+                      {currentQuestionId === 'referenceChange' &&
+                        (safeStepIndex >= lastStepIndex ? (
+                          <button
+                            type="button"
+                            data-testid="finder-show-results"
+                            onClick={() => handleEnterResults()}
+                            className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs sm:text-[13px] font-semibold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+                          >
+                            <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
+                            <span>{mf.showResults}</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            data-testid="finder-next-step"
+                            onClick={() => setStepIndex(safeStepIndex + 1)}
+                            className="inline-flex items-center gap-2 px-5 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs sm:text-[13px] font-semibold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+                          >
+                            <span>
+                              {answers.referenceMouseId || answers.referenceChanges.length > 0
+                                ? mf.nextStep
+                                : mf.skipStep}
+                            </span>
+                            <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+                          </button>
+                        ))}
+
+                      {currentQuestionId === 'extra' && (
+                        <button
+                          type="button"
+                          data-testid="finder-show-results"
+                          onClick={() => handleEnterResults()}
+                          className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs sm:text-[13px] font-semibold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
+                          <span>{mf.showResults}</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
               </motion.div>
             ) : (
               /* ========================= RESULTS & COMPARE PHASE ========================= */
@@ -2044,6 +2672,102 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       ))}
                     </div>
                   )}
+
+                  {/* Quiet Results-Screen Brand & Release Era Filters (Non-Intrusive, Border-Minimal) */}
+                  <div
+                    data-testid="finder-result-filters"
+                    className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-x-6 gap-y-2.5"
+                  >
+                    <label className="inline-flex items-center gap-2 text-xs">
+                      <span className="font-medium text-[#8E8E96]">
+                        {mf.results.filters.brandLabel}:
+                      </span>
+                      <select
+                        data-testid="finder-result-brand-select"
+                        value={resultBrandFilter}
+                        onChange={(e) => {
+                          setResultBrandFilter(e.target.value);
+                          setCandidatePage(0);
+                        }}
+                        className="bg-[#141417] border-b border-white/[0.18] focus:border-[#FF5500] px-1.5 py-1 text-xs font-medium text-[#F4F4F6] focus:outline-none cursor-pointer"
+                      >
+                        <option value="all" className="bg-[#141417] text-[#F4F4F6]">
+                          {mf.results.filters.brandAll}
+                        </option>
+                        {resultAvailableBrands.map(({ brand, count }) => (
+                          <option
+                            key={brand}
+                            value={brand}
+                            className="bg-[#141417] text-[#F4F4F6]"
+                          >
+                            {brand} ({count})
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <div className="inline-flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-medium text-[#8E8E96]">
+                        {mf.results.filters.eraLabel}:
+                      </span>
+                      <div className="inline-flex items-center gap-1">
+                        {(
+                          [
+                            { id: 'all' as ResultEraFilter, label: mf.results.filters.eraAll },
+                            {
+                              id: 'recent' as ResultEraFilter,
+                              label: mf.results.filters.eraRecent,
+                            },
+                            {
+                              id: 'classic' as ResultEraFilter,
+                              label: mf.results.filters.eraClassic,
+                            },
+                          ]
+                        ).map((eraOpt) => {
+                          const active = resultEraFilter === eraOpt.id;
+                          return (
+                            <button
+                              key={eraOpt.id}
+                              type="button"
+                              data-testid={`finder-result-era-${eraOpt.id}`}
+                              aria-pressed={active}
+                              onClick={() => {
+                                setResultEraFilter(eraOpt.id);
+                                setCandidatePage(0);
+                              }}
+                              className={`px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                                active
+                                  ? 'bg-[#FF5500]/16 text-[#FF5500] font-semibold'
+                                  : 'text-[#A1A1AA] hover:text-white hover:bg-white/[0.04]'
+                              }`}
+                            >
+                              {eraOpt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {hasActiveResultFilters && (
+                      <div className="inline-flex items-center gap-3 ml-auto">
+                        <span className="text-[11px] font-medium tabular-nums text-[#A1A1AA]">
+                          {mf.matchingCount(filteredCandidates.length)}
+                        </span>
+                        <button
+                          type="button"
+                          data-testid="finder-result-filters-clear"
+                          onClick={() => {
+                            setResultBrandFilter('all');
+                            setResultEraFilter('all');
+                            setCandidatePage(0);
+                          }}
+                          className="text-xs font-medium text-[#FF5500] hover:underline underline-offset-4 cursor-pointer"
+                        >
+                          {mf.results.filters.clearFilters}
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Zero-Result Graceful Fallback Notice */}
@@ -2079,7 +2803,32 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
 
                 {/* Result Mode Switcher Transition (Best Match <-> Compare) */}
                 <AnimatePresence mode="wait" initial={false}>
-                  {resultMode === 'best' && primaryCandidate ? (
+                  {filteredCandidates.length === 0 ? (
+                    <motion.div
+                      key="finder-filtered-empty"
+                      data-testid="finder-filtered-empty"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                      className="border border-white/[0.08] bg-[#141417] px-6 py-12 text-center space-y-4"
+                    >
+                      <p className="text-sm font-medium text-[#D4D4D8] [word-break:auto-phrase]">
+                        {mf.results.filters.filteredEmptyTitle}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setResultBrandFilter('all');
+                          setResultEraFilter('all');
+                          setCandidatePage(0);
+                        }}
+                        className="px-4 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        {mf.results.filters.filteredEmptyAction}
+                      </button>
+                    </motion.div>
+                  ) : resultMode === 'best' && primaryCandidate ? (
                     <motion.div
                       key={`best-${primaryCandidate.device.id}`}
                       data-testid="finder-best-match-card"
@@ -2181,20 +2930,18 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </h2>
                         </div>
 
-                        {/* Reason Tags (Borderless Subtle Highlight) */}
-                        {primaryCandidate.reasonKeys.length > 0 && (
-                          <div className="flex flex-wrap gap-2">
-                            {primaryCandidate.reasonKeys.map((rk) => (
-                              <span
-                                key={rk}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#FF5500]/[0.08] text-xs font-medium text-[#F4F4F6]"
-                              >
-                                <Check className="w-3 h-3 text-[#FF5500]" strokeWidth={2.5} />
-                                <span>{mf.results.reasonTags[rk]}</span>
-                              </span>
-                            ))}
-                          </div>
-                        )}
+                        {/* Natural 1-Sentence Recommendation Reason */}
+                        <p
+                          data-testid="finder-best-match-reason"
+                          className="border-l-2 border-[#FF5500]/80 pl-3.5 text-xs sm:text-[13px] text-[#E4E4E7] leading-relaxed [word-break:auto-phrase]"
+                        >
+                          {buildRecommendationSentence(
+                            primaryCandidate,
+                            answers,
+                            referenceMouseDevice,
+                            lang
+                          )}
+                        </p>
 
                         {/* Structured Key Specs Grid */}
                         <dl className="grid grid-cols-2 sm:grid-cols-2 gap-x-6 gap-y-3.5 pt-2 border-t border-white/[0.08]">
@@ -2966,16 +3713,26 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                   </div>
 
                                   <div className="px-4 pb-4 space-y-3">
-                                    <div>
-                                      <div className="text-[11px] font-medium text-[#A1A1AA]">
-                                        {cand.device.brand}
+                                    <div className="space-y-1.5">
+                                      <div>
+                                        <div className="text-[11px] font-medium text-[#A1A1AA]">
+                                          {cand.device.brand}
+                                        </div>
+                                        <h3
+                                          title={cand.device.displayName}
+                                          className="mt-0.5 text-sm font-semibold text-[#F4F4F6] truncate"
+                                        >
+                                          {cand.device.displayName}
+                                        </h3>
                                       </div>
-                                      <h3
-                                        title={cand.device.displayName}
-                                        className="mt-0.5 text-sm font-semibold text-[#F4F4F6] truncate"
-                                      >
-                                        {cand.device.displayName}
-                                      </h3>
+                                      <p className="text-[11px] text-[#A1A1AA] leading-relaxed line-clamp-2 [word-break:auto-phrase]">
+                                        {buildRecommendationSentence(
+                                          cand,
+                                          answers,
+                                          referenceMouseDevice,
+                                          lang
+                                        )}
+                                      </p>
                                     </div>
 
                                     <dl className="space-y-1.5 text-xs border-t border-white/[0.06] pt-2.5">
