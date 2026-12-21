@@ -23,3 +23,5 @@ bun.lock
 metadata.json
 .DS_Store
 Thumbs.db
+
+.wrangler/
