@@ -141,11 +141,6 @@ const CANVAS_PX = 512;
 const PX_PER_MM = 3.2;
 const PCT_PER_MM = (PX_PER_MM / CANVAS_PX) * 100;
 
-const DARK_MOUSE_SPOTLIGHT_STYLE: React.CSSProperties = {
-  background:
-    'radial-gradient(circle at 50% 48%, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.025) 46%, transparent 72%)',
-};
-
 const LANG_OPTIONS: Array<{ value: Language; label: string }> = [
   { value: 'ja', label: '日本語' },
   { value: 'en', label: 'EN' },
@@ -1451,13 +1446,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                     data-testid="finder-landing-realscale-visual"
                     className="relative w-full max-w-[420px] mx-auto aspect-square bg-[#0D0D10] border border-white/[0.08] overflow-hidden select-none"
                   >
-                    {/* Subtle radial spotlight so dark mice stand out clearly */}
-                    <div
-                      className="pointer-events-none absolute inset-0"
-                      style={DARK_MOUSE_SPOTLIGHT_STYLE}
-                      aria-hidden="true"
-                    />
-
                     {/* Precision 10mm / 5mm CAD grid */}
                     <svg
                       viewBox="0 0 512 512"
@@ -2080,13 +2068,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 >
                   <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
                   <div className="grid grid-cols-1 lg:grid-cols-12">
-                    {/* Left Visual Stage with subtle spotlight for dark mice */}
+                    {/* Left Visual Stage */}
                     <div className="lg:col-span-5 relative bg-[#0D0D10] border-b lg:border-b-0 lg:border-r border-white/[0.08] p-6 sm:p-8 flex flex-col items-center justify-center min-h-[340px] sm:min-h-[400px]">
-                      <div
-                        className="pointer-events-none absolute inset-0"
-                        style={DARK_MOUSE_SPOTLIGHT_STYLE}
-                        aria-hidden="true"
-                      />
                       <div
                         className="pointer-events-none absolute inset-0 opacity-[0.06]"
                         style={{
@@ -2383,13 +2366,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           data-testid="finder-overlay-stage"
                           className="relative w-full max-w-[430px] aspect-square bg-[#0D0D10] border border-white/[0.1] overflow-hidden select-none"
                         >
-                          {/* Subtle radial spotlight behind dark mouse photos */}
-                          <div
-                            className="pointer-events-none absolute inset-0"
-                            style={DARK_MOUSE_SPOTLIGHT_STYLE}
-                            aria-hidden="true"
-                          />
-
                           <svg
                             viewBox="0 0 512 512"
                             className="pointer-events-none absolute inset-0 w-full h-full"
@@ -2885,13 +2861,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                   setSelectedSpecsDevice(cand.device);
                                 }
                               }}
-                              className="relative h-44 px-4 flex items-center justify-center cursor-pointer group overflow-hidden"
+                              className="h-44 px-4 flex items-center justify-center cursor-pointer group"
                             >
-                              <div
-                                className="pointer-events-none absolute inset-0"
-                                style={DARK_MOUSE_SPOTLIGHT_STYLE}
-                                aria-hidden="true"
-                              />
                               {cand.device.imageUrl && !failedImages[cand.device.id] ? (
                                 <img
                                   src={cand.device.imageUrl}
@@ -3037,13 +3008,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                               setSelectedSpecsDevice(sub.device);
                             }
                           }}
-                          className="relative w-20 h-20 bg-[#0D0D10] border border-white/[0.06] flex items-center justify-center shrink-0 cursor-pointer overflow-hidden"
+                          className="w-20 h-20 bg-[#0D0D10] border border-white/[0.06] flex items-center justify-center shrink-0 cursor-pointer"
                         >
-                          <div
-                            className="pointer-events-none absolute inset-0"
-                            style={DARK_MOUSE_SPOTLIGHT_STYLE}
-                            aria-hidden="true"
-                          />
                           {sub.device.imageUrl && !failedImages[sub.device.id] ? (
                             <img
                               src={sub.device.imageUrl}
@@ -3265,12 +3231,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="relative w-10 h-10 bg-[#0B0B0D] border border-white/[0.06] flex items-center justify-center shrink-0 overflow-hidden">
-                            <div
-                              className="pointer-events-none absolute inset-0"
-                              style={DARK_MOUSE_SPOTLIGHT_STYLE}
-                              aria-hidden="true"
-                            />
+                          <div className="w-10 h-10 bg-[#0B0B0D] border border-white/[0.06] flex items-center justify-center shrink-0">
                             {dev.imageUrl && !failedImages[dev.id] ? (
                               <img
                                 src={dev.imageUrl}

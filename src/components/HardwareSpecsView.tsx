@@ -1132,14 +1132,6 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
             <div className="flex-1 overflow-y-auto subtle-scrollbar px-6 py-5 space-y-5">
               {/* Visual Preview Banner */}
               <div className="relative w-full h-56 sm:h-72 bg-[#111113] border border-white/[0.06] flex items-center justify-center p-2.5 sm:p-3 overflow-hidden">
-                <div
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      'radial-gradient(circle at 50% 48%, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.025) 46%, transparent 72%)',
-                  }}
-                  aria-hidden="true"
-                />
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={

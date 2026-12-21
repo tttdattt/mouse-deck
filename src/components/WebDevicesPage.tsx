@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowUpDown, ChevronDown, Crosshair, Shuffle, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, ChevronDown, Shuffle, SlidersHorizontal, X } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { DISCORD_INVITE_URL } from '../constants/links';
 import { BrandLockup } from './BrandLockup';
@@ -1223,7 +1223,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   const suppressBrandClickRef = useRef<boolean>(false);
 
   const homeHref = lang === 'ja' ? '/jp' : '/en';
-  const finderHref = lang === 'ja' ? '/jp/finder' : '/en/finder';
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
@@ -1985,22 +1984,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
           {!isAppMode && (
             <div className="flex items-center gap-4 sm:gap-5 shrink-0">
-              {onOpenFinder && (
-                <a
-                  href={finderHref}
-                  data-testid="devices-nav-finder-link"
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                    e.preventDefault();
-                    onOpenFinder();
-                  }}
-                  className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[#FF5500] hover:text-[#ff7029] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:underline underline-offset-4"
-                >
-                  <Crosshair className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-                  <span>{t.webLanding.navFinder}</span>
-                </a>
-              )}
-
               <a
                 href={homeHref}
                 data-testid="devices-back-home-link"
@@ -2631,13 +2614,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     >
                       {/* Fixed-Scale Mouse Photo Stage (identical dimensions across all tiles for 1cm = 32px visual comparison) */}
                       <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
-                        <div
-                          className="relative w-[248px] h-[248px] sm:w-[264px] sm:h-[264px] flex items-center justify-center shrink-0"
-                          style={{
-                            background:
-                              'radial-gradient(circle at 50% 48%, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.025) 45%, transparent 72%)',
-                          }}
-                        >
+                        <div className="w-[248px] h-[248px] sm:w-[264px] sm:h-[264px] flex items-center justify-center shrink-0">
                           {showImage && dev.imageUrl ? (
                             <img
                               src={dev.imageUrl}
