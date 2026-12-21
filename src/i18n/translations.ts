@@ -1301,6 +1301,7 @@ export interface Translations {
       pageIndicator: (current: number, total: number) => string;
       totalAnalyzed: (total: number) => string;
       viewSpecsBtn: string;
+      specsShortBtn: string;
       addToCompareBtn: string;
       inCompareBadge: string;
       actionMoreCandidates: string;
@@ -1323,6 +1324,7 @@ export interface Translations {
       specReleaseYear: string;
       specBattery: string;
       compareTitle: string;
+      compareCount: (current: number, max: number) => string;
       compareScaleBadge: string;
       compareHint: string;
       compareSelectHint: string;
@@ -1351,6 +1353,25 @@ export interface Translations {
       diffWeight: string;
       diffBaseLabel: string;
       quickSummaryLabel: string;
+      redoSpecificQuestion: string;
+      noConditionsSelected: string;
+      singleEditUpdateBtn: string;
+      questionShortLabels: Record<
+        | 'referenceMouse'
+        | 'referenceAdjust'
+        | 'useCase'
+        | 'grip'
+        | 'handSize'
+        | 'connectivity'
+        | 'shape'
+        | 'weight'
+        | 'sideButtons'
+        | 'charging'
+        | 'handWidth'
+        | 'palmContact'
+        | 'polling',
+        string
+      >;
       filters: {
         brandLabel: string;
         brandAll: string;
@@ -3081,11 +3102,12 @@ export const translations: Record<Language, Translations> = {
         modeCompare: '複数候補・実寸比較',
         matchScoreLabel: 'マッチ度',
         matchScoreInsufficientHint: '条件を増やすとマッチ度を表示',
-        topPickBadge: 'BEST MATCH',
+        topPickBadge: 'ベストマッチ',
         candidateRank: (rank) => `候補 #${rank}`,
         pageIndicator: (current, total) => `${current} / ${total}`,
         totalAnalyzed: (total) => `全 ${total} 機種`,
         viewSpecsBtn: '詳細スペックを見る',
+        specsShortBtn: 'スペック',
         addToCompareBtn: '比較に追加',
         inCompareBadge: '比較中',
         actionMoreCandidates: 'ほかの候補を探す',
@@ -3100,7 +3122,7 @@ export const translations: Record<Language, Translations> = {
           alt_pick: '注目のおすすめ別案',
         },
         specWeight: '重量',
-        specDimensions: 'サイズ（実寸）',
+        specDimensions: 'サイズ',
         specShapeSize: '形状 / サイズ区分',
         specSensor: 'センサー',
         specPolling: '最大ポーリング',
@@ -3108,19 +3130,20 @@ export const translations: Record<Language, Translations> = {
         specReleaseYear: '発売年',
         specBattery: 'バッテリー',
         compareTitle: '実寸シルエット重ね合わせ比較',
+        compareCount: (current, max) => `${current} / ${max} 台`,
         compareScaleBadge: '実寸比',
         compareHint: '最大 3 台を実寸のまま重ねて、サイズや形状の違いを比較できます。',
         compareSelectHint: '下の一覧またはモデル追加から比較したい 2〜3 台を選んでください。',
         alignLabel: '揃え基準',
-        alignCenter: '中心揃え',
-        alignRear: 'お尻（リア）揃え',
-        alignFront: '前端（フロント）揃え',
+        alignCenter: '中心基準',
+        alignRear: 'リア基準',
+        alignFront: 'フロント基準',
         gridScaleLegend: '1 マス = 10 mm',
-        appearanceOriginal: 'そのまま',
+        appearanceOriginal: '実像',
         appearanceTint: '色付き',
-        dragToReorderHint: 'カードをドラッグして重ね順・比較基準を変更（1 番上が最前面＆基準）',
+        dragToReorderHint: 'カードをドラッグして重ね順・比較基準を変更',
         dragHandleAria: 'ドラッグして並び替え',
-        baselineTag: '最前面・基準',
+        baselineTag: '基準',
         opacityLabel: '不透明度',
         tintLabel: '色ティント',
         showLayerAria: '表示する',
@@ -3137,6 +3160,24 @@ export const translations: Record<Language, Translations> = {
         diffWeight: '重量',
         diffBaseLabel: '差分基準モデル',
         quickSummaryLabel: '現在の条件',
+        redoSpecificQuestion: '特定の質問をやり直す',
+        noConditionsSelected: '条件は未設定です',
+        singleEditUpdateBtn: '更新',
+        questionShortLabels: {
+          referenceMouse: '基準マウス',
+          referenceAdjust: '変えたい点',
+          useCase: '用途',
+          grip: '持ち方',
+          handSize: '手の長さ',
+          connectivity: '接続方式',
+          shape: '形状',
+          weight: '重さ',
+          sideButtons: 'サイドボタン',
+          charging: '充電方式',
+          handWidth: '手の横幅',
+          palmContact: '手のひらの当たり',
+          polling: 'ポーリングレート',
+        },
         filters: {
           brandLabel: 'メーカー',
           brandAll: 'すべて',
@@ -4946,11 +4987,12 @@ export const translations: Record<Language, Translations> = {
         modeCompare: 'Compare & Overlay',
         matchScoreLabel: 'Match',
         matchScoreInsufficientHint: 'Answer more to see match %',
-        topPickBadge: 'BEST MATCH',
+        topPickBadge: 'Best Match',
         candidateRank: (rank) => `Pick #${rank}`,
         pageIndicator: (current, total) => `${current} / ${total}`,
         totalAnalyzed: (total) => `${total} models`,
         viewSpecsBtn: 'View Full Specs',
+        specsShortBtn: 'Specs',
         addToCompareBtn: 'Compare',
         inCompareBadge: 'Comparing',
         actionMoreCandidates: 'Find Other Candidates',
@@ -4973,19 +5015,20 @@ export const translations: Record<Language, Translations> = {
         specReleaseYear: 'Release Year',
         specBattery: 'Battery',
         compareTitle: 'True-Scale Silhouette Overlay',
+        compareCount: (current, max) => `${current} / ${max}`,
         compareScaleBadge: 'True Scale',
         compareHint: 'Overlay up to 3 mice at true physical scale to compare size and shape differences.',
         compareSelectHint: 'Select 2–3 models below or add any mouse from the full catalog.',
         alignLabel: 'Alignment',
         alignCenter: 'Center',
-        alignRear: 'Rear (Back)',
-        alignFront: 'Front (Nose)',
+        alignRear: 'Rear',
+        alignFront: 'Front',
         gridScaleLegend: '1 grid = 10 mm',
         appearanceOriginal: 'Actual',
         appearanceTint: 'Tint',
-        dragToReorderHint: 'Drag cards to reorder layers & baseline (top card is front & baseline)',
+        dragToReorderHint: 'Drag cards to reorder layers & baseline',
         dragHandleAria: 'Drag to reorder',
-        baselineTag: 'Front · Baseline',
+        baselineTag: 'Baseline',
         opacityLabel: 'Opacity',
         tintLabel: 'Tint',
         showLayerAria: 'Show layer',
@@ -5001,7 +5044,25 @@ export const translations: Record<Language, Translations> = {
         diffHeight: 'Height',
         diffWeight: 'Weight',
         diffBaseLabel: 'Baseline Model',
-        quickSummaryLabel: 'Active Criteria',
+        quickSummaryLabel: 'Current Criteria',
+        redoSpecificQuestion: 'Edit a specific question',
+        noConditionsSelected: 'No criteria set yet',
+        singleEditUpdateBtn: 'Update',
+        questionShortLabels: {
+          referenceMouse: 'Reference Mouse',
+          referenceAdjust: 'What to Change',
+          useCase: 'Use Case',
+          grip: 'Grip Style',
+          handSize: 'Hand Length',
+          connectivity: 'Connectivity',
+          shape: 'Shape',
+          weight: 'Weight',
+          sideButtons: 'Side Buttons',
+          charging: 'Charging',
+          handWidth: 'Hand Width',
+          palmContact: 'Palm Contact',
+          polling: 'Polling Rate',
+        },
         filters: {
           brandLabel: 'Brand',
           brandAll: 'All',

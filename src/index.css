@@ -139,6 +139,66 @@ input[type="range"].industrial-slider:hover::-moz-range-thumb {
   background: #FF5500;
 }
 
+/* Minimal precision opacity slider for Mouse Finder overlay layers */
+input[type="range"].minimal-opacity-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].minimal-opacity-slider::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+input[type="range"].minimal-opacity-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #F4F4F6;
+  border: 1.5px solid #0B0B0D;
+  margin-top: -4px;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;
+}
+
+input[type="range"].minimal-opacity-slider:hover::-webkit-slider-thumb,
+input[type="range"].minimal-opacity-slider:focus-visible::-webkit-slider-thumb {
+  background: #FF5500;
+  transform: scale(1.2);
+}
+
+input[type="range"].minimal-opacity-slider:active::-webkit-slider-thumb {
+  background: #FF5500;
+  transform: scale(1.28);
+}
+
+input[type="range"].minimal-opacity-slider::-moz-range-track {
+  height: 2px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+input[type="range"].minimal-opacity-slider::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #F4F4F6;
+  border: 1.5px solid #0B0B0D;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;
+}
+
+input[type="range"].minimal-opacity-slider:hover::-moz-range-thumb,
+input[type="range"].minimal-opacity-slider:focus-visible::-moz-range-thumb {
+  background: #FF5500;
+  transform: scale(1.2);
+}
+
 /* Remove number input spinners for clean typographic inputs */
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {

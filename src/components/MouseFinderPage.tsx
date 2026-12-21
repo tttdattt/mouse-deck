@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  ChevronDown,
   Eye,
   EyeOff,
   GripVertical,
@@ -289,6 +290,12 @@ function formatDimensionsWithClass(dev: FinderDeviceItem, lang: Language): strin
   return sizeLabel ?? '—';
 }
 
+function formatDimensionsOnly(dev: FinderDeviceItem): string {
+  const dims = dev.dimensionsMm;
+  if (!dims) return '—';
+  return `${dims.length} × ${dims.width} × ${dims.height} mm`;
+}
+
 function formatConnectivitySummary(dev: FinderDeviceItem, lang: Language): string {
   const modes = extractConnectivityModes(dev);
   if (modes.length === 0) return '—';
@@ -547,6 +554,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [answers, setAnswers] = useState<FinderAnswers>(DEFAULT_FINDER_ANSWERS);
   const [refMouseQuery, setRefMouseQuery] = useState<string>('');
+  const [isSingleEditMode, setIsSingleEditMode] = useState<boolean>(false);
 
   const activeQuestions = useMemo(
     () => getActiveQuestions(finderMode, answers),
@@ -564,6 +572,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   const [resultEraFilter, setResultEraFilter] = useState<ResultEraFilter>('all');
   const [resultShellFilter, setResultShellFilter] = useState<ResultShellFilter>('all');
   const [resultSwitchFilter, setResultSwitchFilter] = useState<ResultSwitchFilter>('all');
+  const [isConditionsOpen, setIsConditionsOpen] = useState<boolean>(false);
+  const [isQuestionPickerOpen, setIsQuestionPickerOpen] = useState<boolean>(false);
 
   // Real-scale overlay comparison state (index 0 is always frontmost layer & diff baseline)
   const [compareSlots, setCompareSlots] = useState<CompareSlot[]>([]);
@@ -714,6 +724,9 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       referenceAdjust: { ...DEFAULT_REFERENCE_ADJUSTMENTS },
     });
     setStepIndex(0);
+    setIsSingleEditMode(false);
+    setIsConditionsOpen(false);
+    setIsQuestionPickerOpen(false);
     setCandidatePage(0);
     setRefMouseQuery('');
     setResultBrandFilter('all');
@@ -728,6 +741,9 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
 
   const handleEnterResults = useCallback(
     (targetMode?: 'best' | 'compare', overrideAnswers?: FinderAnswers) => {
+      setIsSingleEditMode(false);
+      setIsConditionsOpen(false);
+      setIsQuestionPickerOpen(false);
       setCandidatePage(0);
       setResultBrandFilter('all');
       setResultEraFilter('all');
@@ -763,6 +779,9 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
 
   const handleEditConditions = useCallback(
     (jumpQuestionId?: FinderQuestionId) => {
+      setIsSingleEditMode(false);
+      setIsConditionsOpen(false);
+      setIsQuestionPickerOpen(false);
       if (jumpQuestionId) {
         const idxInCurrent = activeQuestions.indexOf(jumpQuestionId);
         if (idxInCurrent >= 0) {
@@ -780,12 +799,40 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     [activeQuestions, answers]
   );
 
+  const handleEditSingleQuestion = useCallback(
+    (jumpQuestionId: FinderQuestionId) => {
+      setIsSingleEditMode(true);
+      setIsConditionsOpen(false);
+      setIsQuestionPickerOpen(false);
+      const idxInCurrent = activeQuestions.indexOf(jumpQuestionId);
+      if (idxInCurrent >= 0) {
+        setStepIndex(idxInCurrent);
+      } else {
+        setFinderMode('deep');
+        const deepQuestions = getActiveQuestions('deep', answers);
+        const idxInDeep = deepQuestions.indexOf(jumpQuestionId);
+        setStepIndex(idxInDeep >= 0 ? idxInDeep : 0);
+      }
+      setPhase('questions');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [activeQuestions, answers]
+  );
+
+  const handleApplySingleEdit = useCallback(() => {
+    setIsSingleEditMode(false);
+    handleEnterResults();
+  }, [handleEnterResults]);
+
   const handleRestart = useCallback(() => {
     setAnswers({
       ...DEFAULT_FINDER_ANSWERS,
       referenceAdjust: { ...DEFAULT_REFERENCE_ADJUSTMENTS },
     });
     setStepIndex(0);
+    setIsSingleEditMode(false);
+    setIsConditionsOpen(false);
+    setIsQuestionPickerOpen(false);
     setCandidatePage(0);
     setRefMouseQuery('');
     setResultBrandFilter('all');
@@ -1107,6 +1154,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   const currentSingleQuestion = useMemo(() => {
     const commitAndAdvance = (nextAnswers: FinderAnswers) => {
       setAnswers(nextAnswers);
+      if (isSingleEditMode) return;
       const nextActive = getActiveQuestions(finderMode, nextAnswers);
       const nextIdx = safeStepIndex + 1;
       if (nextIdx >= nextActive.length) {
@@ -1261,7 +1309,15 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       default:
         return null;
     }
-  }, [currentQuestionId, finderMode, safeStepIndex, answers, mf, handleEnterResults]);
+  }, [
+    currentQuestionId,
+    finderMode,
+    safeStepIndex,
+    answers,
+    mf,
+    handleEnterResults,
+    isSingleEditMode,
+  ]);
 
   // Alignment datum Y coordinate in 512x512 SVG viewBox
   const refLengthMm = referenceDevice?.dimensionsMm?.length ?? 122;
@@ -1389,7 +1445,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                className="border border-white/[0.08] bg-[#141417] px-6 py-16 text-center"
+                className="bg-[#141417] px-6 py-16 text-center"
               >
                 <div className="inline-block w-6 h-6 border-2 border-[#FF5500]/30 border-t-[#FF5500] animate-spin" />
                 <p className="mt-4 text-xs font-medium text-[#A1A1AA]">{mf.loadingText}</p>
@@ -1402,7 +1458,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                className="border border-white/[0.1] bg-[#141417] px-6 py-14 text-center"
+                className="bg-[#141417] px-6 py-14 text-center"
               >
                 <h2 className="text-base font-semibold text-[#F4F4F6]">{mf.errorTitle}</h2>
                 <p className="mt-1.5 text-xs sm:text-sm text-[#A1A1AA] [word-break:auto-phrase]">
@@ -1434,7 +1490,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                     {mf.landing.modesHeading}
                   </h2>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {FINDER_MODES_ORDER.map((modeKey) => {
                       const meta = mf.landing.modes[modeKey];
                       const isRecommended = modeKey === 'normal';
@@ -1444,10 +1500,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           type="button"
                           data-testid={`finder-mode-card-${modeKey}`}
                           onClick={() => handleSelectMode(modeKey)}
-                          className={`group w-full text-left border bg-[#141417] p-5 sm:p-6 transition-[border-color,background-color,transform] duration-150 active:scale-[0.995] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
+                          className={`group w-full text-left p-5 sm:p-6 transition-[background-color,transform] duration-150 active:scale-[0.995] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                             isRecommended
-                              ? 'border-[#FF5500]/45 hover:border-[#FF5500] hover:bg-[#17171B]'
-                              : 'border-white/[0.09] hover:border-[#FF5500]/75 hover:bg-[#17171B]'
+                              ? 'bg-[#17171B] hover:bg-[#1C1C22]'
+                              : 'bg-[#141417] hover:bg-[#19191E]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-4">
@@ -1487,9 +1543,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 </div>
 
                 {/* Right: True-Scale Overlay Visual Using Real Catalog Mouse Photos */}
-                <div className="lg:col-span-6 border border-white/[0.08] bg-[#141417] overflow-hidden">
-                  <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
-                  <div className="p-5 sm:p-6 bg-[#0B0B0D]">
+                <div className="lg:col-span-6 bg-[#141417] overflow-hidden">
+                  <div className="p-5 sm:p-6 bg-[#0E0E11]">
                     <div
                       data-testid="finder-landing-realscale-visual"
                       className="relative w-full max-w-[420px] mx-auto aspect-square bg-[#0D0D10] overflow-hidden select-none"
@@ -1588,22 +1643,11 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
                         );
                       })}
-
-                      <div className="pointer-events-none absolute bottom-3 left-3 z-20 flex items-center gap-2">
-                        <span
-                          className="inline-block h-[2px] bg-[#FF5500]"
-                          style={{ width: '20px' }}
-                          aria-hidden="true"
-                        />
-                        <span className="text-[11px] font-medium tabular-nums text-[#A1A1AA]">
-                          {mf.landing.visualScaleText}
-                        </span>
-                      </div>
                     </div>
                   </div>
 
                   {/* Unboxed Caption & Real Model Legend */}
-                  <div className="px-5 sm:px-6 py-4 border-t border-white/[0.08] space-y-2.5">
+                  <div className="px-5 sm:px-6 py-4 border-t border-white/[0.06] space-y-2.5">
                     <p className="text-xs text-[#A1A1AA] leading-relaxed [word-break:auto-phrase]">
                       {mf.landing.visualCaption}
                     </p>
@@ -1717,8 +1761,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 </div>
 
                 {/* Active Question Card */}
-                <div className="border border-white/[0.08] bg-[#141417] overflow-hidden">
-                  <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
+                <div className="bg-[#141417] overflow-hidden">
                   <div className="p-6 sm:p-8">
                     <AnimatePresence mode="wait" initial={false}>
                       {currentSingleQuestion ? (
@@ -1791,10 +1834,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                   data-testid={`finder-opt-${currentSingleQuestion.id}-${opt.value}`}
                                   aria-pressed={selected}
                                   onClick={() => currentSingleQuestion.onSelect(opt.value)}
-                                  className={`group text-left px-4 py-3.5 border flex items-center justify-between gap-3 transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                  className={`group text-left px-4 py-3.5 flex items-center justify-between gap-3 transition-[background-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                                     selected
-                                      ? 'border-[#FF5500] bg-[#FF5500]/[0.12]'
-                                      : 'border-white/[0.09] bg-[#0E0E11] hover:border-[#FF5500]/55 hover:bg-[#121216]'
+                                      ? 'bg-[#FF5500]/[0.14]'
+                                      : 'bg-[#0E0E11] hover:bg-[#1A1A1F]'
                                   }`}
                                 >
                                   <span
@@ -1807,10 +1850,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                     {opt.label}
                                   </span>
                                   <span
-                                    className={`w-4 h-4 border flex items-center justify-center shrink-0 transition-colors ${
+                                    className={`w-4 h-4 flex items-center justify-center shrink-0 transition-colors ${
                                       selected
-                                        ? 'border-[#FF5500] bg-[#FF5500] text-[#0B0B0D]'
-                                        : 'border-white/20 bg-transparent group-hover:border-white/40'
+                                        ? 'bg-[#FF5500] text-[#0B0B0D]'
+                                        : 'bg-white/[0.06] group-hover:bg-white/[0.12]'
                                     }`}
                                   >
                                     {selected && <Check className="w-3 h-3" strokeWidth={2.5} />}
@@ -1840,7 +1883,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                               data-testid="finder-selected-reference-mouse"
                               className="space-y-3"
                             >
-                              <div className="flex items-center justify-between gap-3 px-4 py-3.5 bg-[#0E0E11] border border-[#FF5500]/45">
+                              <div className="flex items-center justify-between gap-3 px-4 py-3.5 bg-[#0E0E11]">
                                 <div className="flex items-center gap-3.5 min-w-0">
                                   <div className="w-11 h-11 bg-[#141417] flex items-center justify-center shrink-0">
                                     {referenceMouseDevice.imageUrl &&
@@ -1994,9 +2037,11 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                 };
                                 setAnswers(nextAnswers);
                                 setRefMouseQuery('');
-                                setStepIndex(1);
+                                if (!isSingleEditMode) {
+                                  setStepIndex(1);
+                                }
                               }}
-                              className="w-full px-4 py-3.5 border border-white/[0.12] hover:border-[#FF5500]/70 bg-[#0E0E11] hover:bg-[#121216] text-left flex items-center justify-between gap-3 transition-[border-color,background-color] duration-150 cursor-pointer"
+                              className="w-full px-4 py-3.5 bg-[#0E0E11] hover:bg-[#1A1A1F] text-left flex items-center justify-between gap-3 transition-colors duration-150 cursor-pointer"
                             >
                               <span className="text-sm font-medium text-[#E4E4E7] [word-break:auto-phrase]">
                                 {mf.questions.referenceMouse.skipBtn}
@@ -2354,10 +2399,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                   data-testid={`finder-opt-connectivity-${opt.value}`}
                                   aria-pressed={selected}
                                   onClick={() => handleToggleConnectivity(opt.value)}
-                                  className={`group text-left px-4 py-3.5 border flex items-center justify-between gap-3 transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                  className={`group text-left px-4 py-3.5 flex items-center justify-between gap-3 transition-[background-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                                     selected
-                                      ? 'border-[#FF5500] bg-[#FF5500]/[0.12]'
-                                      : 'border-white/[0.09] bg-[#0E0E11] hover:border-[#FF5500]/55 hover:bg-[#121216]'
+                                      ? 'bg-[#FF5500]/[0.14]'
+                                      : 'bg-[#0E0E11] hover:bg-[#1A1A1F]'
                                   }`}
                                 >
                                   <span
@@ -2370,10 +2415,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                     {opt.label}
                                   </span>
                                   <span
-                                    className={`w-4 h-4 border flex items-center justify-center shrink-0 transition-colors ${
+                                    className={`w-4 h-4 flex items-center justify-center shrink-0 transition-colors ${
                                       selected
-                                        ? 'border-[#FF5500] bg-[#FF5500] text-[#0B0B0D]'
-                                        : 'border-white/20 bg-transparent group-hover:border-white/40'
+                                        ? 'bg-[#FF5500] text-[#0B0B0D]'
+                                        : 'bg-white/[0.06] group-hover:bg-white/[0.12]'
                                     }`}
                                   >
                                     {selected && <Check className="w-3 h-3" strokeWidth={2.5} />}
@@ -2430,6 +2475,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                       shape: opt.value,
                                     };
                                     setAnswers(nextAnswers);
+                                    if (isSingleEditMode) return;
                                     const nextActive = getActiveQuestions(finderMode, nextAnswers);
                                     const nextIdx = safeStepIndex + 1;
                                     if (nextIdx >= nextActive.length) {
@@ -2438,10 +2484,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                       setStepIndex(nextIdx);
                                     }
                                   }}
-                                  className={`group text-left px-4 py-3.5 border flex items-center justify-between gap-3 transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                  className={`group text-left px-4 py-3.5 flex items-center justify-between gap-3 transition-[background-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                                     selected
-                                      ? 'border-[#FF5500] bg-[#FF5500]/[0.12]'
-                                      : 'border-white/[0.09] bg-[#0E0E11] hover:border-[#FF5500]/55 hover:bg-[#121216]'
+                                      ? 'bg-[#FF5500]/[0.14]'
+                                      : 'bg-[#0E0E11] hover:bg-[#1A1A1F]'
                                   }`}
                                 >
                                   <span
@@ -2454,10 +2500,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                     {opt.label}
                                   </span>
                                   <span
-                                    className={`w-4 h-4 border flex items-center justify-center shrink-0 transition-colors ${
+                                    className={`w-4 h-4 flex items-center justify-center shrink-0 transition-colors ${
                                       selected
-                                        ? 'border-[#FF5500] bg-[#FF5500] text-[#0B0B0D]'
-                                        : 'border-white/20 bg-transparent group-hover:border-white/40'
+                                        ? 'bg-[#FF5500] text-[#0B0B0D]'
+                                        : 'bg-white/[0.06] group-hover:bg-white/[0.12]'
                                     }`}
                                   >
                                     {selected && <Check className="w-3 h-3" strokeWidth={2.5} />}
@@ -2500,7 +2546,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                     </AnimatePresence>
 
                     {/* Compact Footer Navigation */}
-                    <div className="mt-7 pt-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+                    <div className="mt-7 pt-5 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
                       <button
                         type="button"
                         data-testid="finder-prev-step"
@@ -2512,10 +2558,34 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         <span>{mf.prevStep}</span>
                       </button>
 
-                      {(currentQuestionId === 'referenceMouse' ||
-                        currentQuestionId === 'referenceAdjust' ||
-                        currentQuestionId === 'connectivity' ||
-                        currentQuestionId === 'shape') &&
+                      {isSingleEditMode ? (
+                        <div className="flex items-center gap-2.5">
+                          {safeStepIndex < lastStepIndex && (
+                            <button
+                              type="button"
+                              data-testid="finder-next-step"
+                              onClick={() => setStepIndex(safeStepIndex + 1)}
+                              className="inline-flex items-center gap-1.5 px-4 py-2 bg-white/[0.07] hover:bg-white/[0.13] text-[#F4F4F6] text-xs sm:text-[13px] font-medium active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+                            >
+                              <span>{mf.nextStep}</span>
+                              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            data-testid="finder-single-edit-update"
+                            onClick={handleApplySingleEdit}
+                            className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs sm:text-[13px] font-semibold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+                          >
+                            <Check className="w-3.5 h-3.5" strokeWidth={2.25} />
+                            <span>{mf.results.singleEditUpdateBtn}</span>
+                          </button>
+                        </div>
+                      ) : (
+                        (currentQuestionId === 'referenceMouse' ||
+                          currentQuestionId === 'referenceAdjust' ||
+                          currentQuestionId === 'connectivity' ||
+                          currentQuestionId === 'shape') &&
                         (safeStepIndex >= lastStepIndex ? (
                           <button
                             type="button"
@@ -2540,7 +2610,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                             </span>
                             <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
                           </button>
-                        ))}
+                        ))
+                      )}
                     </div>
                   </div>
                 </div>
@@ -2656,26 +2727,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                     </div>
                   </div>
 
-                  {/* Active Criteria Quick-Jump Strip (Borderless Subtle Chips) */}
-                  {activeSummaryChips.length > 0 && (
-                    <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-medium text-[#8E8E96] mr-1">
-                        {mf.results.quickSummaryLabel}:
-                      </span>
-                      {activeSummaryChips.map((chip) => (
-                        <button
-                          key={chip.key}
-                          type="button"
-                          onClick={() => handleEditConditions(chip.questionId)}
-                          className="px-2.5 py-1 bg-white/[0.05] hover:bg-white/[0.1] text-[11px] text-[#D4D4D8] hover:text-[#FF5500] transition-colors cursor-pointer"
-                        >
-                          {chip.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Quiet Results-Screen Optional Filters: Brand, Release Era, Shell & Switch */}
+                  {/* Quiet Results-Screen Optional Filters: Brand, Release Era, Shell, Switch & Folded Current Criteria */}
                   <div
                     data-testid="finder-result-filters"
                     className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-x-5 gap-y-2.5"
@@ -2827,6 +2879,27 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       </div>
                     </div>
 
+                    {/* 5. Folded Current Criteria Toggle (Collapsed by default) */}
+                    <button
+                      type="button"
+                      data-testid="finder-toggle-conditions"
+                      aria-expanded={isConditionsOpen}
+                      onClick={() => setIsConditionsOpen((prev) => !prev)}
+                      className={`inline-flex items-center gap-1 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                        isConditionsOpen
+                          ? 'text-[#FF5500]'
+                          : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
+                      }`}
+                    >
+                      <span>{mf.results.quickSummaryLabel}</span>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                          isConditionsOpen ? 'rotate-180' : ''
+                        }`}
+                        strokeWidth={1.75}
+                      />
+                    </button>
+
                     {hasActiveResultFilters && (
                       <div className="inline-flex items-center gap-3 ml-auto">
                         <span className="text-[11px] font-medium tabular-nums text-[#A1A1AA]">
@@ -2843,6 +2916,89 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       </div>
                     )}
                   </div>
+
+                  {/* Smoothly Collapsible Current Criteria + Redo Specific Question Drawer */}
+                  <AnimatePresence initial={false}>
+                    {isConditionsOpen && (
+                      <motion.div
+                        key="finder-conditions-drawer"
+                        data-testid="finder-conditions-drawer"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                        className="overflow-hidden"
+                      >
+                        <div className="pt-3 border-t border-white/[0.06] space-y-3">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {activeSummaryChips.length > 0 ? (
+                              activeSummaryChips.map((chip) => (
+                                <button
+                                  key={chip.key}
+                                  type="button"
+                                  data-testid={`finder-condition-chip-${chip.key}`}
+                                  onClick={() => handleEditSingleQuestion(chip.questionId)}
+                                  className="px-2.5 py-1 bg-white/[0.05] hover:bg-white/[0.1] text-xs text-[#D4D4D8] hover:text-[#FF5500] transition-colors cursor-pointer"
+                                >
+                                  {chip.label}
+                                </button>
+                              ))
+                            ) : (
+                              <span className="text-xs text-[#8E8E96]">
+                                {mf.results.noConditionsSelected}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="space-y-2">
+                            <button
+                              type="button"
+                              data-testid="finder-redo-specific-toggle"
+                              aria-expanded={isQuestionPickerOpen}
+                              onClick={() => setIsQuestionPickerOpen((prev) => !prev)}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer"
+                            >
+                              <span>{mf.results.redoSpecificQuestion}</span>
+                              <ChevronDown
+                                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                                  isQuestionPickerOpen ? 'rotate-180' : ''
+                                }`}
+                                strokeWidth={1.75}
+                              />
+                            </button>
+
+                            <AnimatePresence initial={false}>
+                              {isQuestionPickerOpen && (
+                                <motion.div
+                                  key="finder-specific-question-list"
+                                  data-testid="finder-specific-question-list"
+                                  initial={{ opacity: 0, height: 0 }}
+                                  animate={{ opacity: 1, height: 'auto' }}
+                                  exit={{ opacity: 0, height: 0 }}
+                                  transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                                  className="overflow-hidden"
+                                >
+                                  <div className="pt-1 flex flex-wrap items-center gap-1.5">
+                                    {activeQuestions.map((qId, idx) => (
+                                      <button
+                                        key={qId}
+                                        type="button"
+                                        data-testid={`finder-redo-q-${qId}`}
+                                        onClick={() => handleEditSingleQuestion(qId)}
+                                        className="px-2.5 py-1 bg-[#141417] hover:bg-[#1C1C22] text-xs text-[#D4D4D8] hover:text-[#FF5500] transition-colors cursor-pointer tabular-nums"
+                                      >
+                                        {idx + 1}. {mf.results.questionShortLabels[qId]}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 {/* Result Mode Switcher Transition (Best Match <-> Compare) */}
@@ -2855,7 +3011,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                      className="border border-white/[0.08] bg-[#141417] px-6 py-12 text-center space-y-4"
+                      className="bg-[#141417] px-6 py-12 text-center space-y-4"
                     >
                       <p className="text-sm font-medium text-[#D4D4D8] [word-break:auto-phrase]">
                         {mf.results.filters.filteredEmptyTitle}
@@ -2876,12 +3032,11 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                      className="border border-white/[0.1] bg-[#141417] overflow-hidden"
+                      className="bg-[#141417] overflow-hidden"
                     >
-                      <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
                       <div className="grid grid-cols-1 lg:grid-cols-12">
                         {/* Left Visual Stage */}
-                        <div className="lg:col-span-5 relative bg-[#0D0D10] border-b lg:border-b-0 lg:border-r border-white/[0.08] p-6 sm:p-8 flex flex-col items-center justify-center min-h-[340px] sm:min-h-[400px]">
+                        <div className="lg:col-span-5 relative bg-[#0E0E11] border-b lg:border-b-0 lg:border-r border-white/[0.06] p-6 sm:p-8 flex flex-col items-center justify-center min-h-[340px] sm:min-h-[400px]">
                           <div
                             className="pointer-events-none absolute inset-0 opacity-[0.06]"
                             style={{
@@ -2951,10 +3106,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         ) : (
                           <TopDownMouseSilhouette online={true} size="normal" />
                         )}
-                      </div>
-
-                      <div className="relative z-10 mt-2 text-xs font-medium text-[#A1A1AA] tabular-nums">
-                        {formatDimensionsWithClass(primaryCandidate.device, lang)}
                       </div>
                     </div>
 
@@ -3028,7 +3179,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                               {mf.results.specDimensions}
                             </dt>
                             <dd className="mt-0.5 text-xs sm:text-sm font-semibold tabular-nums text-[#F4F4F6]">
-                              {formatDimensionsWithClass(primaryCandidate.device, lang)}
+                              {formatDimensionsOnly(primaryCandidate.device)}
                             </dd>
                           </div>
 
@@ -3084,7 +3235,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       </div>
 
                       {/* Primary Card CTAs */}
-                      <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center gap-3">
+                      <div className="pt-4 border-t border-white/[0.06] flex flex-wrap items-center gap-3">
                         <button
                           type="button"
                           data-testid="finder-best-view-specs"
@@ -3099,7 +3250,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           onClick={() =>
                             handleToggleCompareDevice(primaryCandidate.device.id, true)
                           }
-                          className="inline-flex items-center gap-2 px-4 py-2.5 border border-white/[0.16] hover:border-[#FF5500] text-xs sm:text-[13px] font-medium text-[#F4F4F6] hover:text-[#FF5500] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/[0.06] hover:bg-white/[0.11] text-xs sm:text-[13px] font-medium text-[#F4F4F6] hover:text-white transition-colors cursor-pointer"
                         >
                           <Layers className="w-3.5 h-3.5" strokeWidth={1.75} />
                           <span>{mf.results.modeCompare}</span>
@@ -3120,24 +3271,12 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       className="space-y-6"
                     >
                       {/* Real-Scale Silhouette Overlay Studio */}
-                      <div className="border border-white/[0.1] bg-[#141417] overflow-hidden">
-                        <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
-
+                      <div className="bg-[#141417] overflow-hidden">
                         {/* Overlay Header & Borderless Alignment Controls */}
-                        <div className="px-5 sm:px-6 py-4 border-b border-white/[0.08] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                          <div>
-                            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                              <h2 className="text-sm sm:text-base font-bold text-[#F4F4F6]">
-                                {mf.results.compareTitle}
-                              </h2>
-                              <span className="text-xs font-medium tabular-nums text-[#8E8E96]">
-                                {mf.results.compareScaleBadge}
-                              </span>
-                            </div>
-                            <p className="mt-1 text-xs text-[#A1A1AA] [word-break:auto-phrase]">
-                              {mf.results.compareHint}
-                            </p>
-                          </div>
+                        <div className="px-5 sm:px-6 py-4 border-b border-white/[0.06] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                          <h2 className="text-sm sm:text-base font-bold text-[#F4F4F6]">
+                            {mf.results.compareTitle}
+                          </h2>
 
                           {/* Quiet Borderless Alignment Controls */}
                           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -3174,7 +3313,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         {/* Overlay Canvas + Drag-and-Drop Per-Mouse Layer Controls */}
                         <div className="grid grid-cols-1 lg:grid-cols-12">
                           {/* Left: Flush True-Scale Square Canvas (No Nested Border) */}
-                          <div className="lg:col-span-6 p-5 sm:p-6 bg-[#0B0B0D] border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col items-center justify-center">
+                          <div className="lg:col-span-6 p-5 sm:p-6 bg-[#0B0B0D] border-b lg:border-b-0 lg:border-r border-white/[0.06] flex flex-col items-center justify-center">
                             <div
                               data-testid="finder-overlay-stage"
                               className="relative w-full max-w-[430px] aspect-square bg-[#0D0D10] overflow-hidden select-none"
@@ -3294,26 +3433,15 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                   );
                                 })}
                               </AnimatePresence>
-
-                              <div className="pointer-events-none absolute bottom-3 left-3 z-30 flex items-center gap-2">
-                                <span
-                                  className="inline-block h-[2px] bg-[#FF5500]"
-                                  style={{ width: '20px' }}
-                                  aria-hidden="true"
-                                />
-                                <span className="text-[11px] font-medium tabular-nums text-[#A1A1AA]">
-                                  {mf.results.gridScaleLegend}
-                                </span>
-                              </div>
                             </div>
                           </div>
 
                           {/* Right: Borderless Drag-and-Drop Layer List + Per-Slot Appearance & Delta */}
-                          <div className="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between gap-5">
+                          <div className="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between gap-4">
                             <div className="space-y-3">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs font-semibold tabular-nums text-[#A1A1AA]">
-                                  {compareSlots.length} / {MAX_COMPARE_SLOTS} MODELS
+                                  {mf.results.compareCount(compareSlots.length, MAX_COMPARE_SLOTS)}
                                 </span>
                                 <button
                                   type="button"
@@ -3337,7 +3465,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                               )}
 
                               {compareSlots.length === 0 ? (
-                                <div className="border-t border-white/[0.08] px-2 py-8 text-center text-xs text-[#8E8E96]">
+                                <div className="border-t border-white/[0.06] px-2 py-8 text-center text-xs text-[#8E8E96]">
                                   {mf.results.compareSelectHint}
                                 </div>
                               ) : (
@@ -3345,13 +3473,15 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                   axis="y"
                                   values={compareSlots}
                                   onReorder={setCompareSlots}
-                                  className="divide-y divide-white/[0.08] border-t border-white/[0.08]"
+                                  className="divide-y divide-white/[0.06] border-t border-white/[0.06]"
                                 >
                                   <AnimatePresence initial={false}>
                                     {compareSlots.map((slot, idx) => {
                                       const dev = deviceById.get(slot.deviceId);
                                       if (!dev) return null;
                                       const isBase = idx === 0;
+                                      const opacityPct = Math.round(slot.opacity * 100);
+                                      const sliderFillPct = ((opacityPct - 15) / (100 - 15)) * 100;
 
                                       return (
                                         <Reorder.Item
@@ -3369,10 +3499,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                             boxShadow: '0 14px 30px rgba(0,0,0,0.48)',
                                             zIndex: 30,
                                           }}
-                                          className={`group/slot relative py-3.5 pl-3 pr-1 space-y-2.5 border-l-2 transition-colors select-none cursor-grab active:cursor-grabbing ${
+                                          className={`group/slot relative py-4 px-2 space-y-2.5 transition-colors select-none cursor-grab active:cursor-grabbing ${
                                             isBase
-                                              ? 'border-[#FF5500] bg-white/[0.015]'
-                                              : 'border-transparent hover:bg-white/[0.015]'
+                                              ? 'bg-white/[0.02]'
+                                              : 'hover:bg-white/[0.015]'
                                           }`}
                                         >
                                           <div className="flex items-start justify-between gap-2">
@@ -3380,39 +3510,36 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                               <span
                                                 title={mf.results.dragHandleAria}
                                                 aria-hidden="true"
-                                                className="mt-0.5 text-[#71717A] group-hover/slot:text-[#A1A1AA] transition-colors shrink-0"
+                                                className="mt-1 text-[#71717A] group-hover/slot:text-[#A1A1AA] transition-colors shrink-0"
                                               >
                                                 <GripVertical className="w-3.5 h-3.5" strokeWidth={1.75} />
                                               </span>
                                               <span
                                                 data-testid={`finder-slot-index-${slot.deviceId}`}
-                                                className={`mt-0.5 w-3.5 text-xs font-bold tabular-nums shrink-0 ${
+                                                className={`mt-1 w-3.5 text-xs font-bold tabular-nums shrink-0 ${
                                                   isBase ? 'text-[#FF5500]' : 'text-[#8E8E96]'
                                                 }`}
                                               >
                                                 {idx + 1}
                                               </span>
                                               <div className="min-w-0">
-                                                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                                                  <button
-                                                    type="button"
-                                                    onPointerDown={(e) => e.stopPropagation()}
-                                                    onClick={() => setSelectedSpecsDevice(dev)}
-                                                    className="text-left text-xs sm:text-[13px] font-semibold text-[#F4F4F6] hover:text-[#FF5500] transition-colors truncate max-w-full cursor-pointer"
-                                                    title={dev.displayName}
-                                                  >
-                                                    {dev.displayName}
-                                                  </button>
+                                                <div className="flex items-center gap-2 text-[11px] font-medium text-[#8E8E96]">
+                                                  <span className="truncate">{dev.brand}</span>
                                                   {isBase && (
-                                                    <span className="text-[11px] font-medium text-[#FF5500] whitespace-nowrap">
+                                                    <span className="text-[#FF5500] font-semibold whitespace-nowrap">
                                                       {mf.results.baselineTag}
                                                     </span>
                                                   )}
                                                 </div>
-                                                <div className="mt-0.5 text-[11px] font-medium text-[#A1A1AA] tabular-nums">
-                                                  {dev.brand} · {formatDimensionsWithClass(dev, lang)} ·{' '}
-                                                  {dev.weightGrams ? `${dev.weightGrams} g` : '—'}
-                                                </div>
+                                                <button
+                                                  type="button"
+                                                  onPointerDown={(e) => e.stopPropagation()}
+                                                  onClick={() => setSelectedSpecsDevice(dev)}
+                                                  className="mt-0.5 block text-left text-base sm:text-[17px] font-bold tracking-[-0.015em] leading-snug text-[#F4F4F6] hover:text-[#FF5500] transition-colors truncate max-w-full cursor-pointer"
+                                                  title={dev.displayName}
+                                                >
+                                                  {dev.displayName}
+                                                </button>
                                               </div>
                                             </div>
 
@@ -3508,7 +3635,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                               </button>
                                             </div>
 
-                                            <div className="flex items-center gap-2 min-w-[130px] flex-1 max-w-[195px]">
+                                            <div className="flex items-center gap-2.5 min-w-[138px] flex-1 max-w-[205px]">
                                               <span className="text-[11px] font-medium text-[#8E8E96] shrink-0">
                                                 {mf.results.opacityLabel}
                                               </span>
@@ -3517,7 +3644,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                                 min={15}
                                                 max={100}
                                                 step={5}
-                                                value={Math.round(slot.opacity * 100)}
+                                                value={opacityPct}
+                                                aria-label={mf.results.opacityLabel}
                                                 onChange={(e) => {
                                                   const nextOpacity = Number(e.target.value) / 100;
                                                   setCompareSlots((prev) =>
@@ -3528,10 +3656,13 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                                     )
                                                   );
                                                 }}
-                                                className="w-full accent-[#FF5500] cursor-pointer"
+                                                style={{
+                                                  background: `linear-gradient(to right, #FF5500 0%, #FF5500 ${sliderFillPct}%, rgba(255,255,255,0.14) ${sliderFillPct}%, rgba(255,255,255,0.14) 100%)`,
+                                                }}
+                                                className="minimal-opacity-slider w-full"
                                               />
                                               <span className="text-[11px] font-semibold tabular-nums text-[#E4E4E7] w-8 text-right shrink-0">
-                                                {Math.round(slot.opacity * 100)}%
+                                                {opacityPct}%
                                               </span>
                                             </div>
                                           </div>
@@ -3590,9 +3721,9 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                             )}
                                           </AnimatePresence>
 
-                                          {/* Physical Delta Readout vs Top Baseline Card */}
+                                          {/* Physical Delta Readout vs Top Baseline Card (2nd+ cards include actual value) */}
                                           {referenceDevice && (
-                                            <div className="pl-6 pt-1 grid grid-cols-4 gap-2 text-xs tabular-nums">
+                                            <div className="pl-6 pt-1 grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2 text-xs tabular-nums">
                                               <div>
                                                 <div className="text-[11px] font-medium text-[#8E8E96]">
                                                   {mf.results.diffLength}
@@ -3604,14 +3735,27 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                                       : 'font-semibold text-[#F4F4F6]'
                                                   }
                                                 >
-                                                  {isBase
-                                                    ? dev.dimensionsMm
-                                                      ? `${dev.dimensionsMm.length} mm`
-                                                      : '—'
-                                                    : formatDeltaMm(
-                                                        dev.dimensionsMm?.length,
-                                                        referenceDevice.dimensionsMm?.length
+                                                  {isBase ? (
+                                                    dev.dimensionsMm ? (
+                                                      `${dev.dimensionsMm.length} mm`
+                                                    ) : (
+                                                      '—'
+                                                    )
+                                                  ) : (
+                                                    <>
+                                                      <span className="whitespace-nowrap">
+                                                        {formatDeltaMm(
+                                                          dev.dimensionsMm?.length,
+                                                          referenceDevice.dimensionsMm?.length
+                                                        )}
+                                                      </span>
+                                                      {dev.dimensionsMm && (
+                                                        <span className="ml-1 text-[11px] font-normal text-[#8E8E96] whitespace-nowrap">
+                                                          ({dev.dimensionsMm.length} mm)
+                                                        </span>
                                                       )}
+                                                    </>
+                                                  )}
                                                 </div>
                                               </div>
                                               <div>
@@ -3625,14 +3769,27 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                                       : 'font-semibold text-[#F4F4F6]'
                                                   }
                                                 >
-                                                  {isBase
-                                                    ? dev.dimensionsMm
-                                                      ? `${dev.dimensionsMm.width} mm`
-                                                      : '—'
-                                                    : formatDeltaMm(
-                                                        dev.dimensionsMm?.width,
-                                                        referenceDevice.dimensionsMm?.width
+                                                  {isBase ? (
+                                                    dev.dimensionsMm ? (
+                                                      `${dev.dimensionsMm.width} mm`
+                                                    ) : (
+                                                      '—'
+                                                    )
+                                                  ) : (
+                                                    <>
+                                                      <span className="whitespace-nowrap">
+                                                        {formatDeltaMm(
+                                                          dev.dimensionsMm?.width,
+                                                          referenceDevice.dimensionsMm?.width
+                                                        )}
+                                                      </span>
+                                                      {dev.dimensionsMm && (
+                                                        <span className="ml-1 text-[11px] font-normal text-[#8E8E96] whitespace-nowrap">
+                                                          ({dev.dimensionsMm.width} mm)
+                                                        </span>
                                                       )}
+                                                    </>
+                                                  )}
                                                 </div>
                                               </div>
                                               <div>
@@ -3646,14 +3803,27 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                                       : 'font-semibold text-[#F4F4F6]'
                                                   }
                                                 >
-                                                  {isBase
-                                                    ? dev.dimensionsMm
-                                                      ? `${dev.dimensionsMm.height} mm`
-                                                      : '—'
-                                                    : formatDeltaMm(
-                                                        dev.dimensionsMm?.height,
-                                                        referenceDevice.dimensionsMm?.height
+                                                  {isBase ? (
+                                                    dev.dimensionsMm ? (
+                                                      `${dev.dimensionsMm.height} mm`
+                                                    ) : (
+                                                      '—'
+                                                    )
+                                                  ) : (
+                                                    <>
+                                                      <span className="whitespace-nowrap">
+                                                        {formatDeltaMm(
+                                                          dev.dimensionsMm?.height,
+                                                          referenceDevice.dimensionsMm?.height
+                                                        )}
+                                                      </span>
+                                                      {dev.dimensionsMm && (
+                                                        <span className="ml-1 text-[11px] font-normal text-[#8E8E96] whitespace-nowrap">
+                                                          ({dev.dimensionsMm.height} mm)
+                                                        </span>
                                                       )}
+                                                    </>
+                                                  )}
                                                 </div>
                                               </div>
                                               <div>
@@ -3667,14 +3837,27 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                                       : 'font-semibold text-[#F4F4F6]'
                                                   }
                                                 >
-                                                  {isBase
-                                                    ? dev.weightGrams
-                                                      ? `${dev.weightGrams} g`
-                                                      : '—'
-                                                    : formatDeltaGrams(
-                                                        dev.weightGrams,
-                                                        referenceDevice.weightGrams
+                                                  {isBase ? (
+                                                    dev.weightGrams ? (
+                                                      `${dev.weightGrams} g`
+                                                    ) : (
+                                                      '—'
+                                                    )
+                                                  ) : (
+                                                    <>
+                                                      <span className="whitespace-nowrap">
+                                                        {formatDeltaGrams(
+                                                          dev.weightGrams,
+                                                          referenceDevice.weightGrams
+                                                        )}
+                                                      </span>
+                                                      {dev.weightGrams && (
+                                                        <span className="ml-1 text-[11px] font-normal text-[#8E8E96] whitespace-nowrap">
+                                                          ({dev.weightGrams} g)
+                                                        </span>
                                                       )}
+                                                    </>
+                                                  )}
                                                 </div>
                                               </div>
                                             </div>
@@ -3686,12 +3869,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                 </Reorder.Group>
                               )}
                             </div>
-
-                            {compareSlots.length >= MAX_COMPARE_SLOTS && (
-                              <p className="text-[11px] text-[#71717A] [word-break:auto-phrase]">
-                                {mf.results.compareMaxReached}
-                              </p>
-                            )}
                           </div>
                         </div>
                       </div>
@@ -3715,10 +3892,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                               <article
                                 key={cand.device.id}
                                 data-testid={`finder-candidate-card-${cand.device.id}`}
-                                className={`border flex flex-col justify-between bg-[#141417] transition-colors ${
+                                className={`flex flex-col justify-between transition-colors ${
                                   inCompare
-                                    ? 'border-[#FF5500]/65'
-                                    : 'border-white/[0.08] hover:border-white/25'
+                                    ? 'bg-[#18181D]'
+                                    : 'bg-[#141417] hover:bg-[#18181C]'
                                 }`}
                               >
                                 <div>
@@ -3765,38 +3942,16 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                   </div>
 
                                   <div className="px-4 pb-4 space-y-3">
-                                    <div className="space-y-1.5">
-                                      <div>
-                                        <div className="text-[11px] font-medium text-[#A1A1AA]">
-                                          {cand.device.brand}
-                                        </div>
-                                        <h3
-                                          title={cand.device.displayName}
-                                          className="mt-0.5 text-sm font-semibold text-[#F4F4F6] truncate"
-                                        >
-                                          {cand.device.displayName}
-                                        </h3>
+                                    <div>
+                                      <div className="text-[11px] font-medium text-[#8E8E96]">
+                                        {cand.device.brand}
                                       </div>
-                                      {(() => {
-                                        const copy = buildRecommendationCopy(
-                                          cand,
-                                          answers,
-                                          referenceMouseDevice,
-                                          lang
-                                        );
-                                        return (
-                                          <div className="space-y-1">
-                                            <p className="text-[11px] text-[#D4D4D8] leading-relaxed line-clamp-2 [word-break:auto-phrase]">
-                                              {copy.positive}
-                                            </p>
-                                            {copy.caveat && (
-                                              <p className="text-[11px] text-[#8E8E96] leading-relaxed line-clamp-2 [word-break:auto-phrase]">
-                                                {copy.caveat}
-                                              </p>
-                                            )}
-                                          </div>
-                                        );
-                                      })()}
+                                      <h3
+                                        title={cand.device.displayName}
+                                        className="mt-0.5 text-[15px] sm:text-base font-bold tracking-[-0.015em] leading-snug text-[#F4F4F6] line-clamp-2"
+                                      >
+                                        {cand.device.displayName}
+                                      </h3>
                                     </div>
 
                                     <dl className="space-y-1.5 text-xs border-t border-white/[0.06] pt-2.5">
@@ -3872,9 +4027,9 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setSelectedSpecsDevice(cand.device)}
-                                    className="px-2 py-1.5 text-[11px] font-medium text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
+                                    className="px-2.5 py-1.5 text-[11px] font-medium text-[#A1A1AA] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                                   >
-                                    SPEC
+                                    {mf.results.specsShortBtn}
                                   </button>
                                 </div>
                               </article>
@@ -3890,23 +4045,18 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 {subRecommendations.length > 0 && (
                   <div
                     data-testid="finder-sub-recommendations"
-                    className="pt-4 border-t border-white/[0.08] space-y-4"
+                    className="pt-4 border-t border-white/[0.06] space-y-4"
                   >
-                    <div>
-                      <h2 className="text-base sm:text-lg font-bold tracking-[-0.015em] text-[#F4F4F6]">
-                        {mf.results.subSectionTitle}
-                      </h2>
-                      <p className="mt-1 text-xs text-[#8E8E96] [word-break:auto-phrase]">
-                        {mf.results.subSectionDesc}
-                      </p>
-                    </div>
+                    <h2 className="text-base sm:text-lg font-bold tracking-[-0.015em] text-[#F4F4F6]">
+                      {mf.results.subSectionTitle}
+                    </h2>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       {subRecommendations.map((sub) => (
                         <article
                           key={sub.device.id}
                           data-testid={`finder-sub-card-${sub.device.id}`}
-                          className="border border-white/[0.08] hover:border-[#FF5500]/55 bg-[#141417] p-4 flex items-center gap-4 transition-colors"
+                          className="bg-[#141417] hover:bg-[#18181C] p-4 flex items-center gap-4 transition-colors"
                         >
                           <div
                             role="button"
@@ -3940,13 +4090,13 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
 
                           <div className="min-w-0 flex-1 space-y-1.5">
-                            <span className="inline-block text-[11px] font-medium text-[#A1A1AA]">
+                            <span className="inline-block text-[11px] font-medium text-[#8E8E96]">
                               {mf.results.subAngleLabels[sub.angle]}
                             </span>
                             <button
                               type="button"
                               onClick={() => setSelectedSpecsDevice(sub.device)}
-                              className="block text-left text-sm font-semibold text-[#F4F4F6] hover:text-[#FF5500] truncate max-w-full transition-colors cursor-pointer"
+                              className="block text-left text-[15px] font-bold tracking-[-0.015em] leading-snug text-[#F4F4F6] hover:text-[#FF5500] truncate max-w-full transition-colors cursor-pointer"
                               title={sub.device.displayName}
                             >
                               {sub.device.displayName}
@@ -3975,7 +4125,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                 onClick={() => setSelectedSpecsDevice(sub.device)}
                                 className="text-[11px] text-[#8E8E96] hover:text-white transition-colors cursor-pointer"
                               >
-                                {mf.results.viewSpecsBtn}
+                                {mf.results.specsShortBtn}
                               </button>
                             </div>
                           </div>
@@ -4087,10 +4237,9 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
               exit={{ opacity: 0, scale: 0.97, y: 8 }}
               transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[540px] max-h-[80vh] flex flex-col bg-[#141417] border border-white/[0.14] overflow-hidden"
+              className="w-full max-w-[540px] max-h-[80vh] flex flex-col bg-[#141417] shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden"
             >
-              <div className="h-[2px] w-full bg-[#FF5500] shrink-0" aria-hidden="true" />
-              <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3">
+              <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between gap-3">
                 <h3 className="text-sm font-semibold text-[#F4F4F6]">
                   {mf.results.addAnyModelBtn}
                 </h3>
@@ -4104,7 +4253,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 </button>
               </div>
 
-              <div className="p-4 border-b border-white/[0.08]">
+              <div className="p-4 border-b border-white/[0.06]">
                 <div className="relative">
                   <Search
                     className="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -4117,7 +4266,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                     value={pickerQuery}
                     onChange={(e) => setPickerQuery(e.target.value)}
                     placeholder={mf.results.addAnyModelPlaceholder(devices.length)}
-                    className="w-full h-9 pl-9 pr-3 bg-[#0B0B0D] border border-white/[0.12] focus:border-[#FF5500] text-xs text-[#F4F4F6] placeholder:text-[#71717A] focus:outline-none"
+                    className="w-full h-9 pl-9 pr-3 bg-[#0B0B0D] border-b border-white/[0.14] focus:border-[#FF5500] text-xs text-[#F4F4F6] placeholder:text-[#71717A] focus:outline-none"
                   />
                 </div>
               </div>
@@ -4200,10 +4349,9 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
               exit={{ opacity: 0, scale: 0.96, y: 6 }}
               transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[480px] bg-[#141417] border border-white/[0.14] overflow-hidden"
+              className="w-full max-w-[480px] bg-[#141417] shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden"
             >
-              <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
-              <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3">
+              <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between gap-3">
                 <h3
                   id="finder-polling-help-title"
                   className="text-sm sm:text-base font-bold text-[#F4F4F6] [word-break:auto-phrase]"

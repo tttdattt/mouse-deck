@@ -692,6 +692,7 @@ async function rewriteHtmlOgp(
     !finderMatch && !brandMatch && /^\/(?:(?:jp|en)\/)?devices\/?$/i.test(pathname);
 
   if (finderMatch) {
+    ogImage = `${origin}/og/finder.png`;
     const snapshot = await fetchSupportedDevicesSnapshot(env, ctx);
     const total = snapshot?.summary.total ?? 0;
     title = isJa

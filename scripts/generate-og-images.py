@@ -191,8 +191,114 @@ def generate_brand_og(slug: str, filename: str) -> None:
     print(f'Generated {out.relative_to(ROOT)} ({new_w}x{new_h})')
 
 
+def tint_rgba(im: Image.Image, hex_rgb: tuple[int, int, int], opacity: float) -> Image.Image:
+    """Colorize an RGBA mouse image with a clean silhouette tint preserving shading."""
+    arr = np.array(im, dtype=np.float32)
+    alpha = arr[:, :, 3]
+    lum = (0.299 * arr[:, :, 0] + 0.587 * arr[:, :, 1] + 0.114 * arr[:, :, 2]) / 255.0
+    # Boost dark surfaces slightly so silhouette contour stays crisp
+    factor = 0.45 + 0.55 * lum
+    out = np.zeros_like(arr)
+    out[:, :, 0] = np.clip(hex_rgb[0] * factor, 0, 255)
+    out[:, :, 1] = np.clip(hex_rgb[1] * factor, 0, 255)
+    out[:, :, 2] = np.clip(hex_rgb[2] * factor, 0, 255)
+    out[:, :, 3] = np.clip(alpha * opacity, 0, 255)
+    return Image.fromarray(out.astype(np.uint8), 'RGBA')
+
+
+def generate_finder_og() -> None:
+    """Generate dedicated 1200x630 OGP card for MOUSE FINDER with real-scale overlay visual."""
+    img = make_backdrop()
+    draw = ImageDraw.Draw(img)
+
+    # --- Right side: Real-scale comparison grid + overlaid mice ---
+    grid_cx, grid_cy = 900, 318
+    grid_w, grid_h = 460, 480
+    gx0, gy0 = grid_cx - grid_w // 2, grid_cy - grid_h // 2
+    gx1, gy1 = gx0 + grid_w, gy0 + grid_h
+
+    # Radial-faded subtle grid layer
+    grid_layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    gdraw = ImageDraw.Draw(grid_layer)
+    step = 32
+    for x in range(gx0, gx1 + 1, step):
+        gdraw.line([(x, gy0), (x, gy1)], fill=(255, 255, 255, 22), width=1)
+    for y in range(gy0, gy1 + 1, step):
+        gdraw.line([(gx0, y), (gx1, y)], fill=(255, 255, 255, 22), width=1)
+
+    # Fade grid smoothly toward edges
+    yy, xx = np.mgrid[0:H, 0:W]
+    gdx = (xx - grid_cx) / (grid_w * 0.52)
+    gdy = (yy - grid_cy) / (grid_h * 0.52)
+    gdist = np.clip(np.sqrt(gdx * gdx + gdy * gdy), 0.0, 1.0)
+    gmask = np.clip(1.0 - gdist ** 2.4, 0.0, 1.0)
+    g_arr = np.array(grid_layer, dtype=np.float32)
+    g_arr[:, :, 3] *= gmask
+    img.alpha_composite(Image.fromarray(g_arr.astype(np.uint8), 'RGBA'))
+
+    # Vertical faint centerline + horizontal dashed #FF5500 alignment baseline
+    line_layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    ldraw = ImageDraw.Draw(line_layer)
+    ldraw.line([(grid_cx, gy0 + 24), (grid_cx, gy1 - 24)], fill=(255, 255, 255, 28), width=1)
+    for x in range(gx0 + 18, gx1 - 18, 14):
+        ldraw.line([(x, grid_cy), (min(x + 7, gx1 - 18), grid_cy)], fill=(255, 85, 0, 165), width=2)
+    img.alpha_composite(line_layer)
+
+    # Overlaid real-scale top-down mice (512x512 pre-scaled at 3.2 px/mm)
+    mice_dir = ROOT / 'public' / 'mouse-images'
+    back_path = mice_dir / 'razer-deathadder-v4-pro-white.webp'
+    front_path = mice_dir / 'lamzu-maya-x-eid1.webp'
+
+    if back_path.exists():
+        back_im = Image.open(back_path).convert('RGBA').resize((460, 460), Image.Resampling.LANCZOS)
+        back_tinted = tint_rgba(back_im, (56, 189, 248), 0.58)
+        img.alpha_composite(back_tinted, (grid_cx - 230, grid_cy - 230))
+
+    if front_path.exists():
+        front_im = Image.open(front_path).convert('RGBA').resize((460, 460), Image.Resampling.LANCZOS)
+        f_arr = np.array(front_im, dtype=np.float32)
+        f_arr[:, :, 3] = np.clip(f_arr[:, :, 3] * 0.94, 0, 255)
+        img.alpha_composite(Image.fromarray(f_arr.astype(np.uint8), 'RGBA'), (grid_cx - 230, grid_cy - 230))
+
+    # --- Left side: Brand lockup + MOUSE FINDER title + concise tagline ---
+    left_x = 92
+
+    # Subtle MOUSE DECK lockup at top-left
+    lockup = load_trimmed_rgba(LOCKUP_PATH)
+    lk_h = 28
+    lk_w = max(1, int(round(lockup.width * (lk_h / lockup.height))))
+    lockup_rs = lockup.resize((lk_w, lk_h), Image.Resampling.LANCZOS)
+    lk_arr = np.array(lockup_rs)
+    lk_arr[:, :, 3] = np.round(lk_arr[:, :, 3].astype(np.float32) * 0.65).astype(np.uint8)
+    img.alpha_composite(Image.fromarray(lk_arr, 'RGBA'), (left_x, 96))
+
+    # Main 2-line title: MOUSE / FINDER
+    title_font = load_font(94, bold=True)
+    sub_font = load_font(25, bold=False)
+    draw = ImageDraw.Draw(img)
+    draw.text((left_x - 3, 194), 'MOUSE', font=title_font, fill=(244, 244, 246, 255))
+    draw.text((left_x - 3, 290), 'FINDER', font=title_font, fill=(244, 244, 246, 255))
+
+    # Clean short #FF5500 accent rule
+    draw.rectangle([left_x, 412, left_x + 56, 416], fill=(255, 85, 0, 255))
+
+    # Concise subtitle
+    draw.text(
+        (left_x, 440),
+        'Real-Scale Compare & Mouse Fitting',
+        font=sub_font,
+        fill=(161, 161, 170, 255),
+    )
+
+    OG_DIR.mkdir(parents=True, exist_ok=True)
+    out = OG_DIR / 'finder.png'
+    img.convert('RGB').save(out, 'PNG', optimize=True)
+    print(f'Generated {out.relative_to(ROOT)}')
+
+
 def main() -> None:
     generate_default_og()
+    generate_finder_og()
     for slug, filename in BRANDS:
         generate_brand_og(slug, filename)
 
