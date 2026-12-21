@@ -4,36 +4,33 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   DEFAULT_FINDER_ANSWERS,
+  DEFAULT_REFERENCE_ADJUSTMENTS,
   classifySensorTier,
   evaluateFinderMatches,
+  getActiveQuestions,
 } from './mouseFinderEngine';
 import type { SupportedDeviceItem } from './expandDevices';
 
 const fallbackPath = path.resolve(process.cwd(), 'public', 'devices-fallback.json');
 const allDevices: SupportedDeviceItem[] = JSON.parse(fs.readFileSync(fallbackPath, 'utf8')).devices;
 
-test('flagship performanceTier excludes entry sensors and surfaces high-end 8K mice', () => {
+test('fps_tps with claw, medium hand, ultralight, wireless_24g, 8000Hz surfaces top-tier 8K mice', () => {
   const res = evaluateFinderMatches(allDevices, {
     ...DEFAULT_FINDER_ANSWERS,
-    useCase: 'fps_competitive',
-    performanceTier: 'flagship',
+    useCase: 'fps_tps',
     grip: 'claw',
     handSize: 'medium',
     shape: 'symmetrical',
     weight: 'ultralight',
-    connectivity: 'wireless_24g',
-    minPolling: '8000',
-    switchType: 'optical',
-    buttonPref: 'standard_5',
+    connectivityModes: ['wireless_24g'],
+    polling: '8000',
+    sideButtons: 'two',
   });
 
-  assert.ok(res.strictMatchCount > 0, 'Expected at least 1 strict flagship FPS match');
+  assert.ok(res.candidates.length > 0, 'Expected ranked FPS candidates');
+  assert.ok(res.answeredCount >= 7);
   for (const cand of res.candidates.slice(0, 5)) {
-    assert.equal(
-      classifySensorTier(cand.device),
-      'flagship',
-      `Expected flagship sensor for ${cand.device.displayName}`
-    );
+    assert.ok(typeof cand.score === 'number' && cand.score > 50);
     const maxPoll = Math.max(
       cand.device.maxPollingHzWireless ?? 0,
       cand.device.maxPollingHzWired ?? 0
@@ -42,47 +39,65 @@ test('flagship performanceTier excludes entry sensors and surfaces high-end 8K m
   }
 });
 
-test('supportPref full_hid_only excludes pure driverless detect_only models', () => {
-  const res = evaluateFinderMatches(allDevices, {
-    ...DEFAULT_FINDER_ANSWERS,
-    supportPref: 'full_hid_only',
-  });
+test('0 or 1 answered condition hides match percentage (score === null)', () => {
+  const zero = evaluateFinderMatches(allDevices, { ...DEFAULT_FINDER_ANSWERS });
+  assert.equal(zero.answeredCount, 0);
+  assert.equal(zero.candidates[0]?.score, null);
 
-  assert.equal(
-    res.strictMatchCount,
-    allDevices.filter((d) => d.supportLevel !== 'detect_only').length,
-  );
-  assert.ok(
-    res.candidates.every((c) => c.device.supportLevel !== 'detect_only'),
-    'No detect_only devices should remain when full_hid_only is active'
-  );
+  const one = evaluateFinderMatches(allDevices, {
+    ...DEFAULT_FINDER_ANSWERS,
+    useCase: 'fps_tps',
+  });
+  assert.equal(one.answeredCount, 1);
+  assert.equal(one.candidates[0]?.score, null);
 });
 
-test('office_portable with bluetooth_needed and solid shell returns BT solid mice', () => {
+test('work_portable with bluetooth required surfaces Bluetooth-capable mice at the top', () => {
   const res = evaluateFinderMatches(allDevices, {
     ...DEFAULT_FINDER_ANSWERS,
-    useCase: 'office_portable',
-    connectivity: 'bluetooth_needed',
-    shell: 'solid',
+    useCase: 'work_portable',
+    connectivityModes: ['bluetooth'],
+    charging: 'long_battery',
   });
 
-  assert.ok(res.strictMatchCount > 0);
+  assert.ok(res.candidates.length > 0);
   for (const cand of res.candidates.slice(0, 5)) {
     assert.equal(cand.device.supportsBluetooth, true);
   }
 });
 
-test('mmo_work with multi_6plus prioritizes mice with 6+ buttons', () => {
+test('mmo_moba with three_plus side buttons prioritizes multi-button mice', () => {
   const res = evaluateFinderMatches(allDevices, {
     ...DEFAULT_FINDER_ANSWERS,
-    useCase: 'mmo_work',
-    buttonPref: 'multi_6plus',
+    useCase: 'mmo_moba',
+    sideButtons: 'three_plus',
   });
 
-  assert.ok(res.strictMatchCount > 0);
+  assert.ok(res.candidates.length > 0);
   for (const cand of res.candidates.slice(0, 5)) {
     assert.ok((cand.device.buttonCount ?? 0) >= 6);
   }
+});
+
+test('getActiveQuestions omits duplicate weight/palm steps when reference mouse & adjustments are set', () => {
+  const refDev = allDevices.find((d) => d.id === 'logitech-g-pro-x-superlight-2') ?? allDevices[0];
+  const answers = {
+    ...DEFAULT_FINDER_ANSWERS,
+    referenceMouseId: refDev.id,
+    referenceAdjust: {
+      ...DEFAULT_REFERENCE_ADJUSTMENTS,
+      weight: 'lighter' as const,
+      length: 'shorter' as const,
+    },
+    connectivityModes: ['wired' as const],
+  };
+
+  const deepQs = getActiveQuestions('deep', answers);
+  assert.equal(deepQs[0], 'referenceMouse');
+  assert.equal(deepQs[1], 'referenceAdjust');
+  assert.ok(!deepQs.includes('weight'), 'Duplicate weight step should be skipped');
+  assert.ok(!deepQs.includes('charging'), 'Charging step should be skipped for wired-only');
+  assert.ok(!deepQs.includes('palmContact'), 'Duplicate palmContact step should be skipped');
 });
 
 test('classifySensorTier recognizes PAW3955 as flagship and SteelSeries TrueMove Pro/Air as high_end', () => {

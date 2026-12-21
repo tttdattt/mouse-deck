@@ -12,194 +12,95 @@ export type FinderDeviceItem = SupportedDeviceItem & {
 export type FinderMode = 'quick' | 'normal' | 'deep';
 
 export type FinderQuestionId =
+  | 'referenceMouse'
+  | 'referenceAdjust'
   | 'useCase'
   | 'grip'
   | 'handSize'
-  | 'movement'
+  | 'connectivity'
   | 'shape'
   | 'weight'
-  | 'performanceTier'
-  | 'connectivity'
-  | 'minPolling'
-  | 'switchType'
-  | 'buttonPref'
-  | 'heightPref'
-  | 'widthPref'
-  | 'shell'
-  | 'coatingPref'
-  | 'referenceChange'
-  | 'extra';
+  | 'sideButtons'
+  | 'charging'
+  | 'handWidth'
+  | 'palmContact'
+  | 'polling';
 
-export const FINDER_MODE_QUESTIONS: Record<FinderMode, readonly FinderQuestionId[]> = {
-  quick: ['useCase', 'grip', 'handSize', 'shape', 'weight', 'referenceChange'],
-  normal: [
-    'useCase',
-    'grip',
-    'handSize',
-    'movement',
-    'shape',
-    'weight',
-    'performanceTier',
-    'connectivity',
-    'minPolling',
-    'switchType',
-    'buttonPref',
-    'referenceChange',
-  ],
-  deep: [
-    'useCase',
-    'grip',
-    'handSize',
-    'movement',
-    'shape',
-    'weight',
-    'performanceTier',
-    'connectivity',
-    'minPolling',
-    'switchType',
-    'buttonPref',
-    'heightPref',
-    'widthPref',
-    'shell',
-    'coatingPref',
-    'referenceChange',
-    'extra',
-  ],
+export type ReferenceWeightDir = 'lighter' | 'same' | 'heavier';
+export type ReferenceLengthDir = 'shorter' | 'same' | 'longer';
+export type ReferenceWidthDir = 'narrower' | 'same' | 'wider';
+export type ReferencePalmDir = 'less' | 'same' | 'more';
+export type ReferenceSideButtonDir = 'fewer_misclicks' | 'better_more' | 'ok';
+
+export interface ReferenceAdjustments {
+  weight: ReferenceWeightDir;
+  length: ReferenceLengthDir;
+  width: ReferenceWidthDir;
+  palmContact: ReferencePalmDir;
+  sideButtons: ReferenceSideButtonDir;
+}
+
+export const DEFAULT_REFERENCE_ADJUSTMENTS: ReferenceAdjustments = {
+  weight: 'same',
+  length: 'same',
+  width: 'same',
+  palmContact: 'same',
+  sideButtons: 'ok',
 };
 
 export type UseCasePref =
-  | 'fps_competitive'
+  | 'fps_tps'
+  | 'mmo_moba'
   | 'all_round'
-  | 'mmo_work'
-  | 'office_portable'
+  | 'work_portable'
   | 'any';
-export type PerformanceTierPref = 'flagship' | 'high_end' | 'any';
-export type GripStyle = 'palm' | 'claw' | 'fingertip' | 'hybrid' | 'any';
+
+export type GripStyle = 'palm' | 'claw' | 'fingertip' | 'any';
 export type HandSize = 'small' | 'medium' | 'large' | 'any';
-export type MovementStylePref = 'arm' | 'wrist' | 'fingertip_micro' | 'any';
-export type LiftFrequencyPref = 'high' | 'medium' | 'low' | 'any';
-export type HandednessPref = 'right' | 'left' | 'any';
+export type ConnectivityOption = 'wireless_24g' | 'bluetooth' | 'wired';
 export type ShapePref = 'symmetrical' | 'ergonomic' | 'any';
 export type WeightPref = 'ultralight' | 'light' | 'medium' | 'heavy' | 'any';
-export type ConnectivityPref =
-  | 'wireless_24g'
-  | 'wireless_long_battery'
-  | 'bluetooth_needed'
-  | 'wired_ok'
-  | 'any';
+export type SideButtonPref = 'none' | 'two' | 'three_plus' | 'any';
+export type ChargingPref = 'lightweight_over_battery' | 'long_battery' | 'any';
+export type HandWidth = 'narrow' | 'medium' | 'wide' | 'any';
+export type PalmContactPref = 'full' | 'balanced' | 'minimal' | 'any';
 export type PollingPref = '8000' | '4000' | '1000' | 'any';
-export type SwitchTypePref = 'optical' | 'mechanical' | 'any';
-export type ButtonPref = 'standard_5' | 'multi_6plus' | 'any';
-export type HeightPref = 'high' | 'medium' | 'low' | 'any';
-export type WidthPref = 'narrow' | 'medium' | 'wide' | 'any';
-export type ShellPref = 'solid' | 'perforated' | 'magnesium' | 'any';
-export type CoatingPref = 'grippy_matte' | 'dry_matte' | 'glossy' | 'any';
-export type EraPref = 'recent' | 'all_eras' | 'any';
-export type SupportPref = 'all' | 'full_hid_only';
-
-export type ReferenceChangePref =
-  | 'lighter'
-  | 'heavier_stable'
-  | 'smaller'
-  | 'larger'
-  | 'more_palm_contact'
-  | 'less_palm_contact'
-  | 'longer_fingers'
-  | 'more_finger_room'
-  | 'side_button_issue'
-  | 'keep_similar';
-
 export type SensorTier = 'flagship' | 'high_end' | 'entry';
 
 export interface FinderAnswers {
+  referenceMouseId: string | null;
+  referenceAdjust: ReferenceAdjustments;
   useCase: UseCasePref;
   grip: GripStyle;
   handSize: HandSize;
-  movementStyle: MovementStylePref;
-  liftFrequency: LiftFrequencyPref;
-  handedness: HandednessPref;
+  /** Empty array represents "こだわらない / Any" */
+  connectivityModes: ConnectivityOption[];
+  leftHanded: boolean;
   shape: ShapePref;
   weight: WeightPref;
-  performanceTier: PerformanceTierPref;
-  connectivity: ConnectivityPref;
-  minPolling: PollingPref;
-  switchType: SwitchTypePref;
-  buttonPref: ButtonPref;
-  heightPref: HeightPref;
-  widthPref: WidthPref;
-  shell: ShellPref;
-  coatingPref: CoatingPref;
-  referenceMouseId: string | null;
-  referenceChanges: ReferenceChangePref[];
-  sizeClasses: ObjectiveSizeKey[];
-  supportPref: SupportPref;
-  /** Result-screen filters (not counted as diagnosis questions) */
-  era: EraPref;
-  preferredBrands: string[];
+  sideButtons: SideButtonPref;
+  charging: ChargingPref;
+  handWidth: HandWidth;
+  palmContact: PalmContactPref;
+  polling: PollingPref;
 }
 
 export const DEFAULT_FINDER_ANSWERS: FinderAnswers = {
+  referenceMouseId: null,
+  referenceAdjust: { ...DEFAULT_REFERENCE_ADJUSTMENTS },
   useCase: 'any',
   grip: 'any',
   handSize: 'any',
-  movementStyle: 'any',
-  liftFrequency: 'any',
-  handedness: 'any',
+  connectivityModes: [],
+  leftHanded: false,
   shape: 'any',
   weight: 'any',
-  performanceTier: 'any',
-  connectivity: 'any',
-  minPolling: 'any',
-  switchType: 'any',
-  buttonPref: 'any',
-  heightPref: 'any',
-  widthPref: 'any',
-  shell: 'any',
-  coatingPref: 'any',
-  referenceMouseId: null,
-  referenceChanges: [],
-  sizeClasses: [],
-  supportPref: 'all',
-  era: 'any',
-  preferredBrands: [],
+  sideButtons: 'any',
+  charging: 'any',
+  handWidth: 'any',
+  palmContact: 'any',
+  polling: 'any',
 };
-
-export type MatchReasonTagKey =
-  | 'use_case_fit'
-  | 'flagship_sensor'
-  | 'grip_fit'
-  | 'size_fit'
-  | 'shape_fit'
-  | 'weight_fit'
-  | 'connectivity_fit'
-  | 'flagship_polling'
-  | 'switch_fit'
-  | 'button_fit'
-  | 'height_fit'
-  | 'width_fit'
-  | 'shell_fit'
-  | 'coating_fit'
-  | 'long_battery'
-  | 'recent_model'
-  | 'brand_match'
-  | 'full_hid_support';
-
-export type RelaxedConstraintKey =
-  | 'brands'
-  | 'supportPref'
-  | 'coatingPref'
-  | 'shell'
-  | 'widthPref'
-  | 'heightPref'
-  | 'switchType'
-  | 'minPolling'
-  | 'sizeClasses'
-  | 'buttonPref'
-  | 'performanceTierFlagship'
-  | 'weight'
-  | 'connectivity'
-  | 'performanceTier'
-  | 'shape';
 
 export interface ScoredCandidate {
   device: FinderDeviceItem;
@@ -208,16 +109,18 @@ export interface ScoredCandidate {
   rawScore: number;
   fitRatio: number;
   specRatio: number;
-  reasonKeys: MatchReasonTagKey[];
   sizeKey: ObjectiveSizeKey | null;
   sensorTier: SensorTier;
 }
 
 export interface FinderEvaluationResult {
   candidates: ScoredCandidate[];
-  strictMatchCount: number;
-  relaxedConstraints: RelaxedConstraintKey[];
   answeredCount: number;
+}
+
+export interface RecommendationCopy {
+  positive: string;
+  caveat: string | null;
 }
 
 export type SubRecommendationAngle = 'alt_brand' | 'alt_lighter' | 'alt_size' | 'alt_pick';
@@ -236,40 +139,94 @@ function clamp01(v: number): number {
   return Math.max(0, Math.min(1, v));
 }
 
-/**
- * Smooth Gaussian-like bell curve around an exact target value.
- * Returns 1.0 at exact match and decays smoothly with distance / sigma.
- */
 function gaussianProximity(actual: number, target: number, sigma: number): number {
   const diff = (actual - target) / Math.max(0.5, sigma);
   return Math.exp(-0.5 * diff * diff);
 }
 
 /**
+ * Returns the exact active question sequence for the selected mode and current answers,
+ * automatically omitting contradictory or duplicate steps:
+ * - Q2 (referenceAdjust): only shown when Q1 selected a reference mouse
+ * - Q8 (weight): skipped when Q1 selected a reference mouse AND Q2 requested a weight change
+ * - Q10 (charging): skipped when user selected wired-only in Q6
+ * - Q12 (palmContact): skipped when Q1/Q2 already compared against a reference mouse
+ */
+export function getActiveQuestions(
+  mode: FinderMode,
+  answers: FinderAnswers
+): FinderQuestionId[] {
+  const hasRef = Boolean(answers.referenceMouseId);
+  const hasRefWeightChange = hasRef && answers.referenceAdjust.weight !== 'same';
+  const isWiredOnly =
+    answers.connectivityModes.length === 1 && answers.connectivityModes[0] === 'wired';
+
+  // Quick (5 questions without reference mouse, 6 with reference mouse)
+  const list: FinderQuestionId[] = ['referenceMouse'];
+  if (hasRef) {
+    list.push('referenceAdjust');
+  }
+  list.push('useCase', 'grip', 'handSize', 'connectivity');
+
+  if (mode === 'quick') return list;
+
+  // Normal (+ up to 4 questions)
+  list.push('shape');
+  if (!hasRefWeightChange) {
+    list.push('weight');
+  }
+  list.push('sideButtons');
+  if (!isWiredOnly) {
+    list.push('charging');
+  }
+
+  if (mode === 'normal') return list;
+
+  // Deep (+ up to 3 questions)
+  list.push('handWidth');
+  if (!hasRef) {
+    list.push('palmContact');
+  }
+  list.push('polling');
+
+  return list;
+}
+
+export function hasAnyReferenceAdjustment(adj: ReferenceAdjustments): boolean {
+  return (
+    adj.weight !== 'same' ||
+    adj.length !== 'same' ||
+    adj.width !== 'same' ||
+    adj.palmContact !== 'same' ||
+    adj.sideButtons !== 'ok'
+  );
+}
+
+/**
  * Counts how many distinct diagnostic preferences the user explicitly answered.
- * Result-screen filters (preferredBrands, era) are excluded so match % reflects hand & spec fit.
  */
 export function countAnsweredConditions(answers: FinderAnswers): number {
   let count = 0;
+  if (answers.referenceMouseId) count += 1;
+  if (answers.referenceMouseId && hasAnyReferenceAdjustment(answers.referenceAdjust)) count += 1;
   if (answers.useCase !== 'any') count += 1;
   if (answers.grip !== 'any') count += 1;
   if (answers.handSize !== 'any') count += 1;
-  if (answers.movementStyle !== 'any' || answers.liftFrequency !== 'any') count += 1;
-  if (answers.handedness !== 'any') count += 1;
-  if (answers.shape !== 'any') count += 1;
-  if (answers.weight !== 'any') count += 1;
-  if (answers.performanceTier !== 'any') count += 1;
-  if (answers.connectivity !== 'any') count += 1;
-  if (answers.minPolling !== 'any') count += 1;
-  if (answers.switchType !== 'any') count += 1;
-  if (answers.buttonPref !== 'any') count += 1;
-  if (answers.heightPref !== 'any') count += 1;
-  if (answers.widthPref !== 'any') count += 1;
-  if (answers.shell !== 'any') count += 1;
-  if (answers.coatingPref !== 'any') count += 1;
-  if (answers.referenceChanges.length > 0 || answers.referenceMouseId) count += 1;
-  if (answers.sizeClasses.length > 0) count += 1;
-  if (answers.supportPref === 'full_hid_only') count += 1;
+  if (answers.connectivityModes.length > 0) count += 1;
+  if (answers.shape !== 'any' || answers.leftHanded) count += 1;
+  if (
+    answers.weight !== 'any' &&
+    !(answers.referenceMouseId && answers.referenceAdjust.weight !== 'same')
+  ) {
+    count += 1;
+  }
+  if (answers.sideButtons !== 'any') count += 1;
+  const isWiredOnly =
+    answers.connectivityModes.length === 1 && answers.connectivityModes[0] === 'wired';
+  if (answers.charging !== 'any' && !isWiredOnly) count += 1;
+  if (answers.handWidth !== 'any') count += 1;
+  if (answers.palmContact !== 'any' && !answers.referenceMouseId) count += 1;
+  if (answers.polling !== 'any') count += 1;
   return count;
 }
 
@@ -278,10 +235,10 @@ export function countAnsweredConditions(answers: FinderAnswers): number {
  */
 export function getScoreCapByAnsweredCount(answeredCount: number): number {
   if (answeredCount <= 1) return 0;
-  if (answeredCount === 2) return 78;
-  if (answeredCount <= 4) return 85;
-  if (answeredCount <= 7) return 91;
-  if (answeredCount <= 11) return 95;
+  if (answeredCount === 2) return 79;
+  if (answeredCount <= 4) return 86;
+  if (answeredCount <= 6) return 91;
+  if (answeredCount <= 9) return 95;
   return 97;
 }
 
@@ -358,6 +315,16 @@ export function hasIncluded8kDongle(dev: SupportedDeviceItem): boolean {
     return false;
   }
   return dongle.includes('8k') || dongle.includes('8000');
+}
+
+export function explicitlyRequiresSeparate8kDongle(dev: SupportedDeviceItem): boolean {
+  const dongle = (dev.includedDongle ?? '').trim().toLowerCase();
+  if (!dongle) return false;
+  return (
+    dongle.includes('別売') ||
+    dongle.includes('sold separately') ||
+    dongle.includes('not included')
+  );
 }
 
 export function isLeftHandedErgoDevice(dev: SupportedDeviceItem): boolean {
@@ -447,70 +414,20 @@ export function classifyShellKind(
   return { isMagnesium, isPerforated, isSolid };
 }
 
-export function classifyCoatingKind(
-  dev: SupportedDeviceItem
-): Exclude<CoatingPref, 'any'> | null {
-  const raw = (dev.coating ?? '').trim().toLowerCase();
-  if (!raw) return null;
-
-  if (
-    raw.includes('gloss') ||
-    raw.includes('グロス') ||
-    raw.includes('光沢') ||
-    raw.includes('鏡面')
-  ) {
-    return 'glossy';
-  }
-
-  if (
-    raw.includes('dry') ||
-    raw.includes('textured') ||
-    raw.includes('rough') ||
-    raw.includes('chalk') ||
-    raw.includes('pbt') ||
-    raw.includes('uncoated') ||
-    raw.includes('bare') ||
-    raw.includes('sandblast') ||
-    raw.includes('anodized') ||
-    raw.includes('サラサラ') ||
-    raw.includes('ドライ') ||
-    raw.includes('ザラ') ||
-    raw.includes('梨地') ||
-    raw.includes('未塗装') ||
-    raw.includes('なし')
-  ) {
-    return 'dry_matte';
-  }
-
-  if (
-    raw.includes('rubber') ||
-    raw.includes('grip') ||
-    raw.includes('soft') ||
-    raw.includes('smooth') ||
-    raw.includes('velvet') ||
-    raw.includes('ice') ||
-    raw.includes('silk') ||
-    raw.includes('skin') ||
-    raw.includes('sticky') ||
-    raw.includes('uv') ||
-    raw.includes('しっとり') ||
-    raw.includes('ラバー') ||
-    raw.includes('グリップ') ||
-    raw.includes('シルク') ||
-    raw.includes('スムース')
-  ) {
-    return 'grippy_matte';
-  }
-
-  if (raw.includes('matte') || raw.includes('マット')) {
-    return 'grippy_matte';
-  }
-
-  return null;
-}
-
 function getMaxPolling(dev: SupportedDeviceItem): number {
   return Math.max(dev.maxPollingHzWireless ?? 0, dev.maxPollingHzWired ?? 0);
+}
+
+function getConnectivityFlags(dev: SupportedDeviceItem): {
+  wireless24g: boolean;
+  bluetooth: boolean;
+  wired: boolean;
+} {
+  const modes: ConnectivityFilterKey[] = extractConnectivityModes(dev);
+  const wireless24g = modes.includes('wireless') || (dev.maxPollingHzWireless ?? 0) > 0;
+  const bluetooth = modes.includes('bluetooth') || dev.supportsBluetooth === true;
+  const wired = modes.includes('wired') || (dev.maxPollingHzWired ?? 0) > 0 || !wireless24g;
+  return { wireless24g, bluetooth, wired };
 }
 
 function isLongBatteryDevice(dev: SupportedDeviceItem): boolean {
@@ -519,84 +436,27 @@ function isLongBatteryDevice(dev: SupportedDeviceItem): boolean {
   return (hrs !== null && hrs >= 70) || (mah !== null && mah >= 400);
 }
 
-function matchesWeightRange(dev: SupportedDeviceItem, pref: WeightPref): boolean {
-  if (pref === 'any') return true;
-  const w = finitePos(dev.weightGrams);
-  if (w === null) return false;
-  if (pref === 'ultralight') return w <= 45;
-  if (pref === 'light') return w >= 46 && w <= 58;
-  if (pref === 'medium') return w >= 59 && w <= 75;
-  return w >= 76;
-}
-
-function matchesConnectivityPref(dev: SupportedDeviceItem, pref: ConnectivityPref): boolean {
-  if (pref === 'any') return true;
-  const modes: ConnectivityFilterKey[] = extractConnectivityModes(dev);
-  const isWireless = modes.includes('wireless') || (dev.maxPollingHzWireless ?? 0) > 0;
-  if (pref === 'wireless_24g') {
-    return isWireless;
-  }
-  if (pref === 'wireless_long_battery') {
-    return isWireless && isLongBatteryDevice(dev);
-  }
-  if (pref === 'bluetooth_needed') {
-    return modes.includes('bluetooth') || dev.supportsBluetooth === true;
-  }
-  return modes.includes('wired') || (dev.maxPollingHzWired ?? 0) > 0 || !isWireless;
-}
-
-function matchesShapePref(dev: SupportedDeviceItem, pref: ShapePref): boolean {
-  if (pref === 'any') return true;
-  const canonical = normalizeCanonicalShape(dev.shape);
-  if (pref === 'symmetrical') {
-    return canonical === 'symmetrical' || canonical === 'fingertip';
-  }
-  return canonical === 'ergonomic';
-}
-
-function matchesShellPref(dev: SupportedDeviceItem, pref: ShellPref): boolean {
-  if (pref === 'any') return true;
-  const kind = classifyShellKind(dev);
-  if (pref === 'magnesium') return kind.isMagnesium;
-  if (pref === 'perforated') return kind.isPerforated;
-  return kind.isSolid;
-}
-
-function matchesSwitchPref(dev: SupportedDeviceItem, pref: SwitchTypePref): boolean {
-  if (pref === 'any') return true;
-  const detected = classifySwitchType(dev);
-  return detected === pref;
-}
-
-function matchesButtonPref(dev: SupportedDeviceItem, pref: ButtonPref): boolean {
-  if (pref === 'any') return true;
+function isMultiButtonMouse(dev: SupportedDeviceItem): boolean {
   const cnt = finitePos(dev.buttonCount);
-  if (pref === 'multi_6plus') {
-    return cnt !== null && cnt >= 6;
-  }
-  if (cnt !== null) return cnt <= 5;
+  if (cnt !== null && cnt >= 6) return true;
   const name = dev.displayName.toLowerCase();
-  const looksMulti =
+  return (
     name.includes('mmo') ||
     name.includes('naga') ||
     name.includes('scimitar') ||
     name.includes('aerox 9') ||
+    name.includes('aerox 5') ||
     name.includes('g502') ||
     name.includes('g604') ||
-    name.includes('basilisk');
-  return !looksMulti;
-}
-
-function matchesSupportPref(dev: FinderDeviceItem, pref: SupportPref): boolean {
-  if (pref === 'all') return true;
-  return dev.supportLevel !== 'detect_only';
+    name.includes('basilisk') ||
+    name.includes('kone xp')
+  );
 }
 
 /**
- * Computes ideal mouse physical length range (mm) from grip style and MOUSE DECK's
- * non-overlapping hand-size standard (measured from tip of middle finger to first wrist crease):
- * - S ('small'):  <= 17.4 cm
- * - M ('medium'): 17.5–18.9 cm
+ * Computes ideal mouse physical length range (mm) from grip style and hand length:
+ * - S ('small'):  < 17.5 cm
+ * - M ('medium'): 17.5 cm <= length < 19.0 cm
  * - L ('large'):  >= 19.0 cm
  */
 export function getIdealLengthBounds(
@@ -623,12 +483,6 @@ export function getIdealLengthBounds(
     if (handSize === 'large') return [113, 121.5];
     return [102, 117.5];
   }
-  if (grip === 'hybrid') {
-    if (handSize === 'small') return [113, 119.5];
-    if (handSize === 'medium') return [119, 125.5];
-    if (handSize === 'large') return [124, 131];
-    return [118, 126];
-  }
 
   // grip === 'any', handSize specified
   if (handSize === 'small') return [108, 118.5];
@@ -636,660 +490,510 @@ export function getIdealLengthBounds(
   return [126, 134];
 }
 
+function scoreBoundsContinuous(actual: number, min: number, max: number, sigma: number): number {
+  if (actual >= min && actual <= max) return 1.0;
+  const dist = actual < min ? min - actual : actual - max;
+  return Math.exp(-0.5 * (dist / Math.max(0.5, sigma)) ** 2);
+}
+
 /**
- * Only strictly operational requirements act as hard filters.
- * All physical/ergonomic preferences (shape, weight, height, width, size, reference deltas)
- * are evaluated continuously so candidates are never mechanically zeroed out.
+ * Scores a directional change request against a reference mouse continuously (0..1):
+ * - dir === 'decrease': rewards actual < ref (ideal around -sweetSpot), soft penalty if >= ref
+ * - dir === 'increase': rewards actual > ref (ideal around +sweetSpot), soft penalty if <= ref
+ * - dir === 'same': Gaussian centered at ref
  */
-function filterByHardConstraints(
-  devices: FinderDeviceItem[],
-  answers: FinderAnswers,
-  relaxed: Set<RelaxedConstraintKey>
-): FinderDeviceItem[] {
-  return devices.filter((dev) => {
-    if (!relaxed.has('supportPref') && !matchesSupportPref(dev, answers.supportPref)) {
-      return false;
+function scoreDirectionalDelta(
+  actual: number,
+  ref: number,
+  dir: 'decrease' | 'same' | 'increase',
+  sweetSpot: number,
+  sameSigma: number,
+  overSigma: number
+): number {
+  const delta = actual - ref;
+  if (dir === 'same') {
+    return gaussianProximity(actual, ref, sameSigma);
+  }
+  if (dir === 'decrease') {
+    if (delta <= -sweetSpot) {
+      // Gently taper only if dramatically extreme (more than 2.6x sweetSpot below ref)
+      const excess = Math.max(0, -delta - sweetSpot * 2.4);
+      return clamp01(1.0 - (excess / (overSigma * 3.5)) * 0.28);
     }
-    if (
-      !relaxed.has('connectivity') &&
-      answers.connectivity === 'bluetooth_needed' &&
-      !matchesConnectivityPref(dev, 'bluetooth_needed')
-    ) {
-      return false;
+    if (delta < 0) {
+      // Smooth ramp from 0.45 at 0 to 1.0 at -sweetSpot
+      return 0.45 + 0.55 * clamp01(-delta / sweetSpot);
     }
-    if (
-      !relaxed.has('buttonPref') &&
-      answers.buttonPref === 'multi_6plus' &&
-      !matchesButtonPref(dev, 'multi_6plus')
-    ) {
-      return false;
-    }
-    return true;
-  });
+    // Wrong direction (bigger/heavier than ref): smooth decay from 0.32 down to 0.05
+    return Math.max(0.05, 0.32 * Math.exp(-0.5 * (delta / Math.max(0.8, overSigma)) ** 2));
+  }
+  // dir === 'increase'
+  if (delta >= sweetSpot) {
+    const excess = Math.max(0, delta - sweetSpot * 2.4);
+    return clamp01(1.0 - (excess / (overSigma * 3.5)) * 0.28);
+  }
+  if (delta > 0) {
+    return 0.45 + 0.55 * clamp01(delta / sweetSpot);
+  }
+  return Math.max(0.05, 0.32 * Math.exp(-0.5 * (-delta / Math.max(0.8, overSigma)) ** 2));
 }
-
-function hasHardConstraintConfigured(
-  answers: FinderAnswers,
-  key: RelaxedConstraintKey
-): boolean {
-  if (key === 'supportPref') return answers.supportPref === 'full_hid_only';
-  if (key === 'connectivity') return answers.connectivity === 'bluetooth_needed';
-  if (key === 'buttonPref') return answers.buttonPref === 'multi_6plus';
-  return false;
-}
-
-const HARD_RELAXATION_ORDER: RelaxedConstraintKey[] = [
-  'supportPref',
-  'buttonPref',
-  'connectivity',
-];
 
 function scoreDevice(
   dev: FinderDeviceItem,
   answers: FinderAnswers,
   referenceDevice: FinderDeviceItem | null,
   maxYear: number,
-  answeredCount: number,
-  relaxedCount: number
+  answeredCount: number
 ): ScoredCandidate {
-  // Separate Hand/Ergonomic Fit pillar vs Feature/Spec pillar for balanced, continuous scoring
+  const dims = dev.dimensionsMm;
+  const len = finitePos(dims?.length);
+  const width = finitePos(dims?.width);
+  const height = finitePos(dims?.height);
+  const weight = finitePos(dev.weightGrams);
+  const canonicalShape = normalizeCanonicalShape(dev.shape);
+  const isLhd = isLeftHandedErgoDevice(dev);
+  const sensorTier = classifySensorTier(dev);
+  const maxPoll = getMaxPolling(dev);
+  const sizeKey = getObjectiveSizeKey(dims, dev.sizeClass);
+  const conn = getConnectivityFlags(dev);
+  const yr = finitePos(dev.releaseYear);
+  const btnCount = finitePos(dev.buttonCount);
+
+  // Two balanced pillars: Hand/Ergonomic Fit (60%) + Functional/Spec Fit (40%)
   let fitEarned = 0;
   let fitMax = 0;
   let specEarned = 0;
   let specMax = 0;
-  const reasons: Array<{ key: MatchReasonTagKey; weight: number }> = [];
-
-  const sizeKey = getObjectiveSizeKey(dev.dimensionsMm, dev.sizeClass);
-  const len = finitePos(dev.dimensionsMm?.length);
-  const width = finitePos(dev.dimensionsMm?.width);
-  const height = finitePos(dev.dimensionsMm?.height);
-  const weight = finitePos(dev.weightGrams);
-  const canonicalShape = normalizeCanonicalShape(dev.shape);
-  const isLhd = isLeftHandedErgoDevice(dev);
-  const maxPoll = getMaxPolling(dev);
-  const sensorTier = classifySensorTier(dev);
-  const modes = extractConnectivityModes(dev);
-  const buttonCount = finitePos(dev.buttonCount);
-  const dongle8k = hasIncluded8kDongle(dev);
-  const shellKind = classifyShellKind(dev);
-  const longBattery = isLongBatteryDevice(dev);
-  const yr = finitePos(dev.releaseYear);
 
   // =========================================================================
-  // PILLAR A: HAND & ERGONOMIC FIT (Continuous distance scoring — no flat 100%)
+  // PILLAR A: HAND, SHAPE & REFERENCE-DELTA ERGONOMIC FIT
   // =========================================================================
 
-  // A1. Grip + Hand Size + Movement continuous millimeter targets
-  const idealBounds = getIdealLengthBounds(answers.grip, answers.handSize);
-  if (idealBounds) {
-    fitMax += 30;
-    let targetLen = (idealBounds[0] + idealBounds[1]) / 2;
+  // A1. Reference Mouse Continuous 5-Axis Delta Scoring (Q1 + Q2)
+  if (referenceDevice) {
+    const adj = answers.referenceAdjust;
+    const refLen = finitePos(referenceDevice.dimensionsMm?.length);
+    const refWidth = finitePos(referenceDevice.dimensionsMm?.width);
+    const refHeight = finitePos(referenceDevice.dimensionsMm?.height);
+    const refWeight = finitePos(referenceDevice.weightGrams);
+    const refShape = normalizeCanonicalShape(referenceDevice.shape);
 
-    // Gentle movement-style target shifts
-    if (answers.movementStyle === 'arm') targetLen += 1.5;
-    else if (answers.movementStyle === 'wrist') targetLen -= 2.0;
-    else if (answers.movementStyle === 'fingertip_micro') targetLen -= 4.0;
-
-    let lengthPts = 9;
-    if (len !== null) {
-      // Exact target yields 20 pts; every mm away decays smoothly
-      lengthPts = 20 * gaussianProximity(len, targetLen, 5.2);
-    } else if (sizeKey) {
-      const targetSize: ObjectiveSizeKey =
-        answers.handSize === 'small'
-          ? 's'
-          : answers.handSize === 'large'
-            ? 'l'
-            : answers.grip === 'fingertip'
-              ? 'xs'
-              : 'm';
-      lengthPts = sizeKey === targetSize ? 15 : 8;
+    // Weight axis
+    if (refWeight !== null) {
+      const wWeight = adj.weight === 'same' ? 10 : 20;
+      fitMax += wWeight;
+      if (weight !== null) {
+        const dir =
+          adj.weight === 'lighter'
+            ? 'decrease'
+            : adj.weight === 'heavier'
+              ? 'increase'
+              : 'same';
+        fitEarned += wWeight * scoreDirectionalDelta(weight, refWeight, dir, 7, 8, 9);
+      } else {
+        fitEarned += wWeight * 0.4;
+      }
     }
 
-    // Height compatibility for grip style (continuous curve, 10 pts)
-    let heightFitPts = 5;
-    if (answers.grip === 'palm') {
-      const targetH = answers.handSize === 'large' ? 42.5 : answers.handSize === 'small' ? 39.5 : 41.0;
-      heightFitPts =
-        height !== null ? 9 * gaussianProximity(height, targetH, 2.8) : 4.5;
-      if (canonicalShape === 'ergonomic' && answers.handedness !== 'left') {
-        heightFitPts = Math.min(10, heightFitPts + 1.0);
+    // Length axis
+    if (refLen !== null) {
+      const lWeight = adj.length === 'same' ? 11 : 21;
+      fitMax += lWeight;
+      if (len !== null) {
+        const dir =
+          adj.length === 'shorter'
+            ? 'decrease'
+            : adj.length === 'longer'
+              ? 'increase'
+              : 'same';
+        fitEarned += lWeight * scoreDirectionalDelta(len, refLen, dir, 3.8, 3.5, 4.5);
+      } else {
+        fitEarned += lWeight * 0.4;
       }
+    }
+
+    // Width axis
+    if (refWidth !== null) {
+      const wiWeight = adj.width === 'same' ? 9 : 18;
+      fitMax += wiWeight;
+      if (width !== null) {
+        const dir =
+          adj.width === 'narrower'
+            ? 'decrease'
+            : adj.width === 'wider'
+              ? 'increase'
+              : 'same';
+        fitEarned += wiWeight * scoreDirectionalDelta(width, refWidth, dir, 2.0, 2.2, 2.8);
+      } else {
+        fitEarned += wiWeight * 0.4;
+      }
+    }
+
+    // Palm contact (height / hump proxy) axis
+    if (refHeight !== null) {
+      const hWeight = adj.palmContact === 'same' ? 9 : 18;
+      fitMax += hWeight;
+      if (height !== null) {
+        const dir =
+          adj.palmContact === 'less'
+            ? 'decrease'
+            : adj.palmContact === 'more'
+              ? 'increase'
+              : 'same';
+        fitEarned += hWeight * scoreDirectionalDelta(height, refHeight, dir, 1.8, 1.8, 2.4);
+      } else {
+        fitEarned += hWeight * 0.4;
+      }
+    }
+
+    // Side button axis
+    if (adj.sideButtons !== 'ok') {
+      const sbWeight = 11;
+      specMax += sbWeight;
+      if (adj.sideButtons === 'fewer_misclicks') {
+        if (!isMultiButtonMouse(dev) && (btnCount === null || btnCount <= 5)) {
+          specEarned += sbWeight;
+        } else if (btnCount !== null && btnCount === 6) {
+          specEarned += sbWeight * 0.55;
+        } else {
+          specEarned += sbWeight * 0.18;
+        }
+      } else {
+        // better_more
+        if (isMultiButtonMouse(dev) || (btnCount !== null && btnCount >= 6)) {
+          specEarned += sbWeight;
+        } else if (btnCount === 5) {
+          specEarned += sbWeight * 0.55;
+        } else {
+          specEarned += sbWeight * 0.2;
+        }
+      }
+    }
+
+    // Subtle baseline shape continuity if user didn't specify a shape preference and kept most dimensions
+    if (answers.shape === 'any' && !answers.leftHanded && refShape && canonicalShape) {
+      fitMax += 5;
+      fitEarned += canonicalShape === refShape ? 5 : 2.8;
+    }
+  }
+
+  // A2. Grip & Hand Length Fit (Q4 + Q5)
+  const idealLen = getIdealLengthBounds(answers.grip, answers.handSize);
+  if (idealLen) {
+    // Slightly soften absolute length weight when user explicitly asked Q2 to alter length
+    const hasExplicitRefLen = Boolean(
+      referenceDevice && answers.referenceAdjust.length !== 'same'
+    );
+    const lenWeight = hasExplicitRefLen ? 11 : 22;
+    fitMax += lenWeight;
+    if (len !== null) {
+      fitEarned += lenWeight * scoreBoundsContinuous(len, idealLen[0], idealLen[1], 6.5);
+    } else {
+      fitEarned += lenWeight * 0.45;
+    }
+  }
+
+  // Grip-specific height & silhouette affinity
+  if (answers.grip !== 'any') {
+    fitMax += 11;
+    let gripScore = 0.55;
+    if (answers.grip === 'palm') {
+      if (height !== null) {
+        gripScore = scoreBoundsContinuous(height, 39.5, 44.5, 3.2);
+      }
+      if (canonicalShape === 'ergonomic' && !answers.leftHanded) {
+        gripScore = Math.min(1, gripScore + 0.15);
+      }
+      if (canonicalShape === 'fingertip') gripScore = 0.1;
     } else if (answers.grip === 'claw') {
-      const targetH = answers.handSize === 'large' ? 39.8 : answers.handSize === 'small' ? 37.8 : 38.8;
-      heightFitPts = height !== null ? 10 * gaussianProximity(height, targetH, 2.4) : 5;
+      if (height !== null) {
+        gripScore = scoreBoundsContinuous(height, 36.8, 40.5, 2.8);
+      }
+      if (canonicalShape === 'symmetrical') {
+        gripScore = Math.min(1, gripScore + 0.12);
+      }
+      if (canonicalShape === 'fingertip') gripScore = 0.22;
     } else if (answers.grip === 'fingertip') {
       if (canonicalShape === 'fingertip') {
-        heightFitPts = 10;
-      } else {
-        const targetH = 36.2;
-        heightFitPts = height !== null ? 9.5 * gaussianProximity(height, targetH, 2.5) : 4.5;
+        gripScore = 1.0;
+      } else if (height !== null) {
+        gripScore = scoreBoundsContinuous(height, 30.0, 37.8, 3.0);
+        if (weight !== null && weight <= 52) {
+          gripScore = Math.min(1, gripScore + 0.12);
+        }
       }
-    } else if (answers.grip === 'hybrid') {
-      const targetH = 39.0;
-      heightFitPts = height !== null ? 10 * gaussianProximity(height, targetH, 2.5) : 5;
-    } else {
-      heightFitPts = 6.5;
     }
-
-    const totalGripFit = Math.max(0, Math.min(30, lengthPts + heightFitPts));
-    fitEarned += totalGripFit;
-    if (totalGripFit >= 21) {
-      if (answers.grip !== 'any') reasons.push({ key: 'grip_fit', weight: totalGripFit });
-      if (answers.handSize !== 'any') reasons.push({ key: 'size_fit', weight: totalGripFit - 1 });
-    }
+    fitEarned += 11 * clamp01(gripScore);
   }
 
-  // A2. Movement Style & Lift Frequency (16 pts when either answered)
-  if (answers.movementStyle !== 'any' || answers.liftFrequency !== 'any') {
-    fitMax += 16;
-    let movePts = 0;
-
-    if (answers.movementStyle !== 'any') {
-      if (answers.movementStyle === 'arm') {
-        // Arm aimers benefit from low-to-medium weight and stable balanced length
-        const wScore = weight !== null ? gaussianProximity(weight, 52, 14) : 0.55;
-        const lScore = len !== null ? gaussianProximity(len, 123, 8) : 0.55;
-        movePts += wScore * 5 + lScore * 4;
-      } else if (answers.movementStyle === 'wrist') {
-        const wScore = weight !== null ? gaussianProximity(weight, 48, 12) : 0.55;
-        const lScore = len !== null ? gaussianProximity(len, 118, 6.5) : 0.55;
-        movePts += wScore * 4.5 + lScore * 4.5;
-      } else if (answers.movementStyle === 'fingertip_micro') {
-        const wScore = weight !== null ? gaussianProximity(weight, 40, 11) : 0.5;
-        const lScore = len !== null ? gaussianProximity(len, 112, 7.5) : 0.5;
-        movePts += wScore * 5 + lScore * 4;
-      }
-    } else {
-      movePts += 5;
-    }
-
-    if (answers.liftFrequency !== 'any') {
-      if (answers.liftFrequency === 'high') {
-        if (weight !== null) {
-          movePts += weight <= 45 ? 7 : weight <= 55 ? 5.8 : weight <= 65 ? 3.2 : 0.8;
-        } else {
-          movePts += 3;
-        }
-      } else if (answers.liftFrequency === 'medium') {
-        if (weight !== null) {
-          movePts += 7 * gaussianProximity(weight, 54, 15);
-        } else {
-          movePts += 4;
-        }
-      } else if (answers.liftFrequency === 'low') {
-        if (weight !== null) {
-          movePts += 7 * gaussianProximity(weight, 62, 18);
-        } else {
-          movePts += 4.5;
-        }
-      }
-    } else {
-      movePts += 4.5;
-    }
-
-    fitEarned += Math.min(16, movePts);
-  }
-
-  // A3. Handedness & Shape Compatibility
-  if (answers.handedness !== 'any') {
-    fitMax += 18;
-    if (answers.handedness === 'left') {
+  // A3. Shape & Left-Handed Operation (Q7)
+  if (answers.leftHanded) {
+    const lhWeight = 24;
+    fitMax += lhWeight;
+    if (answers.shape === 'ergonomic') {
       if (isLhd) {
-        fitEarned += 18;
-        reasons.push({ key: 'shape_fit', weight: 19 });
+        fitEarned += lhWeight;
       } else if (canonicalShape === 'symmetrical' || canonicalShape === 'fingertip') {
-        fitEarned += 16.5;
-        reasons.push({ key: 'shape_fit', weight: 17 });
+        fitEarned += lhWeight * 0.62;
       } else {
-        // Right-handed ergo is strongly penalized for left-handed users
-        fitEarned += 1;
+        fitEarned += lhWeight * 0.05;
       }
-    } else if (answers.handedness === 'right') {
-      if (isLhd) {
-        fitEarned += 1;
+    } else if (answers.shape === 'symmetrical') {
+      if (canonicalShape === 'symmetrical' || canonicalShape === 'fingertip') {
+        fitEarned += lhWeight;
+      } else if (isLhd) {
+        fitEarned += lhWeight * 0.68;
       } else {
-        fitEarned += 17;
+        fitEarned += lhWeight * 0.05;
+      }
+    } else {
+      // shape === 'any' with leftHanded checked
+      if (canonicalShape === 'symmetrical' || canonicalShape === 'fingertip' || isLhd) {
+        fitEarned += lhWeight;
+      } else {
+        fitEarned += lhWeight * 0.06;
       }
     }
-  }
-
-  if (answers.shape !== 'any') {
-    fitMax += 16;
-    if (answers.handedness === 'left' && answers.shape === 'ergonomic') {
-      if (isLhd) {
-        fitEarned += 16;
-        reasons.push({ key: 'shape_fit', weight: 18 });
+  } else if (answers.shape !== 'any') {
+    const shWeight = 18;
+    fitMax += shWeight;
+    if (answers.shape === 'symmetrical') {
+      if (canonicalShape === 'symmetrical' || canonicalShape === 'fingertip') {
+        fitEarned += shWeight;
+      } else if (canonicalShape === 'ergonomic') {
+        fitEarned += shWeight * 0.16;
+      } else {
+        fitEarned += shWeight * 0.5;
+      }
+    } else {
+      // ergonomic (right-handed default)
+      if (canonicalShape === 'ergonomic' && !isLhd) {
+        fitEarned += shWeight;
+      } else if (isLhd) {
+        fitEarned += shWeight * 0.12;
       } else if (canonicalShape === 'symmetrical') {
-        fitEarned += 10;
+        fitEarned += shWeight * 0.18;
       } else {
-        fitEarned += 2;
+        fitEarned += shWeight * 0.5;
       }
-    } else if (matchesShapePref(dev, answers.shape)) {
-      fitEarned += isLhd && answers.handedness !== 'left' ? 4 : 16;
-      reasons.push({ key: 'shape_fit', weight: 17 });
-    } else {
-      fitEarned += 3.5;
     }
+  } else if (isLhd) {
+    // When left-handed is NOT checked and shape is 'any', softly avoid pushing rare LHD-only mice to #1
+    fitMax += 6;
+    fitEarned += 1.5;
   }
 
-  // A4. Weight Preference (Continuous Gaussian around band center)
-  if (answers.weight !== 'any') {
-    fitMax += 16;
-    const targetWeight =
-      answers.weight === 'ultralight'
-        ? 41
-        : answers.weight === 'light'
-          ? 52
-          : answers.weight === 'medium'
-            ? 66
-            : 86;
-    const sigmaW =
-      answers.weight === 'ultralight'
-        ? 7.5
-        : answers.weight === 'light'
-          ? 8.5
-          : answers.weight === 'medium'
-            ? 10
-            : 14;
-
+  // A4. Weight Preference (Q8 — active unless skipped via Q1+Q2 weight change)
+  const skipWeightQ = Boolean(referenceDevice && answers.referenceAdjust.weight !== 'same');
+  if (!skipWeightQ && answers.weight !== 'any') {
+    const wWeight = 18;
+    fitMax += wWeight;
     if (weight !== null) {
-      const inBand = matchesWeightRange(dev, answers.weight);
-      const prox = gaussianProximity(weight, targetWeight, sigmaW);
-      const pts = inBand ? 12 + prox * 4 : Math.max(0, prox * 11.5);
-      fitEarned += pts;
-      if (inBand) {
-        reasons.push({ key: 'weight_fit', weight: 16 });
-      }
-    } else {
-      fitEarned += 4;
-    }
-  }
-
-  // A5. Height Preference (Deep — continuous)
-  if (answers.heightPref !== 'any') {
-    fitMax += 12;
-    const targetH =
-      answers.heightPref === 'high' ? 42.0 : answers.heightPref === 'medium' ? 38.7 : 35.8;
-    if (height !== null) {
-      const pts = 12 * gaussianProximity(height, targetH, 2.3);
-      fitEarned += pts;
-      if (pts >= 9.2) reasons.push({ key: 'height_fit', weight: 14 });
-    } else {
-      fitEarned += 3.5;
-    }
-  }
-
-  // A6. Width Preference (Deep — continuous)
-  if (answers.widthPref !== 'any') {
-    fitMax += 12;
-    const targetW =
-      answers.widthPref === 'narrow' ? 59.5 : answers.widthPref === 'medium' ? 63.5 : 67.5;
-    if (width !== null) {
-      const pts = 12 * gaussianProximity(width, targetW, 2.4);
-      fitEarned += pts;
-      if (pts >= 9.2) reasons.push({ key: 'width_fit', weight: 14 });
-    } else {
-      fitEarned += 3.5;
-    }
-  }
-
-  // A7. Objective Size Class Preference (Extra — soft continuous bonus)
-  if (answers.sizeClasses.length > 0) {
-    fitMax += 12;
-    if (sizeKey && answers.sizeClasses.includes(sizeKey)) {
-      fitEarned += 12;
-      reasons.push({ key: 'size_fit', weight: 15 });
-    } else {
-      fitEarned += 2.5;
-    }
-  }
-
-  // A8. Reference Mouse + Multi-Select Pain Points (Relative Delta Scoring!)
-  if (answers.referenceChanges.length > 0 || referenceDevice) {
-    const changes = answers.referenceChanges;
-    const refLen = finitePos(referenceDevice?.dimensionsMm?.length);
-    const refWidth = finitePos(referenceDevice?.dimensionsMm?.width);
-    const refHeight = finitePos(referenceDevice?.dimensionsMm?.height);
-    const refWeight = finitePos(referenceDevice?.weightGrams);
-    const refButtons = finitePos(referenceDevice?.buttonCount);
-    const isSameAsRef = Boolean(referenceDevice && dev.id === referenceDevice.id);
-
-    const activeGoals =
-      changes.length > 0 ? changes : (['keep_similar'] as ReferenceChangePref[]);
-
-    const perGoalWeight = Math.min(12, Math.max(6, 24 / activeGoals.length));
-    fitMax += perGoalWeight * activeGoals.length;
-
-    let goalTotal = 0;
-    for (const goal of activeGoals) {
-      let gRatio = 0.5;
-
-      switch (goal) {
-        case 'lighter': {
-          if (weight !== null && refWeight !== null) {
-            const delta = refWeight - weight; // positive = lighter than ref
-            if (delta >= 12) gRatio = 1.0;
-            else if (delta >= 4) gRatio = 0.72 + ((delta - 4) / 8) * 0.28;
-            else if (delta > 0) gRatio = 0.52 + (delta / 4) * 0.2;
-            else gRatio = Math.max(0.05, 0.35 + delta * 0.03);
-          } else if (weight !== null) {
-            gRatio = weight <= 46 ? 1.0 : weight <= 55 ? 0.78 : Math.max(0.1, 1 - (weight - 46) / 40);
-          }
-          break;
-        }
-        case 'heavier_stable': {
-          if (weight !== null && refWeight !== null) {
-            const delta = weight - refWeight; // positive = heavier than ref
-            if (delta >= 8 && delta <= 28) gRatio = 1.0;
-            else if (delta > 28) gRatio = Math.max(0.6, 1 - (delta - 28) / 40);
-            else if (delta >= 2) gRatio = 0.65 + ((delta - 2) / 6) * 0.35;
-            else gRatio = Math.max(0.08, 0.38 + delta * 0.03);
-          } else if (weight !== null) {
-            gRatio = gaussianProximity(weight, 72, 16);
-          }
-          break;
-        }
-        case 'smaller': {
-          if (len !== null && refLen !== null) {
-            const dLen = refLen - len; // positive = shorter
-            const dWidth = width !== null && refWidth !== null ? refWidth - width : dLen * 0.4;
-            const combinedShrink = dLen * 0.7 + dWidth * 0.6;
-            if (combinedShrink >= 4 && combinedShrink <= 12) gRatio = 1.0;
-            else if (combinedShrink > 12) gRatio = Math.max(0.55, 1 - (combinedShrink - 12) / 14);
-            else if (combinedShrink > 0.5) gRatio = 0.55 + (combinedShrink / 4) * 0.45;
-            else gRatio = Math.max(0.08, 0.35 + combinedShrink * 0.05);
-          } else if (len !== null) {
-            gRatio = gaussianProximity(len, 115, 6.5);
-          }
-          break;
-        }
-        case 'larger': {
-          if (len !== null && refLen !== null) {
-            const dLen = len - refLen; // positive = longer
-            const dWidth = width !== null && refWidth !== null ? width - refWidth : dLen * 0.4;
-            const combinedGrow = dLen * 0.7 + dWidth * 0.6;
-            if (combinedGrow >= 4 && combinedGrow <= 12) gRatio = 1.0;
-            else if (combinedGrow > 12) gRatio = Math.max(0.6, 1 - (combinedGrow - 12) / 14);
-            else if (combinedGrow > 0.5) gRatio = 0.55 + (combinedGrow / 4) * 0.45;
-            else gRatio = Math.max(0.08, 0.35 + combinedGrow * 0.05);
-          } else if (len !== null) {
-            gRatio = gaussianProximity(len, 127, 6.5);
-          }
-          break;
-        }
-        case 'more_palm_contact': {
-          if (height !== null && refHeight !== null) {
-            const dH = height - refHeight;
-            if (dH >= 1.5 && dH <= 6) gRatio = 1.0;
-            else if (dH > 6) gRatio = 0.8;
-            else if (dH > 0) gRatio = 0.62 + (dH / 1.5) * 0.38;
-            else gRatio = Math.max(0.1, 0.4 + dH * 0.09);
-          } else if (height !== null) {
-            gRatio = gaussianProximity(height, 41.5, 2.8);
-          }
-          break;
-        }
-        case 'less_palm_contact': {
-          if (height !== null && refHeight !== null) {
-            const dH = refHeight - height;
-            if (dH >= 1.5 && dH <= 6) gRatio = 1.0;
-            else if (dH > 6) gRatio = 0.85;
-            else if (dH > 0) gRatio = 0.62 + (dH / 1.5) * 0.38;
-            else gRatio = Math.max(0.1, 0.4 + dH * 0.09);
-          } else if (height !== null) {
-            gRatio = gaussianProximity(height, 36.5, 2.6);
-          }
-          break;
-        }
-        case 'longer_fingers': {
-          // Fingers hang off front -> needs noticeably longer length
-          if (len !== null && refLen !== null) {
-            const dLen = len - refLen;
-            if (dLen >= 3 && dLen <= 11) gRatio = 1.0;
-            else if (dLen > 11) gRatio = 0.72;
-            else if (dLen > 0.5) gRatio = 0.6 + (dLen / 3) * 0.4;
-            else gRatio = Math.max(0.08, 0.35 + dLen * 0.06);
-          } else if (len !== null) {
-            gRatio = gaussianProximity(len, 127.5, 6);
-          }
-          break;
-        }
-        case 'more_finger_room': {
-          // Fingers feel cramped -> needs slightly wider grip width or gently longer body
-          if (width !== null && refWidth !== null) {
-            const dW = width - refWidth;
-            const dL = len !== null && refLen !== null ? len - refLen : 0;
-            const roomGain = dW * 0.75 + Math.max(0, dL) * 0.3;
-            if (roomGain >= 1.8 && roomGain <= 7) gRatio = 1.0;
-            else if (roomGain > 7) gRatio = 0.72;
-            else if (roomGain > 0.2) gRatio = 0.58 + (roomGain / 1.8) * 0.42;
-            else gRatio = Math.max(0.1, 0.36 + roomGain * 0.08);
-          } else if (width !== null) {
-            gRatio = gaussianProximity(width, 65.5, 2.8);
-          }
-          break;
-        }
-        case 'side_button_issue': {
-          // Standard clean 5-button layout & slightly different grip width/profile helps reduce misclicks
-          const cleanButtons = matchesButtonPref(dev, 'standard_5');
-          if (refButtons !== null && refButtons >= 7) {
-            gRatio = cleanButtons ? 0.96 : 0.35;
-          } else {
-            gRatio = cleanButtons ? 0.86 : 0.45;
-            if (width !== null && refWidth !== null && Math.abs(width - refWidth) >= 1.2) {
-              gRatio = Math.min(1.0, gRatio + 0.12);
-            }
-          }
-          break;
-        }
-        case 'keep_similar': {
-          if (refLen !== null && len !== null) {
-            const lSim = gaussianProximity(len, refLen, 3.2);
-            const wSim =
-              refWidth !== null && width !== null ? gaussianProximity(width, refWidth, 2.2) : 0.75;
-            const hSim =
-              refHeight !== null && height !== null
-                ? gaussianProximity(height, refHeight, 1.8)
-                : 0.75;
-            gRatio = lSim * 0.45 + wSim * 0.3 + hSim * 0.25;
-            if (isSameAsRef) {
-              // User wants an *alternative* model with similar size
-              gRatio *= 0.45;
-            }
-          } else {
-            gRatio = 0.7;
-          }
-          break;
-        }
-      }
-
-      goalTotal += gRatio * perGoalWeight;
-    }
-
-    // Penalize exact same mouse when user explicitly asked to change something
-    if (isSameAsRef && !activeGoals.includes('keep_similar')) {
-      goalTotal *= 0.2;
-    }
-
-    fitEarned += goalTotal;
-  }
-
-  // =========================================================================
-  // PILLAR B: FEATURES & SPECIFICATIONS ALIGNMENT
-  // =========================================================================
-
-  // B1. Use Case Alignment (20 pts)
-  if (answers.useCase !== 'any') {
-    specMax += 20;
-    let ucPts = 0;
-
-    if (answers.useCase === 'fps_competitive') {
-      if (weight !== null) ucPts += 6 * gaussianProximity(weight, 47, 14);
-      if (matchesButtonPref(dev, 'standard_5')) ucPts += 3;
-      else if (buttonCount !== null && buttonCount >= 8) ucPts -= 3;
-
-      if (maxPoll >= 8000) ucPts += 4.5;
-      else if (maxPoll >= 4000) ucPts += 3.5;
-      else if (maxPoll >= 1000) ucPts += 1.5;
-
-      if (sensorTier === 'flagship') ucPts += 5.5;
-      else if (sensorTier === 'high_end') ucPts += 4.2;
-      else ucPts -= 8;
-
-      if (modes.includes('wireless') || (dev.maxPollingHzWireless ?? 0) > 0) {
-        ucPts += 1.5;
-      }
-    } else if (answers.useCase === 'mmo_work') {
-      if (buttonCount !== null && buttonCount >= 8) ucPts += 15;
-      else if (buttonCount !== null && buttonCount >= 6) ucPts += 12.5;
-      else ucPts += 3;
-
-      if (modes.includes('bluetooth') || dev.supportsBluetooth) ucPts += 2.5;
-      if (longBattery) ucPts += 2.5;
-    } else if (answers.useCase === 'office_portable') {
-      if (modes.includes('bluetooth') || dev.supportsBluetooth) ucPts += 9.5;
-      if (shellKind.isSolid) ucPts += 4;
-      if (longBattery) ucPts += 4;
-      if (len !== null) ucPts += 2.5 * gaussianProximity(len, 116, 8);
-    } else if (answers.useCase === 'all_round') {
-      if (yr !== null && yr >= maxYear - 2) ucPts += 5.5;
-      if (weight !== null) ucPts += 6 * gaussianProximity(weight, 56, 15);
-      if (longBattery) ucPts += 4;
-      if (sensorTier === 'flagship') ucPts += 4.5;
-      else if (sensorTier === 'high_end') ucPts += 3.8;
-    }
-
-    const clampedUc = Math.max(0, Math.min(20, ucPts));
-    specEarned += clampedUc;
-    if (clampedUc >= 13.5) {
-      reasons.push({ key: 'use_case_fit', weight: clampedUc + 2 });
-    }
-  }
-
-  // B2. Sensor Performance Tier (18 pts)
-  if (answers.performanceTier === 'flagship') {
-    specMax += 18;
-    if (sensorTier === 'flagship') {
-      specEarned += 13.5;
-      reasons.push({ key: 'flagship_sensor', weight: 21 });
-    } else if (sensorTier === 'high_end') {
-      specEarned += 7.5;
-    } else {
-      specEarned += 1;
-    }
-    if (maxPoll >= 8000) {
-      specEarned += 2.5;
-      reasons.push({ key: 'flagship_polling', weight: 15 });
-    } else if (maxPoll >= 4000) {
-      specEarned += 1.5;
-    }
-    if (dongle8k) {
-      specEarned += 2;
-    }
-  } else if (answers.performanceTier === 'high_end') {
-    specMax += 16;
-    if (sensorTier === 'flagship') {
-      specEarned += 16;
-      reasons.push({ key: 'flagship_sensor', weight: 17 });
-    } else if (sensorTier === 'high_end') {
-      specEarned += 14.5;
-    } else {
-      specEarned += 4;
-    }
-  }
-
-  // B3. Connectivity & Battery (14 pts)
-  if (answers.connectivity !== 'any') {
-    specMax += 14;
-    if (matchesConnectivityPref(dev, answers.connectivity)) {
-      specEarned += 14;
-      reasons.push({
-        key: answers.connectivity === 'wireless_long_battery' ? 'long_battery' : 'connectivity_fit',
-        weight: 15,
-      });
-    } else if (answers.connectivity === 'wireless_long_battery' && modes.includes('wireless')) {
-      specEarned += 6.5;
-    } else {
-      specEarned += 2;
-    }
-  }
-
-  // B4. Polling Rate & 8K Dongle Included Priority (14 pts)
-  if (answers.minPolling !== 'any') {
-    specMax += 14;
-    const reqHz = Number(answers.minPolling);
-    if (maxPoll >= reqHz) {
-      if (answers.minPolling === '8000') {
-        specEarned += dongle8k ? 14 : 11.2;
+      let score = 0.5;
+      if (answers.weight === 'ultralight') {
+        score = scoreBoundsContinuous(weight, 25, 45, 7.5);
+      } else if (answers.weight === 'light') {
+        score = scoreBoundsContinuous(weight, 46, 58, 7.5);
+      } else if (answers.weight === 'medium') {
+        score = scoreBoundsContinuous(weight, 59, 75, 9.0);
       } else {
-        specEarned += 14;
+        score = scoreBoundsContinuous(weight, 76, 130, 11.0);
       }
-      reasons.push({ key: 'flagship_polling', weight: 15 });
-    } else if (answers.minPolling === '8000' && maxPoll >= 4000) {
-      specEarned += 7.5;
-    } else if (maxPoll >= 1000) {
-      specEarned += 3;
-    }
-  }
-
-  // B5. Switch Type (10 pts)
-  if (answers.switchType !== 'any') {
-    specMax += 10;
-    if (matchesSwitchPref(dev, answers.switchType)) {
-      specEarned += 10;
-      reasons.push({ key: 'switch_fit', weight: 13 });
+      fitEarned += wWeight * score;
     } else {
-      specEarned += 2.5;
+      fitEarned += wWeight * 0.4;
     }
   }
 
-  // B6. Button Count (12 pts)
-  if (answers.buttonPref !== 'any') {
-    specMax += 12;
-    if (matchesButtonPref(dev, answers.buttonPref)) {
-      specEarned += 12;
-      reasons.push({ key: 'button_fit', weight: 14 });
+  // A5. Hand Width -> Candidate dimensionsMm.width (Q11 — Deep)
+  if (answers.handWidth !== 'any') {
+    const hwWeight = 16;
+    fitMax += hwWeight;
+    if (width !== null) {
+      let score = 0.5;
+      if (answers.handWidth === 'narrow') {
+        score = scoreBoundsContinuous(width, 54, 61.8, 2.8);
+      } else if (answers.handWidth === 'medium') {
+        score = scoreBoundsContinuous(width, 62.0, 65.5, 2.6);
+      } else {
+        score = scoreBoundsContinuous(width, 65.6, 74.0, 3.0);
+      }
+      fitEarned += hwWeight * score;
     } else {
-      specEarned += 2;
+      fitEarned += hwWeight * 0.4;
     }
   }
 
-  // B7. Shell Material & Design (10 pts — Deep)
-  if (answers.shell !== 'any') {
-    specMax += 10;
-    if (matchesShellPref(dev, answers.shell)) {
-      specEarned += 10;
-      reasons.push({ key: 'shell_fit', weight: 12 });
+  // A6. Palm Contact Preference -> Candidate dimensionsMm.height (Q12 — Deep, skipped if refMouse selected)
+  if (!referenceDevice && answers.palmContact !== 'any') {
+    const pcWeight = 15;
+    fitMax += pcWeight;
+    if (height !== null) {
+      let score = 0.5;
+      if (answers.palmContact === 'full') {
+        score = scoreBoundsContinuous(height, 40.0, 45.0, 2.5);
+      } else if (answers.palmContact === 'balanced') {
+        score = scoreBoundsContinuous(height, 37.5, 39.9, 2.1);
+      } else {
+        score = scoreBoundsContinuous(height, 31.0, 37.4, 2.5);
+      }
+      fitEarned += pcWeight * score;
     } else {
-      specEarned += 2.5;
+      fitEarned += pcWeight * 0.4;
     }
   }
 
-  // B8. Surface Coating (10 pts — Deep)
-  if (answers.coatingPref !== 'any') {
-    specMax += 10;
-    const coatingKind = classifyCoatingKind(dev);
-    if (coatingKind === answers.coatingPref) {
-      specEarned += 10;
-      reasons.push({ key: 'coating_fit', weight: 12 });
-    } else if (coatingKind === null) {
-      specEarned += 5;
+  // =========================================================================
+  // PILLAR B: USE CASE, CONNECTIVITY, BUTTONS, CHARGING & POLLING
+  // =========================================================================
+
+  // B1. Use Case (Q3)
+  if (answers.useCase !== 'any') {
+    const ucWeight = 16;
+    specMax += ucWeight;
+    let score = 0.5;
+    if (answers.useCase === 'fps_tps') {
+      let pts = 0;
+      pts += sensorTier === 'flagship' ? 0.44 : sensorTier === 'high_end' ? 0.34 : 0.1;
+      pts += weight !== null ? 0.34 * scoreBoundsContinuous(weight, 25, 62, 12) : 0.17;
+      pts += maxPoll >= 4000 ? 0.22 : maxPoll >= 1000 ? 0.14 : 0.05;
+      score = clamp01(pts);
+    } else if (answers.useCase === 'mmo_moba') {
+      let pts = 0;
+      pts += isMultiButtonMouse(dev) ? 0.55 : btnCount === 5 ? 0.25 : 0.12;
+      pts += sensorTier !== 'entry' ? 0.25 : 0.15;
+      pts += isLongBatteryDevice(dev) || conn.wired ? 0.2 : 0.12;
+      score = clamp01(pts);
+    } else if (answers.useCase === 'all_round') {
+      let pts = 0;
+      pts += sensorTier === 'flagship' ? 0.4 : sensorTier === 'high_end' ? 0.38 : 0.2;
+      pts += weight !== null ? 0.32 * scoreBoundsContinuous(weight, 44, 72, 14) : 0.2;
+      pts += conn.wireless24g ? 0.28 : 0.16;
+      score = clamp01(pts);
+    } else if (answers.useCase === 'work_portable') {
+      let pts = 0;
+      pts += conn.bluetooth ? 0.45 : conn.wireless24g ? 0.24 : 0.08;
+      pts += isLongBatteryDevice(dev) ? 0.3 : 0.15;
+      const shell = classifyShellKind(dev);
+      pts += shell.isSolid ? 0.25 : 0.12;
+      score = clamp01(pts);
+    }
+    specEarned += ucWeight * score;
+  }
+
+  // B2. Connectivity Requirements (Q6 — Multi-select soft-weighted with strong priority)
+  if (answers.connectivityModes.length > 0) {
+    const wants24g = answers.connectivityModes.includes('wireless_24g');
+    const wantsBt = answers.connectivityModes.includes('bluetooth');
+    const wantsWired = answers.connectivityModes.includes('wired');
+
+    const cWeight = 24;
+    specMax += cWeight;
+
+    let reqs = 0;
+    let met = 0;
+    if (wants24g) {
+      reqs += 1;
+      if (conn.wireless24g) met += 1;
+    }
+    if (wantsBt) {
+      reqs += 1;
+      if (conn.bluetooth) met += 1;
+    }
+    if (wantsWired) {
+      reqs += 1;
+      if (conn.wired) met += 1;
+    }
+
+    const ratio = reqs > 0 ? met / reqs : 1;
+    // Penalize missed requirements noticeably without hard-eliminating great shape matches
+    const shaped = ratio === 1 ? 1.0 : ratio >= 0.5 ? 0.34 : 0.06;
+    specEarned += cWeight * shaped;
+  }
+
+  // B3. Side Buttons (Q9 — Normal)
+  if (answers.sideButtons !== 'any') {
+    const sbWeight = 16;
+    specMax += sbWeight;
+    if (answers.sideButtons === 'three_plus') {
+      if (isMultiButtonMouse(dev)) {
+        specEarned += sbWeight;
+      } else if (btnCount !== null && btnCount === 5) {
+        specEarned += sbWeight * 0.24;
+      } else {
+        specEarned += sbWeight * 0.15;
+      }
+    } else if (answers.sideButtons === 'two') {
+      if (btnCount !== null) {
+        if (btnCount >= 5 && btnCount <= 6) specEarned += sbWeight;
+        else if (btnCount >= 7 && btnCount <= 8) specEarned += sbWeight * 0.65;
+        else specEarned += sbWeight * 0.25;
+      } else {
+        specEarned += isMultiButtonMouse(dev) ? sbWeight * 0.55 : sbWeight * 0.85;
+      }
     } else {
-      specEarned += 2.2;
+      // none
+      if (!isMultiButtonMouse(dev) && (btnCount === null || btnCount <= 5)) {
+        specEarned += sbWeight;
+      } else if (btnCount !== null && btnCount === 6) {
+        specEarned += sbWeight * 0.68;
+      } else {
+        specEarned += sbWeight * 0.32;
+      }
     }
   }
 
-  // B9. App Full Control Support (10 pts — Extra)
-  if (answers.supportPref === 'full_hid_only') {
-    specMax += 10;
-    if (matchesSupportPref(dev, 'full_hid_only')) {
-      specEarned += 10;
-      reasons.push({ key: 'full_hid_support', weight: 13 });
+  // B4. Charging Preference (Q10 — Normal, skipped when wired-only)
+  const isWiredOnly =
+    answers.connectivityModes.length === 1 && answers.connectivityModes[0] === 'wired';
+  if (!isWiredOnly && answers.charging !== 'any') {
+    const chWeight = 13;
+    specMax += chWeight;
+    if (answers.charging === 'long_battery') {
+      const hrs = finitePos(dev.officialMaxHours1000Hz);
+      const mah = finitePos(dev.batteryCapacityMah);
+      if (hrs !== null) {
+        specEarned += chWeight * clamp01((hrs - 25) / 65);
+      } else if (mah !== null) {
+        specEarned += chWeight * clamp01((mah - 180) / 300);
+      } else {
+        specEarned += chWeight * 0.4;
+      }
+    } else {
+      // lightweight_over_battery
+      if (weight !== null) {
+        specEarned += chWeight * scoreBoundsContinuous(weight, 25, 52, 11);
+      } else {
+        specEarned += chWeight * 0.5;
+      }
     }
   }
 
-  // Combine Hand-Fit Pillar (58%) & Feature/Spec Pillar (42%)
+  // B5. Polling Rate (Q13 — Deep)
+  if (answers.polling !== 'any') {
+    const pWeight = 15;
+    specMax += pWeight;
+    if (answers.polling === '8000') {
+      if (maxPoll >= 8000 && hasIncluded8kDongle(dev)) {
+        specEarned += pWeight;
+      } else if (maxPoll >= 8000) {
+        specEarned += pWeight * 0.78;
+      } else if (maxPoll >= 4000) {
+        specEarned += pWeight * 0.45;
+      } else {
+        specEarned += pWeight * 0.16;
+      }
+    } else if (answers.polling === '4000') {
+      if (maxPoll >= 4000) specEarned += pWeight;
+      else if (maxPoll >= 2000) specEarned += pWeight * 0.6;
+      else specEarned += pWeight * 0.22;
+    } else {
+      // 1000Hz is enough
+      specEarned += maxPoll >= 1000 ? pWeight : pWeight * 0.5;
+    }
+  }
+
+  // Combine Hand/Ergonomic Fit (60%) & Functional/Spec Fit (40%)
   const hasFit = fitMax > 0;
   const hasSpec = specMax > 0;
   const fitRatio = hasFit ? clamp01(fitEarned / fitMax) : 0;
@@ -1297,14 +1001,14 @@ function scoreDevice(
 
   let combinedRatio = 0;
   if (hasFit && hasSpec) {
-    combinedRatio = fitRatio * 0.58 + specRatio * 0.42;
+    combinedRatio = fitRatio * 0.6 + specRatio * 0.4;
   } else if (hasFit) {
     combinedRatio = fitRatio;
   } else if (hasSpec) {
     combinedRatio = specRatio;
   }
 
-  // Quality & data completeness tie-breaker (ordering precision + subtle realism)
+  // Hardware quality & catalog completeness tie-breaker
   let tieBreakQuality = 0;
   if (sensorTier === 'flagship') tieBreakQuality += 4.2;
   else if (sensorTier === 'high_end') tieBreakQuality += 2.8;
@@ -1312,14 +1016,14 @@ function scoreDevice(
 
   if (yr !== null) {
     const age = Math.max(0, maxYear - yr);
-    if (age === 0) tieBreakQuality += 3.2;
-    else if (age === 1) tieBreakQuality += 2.6;
-    else if (age === 2) tieBreakQuality += 1.6;
-    else if (age === 3) tieBreakQuality += 0.8;
+    if (age === 0) tieBreakQuality += 3.0;
+    else if (age === 1) tieBreakQuality += 2.4;
+    else if (age === 2) tieBreakQuality += 1.5;
+    else if (age === 3) tieBreakQuality += 0.7;
   }
 
-  if (maxPoll >= 8000) tieBreakQuality += 1.4;
-  else if (maxPoll >= 4000) tieBreakQuality += 0.9;
+  if (maxPoll >= 8000) tieBreakQuality += 1.2;
+  else if (maxPoll >= 4000) tieBreakQuality += 0.8;
 
   tieBreakQuality +=
     (dev.imageUrl ? 0.9 : 0) +
@@ -1327,28 +1031,15 @@ function scoreDevice(
     (dev.weightGrams ? 0.5 : 0) +
     (dev.sensor ? 0.3 : 0);
 
-  // Calibrated match percentage: gentle power curve avoids clumping everyone at 99%
   let displayScore: number | null = null;
   if (answeredCount >= 2 && (hasFit || hasSpec)) {
     const cap = getScoreCapByAnsweredCount(answeredCount);
     const shaped = Math.pow(combinedRatio, 1.08);
-    const relaxationPenalty = relaxedCount * 6;
-    const rawPct = Math.round(shaped * cap) - relaxationPenalty;
+    const rawPct = Math.round(shaped * cap);
     displayScore = Math.max(18, Math.min(cap, rawPct));
   }
 
-  const seenReasons = new Set<MatchReasonTagKey>();
-  const reasonKeys = reasons
-    .sort((a, b) => b.weight - a.weight)
-    .filter((r) => {
-      if (seenReasons.has(r.key)) return false;
-      seenReasons.add(r.key);
-      return true;
-    })
-    .slice(0, 4)
-    .map((r) => r.key);
-
-  const rawScore = combinedRatio * 100 + tieBreakQuality * 0.72;
+  const rawScore = combinedRatio * 100 + tieBreakQuality * 0.68;
 
   return {
     device: dev,
@@ -1356,16 +1047,15 @@ function scoreDevice(
     rawScore,
     fitRatio,
     specRatio,
-    reasonKeys,
     sizeKey,
     sensorTier,
   };
 }
 
 /**
- * Evaluates all catalog devices against Finder answers using soft continuous distance scoring,
- * two-pillar (Hand Fit + Spec Alignment) balance, graceful relaxation for strict operational
- * constraints only, gentle brand diversity, and clean rank separation (no flat 99% spam).
+ * Evaluates all catalog devices using continuous soft scoring, excluding the user's
+ * current reference mouse itself (when switching), with light brand diversity and
+ * natural rank separation.
  */
 export function evaluateFinderMatches(
   devices: FinderDeviceItem[],
@@ -1376,8 +1066,6 @@ export function evaluateFinderMatches(
   if (devices.length === 0) {
     return {
       candidates: [],
-      strictMatchCount: 0,
-      relaxedConstraints: [],
       answeredCount,
     };
   }
@@ -1393,28 +1081,13 @@ export function evaluateFinderMatches(
     ? devices.find((d) => d.id === answers.referenceMouseId) ?? null
     : null;
 
-  const relaxedSet = new Set<RelaxedConstraintKey>();
-  const relaxedOrder: RelaxedConstraintKey[] = [];
+  const candidatePool =
+    referenceDevice && devices.length > 1
+      ? devices.filter((d) => d.id !== referenceDevice.id)
+      : devices;
 
-  let matchedPool = filterByHardConstraints(devices, answers, relaxedSet);
-  const strictMatchCount = matchedPool.length;
-
-  if (matchedPool.length === 0) {
-    for (const key of HARD_RELAXATION_ORDER) {
-      if (!hasHardConstraintConfigured(answers, key)) continue;
-      relaxedSet.add(key);
-      relaxedOrder.push(key);
-      matchedPool = filterByHardConstraints(devices, answers, relaxedSet);
-      if (matchedPool.length > 0) break;
-    }
-    if (matchedPool.length === 0) {
-      matchedPool = devices;
-    }
-  }
-
-  const relaxedCount = relaxedOrder.length;
-  const scored = matchedPool.map((dev) =>
-    scoreDevice(dev, answers, referenceDevice, maxYear, answeredCount, relaxedCount)
+  const scored = candidatePool.map((dev) =>
+    scoreDevice(dev, answers, referenceDevice, maxYear, answeredCount)
   );
   scored.sort(
     (a, b) =>
@@ -1423,7 +1096,7 @@ export function evaluateFinderMatches(
       a.device.displayName.localeCompare(b.device.displayName)
   );
 
-  // Light brand diversity re-ordering among closely scored top picks
+  // Light brand diversity among closely scored top picks
   const remaining = [...scored];
   const diversified: ScoredCandidate[] = [];
   const recentBrands: string[] = [];
@@ -1440,9 +1113,9 @@ export function evaluateFinderMatches(
       let penalty = 0;
       const n = recentBrands.length;
       if (n >= 1 && recentBrands[n - 1] === bKey) {
-        penalty += 3.0;
+        penalty += 2.8;
       } else if (n >= 2 && recentBrands[n - 2] === bKey) {
-        penalty += 1.2;
+        penalty += 1.1;
       }
       const eff = cand.rawScore - penalty;
       if (eff > bestEff) {
@@ -1456,7 +1129,7 @@ export function evaluateFinderMatches(
     recentBrands.push(picked.device.brand.trim().toLowerCase());
   }
 
-  // Gentle rank separation so top picks never display an artificial wall of identical % scores
+  // Gentle rank separation so top candidates never form a flat wall of identical %
   if (answeredCount >= 2 && diversified.length > 1) {
     let prevScore = diversified[0].score;
     for (let i = 1; i < Math.min(diversified.length, 16); i += 1) {
@@ -1473,22 +1146,27 @@ export function evaluateFinderMatches(
 
   return {
     candidates: diversified,
-    strictMatchCount,
-    relaxedConstraints: relaxedOrder,
     answeredCount,
   };
 }
 
+function formatRoundedDelta(val: number): string {
+  const abs = Math.abs(val);
+  if (abs >= 2) return String(Math.round(abs));
+  return String(Number(abs.toFixed(1)));
+}
+
 /**
- * Generates a natural, user-centric 1-sentence recommendation explanation grounded in real
- * hardware specs, reference-mouse deltas, and the user's grip/movement answers.
+ * Generates a natural positive recommendation sentence PLUS a dynamic 1-sentence
+ * trade-off note ONLY when an explicit user preference or Q2 axis is genuinely unmet
+ * by the candidate's real hardware specifications.
  */
-export function buildRecommendationSentence(
+export function buildRecommendationCopy(
   candidate: ScoredCandidate,
   answers: FinderAnswers,
   referenceDevice: FinderDeviceItem | null,
   lang: 'ja' | 'en'
-): string {
+): RecommendationCopy {
   const dev = candidate.device;
   const len = finitePos(dev.dimensionsMm?.length);
   const width = finitePos(dev.dimensionsMm?.width);
@@ -1496,11 +1174,14 @@ export function buildRecommendationSentence(
   const weight = finitePos(dev.weightGrams);
   const canonicalShape = normalizeCanonicalShape(dev.shape);
   const isLhd = isLeftHandedErgoDevice(dev);
+  const conn = getConnectivityFlags(dev);
+  const maxPoll = getMaxPolling(dev);
+  const btnCount = finitePos(dev.buttonCount);
 
   const shapeLabelJa = isLhd
-    ? '左手用エルゴ'
+    ? '左手用非対称'
     : canonicalShape === 'ergonomic'
-      ? 'エルゴノミクス'
+      ? '右手用非対称'
       : canonicalShape === 'fingertip'
         ? 'つまみ持ち特化'
         : '左右対称';
@@ -1508,7 +1189,7 @@ export function buildRecommendationSentence(
   const shapeLabelEn = isLhd
     ? 'left-handed ergonomic'
     : canonicalShape === 'ergonomic'
-      ? 'ergonomic'
+      ? 'right-handed ergonomic'
       : canonicalShape === 'fingertip'
         ? 'fingertip-focused'
         : 'symmetrical';
@@ -1517,208 +1198,465 @@ export function buildRecommendationSentence(
     palm: 'かぶせ持ち',
     claw: 'つかみ持ち',
     fingertip: 'つまみ持ち',
-    hybrid: 'ハイブリッド持ち',
   };
 
   const gripLabelEn: Record<Exclude<GripStyle, 'any'>, string> = {
     palm: 'palm grip',
     claw: 'claw grip',
     fingertip: 'fingertip grip',
-    hybrid: 'hybrid grip',
   };
 
-  // 1. Reference-mouse relative comparison lead-in (highest priority when available)
+  // ---------------- 1. POSITIVE RECOMMENDATION SENTENCE ----------------
+  let positive = '';
+
   if (referenceDevice && referenceDevice.id !== dev.id) {
+    const adj = answers.referenceAdjust;
     const refLen = finitePos(referenceDevice.dimensionsMm?.length);
+    const refWidth = finitePos(referenceDevice.dimensionsMm?.width);
     const refHeight = finitePos(referenceDevice.dimensionsMm?.height);
     const refWeight = finitePos(referenceDevice.weightGrams);
-    const refWidth = finitePos(referenceDevice.dimensionsMm?.width);
 
-    const diffPartsJa: string[] = [];
-    const diffPartsEn: string[] = [];
+    const posPartsJa: string[] = [];
+    const posPartsEn: string[] = [];
 
     if (len !== null && refLen !== null) {
-      const dLen = Math.round(len - refLen);
-      if (dLen <= -2) {
-        diffPartsJa.push(`全長が約 ${Math.abs(dLen)}mm 短く`);
-        diffPartsEn.push(`about ${Math.abs(dLen)} mm shorter`);
-      } else if (dLen >= 2) {
-        diffPartsJa.push(`全長が約 ${dLen}mm 長く`);
-        diffPartsEn.push(`about ${dLen} mm longer`);
+      const dLen = len - refLen;
+      if (adj.length === 'shorter' && dLen <= -1.2) {
+        posPartsJa.push(`全長が約 ${formatRoundedDelta(dLen)}mm 短く`);
+        posPartsEn.push(`about ${formatRoundedDelta(dLen)} mm shorter`);
+      } else if (adj.length === 'longer' && dLen >= 1.2) {
+        posPartsJa.push(`全長が約 ${formatRoundedDelta(dLen)}mm 長く`);
+        posPartsEn.push(`about ${formatRoundedDelta(dLen)} mm longer`);
       }
     }
 
     if (weight !== null && refWeight !== null) {
-      const dW = Math.round(weight - refWeight);
-      if (dW <= -3) {
-        diffPartsJa.push(`約 ${Math.abs(dW)}g 軽い`);
-        diffPartsEn.push(`about ${Math.abs(dW)}g lighter`);
-      } else if (dW >= 4 && answers.referenceChanges.includes('heavier_stable')) {
-        diffPartsJa.push(`約 ${dW}g どっしりした`);
-        diffPartsEn.push(`about ${dW}g heavier for stability`);
+      const dW = weight - refWeight;
+      if (adj.weight === 'lighter' && dW <= -2) {
+        posPartsJa.push(`約 ${formatRoundedDelta(dW)}g 軽い`);
+        posPartsEn.push(`about ${formatRoundedDelta(dW)}g lighter`);
+      } else if (adj.weight === 'heavier' && dW >= 2) {
+        posPartsJa.push(`約 ${formatRoundedDelta(dW)}g 重めで安定した`);
+        posPartsEn.push(`about ${formatRoundedDelta(dW)}g heavier for stability`);
       }
     }
 
-    if (
-      height !== null &&
-      refHeight !== null &&
-      (answers.referenceChanges.includes('more_palm_contact') ||
-        answers.referenceChanges.includes('less_palm_contact'))
-    ) {
-      const dH = Number((height - refHeight).toFixed(1));
-      if (dH >= 1 && answers.referenceChanges.includes('more_palm_contact')) {
-        diffPartsJa.push(`高さが ${dH}mm あり手のひらに当たりやすい`);
-        diffPartsEn.push(`${dH} mm taller for fuller palm contact`);
-      } else if (dH <= -1 && answers.referenceChanges.includes('less_palm_contact')) {
-        diffPartsJa.push(`高さが ${Math.abs(dH)}mm 低く手のひらが干渉しにくい`);
-        diffPartsEn.push(`${Math.abs(dH)} mm lower for freer palm clearance`);
+    if (width !== null && refWidth !== null) {
+      const dWidth = width - refWidth;
+      if (adj.width === 'narrower' && dWidth <= -0.8) {
+        posPartsJa.push(`横幅が約 ${formatRoundedDelta(dWidth)}mm 細い`);
+        posPartsEn.push(`about ${formatRoundedDelta(dWidth)} mm narrower`);
+      } else if (adj.width === 'wider' && dWidth >= 0.8) {
+        posPartsJa.push(`横幅が約 ${formatRoundedDelta(dWidth)}mm 広い`);
+        posPartsEn.push(`about ${formatRoundedDelta(dWidth)} mm wider`);
       }
     }
 
-    if (
-      width !== null &&
-      refWidth !== null &&
-      answers.referenceChanges.includes('more_finger_room') &&
-      width - refWidth >= 1
-    ) {
-      const dWidth = Number((width - refWidth).toFixed(1));
-      diffPartsJa.push(`幅に ${dWidth}mm 余裕がある`);
-      diffPartsEn.push(`${dWidth} mm wider for extra finger room`);
+    if (height !== null && refHeight !== null) {
+      const dH = height - refHeight;
+      if (adj.palmContact === 'more' && dH >= 0.8) {
+        posPartsJa.push(`高さが約 ${formatRoundedDelta(dH)}mm あり手のひらに当たりやすい`);
+        posPartsEn.push(`about ${formatRoundedDelta(dH)} mm taller for fuller palm contact`);
+      } else if (adj.palmContact === 'less' && dH <= -0.8) {
+        posPartsJa.push(`高さが約 ${formatRoundedDelta(dH)}mm 低く手のひらが干渉しにくい`);
+        posPartsEn.push(`about ${formatRoundedDelta(dH)} mm lower for freer palm clearance`);
+      }
     }
 
-    if (answers.referenceChanges.includes('keep_similar') && len !== null) {
+    if (posPartsJa.length > 0) {
       if (lang === 'ja') {
-        const wtText = weight !== null ? `${weight}g の` : '';
-        return `今のマウスに近いサイズ感（全長 ${len}mm）のまま、${wtText}${shapeLabelJa}モデルへ自然に乗り換えられます。`;
+        const joined = posPartsJa.slice(0, 2).join('、').replace(/く、/g, 'く');
+        positive = `今のマウスより${joined}${shapeLabelJa}モデルです。`;
+      } else {
+        positive = `About ${posPartsEn.slice(0, 2).join(' and ').replace(/^about /i, '')} than your current mouse in a ${shapeLabelEn} shape.`;
       }
-      const wtText = weight !== null ? `${weight}g ` : '';
-      return `Keeps a familiar ${len} mm footprint close to your current mouse while offering a ${wtText}${shapeLabelEn} feel.`;
-    }
-
-    if (diffPartsJa.length > 0) {
-      const selectedDiffJa = diffPartsJa.slice(0, 2).join('');
-      const selectedDiffEn = diffPartsEn.slice(0, 2).join(' and ');
-
+    } else if (!hasAnyReferenceAdjustment(adj)) {
       if (lang === 'ja') {
-        const ending =
-          answers.grip !== 'any'
-            ? `${gripLabelJa[answers.grip]}に合います。`
-            : answers.liftFrequency === 'high'
-              ? '持ち上げ動作も軽快にこなせます。'
-              : '今の不満を解消しやすい 1 台です。';
-        return `今のマウスより${selectedDiffJa}${shapeLabelJa}モデルで、${ending}`;
+        const dimSummary =
+          len !== null && weight !== null
+            ? `（全長 ${len}mm・${weight}g）`
+            : len !== null
+              ? `（全長 ${len}mm）`
+              : '';
+        positive = `今のマウスに近いサイズ感${dimSummary}のまま自然に乗り換えやすい${shapeLabelJa}モデルです。`;
+      } else {
+        const dimSummary =
+          len !== null && weight !== null ? ` (${len} mm, ${weight}g)` : '';
+        positive = `Keeps a familiar feel close to your current mouse${dimSummary} in a ${shapeLabelEn} shape.`;
+      }
+    }
+  }
+
+  if (!positive) {
+    if (lang === 'ja') {
+      const leadParts: string[] = [];
+      if (answers.leftHanded) {
+        leadParts.push(
+          isLhd ? '左手専用エルゴ形状の' : '左手で操作しやすい左右対称の'
+        );
+      } else if (len !== null && answers.handSize !== 'any') {
+        const handLabel =
+          answers.handSize === 'small'
+            ? '小さめの手'
+            : answers.handSize === 'large'
+              ? '大きめの手'
+              : '普通サイズの手';
+        leadParts.push(`${handLabel}に収まりやすい全長 ${len}mm の${shapeLabelJa}`);
+      } else {
+        leadParts.push(
+          weight !== null ? `${weight}g の${shapeLabelJa}` : `${shapeLabelJa}`
+        );
       }
 
-      const endingEn =
+      const tailParts: string[] = [];
+      if (answers.grip !== 'any') {
+        tailParts.push(`${gripLabelJa[answers.grip]}になじみやすく`);
+      }
+      if (answers.useCase === 'fps_tps') {
+        tailParts.push(
+          weight !== null
+            ? `${weight}g の軽快さで素早いエイム操作に向いています`
+            : '素早い操作を重視するゲームに向いています'
+        );
+      } else if (answers.useCase === 'mmo_moba') {
+        tailParts.push('多ボタン操作や長時間のプレイに合わせやすい構成です');
+      } else if (answers.useCase === 'work_portable') {
+        tailParts.push('仕事や持ち運びにも取り回しやすいモデルです');
+      } else if (weight !== null) {
+        tailParts.push(`${weight}g の扱いやすいバランスで幅広く使えます`);
+      } else {
+        tailParts.push('クセが少なく幅広い用途に合わせやすい 1 台です');
+      }
+
+      const rawLead = leadParts.join('');
+      const cleanLead = rawLead.endsWith('の') ? rawLead.slice(0, -1) : rawLead;
+      positive = `${cleanLead}モデルで、${tailParts.join('、')}。`.replace(/。。$/, '。');
+    } else {
+      const enSpecs: string[] = [];
+      if (weight !== null) enSpecs.push(`${weight}g`);
+      if (len !== null) enSpecs.push(`${len} mm`);
+      const specPrefix = enSpecs.length > 0 ? `${enSpecs.join(', ')} ` : '';
+      const gripPhrase =
         answers.grip !== 'any'
-          ? `well suited for ${gripLabelEn[answers.grip]}.`
-          : answers.liftFrequency === 'high'
-            ? 'effortless to lift and reposition.'
-            : 'directly addressing what you want to improve.';
-      return `It is ${selectedDiffEn} than your current mouse in a ${shapeLabelEn} shape, ${endingEn}`;
+          ? `for ${gripLabelEn[answers.grip]}`
+          : 'with balanced ergonomics';
+
+      if (answers.leftHanded) {
+        positive = isLhd
+          ? `A ${specPrefix}left-handed ergonomic mouse tailored ${gripPhrase}.`
+          : `A ${specPrefix}symmetrical mouse comfortable for left-hand use ${gripPhrase}.`;
+      } else if (answers.useCase === 'fps_tps') {
+        positive = `A ${specPrefix}${shapeLabelEn} model ${gripPhrase}, built for fast, responsive FPS/TPS control.`;
+      } else if (answers.useCase === 'mmo_moba') {
+        positive = `A ${specPrefix}${shapeLabelEn} model ${gripPhrase} suited for MMO/MOBA and multi-action play.`;
+      } else if (answers.useCase === 'work_portable') {
+        positive = `A ${specPrefix}${shapeLabelEn} mouse ${gripPhrase} that transitions smoothly between work and travel.`;
+      } else {
+        positive = `A well-balanced ${specPrefix}${shapeLabelEn} model ${gripPhrase} for everyday and gaming use.`;
+      }
     }
   }
 
-  // 2. General natural 1-sentence reason grounded in handedness, grip, movement, and specs
-  if (lang === 'ja') {
-    const leadParts: string[] = [];
+  // ---------------- 2. DYNAMIC DATA-DRIVEN TRADE-OFF CAVEAT ----------------
+  // Only emits a caveat when an explicit user request or Q2 axis is genuinely unmet.
+  const caveats: Array<{ priority: number; ja: string; en: string }> = [];
 
-    if (answers.handedness === 'left') {
-      leadParts.push(
-        isLhd ? '左手専用エルゴ形状の' : '左手でも違和感なく握れる左右対称の'
-      );
-    } else if (len !== null && answers.handSize !== 'any') {
-      const handLabel =
-        answers.handSize === 'small'
-          ? '小さめの手'
-          : answers.handSize === 'large'
-            ? '大きめの手'
-            : '標準サイズの手';
-      leadParts.push(`${handLabel}に収まりやすい全長 ${len}mm の${shapeLabelJa}`);
-    } else {
-      leadParts.push(
-        weight !== null ? `${weight}g の${shapeLabelJa}` : `${shapeLabelJa}の`
-      );
+  // Connectivity unmet
+  if (answers.connectivityModes.includes('bluetooth') && !conn.bluetooth) {
+    caveats.push({
+      priority: 100,
+      ja: '一方、Bluetooth 接続には非対応です。',
+      en: 'Note: Bluetooth connectivity is not supported.',
+    });
+  }
+  if (answers.connectivityModes.includes('wireless_24g') && !conn.wireless24g) {
+    caveats.push({
+      priority: 98,
+      ja: '一方、2.4GHz 無線には非対応の有線モデルです。',
+      en: 'Note: This is a wired model without 2.4GHz wireless.',
+    });
+  }
+  if (answers.connectivityModes.includes('wired') && !conn.wired) {
+    caveats.push({
+      priority: 95,
+      ja: '一方、有線接続には対応していません。',
+      en: 'Note: Wired operation is not supported.',
+    });
+  }
+
+  // Left-handed / shape mismatch
+  if (answers.leftHanded && canonicalShape === 'ergonomic' && !isLhd) {
+    caveats.push({
+      priority: 96,
+      ja: '一方、右手向け非対称形状のため左手で使う際はフィット感にご注意ください。',
+      en: 'Note: This uses a right-handed contoured shape, which may feel awkward in the left hand.',
+    });
+  } else if (answers.leftHanded && answers.shape === 'ergonomic' && !isLhd) {
+    caveats.push({
+      priority: 82,
+      ja: '一方、左手専用非対称ではなく左右対称形状のモデルです。',
+      en: 'Note: This is a symmetrical shape rather than a dedicated left-handed ergonomic mold.',
+    });
+  } else if (!answers.leftHanded && answers.shape === 'symmetrical' && canonicalShape === 'ergonomic') {
+    caveats.push({
+      priority: 84,
+      ja: '一方、左右対称ではなく非対称形状のモデルです。',
+      en: 'Note: This features a contoured ergonomic shape rather than a symmetrical one.',
+    });
+  } else if (
+    !answers.leftHanded &&
+    answers.shape === 'ergonomic' &&
+    canonicalShape &&
+    canonicalShape !== 'ergonomic'
+  ) {
+    caveats.push({
+      priority: 84,
+      ja: '一方、非対称ではなく左右対称形状のモデルです。',
+      en: 'Note: This features a symmetrical shape rather than a right-handed ergonomic one.',
+    });
+  }
+
+  // Q2 Reference-delta unmet checks
+  if (referenceDevice && referenceDevice.id !== dev.id) {
+    const adj = answers.referenceAdjust;
+    const refLen = finitePos(referenceDevice.dimensionsMm?.length);
+    const refWidth = finitePos(referenceDevice.dimensionsMm?.width);
+    const refHeight = finitePos(referenceDevice.dimensionsMm?.height);
+    const refWeight = finitePos(referenceDevice.weightGrams);
+
+    if (adj.weight === 'lighter' && weight !== null && refWeight !== null) {
+      const dW = weight - refWeight;
+      if (dW >= 2) {
+        caveats.push({
+          priority: 88,
+          ja: `一方、重さは今のマウスより約 ${formatRoundedDelta(dW)}g 重めです。`,
+          en: `Note: It is about ${formatRoundedDelta(dW)}g heavier than your current mouse.`,
+        });
+      } else if (dW > -1) {
+        caveats.push({
+          priority: 72,
+          ja: '一方、重さは今のマウスとほぼ変わりません。',
+          en: 'Note: Its weight is nearly the same as your current mouse.',
+        });
+      }
+    } else if (adj.weight === 'heavier' && weight !== null && refWeight !== null) {
+      const dW = weight - refWeight;
+      if (dW <= -2) {
+        caveats.push({
+          priority: 86,
+          ja: `一方、重さは今のマウスより約 ${formatRoundedDelta(dW)}g 軽めです。`,
+          en: `Note: It is about ${formatRoundedDelta(dW)}g lighter than your current mouse.`,
+        });
+      }
     }
 
-    const tailParts: string[] = [];
-    if (answers.grip !== 'any') {
-      tailParts.push(`${gripLabelJa[answers.grip]}になじみやすく`);
-    }
-    if (answers.movementStyle === 'arm') {
-      tailParts.push('腕メインの大きな操作でも安定します');
-    } else if (answers.movementStyle === 'wrist') {
-      tailParts.push('手首中心の細かいエイムに合わせやすい 1 台です');
-    } else if (answers.movementStyle === 'fingertip_micro') {
-      tailParts.push('指先での細かな微調整がしやすいバランスです');
-    } else if (answers.liftFrequency === 'high' && weight !== null && weight <= 55) {
-      tailParts.push(`${weight}g と軽く頻繁な持ち上げでも負担になりにくいモデルです`);
-    } else if (answers.useCase === 'fps_competitive') {
-      tailParts.push(
-        weight !== null
-          ? `${weight}g の軽快な操作感で競技 FPS に向いています`
-          : '反応速度と操作のキレで競技 FPS に向いています'
-      );
-    } else if (answers.useCase === 'mmo_work') {
-      tailParts.push('多ボタン操作や作業用途でも扱いやすい構成です');
-    } else if (answers.useCase === 'office_portable') {
-      tailParts.push('普段使いや持ち運びにも取り回しやすいモデルです');
-    } else if (weight !== null) {
-      tailParts.push(`${weight}g の扱いやすい重量バランスが魅力です`);
-    } else {
-      tailParts.push('クセが少なく幅広いプレイスタイルに合わせやすい 1 台です');
+    if (adj.length === 'shorter' && len !== null && refLen !== null) {
+      const dLen = len - refLen;
+      if (dLen >= 1.5) {
+        caveats.push({
+          priority: 87,
+          ja: `一方、全長は今のマウスより約 ${formatRoundedDelta(dLen)}mm 長めです。`,
+          en: `Note: It is about ${formatRoundedDelta(dLen)} mm longer than your current mouse.`,
+        });
+      } else if (dLen > -0.8) {
+        caveats.push({
+          priority: 70,
+          ja: '一方、全長は今のマウスとほぼ同じサイズです。',
+          en: 'Note: Its length is nearly identical to your current mouse.',
+        });
+      }
+    } else if (adj.length === 'longer' && len !== null && refLen !== null) {
+      const dLen = len - refLen;
+      if (dLen <= -1.5) {
+        caveats.push({
+          priority: 87,
+          ja: `一方、全長は今のマウスより約 ${formatRoundedDelta(dLen)}mm 短めです。`,
+          en: `Note: It is about ${formatRoundedDelta(dLen)} mm shorter than your current mouse.`,
+        });
+      }
     }
 
-    const lead = leadParts.join('');
-    const connector = lead.endsWith('の') ? 'モデルで、' : 'モデルで、';
-    const cleanLead = lead.endsWith('の') ? lead.slice(0, -1) : lead;
-    const tail = tailParts.join('、');
-    return `${cleanLead}${connector}${tail}。`.replace(/。。$/, '。');
+    if (adj.width === 'narrower' && width !== null && refWidth !== null) {
+      const dWidth = width - refWidth;
+      if (dWidth >= 1.0) {
+        caveats.push({
+          priority: 85,
+          ja: `一方、横幅は今のマウスより約 ${formatRoundedDelta(dWidth)}mm 太めです。`,
+          en: `Note: Grip width is about ${formatRoundedDelta(dWidth)} mm wider than your current mouse.`,
+        });
+      }
+    } else if (adj.width === 'wider' && width !== null && refWidth !== null) {
+      const dWidth = width - refWidth;
+      if (dWidth <= -1.0) {
+        caveats.push({
+          priority: 85,
+          ja: `一方、横幅は今のマウスより約 ${formatRoundedDelta(dWidth)}mm 細めです。`,
+          en: `Note: Grip width is about ${formatRoundedDelta(dWidth)} mm narrower than your current mouse.`,
+        });
+      }
+    }
+
+    if (adj.palmContact === 'more' && height !== null && refHeight !== null) {
+      const dH = height - refHeight;
+      if (dH <= -0.8) {
+        caveats.push({
+          priority: 86,
+          ja: `一方、高さは今のマウスより約 ${formatRoundedDelta(dH)}mm 低く手のひらへの当たりは控えめです。`,
+          en: `Note: It sits about ${formatRoundedDelta(dH)} mm lower than your current mouse with lighter palm contact.`,
+        });
+      } else if (dH < 0.5) {
+        caveats.push({
+          priority: 68,
+          ja: '一方、高さは今のマウスとほぼ同等で手のひらの当たり具合は大きく変わりません。',
+          en: 'Note: Height and palm support are very similar to your current mouse.',
+        });
+      }
+    } else if (adj.palmContact === 'less' && height !== null && refHeight !== null) {
+      const dH = height - refHeight;
+      if (dH >= 0.8) {
+        caveats.push({
+          priority: 86,
+          ja: `一方、高さは今のマウスより約 ${formatRoundedDelta(dH)}mm 高く手のひらに当たりやすい形状です。`,
+          en: `Note: It sits about ${formatRoundedDelta(dH)} mm taller than your current mouse with more palm contact.`,
+        });
+      }
+    }
+
+    if (adj.sideButtons === 'better_more' && !isMultiButtonMouse(dev) && btnCount !== null && btnCount <= 5) {
+      caveats.push({
+        priority: 74,
+        ja: '一方、ボタン構成は標準的な 5 ボタン（サイド 2 個）です。',
+        en: 'Note: It uses a standard 5-button layout with 2 side buttons.',
+      });
+    }
   }
 
-  // English natural 1-sentence reason
-  const enSpecs: string[] = [];
-  if (weight !== null) enSpecs.push(`${weight}g`);
-  if (len !== null) enSpecs.push(`${len} mm`);
-  const specPrefix = enSpecs.length > 0 ? `${enSpecs.join(', ')} ` : '';
-
-  if (answers.handedness === 'left') {
-    const leftLead = isLhd
-      ? `A dedicated ${specPrefix}left-handed ergonomic mouse`
-      : `A ${specPrefix}symmetrical mouse comfortable in the left hand`;
-    const leftTail =
-      answers.grip !== 'any'
-        ? `that pairs naturally with ${gripLabelEn[answers.grip]}.`
-        : 'built for balanced everyday and gaming control.';
-    return `${leftLead} ${leftTail}`;
+  // Q8 Weight preference unmet (when Q8 was not skipped)
+  const skipWeightQ = Boolean(referenceDevice && answers.referenceAdjust.weight !== 'same');
+  if (!skipWeightQ && answers.weight !== 'any' && weight !== null) {
+    if (answers.weight === 'ultralight' && weight > 48) {
+      caveats.push({
+        priority: 78,
+        ja: `一方、重量は ${weight}g と超軽量帯（〜45g）よりやや重めです。`,
+        en: `Note: At ${weight}g, it is slightly heavier than the ultralight (≤45g) bracket.`,
+      });
+    } else if (answers.weight === 'light' && weight > 62) {
+      caveats.push({
+        priority: 76,
+        ja: `一方、重量は ${weight}g と軽量帯（46〜58g）よりやや重めです。`,
+        en: `Note: At ${weight}g, it sits slightly above the 46–58g lightweight bracket.`,
+      });
+    } else if (answers.weight === 'heavy' && weight < 71) {
+      caveats.push({
+        priority: 76,
+        ja: `一方、重量は ${weight}g とご希望より軽めの仕上がりです。`,
+        en: `Note: At ${weight}g, it is lighter than the heavier 76g+ range you asked for.`,
+      });
+    }
   }
 
-  const gripPhrase =
-    answers.grip !== 'any' ? `for ${gripLabelEn[answers.grip]}` : 'with balanced ergonomics';
-
-  if (answers.movementStyle === 'arm') {
-    return `A ${specPrefix}${shapeLabelEn} model ${gripPhrase} that stays steady during wide arm sweeps.`;
-  }
-  if (answers.movementStyle === 'wrist') {
-    return `A nimble ${specPrefix}${shapeLabelEn} model ${gripPhrase}, easy to control with wrist-driven aim.`;
-  }
-  if (answers.movementStyle === 'fingertip_micro') {
-    return `A ${specPrefix}${shapeLabelEn} shape ${gripPhrase} designed for agile fingertip micro-adjustments.`;
-  }
-  if (answers.liftFrequency === 'high' && weight !== null && weight <= 55) {
-    return `A lightweight ${specPrefix}${shapeLabelEn} mouse ${gripPhrase} that stays effortless to lift repeatedly.`;
-  }
-  if (answers.useCase === 'fps_competitive') {
-    return `A ${specPrefix}${shapeLabelEn} mouse ${gripPhrase}, tuned for fast, responsive competitive FPS play.`;
-  }
-  if (answers.useCase === 'mmo_work') {
-    return `A ${specPrefix}${shapeLabelEn} model ${gripPhrase} with practical controls for MMO and daily work.`;
-  }
-  if (answers.useCase === 'office_portable') {
-    return `A clean ${specPrefix}${shapeLabelEn} mouse ${gripPhrase} that transitions smoothly between work and travel.`;
+  // Q9 Side buttons unmet
+  if (answers.sideButtons === 'three_plus' && !isMultiButtonMouse(dev)) {
+    caveats.push({
+      priority: 89,
+      ja: '一方、多ボタン仕様ではなく標準的なサイドボタン構成です。',
+      en: 'Note: It has a standard side-button layout rather than 3+ extra side buttons.',
+    });
   }
 
-  return `A well-balanced ${specPrefix}${shapeLabelEn} model ${gripPhrase} that fits your preferences cleanly.`;
+  // Q10 Charging / Long battery unmet
+  const isWiredOnly =
+    answers.connectivityModes.length === 1 && answers.connectivityModes[0] === 'wired';
+  if (!isWiredOnly && answers.charging === 'long_battery' && !isLongBatteryDevice(dev)) {
+    const hrs = finitePos(dev.officialMaxHours1000Hz);
+    if (hrs !== null && hrs < 65) {
+      caveats.push({
+        priority: 75,
+        ja: `一方、公称バッテリー持ちは最大 ${hrs} 時間と標準的です。`,
+        en: `Note: Official battery life is rated around ${hrs}h rather than extra-long endurance.`,
+      });
+    }
+  }
+
+  // Q11 Hand Width unmet
+  if (answers.handWidth === 'narrow' && width !== null && width > 64.8) {
+    caveats.push({
+      priority: 73,
+      ja: `一方、全幅は ${width}mm とやや太めの握り心地です。`,
+      en: `Note: At ${width} mm wide, the grip feels slightly broader than narrow profiles.`,
+    });
+  } else if (answers.handWidth === 'wide' && width !== null && width < 61.5) {
+    caveats.push({
+      priority: 73,
+      ja: `一方、全幅は ${width}mm と細身の握り心地です。`,
+      en: `Note: At ${width} mm wide, the grip feels narrower than wide-hand profiles.`,
+    });
+  }
+
+  // Q12 Palm Contact unmet (when no reference mouse)
+  if (!referenceDevice && height !== null) {
+    if (answers.palmContact === 'full' && height < 38.0) {
+      caveats.push({
+        priority: 74,
+        ja: `一方、高さは ${height}mm と控えめで手のひらへの当たりは浅めです。`,
+        en: `Note: Its ${height} mm profile sits relatively low with lighter palm fill.`,
+      });
+    } else if (answers.palmContact === 'minimal' && height > 40.3) {
+      caveats.push({
+        priority: 74,
+        ja: `一方、高さは ${height}mm と高めで手のひらに当たりやすい形状です。`,
+        en: `Note: Its ${height} mm hump is taller and makes fuller palm contact.`,
+      });
+    }
+  }
+
+  // Q13 Polling Rate unmet
+  if (answers.polling === '8000') {
+    if (maxPoll > 0 && maxPoll < 8000) {
+      const pollLabel = maxPoll >= 1000 ? `${Math.round(maxPoll / 1000)}K` : `${maxPoll}Hz`;
+      caveats.push({
+        priority: 80,
+        ja: `一方、最大ポーリングレートは ${pollLabel} 対応です。`,
+        en: `Note: Maximum polling rate is ${pollLabel} rather than 8K.`,
+      });
+    } else if (maxPoll >= 8000 && explicitlyRequiresSeparate8kDongle(dev)) {
+      caveats.push({
+        priority: 71,
+        ja: '一方、8K 動作には専用ドングルが別売となります。',
+        en: 'Note: 8K wireless polling requires a separately sold dongle.',
+      });
+    }
+  } else if (answers.polling === '4000' && maxPoll > 0 && maxPoll < 4000) {
+    const pollLabel = maxPoll >= 1000 ? `${Math.round(maxPoll / 1000)}K` : `${maxPoll}Hz`;
+    caveats.push({
+      priority: 77,
+      ja: `一方、最大ポーリングレートは ${pollLabel} 対応です。`,
+      en: `Note: Maximum polling rate is ${pollLabel} rather than 4K+.`,
+    });
+  }
+
+  caveats.sort((a, b) => b.priority - a.priority);
+  const topCaveat = caveats[0] ? (lang === 'ja' ? caveats[0].ja : caveats[0].en) : null;
+
+  return {
+    positive,
+    caveat: topCaveat,
+  };
+}
+
+export function buildRecommendationSentence(
+  candidate: ScoredCandidate,
+  answers: FinderAnswers,
+  referenceDevice: FinderDeviceItem | null,
+  lang: 'ja' | 'en'
+): string {
+  const { positive, caveat } = buildRecommendationCopy(
+    candidate,
+    answers,
+    referenceDevice,
+    lang
+  );
+  return caveat ? `${positive} ${caveat}` : positive;
 }
 
 const SIZE_ORDER: ObjectiveSizeKey[] = ['xs', 's', 'm', 'l'];

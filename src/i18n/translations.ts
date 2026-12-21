@@ -1146,31 +1146,70 @@ export interface Translations {
       };
     };
     questions: {
+      referenceMouse: {
+        title: string;
+        searchPlaceholder: (total: number) => string;
+        skipBtn: string;
+        clearMouse: string;
+        noMatch: string;
+        selectedHint: string;
+      };
+      referenceAdjust: {
+        title: string;
+        subtitle: string;
+        weight: {
+          label: string;
+          lighter: string;
+          same: string;
+          heavier: string;
+        };
+        length: {
+          label: string;
+          shorter: string;
+          same: string;
+          longer: string;
+        };
+        width: {
+          label: string;
+          narrower: string;
+          same: string;
+          wider: string;
+        };
+        palmContact: {
+          label: string;
+          less: string;
+          same: string;
+          more: string;
+        };
+        sideButtons: {
+          label: string;
+          fewerMisclicks: string;
+          betterMore: string;
+          ok: string;
+        };
+      };
       useCase: {
         title: string;
-        fpsCompetitive: string;
+        fpsTps: string;
+        mmoMoba: string;
         allRound: string;
-        mmoWork: string;
-        officePortable: string;
-        any: string;
-      };
-      performanceTier: {
-        title: string;
-        flagship: string;
-        highEnd: string;
+        workPortable: string;
         any: string;
       };
       grip: {
         title: string;
+        palmShort: string;
+        clawShort: string;
+        fingertipShort: string;
         palm: string;
         claw: string;
         fingertip: string;
-        hybrid: string;
         any: string;
       };
       handSize: {
         title: string;
         measureHint: string;
+        rulerFallbackHint: string;
         tipLabel: string;
         wristLabel: string;
         small: string;
@@ -1178,30 +1217,22 @@ export interface Translations {
         large: string;
         any: string;
       };
-      movement: {
+      connectivity: {
         title: string;
-        styleLabel: string;
-        arm: string;
-        wrist: string;
-        fingertipMicro: string;
+        hint: string;
+        wireless24g: string;
+        bluetooth: string;
+        wired: string;
         any: string;
-        liftLabel: string;
-        liftHigh: string;
-        liftMedium: string;
-        liftLow: string;
-        liftAny: string;
       };
       shape: {
         title: string;
-        handednessLabel: string;
-        handRight: string;
-        handLeft: string;
-        handAny: string;
-        leftHint: string;
-        shapeLabel: string;
         symmetrical: string;
-        ergonomic: string;
+        ergonomicRight: string;
+        ergonomicLeft: string;
         any: string;
+        leftHandedCheckbox: string;
+        leftHint: string;
       };
       weight: {
         title: string;
@@ -1211,90 +1242,42 @@ export interface Translations {
         heavy: string;
         any: string;
       };
-      connectivity: {
+      sideButtons: {
         title: string;
-        wireless24g: string;
-        wirelessLongBattery: string;
-        bluetoothNeeded: string;
-        wiredOk: string;
+        none: string;
+        two: string;
+        threePlus: string;
         any: string;
       };
-      polling: {
+      charging: {
         title: string;
-        hz8000: string;
-        hz4000: string;
-        hz1000: string;
+        lightweightOverBattery: string;
+        longBattery: string;
         any: string;
       };
-      switchType: {
+      handWidth: {
         title: string;
-        optical: string;
-        mechanical: string;
-        any: string;
-      };
-      buttonPref: {
-        title: string;
-        standard5: string;
-        multi6plus: string;
-        any: string;
-      };
-      heightPref: {
-        title: string;
-        high: string;
-        medium: string;
-        low: string;
-        any: string;
-      };
-      widthPref: {
-        title: string;
+        measureHint: string;
+        measureSubHint: string;
         narrow: string;
         medium: string;
         wide: string;
         any: string;
       };
-      shell: {
+      palmContact: {
         title: string;
-        solid: string;
-        perforated: string;
-        magnesium: string;
+        full: string;
+        balanced: string;
+        minimal: string;
         any: string;
       };
-      coatingPref: {
+      polling: {
         title: string;
-        grippyMatte: string;
-        dryMatte: string;
-        glossy: string;
+        hint: string;
+        hz8000: string;
+        hz4000: string;
+        hz1000: string;
         any: string;
-      };
-      referenceChange: {
-        title: string;
-        mouseLabel: string;
-        searchPlaceholder: string;
-        clearMouse: string;
-        noMatch: string;
-        changesLabel: string;
-        options: {
-          lighter: string;
-          heavier_stable: string;
-          smaller: string;
-          larger: string;
-          more_palm_contact: string;
-          less_palm_contact: string;
-          longer_fingers: string;
-          more_finger_room: string;
-          side_button_issue: string;
-          keep_similar: string;
-        };
-      };
-      extra: {
-        title: string;
-        brandsLabel: string;
-        brandsSearchPlaceholder: string;
-        brandsClear: string;
-        sizeLabel: string;
-        supportLabel: string;
-        supportAll: string;
-        supportFullHidOnly: string;
       };
     };
     results: {
@@ -1309,45 +1292,6 @@ export interface Translations {
       viewSpecsBtn: string;
       addToCompareBtn: string;
       inCompareBadge: string;
-      relaxedBannerTitle: string;
-      relaxedBannerDesc: string;
-      relaxedConstraintLabels: {
-        brands: string;
-        supportPref: string;
-        coatingPref: string;
-        shell: string;
-        widthPref: string;
-        heightPref: string;
-        switchType: string;
-        minPolling: string;
-        sizeClasses: string;
-        buttonPref: string;
-        performanceTierFlagship: string;
-        weight: string;
-        connectivity: string;
-        performanceTier: string;
-        shape: string;
-      };
-      reasonTags: {
-        use_case_fit: string;
-        flagship_sensor: string;
-        grip_fit: string;
-        size_fit: string;
-        shape_fit: string;
-        weight_fit: string;
-        connectivity_fit: string;
-        flagship_polling: string;
-        switch_fit: string;
-        button_fit: string;
-        height_fit: string;
-        width_fit: string;
-        shell_fit: string;
-        coating_fit: string;
-        long_battery: string;
-        recent_model: string;
-        brand_match: string;
-        full_hid_support: string;
-      };
       actionMoreCandidates: string;
       actionEditConditions: string;
       actionRestart: string;
@@ -1403,6 +1347,15 @@ export interface Translations {
         eraAll: string;
         eraRecent: string;
         eraClassic: string;
+        shellLabel: string;
+        shellAll: string;
+        shellSolid: string;
+        shellPerforated: string;
+        shellMagnesium: string;
+        switchLabel: string;
+        switchAll: string;
+        switchOptical: string;
+        switchMechanical: string;
         clearFilters: string;
         filteredEmptyTitle: string;
         filteredEmptyAction: string;
@@ -2948,171 +2901,157 @@ export const translations: Record<Language, Translations> = {
         modes: {
           quick: {
             title: '最速',
-            desc: '簡単な質問ですぐに見つける',
-            countLabel: '全 6 問',
+            desc: '今のマウスや基本条件からすぐに見つける',
+            countLabel: '5〜6 問',
           },
           normal: {
             title: 'ノーマル',
-            desc: '重要な質問に絞りより合うモデルを見つける',
-            countLabel: '全 12 問',
+            desc: '形・重さ・ボタン・充電まで含めてしっかり探す',
+            countLabel: '最大 10 問',
           },
           deep: {
             title: 'Deep',
-            desc: '自分に合うモデルを徹底的に見つける',
-            countLabel: '全 17 問',
+            desc: '手の横幅や手のひらの当たりまで細かく診断する',
+            countLabel: '最大 12 問',
           },
         },
       },
       questions: {
-        useCase: {
-          title: '主な使用目的',
-          fpsCompetitive: '競技 FPS ガチ勢',
-          allRound: 'オールラウンド・カジュアルゲーム',
-          mmoWork: 'MMO・作業（多ボタン重視）',
-          officePortable: '仕事・持ち運び（Bluetooth 兼用）',
-          any: 'こだわらない',
+        referenceMouse: {
+          title: '今使っている、または以前使ったことがあるマウスはありますか？',
+          searchPlaceholder: (total) =>
+            total > 0
+              ? `全 ${total} 機種からモデル名・メーカー名で検索...`
+              : 'モデル名・メーカー名で検索...',
+          skipBtn: '分からない／初めて買う（スキップして進む）',
+          clearMouse: '選び直す',
+          noMatch: '該当するモデルが見つかりません',
+          selectedHint: 'このモデルを基準に、変えたいポイントを比べます',
         },
-        performanceTier: {
-          title: 'センサー性能クラス',
-          flagship: '最上位フラッグシップ',
-          highEnd: '実用十分なハイエンド',
-          any: 'コスパ・定番モデルも含める',
+        referenceAdjust: {
+          title: '今のマウスと比べて、変えたいところはありますか？',
+          subtitle: '変えたい項目だけ選んでください（初期値はすべて「このまま」です）',
+          weight: {
+            label: '重さ',
+            lighter: '軽くしたい',
+            same: 'このまま',
+            heavier: '重くしたい',
+          },
+          length: {
+            label: '長さ（全長）',
+            shorter: '短くしたい',
+            same: 'このまま',
+            longer: '長くしたい',
+          },
+          width: {
+            label: '横幅（握りの太さ）',
+            narrower: '細くしたい',
+            same: 'このまま',
+            wider: '太くしたい',
+          },
+          palmContact: {
+            label: '手のひらの当たり',
+            less: '控えめにしたい',
+            same: 'このまま',
+            more: 'もっと当てたい',
+          },
+          sideButtons: {
+            label: 'サイドボタン',
+            fewerMisclicks: '誤爆を減らしたい',
+            betterMore: '押しやすく・増やしたい',
+            ok: '問題ない',
+          },
+        },
+        useCase: {
+          title: '主な使い方',
+          fpsTps: 'FPS・TPS など素早い操作を重視するゲーム',
+          mmoMoba: 'MMO・MOBA などボタンを多く使うゲーム',
+          allRound: 'いろいろなゲームを幅広く遊ぶ',
+          workPortable: '仕事・ブラウジング・持ち運びも兼用',
+          any: 'こだわらない',
         },
         grip: {
-          title: '持ち方',
-          palm: 'かぶせ持ち',
-          claw: 'つかみ持ち',
-          fingertip: 'つまみ持ち',
-          hybrid: 'ハイブリッド（状況で使い分け）',
-          any: 'わからない',
+          title: '普段の持ち方に近いものは？',
+          palmShort: 'かぶせ持ち',
+          clawShort: 'つかみ持ち',
+          fingertipShort: 'つまみ持ち',
+          palm: 'かぶせ持ち（手のひらと指を広く乗せる）',
+          claw: 'つかみ持ち（手のひらの付け根を後ろに当て、指を曲げる）',
+          fingertip: 'つまみ持ち（手のひらを浮かせて指先で挟む）',
+          any: '状況で使い分ける / わからない',
         },
         handSize: {
-          title: '手の大きさ',
+          title: '手の大きさ（長さ）',
           measureHint: '測り方：中指の先〜手首の最初のしわまで',
+          rulerFallbackHint: '定規がなければスマホ縦約 15cm・一万円札横 16cm を目安に',
           tipLabel: '中指の先',
           wristLabel: '手首の最初のしわ',
-          small: '小さめ（S）：17.4cm 以下',
-          medium: '普通（M）：17.5〜18.9cm',
-          large: '大きめ（L）：19.0cm 以上',
+          small: '小さめ（S：17.5cm 未満）',
+          medium: '普通（M：17.5cm 以上 19.0cm 未満）',
+          large: '大きめ（L：19.0cm 以上）',
           any: 'わからない',
         },
-        movement: {
-          title: '動かし方・持ち上げ頻度',
-          styleLabel: '主な動かし方',
-          arm: '腕メインで大きく動かす',
-          wrist: '手首メインで細かく動かす',
-          fingertipMicro: '指先メインで微調整する',
-          any: 'わからない',
-          liftLabel: 'マウスを持ち上げる頻度（任意）',
-          liftHigh: '多い',
-          liftMedium: '普通',
-          liftLow: '少ない',
-          liftAny: 'わからない',
+        connectivity: {
+          title: '外せない接続条件',
+          hint: '複数選択可（2.4GHz 無線と有線はどちらか一方のみ選択できます）',
+          wireless24g: '2.4GHz 無線で使いたい',
+          bluetooth: 'Bluetooth でも使いたい',
+          wired: '有線でもよい / 有線がいい',
+          any: 'こだわらない',
         },
         shape: {
-          title: '利き手と本体の形',
-          handednessLabel: '利き手',
-          handRight: '右手',
-          handLeft: '左手',
-          handAny: 'どちらでも',
-          leftHint: '左右対称モデルや左手用エルゴを優先して提案します',
-          shapeLabel: '本体の形の好み',
+          title: 'マウスの形の好み',
           symmetrical: '左右対称',
-          ergonomic: 'エルゴノミクス（非対称）',
-          any: 'こだわらない',
+          ergonomicRight: '右手になじむ非対称',
+          ergonomicLeft: '左手になじむ非対称',
+          any: 'どちらでも',
+          leftHandedCheckbox: '左手でマウスを操作する',
+          leftHint: '左右対称モデルや左手向け非対称モデルを優先して提案します',
         },
         weight: {
           title: '好みの重さ',
-          ultralight: '超軽量（〜45g）',
-          light: '軽量（46〜58g）',
-          medium: '標準（59〜75g）',
-          heavy: 'しっかり（76g〜）',
+          ultralight: 'とにかく軽く素早く動かしたい（〜45g 目安）',
+          light: '軽めで疲れにくい方がいい（46〜58g 目安）',
+          medium: 'ほどよい標準の重さ（59〜75g 目安）',
+          heavy: '重めで安定感がほしい（76g〜 目安）',
           any: 'こだわらない',
         },
-        connectivity: {
-          title: '接続方式・バッテリー重視度',
-          wireless24g: '2.4GHz 無線（軽さ・低遅延重視）',
-          wirelessLongBattery: '2.4GHz 無線（バッテリー持ち重視）',
-          bluetoothNeeded: 'Bluetooth 必須',
-          wiredOk: '有線（充電不要）',
+        sideButtons: {
+          title: 'サイドボタンはいくつ必要ですか？',
+          none: '使わない／なくてもよい',
+          two: '2 個あれば十分',
+          threePlus: '3 個以上・多ボタンがほしい',
+          any: 'こだわらない',
+        },
+        charging: {
+          title: '充電についての希望',
+          lightweightOverBattery: 'バッテリー持ちより軽さを優先したい',
+          longBattery: 'できるだけ充電の回数を減らしたい',
+          any: 'どちらでもよい',
+        },
+        handWidth: {
+          title: '手の横幅',
+          measureHint: '測り方：親指を除いた指の付け根付近の横幅',
+          measureSubHint: '手を軽く閉じて、人差し指〜小指の付け根の横幅を目安にしてください',
+          narrow: '細め',
+          medium: '普通',
+          wide: '広め',
+          any: 'わからない',
+        },
+        palmContact: {
+          title: '手のひらの当たり方の好み',
+          full: '手のひらにしっかり当たる安心感',
+          balanced: 'ほどよく支えてくれるバランス型',
+          minimal: '手のひらに余裕があり指先で動かしやすい',
           any: 'こだわらない',
         },
         polling: {
-          title: 'ポーリングレート・8K ドングル同梱優先',
-          hz8000: '8000Hz（8K ドングル同梱優先）',
-          hz4000: '4000Hz 以上',
-          hz1000: '1000Hz で十分',
+          title: '反応の速さ（ポーリングレート）',
+          hint: '数値が高いほど PC への入力間隔が短くなりますが、電池消費と PC 負荷も増えます',
+          hz8000: '8K 対応＋専用ドングル同梱を優先',
+          hz4000: '4K 以上に対応していればよい',
+          hz1000: '標準 1K で十分',
           any: 'こだわらない',
-        },
-        switchType: {
-          title: 'スイッチ種別',
-          optical: '光学スイッチ（高耐久・低遅延）',
-          mechanical: 'メカニカルスイッチ（軽快なクリック感）',
-          any: 'こだわらない',
-        },
-        buttonPref: {
-          title: 'ボタン数',
-          standard5: '標準（5 ボタン）',
-          multi6plus: '多ボタン（6 ボタン以上）',
-          any: 'こだわらない',
-        },
-        heightPref: {
-          title: 'マウスの高さ・手のひらフィット感',
-          high: '高め（40mm 以上・手のひらをしっかり支える）',
-          medium: '標準（37.5〜39.9mm・バランス型）',
-          low: '低め（37.5mm 未満・指先で動かしやすい）',
-          any: 'こだわらない',
-        },
-        widthPref: {
-          title: '全幅・握りの太さ',
-          narrow: '細身（62mm 未満）',
-          medium: '標準（62〜65.5mm）',
-          wide: 'ワイド（65.5mm 超）',
-          any: 'こだわらない',
-        },
-        shell: {
-          title: 'シェル構造・素材',
-          solid: '穴なしソリッド',
-          perforated: '穴あき軽量',
-          magnesium: 'マグネシウム・カーボン',
-          any: 'こだわらない',
-        },
-        coatingPref: {
-          title: '表面コーティングの好み',
-          grippyMatte: 'しっとりマット（グリップ重視）',
-          dryMatte: 'サラサラドライ（さらっとした手触り）',
-          glossy: 'グロス（光沢）',
-          any: 'こだわらない',
-        },
-        referenceChange: {
-          title: '今使っているマウスからどう変えたい？（任意・複数選択可）',
-          mouseLabel: '今のマウス・気になる基準モデル（任意）',
-          searchPlaceholder: 'モデル名・メーカー名で検索...',
-          clearMouse: '基準を外す',
-          noMatch: '該当するモデルが見つかりません',
-          changesLabel: '気になっている点・変えたい方向（複数選択可）',
-          options: {
-            lighter: 'もっと軽くしたい',
-            heavier_stable: 'もっと重さ・安定感がほしい',
-            smaller: 'もっと小さくしたい',
-            larger: 'もっと大きくしたい',
-            more_palm_contact: '手のひらにもっと当たってほしい',
-            less_palm_contact: '手のひらにあまり当たらない方がいい',
-            longer_fingers: '指が余る・もう少し長さがほしい',
-            more_finger_room: '指が窮屈・もう少し余裕がほしい',
-            side_button_issue: 'サイドボタンを誤爆しやすい／押しにくい',
-            keep_similar: '特に不満はない・近いサイズ感のまま別モデルを探したい',
-          },
-        },
-        extra: {
-          title: 'こだわり条件（任意）',
-          brandsLabel: 'メーカー指定',
-          brandsSearchPlaceholder: 'メーカー名で絞り込み...',
-          brandsClear: 'クリア',
-          sizeLabel: '本体サイズクラス',
-          supportLabel: 'MOUSE DECK 対応方式',
-          supportAll: 'すべて',
-          supportFullHidOnly: 'アプリでフル設定できる機種のみ',
         },
       },
       results: {
@@ -3127,45 +3066,6 @@ export const translations: Record<Language, Translations> = {
         viewSpecsBtn: '詳細スペックを見る',
         addToCompareBtn: '比較に追加',
         inCompareBadge: '比較中',
-        relaxedBannerTitle: '厳密一致が 0 件だったため、一部条件を自動で緩和しました',
-        relaxedBannerDesc: '優先度の低い条件から順に緩めて、最も希望に近い代替モデルを提案しています。',
-        relaxedConstraintLabels: {
-          brands: 'メーカー指定',
-          supportPref: '対応方式',
-          coatingPref: 'コーティング',
-          shell: 'シェル構造',
-          widthPref: '全幅',
-          heightPref: '高さ',
-          switchType: 'スイッチ種別',
-          minPolling: 'ポーリングレート',
-          sizeClasses: 'サイズクラス',
-          buttonPref: 'ボタン数',
-          performanceTierFlagship: 'センサー性能（ハイエンドへ緩和）',
-          weight: '重量帯',
-          connectivity: '接続方式',
-          performanceTier: 'センサー性能',
-          shape: '形状',
-        },
-        reasonTags: {
-          use_case_fit: '使用目的に最適',
-          flagship_sensor: 'フラッグシップセンサー',
-          grip_fit: '持ち方に好適',
-          size_fit: 'サイズ感が一致',
-          shape_fit: '希望の形状',
-          weight_fit: '希望の重量帯',
-          connectivity_fit: '接続条件に一致',
-          flagship_polling: '高ポーリング対応',
-          switch_fit: '希望のスイッチ',
-          button_fit: '希望のボタン数',
-          height_fit: '希望の高さバランス',
-          width_fit: '希望のグリップ幅',
-          shell_fit: '希望のシェル仕様',
-          coating_fit: '希望のコーティング',
-          long_battery: 'ロングバッテリー',
-          recent_model: '最新世代モデル',
-          brand_match: '指定メーカー',
-          full_hid_support: 'アプリでフル設定対応',
-        },
         actionMoreCandidates: 'ほかの候補を探す',
         actionEditConditions: '条件を変更する',
         actionRestart: '再診断する',
@@ -3222,8 +3122,17 @@ export const translations: Record<Language, Translations> = {
           eraAll: 'すべて',
           eraRecent: '2025–2026 新作',
           eraClassic: '定番・〜2024',
+          shellLabel: '外観・素材',
+          shellAll: 'すべて',
+          shellSolid: '穴なし',
+          shellPerforated: '穴あき',
+          shellMagnesium: '金属・カーボン',
+          switchLabel: 'スイッチ',
+          switchAll: 'すべて',
+          switchOptical: '光学',
+          switchMechanical: 'メカニカル',
           clearFilters: '絞込解除',
-          filteredEmptyTitle: 'このメーカー・発売世代の絞り込みに一致する候補がありません',
+          filteredEmptyTitle: 'この絞り込み条件に一致する候補がありません',
           filteredEmptyAction: '絞り込みを解除して全候補を表示',
         },
       },
@@ -4846,171 +4755,157 @@ export const translations: Record<Language, Translations> = {
         modes: {
           quick: {
             title: 'Quick',
-            desc: 'Find great matches fast with essential questions',
-            countLabel: '6 questions',
+            desc: 'Find great upgrades fast from your current mouse and essentials',
+            countLabel: '5–6 questions',
           },
           normal: {
             title: 'Normal',
-            desc: 'Focus on key specs to narrow down a closer fit',
-            countLabel: '12 questions',
+            desc: 'Dial in shape, weight, buttons, and charging preferences',
+            countLabel: 'Up to 10 questions',
           },
           deep: {
             title: 'Deep',
-            desc: 'Dial in every detail to find your exact match',
-            countLabel: '17 questions',
+            desc: 'Fine-tune down to hand width, palm contact, and polling rate',
+            countLabel: 'Up to 12 questions',
           },
         },
       },
       questions: {
-        useCase: {
-          title: 'Primary Use Case',
-          fpsCompetitive: 'Competitive FPS',
-          allRound: 'All-Round & Casual Gaming',
-          mmoWork: 'MMO & Work (Multi-Button)',
-          officePortable: 'Office & Portable (Bluetooth)',
-          any: 'Any',
-        },
-        performanceTier: {
-          title: 'Sensor Performance Tier',
-          flagship: 'Top Flagship',
-          highEnd: 'High-End Balance',
-          any: 'Include Value & Classics',
-        },
-        grip: {
-          title: 'Grip Style',
-          palm: 'Palm Grip',
-          claw: 'Claw Grip',
-          fingertip: 'Fingertip Grip',
-          hybrid: 'Hybrid Grip',
-          any: 'Not Sure',
-        },
-        handSize: {
-          title: 'Hand Size',
-          measureHint: 'Measure from tip of middle finger to first wrist crease',
-          tipLabel: 'Tip of middle finger',
-          wristLabel: 'First wrist crease',
-          small: 'Small (S): ≤ 17.4 cm',
-          medium: 'Medium (M): 17.5–18.9 cm',
-          large: 'Large (L): ≥ 19.0 cm',
-          any: 'Not Sure',
-        },
-        movement: {
-          title: 'Aim Style & Lifting',
-          styleLabel: 'Primary Movement',
-          arm: 'Arm-focused (wide sweeps)',
-          wrist: 'Wrist-focused (compact control)',
-          fingertipMicro: 'Fingertip-focused (micro-aim)',
-          any: 'Not Sure',
-          liftLabel: 'How Often You Lift the Mouse (Optional)',
-          liftHigh: 'Frequent',
-          liftMedium: 'Moderate',
-          liftLow: 'Rare',
-          liftAny: 'Not Sure',
-        },
-        shape: {
-          title: 'Handedness & Shape',
-          handednessLabel: 'Dominant Hand',
-          handRight: 'Right',
-          handLeft: 'Left',
-          handAny: 'Either',
-          leftHint: 'Prioritizes symmetrical & left-handed ergonomic models',
-          shapeLabel: 'Shape Preference',
-          symmetrical: 'Symmetrical',
-          ergonomic: 'Ergonomic (Contoured)',
-          any: 'Any',
-        },
-        weight: {
-          title: 'Weight Preference',
-          ultralight: 'Ultralight (≤ 45g)',
-          light: 'Light (46–58g)',
-          medium: 'Medium (59–75g)',
-          heavy: 'Solid (76g+)',
-          any: 'Any',
-        },
-        connectivity: {
-          title: 'Connectivity & Battery Priority',
-          wireless24g: '2.4GHz Wireless (Low Latency)',
-          wirelessLongBattery: '2.4GHz Wireless (Long Battery)',
-          bluetoothNeeded: 'Bluetooth Required',
-          wiredOk: 'Wired',
-          any: 'Any',
-        },
-        polling: {
-          title: 'Polling Rate & 8K Dongle Priority',
-          hz8000: '8000Hz (8K Dongle Included)',
-          hz4000: '4000Hz+',
-          hz1000: '1000Hz Is Enough',
-          any: 'Any',
-        },
-        switchType: {
-          title: 'Switch Type',
-          optical: 'Optical Switch',
-          mechanical: 'Mechanical Switch',
-          any: 'Any',
-        },
-        buttonPref: {
-          title: 'Button Count',
-          standard5: 'Standard (5 Buttons)',
-          multi6plus: 'Multi-Button (6+ Buttons)',
-          any: 'Any',
-        },
-        heightPref: {
-          title: 'Mouse Height & Palm Support',
-          high: 'High (≥ 40 mm · Full palm fill)',
-          medium: 'Medium (37.5–39.9 mm · Balanced)',
-          low: 'Low (< 37.5 mm · Nimble finger control)',
-          any: 'Any',
-        },
-        widthPref: {
-          title: 'Grip Width',
-          narrow: 'Narrow (< 62 mm)',
-          medium: 'Standard (62–65.5 mm)',
-          wide: 'Wide (> 65.5 mm)',
-          any: 'Any',
-        },
-        shell: {
-          title: 'Shell Structure & Material',
-          solid: 'Solid Shell',
-          perforated: 'Perforated Lightweight',
-          magnesium: 'Magnesium / Carbon',
-          any: 'Any',
-        },
-        coatingPref: {
-          title: 'Surface Coating Preference',
-          grippyMatte: 'Grippy Matte (Smooth / Tactile)',
-          dryMatte: 'Dry Matte (Textured / Chalky)',
-          glossy: 'Glossy',
-          any: 'Any',
-        },
-        referenceChange: {
-          title: 'What Would You Change From Your Current Mouse? (Optional · Multi-Select)',
-          mouseLabel: 'Current or Reference Mouse (Optional)',
-          searchPlaceholder: 'Search by brand or model...',
-          clearMouse: 'Clear',
+        referenceMouse: {
+          title: 'Is there a mouse you use now or have used before?',
+          searchPlaceholder: (total) =>
+            total > 0
+              ? `Search all ${total} models by brand or name...`
+              : 'Search by brand or model...',
+          skipBtn: 'Not sure / First gaming mouse (Skip)',
+          clearMouse: 'Change',
           noMatch: 'No matching models found',
-          changesLabel: 'What to Improve (Select Any)',
-          options: {
-            lighter: 'Make it lighter',
-            heavier_stable: 'Want more weight & stability',
-            smaller: 'Make it smaller',
-            larger: 'Make it larger',
-            more_palm_contact: 'More palm contact & support',
-            less_palm_contact: 'Less palm contact / more clearance',
-            longer_fingers: 'Fingers hang off · want more length',
-            more_finger_room: 'Fingers feel cramped · want more room',
-            side_button_issue: 'Side buttons feel awkward or misclick',
-            keep_similar: 'No major issues · find a similar-sized alternative',
+          selectedHint: 'We will compare your next step against this model',
+        },
+        referenceAdjust: {
+          title: 'Compared to your current mouse, what would you like to change?',
+          subtitle: 'Only adjust what you want to change — everything defaults to Keep same.',
+          weight: {
+            label: 'Weight',
+            lighter: 'Lighter',
+            same: 'Keep same',
+            heavier: 'Heavier',
+          },
+          length: {
+            label: 'Length',
+            shorter: 'Shorter',
+            same: 'Keep same',
+            longer: 'Longer',
+          },
+          width: {
+            label: 'Grip Width',
+            narrower: 'Narrower',
+            same: 'Keep same',
+            wider: 'Wider',
+          },
+          palmContact: {
+            label: 'Palm Contact',
+            less: 'Less contact',
+            same: 'Keep same',
+            more: 'More contact',
+          },
+          sideButtons: {
+            label: 'Side Buttons',
+            fewerMisclicks: 'Fewer misclicks',
+            betterMore: 'Easier / more buttons',
+            ok: 'No issue',
           },
         },
-        extra: {
-          title: 'Additional Preferences (Optional)',
-          brandsLabel: 'Preferred Brands',
-          brandsSearchPlaceholder: 'Filter brands...',
-          brandsClear: 'Clear',
-          sizeLabel: 'Objective Size Class',
-          supportLabel: 'MOUSE DECK Support Mode',
-          supportAll: 'All Models',
-          supportFullHidOnly: 'Full App Control Only',
+        useCase: {
+          title: 'Primary Use Case',
+          fpsTps: 'FPS / TPS & fast-paced competitive games',
+          mmoMoba: 'MMO / MOBA & multi-button games',
+          allRound: 'All-round gaming across genres',
+          workPortable: 'Work, browsing & portable use',
+          any: 'No preference',
+        },
+        grip: {
+          title: 'Which grip feels closest to yours?',
+          palmShort: 'Palm Grip',
+          clawShort: 'Claw Grip',
+          fingertipShort: 'Fingertip Grip',
+          palm: 'Palm grip (rest full palm and fingers on the mouse)',
+          claw: 'Claw grip (back of palm touches rear, fingers arched)',
+          fingertip: 'Fingertip grip (palm lifted, control with fingertips)',
+          any: 'Switches by situation / Not sure',
+        },
+        handSize: {
+          title: 'Hand Size (Length)',
+          measureHint: 'Measure from tip of middle finger to first wrist crease',
+          rulerFallbackHint: 'No ruler? A typical smartphone is ~15 cm tall and a banknote is ~16 cm long',
+          tipLabel: 'Tip of middle finger',
+          wristLabel: 'First wrist crease',
+          small: 'Small (S: under 17.5 cm)',
+          medium: 'Medium (M: 17.5 cm to under 19.0 cm)',
+          large: 'Large (L: 19.0 cm and above)',
+          any: 'Not sure',
+        },
+        connectivity: {
+          title: 'Must-Have Connectivity',
+          hint: 'Multi-select (2.4GHz wireless and wired are mutually exclusive)',
+          wireless24g: '2.4GHz low-latency wireless',
+          bluetooth: 'Also supports Bluetooth',
+          wired: 'Wired / Wired is fine',
+          any: 'No preference',
+        },
+        shape: {
+          title: 'Mouse Shape Preference',
+          symmetrical: 'Symmetrical',
+          ergonomicRight: 'Right-handed ergonomic',
+          ergonomicLeft: 'Left-handed ergonomic',
+          any: 'Either',
+          leftHandedCheckbox: 'I operate the mouse with my left hand',
+          leftHint: 'Prioritizes symmetrical and left-handed ergonomic models',
+        },
+        weight: {
+          title: 'Preferred Weight',
+          ultralight: 'Ultralight for fastest flicks (≤ 45g)',
+          light: 'Light & low-fatigue (46–58g)',
+          medium: 'Balanced standard weight (59–75g)',
+          heavy: 'Heavier for steady control (76g+)',
+          any: 'No preference',
+        },
+        sideButtons: {
+          title: 'How many side buttons do you need?',
+          none: 'None / Not needed',
+          two: '2 side buttons are enough',
+          threePlus: '3+ / multi-button layout',
+          any: 'No preference',
+        },
+        charging: {
+          title: 'Charging & Battery Preference',
+          lightweightOverBattery: 'Prioritize lighter weight over battery life',
+          longBattery: 'Minimize how often I need to recharge',
+          any: 'Either is fine',
+        },
+        handWidth: {
+          title: 'Hand Width',
+          measureHint: 'Measure across the knuckle line (excluding the thumb)',
+          measureSubHint: 'Keep fingers gently together and gauge width from index to pinky knuckle',
+          narrow: 'Narrow',
+          medium: 'Average',
+          wide: 'Wide',
+          any: 'Not sure',
+        },
+        palmContact: {
+          title: 'Palm Contact Preference',
+          full: 'Full, reassuring palm support',
+          balanced: 'Moderate, balanced palm support',
+          minimal: 'Extra palm clearance for agile finger control',
+          any: 'No preference',
+        },
+        polling: {
+          title: 'Responsiveness (Polling Rate)',
+          hint: 'Higher rates shorten input intervals to your PC, but also increase battery drain and CPU load',
+          hz8000: '8K capable + 8K dongle included',
+          hz4000: '4K or higher is fine',
+          hz1000: 'Standard 1K is enough',
+          any: 'No preference',
         },
       },
       results: {
@@ -5025,45 +4920,6 @@ export const translations: Record<Language, Translations> = {
         viewSpecsBtn: 'View Full Specs',
         addToCompareBtn: 'Compare',
         inCompareBadge: 'Comparing',
-        relaxedBannerTitle: 'No exact matches — lower-priority filters were automatically relaxed',
-        relaxedBannerDesc: 'Showing the closest alternatives by loosening less critical constraints first.',
-        relaxedConstraintLabels: {
-          brands: 'Brand filter',
-          supportPref: 'Support mode',
-          coatingPref: 'Surface coating',
-          shell: 'Shell structure',
-          widthPref: 'Grip width',
-          heightPref: 'Mouse height',
-          switchType: 'Switch type',
-          minPolling: 'Polling rate',
-          sizeClasses: 'Size class',
-          buttonPref: 'Button count',
-          performanceTierFlagship: 'Performance tier (relaxed to High-End)',
-          weight: 'Weight range',
-          connectivity: 'Connectivity',
-          performanceTier: 'Performance tier',
-          shape: 'Shape',
-        },
-        reasonTags: {
-          use_case_fit: 'Ideal for your use case',
-          flagship_sensor: 'Flagship sensor',
-          grip_fit: 'Great for your grip',
-          size_fit: 'Ideal size match',
-          shape_fit: 'Preferred shape',
-          weight_fit: 'Target weight class',
-          connectivity_fit: 'Matches connectivity',
-          flagship_polling: 'High polling rate',
-          switch_fit: 'Preferred switch',
-          button_fit: 'Preferred button layout',
-          height_fit: 'Preferred height profile',
-          width_fit: 'Preferred grip width',
-          shell_fit: 'Preferred shell',
-          coating_fit: 'Preferred coating',
-          long_battery: 'Long battery life',
-          recent_model: 'Recent generation',
-          brand_match: 'Preferred brand',
-          full_hid_support: 'Full App Control',
-        },
         actionMoreCandidates: 'Find Other Candidates',
         actionEditConditions: 'Edit Conditions',
         actionRestart: 'Start Over',
@@ -5120,8 +4976,17 @@ export const translations: Record<Language, Translations> = {
           eraAll: 'All',
           eraRecent: '2025–2026 New',
           eraClassic: 'Classics (≤2024)',
+          shellLabel: 'Shell',
+          shellAll: 'All',
+          shellSolid: 'Solid',
+          shellPerforated: 'Perforated',
+          shellMagnesium: 'Magnesium / Carbon',
+          switchLabel: 'Switch',
+          switchAll: 'All',
+          switchOptical: 'Optical',
+          switchMechanical: 'Mechanical',
           clearFilters: 'Reset Filters',
-          filteredEmptyTitle: 'No candidates match this brand / release era filter',
+          filteredEmptyTitle: 'No candidates match the selected filters',
           filteredEmptyAction: 'Clear filters to show all matches',
         },
       },
