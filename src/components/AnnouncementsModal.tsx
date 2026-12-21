@@ -86,11 +86,59 @@ export const AnnouncementPinBadge: React.FC<{ title?: string }> = ({ title }) =>
   </span>
 );
 
+function parseAnnouncementTimestamp(raw: string | null | undefined): number {
+  if (typeof raw !== 'string') return 0;
+  const trimmed = raw.trim();
+  if (!trimmed) return 0;
+  // Normalize "YYYY-MM-DD HH:MM:SS" to ISO-like "YYYY-MM-DDTHH:MM:SS"
+  const normalized = trimmed.replace(/^(\d{4}-\d{2}-\d{2})\s+/, '$1T');
+  const parsed = Date.parse(normalized);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function extractSemverTuple(item: AnnouncementItem): [number, number, number] | null {
+  const candidates = [item.id, item.titleJa, item.titleEn];
+  for (const text of candidates) {
+    if (typeof text !== 'string' || !text) continue;
+    const match = text.match(/(?:^|[^0-9])v?(\d+)\.(\d+)(?:\.(\d+))?(?:[^0-9]|$)/i);
+    if (match) {
+      return [
+        Number.parseInt(match[1], 10) || 0,
+        Number.parseInt(match[2], 10) || 0,
+        Number.parseInt(match[3] ?? '0', 10) || 0,
+      ];
+    }
+  }
+  return null;
+}
+
+function compareSemverDesc(
+  a: [number, number, number] | null,
+  b: [number, number, number] | null
+): number {
+  if (!a && !b) return 0;
+  if (!a) return 1;
+  if (!b) return -1;
+  if (b[0] !== a[0]) return b[0] - a[0];
+  if (b[1] !== a[1]) return b[1] - a[1];
+  return b[2] - a[2];
+}
+
 export function sortAnnouncements(items: AnnouncementItem[]): AnnouncementItem[] {
   return [...items].sort((a, b) => {
     const pinDiff = Number(Boolean(b.pinned)) - Number(Boolean(a.pinned));
     if (pinDiff !== 0) return pinDiff;
-    return String(b.publishedAt || '').localeCompare(String(a.publishedAt || ''));
+
+    const tsA = parseAnnouncementTimestamp(a.publishedAt);
+    const tsB = parseAnnouncementTimestamp(b.publishedAt);
+    if (tsB !== tsA) return tsB - tsA;
+
+    const semverDiff = compareSemverDesc(extractSemverTuple(a), extractSemverTuple(b));
+    if (semverDiff !== 0) return semverDiff;
+
+    const rawDiff = String(b.publishedAt || '').localeCompare(String(a.publishedAt || ''));
+    if (rawDiff !== 0) return rawDiff;
+    return b.id.localeCompare(a.id);
   });
 }
 
@@ -263,7 +311,7 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
             {/* Header */}
             <div className="px-6 pt-5 pb-4 border-b border-white/[0.1] flex items-center justify-between gap-4 shrink-0">
               <div className="flex items-baseline gap-3 min-w-0">
-                <span className="font-['Plus_Jakarta_Sans',sans-serif] text-lg font-extrabold tracking-[0.14em] text-[#FF5500] leading-none shrink-0">
+                <span className="font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] text-lg font-extrabold tracking-[0.14em] text-[#FF5500] leading-none shrink-0">
                   NEWS
                 </span>
                 <h3

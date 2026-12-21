@@ -86,7 +86,7 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
         {/* Wuthering Waves-style Geometric NEWS Header */}
         <div className="pb-5 mb-7 border-b border-white/[0.1] flex items-end gap-4 sm:gap-6">
           <div className="flex items-baseline gap-3 sm:gap-4 shrink-0">
-            <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-extrabold tracking-[0.14em] text-[#FF5500] leading-none">
+            <h2 className="font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] text-3xl sm:text-4xl font-extrabold tracking-[0.14em] text-[#FF5500] leading-none">
               NEWS
             </h2>
             <span className="text-xs font-medium tracking-[0.12em] text-[#A1A1AA] uppercase whitespace-nowrap">

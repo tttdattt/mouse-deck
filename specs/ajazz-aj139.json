@@ -8,7 +8,7 @@
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/ajazz-aj139-black.webp",
   "vendorId": "0x3554",
-  "sensor": "PAW3335",
+  "sensor": "PixArt PAW3335",
   "mcu": null,
   "maxIps": null,
   "maxAccelG": null,

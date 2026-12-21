@@ -9,6 +9,60 @@ export type FinderDeviceItem = SupportedDeviceItem & {
   supportLevel?: string | null;
 };
 
+export type FinderMode = 'quick' | 'normal' | 'deep';
+
+export type FinderQuestionId =
+  | 'useCase'
+  | 'grip'
+  | 'handSize'
+  | 'shape'
+  | 'weight'
+  | 'performanceTier'
+  | 'connectivity'
+  | 'minPolling'
+  | 'switchType'
+  | 'buttonPref'
+  | 'heightPref'
+  | 'widthPref'
+  | 'shell'
+  | 'coatingPref'
+  | 'era'
+  | 'extra';
+
+export const FINDER_MODE_QUESTIONS: Record<FinderMode, readonly FinderQuestionId[]> = {
+  quick: ['useCase', 'grip', 'handSize', 'shape', 'weight'],
+  normal: [
+    'useCase',
+    'grip',
+    'handSize',
+    'shape',
+    'weight',
+    'performanceTier',
+    'connectivity',
+    'minPolling',
+    'switchType',
+    'buttonPref',
+  ],
+  deep: [
+    'useCase',
+    'grip',
+    'handSize',
+    'shape',
+    'weight',
+    'performanceTier',
+    'connectivity',
+    'minPolling',
+    'switchType',
+    'buttonPref',
+    'heightPref',
+    'widthPref',
+    'shell',
+    'coatingPref',
+    'era',
+    'extra',
+  ],
+};
+
 export type UseCasePref =
   | 'fps_competitive'
   | 'all_round'
@@ -16,7 +70,7 @@ export type UseCasePref =
   | 'office_portable'
   | 'any';
 export type PerformanceTierPref = 'flagship' | 'high_end' | 'any';
-export type GripStyle = 'palm' | 'claw' | 'fingertip' | 'any';
+export type GripStyle = 'palm' | 'claw' | 'fingertip' | 'hybrid' | 'any';
 export type HandSize = 'small' | 'medium' | 'large' | 'any';
 export type ShapePref = 'symmetrical' | 'ergonomic' | 'any';
 export type WeightPref = 'ultralight' | 'light' | 'medium' | 'heavy' | 'any';
@@ -29,45 +83,54 @@ export type ConnectivityPref =
 export type PollingPref = '8000' | '4000' | '1000' | 'any';
 export type SwitchTypePref = 'optical' | 'mechanical' | 'any';
 export type ButtonPref = 'standard_5' | 'multi_6plus' | 'any';
+export type HeightPref = 'high' | 'medium' | 'low' | 'any';
+export type WidthPref = 'narrow' | 'medium' | 'wide' | 'any';
 export type ShellPref = 'solid' | 'perforated' | 'magnesium' | 'any';
-export type EraPref = 'recent' | 'all_eras';
+export type CoatingPref = 'grippy_matte' | 'dry_matte' | 'glossy' | 'any';
+export type EraPref = 'recent' | 'all_eras' | 'any';
 export type SupportPref = 'all' | 'full_hid_only';
 
 export type SensorTier = 'flagship' | 'high_end' | 'entry';
 
 export interface FinderAnswers {
   useCase: UseCasePref;
-  performanceTier: PerformanceTierPref;
   grip: GripStyle;
   handSize: HandSize;
   shape: ShapePref;
   weight: WeightPref;
+  performanceTier: PerformanceTierPref;
   connectivity: ConnectivityPref;
   minPolling: PollingPref;
   switchType: SwitchTypePref;
   buttonPref: ButtonPref;
+  heightPref: HeightPref;
+  widthPref: WidthPref;
   shell: ShellPref;
+  coatingPref: CoatingPref;
+  era: EraPref;
   preferredBrands: string[];
   sizeClasses: ObjectiveSizeKey[];
-  era: EraPref;
   supportPref: SupportPref;
 }
 
 export const DEFAULT_FINDER_ANSWERS: FinderAnswers = {
   useCase: 'any',
-  performanceTier: 'any',
   grip: 'any',
   handSize: 'any',
   shape: 'any',
   weight: 'any',
+  performanceTier: 'any',
   connectivity: 'any',
   minPolling: 'any',
   switchType: 'any',
   buttonPref: 'any',
+  heightPref: 'any',
+  widthPref: 'any',
   shell: 'any',
+  coatingPref: 'any',
+  era: 'any',
   preferredBrands: [],
   sizeClasses: [],
-  era: 'recent',
   supportPref: 'all',
 };
 
@@ -82,15 +145,22 @@ export type MatchReasonTagKey =
   | 'flagship_polling'
   | 'switch_fit'
   | 'button_fit'
+  | 'height_fit'
+  | 'width_fit'
   | 'shell_fit'
+  | 'coating_fit'
   | 'long_battery'
   | 'recent_model'
-  | 'brand_match';
+  | 'brand_match'
+  | 'full_hid_support';
 
 export type RelaxedConstraintKey =
   | 'brands'
   | 'supportPref'
+  | 'coatingPref'
   | 'shell'
+  | 'widthPref'
+  | 'heightPref'
   | 'switchType'
   | 'minPolling'
   | 'sizeClasses'
@@ -103,7 +173,8 @@ export type RelaxedConstraintKey =
 
 export interface ScoredCandidate {
   device: FinderDeviceItem;
-  score: number;
+  /** Honest match percentage (null when <= 1 preference is answered). */
+  score: number | null;
   rawScore: number;
   reasonKeys: MatchReasonTagKey[];
   sizeKey: ObjectiveSizeKey | null;
@@ -114,6 +185,7 @@ export interface FinderEvaluationResult {
   candidates: ScoredCandidate[];
   strictMatchCount: number;
   relaxedConstraints: RelaxedConstraintKey[];
+  answeredCount: number;
 }
 
 export type SubRecommendationAngle = 'alt_brand' | 'alt_lighter' | 'alt_size' | 'alt_pick';
@@ -126,6 +198,51 @@ export interface SubRecommendationItem {
 
 function finitePos(val: number | null | undefined): number | null {
   return typeof val === 'number' && Number.isFinite(val) && val > 0 ? val : null;
+}
+
+/**
+ * Counts how many distinct preference conditions the user explicitly specified.
+ * Unanswered / default ('any', empty arrays, 'all') values are never counted.
+ */
+export function countAnsweredConditions(answers: FinderAnswers): number {
+  let count = 0;
+  if (answers.useCase !== 'any') count += 1;
+  if (answers.grip !== 'any') count += 1;
+  if (answers.handSize !== 'any') count += 1;
+  if (answers.shape !== 'any') count += 1;
+  if (answers.weight !== 'any') count += 1;
+  if (answers.performanceTier !== 'any') count += 1;
+  if (answers.connectivity !== 'any') count += 1;
+  if (answers.minPolling !== 'any') count += 1;
+  if (answers.switchType !== 'any') count += 1;
+  if (answers.buttonPref !== 'any') count += 1;
+  if (answers.heightPref !== 'any') count += 1;
+  if (answers.widthPref !== 'any') count += 1;
+  if (answers.shell !== 'any') count += 1;
+  if (answers.coatingPref !== 'any') count += 1;
+  if (answers.era !== 'any') count += 1;
+  if (answers.preferredBrands.length > 0) count += 1;
+  if (answers.sizeClasses.length > 0) count += 1;
+  if (answers.supportPref === 'full_hid_only') count += 1;
+  return count;
+}
+
+/**
+ * Maximum match percentage ceiling scaled honestly by the number of answered conditions:
+ * - <= 1 answered -> 0 (score hidden / null)
+ * - 2 answered    -> max 78%
+ * - 3–4 answered  -> max 86%
+ * - 5–7 answered  -> max 92%
+ * - 8–11 answered -> max 96%
+ * - 12+ answered  -> max 99%
+ */
+export function getScoreCapByAnsweredCount(answeredCount: number): number {
+  if (answeredCount <= 1) return 0;
+  if (answeredCount === 2) return 78;
+  if (answeredCount <= 4) return 86;
+  if (answeredCount <= 7) return 92;
+  if (answeredCount <= 11) return 96;
+  return 99;
 }
 
 /**
@@ -276,6 +393,68 @@ export function classifyShellKind(
   return { isMagnesium, isPerforated, isSolid };
 }
 
+export function classifyCoatingKind(
+  dev: SupportedDeviceItem
+): Exclude<CoatingPref, 'any'> | null {
+  const raw = (dev.coating ?? '').trim().toLowerCase();
+  if (!raw) return null;
+
+  if (
+    raw.includes('gloss') ||
+    raw.includes('グロス') ||
+    raw.includes('光沢') ||
+    raw.includes('鏡面')
+  ) {
+    return 'glossy';
+  }
+
+  if (
+    raw.includes('dry') ||
+    raw.includes('textured') ||
+    raw.includes('rough') ||
+    raw.includes('chalk') ||
+    raw.includes('pbt') ||
+    raw.includes('uncoated') ||
+    raw.includes('bare') ||
+    raw.includes('sandblast') ||
+    raw.includes('anodized') ||
+    raw.includes('サラサラ') ||
+    raw.includes('ドライ') ||
+    raw.includes('ザラ') ||
+    raw.includes('梨地') ||
+    raw.includes('未塗装') ||
+    raw.includes('なし')
+  ) {
+    return 'dry_matte';
+  }
+
+  if (
+    raw.includes('rubber') ||
+    raw.includes('grip') ||
+    raw.includes('soft') ||
+    raw.includes('smooth') ||
+    raw.includes('velvet') ||
+    raw.includes('ice') ||
+    raw.includes('silk') ||
+    raw.includes('skin') ||
+    raw.includes('sticky') ||
+    raw.includes('uv') ||
+    raw.includes('しっとり') ||
+    raw.includes('ラバー') ||
+    raw.includes('グリップ') ||
+    raw.includes('シルク') ||
+    raw.includes('スムース')
+  ) {
+    return 'grippy_matte';
+  }
+
+  if (raw.includes('matte') || raw.includes('マット')) {
+    return 'grippy_matte';
+  }
+
+  return null;
+}
+
 function getMaxPolling(dev: SupportedDeviceItem): number {
   return Math.max(dev.maxPollingHzWireless ?? 0, dev.maxPollingHzWired ?? 0);
 }
@@ -291,9 +470,33 @@ function matchesWeightRange(dev: SupportedDeviceItem, pref: WeightPref): boolean
   const w = finitePos(dev.weightGrams);
   if (w === null) return false;
   if (pref === 'ultralight') return w <= 45;
-  if (pref === 'light') return w >= 46 && w <= 55;
-  if (pref === 'medium') return w >= 56 && w <= 65;
-  return w >= 66;
+  if (pref === 'light') return w >= 46 && w <= 58;
+  if (pref === 'medium') return w >= 59 && w <= 75;
+  return w >= 76;
+}
+
+function matchesHeightPref(dev: SupportedDeviceItem, pref: HeightPref): boolean {
+  if (pref === 'any') return true;
+  const h = finitePos(dev.dimensionsMm?.height);
+  if (h === null) return false;
+  if (pref === 'high') return h >= 40;
+  if (pref === 'medium') return h >= 37.5 && h < 40;
+  return h < 37.5;
+}
+
+function matchesWidthPref(dev: SupportedDeviceItem, pref: WidthPref): boolean {
+  if (pref === 'any') return true;
+  const w = finitePos(dev.dimensionsMm?.width);
+  if (w === null) return false;
+  if (pref === 'narrow') return w < 62;
+  if (pref === 'medium') return w >= 62 && w <= 65.5;
+  return w > 65.5;
+}
+
+function matchesCoatingPref(dev: SupportedDeviceItem, pref: CoatingPref): boolean {
+  if (pref === 'any') return true;
+  const detected = classifyCoatingKind(dev);
+  return detected === pref;
 }
 
 function matchesConnectivityPref(dev: SupportedDeviceItem, pref: ConnectivityPref): boolean {
@@ -342,7 +545,6 @@ function matchesButtonPref(dev: SupportedDeviceItem, pref: ButtonPref): boolean 
   if (pref === 'multi_6plus') {
     return cnt !== null && cnt >= 6;
   }
-  // standard_5
   if (cnt !== null) return cnt <= 5;
   const name = dev.displayName.toLowerCase();
   const looksMulti =
@@ -375,28 +577,34 @@ export function getIdealLengthBounds(
   if (grip === 'any' && handSize === 'any') return null;
 
   if (grip === 'palm') {
-    if (handSize === 'small') return [115, 121]; // S: <= 17.5 cm
-    if (handSize === 'medium') return [121, 127.5]; // M: 17.5–19 cm
-    if (handSize === 'large') return [126.5, 135]; // L: 19 cm+
+    if (handSize === 'small') return [115, 121];
+    if (handSize === 'medium') return [121, 127.5];
+    if (handSize === 'large') return [126.5, 135];
     return [120, 129];
   }
   if (grip === 'claw') {
-    if (handSize === 'small') return [112, 119]; // S: <= 17.5 cm
-    if (handSize === 'medium') return [118, 125]; // M: 17.5–19 cm
-    if (handSize === 'large') return [123, 130]; // L: 19 cm+
+    if (handSize === 'small') return [112, 119];
+    if (handSize === 'medium') return [118, 125];
+    if (handSize === 'large') return [123, 130];
     return [117, 125];
   }
   if (grip === 'fingertip') {
-    if (handSize === 'small') return [96, 113]; // S: <= 17.5 cm
-    if (handSize === 'medium') return [106, 118]; // M: 17.5–19 cm
-    if (handSize === 'large') return [113, 122]; // L: 19 cm+
+    if (handSize === 'small') return [96, 113];
+    if (handSize === 'medium') return [106, 118];
+    if (handSize === 'large') return [113, 122];
     return [102, 118];
+  }
+  if (grip === 'hybrid') {
+    if (handSize === 'small') return [113, 120];
+    if (handSize === 'medium') return [119, 126];
+    if (handSize === 'large') return [124, 132];
+    return [118, 126];
   }
 
   // grip === 'any', handSize specified
-  if (handSize === 'small') return [106, 118.9]; // S: <= 17.5 cm
-  if (handSize === 'medium') return [119, 125.9]; // M: 17.5–19 cm
-  return [126, 136]; // L: 19 cm+
+  if (handSize === 'small') return [106, 118.9];
+  if (handSize === 'medium') return [119, 125.9];
+  return [126, 136];
 }
 
 function filterByActiveConstraints(
@@ -408,7 +616,6 @@ function filterByActiveConstraints(
   const minPollingNum = answers.minPolling === 'any' ? 0 : Number(answers.minPolling);
 
   return devices.filter((dev) => {
-    // Performance tier hard filter
     if (!relaxed.has('performanceTier')) {
       const tier = classifySensorTier(dev);
       if (answers.performanceTier === 'flagship') {
@@ -440,7 +647,16 @@ function filterByActiveConstraints(
     if (!relaxed.has('buttonPref') && !matchesButtonPref(dev, answers.buttonPref)) {
       return false;
     }
+    if (!relaxed.has('heightPref') && !matchesHeightPref(dev, answers.heightPref)) {
+      return false;
+    }
+    if (!relaxed.has('widthPref') && !matchesWidthPref(dev, answers.widthPref)) {
+      return false;
+    }
     if (!relaxed.has('shell') && !matchesShellPref(dev, answers.shell)) {
+      return false;
+    }
+    if (!relaxed.has('coatingPref') && !matchesCoatingPref(dev, answers.coatingPref)) {
       return false;
     }
     if (!relaxed.has('sizeClasses') && answers.sizeClasses.length > 0) {
@@ -464,8 +680,14 @@ function hasConstraintConfigured(answers: FinderAnswers, key: RelaxedConstraintK
       return answers.preferredBrands.length > 0;
     case 'supportPref':
       return answers.supportPref === 'full_hid_only';
+    case 'coatingPref':
+      return answers.coatingPref !== 'any';
     case 'shell':
       return answers.shell !== 'any';
+    case 'widthPref':
+      return answers.widthPref !== 'any';
+    case 'heightPref':
+      return answers.heightPref !== 'any';
     case 'switchType':
       return answers.switchType !== 'any';
     case 'minPolling':
@@ -490,7 +712,10 @@ function hasConstraintConfigured(answers: FinderAnswers, key: RelaxedConstraintK
 const RELAXATION_ORDER: RelaxedConstraintKey[] = [
   'brands',
   'supportPref',
+  'coatingPref',
   'shell',
+  'widthPref',
+  'heightPref',
   'switchType',
   'minPolling',
   'sizeClasses',
@@ -505,14 +730,18 @@ const RELAXATION_ORDER: RelaxedConstraintKey[] = [
 function scoreDevice(
   dev: FinderDeviceItem,
   answers: FinderAnswers,
-  maxYear: number
+  maxYear: number,
+  answeredCount: number,
+  relaxedCount: number
 ): ScoredCandidate {
-  let raw = 0;
-  let maxPossible = 0;
+  // Points computed STRICTLY from conditions the user explicitly answered (zero free points for 'any')
+  let answeredEarned = 0;
+  let answeredMax = 0;
   const reasons: Array<{ key: MatchReasonTagKey; weight: number }> = [];
 
   const sizeKey = getObjectiveSizeKey(dev.dimensionsMm, dev.sizeClass);
   const len = finitePos(dev.dimensionsMm?.length);
+  const width = finitePos(dev.dimensionsMm?.width);
   const height = finitePos(dev.dimensionsMm?.height);
   const weight = finitePos(dev.weightGrams);
   const canonicalShape = normalizeCanonicalShape(dev.shape);
@@ -523,52 +752,11 @@ function scoreDevice(
   const dongle8k = hasIncluded8kDongle(dev);
   const shellKind = classifyShellKind(dev);
   const longBattery = isLongBatteryDevice(dev);
+  const yr = finitePos(dev.releaseYear);
 
-  // 1. Sensor Performance Tier & Flagship Hardware (up to 24 pts)
-  if (answers.performanceTier === 'flagship') {
-    maxPossible += 24;
-    if (sensorTier === 'flagship') {
-      raw += 16;
-      reasons.push({ key: 'flagship_sensor', weight: 22 });
-    } else if (sensorTier === 'high_end') {
-      raw += 9;
-    } else {
-      raw -= 8;
-    }
-    if (maxPoll >= 8000) {
-      raw += 5;
-      reasons.push({ key: 'flagship_polling', weight: 16 });
-    } else if (maxPoll >= 4000) {
-      raw += 2.5;
-    }
-    if (dongle8k) {
-      raw += 3;
-    }
-  } else if (answers.performanceTier === 'high_end') {
-    maxPossible += 18;
-    if (sensorTier === 'flagship') {
-      raw += 18;
-      reasons.push({ key: 'flagship_sensor', weight: 18 });
-    } else if (sensorTier === 'high_end') {
-      raw += 15;
-    } else {
-      raw -= 6;
-    }
-  } else {
-    maxPossible += 8;
-    if (sensorTier === 'flagship') {
-      raw += 8;
-      reasons.push({ key: 'flagship_sensor', weight: 10 });
-    } else if (sensorTier === 'high_end') {
-      raw += 6;
-    } else {
-      raw += 2;
-    }
-  }
-
-  // 2. Use Case Alignment (up to 20 pts)
+  // 1. Use Case Alignment (20 pts when answered)
   if (answers.useCase !== 'any') {
-    maxPossible += 20;
+    answeredMax += 20;
     let ucPts = 0;
 
     if (answers.useCase === 'fps_competitive') {
@@ -585,7 +773,7 @@ function scoreDevice(
 
       if (sensorTier === 'flagship') ucPts += 6;
       else if (sensorTier === 'high_end') ucPts += 4.5;
-      else ucPts -= 16; // Keep entry sensors far away from competitive FPS top picks
+      else ucPts -= 12;
 
       if (modes.includes('wireless') || (dev.maxPollingHzWireless ?? 0) > 0) {
         ucPts += 2;
@@ -603,32 +791,31 @@ function scoreDevice(
       if (longBattery) ucPts += 4;
       if (len !== null && len <= 122) ucPts += 2;
     } else if (answers.useCase === 'all_round') {
-      const yr = finitePos(dev.releaseYear);
       if (yr !== null && yr >= maxYear - 2) ucPts += 6;
       if (weight !== null && weight >= 45 && weight <= 72) ucPts += 6;
       if (longBattery) ucPts += 4;
       if (sensorTier !== 'entry') ucPts += 4;
     }
 
-    const clampedUc = Math.max(-12, Math.min(20, ucPts));
-    raw += clampedUc;
+    const clampedUc = Math.max(0, Math.min(20, ucPts));
+    answeredEarned += clampedUc;
     if (clampedUc >= 13) {
       reasons.push({ key: 'use_case_fit', weight: clampedUc + 2 });
     }
   }
 
-  // 3. Grip + Hand Size Biomechanical Fit (up to 30 pts)
+  // 2. Grip + Hand Size Biomechanical Fit (28 pts when either/both answered)
   const idealBounds = getIdealLengthBounds(answers.grip, answers.handSize);
   if (idealBounds) {
-    maxPossible += 30;
-    let fitPts = 11;
+    answeredMax += 28;
+    let fitPts = 8;
     if (len !== null) {
       const [lo, hi] = idealBounds;
       if (len >= lo && len <= hi) {
-        fitPts = 22;
+        fitPts = 20;
       } else {
         const dist = len < lo ? lo - len : len - hi;
-        fitPts = Math.max(0, 22 - dist * 2.3);
+        fitPts = Math.max(0, 20 - dist * 2.2);
       }
     } else if (sizeKey) {
       const targetSize: ObjectiveSizeKey =
@@ -639,50 +826,50 @@ function scoreDevice(
             : answers.grip === 'fingertip'
               ? 'xs'
               : 'm';
-      fitPts = sizeKey === targetSize ? 19 : 9;
+      fitPts = sizeKey === targetSize ? 17 : 8;
     }
 
     if (answers.grip === 'palm') {
       if (height !== null && height >= 39.5) fitPts += 8;
       else if (height !== null && height >= 37.5) fitPts += 4;
-      if (canonicalShape === 'ergonomic') fitPts += 3;
+      if (canonicalShape === 'ergonomic') fitPts += 2;
     } else if (answers.grip === 'claw') {
       if (height !== null && height >= 36.5 && height <= 41.5) fitPts += 8;
       else if (height !== null) fitPts += 4;
     } else if (answers.grip === 'fingertip') {
-      if (canonicalShape === 'fingertip') fitPts += 10;
-      else if (height !== null && height <= 37.5) fitPts += 8;
+      if (canonicalShape === 'fingertip') fitPts += 8;
+      else if (height !== null && height <= 37.5) fitPts += 7;
       else if (height !== null && height <= 39) fitPts += 4;
-      if (weight !== null && weight <= 50) fitPts += 3;
+      if (weight !== null && weight <= 50) fitPts += 2;
+    } else if (answers.grip === 'hybrid') {
+      if (height !== null && height >= 37 && height <= 41) fitPts += 8;
+      else if (height !== null) fitPts += 4;
     } else {
       fitPts += 6;
     }
 
-    const cappedFit = Math.min(30, fitPts);
-    raw += cappedFit;
-    if (cappedFit >= 21) {
+    const cappedFit = Math.max(0, Math.min(28, fitPts));
+    answeredEarned += cappedFit;
+    if (cappedFit >= 20) {
       if (answers.grip !== 'any') reasons.push({ key: 'grip_fit', weight: cappedFit });
       if (answers.handSize !== 'any') reasons.push({ key: 'size_fit', weight: cappedFit - 1 });
     }
-  } else {
-    maxPossible += 8;
-    raw += len !== null ? 6.5 : 4;
   }
 
-  // 4. Shape Preference (up to 16 pts)
+  // 3. Shape Preference (16 pts when answered)
   if (answers.shape !== 'any') {
-    maxPossible += 16;
+    answeredMax += 16;
     if (matchesShapePref(dev, answers.shape)) {
-      raw += 16;
+      answeredEarned += 16;
       reasons.push({ key: 'shape_fit', weight: 17 });
     }
   }
 
-  // 5. Weight Preference (up to 16 pts)
+  // 4. Weight Preference (16 pts when answered)
   if (answers.weight !== 'any') {
-    maxPossible += 16;
+    answeredMax += 16;
     if (matchesWeightRange(dev, answers.weight)) {
-      raw += 16;
+      answeredEarned += 16;
       reasons.push({ key: 'weight_fit', weight: 17 });
     } else if (weight !== null) {
       const dist =
@@ -691,141 +878,229 @@ function scoreDevice(
           : answers.weight === 'light'
             ? weight < 46
               ? 46 - weight
-              : Math.max(0, weight - 55)
+              : Math.max(0, weight - 58)
             : answers.weight === 'medium'
-              ? weight < 56
-                ? 56 - weight
-                : Math.max(0, weight - 65)
-              : Math.max(0, 66 - weight);
-      raw += Math.max(0, 12 - dist * 1.4);
+              ? weight < 59
+                ? 59 - weight
+                : Math.max(0, weight - 75)
+              : Math.max(0, 76 - weight);
+      answeredEarned += Math.max(0, 11 - dist * 1.2);
     }
-  } else {
-    maxPossible += 5;
-    if (weight !== null && weight <= 65) raw += 5;
-    else if (weight !== null) raw += 3;
   }
 
-  // 6. Connectivity & Battery (up to 14 pts)
+  // 5. Sensor Performance Tier (20 pts when answered)
+  if (answers.performanceTier === 'flagship') {
+    answeredMax += 20;
+    if (sensorTier === 'flagship') {
+      answeredEarned += 15;
+      reasons.push({ key: 'flagship_sensor', weight: 22 });
+    } else if (sensorTier === 'high_end') {
+      answeredEarned += 8;
+    }
+    if (maxPoll >= 8000) {
+      answeredEarned += 3;
+      reasons.push({ key: 'flagship_polling', weight: 16 });
+    } else if (maxPoll >= 4000) {
+      answeredEarned += 1.5;
+    }
+    if (dongle8k) {
+      answeredEarned += 2;
+    }
+  } else if (answers.performanceTier === 'high_end') {
+    answeredMax += 18;
+    if (sensorTier === 'flagship') {
+      answeredEarned += 18;
+      reasons.push({ key: 'flagship_sensor', weight: 18 });
+    } else if (sensorTier === 'high_end') {
+      answeredEarned += 16;
+    }
+  }
+
+  // 6. Connectivity & Battery (14 pts when answered)
   if (answers.connectivity !== 'any') {
-    maxPossible += 14;
+    answeredMax += 14;
     if (matchesConnectivityPref(dev, answers.connectivity)) {
-      raw += 14;
+      answeredEarned += 14;
       reasons.push({
         key: answers.connectivity === 'wireless_long_battery' ? 'long_battery' : 'connectivity_fit',
         weight: 15,
       });
     } else if (answers.connectivity === 'wireless_long_battery' && modes.includes('wireless')) {
-      raw += 6;
+      answeredEarned += 6;
     }
-  } else {
-    maxPossible += 4;
-    raw += modes.includes('wireless') ? 4 : 2;
   }
 
-  // 7. Polling Rate (up to 14 pts — extra bonus for 8K dongle included)
+  // 7. Polling Rate & 8K Dongle Included Priority (14 pts when answered)
   if (answers.minPolling !== 'any') {
-    maxPossible += 14;
+    answeredMax += 14;
     const reqHz = Number(answers.minPolling);
     if (maxPoll >= reqHz) {
-      raw += 11;
-      if (answers.minPolling === '8000' && dongle8k) {
-        raw += 3;
-      } else if (answers.minPolling !== '8000') {
-        raw += 2;
+      if (answers.minPolling === '8000') {
+        answeredEarned += dongle8k ? 14 : 11;
+      } else {
+        answeredEarned += 14;
       }
       reasons.push({ key: 'flagship_polling', weight: 15 });
+    } else if (answers.minPolling === '8000' && maxPoll >= 4000) {
+      answeredEarned += 6;
     }
-  } else {
-    maxPossible += 4;
-    if (maxPoll >= 8000) raw += 4;
-    else if (maxPoll >= 4000) raw += 3;
-    else if (maxPoll >= 1000) raw += 1.5;
   }
 
-  // 8. Switch Type (up to 10 pts)
+  // 8. Switch Type (10 pts when answered)
   if (answers.switchType !== 'any') {
-    maxPossible += 10;
+    answeredMax += 10;
     if (matchesSwitchPref(dev, answers.switchType)) {
-      raw += 10;
+      answeredEarned += 10;
       reasons.push({ key: 'switch_fit', weight: 14 });
     }
   }
 
-  // 9. Button Count (up to 12 pts)
+  // 9. Button Count (12 pts when answered)
   if (answers.buttonPref !== 'any') {
-    maxPossible += 12;
+    answeredMax += 12;
     if (matchesButtonPref(dev, answers.buttonPref)) {
-      raw += 12;
+      answeredEarned += 12;
       reasons.push({ key: 'button_fit', weight: 14 });
     }
   }
 
-  // 10. Shell Material (up to 10 pts)
+  // 10. Height / Palm Fit (12 pts when answered — Deep)
+  if (answers.heightPref !== 'any') {
+    answeredMax += 12;
+    if (matchesHeightPref(dev, answers.heightPref)) {
+      answeredEarned += 12;
+      reasons.push({ key: 'height_fit', weight: 14 });
+    } else if (height !== null) {
+      const dist =
+        answers.heightPref === 'high'
+          ? Math.max(0, 40 - height)
+          : answers.heightPref === 'low'
+            ? Math.max(0, height - 37.4)
+            : height < 37.5
+              ? 37.5 - height
+              : Math.max(0, height - 39.9);
+      answeredEarned += Math.max(0, 8 - dist * 2);
+    }
+  }
+
+  // 11. Width / Grip Thickness (12 pts when answered — Deep)
+  if (answers.widthPref !== 'any') {
+    answeredMax += 12;
+    if (matchesWidthPref(dev, answers.widthPref)) {
+      answeredEarned += 12;
+      reasons.push({ key: 'width_fit', weight: 14 });
+    } else if (width !== null) {
+      const dist =
+        answers.widthPref === 'narrow'
+          ? Math.max(0, width - 61.9)
+          : answers.widthPref === 'wide'
+            ? Math.max(0, 65.6 - width)
+            : width < 62
+              ? 62 - width
+              : Math.max(0, width - 65.5);
+      answeredEarned += Math.max(0, 8 - dist * 1.8);
+    }
+  }
+
+  // 12. Shell Material & Design (10 pts when answered — Deep)
   if (answers.shell !== 'any') {
-    maxPossible += 10;
+    answeredMax += 10;
     if (matchesShellPref(dev, answers.shell)) {
-      raw += 10;
+      answeredEarned += 10;
       reasons.push({ key: 'shell_fit', weight: 13 });
     }
   }
 
-  // 11. Step 12 Optional Refinements (Size Classes, Brands, Era)
+  // 13. Surface Coating (10 pts when answered — Deep)
+  if (answers.coatingPref !== 'any') {
+    answeredMax += 10;
+    if (matchesCoatingPref(dev, answers.coatingPref)) {
+      answeredEarned += 10;
+      reasons.push({ key: 'coating_fit', weight: 13 });
+    }
+  }
+
+  // 14. Release Era (10 pts when answered — Deep)
+  if (answers.era !== 'any') {
+    answeredMax += 10;
+    if (answers.era === 'recent') {
+      if (yr !== null) {
+        const age = Math.max(0, maxYear - yr);
+        if (age <= 1) {
+          answeredEarned += 10;
+          reasons.push({ key: 'recent_model', weight: 11 });
+        } else if (age === 2) {
+          answeredEarned += 6.5;
+        } else if (age === 3) {
+          answeredEarned += 3.5;
+        } else {
+          answeredEarned += 1;
+        }
+      }
+    } else {
+      // all_eras: user explicitly welcomed classics + recent alike
+      answeredEarned += 10;
+    }
+  }
+
+  // 15. Extra Refinements (Brands, Size Classes, MOUSE DECK Full HID)
   if (answers.sizeClasses.length > 0) {
-    maxPossible += 12;
+    answeredMax += 12;
     if (sizeKey && answers.sizeClasses.includes(sizeKey)) {
-      raw += 12;
+      answeredEarned += 12;
       reasons.push({ key: 'size_fit', weight: 16 });
     }
   }
 
   if (answers.preferredBrands.length > 0) {
-    maxPossible += 12;
+    answeredMax += 12;
     const bLower = dev.brand.trim().toLowerCase();
     if (answers.preferredBrands.some((b) => b.trim().toLowerCase() === bLower)) {
-      raw += 12;
+      answeredEarned += 12;
       reasons.push({ key: 'brand_match', weight: 15 });
     }
   }
 
-  // Era + tightly capped stapleSignal (max 2 pts so colorful entry mice never beat flagships)
-  maxPossible += 12;
-  const yr = finitePos(dev.releaseYear);
-  const editionCount = dev.editions?.length ?? 0;
-  const colorCount = dev.editions
-    ? dev.editions.reduce((sum, ed) => sum + ed.colors.length, 0)
-    : (dev.variations?.length ?? 0);
-  const stapleSignal = Math.min(
-    2,
-    Math.max(0, editionCount - 1) * 0.6 + Math.min(1.4, colorCount * 0.25)
-  );
-
-  if (answers.era === 'recent') {
-    let eraPts = 2;
-    if (yr !== null) {
-      const age = Math.max(0, maxYear - yr);
-      if (age === 0) eraPts = 10;
-      else if (age === 1) eraPts = 9;
-      else if (age === 2) eraPts = 6.5;
-      else if (age === 3) eraPts = 3.5;
+  if (answers.supportPref === 'full_hid_only') {
+    answeredMax += 10;
+    if (matchesSupportPref(dev, 'full_hid_only')) {
+      answeredEarned += 10;
+      reasons.push({ key: 'full_hid_support', weight: 13 });
     }
-    raw += Math.min(12, eraPts + stapleSignal);
-    if (yr !== null && yr >= maxYear - 1) {
-      reasons.push({ key: 'recent_model', weight: 10 });
-    }
-  } else {
-    const baseEra = yr !== null && yr >= maxYear - 3 ? 8 : 7;
-    raw += Math.min(12, baseEra + stapleSignal);
   }
 
-  // Subtle completeness tie-breaker
-  const completeness =
+  // Quality & completeness tie-breaker (ONLY affects ordering, NEVER inflates displayed % score)
+  let tieBreakQuality = 0;
+  if (sensorTier === 'flagship') tieBreakQuality += 4.5;
+  else if (sensorTier === 'high_end') tieBreakQuality += 3.0;
+  else tieBreakQuality += 0.5;
+
+  if (yr !== null) {
+    const age = Math.max(0, maxYear - yr);
+    if (age === 0) tieBreakQuality += 3.5;
+    else if (age === 1) tieBreakQuality += 3.0;
+    else if (age === 2) tieBreakQuality += 2.0;
+    else if (age === 3) tieBreakQuality += 1.0;
+  }
+
+  if (maxPoll >= 8000) tieBreakQuality += 1.5;
+  else if (maxPoll >= 4000) tieBreakQuality += 1.0;
+
+  tieBreakQuality +=
     (dev.imageUrl ? 1.0 : 0) +
     (dev.dimensionsMm ? 0.8 : 0) +
     (dev.weightGrams ? 0.6 : 0) +
     (dev.sensor ? 0.4 : 0);
 
-  const ratio = maxPossible > 0 ? Math.max(0, Math.min(1, raw / maxPossible)) : 0.75;
-  const normalizedScore = Math.max(52, Math.min(99, Math.round(54 + ratio * 45)));
+  // Honest match score calculation
+  let displayScore: number | null = null;
+  if (answeredCount >= 2 && answeredMax > 0) {
+    const ratio = Math.max(0, Math.min(1, answeredEarned / answeredMax));
+    const cap = getScoreCapByAnsweredCount(answeredCount);
+    const relaxationPenalty = relaxedCount * 6;
+    const rawPct = Math.round(ratio * cap) - relaxationPenalty;
+    displayScore = Math.max(15, Math.min(cap, rawPct));
+  }
 
   const seenReasons = new Set<MatchReasonTagKey>();
   const reasonKeys = reasons
@@ -838,10 +1113,13 @@ function scoreDevice(
     .slice(0, 4)
     .map((r) => r.key);
 
+  const ratioForOrdering = answeredMax > 0 ? answeredEarned / answeredMax : 0;
+  const rawScore = ratioForOrdering * 100 + answeredEarned * 0.15 + tieBreakQuality;
+
   return {
     device: dev,
-    score: normalizedScore,
-    rawScore: raw + completeness,
+    score: displayScore,
+    rawScore,
     reasonKeys,
     sizeKey,
     sensorTier,
@@ -849,16 +1127,23 @@ function scoreDevice(
 }
 
 /**
- * Evaluates all catalog devices against the 12-step Finder answers with
- * sensor-tier gating, graceful priority relaxation when strict matches = 0,
+ * Evaluates all catalog devices against Finder answers with sensor-tier gating,
+ * graceful priority relaxation when strict matches = 0, honest match-rate scaling,
  * and gentle brand diversity across top picks.
  */
 export function evaluateFinderMatches(
   devices: FinderDeviceItem[],
   answers: FinderAnswers
 ): FinderEvaluationResult {
+  const answeredCount = countAnsweredConditions(answers);
+
   if (devices.length === 0) {
-    return { candidates: [], strictMatchCount: 0, relaxedConstraints: [] };
+    return {
+      candidates: [],
+      strictMatchCount: 0,
+      relaxedConstraints: [],
+      answeredCount,
+    };
   }
 
   let maxYear = 0;
@@ -887,11 +1172,14 @@ export function evaluateFinderMatches(
     }
   }
 
-  const scored = matchedPool.map((dev) => scoreDevice(dev, answers, maxYear));
+  const relaxedCount = relaxedOrder.length;
+  const scored = matchedPool.map((dev) =>
+    scoreDevice(dev, answers, maxYear, answeredCount, relaxedCount)
+  );
   scored.sort(
     (a, b) =>
       b.rawScore - a.rawScore ||
-      b.score - a.score ||
+      (b.score ?? 0) - (a.score ?? 0) ||
       a.device.displayName.localeCompare(b.device.displayName)
   );
 
@@ -932,6 +1220,7 @@ export function evaluateFinderMatches(
     candidates: diversified,
     strictMatchCount,
     relaxedConstraints: relaxedOrder,
+    answeredCount,
   };
 }
 

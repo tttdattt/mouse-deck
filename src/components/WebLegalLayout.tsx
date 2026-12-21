@@ -196,10 +196,10 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
           >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs font-semibold tracking-[0.14em] text-[#FF5500] uppercase">
-                {kicker}
-              </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.15] text-[#F4F4F6]">
+                {title}
+              </h1>
               {lastUpdatedLabel && lastUpdatedDate && (
                 <div
                   data-testid={`${pageId}-last-updated`}
@@ -209,10 +209,6 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
                 </div>
               )}
             </div>
-
-            <h1 className="mt-3 text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.15] text-[#F4F4F6]">
-              {title}
-            </h1>
 
             <p className="mt-4 text-sm sm:text-[15px] text-[#A1A1AA] leading-relaxed max-w-[70ch]">
               {subtitle}

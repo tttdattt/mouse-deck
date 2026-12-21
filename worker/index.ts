@@ -61,7 +61,7 @@ const GITHUB_RELEASES_FALLBACK = 'https://github.com/tttdattt/mouse-deck/release
 const GITHUB_DEVICES_RAW_FALLBACK =
   'https://raw.githubusercontent.com/tttdattt/mouse-deck/main/public/devices-fallback.json';
 const CACHE_KEY_URL = 'https://mouse-deck.internal/cache/latest-release-v1';
-const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v13';
+const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v14';
 const CACHE_TTL_SECONDS = 300;
 const DEVICES_CACHE_TTL_SECONDS = 600;
 const DEVICES_CLIENT_CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600';
@@ -684,7 +684,7 @@ async function rewriteHtmlOgp(
     : 'Lightweight Windows desktop hub, customizable overlay & Virtual BMS for gaming mice. Direct USB HID, portable single .exe.';
   let ogImage = `${origin}/og/default.png`;
 
-  const finderMatch = /^\/(?:(?:jp|en)\/)?devices\/finder\/?$/i.test(pathname);
+  const finderMatch = /^\/(?:(?:jp|en)\/)?(?:devices\/)?finder\/?$/i.test(pathname);
   const brandMatch = !finderMatch
     ? pathname.match(/^\/(?:(?:jp|en)\/)?devices\/([a-z0-9-]+)\/?$/i)
     : null;
@@ -782,7 +782,10 @@ interface AnnouncementRow {
   updated_at: string;
 }
 
+let announcementsTableEnsured = false;
+
 async function ensureAnnouncementsTable(db: D1DatabaseBinding): Promise<void> {
+  if (announcementsTableEnsured) return;
   await db
     .prepare(
       `CREATE TABLE IF NOT EXISTS announcements (
@@ -806,6 +809,7 @@ async function ensureAnnouncementsTable(db: D1DatabaseBinding): Promise<void> {
        ON announcements (published, pinned DESC, published_at DESC)`
     )
     .run();
+  announcementsTableEnsured = true;
 }
 
 async function handleAnnouncementsRequest(
@@ -850,7 +854,7 @@ async function handleAnnouncementsRequest(
             `SELECT id, category, title_ja, title_en, body_ja, body_en, link_url, pinned, published_at, updated_at
              FROM announcements
              WHERE published = 1 AND category = ?
-             ORDER BY pinned DESC, published_at DESC
+             ORDER BY pinned DESC, published_at DESC, updated_at DESC, id DESC
              LIMIT ?`
           )
             .bind(rawCat, limit)
@@ -859,7 +863,7 @@ async function handleAnnouncementsRequest(
             `SELECT id, category, title_ja, title_en, body_ja, body_en, link_url, pinned, published_at, updated_at
              FROM announcements
              WHERE published = 1
-             ORDER BY pinned DESC, published_at DESC
+             ORDER BY pinned DESC, published_at DESC, updated_at DESC, id DESC
              LIMIT ?`
           )
             .bind(limit)

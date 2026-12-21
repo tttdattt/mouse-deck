@@ -1135,6 +1135,30 @@ export interface Translations {
     prevStep: string;
     showResults: string;
     skipToResults: string;
+    changeMode: string;
+    landing: {
+      modesHeading: string;
+      visualCaption: string;
+      visualScaleText: string;
+      openCompareDirectly: string;
+      modes: {
+        quick: {
+          title: string;
+          desc: string;
+          countLabel: string;
+        };
+        normal: {
+          title: string;
+          desc: string;
+          countLabel: string;
+        };
+        deep: {
+          title: string;
+          desc: string;
+          countLabel: string;
+        };
+      };
+    };
     questions: {
       useCase: {
         title: string;
@@ -1155,6 +1179,7 @@ export interface Translations {
         palm: string;
         claw: string;
         fingertip: string;
+        hybrid: string;
         any: string;
       };
       handSize: {
@@ -1206,11 +1231,38 @@ export interface Translations {
         multi6plus: string;
         any: string;
       };
+      heightPref: {
+        title: string;
+        high: string;
+        medium: string;
+        low: string;
+        any: string;
+      };
+      widthPref: {
+        title: string;
+        narrow: string;
+        medium: string;
+        wide: string;
+        any: string;
+      };
       shell: {
         title: string;
         solid: string;
         perforated: string;
         magnesium: string;
+        any: string;
+      };
+      coatingPref: {
+        title: string;
+        grippyMatte: string;
+        dryMatte: string;
+        glossy: string;
+        any: string;
+      };
+      era: {
+        title: string;
+        recent: string;
+        allEras: string;
         any: string;
       };
       extra: {
@@ -1219,9 +1271,6 @@ export interface Translations {
         brandsSearchPlaceholder: string;
         brandsClear: string;
         sizeLabel: string;
-        eraLabel: string;
-        eraRecent: string;
-        eraAll: string;
         supportLabel: string;
         supportAll: string;
         supportFullHidOnly: string;
@@ -1231,6 +1280,7 @@ export interface Translations {
       modeBestMatch: string;
       modeCompare: string;
       matchScoreLabel: string;
+      matchScoreInsufficientHint: string;
       topPickBadge: string;
       candidateRank: (rank: number) => string;
       pageIndicator: (current: number, total: number) => string;
@@ -1243,7 +1293,10 @@ export interface Translations {
       relaxedConstraintLabels: {
         brands: string;
         supportPref: string;
+        coatingPref: string;
         shell: string;
+        widthPref: string;
+        heightPref: string;
         switchType: string;
         minPolling: string;
         sizeClasses: string;
@@ -1265,10 +1318,14 @@ export interface Translations {
         flagship_polling: string;
         switch_fit: string;
         button_fit: string;
+        height_fit: string;
+        width_fit: string;
         shell_fit: string;
+        coating_fit: string;
         long_battery: string;
         recent_model: string;
         brand_match: string;
+        full_hid_support: string;
       };
       actionMoreCandidates: string;
       actionEditConditions: string;
@@ -1297,6 +1354,9 @@ export interface Translations {
       alignCenter: string;
       alignRear: string;
       alignFront: string;
+      showAllOriginal: string;
+      bringToFrontActual: string;
+      frontActualActive: string;
       referenceBadge: string;
       setAsReference: string;
       opacityLabel: string;
@@ -1306,7 +1366,7 @@ export interface Translations {
       hideLayerAria: string;
       removeFromCompareAria: string;
       addAnyModelBtn: string;
-      addAnyModelPlaceholder: string;
+      addAnyModelPlaceholder: (total: number) => string;
       addAnyModelEmpty: string;
       compareMaxReached: string;
       diffLength: string;
@@ -1518,6 +1578,8 @@ export interface Translations {
     dpiStepSuffix: (step: number) => string;
     officialHoursValue: (hours: number) => string;
     buttonCountValue: (count: number) => string;
+    copyLink: string;
+    linkCopied: string;
   };
   webDemoLock: {
     badgeLabel: string;
@@ -2857,9 +2919,9 @@ export const translations: Record<Language, Translations> = {
     },
     mouseFinder: {
       kicker: 'MOUSE FINDER',
-      title: 'MOUSE FINDER — 自分に合ったマウスを探す',
+      title: 'MOUSE FINDER',
       subtitle:
-        '12 問の質問に答えるだけで全対応モデルから最適候補を絞り込み、1 mm = 3.2 px の実寸シルエット重ね合わせで比較できます。',
+        '持ち方や手の大きさ、好みの仕様に合わせて自分に合ったマウスを見つけ、1 mm = 3.2 px の実寸重ね合わせで比較できます。',
       backToDevices: '対応デバイス一覧へ戻る',
       backToHome: 'トップへ戻る',
       loadingText: '対応マウスデータを読み込み中...',
@@ -2871,6 +2933,30 @@ export const translations: Record<Language, Translations> = {
       prevStep: '前の質問へ',
       showResults: '診断結果を見る',
       skipToResults: '結果を見る',
+      changeMode: 'モードを選び直す',
+      landing: {
+        modesHeading: '診断モードを選択',
+        visualCaption: '真上 90° の実機透過画像を 1 mm = 3.2 px の実寸比でそのまま重ねて比較できます。',
+        visualScaleText: '1 mm = 3.2 px 実寸比較',
+        openCompareDirectly: '診断せず実寸比較だけ使う',
+        modes: {
+          quick: {
+            title: '最速',
+            desc: '簡単な質問ですぐに見つける',
+            countLabel: '全 5 問',
+          },
+          normal: {
+            title: 'ノーマル',
+            desc: '重要な質問に絞りより合うモデルを見つける',
+            countLabel: '全 10 問',
+          },
+          deep: {
+            title: 'Deep',
+            desc: '完璧に自分の合うモデルを見つける',
+            countLabel: '全 16 問',
+          },
+        },
+      },
       questions: {
         useCase: {
           title: '主な使用目的',
@@ -2881,16 +2967,17 @@ export const translations: Record<Language, Translations> = {
           any: 'こだわらない',
         },
         performanceTier: {
-          title: '求める性能グレード',
+          title: 'センサー性能クラス',
           flagship: '最上位フラッグシップ',
           highEnd: '実用十分なハイエンド',
           any: 'コスパ・定番モデルも含める',
         },
         grip: {
-          title: '普段の持ち方',
+          title: '持ち方',
           palm: 'かぶせ持ち',
           claw: 'つかみ持ち',
           fingertip: 'つまみ持ち',
+          hybrid: 'ハイブリッド（状況で使い分け）',
           any: 'わからない',
         },
         handSize: {
@@ -2902,21 +2989,21 @@ export const translations: Record<Language, Translations> = {
           any: 'わからない',
         },
         shape: {
-          title: 'マウスの形状',
+          title: '形状の好み',
           symmetrical: '左右対称',
           ergonomic: 'エルゴノミクス（右手用）',
           any: 'こだわらない',
         },
         weight: {
-          title: '重さの好み',
+          title: '好みの重さ',
           ultralight: '超軽量（〜45g）',
-          light: '軽量（46〜55g）',
-          medium: '標準（56〜65g）',
-          heavy: 'しっかり（66g〜）',
+          light: '軽量（46〜58g）',
+          medium: '標準（59〜75g）',
+          heavy: 'しっかり（76g〜）',
           any: 'こだわらない',
         },
         connectivity: {
-          title: '接続方式・バッテリー',
+          title: '接続方式・バッテリー重視度',
           wireless24g: '2.4GHz 無線（軽さ・低遅延重視）',
           wirelessLongBattery: '2.4GHz 無線（バッテリー持ち重視）',
           bluetoothNeeded: 'Bluetooth 必須',
@@ -2924,14 +3011,14 @@ export const translations: Record<Language, Translations> = {
           any: 'こだわらない',
         },
         polling: {
-          title: 'ポーリングレート（応答速度）',
+          title: 'ポーリングレート・8K ドングル同梱優先',
           hz8000: '8000Hz（8K ドングル同梱優先）',
           hz4000: '4000Hz 以上',
           hz1000: '1000Hz で十分',
           any: 'こだわらない',
         },
         switchType: {
-          title: 'メインスイッチ（クリック感）',
+          title: 'スイッチ種別',
           optical: '光学スイッチ（高耐久・低遅延）',
           mechanical: 'メカニカルスイッチ（軽快なクリック感）',
           any: 'こだわらない',
@@ -2942,35 +3029,60 @@ export const translations: Record<Language, Translations> = {
           multi6plus: '多ボタン（6 ボタン以上）',
           any: 'こだわらない',
         },
+        heightPref: {
+          title: 'マウスの高さ・手のひらフィット感',
+          high: '高め（40mm 以上・手のひらをしっかり支える）',
+          medium: '標準（37.5〜39.9mm・バランス型）',
+          low: '低め（37.5mm 未満・指先で動かしやすい）',
+          any: 'こだわらない',
+        },
+        widthPref: {
+          title: '全幅・握りの太さ',
+          narrow: '細身（62mm 未満）',
+          medium: '標準（62〜65.5mm）',
+          wide: 'ワイド（65.5mm 超）',
+          any: 'こだわらない',
+        },
         shell: {
-          title: 'シェル素材・穴の有無',
+          title: 'シェル構造・素材',
           solid: '穴なしソリッド',
-          perforated: '穴あき・スケルトン',
+          perforated: '穴あき軽量',
           magnesium: 'マグネシウム・カーボン',
           any: 'こだわらない',
         },
+        coatingPref: {
+          title: '表面コーティングの好み',
+          grippyMatte: 'しっとりマット（グリップ重視）',
+          dryMatte: 'サラサラドライ（さらっとした手触り）',
+          glossy: 'グロス（光沢）',
+          any: 'こだわらない',
+        },
+        era: {
+          title: '発売世代',
+          recent: '最新 2025〜2026 年モデル優先',
+          allEras: '定番・過去モデルも含める',
+          any: 'こだわらない',
+        },
         extra: {
-          title: '他に詳しく絞りたい項目はありますか？（任意）',
+          title: 'こだわり条件（任意）',
           brandsLabel: 'メーカー指定',
           brandsSearchPlaceholder: 'メーカー名で絞り込み...',
           brandsClear: 'クリア',
           sizeLabel: '本体サイズクラス',
-          eraLabel: '発売世代',
-          eraRecent: '最新モデル優先',
-          eraAll: '定番・過去モデルも含める',
           supportLabel: 'MOUSE DECK 対応方式',
           supportAll: 'すべて',
-          supportFullHidOnly: 'アプリでフル設定できる機種のみ',
+          supportFullHidOnly: 'MOUSE DECK フル HID 対応機のみ',
         },
       },
       results: {
         modeBestMatch: 'ベストマッチ',
         modeCompare: '複数候補・実寸比較',
         matchScoreLabel: 'マッチ度',
+        matchScoreInsufficientHint: '条件を追加するとマッチ度が表示されます',
         topPickBadge: 'BEST MATCH',
         candidateRank: (rank) => `候補 #${rank}`,
         pageIndicator: (current, total) => `${current} / ${total}`,
-        totalAnalyzed: (total) => `全 ${total} 機種から診断`,
+        totalAnalyzed: (total) => `全 ${total} 機種`,
         viewSpecsBtn: '詳細スペックを見る',
         addToCompareBtn: '比較に追加',
         inCompareBadge: '比較中',
@@ -2979,15 +3091,18 @@ export const translations: Record<Language, Translations> = {
         relaxedConstraintLabels: {
           brands: 'メーカー指定',
           supportPref: '対応方式',
-          shell: 'シェル素材',
-          switchType: 'メインスイッチ',
+          coatingPref: 'コーティング',
+          shell: 'シェル構造',
+          widthPref: '全幅',
+          heightPref: '高さ',
+          switchType: 'スイッチ種別',
           minPolling: 'ポーリングレート',
           sizeClasses: 'サイズクラス',
           buttonPref: 'ボタン数',
-          performanceTierFlagship: '性能グレード（ハイエンドへ緩和）',
+          performanceTierFlagship: 'センサー性能（ハイエンドへ緩和）',
           weight: '重量帯',
           connectivity: '接続方式',
-          performanceTier: '性能グレード',
+          performanceTier: 'センサー性能',
           shape: '形状',
         },
         reasonTags: {
@@ -3001,10 +3116,14 @@ export const translations: Record<Language, Translations> = {
           flagship_polling: '高ポーリング対応',
           switch_fit: '希望のスイッチ',
           button_fit: '希望のボタン数',
+          height_fit: '希望の高さバランス',
+          width_fit: '希望のグリップ幅',
           shell_fit: '希望のシェル仕様',
+          coating_fit: '希望のコーティング',
           long_battery: 'ロングバッテリー',
           recent_model: '最新世代モデル',
           brand_match: '指定メーカー',
+          full_hid_support: 'MOUSE DECK フル対応',
         },
         actionMoreCandidates: 'ほかの候補を探す',
         actionEditConditions: '条件を変更する',
@@ -3033,23 +3152,27 @@ export const translations: Record<Language, Translations> = {
         alignCenter: '中心揃え',
         alignRear: 'お尻（リア）揃え',
         alignFront: '前端（フロント）揃え',
-        referenceBadge: '基準',
-        setAsReference: '基準にする',
+        showAllOriginal: 'すべて実物表示',
+        bringToFrontActual: '最前面へ（実物）',
+        frontActualActive: '最前面（実物）',
+        referenceBadge: '差分基準',
+        setAsReference: '差分基準',
         opacityLabel: '不透明度',
         tintLabel: '色ティント',
-        tintNatural: '実色',
+        tintNatural: '実物',
         showLayerAria: '表示する',
         hideLayerAria: '非表示にする',
         removeFromCompareAria: '比較から外す',
         addAnyModelBtn: '好きなモデルを追加',
-        addAnyModelPlaceholder: 'メーカー名・モデル名で検索（413+ 機種）...',
+        addAnyModelPlaceholder: (total) =>
+          total > 0 ? `メーカー名・モデル名で検索（全 ${total} 機種）...` : 'メーカー名・モデル名で検索...',
         addAnyModelEmpty: '該当するモデルが見つかりません',
         compareMaxReached: '最大 3 台まで同時に重ねられます（外してから追加してください）',
         diffLength: '全長',
         diffWidth: '全幅',
         diffHeight: '高さ',
         diffWeight: '重量',
-        diffBaseLabel: '基準モデル',
+        diffBaseLabel: '差分基準モデル',
         quickSummaryLabel: '現在の条件',
       },
     },
@@ -3335,6 +3458,8 @@ export const translations: Record<Language, Translations> = {
       dpiStepSuffix: (step) => `${step} 刻み`,
       officialHoursValue: (hours) => `${hours} 時間 @ 1000Hz`,
       buttonCountValue: (count) => `${count}`,
+      copyLink: 'リンクをコピー',
+      linkCopied: 'リンクをコピーしました',
     },
     webDemoLock: {
       badgeLabel: 'Windows',
@@ -4672,9 +4797,9 @@ export const translations: Record<Language, Translations> = {
     },
     mouseFinder: {
       kicker: 'MOUSE FINDER',
-      title: 'MOUSE FINDER — Find the Right Mouse',
+      title: 'MOUSE FINDER',
       subtitle:
-        'Answer 12 quick questions to pinpoint top-performing models across the entire catalog, then overlay silhouettes at true 1 mm = 3.2 px scale.',
+        'Find the right mouse for your grip, hand size, and preferences, then compare silhouettes at true 1 mm = 3.2 px scale.',
       backToDevices: 'Back to Supported Devices',
       backToHome: 'Back to Home',
       loadingText: 'Loading supported mouse catalog...',
@@ -4686,6 +4811,30 @@ export const translations: Record<Language, Translations> = {
       prevStep: 'Previous',
       showResults: 'See Recommendations',
       skipToResults: 'See Results',
+      changeMode: 'Change Mode',
+      landing: {
+        modesHeading: 'Choose a Mode',
+        visualCaption: 'Overlay real 90° top-down mouse photos at exact 1 mm = 3.2 px physical proportions.',
+        visualScaleText: '1 mm = 3.2 px True Scale',
+        openCompareDirectly: 'Open Real-Scale Compare Directly',
+        modes: {
+          quick: {
+            title: 'Quick',
+            desc: 'Find great matches fast with essential questions',
+            countLabel: '5 questions',
+          },
+          normal: {
+            title: 'Normal',
+            desc: 'Focus on key specs to narrow down a closer fit',
+            countLabel: '10 questions',
+          },
+          deep: {
+            title: 'Deep',
+            desc: 'Dial in every detail to find your exact match',
+            countLabel: '16 questions',
+          },
+        },
+      },
       questions: {
         useCase: {
           title: 'Primary Use Case',
@@ -4696,7 +4845,7 @@ export const translations: Record<Language, Translations> = {
           any: 'Any',
         },
         performanceTier: {
-          title: 'Performance Tier',
+          title: 'Sensor Performance Tier',
           flagship: 'Top Flagship',
           highEnd: 'High-End Balance',
           any: 'Include Value & Classics',
@@ -4706,6 +4855,7 @@ export const translations: Record<Language, Translations> = {
           palm: 'Palm Grip',
           claw: 'Claw Grip',
           fingertip: 'Fingertip Grip',
+          hybrid: 'Hybrid Grip',
           any: 'Not Sure',
         },
         handSize: {
@@ -4724,14 +4874,14 @@ export const translations: Record<Language, Translations> = {
         },
         weight: {
           title: 'Weight Preference',
-          ultralight: 'Ultralight (~45g)',
-          light: 'Light (46–55g)',
-          medium: 'Medium (56–65g)',
-          heavy: 'Solid (66g+)',
+          ultralight: 'Ultralight (≤ 45g)',
+          light: 'Light (46–58g)',
+          medium: 'Medium (59–75g)',
+          heavy: 'Solid (76g+)',
           any: 'Any',
         },
         connectivity: {
-          title: 'Connectivity & Battery',
+          title: 'Connectivity & Battery Priority',
           wireless24g: '2.4GHz Wireless (Low Latency)',
           wirelessLongBattery: '2.4GHz Wireless (Long Battery)',
           bluetoothNeeded: 'Bluetooth Required',
@@ -4739,14 +4889,14 @@ export const translations: Record<Language, Translations> = {
           any: 'Any',
         },
         polling: {
-          title: 'Polling Rate',
+          title: 'Polling Rate & 8K Dongle Priority',
           hz8000: '8000Hz (8K Dongle Included)',
           hz4000: '4000Hz+',
           hz1000: '1000Hz Is Enough',
           any: 'Any',
         },
         switchType: {
-          title: 'Main Switch Feel',
+          title: 'Switch Type',
           optical: 'Optical Switch',
           mechanical: 'Mechanical Switch',
           any: 'Any',
@@ -4757,35 +4907,60 @@ export const translations: Record<Language, Translations> = {
           multi6plus: 'Multi-Button (6+ Buttons)',
           any: 'Any',
         },
+        heightPref: {
+          title: 'Mouse Height & Palm Support',
+          high: 'High (≥ 40 mm · Full palm fill)',
+          medium: 'Medium (37.5–39.9 mm · Balanced)',
+          low: 'Low (< 37.5 mm · Nimble finger control)',
+          any: 'Any',
+        },
+        widthPref: {
+          title: 'Grip Width',
+          narrow: 'Narrow (< 62 mm)',
+          medium: 'Standard (62–65.5 mm)',
+          wide: 'Wide (> 65.5 mm)',
+          any: 'Any',
+        },
         shell: {
-          title: 'Shell Material & Design',
+          title: 'Shell Structure & Material',
           solid: 'Solid Shell',
-          perforated: 'Perforated / Skeleton',
+          perforated: 'Perforated Lightweight',
           magnesium: 'Magnesium / Carbon',
           any: 'Any',
         },
+        coatingPref: {
+          title: 'Surface Coating Preference',
+          grippyMatte: 'Grippy Matte (Smooth / Tactile)',
+          dryMatte: 'Dry Matte (Textured / Chalky)',
+          glossy: 'Glossy',
+          any: 'Any',
+        },
+        era: {
+          title: 'Release Generation',
+          recent: 'Prioritize 2025–2026 Models',
+          allEras: 'Include Classics & Earlier Models',
+          any: 'Any',
+        },
         extra: {
-          title: 'Any extra filters? (Optional)',
+          title: 'Additional Preferences (Optional)',
           brandsLabel: 'Preferred Brands',
           brandsSearchPlaceholder: 'Filter brands...',
           brandsClear: 'Clear',
           sizeLabel: 'Objective Size Class',
-          eraLabel: 'Release Era',
-          eraRecent: 'Favor Recent Releases',
-          eraAll: 'Include Classics & Earlier Models',
           supportLabel: 'MOUSE DECK Support Mode',
           supportAll: 'All Models',
-          supportFullHidOnly: 'Full App Control Models Only',
+          supportFullHidOnly: 'MOUSE DECK Full HID Control Only',
         },
       },
       results: {
         modeBestMatch: 'Best Match',
         modeCompare: 'Compare & Overlay',
         matchScoreLabel: 'Match',
+        matchScoreInsufficientHint: 'Add more preferences to see match scores',
         topPickBadge: 'BEST MATCH',
         candidateRank: (rank) => `Pick #${rank}`,
         pageIndicator: (current, total) => `${current} / ${total}`,
-        totalAnalyzed: (total) => `Scored across ${total} models`,
+        totalAnalyzed: (total) => `${total} models`,
         viewSpecsBtn: 'View Full Specs',
         addToCompareBtn: 'Compare',
         inCompareBadge: 'Comparing',
@@ -4794,8 +4969,11 @@ export const translations: Record<Language, Translations> = {
         relaxedConstraintLabels: {
           brands: 'Brand filter',
           supportPref: 'Support mode',
-          shell: 'Shell material',
-          switchType: 'Main switch',
+          coatingPref: 'Surface coating',
+          shell: 'Shell structure',
+          widthPref: 'Grip width',
+          heightPref: 'Mouse height',
+          switchType: 'Switch type',
           minPolling: 'Polling rate',
           sizeClasses: 'Size class',
           buttonPref: 'Button count',
@@ -4816,10 +4994,14 @@ export const translations: Record<Language, Translations> = {
           flagship_polling: 'High polling rate',
           switch_fit: 'Preferred switch',
           button_fit: 'Preferred button layout',
+          height_fit: 'Preferred height profile',
+          width_fit: 'Preferred grip width',
           shell_fit: 'Preferred shell',
+          coating_fit: 'Preferred coating',
           long_battery: 'Long battery life',
           recent_model: 'Recent generation',
           brand_match: 'Preferred brand',
+          full_hid_support: 'MOUSE DECK Full HID',
         },
         actionMoreCandidates: 'Find Other Candidates',
         actionEditConditions: 'Edit Conditions',
@@ -4848,23 +5030,27 @@ export const translations: Record<Language, Translations> = {
         alignCenter: 'Center',
         alignRear: 'Rear (Back)',
         alignFront: 'Front (Nose)',
-        referenceBadge: 'BASE',
-        setAsReference: 'Set Base',
+        showAllOriginal: 'Show All Original',
+        bringToFrontActual: 'Bring to Front (Actual)',
+        frontActualActive: 'Front (Actual)',
+        referenceBadge: 'Diff Baseline',
+        setAsReference: 'Diff Baseline',
         opacityLabel: 'Opacity',
         tintLabel: 'Tint',
-        tintNatural: 'Natural',
+        tintNatural: 'Actual',
         showLayerAria: 'Show layer',
         hideLayerAria: 'Hide layer',
         removeFromCompareAria: 'Remove from comparison',
         addAnyModelBtn: 'Add Any Model',
-        addAnyModelPlaceholder: 'Search brand or model (413+ mice)...',
+        addAnyModelPlaceholder: (total) =>
+          total > 0 ? `Search brand or model (${total} models)...` : 'Search brand or model...',
         addAnyModelEmpty: 'No matching models found',
         compareMaxReached: 'Up to 3 mice can be overlaid at once (remove one to add another)',
         diffLength: 'Length',
         diffWidth: 'Width',
         diffHeight: 'Height',
         diffWeight: 'Weight',
-        diffBaseLabel: 'Base Model',
+        diffBaseLabel: 'Baseline Model',
         quickSummaryLabel: 'Active Criteria',
       },
     },
@@ -5151,6 +5337,8 @@ export const translations: Record<Language, Translations> = {
       dpiStepSuffix: (step) => `${step} step`,
       officialHoursValue: (hours) => `${hours} h @ 1000Hz`,
       buttonCountValue: (count) => `${count}`,
+      copyLink: 'Copy link',
+      linkCopied: 'Link copied',
     },
     webDemoLock: {
       badgeLabel: 'Windows',

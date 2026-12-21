@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Crosshair, Pause, Play, ShieldAlert } from 'lucide-react';
+import { Pause, Play, ShieldAlert } from 'lucide-react';
 import { APP_VERSION } from '../services/mouseApi';
 import { Language, useI18n } from '../i18n';
 import { DISCORD_INVITE_URL } from '../constants/links';
@@ -220,7 +220,6 @@ const FeatureIcon: React.FC<{ id: string }> = ({ id }) => {
 export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   onEnterDemo,
   onOpenDevices,
-  onOpenFinder,
   onOpenAbout,
   onOpenContact,
   onOpenTerms,
@@ -229,7 +228,6 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
 }) => {
   const { lang, setLang, t } = useI18n();
   const devicesHref = lang === 'ja' ? '/jp/devices' : '/en/devices';
-  const finderHref = lang === 'ja' ? '/jp/finder' : '/en/finder';
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
@@ -279,15 +277,6 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     },
     [onOpenDevices]
   );
-  const handleFinderClick = useCallback(
-    (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (!onOpenFinder) return;
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      e.preventDefault();
-      onOpenFinder();
-    },
-    [onOpenFinder]
-  );
   const handleChangeLang = useCallback(
     (nextLang: Language) => {
       if (onSelectLang) {
@@ -302,7 +291,9 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     version: formatVersionLabel(APP_VERSION),
     sizeText: null,
   });
-  const [liveDeviceCount, setLiveDeviceCount] = useState<number | null>(null);
+  const [videoPosterSrc, setVideoPosterSrc] = useState<string>(
+    () => `/screenshots/${lang}/collection.png`
+  );
   const [activeSlide, setActiveSlide] = useState<number>(0);
   const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(true);
   const [failedSlides, setFailedSlides] = useState<Record<string, boolean>>({});
@@ -1032,38 +1023,24 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     return () => controller.abort();
   }, []);
 
-  // Fetch live supported model count for MOUSE FINDER section (never hardcoded)
+  // Prefer dedicated WebP poster if available, otherwise fall back immediately to collection.png
   useEffect(() => {
-    const controller = new AbortController();
-    const fetchDeviceCount = async () => {
-      try {
-        const res = await fetch('/api/devices', {
-          signal: controller.signal,
-          headers: { Accept: 'application/json' },
-        });
-        if (!res.ok) return;
-        const json: unknown = await res.json();
-        if (!json || typeof json !== 'object') return;
-        const devicesArr = (json as { devices?: unknown }).devices;
-        if (!Array.isArray(devicesArr)) return;
-        const expandedCount = devicesArr.reduce<number>((sum, item) => {
-          if (!item || typeof item !== 'object') return sum;
-          const editions = (item as { editions?: unknown }).editions;
-          if (Array.isArray(editions) && editions.length > 0) {
-            return sum + editions.length;
-          }
-          return sum + 1;
-        }, 0);
-        if (expandedCount > 0 && mountedRef.current) {
-          setLiveDeviceCount(expandedCount);
-        }
-      } catch {
-        // Gracefully fall back to generic label
+    const fallbackPoster = `/screenshots/${lang}/collection.png`;
+    const preferredPoster = `/screenshots/${lang}/preview-poster.webp`;
+    setVideoPosterSrc(fallbackPoster);
+
+    let cancelled = false;
+    const probe = new Image();
+    probe.onload = () => {
+      if (!cancelled && mountedRef.current) {
+        setVideoPosterSrc(preferredPoster);
       }
     };
-    void fetchDeviceCount();
-    return () => controller.abort();
-  }, []);
+    probe.src = preferredPoster;
+    return () => {
+      cancelled = true;
+    };
+  }, [lang]);
 
   const getSlideLabel = useCallback(
     (slide: LandingSlide): string => {
@@ -1094,7 +1071,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
           >
-            {/* Top-Right Navigation Row: Supported Devices, MOUSE FINDER Flagship Link & Language Switch */}
+            {/* Top-Right Navigation Row: Supported Devices & Language Switch */}
             <div className="flex items-center justify-end gap-5 sm:gap-7">
               <a
                 href={devicesHref}
@@ -1103,20 +1080,6 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                 className="text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
                 {t.webLanding.navDevices}
-              </a>
-
-              <a
-                href={finderHref}
-                data-testid="landing-nav-finder"
-                onClick={handleFinderClick}
-                className="group inline-flex items-center gap-1.5 pb-0.5 border-b border-[#FF5500]/65 hover:border-[#FF5500] text-xs sm:text-[13px] font-semibold tracking-[0.04em] text-[#FF5500] hover:text-[#ff7029] transition-[color,border-color] duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#ff7029]"
-              >
-                <Crosshair
-                  className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:rotate-45"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-                <span>{t.webLanding.navFinder}</span>
               </a>
 
               <div
@@ -1387,6 +1350,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                                 key={slideSrc}
                                 ref={inlineVideoRef}
                                 src={slideSrc}
+                                poster={videoPosterSrc}
                                 muted
                                 loop
                                 playsInline
@@ -1518,171 +1482,11 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
         {/* Announcements / News Section (auto-hides when 0 items) */}
         <WebAnnouncementsSection items={announcements} />
 
-        {/* Flagship MOUSE FINDER Showcase Section */}
-        <section
-          data-testid="landing-mouse-finder-section"
-          className="w-full border-t border-white/[0.08] bg-[#131316]"
-        >
-          <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-16 lg:py-20">
-            <div className="border border-white/[0.1] bg-[#111113] overflow-hidden">
-              <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
-              <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-                {/* Left Column: Value Proposition + 3 Highlights + Primary CTA */}
-                <div className="lg:col-span-7 p-7 sm:p-9 lg:p-11 flex flex-col justify-between gap-8">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold">
-                      <span className="inline-flex items-center gap-1.5 tracking-[0.14em] text-[#FF5500]">
-                        <Crosshair className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-                        <span>{t.webLanding.finderSection.kicker}</span>
-                      </span>
-                      <span className="text-white/25" aria-hidden="true">
-                        ·
-                      </span>
-                      <span className="font-medium tabular-nums text-[#A1A1AA]">
-                        {liveDeviceCount !== null
-                          ? t.webLanding.finderSection.dynamicCountLabel(liveDeviceCount)
-                          : t.webLanding.finderSection.fallbackCountLabel}
-                      </span>
-                    </div>
-
-                    <h2 className="mt-4 text-2xl sm:text-3xl font-bold tracking-[-0.025em] leading-[1.2] text-[#F4F4F6] [text-wrap:balance]">
-                      {t.webLanding.finderSection.title}
-                    </h2>
-
-                    <p className="mt-4 text-sm sm:text-[15px] text-[#A1A1AA] leading-relaxed max-w-[60ch]">
-                      {t.webLanding.finderSection.body}
-                    </p>
-
-                    {/* 3 Clean Editorial Highlights */}
-                    <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-white/[0.08]">
-                      {t.webLanding.finderSection.highlights.map((item) => (
-                        <div key={item.num} className="space-y-1.5">
-                          <div className="text-xs font-semibold tabular-nums text-[#FF5500]">
-                            {item.num}
-                          </div>
-                          <h3 className="text-sm font-semibold text-[#F4F4F6] leading-snug">
-                            {item.title}
-                          </h3>
-                          <p className="text-xs text-[#A1A1AA] leading-relaxed">
-                            {item.body}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-4 pt-2">
-                    <a
-                      href={finderHref}
-                      data-testid="landing-finder-cta"
-                      onClick={handleFinderClick}
-                      className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#FF5500] hover:bg-[#ff661a] text-white text-sm sm:text-base font-semibold tracking-tight transition-[background-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60"
-                    >
-                      <span>{t.webLanding.finderSection.ctaPrimary}</span>
-                      <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-                    </a>
-
-                    <a
-                      href={devicesHref}
-                      data-testid="landing-finder-devices-link"
-                      onClick={handleDevicesClick}
-                      className="inline-flex items-center gap-1.5 px-2 py-2 text-xs sm:text-sm font-medium text-[#D4D4D8] hover:text-[#FF5500] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
-                    >
-                      <span>{t.webLanding.finderSection.ctaDevices}</span>
-                      <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                    </a>
-                  </div>
-                </div>
-
-                {/* Right Column: Precision Real-Scale 3.2 px/mm Overlay Visual */}
-                <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-white/[0.08] bg-[#0D0D10] p-7 sm:p-9 flex flex-col justify-between gap-5">
-                  <div className="flex items-center justify-between gap-3 text-xs font-medium text-[#A1A1AA]">
-                    <span className="font-semibold text-[#E4E4E7]">
-                      {t.webLanding.finderSection.scaleBadge}
-                    </span>
-                    <span className="font-semibold tabular-nums text-[#FF5500]">
-                      1 mm = 3.2 px
-                    </span>
-                  </div>
-
-                  <div className="relative flex-1 min-h-[240px] flex items-center justify-center py-4">
-                    <svg
-                      viewBox="0 0 360 260"
-                      className="w-full max-w-[340px] h-auto select-none"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      {/* Precision 10mm Measurement Grid */}
-                      <defs>
-                        <pattern id="finder-grid-10mm" width="24" height="24" patternUnits="userSpaceOnUse">
-                          <path
-                            d="M 24 0 L 0 0 0 24"
-                            stroke="rgba(255,255,255,0.055)"
-                            strokeWidth="1"
-                          />
-                        </pattern>
-                      </defs>
-                      <rect x="0" y="0" width="360" height="260" fill="url(#finder-grid-10mm)" />
-
-                      {/* Center Crosshair Axes */}
-                      <line x1="180" y1="12" x2="180" y2="248" stroke="rgba(255,255,255,0.14)" strokeDasharray="3 4" />
-                      <line x1="36" y1="130" x2="324" y2="130" stroke="rgba(255,85,0,0.38)" strokeDasharray="4 4" />
-
-                      {/* Model B Silhouette (Slightly wider/longer symmetrical contour in Cyan) */}
-                      <path
-                        d="M180 28 C214 28 232 48 234 86 C235 110 227 124 227 146 C227 188 214 232 180 232 C146 232 133 188 133 146 C133 124 125 110 126 86 C128 48 146 28 180 28 Z"
-                        fill="rgba(56,189,248,0.08)"
-                        stroke="#38BDF8"
-                        strokeWidth="1.6"
-                        strokeOpacity="0.82"
-                      />
-
-                      {/* Model A Silhouette (Compact agile contour in Signature Orange) */}
-                      <path
-                        d="M180 38 C209 38 225 56 226 90 C227 110 220 122 220 142 C220 180 209 222 180 222 C151 222 140 180 140 142 C140 122 133 110 134 90 C135 56 151 38 180 38 Z"
-                        fill="rgba(255,85,0,0.12)"
-                        stroke="#FF5500"
-                        strokeWidth="2"
-                      />
-                      {/* Scroll wheel indicator */}
-                      <rect x="176.5" y="60" width="7" height="22" rx="3.5" stroke="#FF5500" strokeWidth="1.4" fill="rgba(255,85,0,0.2)" />
-
-                      {/* Dimension Callout Lines (Length & Width) */}
-                      <path d="M256 38 V222 M251 38 H261 M251 222 H261" stroke="rgba(244,244,246,0.45)" strokeWidth="1" />
-                      <path d="M134 244 H226 M134 239 V249 M226 239 V249" stroke="rgba(244,244,246,0.45)" strokeWidth="1" />
-                    </svg>
-                  </div>
-
-                  {/* Unboxed Tabular Legend */}
-                  <div className="pt-4 border-t border-white/[0.08] space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
-                      <span className="inline-flex items-center gap-2 font-semibold text-[#F4F4F6]">
-                        <span className="w-2.5 h-0.5 bg-[#FF5500]" aria-hidden="true" />
-                        <span>Model A · 119 × 61 × 38 mm</span>
-                      </span>
-                      <span className="inline-flex items-center gap-2 font-semibold text-[#38BDF8]">
-                        <span className="w-2.5 h-0.5 bg-[#38BDF8]" aria-hidden="true" />
-                        <span>Model B · 125 × 64 × 40 mm</span>
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#A1A1AA] leading-relaxed">
-                      {t.webLanding.finderSection.visualCaption}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* Core Features Matrix (Balanced 2x2 Hairline Grid, Zero Nested Cards) */}
         <section className="w-full border-t border-white/[0.08]">
           <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-16 lg:py-20">
             <div className="mb-10">
-              <div className="text-xs font-semibold tracking-[0.14em] text-[#FF5500] uppercase">
-                {t.webLanding.featuresSectionKicker}
-              </div>
-              <h2 className="mt-2.5 text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#F4F4F6]">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#F4F4F6]">
                 {t.webLanding.featuresSectionTitle}
               </h2>
             </div>
@@ -1895,6 +1699,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                                 key={`lb-video-${slideSrc}`}
                                 ref={lightboxVideoRef}
                                 src={slideSrc}
+                                poster={videoPosterSrc}
                                 muted
                                 loop
                                 playsInline

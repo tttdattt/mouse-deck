@@ -226,10 +226,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
           >
-            <div className="text-xs font-semibold tracking-[0.14em] text-[#FF5500] uppercase">
-              {t.webAbout.kicker}
-            </div>
-            <h1 className="mt-3 text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.15] text-[#F4F4F6]">
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.15] text-[#F4F4F6]">
               {t.webAbout.title}
             </h1>
           </motion.div>

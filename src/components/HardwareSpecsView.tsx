@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { X } from 'lucide-react';
+import { Check, Link2, X } from 'lucide-react';
 import { ColorPresetItem, MouseDimensionsMm } from '../types/mouse';
 import { Language, useI18n } from '../i18n';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
@@ -785,6 +785,7 @@ export interface DeviceSpecsModalProps {
   isEdition?: boolean;
   initialEditionId?: string | null;
   initialVariationId?: string | null;
+  shareUrl?: string | null;
   onClose: () => void;
 }
 
@@ -819,12 +820,59 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
   variations,
   initialEditionId,
   initialVariationId,
+  shareUrl,
   onClose,
 }) => {
   const { t } = useI18n();
   const [imgFailed, setImgFailed] = useState(false);
   const [selectedEditionId, setSelectedEditionId] = useState<string | null>(null);
   const [selectedColorId, setSelectedColorId] = useState<string | null>(null);
+  const [copiedShareUrl, setCopiedShareUrl] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setCopiedShareUrl(false);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+  }, [open, shareUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyShareUrl = useCallback(async () => {
+    if (!shareUrl) return;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = shareUrl;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setCopiedShareUrl(true);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedShareUrl(false);
+        copyTimerRef.current = null;
+      }, 2000);
+    } catch {
+      // Clipboard access denied
+    }
+  }, [shareUrl]);
 
   const effectiveBrand = nonEmpty(brand) ?? nonEmpty(spec?.brand);
   const effectiveEdition = nonEmpty(editionLabel) ?? nonEmpty(spec?.editionLabel);
@@ -1038,15 +1086,11 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
             {/* Modal Header */}
             <div className="px-6 pt-5 pb-4 border-b border-white/[0.08] flex items-start justify-between gap-4 shrink-0">
               <div className="min-w-0 space-y-1">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em]">
-                  <span className="text-[#FF5500]">{t.hardwareSpecs.modalKicker}</span>
-                  {effectiveBrand && (
-                    <>
-                      <span className="text-white/20" aria-hidden="true">/</span>
-                      <span className="text-[#A1A1AA] truncate">{effectiveBrand}</span>
-                    </>
-                  )}
-                </div>
+                {effectiveBrand && (
+                  <div className="text-xs font-medium text-[#A1A1AA] truncate">
+                    {effectiveBrand}
+                  </div>
+                )}
                 <h3
                   id="device-specs-modal-title"
                   title={activeDisplayName}
@@ -1088,6 +1132,14 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
             <div className="flex-1 overflow-y-auto subtle-scrollbar px-6 py-5 space-y-5">
               {/* Visual Preview Banner */}
               <div className="relative w-full h-56 sm:h-72 bg-[#111113] border border-white/[0.06] flex items-center justify-center p-2.5 sm:p-3 overflow-hidden">
+                <div
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 50% 48%, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.025) 46%, transparent 72%)',
+                  }}
+                  aria-hidden="true"
+                />
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={
@@ -1214,7 +1266,34 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-end shrink-0">
+            <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-between gap-3 shrink-0">
+              {shareUrl ? (
+                <button
+                  type="button"
+                  data-testid="device-specs-copy-link"
+                  onClick={handleCopyShareUrl}
+                  className={`inline-flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
+                    copiedShareUrl
+                      ? 'text-[#22C55E]'
+                      : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
+                  }`}
+                >
+                  {copiedShareUrl ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                      <span>{t.hardwareSpecs.linkCopied}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Link2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                      <span>{t.hardwareSpecs.copyLink}</span>
+                    </>
+                  )}
+                </button>
+              ) : (
+                <span />
+              )}
+
               <button
                 type="button"
                 onClick={onClose}

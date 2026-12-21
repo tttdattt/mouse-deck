@@ -152,7 +152,10 @@ pub fn build_anonymous_sample(
     tel: &MouseTelemetry,
     ctx: &TelemetryContext<'_>,
 ) -> Option<AnonymousBatterySample> {
-    if !tel.dongle_connected && !tel.wired_connected {
+    if !tel.dongle_connected
+        && !tel.wired_connected
+        && tel.connection_mode != crate::hid_protocol::ConnectionMode::Bluetooth
+    {
         return None;
     }
     let device_kind = tel

@@ -8,7 +8,7 @@
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/ajazz-aj179p-v3-mc-black.webp",
   "vendorId": "0xA8A4",
-  "sensor": "PAW3311",
+  "sensor": "PixArt PAW3311",
   "mcu": null,
   "maxIps": 300,
   "maxAccelG": 35,

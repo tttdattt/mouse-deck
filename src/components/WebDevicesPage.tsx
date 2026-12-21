@@ -71,7 +71,7 @@ type DeviceSortOption =
   | 'weight_desc'
   | 'name_asc';
 
-const DEFAULT_SORT_OPTION: DeviceSortOption = 'recommended';
+const DEFAULT_SORT_OPTION: DeviceSortOption = 'release_desc';
 
 const VALID_SORT_OPTIONS = new Set<DeviceSortOption>([
   'recommended',
@@ -920,12 +920,15 @@ function parseDevicesUrlSearch(search: string): {
   searchQuery: string;
   filters: DrawerFilterState;
   sortBy: DeviceSortOption;
+  modelId: string | null;
 } {
   const params = new URLSearchParams(search);
   const searchQuery = params.get('q') ?? '';
   const rawSort = params.get('sort') as DeviceSortOption | null;
   const sortBy: DeviceSortOption =
     rawSort && VALID_SORT_OPTIONS.has(rawSort) ? rawSort : DEFAULT_SORT_OPTION;
+  const rawModel = params.get('model')?.trim() ?? '';
+  const modelId = rawModel.length > 0 ? rawModel : null;
 
   const filters: DrawerFilterState = {
     wirelessPollingHz: parseNumberListParam(params, 'w_hz'),
@@ -938,14 +941,15 @@ function parseDevicesUrlSearch(search: string): {
     yearRange: parseRangeParam(params, 'yr'),
   };
 
-  return { searchQuery, filters, sortBy };
+  return { searchQuery, filters, sortBy, modelId };
 }
 
 function serializeDevicesUrlSearch(
   searchQuery: string,
   filters: DrawerFilterState,
   sortBy: DeviceSortOption,
-  meta: FilterMetadata
+  meta: FilterMetadata,
+  selectedModelId?: string | null
 ): string {
   const params = new URLSearchParams();
 
@@ -986,9 +990,93 @@ function serializeDevicesUrlSearch(
   if (sortBy !== DEFAULT_SORT_OPTION) {
     params.set('sort', sortBy);
   }
+  const trimmedModel = selectedModelId?.trim();
+  if (trimmedModel) {
+    params.set('model', trimmedModel);
+  }
 
   const serialized = params.toString();
   return serialized ? `?${serialized}` : '';
+}
+
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function computeSearchRelevance(dev: SupportedDeviceItem, rawQuery: string): number {
+  const q = rawQuery.trim().toLowerCase();
+  if (!q) return 0;
+  const tokens = q.split(/\s+/).filter(Boolean);
+
+  const name = dev.displayName.trim().toLowerCase();
+  const brand = dev.brand.trim().toLowerCase();
+  const idLower = dev.id.trim().toLowerCase();
+  const fullName = brand && !name.startsWith(brand) ? `${brand} ${name}` : name;
+  const strippedName = brand && name.startsWith(brand) ? name.slice(brand.length).trim() : name;
+
+  // Tier 1: Exact match on model name, brand+model, stripped name, or device ID
+  if (name === q || strippedName === q || fullName === q || idLower === q) {
+    return 100;
+  }
+
+  // Tier 2: Prefix match on model name or brand+model
+  if (name.startsWith(q) || strippedName.startsWith(q) || fullName.startsWith(q)) {
+    return 86;
+  }
+
+  // Tier 3: Contiguous phrase match inside model name (higher if on a word boundary)
+  if (name.includes(q) || strippedName.includes(q) || fullName.includes(q)) {
+    const boundaryRe = new RegExp(`(^|[\\s\\-_/(])${escapeRegExp(q)}($|[\\s\\-_/)])`);
+    if (boundaryRe.test(name) || boundaryRe.test(strippedName) || boundaryRe.test(fullName)) {
+      return 78;
+    }
+    return 70;
+  }
+
+  // Tier 4: All query tokens appear in model name / brand+model
+  if (tokens.length > 0 && tokens.every((tok) => fullName.includes(tok))) {
+    let bonus = 0;
+    for (const tok of tokens) {
+      const tokenBoundaryRe = new RegExp(`(^|[\\s\\-_/(])${escapeRegExp(tok)}($|[\\s\\-_/)])`);
+      if (tokenBoundaryRe.test(name) || tokenBoundaryRe.test(strippedName)) {
+        bonus += 3;
+      } else if (name.includes(tok)) {
+        bonus += 1;
+      }
+    }
+    return 54 + Math.min(12, bonus);
+  }
+
+  // Tier 5: Edition or variation official name / label match
+  const editionTexts: string[] = [];
+  if (dev.editions) {
+    for (const ed of dev.editions) {
+      if (ed.label) editionTexts.push(ed.label.toLowerCase());
+      if (ed.officialName) editionTexts.push(ed.officialName.toLowerCase());
+      for (const c of ed.colors) {
+        if (c.label) editionTexts.push(c.label.toLowerCase());
+        if (c.officialName) editionTexts.push(c.officialName.toLowerCase());
+      }
+    }
+  }
+  if (dev.variations) {
+    for (const v of dev.variations) {
+      if (v.label) editionTexts.push(v.label.toLowerCase());
+      if (v.officialName) editionTexts.push(v.officialName.toLowerCase());
+    }
+  }
+  const editionHay = editionTexts.join(' ');
+  if (editionHay && (editionHay.includes(q) || tokens.every((tok) => editionHay.includes(tok)))) {
+    return 36;
+  }
+
+  // Tier 6: Brand-only match
+  if (brand && (brand.includes(q) || tokens.every((tok) => brand.includes(tok)))) {
+    return 24;
+  }
+
+  // Tier 7: Sensor / switch / other metadata match
+  return 10;
 }
 
 function sortDevicesList(
@@ -1069,6 +1157,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
             searchQuery: '',
             filters: EMPTY_DRAWER_FILTERS,
             sortBy: DEFAULT_SORT_OPTION,
+            modelId: null as string | null,
           },
     // Intentionally read initial URL query once at mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1108,6 +1197,9 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     initialEditionId: string | null;
     initialVariationId: string | null;
   } | null>(null);
+  const [pendingUrlModelId, setPendingUrlModelId] = useState<string | null>(
+    () => initialUrlState.modelId
+  );
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [failedBrandLogos, setFailedBrandLogos] = useState<Record<string, boolean>>({});
   const [canScrollBrands, setCanScrollBrands] = useState<boolean>(false);
@@ -1284,7 +1376,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     }
   }, [isAppMode, status, selectedBrandSlug, brandStats, onSelectBrandSlug]);
 
-  // Web mode: restore search, filters, and sort on browser Back / Forward (popstate)
+  // Web mode: restore search, filters, sort, and shared ?model= on browser Back / Forward (popstate)
   useEffect(() => {
     if (isAppMode) return;
     const handlePopState = () => {
@@ -1293,6 +1385,12 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       setAppliedFilters(parsed.filters);
       setDraftFilters(parsed.filters);
       setSortBy(parsed.sortBy);
+      if (parsed.modelId) {
+        setPendingUrlModelId(parsed.modelId);
+      } else {
+        setPendingUrlModelId(null);
+        setSelectedSpecsModal(null);
+      }
     };
     window.addEventListener('popstate', handlePopState);
     return () => {
@@ -1300,15 +1398,47 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     };
   }, [isAppMode]);
 
-  // Web mode: sync active search, drawer filters, and sort -> URL query params via replaceState
+  // Web mode: resolve ?model=<deviceId> deep-link once devices finish loading
   useEffect(() => {
-    if (isAppMode || status !== 'ready') return;
-    const nextSearch = serializeDevicesUrlSearch(searchQuery, appliedFilters, sortBy, filterMeta);
+    if (isAppMode || status !== 'ready' || !pendingUrlModelId) return;
+    const targetLower = pendingUrlModelId.toLowerCase();
+    const matched =
+      devices.find((d) => d.id === pendingUrlModelId) ??
+      devices.find((d) => d.id.toLowerCase() === targetLower);
+    if (matched) {
+      setSelectedSpecsModal({
+        device: matched,
+        initialEditionId: null,
+        initialVariationId: null,
+      });
+    }
+    setPendingUrlModelId(null);
+  }, [isAppMode, status, devices, pendingUrlModelId]);
+
+  // Web mode: sync active search, drawer filters, sort, and open modal ?model= -> URL query params via replaceState
+  useEffect(() => {
+    if (isAppMode || status !== 'ready' || pendingUrlModelId !== null) return;
+    const nextSearch = serializeDevicesUrlSearch(
+      searchQuery,
+      appliedFilters,
+      sortBy,
+      filterMeta,
+      selectedSpecsModal?.device.id ?? null
+    );
     if (window.location.search !== nextSearch) {
       const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
       window.history.replaceState(window.history.state, '', nextUrl);
     }
-  }, [isAppMode, status, searchQuery, appliedFilters, sortBy, filterMeta]);
+  }, [
+    isAppMode,
+    status,
+    pendingUrlModelId,
+    searchQuery,
+    appliedFilters,
+    sortBy,
+    filterMeta,
+    selectedSpecsModal,
+  ]);
 
   // Observe whether the horizontal brand strip overflows so we can show grab cursor only when scrollable
   useEffect(() => {
@@ -1523,7 +1653,16 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       appliedFilters,
       filterMeta
     );
-    return sortDevicesList(matched, sortBy, recommendSeed, recommendPrefs);
+    const sorted = sortDevicesList(matched, sortBy, recommendSeed, recommendPrefs);
+    const trimmedQ = searchQuery.trim();
+    if (!trimmedQ) return sorted;
+
+    // Relevance-first ranking when searching; ties preserve the active sortBy order
+    const scores = new Map<string, number>();
+    for (const dev of sorted) {
+      scores.set(dev.id, computeSearchRelevance(dev, trimmedQ));
+    }
+    return [...sorted].sort((a, b) => (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0));
   }, [
     devices,
     searchQuery,
@@ -2492,7 +2631,13 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     >
                       {/* Fixed-Scale Mouse Photo Stage (identical dimensions across all tiles for 1cm = 32px visual comparison) */}
                       <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
-                        <div className="w-[248px] h-[248px] sm:w-[264px] sm:h-[264px] flex items-center justify-center shrink-0">
+                        <div
+                          className="relative w-[248px] h-[248px] sm:w-[264px] sm:h-[264px] flex items-center justify-center shrink-0"
+                          style={{
+                            background:
+                              'radial-gradient(circle at 50% 48%, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.025) 45%, transparent 72%)',
+                          }}
+                        >
                           {showImage && dev.imageUrl ? (
                             <img
                               src={dev.imageUrl}
@@ -3163,6 +3308,13 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
         variations={selectedSpecsModal?.device.variations}
         initialEditionId={selectedSpecsModal?.initialEditionId}
         initialVariationId={selectedSpecsModal?.initialVariationId}
+        shareUrl={
+          !isAppMode && selectedSpecsModal && typeof window !== 'undefined'
+            ? `${window.location.origin}/${lang === 'ja' ? 'jp' : 'en'}/devices?model=${encodeURIComponent(
+                selectedSpecsModal.device.id
+              )}`
+            : null
+        }
         onClose={() => setSelectedSpecsModal(null)}
       />
     </div>

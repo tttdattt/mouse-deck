@@ -50,7 +50,7 @@ export const BrandLockup: React.FC<BrandLockupProps> = ({ size = 'md', className
         />
       ) : (
         <span
-          className={`font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-[#F4F4F6] uppercase leading-none whitespace-nowrap ${sizeConfig.fallbackTextClass}`}
+          className={`font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] font-extrabold text-[#F4F4F6] uppercase leading-none whitespace-nowrap ${sizeConfig.fallbackTextClass}`}
         >
           MOUSE DECK
         </span>

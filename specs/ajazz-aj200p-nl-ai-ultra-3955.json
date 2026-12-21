@@ -8,7 +8,7 @@
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-ultra-3955-black.webp",
   "vendorId": "0x363C",
-  "sensor": "PAW3955",
+  "sensor": "PixArt PAW3955",
   "mcu": null,
   "maxIps": null,
   "maxAccelG": null,

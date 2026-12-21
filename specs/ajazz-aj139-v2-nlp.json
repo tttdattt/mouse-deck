@@ -8,7 +8,7 @@
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/ajazz-aj139-v2-nlp-black.webp",
   "vendorId": "0x7768",
-  "sensor": "PAW3395",
+  "sensor": "PixArt PAW3395",
   "mcu": null,
   "maxIps": 650,
   "maxAccelG": 50,

@@ -8,7 +8,7 @@
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/ajazz-aj200p-nl-ai-ultra-plus-black.webp",
   "vendorId": "0x363C",
-  "sensor": "PAW3950",
+  "sensor": "PixArt PAW3950",
   "mcu": null,
   "maxIps": 750,
   "maxAccelG": 50,

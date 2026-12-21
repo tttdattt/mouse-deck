@@ -17457,36 +17457,6 @@
             "imageUrl": "/mouse-images/scyrox-v12m-red.webp"
           }
         ]
-      },
-      {
-        "id": "ultra",
-        "label": "Ultra",
-        "officialName": "Scyrox V12M Ultra",
-        "isCollab": true,
-        "hasColorVariants": true,
-        "colors": [
-          {
-            "id": "ultra-orange",
-            "label": "Ultra — Orange",
-            "officialName": "Scyrox V12M Ultra",
-            "colorHex": "#e28927",
-            "imageUrl": "/mouse-images/scyrox-v12m-orange.webp"
-          },
-          {
-            "id": "ultra-purple",
-            "label": "Ultra — Purple",
-            "officialName": "Scyrox V12M Ultra",
-            "colorHex": "#bb48d7",
-            "imageUrl": "/mouse-images/scyrox-v12m-purple.webp"
-          },
-          {
-            "id": "ultra-red",
-            "label": "Ultra — Red",
-            "officialName": "Scyrox V12M Ultra",
-            "colorHex": "#b63b52",
-            "imageUrl": "/mouse-images/scyrox-v12m-red.webp"
-          }
-        ]
       }
     ],
     "presets": [
@@ -17554,36 +17524,6 @@
           {
             "id": "red",
             "label": "Red",
-            "colorHex": "#b63b52",
-            "imageUrl": "/mouse-images/scyrox-v12l-red.webp"
-          }
-        ]
-      },
-      {
-        "id": "ultra",
-        "label": "Ultra",
-        "officialName": "Scyrox V12L Ultra",
-        "isCollab": true,
-        "hasColorVariants": true,
-        "colors": [
-          {
-            "id": "ultra-orange",
-            "label": "Ultra — Orange",
-            "officialName": "Scyrox V12L Ultra",
-            "colorHex": "#e28927",
-            "imageUrl": "/mouse-images/scyrox-v12l-orange.webp"
-          },
-          {
-            "id": "ultra-purple",
-            "label": "Ultra — Purple",
-            "officialName": "Scyrox V12L Ultra",
-            "colorHex": "#bb48d7",
-            "imageUrl": "/mouse-images/scyrox-v12l-purple.webp"
-          },
-          {
-            "id": "ultra-red",
-            "label": "Ultra — Red",
-            "officialName": "Scyrox V12L Ultra",
             "colorHex": "#b63b52",
             "imageUrl": "/mouse-images/scyrox-v12l-red.webp"
           }
