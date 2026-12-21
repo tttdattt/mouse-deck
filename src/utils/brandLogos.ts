@@ -119,7 +119,7 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
   scyrox: {
     full: '/brand-logos/scyrox.webp',
     wordmark: '/brand-logos/scyrox-wordmark.webp',
-    wordmarkScale: 1.08,
+    wordmarkScale: 1.28,
     fullScale: 1.22,
   },
   steelseries: {
