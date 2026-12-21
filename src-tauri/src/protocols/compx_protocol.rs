@@ -24,6 +24,8 @@ pub const COMPX_4K_DONGLE_PID: u16 = 0xF510;
 pub const COMPX_8K_CRYSTAL_PID: u16 = 0xF517;
 // Attack Shark CompX (cid = 124 / 0x7C) additional PIDs from controlhub.top/AttackShark/cfg.json
 pub const ATTACK_SHARK_COMPX_CID: u8 = 124;
+// Scyrox Gen 1 CompX (cid = 62 / 0x3E) from www.scyrox.net/cfg.json (V8 mid=[1,10,11], V6 mid=[2,12,13])
+pub const SCYROX_COMPX_CID: u8 = 62;
 pub const COMPX_AS_WIRED_PIDS: &[u16] = &[0xF5F6, 0xF515, 0xF50E, 0xF516];
 pub const COMPX_AS_WIRELESS_PIDS: &[u16] = &[0xFB43, 0xFB44];
 
@@ -115,6 +117,9 @@ pub fn resolve_compx_device_kind(
         if cid == ATTACK_SHARK_COMPX_CID {
             return attack_shark_device_kind_from_mid(mid);
         }
+        if cid == SCYROX_COMPX_CID {
+            return scyrox_device_kind_from_mid(mid);
+        }
         let is_lamzu_shared_pid = (vid == COMPX_VID
             && matches!(
                 pid,
@@ -154,6 +159,14 @@ pub fn attack_shark_device_kind_from_mid(mid: u8) -> &'static str {
         23 => "attack-shark-mega-b2",
         24 => "attack-shark-r5-turbo",
         _ => "attack-shark-r5-ultra",
+    }
+}
+
+/// Maps Scyrox Gen 1 S-Center CompX (`cid == 62`) `mid` to `device_kind`.
+pub fn scyrox_device_kind_from_mid(mid: u8) -> &'static str {
+    match mid {
+        2 | 12 | 13 => "scyrox-v6",
+        1 | 10 | 11 | _ => "scyrox-v8",
     }
 }
 
@@ -1029,5 +1042,30 @@ mod tests {
             "Disable"
         );
         assert!(decode_compx_button(&[0x07, 0x00, 0x00, 0x00]).is_none());
+    }
+
+    #[test]
+    fn scyrox_compx_cid62_disambiguates_from_attack_shark_shared_f5f6() {
+        // Shared wired PID 0xF5F6 must resolve to Scyrox when CID=62 and Attack Shark when CID=124
+        assert_eq!(
+            resolve_compx_device_kind(COMPX_VID, 0xF5F6, Some((SCYROX_COMPX_CID, 1)), None),
+            "scyrox-v8"
+        );
+        assert_eq!(
+            resolve_compx_device_kind(COMPX_VID, 0xF5F6, Some((SCYROX_COMPX_CID, 10)), None),
+            "scyrox-v8"
+        );
+        assert_eq!(
+            resolve_compx_device_kind(COMPX_VID, 0xF5F7, Some((SCYROX_COMPX_CID, 2)), None),
+            "scyrox-v6"
+        );
+        assert_eq!(
+            resolve_compx_device_kind(COMPX_VID, 0xF5F7, Some((SCYROX_COMPX_CID, 12)), None),
+            "scyrox-v6"
+        );
+        assert_eq!(
+            resolve_compx_device_kind(COMPX_VID, 0xF5F6, Some((ATTACK_SHARK_COMPX_CID, 3)), None),
+            "attack-shark-r5-ultra"
+        );
     }
 }

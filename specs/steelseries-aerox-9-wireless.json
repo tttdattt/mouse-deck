@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "steelseries-aerox-9-wireless",
+  "brand": "SteelSeries",
+  "displayName": "SteelSeries Aerox 9 Wireless",
+  "shortDisplayName": "Aerox 9 Wireless",
+  "imageUrl": "/mouse-images/steelseries-aerox-9-wireless-black.webp",
+  "vendorId": "0x1038",
+  "sensor": "TrueMove Air",
+  "mcu": null,
+  "mainSwitch": "Golden Micro IP54 (80M)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 89,
+  "weightLabel": "89g",
+  "dimensionsMm": {
+    "length": 128.8,
+    "width": 68.2,
+    "height": 42.1
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Large",
+  "shellMaterial": "Honeycomb Perforated ABS",
+  "coating": null,
+  "feet": "100% Virgin Grade PTFE",
+  "buttonCount": 18,
+  "maxIps": 400,
+  "maxAccelG": 40,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.0",
+  "bluetoothDeviceNames": [
+    "Aerox 9 Wireless",
+    "Aerox 9 WL"
+  ],
+  "includedDongle": "USB-C 2.4GHz Dongle",
+  "cable": "USB Cable",
+  "releaseYear": 2022,
+  "batteryCapacityMah": 450,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 80.0,
+  "communityMaxHours1000Hz": 68.0,
+  "maxHoursAt100Pct": 80.0,
+  "hoursByHz": {
+    "1000": 80.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 100,
+  "maxDpi": 18000,
+  "dpiStep": 100,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": false,
+  "lodOptions": [],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "5min",
+    "10min",
+    "15min",
+    "20min"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": false,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 5,
+  "profileCount": 1,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "editions": {},
+  "calibrationSource": "SteelSeries GG 126.0.0 + Official Specs (Quantum2Ep3)",
+  "notes": "Protocol: SteelSeries HID (Quantum2Ep3)",
+  "supportLevel": "full_hid",
+  "protocol": "steelseries",
+  "usbPids": {
+    "wired": [
+      "0x185A",
+      "0x1876"
+    ],
+    "wireless": [
+      "0x1858",
+      "0x1874"
+    ]
+  },
+  "usbProductNameHints": [
+    "SteelSeries Aerox 9 Wireless",
+    "Aerox 9 Wireless"
+  ]
+}

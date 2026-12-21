@@ -18,7 +18,7 @@ pub mod updater;
 pub use protocols::{
     ajazz_protocol, compx_protocol, egg_protocol, finalmouse_protocol, hid_protocol,
     hitscan_protocol, inzone_protocol, logitech_protocol, ninjutso_protocol, pulsar_protocol,
-    razer_protocol, royuan_protocol, x11_protocol,
+    razer_protocol, royuan_protocol, scyrox_protocol, steelseries_protocol, x11_protocol,
 };
 
 use std::thread;

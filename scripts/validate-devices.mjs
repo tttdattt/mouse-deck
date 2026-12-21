@@ -81,6 +81,8 @@ const ALLOWED_PROTOCOLS = new Set([
   'royuan',
   'inzone',
   'ajazz',
+  'scyrox_gen2',
+  'steelseries',
   'driverless',
 ]);
 let fullHidCount = 0;

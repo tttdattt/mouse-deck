@@ -759,6 +759,12 @@ pub fn probe_background_battery(device_kind: &str) -> Option<(bool, u8, Connecti
                 c.get_battery().map(|(chg, pct)| (chg, pct, mode, None))
             }),
         "inzone" => crate::inzone_protocol::InzoneHidClient::probe_battery_for_kind(device_kind),
+        "scyrox_gen2" => {
+            crate::scyrox_protocol::ScyroxHidClient::probe_battery_for_kind(device_kind, None)
+        }
+        "steelseries" => {
+            crate::steelseries_protocol::SteelSeriesHidClient::probe_battery_for_kind(device_kind)
+        }
         "ajazz" => crate::ajazz_protocol::AjazzHidClient::connect_for_kind(device_kind, None)
             .ok()
             .and_then(|c| {

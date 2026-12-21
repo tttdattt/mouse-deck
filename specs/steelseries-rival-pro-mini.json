@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "steelseries-rival-pro-mini",
+  "brand": "SteelSeries",
+  "displayName": "SteelSeries Rival Pro Mini",
+  "shortDisplayName": "Rival Pro Mini",
+  "imageUrl": "/mouse-images/steelseries-rival-pro-mini-black.webp",
+  "vendorId": "0x1038",
+  "sensor": "TrueMove 42K Pro (PAW3955)",
+  "mcu": null,
+  "mainSwitch": "SteelSeries Optical (100M)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 49,
+  "weightLabel": "49g",
+  "dimensionsMm": {
+    "length": 120.7,
+    "width": 65.4,
+    "height": 40.5
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": null,
+  "feet": "100% Virgin Grade PTFE",
+  "buttonCount": 6,
+  "maxIps": 800,
+  "maxAccelG": 70,
+  "connectivity": [
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "UWB 8K Charging Base Station",
+  "cable": null,
+  "releaseYear": 2026,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 120.0,
+  "communityMaxHours1000Hz": 102.0,
+  "maxHoursAt100Pct": 120.0,
+  "hoursByHz": {
+    "1000": 120.0,
+    "8000": 32.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 0,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [],
+  "minDpi": 100,
+  "maxDpi": 42000,
+  "dpiStep": 1,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1.0mm",
+    "1.2mm",
+    "1.5mm",
+    "1.7mm"
+  ],
+  "supportsPreciseLod": true,
+  "preciseLodOptions": [
+    "0.7mm",
+    "1.0mm",
+    "1.2mm",
+    "1.5mm",
+    "1.7mm"
+  ],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "5min",
+    "10min",
+    "15min",
+    "20min"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 5,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": true,
+  "editions": {},
+  "calibrationSource": "SteelSeries GG 126.0.0 + Official Specs (SenseiRivalProUwb)",
+  "notes": "UWB 8K ergonomic Mini wireless-only (no mouse USB port); Infinite Power System dual swappable battery.",
+  "supportLevel": "full_hid",
+  "protocol": "steelseries",
+  "usbPids": {
+    "wired": [],
+    "wireless": [
+      "0x1880",
+      "0x1882"
+    ]
+  },
+  "usbProductNameHints": [
+    "SteelSeries Rival Pro Mini",
+    "Rival Pro Mini"
+  ]
+}

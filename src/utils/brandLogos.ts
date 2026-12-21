@@ -116,6 +116,18 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     wordmarkScale: 0.96,
     fullScale: 1.28,
   },
+  scyrox: {
+    full: '/brand-logos/scyrox.webp',
+    wordmark: '/brand-logos/scyrox-wordmark.webp',
+    wordmarkScale: 1.08,
+    fullScale: 1.22,
+  },
+  steelseries: {
+    full: '/brand-logos/steelseries.svg',
+    wordmark: '/brand-logos/steelseries-wordmark.svg',
+    wordmarkScale: 1.08,
+    fullScale: 1.25,
+  },
 };
 
 export function toBrandSlug(brand: string | null | undefined): string {

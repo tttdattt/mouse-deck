@@ -795,6 +795,48 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "ajazz-aj159-v2-max",
     "ajazz-aj159-v2-ultra",
     "ajazz-aj159-v2-ultra-3955",
+    // Scyrox (6 base models / 8 commercial SKUs)
+    "scyrox-v8",
+    "scyrox-v6",
+    "scyrox-v8s",
+    "scyrox-v6s",
+    "scyrox-v12m",
+    "scyrox-v12l",
+    // SteelSeries (34 commercial optical/UWB models, 63 verified colorways/editions)
+    "steelseries-sensei-pro",
+    "steelseries-sensei-pro-mini",
+    "steelseries-rival-pro",
+    "steelseries-rival-pro-mini",
+    "steelseries-aerox-3-wireless-gen-2",
+    "steelseries-rival-3-gen-2",
+    "steelseries-rival-3-wireless-gen-2",
+    "steelseries-aerox-3-2022",
+    "steelseries-aerox-3-wireless-2022",
+    "steelseries-aerox-5",
+    "steelseries-aerox-5-wireless",
+    "steelseries-aerox-9-wireless",
+    "steelseries-prime",
+    "steelseries-prime-plus",
+    "steelseries-prime-mini",
+    "steelseries-prime-wireless",
+    "steelseries-prime-mini-wireless",
+    "steelseries-rival-3",
+    "steelseries-rival-3-wireless",
+    "steelseries-rival-5",
+    "steelseries-sensei-ten",
+    "steelseries-rival-600",
+    "steelseries-rival-650-wireless",
+    "steelseries-rival-710",
+    "steelseries-rival-310",
+    "steelseries-sensei-310",
+    "steelseries-rival-110",
+    "steelseries-rival-106",
+    "steelseries-rival-105",
+    "steelseries-rival-300s",
+    "steelseries-rival-500",
+    "steelseries-rival-700",
+    "steelseries-rival-300",
+    "steelseries-rival-100",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -1384,6 +1426,46 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "ajazz-aj159-v2-max" => include_str!("../../specs/ajazz-aj159-v2-max.json"),
         "ajazz-aj159-v2-ultra" => include_str!("../../specs/ajazz-aj159-v2-ultra.json"),
         "ajazz-aj159-v2-ultra-3955" => include_str!("../../specs/ajazz-aj159-v2-ultra-3955.json"),
+        "scyrox-v8" => include_str!("../../specs/scyrox-v8.json"),
+        "scyrox-v6" => include_str!("../../specs/scyrox-v6.json"),
+        "scyrox-v8s" => include_str!("../../specs/scyrox-v8s.json"),
+        "scyrox-v6s" => include_str!("../../specs/scyrox-v6s.json"),
+        "scyrox-v12m" => include_str!("../../specs/scyrox-v12m.json"),
+        "scyrox-v12l" => include_str!("../../specs/scyrox-v12l.json"),
+        "steelseries-sensei-pro" => include_str!("../../specs/steelseries-sensei-pro.json"),
+        "steelseries-sensei-pro-mini" => include_str!("../../specs/steelseries-sensei-pro-mini.json"),
+        "steelseries-rival-pro" => include_str!("../../specs/steelseries-rival-pro.json"),
+        "steelseries-rival-pro-mini" => include_str!("../../specs/steelseries-rival-pro-mini.json"),
+        "steelseries-aerox-3-wireless-gen-2" => include_str!("../../specs/steelseries-aerox-3-wireless-gen-2.json"),
+        "steelseries-rival-3-gen-2" => include_str!("../../specs/steelseries-rival-3-gen-2.json"),
+        "steelseries-rival-3-wireless-gen-2" => include_str!("../../specs/steelseries-rival-3-wireless-gen-2.json"),
+        "steelseries-aerox-3-2022" => include_str!("../../specs/steelseries-aerox-3-2022.json"),
+        "steelseries-aerox-3-wireless-2022" => include_str!("../../specs/steelseries-aerox-3-wireless-2022.json"),
+        "steelseries-aerox-5" => include_str!("../../specs/steelseries-aerox-5.json"),
+        "steelseries-aerox-5-wireless" => include_str!("../../specs/steelseries-aerox-5-wireless.json"),
+        "steelseries-aerox-9-wireless" => include_str!("../../specs/steelseries-aerox-9-wireless.json"),
+        "steelseries-prime" => include_str!("../../specs/steelseries-prime.json"),
+        "steelseries-prime-plus" => include_str!("../../specs/steelseries-prime-plus.json"),
+        "steelseries-prime-mini" => include_str!("../../specs/steelseries-prime-mini.json"),
+        "steelseries-prime-wireless" => include_str!("../../specs/steelseries-prime-wireless.json"),
+        "steelseries-prime-mini-wireless" => include_str!("../../specs/steelseries-prime-mini-wireless.json"),
+        "steelseries-rival-3" => include_str!("../../specs/steelseries-rival-3.json"),
+        "steelseries-rival-3-wireless" => include_str!("../../specs/steelseries-rival-3-wireless.json"),
+        "steelseries-rival-5" => include_str!("../../specs/steelseries-rival-5.json"),
+        "steelseries-sensei-ten" => include_str!("../../specs/steelseries-sensei-ten.json"),
+        "steelseries-rival-600" => include_str!("../../specs/steelseries-rival-600.json"),
+        "steelseries-rival-650-wireless" => include_str!("../../specs/steelseries-rival-650-wireless.json"),
+        "steelseries-rival-710" => include_str!("../../specs/steelseries-rival-710.json"),
+        "steelseries-rival-310" => include_str!("../../specs/steelseries-rival-310.json"),
+        "steelseries-sensei-310" => include_str!("../../specs/steelseries-sensei-310.json"),
+        "steelseries-rival-110" => include_str!("../../specs/steelseries-rival-110.json"),
+        "steelseries-rival-106" => include_str!("../../specs/steelseries-rival-106.json"),
+        "steelseries-rival-105" => include_str!("../../specs/steelseries-rival-105.json"),
+        "steelseries-rival-300s" => include_str!("../../specs/steelseries-rival-300s.json"),
+        "steelseries-rival-500" => include_str!("../../specs/steelseries-rival-500.json"),
+        "steelseries-rival-700" => include_str!("../../specs/steelseries-rival-700.json"),
+        "steelseries-rival-300" => include_str!("../../specs/steelseries-rival-300.json"),
+        "steelseries-rival-100" => include_str!("../../specs/steelseries-rival-100.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -2012,7 +2094,7 @@ mod tests {
         assert_eq!(razer_basilisk_v4.brand_name(), "Razer");
         assert!(razer_basilisk_v4.supports_bluetooth);
         assert!(razer_basilisk_v4.matches_bluetooth_device_name("Basilisk V4 Pro"));
-        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 482);
+        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 522);
 
         let pulsar_xlite_wired = builtin_spec("pulsar-xlite-wired-2021");
         assert_eq!(pulsar_xlite_wired.brand_name(), "Pulsar");
@@ -2334,6 +2416,8 @@ mod tests {
                         | "royuan"
                         | "inzone"
                         | "ajazz"
+                        | "scyrox_gen2"
+                        | "steelseries"
                         | "driverless"
                 ),
                 "{kind} has unknown protocol: {}",
@@ -2356,7 +2440,29 @@ mod tests {
 
         assert_eq!(full_hid_count + detect_only_count, ALL_SUPPORTED_DEVICE_KINDS.len());
         assert_eq!(detect_only_count, 84, "expected exactly 84 pure-driverless models, got {detect_only_count}");
-        assert_eq!(full_hid_count, 398, "expected exactly 398 full_hid models, got {full_hid_count}");
+        assert_eq!(full_hid_count, 438, "expected exactly 438 full_hid models, got {full_hid_count}");
+
+        // SteelSeries VID 0x1038 resolution tests (must NOT match Acer Predator 0x1714 or Arctis 0x2206)
+        assert_eq!(find_spec_for_usb_device(0x1038, 0x1892, Some("Aerox 3 Wireless Gen 2")), Some(("steelseries-aerox-3-wireless-gen-2", true)));
+        assert_eq!(find_spec_for_usb_device(0x1038, 0x1890, Some("Aerox 3 Wireless Gen 2")), Some(("steelseries-aerox-3-wireless-gen-2", false)));
+        assert_eq!(find_spec_for_usb_device(0x1038, 0x1870, Some("Rival 3 Gen 2")), Some(("steelseries-rival-3-gen-2", true)));
+        assert_eq!(find_spec_for_usb_device(0x1038, 0x1872, Some("Rival 3 Wireless Gen 2")), Some(("steelseries-rival-3-wireless-gen-2", false)));
+        assert_eq!(find_spec_for_usb_device(0x1038, 0x182E, Some("Prime")), Some(("steelseries-prime", true)));
+        assert_eq!(find_spec_for_usb_device(0x1038, 0x1832, Some("Sensei Ten")), Some(("steelseries-sensei-ten", true)));
+        assert_eq!(find_spec_for_usb_device(0x1038, 0x1714, Some("Predator Gaming Mouse")), None);
+        assert_eq!(find_spec_for_usb_device(0x1038, 0x2206, Some("Arctis Nova 7X")), None);
+
+        // Scyrox Gen 1 (CompX CID 62) & Gen 2 (VID 0x395A) resolution tests
+        assert_eq!(find_spec_for_compx_cid_mid(0x3554, 62, 1), Some("scyrox-v8"));
+        assert_eq!(find_spec_for_compx_cid_mid(0x3554, 62, 2), Some("scyrox-v6"));
+        assert_eq!(find_spec_for_usb_device(0x395A, 0x000B, None), Some(("scyrox-v6s", true)));
+        assert_eq!(find_spec_for_usb_device(0x395A, 0x000C, None), Some(("scyrox-v6s", false)));
+        assert_eq!(find_spec_for_usb_device(0x395A, 0x000D, None), Some(("scyrox-v8s", true)));
+        assert_eq!(find_spec_for_usb_device(0x395A, 0x000E, None), Some(("scyrox-v8s", false)));
+        assert_eq!(find_spec_for_usb_device(0x395A, 0x0005, None), Some(("scyrox-v12m", true)));
+        assert_eq!(find_spec_for_usb_device(0x395A, 0x000A, None), Some(("scyrox-v12m", false)));
+        assert_eq!(find_spec_for_usb_device(0x395A, 0x0003, None), Some(("scyrox-v12l", true)));
+        assert_eq!(find_spec_for_usb_device(0x395A, 0x0008, None), Some(("scyrox-v12l", false)));
 
         // SONY INZONE Mouse-A USB resolution (must NOT match INZONE KBD-H75 0x0FB0)
         assert_eq!(

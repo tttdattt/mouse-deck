@@ -2,7 +2,7 @@
 
 **An unofficial, lightweight Windows desktop hub, customizable screen overlay & real-time Virtual BMS for gaming mice.**
 
-Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant onboard settings sync across **18 brands / 482 models**, a customizable always-on-top Desktop Overlay, automatic GitHub Releases update notifications, and a real-hardware calibrated Virtual Battery Management System (BMS).
+Built with **Tauri v2 + React + Rust**. Direct USB HID communication, instant onboard settings sync across **20 brands / 522 models**, a customizable always-on-top Desktop Overlay, automatic GitHub Releases update notifications, and a real-hardware calibrated Virtual Battery Management System (BMS).
 
 ![MOUSE DECK Home (English)](./docs/screenshots/home-en.png)
 
@@ -28,10 +28,10 @@ Because this is a personal, non-professional project, there may be rough edges o
 
 ---
 
-## Supported Mice (18 Brands · 482 Models · Auto-Detected)
+## Supported Mice (20 Brands · 522 Models · Auto-Detected)
 
-- **Full HID Control (`398` models)** + **Pure Driverless Hardware Detection (`84` models)**
-- **Supported Brands**: **Pulsar** (80), **AJAZZ** (68), **ATK** (66), **ZOWIE** (48), **Attack Shark** (34), **Logitech G** (33), **Razer** (32), **LAMZU** (21), **Endgame Gear** (16), **Finalmouse** (16), **VAXEE** (16), **VXE** (16), **WLMOUSE** (13), **Ninjutso** (12), **GravaStar** (5), **HITSCAN** (3), **AIM1** (2), **SONY INZONE** (1)
+- **Full HID Control (`438` models)** + **Pure Driverless Hardware Detection (`84` models)**
+- **Supported Brands**: **Pulsar** (80), **AJAZZ** (68), **ATK** (66), **ZOWIE** (48), **Attack Shark** (34), **SteelSeries** (34), **Logitech G** (33), **Razer** (32), **LAMZU** (21), **Endgame Gear** (16), **Finalmouse** (16), **VAXEE** (16), **VXE** (16), **WLMOUSE** (13), **Ninjutso** (12), **Scyrox** (6), **GravaStar** (5), **HITSCAN** (3), **AIM1** (2), **SONY INZONE** (1)
 - Browse the complete, always-up-to-date list with filters, specs, and color/edition previews on the [**Supported Devices page**](https://mouse-deck.dr3ko.workers.dev/en/devices).
 
 ---
@@ -88,7 +88,7 @@ Released under the [MIT License](./LICENSE).
 
 **ゲーミングマウス向けの非公式・軽量 Windows デスクトップ管理アプリ＆カスタムオーバーレイ＆仮想バッテリー管理（BMS）ツールです。**
 
-**Tauri v2 + React + Rust** で動作し、**18 メーカー / 482 機種** の自動検出・直接 USB HID 通信によるオンボード設定、自由配置デスクトップオーバーレイ、GitHub Releases 連動のアップデート通知、実測キャリブレーション済み仮想バッテリー管理システム（BMS）を備えています。
+**Tauri v2 + React + Rust** で動作し、**20 メーカー / 522 機種** の自動検出・直接 USB HID 通信によるオンボード設定、自由配置デスクトップオーバーレイ、GitHub Releases 連動のアップデート通知、実測キャリブレーション済み仮想バッテリー管理システム（BMS）を備えています。
 
 ![MOUSE DECK ホーム画面（日本語）](./docs/screenshots/home-ja.png)
 
@@ -112,10 +112,10 @@ Released under the [MIT License](./LICENSE).
 
 ---
 
-## 対応マウス（18 メーカー · 482 機種 · 接続するだけで自動判別）
+## 対応マウス（20 メーカー · 522 機種 · 接続するだけで自動判別）
 
-- **フル HID 制御対応（`398` 機種）** ＋ **純粋ドライバーレス実機検出（`84` 機種）**
-- **対応メーカー**: **Pulsar** (80), **AJAZZ** (68), **ATK** (66), **ZOWIE** (48), **Attack Shark** (34), **Logitech G** (33), **Razer** (32), **LAMZU** (21), **Endgame Gear** (16), **Finalmouse** (16), **VAXEE** (16), **VXE** (16), **WLMOUSE** (13), **Ninjutso** (12), **GravaStar** (5), **HITSCAN** (3), **AIM1** (2), **SONY INZONE** (1)
+- **フル HID 制御対応（`438` 機種）** ＋ **純粋ドライバーレス実機検出（`84` 機種）**
+- **対応メーカー**: **Pulsar** (80), **AJAZZ** (68), **ATK** (66), **ZOWIE** (48), **Attack Shark** (34), **SteelSeries** (34), **Logitech G** (33), **Razer** (32), **LAMZU** (21), **Endgame Gear** (16), **Finalmouse** (16), **VAXEE** (16), **VXE** (16), **WLMOUSE** (13), **Ninjutso** (12), **Scyrox** (6), **GravaStar** (5), **HITSCAN** (3), **AIM1** (2), **SONY INZONE** (1)
 - 全機種の詳細スペック・絞り込み検索・カラー／エディション一覧は [**対応デバイス一覧ページ**](https://mouse-deck.dr3ko.workers.dev/jp/devices) からいつでも確認できます。
 
 ---

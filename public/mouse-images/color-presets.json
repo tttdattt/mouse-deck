@@ -17205,5 +17205,1817 @@
         ]
       }
     ]
+  },
+  "scyrox-v8": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/scyrox-v8-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/scyrox-v8-white.webp"
+          },
+          {
+            "id": "yellow",
+            "label": "Yellow",
+            "colorHex": "#e8dc2b",
+            "imageUrl": "/mouse-images/scyrox-v8-yellow.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1a1a1a",
+        "imageUrl": "/mouse-images/scyrox-v8-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#f4f4f5",
+        "imageUrl": "/mouse-images/scyrox-v8-white.webp"
+      },
+      {
+        "id": "yellow",
+        "label": "Yellow",
+        "colorHex": "#e8dc2b",
+        "imageUrl": "/mouse-images/scyrox-v8-yellow.webp"
+      }
+    ]
+  },
+  "scyrox-v6": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/scyrox-v6-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/scyrox-v6-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#7cacb8",
+            "imageUrl": "/mouse-images/scyrox-v6-blue.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1a1a1a",
+        "imageUrl": "/mouse-images/scyrox-v6-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#f4f4f5",
+        "imageUrl": "/mouse-images/scyrox-v6-white.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#7cacb8",
+        "imageUrl": "/mouse-images/scyrox-v6-blue.webp"
+      }
+    ]
+  },
+  "scyrox-v8s": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/scyrox-v8s-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/scyrox-v8s-white.webp"
+          },
+          {
+            "id": "yellow",
+            "label": "Yellow",
+            "colorHex": "#e8dc2b",
+            "imageUrl": "/mouse-images/scyrox-v8s-yellow.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#ff93ae",
+            "imageUrl": "/mouse-images/scyrox-v8s-pink.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1a1a1a",
+        "imageUrl": "/mouse-images/scyrox-v8s-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#f4f4f5",
+        "imageUrl": "/mouse-images/scyrox-v8s-white.webp"
+      },
+      {
+        "id": "yellow",
+        "label": "Yellow",
+        "colorHex": "#e8dc2b",
+        "imageUrl": "/mouse-images/scyrox-v8s-yellow.webp"
+      },
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#ff93ae",
+        "imageUrl": "/mouse-images/scyrox-v8s-pink.webp"
+      }
+    ]
+  },
+  "scyrox-v6s": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1a1a1a",
+            "imageUrl": "/mouse-images/scyrox-v6s-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/scyrox-v6s-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#7cacb8",
+            "imageUrl": "/mouse-images/scyrox-v6s-blue.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#ff93ae",
+            "imageUrl": "/mouse-images/scyrox-v6s-pink.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1a1a1a",
+        "imageUrl": "/mouse-images/scyrox-v6s-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#f4f4f5",
+        "imageUrl": "/mouse-images/scyrox-v6s-white.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#7cacb8",
+        "imageUrl": "/mouse-images/scyrox-v6s-blue.webp"
+      },
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#ff93ae",
+        "imageUrl": "/mouse-images/scyrox-v6s-pink.webp"
+      }
+    ]
+  },
+  "scyrox-v12m": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "orange",
+            "label": "Orange",
+            "colorHex": "#e28927",
+            "imageUrl": "/mouse-images/scyrox-v12m-orange.webp"
+          },
+          {
+            "id": "purple",
+            "label": "Purple",
+            "colorHex": "#bb48d7",
+            "imageUrl": "/mouse-images/scyrox-v12m-purple.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#b63b52",
+            "imageUrl": "/mouse-images/scyrox-v12m-red.webp"
+          }
+        ]
+      },
+      {
+        "id": "ultra",
+        "label": "Ultra",
+        "officialName": "Scyrox V12M Ultra",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "ultra-orange",
+            "label": "Ultra — Orange",
+            "officialName": "Scyrox V12M Ultra",
+            "colorHex": "#e28927",
+            "imageUrl": "/mouse-images/scyrox-v12m-orange.webp"
+          },
+          {
+            "id": "ultra-purple",
+            "label": "Ultra — Purple",
+            "officialName": "Scyrox V12M Ultra",
+            "colorHex": "#bb48d7",
+            "imageUrl": "/mouse-images/scyrox-v12m-purple.webp"
+          },
+          {
+            "id": "ultra-red",
+            "label": "Ultra — Red",
+            "officialName": "Scyrox V12M Ultra",
+            "colorHex": "#b63b52",
+            "imageUrl": "/mouse-images/scyrox-v12m-red.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "orange",
+        "label": "Orange",
+        "colorHex": "#e28927",
+        "imageUrl": "/mouse-images/scyrox-v12m-orange.webp"
+      },
+      {
+        "id": "purple",
+        "label": "Purple",
+        "colorHex": "#bb48d7",
+        "imageUrl": "/mouse-images/scyrox-v12m-purple.webp"
+      },
+      {
+        "id": "red",
+        "label": "Red",
+        "colorHex": "#b63b52",
+        "imageUrl": "/mouse-images/scyrox-v12m-red.webp"
+      },
+      {
+        "id": "ultra-orange",
+        "label": "Ultra — Orange",
+        "officialName": "Scyrox V12M Ultra",
+        "colorHex": "#e28927",
+        "imageUrl": "/mouse-images/scyrox-v12m-orange.webp"
+      },
+      {
+        "id": "ultra-purple",
+        "label": "Ultra — Purple",
+        "officialName": "Scyrox V12M Ultra",
+        "colorHex": "#bb48d7",
+        "imageUrl": "/mouse-images/scyrox-v12m-purple.webp"
+      },
+      {
+        "id": "ultra-red",
+        "label": "Ultra — Red",
+        "officialName": "Scyrox V12M Ultra",
+        "colorHex": "#b63b52",
+        "imageUrl": "/mouse-images/scyrox-v12m-red.webp"
+      }
+    ]
+  },
+  "scyrox-v12l": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "orange",
+            "label": "Orange",
+            "colorHex": "#e28927",
+            "imageUrl": "/mouse-images/scyrox-v12l-orange.webp"
+          },
+          {
+            "id": "purple",
+            "label": "Purple",
+            "colorHex": "#bb48d7",
+            "imageUrl": "/mouse-images/scyrox-v12l-purple.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#b63b52",
+            "imageUrl": "/mouse-images/scyrox-v12l-red.webp"
+          }
+        ]
+      },
+      {
+        "id": "ultra",
+        "label": "Ultra",
+        "officialName": "Scyrox V12L Ultra",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "ultra-orange",
+            "label": "Ultra — Orange",
+            "officialName": "Scyrox V12L Ultra",
+            "colorHex": "#e28927",
+            "imageUrl": "/mouse-images/scyrox-v12l-orange.webp"
+          },
+          {
+            "id": "ultra-purple",
+            "label": "Ultra — Purple",
+            "officialName": "Scyrox V12L Ultra",
+            "colorHex": "#bb48d7",
+            "imageUrl": "/mouse-images/scyrox-v12l-purple.webp"
+          },
+          {
+            "id": "ultra-red",
+            "label": "Ultra — Red",
+            "officialName": "Scyrox V12L Ultra",
+            "colorHex": "#b63b52",
+            "imageUrl": "/mouse-images/scyrox-v12l-red.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "orange",
+        "label": "Orange",
+        "colorHex": "#e28927",
+        "imageUrl": "/mouse-images/scyrox-v12l-orange.webp"
+      },
+      {
+        "id": "purple",
+        "label": "Purple",
+        "colorHex": "#bb48d7",
+        "imageUrl": "/mouse-images/scyrox-v12l-purple.webp"
+      },
+      {
+        "id": "red",
+        "label": "Red",
+        "colorHex": "#b63b52",
+        "imageUrl": "/mouse-images/scyrox-v12l-red.webp"
+      },
+      {
+        "id": "ultra-orange",
+        "label": "Ultra — Orange",
+        "officialName": "Scyrox V12L Ultra",
+        "colorHex": "#e28927",
+        "imageUrl": "/mouse-images/scyrox-v12l-orange.webp"
+      },
+      {
+        "id": "ultra-purple",
+        "label": "Ultra — Purple",
+        "officialName": "Scyrox V12L Ultra",
+        "colorHex": "#bb48d7",
+        "imageUrl": "/mouse-images/scyrox-v12l-purple.webp"
+      },
+      {
+        "id": "ultra-red",
+        "label": "Ultra — Red",
+        "officialName": "Scyrox V12L Ultra",
+        "colorHex": "#b63b52",
+        "imageUrl": "/mouse-images/scyrox-v12l-red.webp"
+      }
+    ]
+  },
+  "steelseries-sensei-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-sensei-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F4",
+            "imageUrl": "/mouse-images/steelseries-sensei-pro-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-sensei-pro-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F4",
+        "imageUrl": "/mouse-images/steelseries-sensei-pro-white.webp"
+      }
+    ]
+  },
+  "steelseries-sensei-pro-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-sensei-pro-mini-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F4",
+            "imageUrl": "/mouse-images/steelseries-sensei-pro-mini-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-sensei-pro-mini-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F4",
+        "imageUrl": "/mouse-images/steelseries-sensei-pro-mini-white.webp"
+      }
+    ]
+  },
+  "steelseries-rival-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F4",
+            "imageUrl": "/mouse-images/steelseries-rival-pro-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-pro-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F4",
+        "imageUrl": "/mouse-images/steelseries-rival-pro-white.webp"
+      }
+    ]
+  },
+  "steelseries-rival-pro-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-pro-mini-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F4",
+            "imageUrl": "/mouse-images/steelseries-rival-pro-mini-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-pro-mini-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F4",
+        "imageUrl": "/mouse-images/steelseries-rival-pro-mini-white.webp"
+      }
+    ]
+  },
+  "steelseries-aerox-3-wireless-gen-2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "shadow",
+            "label": "Shadow",
+            "colorHex": "#1E1E22",
+            "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-gen-2-shadow.webp"
+          },
+          {
+            "id": "ghost",
+            "label": "Ghost",
+            "colorHex": "#E6E8EC",
+            "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-gen-2-ghost.webp"
+          },
+          {
+            "id": "magenta-haze",
+            "label": "Magenta Haze",
+            "colorHex": "#D93B8A",
+            "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-gen-2-magenta-haze.webp"
+          }
+        ]
+      },
+      {
+        "id": "fortnite-edition",
+        "label": "Fortnite Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "fortnite-edition",
+            "label": "Fortnite Edition",
+            "colorHex": "#4E6BFF",
+            "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-gen-2-fortnite-edition.webp",
+            "officialName": "SteelSeries Aerox 3 Wireless Gen 2 — Fortnite Edition"
+          }
+        ],
+        "officialName": "SteelSeries Aerox 3 Wireless Gen 2 — Fortnite Edition"
+      }
+    ],
+    "presets": [
+      {
+        "id": "shadow",
+        "label": "Shadow",
+        "colorHex": "#1E1E22",
+        "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-gen-2-shadow.webp"
+      },
+      {
+        "id": "ghost",
+        "label": "Ghost",
+        "colorHex": "#E6E8EC",
+        "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-gen-2-ghost.webp"
+      },
+      {
+        "id": "magenta-haze",
+        "label": "Magenta Haze",
+        "colorHex": "#D93B8A",
+        "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-gen-2-magenta-haze.webp"
+      },
+      {
+        "id": "fortnite-edition",
+        "label": "Fortnite Edition",
+        "colorHex": "#4E6BFF",
+        "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-gen-2-fortnite-edition.webp",
+        "officialName": "SteelSeries Aerox 3 Wireless Gen 2 — Fortnite Edition"
+      }
+    ]
+  },
+  "steelseries-rival-3-gen-2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-3-gen-2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F4",
+            "imageUrl": "/mouse-images/steelseries-rival-3-gen-2-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-3-gen-2-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F4",
+        "imageUrl": "/mouse-images/steelseries-rival-3-gen-2-white.webp"
+      }
+    ]
+  },
+  "steelseries-rival-3-wireless-gen-2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-3-wireless-gen-2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F4",
+            "imageUrl": "/mouse-images/steelseries-rival-3-wireless-gen-2-white.webp"
+          },
+          {
+            "id": "aqua",
+            "label": "Aqua",
+            "colorHex": "#59C3D1",
+            "imageUrl": "/mouse-images/steelseries-rival-3-wireless-gen-2-aqua.webp"
+          },
+          {
+            "id": "lavender",
+            "label": "Lavender",
+            "colorHex": "#B49CE6",
+            "imageUrl": "/mouse-images/steelseries-rival-3-wireless-gen-2-lavender.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-3-wireless-gen-2-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F4",
+        "imageUrl": "/mouse-images/steelseries-rival-3-wireless-gen-2-white.webp"
+      },
+      {
+        "id": "aqua",
+        "label": "Aqua",
+        "colorHex": "#59C3D1",
+        "imageUrl": "/mouse-images/steelseries-rival-3-wireless-gen-2-aqua.webp"
+      },
+      {
+        "id": "lavender",
+        "label": "Lavender",
+        "colorHex": "#B49CE6",
+        "imageUrl": "/mouse-images/steelseries-rival-3-wireless-gen-2-lavender.webp"
+      }
+    ]
+  },
+  "steelseries-aerox-3-2022": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "onyx",
+            "label": "Onyx",
+            "colorHex": "#1E1E22",
+            "imageUrl": "/mouse-images/steelseries-aerox-3-2022-onyx.webp"
+          },
+          {
+            "id": "snow",
+            "label": "Snow",
+            "colorHex": "#F2F2F4",
+            "imageUrl": "/mouse-images/steelseries-aerox-3-2022-snow.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "onyx",
+        "label": "Onyx",
+        "colorHex": "#1E1E22",
+        "imageUrl": "/mouse-images/steelseries-aerox-3-2022-onyx.webp"
+      },
+      {
+        "id": "snow",
+        "label": "Snow",
+        "colorHex": "#F2F2F4",
+        "imageUrl": "/mouse-images/steelseries-aerox-3-2022-snow.webp"
+      }
+    ]
+  },
+  "steelseries-aerox-3-wireless-2022": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "onyx",
+            "label": "Onyx",
+            "colorHex": "#1E1E22",
+            "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-2022-onyx.webp"
+          },
+          {
+            "id": "snow",
+            "label": "Snow",
+            "colorHex": "#F2F2F4",
+            "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-2022-snow.webp"
+          }
+        ]
+      },
+      {
+        "id": "ghost-edition",
+        "label": "Ghost Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "ghost-edition",
+            "label": "Ghost Edition",
+            "colorHex": "#E6E8EC",
+            "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-2022-ghost-edition.webp",
+            "officialName": "SteelSeries Aerox 3 Wireless Ghost Edition"
+          }
+        ],
+        "officialName": "SteelSeries Aerox 3 Wireless Ghost Edition"
+      },
+      {
+        "id": "cs2-dragon-lore-edition",
+        "label": "CS2 Dragon Lore Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "cs2-dragon-lore-edition",
+            "label": "CS2 Dragon Lore Edition",
+            "colorHex": "#D4A024",
+            "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-2022-cs2-dragon-lore-edition.webp",
+            "officialName": "SteelSeries Wireless Gaming Mouse CS2 Dragon Lore Edition"
+          }
+        ],
+        "officialName": "SteelSeries Wireless Gaming Mouse CS2 Dragon Lore Edition"
+      }
+    ],
+    "presets": [
+      {
+        "id": "onyx",
+        "label": "Onyx",
+        "colorHex": "#1E1E22",
+        "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-2022-onyx.webp"
+      },
+      {
+        "id": "snow",
+        "label": "Snow",
+        "colorHex": "#F2F2F4",
+        "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-2022-snow.webp"
+      },
+      {
+        "id": "ghost-edition",
+        "label": "Ghost Edition",
+        "colorHex": "#E6E8EC",
+        "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-2022-ghost-edition.webp",
+        "officialName": "SteelSeries Aerox 3 Wireless Ghost Edition"
+      },
+      {
+        "id": "cs2-dragon-lore-edition",
+        "label": "CS2 Dragon Lore Edition",
+        "colorHex": "#D4A024",
+        "imageUrl": "/mouse-images/steelseries-aerox-3-wireless-2022-cs2-dragon-lore-edition.webp",
+        "officialName": "SteelSeries Wireless Gaming Mouse CS2 Dragon Lore Edition"
+      }
+    ]
+  },
+  "steelseries-aerox-5": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-aerox-5-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-aerox-5-black.webp"
+      }
+    ]
+  },
+  "steelseries-aerox-5-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-aerox-5-wireless-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "destiny-2-lightfall-edition",
+        "label": "Destiny 2 Lightfall Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "destiny-2-lightfall-edition",
+            "label": "Destiny 2 Lightfall Edition",
+            "colorHex": "#3F59B8",
+            "imageUrl": "/mouse-images/steelseries-aerox-5-wireless-destiny-2-lightfall-edition.webp",
+            "officialName": "SteelSeries Aerox 5 Wireless: Destiny 2 Lightfall Edition"
+          }
+        ],
+        "officialName": "SteelSeries Aerox 5 Wireless: Destiny 2 Lightfall Edition"
+      },
+      {
+        "id": "diablo-iv-edition",
+        "label": "Diablo IV Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "diablo-iv-edition",
+            "label": "Diablo IV Edition",
+            "colorHex": "#8C1D18",
+            "imageUrl": "/mouse-images/steelseries-aerox-5-wireless-diablo-iv-edition.webp",
+            "officialName": "SteelSeries Aerox 5 Wireless: Diablo IV Edition"
+          }
+        ],
+        "officialName": "SteelSeries Aerox 5 Wireless: Diablo IV Edition"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-aerox-5-wireless-black.webp"
+      },
+      {
+        "id": "destiny-2-lightfall-edition",
+        "label": "Destiny 2 Lightfall Edition",
+        "colorHex": "#3F59B8",
+        "imageUrl": "/mouse-images/steelseries-aerox-5-wireless-destiny-2-lightfall-edition.webp",
+        "officialName": "SteelSeries Aerox 5 Wireless: Destiny 2 Lightfall Edition"
+      },
+      {
+        "id": "diablo-iv-edition",
+        "label": "Diablo IV Edition",
+        "colorHex": "#8C1D18",
+        "imageUrl": "/mouse-images/steelseries-aerox-5-wireless-diablo-iv-edition.webp",
+        "officialName": "SteelSeries Aerox 5 Wireless: Diablo IV Edition"
+      }
+    ]
+  },
+  "steelseries-aerox-9-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-aerox-9-wireless-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "world-of-warcraft-edition",
+        "label": "World of Warcraft Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "world-of-warcraft-edition",
+            "label": "World of Warcraft Edition",
+            "colorHex": "#C89B3C",
+            "imageUrl": "/mouse-images/steelseries-aerox-9-wireless-world-of-warcraft-edition.webp",
+            "officialName": "SteelSeries Aerox 9 Wireless: World of Warcraft Edition"
+          }
+        ],
+        "officialName": "SteelSeries Aerox 9 Wireless: World of Warcraft Edition"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-aerox-9-wireless-black.webp"
+      },
+      {
+        "id": "world-of-warcraft-edition",
+        "label": "World of Warcraft Edition",
+        "colorHex": "#C89B3C",
+        "imageUrl": "/mouse-images/steelseries-aerox-9-wireless-world-of-warcraft-edition.webp",
+        "officialName": "SteelSeries Aerox 9 Wireless: World of Warcraft Edition"
+      }
+    ]
+  },
+  "steelseries-prime": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-prime-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "rainbow-six-siege-black-ice-edition",
+        "label": "Rainbow Six Siege Black Ice Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black-ice-edition",
+            "label": "Black Ice Edition",
+            "colorHex": "#74C7E5",
+            "imageUrl": "/mouse-images/steelseries-prime-black-ice-edition.webp",
+            "officialName": "SteelSeries Prime Rainbow Six Siege Black Ice Edition"
+          }
+        ],
+        "officialName": "SteelSeries Prime Rainbow Six Siege Black Ice Edition"
+      },
+      {
+        "id": "csgo-neo-noir-edition",
+        "label": "CS:GO Neo Noir Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "neo-noir-edition",
+            "label": "Neo Noir Edition",
+            "colorHex": "#C84B9E",
+            "imageUrl": "/mouse-images/steelseries-prime-neo-noir-edition.webp",
+            "officialName": "SteelSeries Prime CS:GO Neo Noir Edition"
+          }
+        ],
+        "officialName": "SteelSeries Prime CS:GO Neo Noir Edition"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-prime-black.webp"
+      },
+      {
+        "id": "black-ice-edition",
+        "label": "Black Ice Edition",
+        "colorHex": "#74C7E5",
+        "imageUrl": "/mouse-images/steelseries-prime-black-ice-edition.webp",
+        "officialName": "SteelSeries Prime Rainbow Six Siege Black Ice Edition"
+      },
+      {
+        "id": "neo-noir-edition",
+        "label": "Neo Noir Edition",
+        "colorHex": "#C84B9E",
+        "imageUrl": "/mouse-images/steelseries-prime-neo-noir-edition.webp",
+        "officialName": "SteelSeries Prime CS:GO Neo Noir Edition"
+      }
+    ]
+  },
+  "steelseries-prime-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-prime-plus-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-prime-plus-black.webp"
+      }
+    ]
+  },
+  "steelseries-prime-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-prime-mini-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-prime-mini-black.webp"
+      }
+    ]
+  },
+  "steelseries-prime-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-prime-wireless-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-prime-wireless-black.webp"
+      }
+    ]
+  },
+  "steelseries-prime-mini-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-prime-mini-wireless-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-prime-mini-wireless-black.webp"
+      }
+    ]
+  },
+  "steelseries-rival-3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-3-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-3-black.webp"
+      }
+    ]
+  },
+  "steelseries-rival-3-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-3-wireless-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-3-wireless-black.webp"
+      }
+    ]
+  },
+  "steelseries-rival-5": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-5-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "destiny-2-edition",
+        "label": "Destiny 2 Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "destiny-2-edition",
+            "label": "Destiny 2 Edition",
+            "colorHex": "#3A4E7A",
+            "imageUrl": "/mouse-images/steelseries-rival-5-destiny-2-edition.webp",
+            "officialName": "SteelSeries Rival 5 Destiny 2 Edition"
+          }
+        ],
+        "officialName": "SteelSeries Rival 5 Destiny 2 Edition"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-5-black.webp"
+      },
+      {
+        "id": "destiny-2-edition",
+        "label": "Destiny 2 Edition",
+        "colorHex": "#3A4E7A",
+        "imageUrl": "/mouse-images/steelseries-rival-5-destiny-2-edition.webp",
+        "officialName": "SteelSeries Rival 5 Destiny 2 Edition"
+      }
+    ]
+  },
+  "steelseries-sensei-ten": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-sensei-ten-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "csgo-neon-rider-edition",
+        "label": "CS:GO Neon Rider Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "neon-rider-edition",
+            "label": "Neon Rider Edition",
+            "colorHex": "#E63B8C",
+            "imageUrl": "/mouse-images/steelseries-sensei-ten-neon-rider-edition.webp",
+            "officialName": "SteelSeries Sensei Ten CS:GO Neon Rider Edition"
+          }
+        ],
+        "officialName": "SteelSeries Sensei Ten CS:GO Neon Rider Edition"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-sensei-ten-black.webp"
+      },
+      {
+        "id": "neon-rider-edition",
+        "label": "Neon Rider Edition",
+        "colorHex": "#E63B8C",
+        "imageUrl": "/mouse-images/steelseries-sensei-ten-neon-rider-edition.webp",
+        "officialName": "SteelSeries Sensei Ten CS:GO Neon Rider Edition"
+      }
+    ]
+  },
+  "steelseries-rival-600": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-600-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "dota-2-edition",
+        "label": "Dota 2 Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "dota-2-edition",
+            "label": "Dota 2 Edition",
+            "colorHex": "#A62626",
+            "imageUrl": "/mouse-images/steelseries-rival-600-dota-2-edition.webp",
+            "officialName": "SteelSeries Rival 600 Dota 2 Edition"
+          }
+        ],
+        "officialName": "SteelSeries Rival 600 Dota 2 Edition"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-600-black.webp"
+      },
+      {
+        "id": "dota-2-edition",
+        "label": "Dota 2 Edition",
+        "colorHex": "#A62626",
+        "imageUrl": "/mouse-images/steelseries-rival-600-dota-2-edition.webp",
+        "officialName": "SteelSeries Rival 600 Dota 2 Edition"
+      }
+    ]
+  },
+  "steelseries-rival-650-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-650-wireless-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-650-wireless-black.webp"
+      }
+    ]
+  },
+  "steelseries-rival-710": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-710-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-710-black.webp"
+      }
+    ]
+  },
+  "steelseries-rival-310": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-310-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "csgo-howl-edition",
+        "label": "CS:GO Howl Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "csgo-howl-edition",
+            "label": "CS:GO Howl Edition",
+            "colorHex": "#C43425",
+            "imageUrl": "/mouse-images/steelseries-rival-310-csgo-howl-edition.webp",
+            "officialName": "SteelSeries Rival 310 CS:GO Howl Edition"
+          }
+        ],
+        "officialName": "SteelSeries Rival 310 CS:GO Howl Edition"
+      },
+      {
+        "id": "pubg-edition",
+        "label": "PUBG Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "pubg-edition",
+            "label": "PUBG Edition",
+            "colorHex": "#D69E2E",
+            "imageUrl": "/mouse-images/steelseries-rival-310-pubg-edition.webp",
+            "officialName": "SteelSeries Rival 310 PUBG Edition"
+          }
+        ],
+        "officialName": "SteelSeries Rival 310 PUBG Edition"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-310-black.webp"
+      },
+      {
+        "id": "csgo-howl-edition",
+        "label": "CS:GO Howl Edition",
+        "colorHex": "#C43425",
+        "imageUrl": "/mouse-images/steelseries-rival-310-csgo-howl-edition.webp",
+        "officialName": "SteelSeries Rival 310 CS:GO Howl Edition"
+      },
+      {
+        "id": "pubg-edition",
+        "label": "PUBG Edition",
+        "colorHex": "#D69E2E",
+        "imageUrl": "/mouse-images/steelseries-rival-310-pubg-edition.webp",
+        "officialName": "SteelSeries Rival 310 PUBG Edition"
+      }
+    ]
+  },
+  "steelseries-sensei-310": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-sensei-310-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-sensei-310-black.webp"
+      }
+    ]
+  },
+  "steelseries-rival-110": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "matte-black",
+            "label": "Matte Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-110-matte-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "matte-black",
+        "label": "Matte Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-110-matte-black.webp"
+      }
+    ]
+  },
+  "steelseries-rival-106": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F4",
+            "imageUrl": "/mouse-images/steelseries-rival-106-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F4",
+        "imageUrl": "/mouse-images/steelseries-rival-106-white.webp"
+      }
+    ]
+  },
+  "steelseries-rival-105": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-105-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-105-black.webp"
+      }
+    ]
+  },
+  "steelseries-rival-300s": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-300s-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-300s-black.webp"
+      }
+    ]
+  },
+  "steelseries-rival-500": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-500-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-500-black.webp"
+      }
+    ]
+  },
+  "steelseries-rival-700": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-700-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-700-black.webp"
+      }
+    ]
+  },
+  "steelseries-rival-300": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-300-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F4",
+            "imageUrl": "/mouse-images/steelseries-rival-300-white.webp"
+          },
+          {
+            "id": "silver",
+            "label": "Silver",
+            "colorHex": "#8E949E",
+            "imageUrl": "/mouse-images/steelseries-rival-300-silver.webp"
+          }
+        ]
+      },
+      {
+        "id": "csgo-hyper-beast-edition",
+        "label": "CS:GO Hyper Beast Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "hyper-beast-edition",
+            "label": "Hyper Beast Edition",
+            "colorHex": "#2B8CBE",
+            "imageUrl": "/mouse-images/steelseries-rival-300-hyper-beast-edition.webp",
+            "officialName": "SteelSeries Rival 300 CS:GO Hyper Beast Edition"
+          }
+        ],
+        "officialName": "SteelSeries Rival 300 CS:GO Hyper Beast Edition"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-300-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F4",
+        "imageUrl": "/mouse-images/steelseries-rival-300-white.webp"
+      },
+      {
+        "id": "silver",
+        "label": "Silver",
+        "colorHex": "#8E949E",
+        "imageUrl": "/mouse-images/steelseries-rival-300-silver.webp"
+      },
+      {
+        "id": "hyper-beast-edition",
+        "label": "Hyper Beast Edition",
+        "colorHex": "#2B8CBE",
+        "imageUrl": "/mouse-images/steelseries-rival-300-hyper-beast-edition.webp",
+        "officialName": "SteelSeries Rival 300 CS:GO Hyper Beast Edition"
+      }
+    ]
+  },
+  "steelseries-rival-100": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1C1C20",
+            "imageUrl": "/mouse-images/steelseries-rival-100-black.webp"
+          },
+          {
+            "id": "proton-yellow",
+            "label": "Proton Yellow",
+            "colorHex": "#F5D033",
+            "imageUrl": "/mouse-images/steelseries-rival-100-proton-yellow.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1C1C20",
+        "imageUrl": "/mouse-images/steelseries-rival-100-black.webp"
+      },
+      {
+        "id": "proton-yellow",
+        "label": "Proton Yellow",
+        "colorHex": "#F5D033",
+        "imageUrl": "/mouse-images/steelseries-rival-100-proton-yellow.webp"
+      }
+    ]
   }
 }

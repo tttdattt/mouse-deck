@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "steelseries-rival-3-wireless-gen-2",
+  "brand": "SteelSeries",
+  "displayName": "SteelSeries Rival 3 Wireless Gen 2",
+  "shortDisplayName": "Rival 3 Wireless Gen 2",
+  "imageUrl": "/mouse-images/steelseries-rival-3-wireless-gen-2-black.webp",
+  "vendorId": "0x1038",
+  "sensor": "TrueMove Air",
+  "mcu": null,
+  "mainSwitch": "SteelSeries Mechanical (60M)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 83.5,
+  "weightLabel": "83.5g",
+  "dimensionsMm": {
+    "length": 120.6,
+    "width": 67.0,
+    "height": 38.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": null,
+  "feet": "100% Virgin Grade PTFE",
+  "buttonCount": 6,
+  "maxIps": 400,
+  "maxAccelG": 40,
+  "connectivity": [
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.0",
+  "bluetoothDeviceNames": [
+    "Rival 3 Wireless Gen 2",
+    "Rival 3 WL Gen 2"
+  ],
+  "includedDongle": "USB-C 2.4GHz Dongle",
+  "cable": null,
+  "releaseYear": 2025,
+  "batteryCapacityMah": 1200,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 175.0,
+  "communityMaxHours1000Hz": 148.8,
+  "maxHoursAt100Pct": 175.0,
+  "hoursByHz": {
+    "1000": 175.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 0,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [],
+  "minDpi": 100,
+  "maxDpi": 18000,
+  "dpiStep": 100,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": false,
+  "lodOptions": [],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "5min",
+    "10min",
+    "15min",
+    "20min"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": false,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 5,
+  "profileCount": 1,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "editions": {},
+  "calibrationSource": "SteelSeries GG 126.0.0 + Official Specs (Rival3Wireless)",
+  "notes": "1-2x AAA battery powered (83.5g without batteries, ~95g 1xAAA, ~106g 2xAAA).",
+  "supportLevel": "full_hid",
+  "protocol": "steelseries",
+  "usbPids": {
+    "wired": [],
+    "wireless": [
+      "0x1872"
+    ]
+  },
+  "usbProductNameHints": [
+    "SteelSeries Rival 3 Wireless Gen 2",
+    "Rival 3 Wireless Gen 2"
+  ]
+}

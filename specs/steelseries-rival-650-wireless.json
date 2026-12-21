@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "steelseries-rival-650-wireless",
+  "brand": "SteelSeries",
+  "displayName": "SteelSeries Rival 650 Wireless",
+  "shortDisplayName": "Rival 650 Wireless",
+  "imageUrl": "/mouse-images/steelseries-rival-650-wireless-black.webp",
+  "vendorId": "0x1038",
+  "sensor": "TrueMove3+ (Dual Sensor)",
+  "mcu": null,
+  "mainSwitch": "SteelSeries Mechanical (60M)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 121,
+  "weightLabel": "121g",
+  "dimensionsMm": {
+    "length": 131.0,
+    "width": 69.0,
+    "height": 43.0
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Large",
+  "shellMaterial": "ABS Plastic",
+  "coating": null,
+  "feet": "100% Virgin Grade PTFE",
+  "buttonCount": 7,
+  "maxIps": 350,
+  "maxAccelG": 50,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "USB-C 2.4GHz Dongle",
+  "cable": "USB Cable",
+  "releaseYear": 2018,
+  "batteryCapacityMah": 600,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 24.0,
+  "communityMaxHours1000Hz": 20.4,
+  "maxHoursAt100Pct": 24.0,
+  "hoursByHz": {
+    "1000": 24.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 100,
+  "maxDpi": 12000,
+  "dpiStep": 100,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.5mm",
+    "1.0mm",
+    "2.0mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "5min",
+    "10min",
+    "15min",
+    "20min"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": false,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 5,
+  "profileCount": 1,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "editions": {},
+  "calibrationSource": "SteelSeries GG 126.0.0 + Official Specs (ClassicRival)",
+  "notes": "Protocol: SteelSeries HID (ClassicRival)",
+  "supportLevel": "full_hid",
+  "protocol": "steelseries",
+  "usbPids": {
+    "wired": [
+      "0x172B"
+    ],
+    "wireless": [
+      "0x1726"
+    ]
+  },
+  "usbProductNameHints": [
+    "SteelSeries Rival 650 Wireless",
+    "Rival 650 Wireless"
+  ]
+}

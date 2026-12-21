@@ -12,4 +12,6 @@ pub mod ninjutso_protocol;
 pub mod pulsar_protocol;
 pub mod razer_protocol;
 pub mod royuan_protocol;
+pub mod scyrox_protocol;
+pub mod steelseries_protocol;
 pub mod x11_protocol;

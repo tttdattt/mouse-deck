@@ -317,6 +317,8 @@ fn is_direct_spec_protocol(proto: &str) -> bool {
             | "royuan"
             | "inzone"
             | "ajazz"
+            | "scyrox_gen2"
+            | "steelseries"
             | "driverless"
     )
 }
@@ -1431,6 +1433,72 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
                     (false, if spec.is_wired_only() { 0 } else { 80 }, false)
                 }
             }
+            "scyrox_gen2" => {
+                if let Ok(client) =
+                    crate::scyrox_protocol::ScyroxHidClient::connect_for_kind(k, Some(mode))
+                {
+                    if let Some(snap) = client.sync_profile() {
+                        for (i, &dpi) in snap.dpi_stages.iter().enumerate() {
+                            if let Some(st) = p1.stages.get_mut(i) {
+                                st.x = dpi;
+                                st.y = dpi;
+                            }
+                        }
+                        p1.active_stage_index =
+                            (snap.active_dpi_index as usize).min(p1.stages.len().saturating_sub(1));
+                        if mode == ConnectionMode::Wired {
+                            p1.performance.polling_rate_wired = snap.polling_hz;
+                        } else {
+                            p1.performance.polling_rate_wireless = snap.polling_hz;
+                        }
+                        p1.performance.lod =
+                            crate::scyrox_protocol::decode_lod_index(snap.lod_index);
+                        p1.performance.hyper_mode = snap.performance_mode == 1;
+                        p1.performance.debounce_ms = snap.debounce_ms;
+                        p1.performance.motion_sync = snap.motion_sync;
+                        p1.performance.angle_tune_deg = snap.angle_tune;
+                        p1.performance.ripple_control = snap.ripple_control;
+                        p1.performance.angle_snap = snap.angle_snap;
+                        p1.performance.fps20k = snap.fps_20k;
+                    }
+                    if let Some((chg, pct)) = client.get_battery() {
+                        (chg, pct, true)
+                    } else {
+                        (false, 80, true)
+                    }
+                } else {
+                    (false, 80, false)
+                }
+            }
+            "steelseries" => {
+                if let Ok(client) =
+                    crate::steelseries_protocol::SteelSeriesHidClient::connect_for_kind(k, Some(mode))
+                {
+                    if let Some(uwb) = client.read_uwb_settings() {
+                        for (i, lv) in uwb.dpi_levels.iter().enumerate() {
+                            if let Some(st) = p1.stages.get_mut(i) {
+                                st.x = lv.x_dpi;
+                                st.y = lv.y_dpi;
+                            }
+                        }
+                        p1.active_stage_index =
+                            (uwb.dpi_active_index as usize).min(p1.stages.len().saturating_sub(1));
+                        if let Some(prof) = uwb.polling_profiles.get(uwb.polling_active_index as usize) {
+                            p1.performance.polling_rate_wireless = prof.polling_rate_hz;
+                        }
+                        p1.performance.motion_sync = uwb.motion_sync;
+                        p1.performance.debounce_ms = uwb.click_response_ms.min(20) as u8;
+                        let pct = uwb.battery.mouse_battery_level.unwrap_or(80);
+                        (uwb.battery.is_charging, pct, true)
+                    } else if let Some((chg, pct)) = client.get_battery() {
+                        (chg, pct, true)
+                    } else {
+                        (false, if spec.is_wired_only() { 0 } else { 80 }, true)
+                    }
+                } else {
+                    (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                }
+            }
             "endgame_gear" => {
                 if let Ok(client) = crate::egg_protocol::EggHidClient::open_for_device_kind(k, Some(mode)) {
                     if let Some(dpi) = client.get_dpi() {
@@ -1903,6 +1971,16 @@ pub async fn get_telemetry(
                             .map(|(c, p)| (c, p, true))
                             .unwrap_or((false, 80, false))
                     }
+                    "scyrox_gen2" => {
+                        crate::scyrox_protocol::ScyroxHidClient::probe_battery_for_kind(k, Some(target_mode))
+                            .map(|(c, p, _, _)| (c, p, true))
+                            .unwrap_or((false, 80, false))
+                    }
+                    "steelseries" => {
+                        crate::steelseries_protocol::SteelSeriesHidClient::probe_battery_for_kind(k)
+                            .map(|(c, p, _, _)| (c, p, true))
+                            .unwrap_or((false, if spec.is_wired_only() { 0 } else { 80 }, false))
+                    }
                     _ => (false, 0, false),
                 }
             };
@@ -2224,6 +2302,42 @@ pub async fn sync_profile_to_device(
                 if !spec.is_wired_only() {
                     let _ = client.set_sleep_secs(sleep_secs);
                 }
+            }
+            "scyrox_gen2" => {
+                let client =
+                    crate::scyrox_protocol::ScyroxHidClient::connect_for_kind(device_kind, None)?;
+                let mut stages_arr = [400u16, 800, 1600, 3200, 6400];
+                for (i, st) in profile.stages.iter().take(5).enumerate() {
+                    stages_arr[i] = st.x.clamp(100, 50_000);
+                }
+                let count = profile.stages.len().clamp(1, 5) as u8;
+                let active_idx = (profile.active_stage_index as u8).min(count - 1);
+                let _ = client.set_dpi_stages(active_idx, count, &stages_arr);
+                let _ = client.set_polling_rate(hz);
+                if let Some(lod) = lod_mm {
+                    let _ = client.set_lod(lod);
+                }
+                let _ = client.set_performance_mode(profile.performance.hyper_mode);
+                let _ = client.set_debounce(debounce_ms);
+                let _ = client.set_sleep_secs(sleep_secs.into());
+                let _ = client.set_motion_sync(profile.performance.motion_sync);
+                let _ = client.set_angle_snap(profile.performance.angle_snap);
+                let _ = client.set_ripple_control(profile.performance.ripple_control);
+                let _ = client.set_angle_tune(profile.performance.angle_tune_deg);
+                let _ = client.set_20k_fps(profile.performance.fps20k);
+            }
+            "steelseries" => {
+                let client =
+                    crate::steelseries_protocol::SteelSeriesHidClient::connect_for_kind(device_kind, None)?;
+                let stages_vec: Vec<u16> = profile.stages.iter().take(5).map(|s| s.x).collect();
+                let _ = client.set_dpi(&stages_vec, profile.active_stage_index);
+                let _ = client.set_polling_rate(hz);
+                let _ = client.set_motion_sync(profile.performance.motion_sync);
+                let _ = client.set_click_response_ms(debounce_ms as u32);
+                if !spec.is_wired_only() {
+                    let _ = client.set_sleep_timer_ms((sleep_secs as u32).saturating_mul(1000));
+                }
+                let _ = client.save_to_flash();
             }
             _ => {}
         }

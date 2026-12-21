@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "scyrox-v8",
+  "brand": "Scyrox",
+  "displayName": "Scyrox V8",
+  "shortDisplayName": "V8",
+  "imageUrl": "/mouse-images/scyrox-v8-black.webp",
+  "vendorId": "0x3554",
+  "sensor": "PixArt PAW3950",
+  "mcu": "Nordic nRF52840",
+  "mainSwitch": "Omron Optical / Kailh Optical",
+  "sideSwitch": null,
+  "encoder": "F-Switch (SCYROX Custom)",
+  "weightGrams": 36,
+  "weightLabel": "36g (±3g)",
+  "dimensionsMm": {
+    "length": 118.0,
+    "width": 63.0,
+    "height": 38.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "Solid ABS Shell",
+  "coating": null,
+  "feet": "Pure PTFE",
+  "buttonCount": 5,
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K Dongle",
+  "cable": "Paracord USB-C",
+  "releaseYear": 2024,
+  "batteryCapacityMah": 250,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 70.0,
+  "communityMaxHours1000Hz": 70.0,
+  "maxHoursAt100Pct": 70.0,
+  "hoursByHz": {
+    "1000": 70.0,
+    "8000": 15.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 30000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": true,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 30,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "10s",
+    "30s",
+    "1min",
+    "5min",
+    "10min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [
+    "DPILoop"
+  ],
+  "assignableCategories": [
+    "Mouse",
+    "XClick",
+    "Keyboard",
+    "Media",
+    "ShortCut",
+    "DPI",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "editions": {},
+  "calibrationSource": "Official Scyrox S-Center v1 (www.scyrox.net/cfg.json) + TechPowerUp Baseline",
+  "notes": "Protocol: CompX Report-8 (VID 0x3554, cid=62, mid=[1,10,11])",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF5F6"
+    ],
+    "wireless": [
+      "0xF5F7",
+      "0xF5F4"
+    ]
+  },
+  "usbProductNameHints": [
+    "SCYROX V8",
+    "Scyrox V8"
+  ],
+  "compxCid": 62,
+  "compxMid": 1
+}

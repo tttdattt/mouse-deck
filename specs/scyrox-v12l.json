@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "scyrox-v12l",
+  "brand": "Scyrox",
+  "displayName": "Scyrox V12L",
+  "shortDisplayName": "V12L",
+  "imageUrl": "/mouse-images/scyrox-v12l-orange.webp",
+  "vendorId": "0x395A",
+  "sensor": "PixArt PAW NEXT I",
+  "mcu": "Nordic nRF54H20",
+  "mainSwitch": "Kailh Optical (100M)",
+  "sideSwitch": null,
+  "encoder": "Magnetic Levitation Encoder",
+  "weightGrams": 51,
+  "weightLabel": "51g",
+  "dimensionsMm": {
+    "length": 126.0,
+    "width": 61.0,
+    "height": 39.9
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Large",
+  "shellMaterial": "Frosted Semi-Translucent Shell",
+  "coating": "Nano-Microcrystalline Coating",
+  "feet": "Pure PTFE",
+  "buttonCount": 5,
+  "maxIps": 880,
+  "maxAccelG": 80,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K Dongle (Ultra: 8K Magnetic Charging Dock)",
+  "cable": "Paracord USB-C",
+  "releaseYear": 2026,
+  "batteryCapacityMah": 250,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 70.0,
+  "communityMaxHours1000Hz": 59.5,
+  "maxHoursAt100Pct": 70.0,
+  "hoursByHz": {
+    "1000": 70.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 100,
+  "maxDpi": 50000,
+  "dpiStep": 1,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1.0mm",
+    "1.7mm"
+  ],
+  "supportsPreciseLod": true,
+  "preciseLodOptions": [
+    "0.7mm",
+    "0.8mm",
+    "0.9mm",
+    "1.0mm",
+    "1.1mm",
+    "1.2mm",
+    "1.3mm",
+    "1.4mm",
+    "1.5mm",
+    "1.6mm",
+    "1.7mm"
+  ],
+  "supportsButtonCombinations": true,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 30,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "10s",
+    "30s",
+    "1min",
+    "5min",
+    "10min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [
+    "DPILoop"
+  ],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "ShortCut",
+    "DPI",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 4,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": true,
+  "editions": {},
+  "calibrationSource": "Official Scyrox S-Center 2.0 (gaming.scyrox.net/products.js & protocol.js)",
+  "notes": "Protocol: Scyrox Gen 2 S-Center 2.0 64-byte HID (VID 0x395A, Standard 0x0003/0x0004, Ultra 0x0007/0x0008)",
+  "supportLevel": "full_hid",
+  "protocol": "scyrox_gen2",
+  "usbPids": {
+    "wired": [
+      "0x0003",
+      "0x0007"
+    ],
+    "wireless": [
+      "0x0004",
+      "0x0008"
+    ]
+  },
+  "usbProductNameHints": [
+    "SCYROX V12L",
+    "Scyrox V12L",
+    "V12L"
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "steelseries-prime-wireless",
+  "brand": "SteelSeries",
+  "displayName": "SteelSeries Prime Wireless",
+  "shortDisplayName": "Prime Wireless",
+  "imageUrl": "/mouse-images/steelseries-prime-wireless-black.webp",
+  "vendorId": "0x1038",
+  "sensor": "TrueMove Air",
+  "mcu": null,
+  "mainSwitch": "Prestige OM Optical Magnetic (100M)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 80,
+  "weightLabel": "80g",
+  "dimensionsMm": {
+    "length": 125.3,
+    "width": 67.9,
+    "height": 42.4
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Large",
+  "shellMaterial": "ABS Plastic",
+  "coating": null,
+  "feet": "100% Virgin Grade PTFE",
+  "buttonCount": 6,
+  "maxIps": 400,
+  "maxAccelG": 40,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "USB-C 2.4GHz Dongle",
+  "cable": "USB Cable",
+  "releaseYear": 2021,
+  "batteryCapacityMah": 450,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 100.0,
+  "communityMaxHours1000Hz": 85.0,
+  "maxHoursAt100Pct": 100.0,
+  "hoursByHz": {
+    "1000": 100.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 100,
+  "maxDpi": 18000,
+  "dpiStep": 100,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": false,
+  "lodOptions": [],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "5min",
+    "10min",
+    "15min",
+    "20min"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": false,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 5,
+  "profileCount": 1,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "editions": {},
+  "calibrationSource": "SteelSeries GG 126.0.0 + Official Specs (Quantum2Ep3)",
+  "notes": "Protocol: SteelSeries HID (Quantum2Ep3)",
+  "supportLevel": "full_hid",
+  "protocol": "steelseries",
+  "usbPids": {
+    "wired": [
+      "0x1842"
+    ],
+    "wireless": [
+      "0x1840"
+    ]
+  },
+  "usbProductNameHints": [
+    "SteelSeries Prime Wireless",
+    "Prime Wireless"
+  ]
+}
