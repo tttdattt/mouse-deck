@@ -115,7 +115,7 @@ export const LanguageWelcomeModal: React.FC<LanguageWelcomeModalProps> = ({
                     <Globe className="w-4 h-4" strokeWidth={1.8} />
                   </span>
                 )}
-                <span className="font-mono text-sm font-bold tracking-[0.16em] text-[#F4F4F6] uppercase select-none">
+                <span className="text-sm font-bold tracking-[0.14em] text-[#F4F4F6] uppercase select-none">
                   MOUSE DECK
                 </span>
               </div>
@@ -187,7 +187,7 @@ export const LanguageWelcomeModal: React.FC<LanguageWelcomeModalProps> = ({
                           <Check className="w-3 h-3" strokeWidth={2.5} />
                         </span>
                       </div>
-                      <span className="mt-1 block font-mono text-[11px] text-[#8E8E96]">
+                      <span className="mt-1 block text-xs font-medium text-[#A1A1AA]">
                         {opt.sub}
                       </span>
                     </button>

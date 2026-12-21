@@ -84,3 +84,10 @@ test('mmo_work with multi_6plus prioritizes mice with 6+ buttons', () => {
     assert.ok((cand.device.buttonCount ?? 0) >= 6);
   }
 });
+
+test('classifySensorTier recognizes PAW3955 as flagship and SteelSeries TrueMove Pro/Air as high_end', () => {
+  const base = allDevices[0];
+  assert.equal(classifySensorTier({ ...base, sensor: 'PixArt PAW3955', maxIps: 750 }), 'flagship');
+  assert.equal(classifySensorTier({ ...base, sensor: 'SteelSeries TrueMove Pro', maxIps: 450 }), 'high_end');
+  assert.equal(classifySensorTier({ ...base, sensor: 'SteelSeries TrueMove Air', maxIps: 400 }), 'high_end');
+});

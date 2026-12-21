@@ -1374,7 +1374,7 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
               <div className="flex items-center gap-2.5 min-w-0">
                 <ImageIcon className="w-4 h-4 text-[#FF5500] shrink-0" strokeWidth={1.75} />
                 <div className="min-w-0">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#FF5500]">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#FF5500]">
                     {t.collection.exportDialog.kicker}
                   </div>
                   <h3
@@ -1424,7 +1424,7 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
               <aside className="w-full lg:w-[300px] shrink-0 border-t lg:border-t-0 lg:border-l border-white/[0.08] bg-[#141417] lg:overflow-y-auto subtle-scrollbar divide-y divide-white/[0.08]">
                 {/* 1. Size */}
                 <section className="px-5 py-4 space-y-2.5">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8E8E96]">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                     {isJa ? 'サイズ' : 'SIZE'}
                   </div>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -1441,7 +1441,7 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
                             active ? activeBtnClass : inactiveBtnClass
                           }`}
                         >
-                          <div className="font-mono text-xs font-semibold tabular-nums leading-none">
+                          <div className="text-xs font-semibold tabular-nums leading-none">
                             {opt.ratio}
                           </div>
                           <div className="mt-1 text-[10px] leading-none opacity-75 whitespace-nowrap">
@@ -1455,7 +1455,7 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
 
                 {/* 2. Base Theme */}
                 <section className="px-5 py-4 space-y-2.5">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8E8E96]">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                     {isJa ? 'ベース' : 'BASE'}
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -1485,7 +1485,7 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
 
                 {/* 3. Background Pattern */}
                 <section className="px-5 py-4 space-y-2.5">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8E8E96]">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                     {isJa ? '背景パターン' : 'PATTERN'}
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -1511,7 +1511,7 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
 
                 {/* 4. Lighting */}
                 <section className="px-5 py-4 space-y-2.5">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8E8E96]">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                     {isJa ? 'ライティング' : 'LIGHTING'}
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -1539,7 +1539,7 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
 
             {/* Footer Actions */}
             <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex flex-wrap items-center justify-between gap-3 shrink-0">
-              <span className="font-mono text-xs text-[#8E8E96] tabular-nums">
+              <span className="text-xs font-medium text-[#A1A1AA] tabular-nums">
                 {TEMPLATES[templateId].width} × {TEMPLATES[templateId].height} px · PNG
               </span>
 

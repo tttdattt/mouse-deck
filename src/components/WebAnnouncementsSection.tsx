@@ -89,7 +89,7 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
             <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-extrabold tracking-[0.14em] text-[#FF5500] leading-none">
               NEWS
             </h2>
-            <span className="font-mono text-[11px] sm:text-xs tracking-[0.14em] text-[#8E8E96] uppercase whitespace-nowrap">
+            <span className="text-xs font-medium tracking-[0.12em] text-[#A1A1AA] uppercase whitespace-nowrap">
               {headerSubtitle}
             </span>
           </div>
@@ -212,7 +212,7 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
                       <div className="flex items-center gap-2 shrink-0">
                         {item.pinned && <AnnouncementPinBadge title={t.announcements.pinnedLabel} />}
                         {dateLabel && (
-                          <time className="font-mono tabular-nums text-[11px] sm:text-xs text-[#8E8E96] whitespace-nowrap">
+                          <time className="tabular-nums text-xs font-medium text-[#A1A1AA] whitespace-nowrap">
                             {dateLabel}
                           </time>
                         )}
@@ -241,7 +241,7 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
                 type="button"
                 data-testid="web-news-more-btn"
                 onClick={() => setShowAllModal(true)}
-                className="group inline-flex items-center gap-1.5 py-1 text-xs font-mono font-semibold tracking-[0.12em] uppercase text-[#A1A1AA] hover:text-[#FF5500] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                className="group inline-flex items-center gap-1.5 py-1 text-xs font-semibold tracking-[0.1em] uppercase text-[#A1A1AA] hover:text-[#FF5500] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
                 <span className="group-hover:underline underline-offset-4">
                   {t.announcements.moreBtn}
@@ -296,7 +296,7 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
                           </div>
 
                           {activeDate && (
-                            <time className="font-mono tabular-nums text-xs text-[#8E8E96] shrink-0 whitespace-nowrap">
+                            <time className="tabular-nums text-xs font-medium text-[#A1A1AA] shrink-0 whitespace-nowrap">
                               {activeDate}
                             </time>
                           )}

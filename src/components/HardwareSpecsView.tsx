@@ -757,11 +757,11 @@ export const HardwareSpecsList: React.FC<HardwareSpecsListProps> = ({
             compact ? 'py-2' : 'py-2.5'
           }`}
         >
-          <dt className="text-xs text-[#8E8E96] shrink-0">{row.label}</dt>
+          <dt className="text-xs font-medium text-[#A1A1AA] shrink-0">{row.label}</dt>
           <dd
             title={row.value}
             className={`text-right text-xs text-[#F4F4F6] min-w-0 truncate ${
-              row.mono ? 'font-mono tabular-nums' : 'font-medium'
+              row.mono ? 'font-semibold tabular-nums' : 'font-semibold'
             }`}
           >
             {row.value}
@@ -1038,12 +1038,12 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
             {/* Modal Header */}
             <div className="px-6 pt-5 pb-4 border-b border-white/[0.08] flex items-start justify-between gap-4 shrink-0">
               <div className="min-w-0 space-y-1">
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em]">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em]">
                   <span className="text-[#FF5500]">{t.hardwareSpecs.modalKicker}</span>
                   {effectiveBrand && (
                     <>
                       <span className="text-white/20" aria-hidden="true">/</span>
-                      <span className="text-[#8E8E96] truncate">{effectiveBrand}</span>
+                      <span className="text-[#A1A1AA] truncate">{effectiveBrand}</span>
                     </>
                   )}
                 </div>
@@ -1131,7 +1131,7 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                     <div data-testid="device-specs-editions" className="space-y-2">
                       <h4
                         data-testid="device-specs-editions-heading"
-                        className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A1A1AA]"
+                        className="text-xs font-semibold uppercase tracking-[0.06em] text-[#A1A1AA]"
                       >
                         {t.hardwareSpecs.variationsEditionTitle}
                       </h4>
@@ -1168,7 +1168,7 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                     <div data-testid="device-specs-colors" className="space-y-2">
                       <h4
                         data-testid="device-specs-variations-heading"
-                        className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A1A1AA]"
+                        className="text-xs font-semibold uppercase tracking-[0.06em] text-[#A1A1AA]"
                       >
                         {t.hardwareSpecs.variationsColorTitle}
                       </h4>

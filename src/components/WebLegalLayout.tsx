@@ -154,7 +154,7 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
             <div
               role="group"
               aria-label={t.webLanding.langSwitchAria}
-              className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wide shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide shrink-0"
             >
               {LANG_OPTIONS.map((opt, idx) => {
                 const active = lang === opt.value;
@@ -171,8 +171,8 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
                       onClick={() => handleChangeLang(opt.value)}
                       className={`px-0.5 py-0.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
                         active
-                          ? 'text-[#F4F4F6] font-medium'
-                          : 'text-[#71717A] hover:text-[#D4D4D8]'
+                          ? 'text-[#F4F4F6] font-semibold'
+                          : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
                       }`}
                     >
                       {opt.label}
@@ -196,13 +196,13 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
             transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="font-mono text-[11px] tracking-[0.2em] text-[#FF5500] uppercase">
+              <div className="text-xs font-semibold tracking-[0.14em] text-[#FF5500] uppercase">
                 {kicker}
               </div>
               {lastUpdatedLabel && lastUpdatedDate && (
                 <div
                   data-testid={`${pageId}-last-updated`}
-                  className="font-mono text-xs text-[#71717A] tabular-nums"
+                  className="text-xs font-medium text-[#A1A1AA] tabular-nums"
                 >
                   {lastUpdatedLabel}: {lastUpdatedDate}
                 </div>
@@ -231,7 +231,7 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
                     onClick={(e) => handleJumpToSection(e, item.id)}
                     className="group inline-flex items-center gap-2 text-xs sm:text-[13px] text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
                   >
-                    <span className="font-mono text-[11px] text-[#71717A] group-hover:text-[#FF5500] transition-colors">
+                    <span className="text-xs font-semibold tabular-nums text-[#A1A1AA] group-hover:text-[#FF5500] transition-colors">
                       {item.num}
                     </span>
                     <span>{item.label}</span>

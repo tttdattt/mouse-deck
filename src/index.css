@@ -31,6 +31,10 @@
     overflow-x: hidden;
   }
 
+  .font-sans {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
   .font-mono {
     font-family: 'JetBrains Mono', 'Noto Sans JP', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-variant-numeric: tabular-nums;

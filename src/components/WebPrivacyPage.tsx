@@ -61,7 +61,7 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
         <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-12 lg:py-14 space-y-7">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
             <div className="md:col-span-4">
-              <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+              <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
                 01
               </div>
               <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
@@ -82,7 +82,7 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
                 <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6]">
                   {privacy.section1TelemetryTitle}
                 </h3>
-                <span className="font-mono text-[11px] text-[#FF5500] tracking-wide">
+                <span className="text-xs font-semibold text-[#FF5500] tracking-wide">
                   {privacy.section1TelemetryBadge}
                 </span>
               </div>
@@ -124,7 +124,7 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
                 {privacy.section1NeverItems.map((item, idx) => (
                   <li key={`p1-never-${idx}`} className="flex items-start gap-2.5">
                     <span
-                      className="font-mono text-[11px] text-[#71717A] leading-5 shrink-0 select-none"
+                      className="text-xs font-medium text-[#A1A1AA] leading-5 shrink-0 select-none"
                       aria-hidden="true"
                     >
                       —
@@ -142,7 +142,7 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
       <section id="control" className="w-full border-t border-white/[0.08] scroll-mt-20">
         <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
           <div className="md:col-span-4">
-            <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+            <div className="text-[11px] font-semibold tabular-nums text-[#A1A1AA] tracking-[0.14em] uppercase">
               02
             </div>
             <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
@@ -162,7 +162,7 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
               <ol className="space-y-2 text-xs sm:text-[13px] text-[#D4D4D8] leading-relaxed border border-white/[0.08] bg-[#141417]/75 p-4">
                 {privacy.section2OptOutSteps.map((step, idx) => (
                   <li key={`p2-step-${idx}`} className="flex items-start gap-3">
-                    <span className="font-mono text-[11px] text-[#FF5500] tabular-nums shrink-0 mt-0.5">
+                    <span className="text-xs font-semibold text-[#FF5500] tabular-nums shrink-0 mt-0.5">
                       0{idx + 1}
                     </span>
                     <span>{step}</span>
@@ -191,7 +191,7 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
       <section id="external" className="w-full border-t border-white/[0.08] scroll-mt-20">
         <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
           <div className="md:col-span-4">
-            <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+            <div className="text-[11px] font-semibold tabular-nums text-[#A1A1AA] tracking-[0.14em] uppercase">
               03
             </div>
             <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
@@ -208,10 +208,10 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-white/[0.08] bg-white/[0.02]">
-                    <th className="px-4 py-3 font-mono text-[11px] font-medium tracking-wider uppercase text-[#71717A] w-44">
+                    <th className="px-4 py-3 text-xs font-medium tracking-wider uppercase text-[#A1A1AA] w-44">
                       {privacy.section3ColService}
                     </th>
-                    <th className="px-4 py-3 font-mono text-[11px] font-medium tracking-wider uppercase text-[#71717A]">
+                    <th className="px-4 py-3 text-xs font-medium tracking-wider uppercase text-[#A1A1AA]">
                       {privacy.section3ColPurpose}
                     </th>
                   </tr>
@@ -219,7 +219,7 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
                 <tbody className="divide-y divide-white/[0.08]">
                   {privacy.section3Endpoints.map((ep) => (
                     <tr key={ep.service}>
-                      <td className="px-4 py-3.5 font-mono text-xs font-medium text-[#F4F4F6] align-top whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-xs font-semibold text-[#F4F4F6] align-top whitespace-nowrap">
                         {ep.service}
                       </td>
                       <td className="px-4 py-3.5 text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed align-top">
@@ -238,7 +238,7 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
       <section id="contact" className="w-full border-t border-white/[0.08] scroll-mt-20">
         <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-12 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
           <div className="md:col-span-4">
-            <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+            <div className="text-[11px] font-semibold tabular-nums text-[#A1A1AA] tracking-[0.14em] uppercase">
               04
             </div>
             <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">

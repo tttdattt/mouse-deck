@@ -287,7 +287,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
         {/* 左カラム：自然な比率のゲーミングマウス SVG イラスト */}
         <div className="lg:col-span-5 lg:pr-10 xl:pr-14 space-y-6 lg:sticky lg:top-10">
           <div className="space-y-2">
-            <div className="flex items-center gap-1.5 text-xs font-mono text-[#8E8E96]">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA]">
               <span>{t.buttons.mouseViewSwitch}</span>
               <HelpTooltip
                 label={t.buttons.mouseViewSwitch}
@@ -682,7 +682,8 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                     letterSpacing={svgLabelLetterSpacing}
                     textLength={svgLabelMaxWidth}
                     lengthAdjust={svgLabelMaxWidth ? 'spacingAndGlyphs' : undefined}
-                    fontFamily="JetBrains Mono, monospace"
+                    fontFamily="'Plus Jakarta Sans', 'Noto Sans JP', sans-serif"
+                    fontWeight="600"
                     data-testid="buttons-svg-device-label"
                   >
                     {svgDeviceLabel}
@@ -898,7 +899,9 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                           isSelected ? 'bg-[#FF5500]' : 'bg-white/10 group-hover:bg-white/30'
                         }`}
                       />
-                      <span className="font-mono text-xs text-[#8E8E96]">{item.indexLabel}</span>
+                      <span className="tabular-nums text-xs font-medium text-[#A1A1AA]">
+                        {item.indexLabel}
+                      </span>
                       <div>
                         <div
                           className={`text-sm font-medium transition-colors ${
@@ -907,11 +910,17 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                         >
                           {meta.name}
                         </div>
-                        <div className="text-xs text-[#8E8E96]">{meta.sub}</div>
+                        <div className="text-xs text-[#A1A1AA]">{meta.sub}</div>
                       </div>
                     </div>
 
-                    <div className="font-mono tabular-nums text-xs text-right">
+                    <div
+                      className={`tabular-nums text-xs text-right ${
+                        currentAssign.category === 'Keyboard'
+                          ? 'font-mono font-medium'
+                          : 'font-semibold'
+                      }`}
+                    >
                       <span
                         className={`transition-colors ${isSelected ? 'text-[#FF5500]' : 'text-[#F4F4F6]'}`}
                       >
@@ -935,7 +944,9 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                         effectiveTarget === 'btnDPI' ? 'bg-[#FF5500]' : 'bg-white/10 group-hover:bg-white/30'
                       }`}
                     />
-                    <span className="font-mono text-xs text-[#8E8E96]">{t.buttons.bottomBadge}</span>
+                    <span className="text-xs font-medium text-[#A1A1AA]">
+                      {t.buttons.bottomBadge}
+                    </span>
                     <div>
                       <div
                         className={`text-sm font-medium transition-colors ${
@@ -944,11 +955,11 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                       >
                         {t.buttons.bottomDpiName}
                       </div>
-                      <div className="text-xs text-[#8E8E96]">{t.buttons.bottomDpiSub}</div>
+                      <div className="text-xs text-[#A1A1AA]">{t.buttons.bottomDpiSub}</div>
                     </div>
                   </div>
 
-                  <div className="font-mono tabular-nums text-xs text-right">
+                  <div className="font-semibold tabular-nums text-xs text-right">
                     <span
                       className={`transition-colors ${effectiveTarget === 'btnDPI' ? 'text-[#FF5500]' : 'text-[#F4F4F6]'}`}
                     >
@@ -1015,13 +1026,6 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                       );
                     })}
                   </div>
-                  {spec.bottomDpiMode === 'software' && (
-                    <p className="text-[11px] text-[#8E8E96] leading-relaxed">
-                      {lang === 'ja'
-                        ? '※ アプリ常駐中かつ DPI ステージ 2 以上のとき動作します（終了中は通常の DPI 切替になります）。'
-                        : 'Active while MOUSE DECK is running with 2+ DPI stages (reverts to normal DPI cycling when closed).'}
-                    </p>
-                  )}
                 </motion.div>
               ) : (
                 activeAssignment && (
@@ -1115,8 +1119,8 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-10 pt-2">
                             <div className="space-y-3">
                               <div className="flex justify-between items-center text-xs">
-                                <span className="text-[#8E8E96]">{t.buttons.xClickCount}</span>
-                                <span className="inline-block min-w-[56px] text-right font-mono tabular-nums text-[#F4F4F6]">
+                                <span className="text-[#A1A1AA]">{t.buttons.xClickCount}</span>
+                                <span className="inline-block min-w-[56px] text-right font-semibold tabular-nums text-[#F4F4F6]">
                                   {activeAssignment.xClickCount ?? 3}
                                   {lang === 'ja' ? ' 回' : 'x'}
                                 </span>
@@ -1140,8 +1144,8 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
 
                             <div className="space-y-3">
                               <div className="flex justify-between text-xs">
-                                <span className="text-[#8E8E96]">{t.buttons.xClickInterval}</span>
-                                <span className="inline-block min-w-[64px] text-right font-mono tabular-nums text-[#F4F4F6]">
+                                <span className="text-[#A1A1AA]">{t.buttons.xClickInterval}</span>
+                                <span className="inline-block min-w-[64px] text-right font-semibold tabular-nums text-[#F4F4F6]">
                                   {activeAssignment.xClickIntervalMs ?? 10} ms
                                 </span>
                               </div>
@@ -1167,10 +1171,10 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                         {activeAssignment.category === 'Keyboard' && (
                           <div className="space-y-6 pt-2">
                             <div className="space-y-2">
-                              <div className="text-xs text-[#8E8E96]">
+                              <div className="text-xs text-[#A1A1AA]">
                                 {t.buttons.modifiersLabel}
                               </div>
-                              <div className="flex items-center gap-6 font-mono text-xs">
+                              <div className="flex items-center gap-6 font-mono font-medium text-xs">
                                 {(['ctrl', 'shift', 'alt', 'win'] as const).map((modKey) => {
                                   const currentMods = activeAssignment.keyboardModifiers || {
                                     ctrl: false,
@@ -1195,7 +1199,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                       className={`py-1.5 px-3 border transition-colors cursor-pointer uppercase ${
                                         isModActive
                                           ? 'border-[#FF5500] text-[#FF5500] bg-[#FF5500]/10'
-                                          : 'border-white/15 text-[#8E8E96] hover:text-[#F4F4F6]'
+                                          : 'border-white/15 text-[#A1A1AA] hover:text-[#F4F4F6]'
                                       }`}
                                     >
                                       {modKey}
@@ -1206,13 +1210,13 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                             </div>
 
                             <div className="space-y-2">
-                              <label className="block text-xs text-[#8E8E96]">
+                              <label className="block text-xs text-[#A1A1AA]">
                                 {t.buttons.assignedKeyLabel}
                               </label>
                               <div className="relative inline-grid items-center">
                                 <span
                                   aria-hidden="true"
-                                  className="col-start-1 row-start-1 invisible whitespace-pre py-1.5 px-1 font-mono text-base pointer-events-none select-none"
+                                  className="col-start-1 row-start-1 invisible whitespace-pre py-1.5 px-1 font-mono font-medium text-base pointer-events-none select-none"
                                 >
                                   {activeAssignment.keyboardKey || 'E'}
                                 </span>
@@ -1227,7 +1231,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                       keyboardKey: e.target.value.toUpperCase() || 'E',
                                     })
                                   }
-                                  className="col-start-1 row-start-1 w-full min-w-[2.5ch] bg-transparent border-b border-white/25 focus:border-[#FF5500] py-1.5 px-1 text-center font-mono text-base text-[#F4F4F6] focus:outline-none transition-colors"
+                                  className="col-start-1 row-start-1 w-full min-w-[2.5ch] bg-transparent border-b border-white/25 focus:border-[#FF5500] py-1.5 px-1 text-center font-mono font-medium text-base text-[#F4F4F6] focus:outline-none transition-colors"
                                 />
                               </div>
                             </div>
@@ -1338,11 +1342,11 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                   className="overflow-hidden"
                                 >
                                   <div className="space-y-3 pt-3">
-                                    <div className="flex justify-between text-xs font-mono tabular-nums">
-                                      <span className="text-[#8E8E96]">
+                                    <div className="flex justify-between text-xs tabular-nums">
+                                      <span className="text-[#A1A1AA]">
                                         {t.buttons.dpiLockValueLabel(maxDpi)}
                                       </span>
-                                        <span className="inline-block min-w-[92px] text-right text-[#FF5500]">
+                                        <span className="inline-block min-w-[92px] text-right font-semibold text-[#FF5500]">
                                           {Math.min(
                                             maxDpi,
                                             Math.max(minDpi, activeAssignment.dpiLockValue ?? 400)
@@ -1389,7 +1393,7 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                     macroSlotId: Number(e.target.value),
                                   })
                                 }
-                                className="w-fit max-w-full bg-[#111113] border-b border-white/25 py-2 pr-2 font-mono tabular-nums text-xs text-[#F4F4F6] focus:border-[#FF5500] focus:outline-none"
+                                className="w-fit max-w-full bg-[#111113] border-b border-white/25 py-2 pr-2 font-medium tabular-nums text-xs text-[#F4F4F6] focus:border-[#FF5500] focus:outline-none"
                               >
                                 {macros.map((m) => (
                                   <option key={m.slotId} value={m.slotId}>
@@ -1468,9 +1472,9 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
                                             ),
                                           })
                                         }
-                                        className="w-16 bg-transparent border-b border-white/25 font-mono tabular-nums text-sm text-right text-[#F4F4F6] focus:border-[#FF5500] focus:outline-none"
+                                        className="w-16 bg-transparent border-b border-white/25 font-semibold tabular-nums text-sm text-right text-[#F4F4F6] focus:border-[#FF5500] focus:outline-none"
                                       />
-                                      <span className="text-xs font-mono text-[#8E8E96]">
+                                      <span className="text-xs font-medium text-[#A1A1AA]">
                                         {t.common.times}
                                       </span>
                                     </div>

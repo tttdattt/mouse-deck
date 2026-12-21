@@ -60,7 +60,7 @@ export const WebTermsPage: React.FC<WebTermsPageProps> = ({
       <section id="positioning" className="w-full border-t border-white/[0.08] scroll-mt-20">
         <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
           <div className="md:col-span-4">
-            <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+            <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
               01
             </div>
             <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
@@ -79,7 +79,7 @@ export const WebTermsPage: React.FC<WebTermsPageProps> = ({
       <section id="disclaimer" className="w-full border-t border-white/[0.08] scroll-mt-20">
         <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
           <div className="md:col-span-4">
-            <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+            <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
               02
             </div>
             <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
@@ -114,7 +114,7 @@ export const WebTermsPage: React.FC<WebTermsPageProps> = ({
       <section id="license" className="w-full border-t border-white/[0.08] scroll-mt-20">
         <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
           <div className="md:col-span-4">
-            <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+            <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
               03
             </div>
             <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
@@ -153,7 +153,7 @@ export const WebTermsPage: React.FC<WebTermsPageProps> = ({
       <section id="contact" className="w-full border-t border-white/[0.08] scroll-mt-20">
         <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-12 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
           <div className="md:col-span-4">
-            <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+            <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
               04
             </div>
             <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">

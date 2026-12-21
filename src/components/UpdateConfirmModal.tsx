@@ -161,11 +161,11 @@ export const UpdateConfirmModal: React.FC<UpdateConfirmModalProps> = ({
                     {(showTransition || latestLabel || currentLabel) && (
                       <div
                         data-testid="update-confirm-version-badge"
-                        className="mt-3 inline-flex items-center gap-2 px-2.5 py-1 bg-[#111113] border border-[#27272A] text-[12px] font-mono tabular-nums leading-none"
+                        className="mt-3 inline-flex items-center gap-2 px-2.5 py-1 bg-[#111113] border border-[#27272A] text-xs font-semibold tabular-nums leading-none"
                       >
                         {showTransition ? (
                           <>
-                            <span className="text-[#8E8E96]">{currentLabel}</span>
+                            <span className="font-medium text-[#A1A1AA]">{currentLabel}</span>
                             <ArrowRight
                               className="w-3.5 h-3.5 text-[#FF5500] shrink-0"
                               strokeWidth={2}
@@ -197,7 +197,7 @@ export const UpdateConfirmModal: React.FC<UpdateConfirmModalProps> = ({
 
             {/* Release Notes Section */}
             <div className="border-t border-[#27272A] bg-[#111113]/65 px-6 py-4">
-              <div className="text-[11px] font-mono font-semibold tracking-[0.08em] uppercase text-[#8E8E96] mb-2.5">
+              <div className="text-xs font-semibold tracking-[0.06em] uppercase text-[#A1A1AA] mb-2.5">
                 {t.updateConfirmModal.whatsNewLabel}
               </div>
 

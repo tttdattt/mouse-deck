@@ -30,6 +30,7 @@ import { ButtonsView } from './components/ButtonsView';
 import { MacroView } from './components/MacroView';
 import { SettingsView } from './components/SettingsView';
 import { AppUpdateViewState, UpdateConfirmModal } from './components/UpdateConfirmModal';
+import { UpdateCompletedModal } from './components/UpdateCompletedModal';
 import { AnnouncementsModal, useAnnouncements } from './components/AnnouncementsModal';
 import {
   WelcomeModal,
@@ -41,13 +42,6 @@ import {
   hasSelectedInitialLanguage,
 } from './components/LanguageWelcomeModal';
 import { UserGuideModal } from './components/UserGuideModal';
-import { UpdateCompletedModal } from './components/UpdateCompletedModal';
-import {
-  PostUpdateTransition,
-  detectPostUpdateTransition,
-  extractLocalizedReleaseNotes,
-  markUpdateNoticeSeen,
-} from './utils/releaseNotes';
 import { ConnectionGate } from './components/ConnectionGate';
 import { WebLandingPage } from './components/WebLandingPage';
 import { WebDevicesPage } from './components/WebDevicesPage';
@@ -59,10 +53,17 @@ import { WebContactPage } from './components/WebContactPage';
 import { Language, useI18n } from './i18n';
 import { buildAppDiagnostics } from './utils/diagnostics';
 import { toBrandSlug } from './utils/brandLogos';
+import { extractLocalizedReleaseNotes } from './utils/releaseNotes';
 
 const PROFILE_SYNC_DEBOUNCE_MS = 50;
 const SETTINGS_SYNC_DEBOUNCE_MS = 150;
 const HYDRATION_RETRY_MS = 2500;
+const LAST_SEEN_VERSION_KEY = 'mouse_deck_last_seen_version';
+const PENDING_UPDATE_META_KEY = 'mouse_deck_pending_update_meta';
+
+function normalizeSemver(version: string | null | undefined): string {
+  return (version ?? '').trim().replace(/^v/i, '');
+}
 
 function formatClockHHMM(): string {
   const now = new Date();
@@ -143,7 +144,7 @@ function langToUrlSegment(language: Language): 'jp' | 'en' {
 function buildWebPath(language: Language, route: WebRoute, brandSlug?: string | null): string {
   const seg = langToUrlSegment(language);
   if (route === 'demo') return `/${seg}/demo`;
-  if (route === 'finder') return `/${seg}/devices/finder`;
+  if (route === 'finder') return `/${seg}/finder`;
   if (route === 'devices') {
     const normalizedSlug = brandSlug ? toBrandSlug(brandSlug) : '';
     return normalizedSlug ? `/${seg}/devices/${normalizedSlug}` : `/${seg}/devices`;
@@ -188,13 +189,21 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
     if (!second || second === 'download') {
       return { route: 'landing', lang: urlLang, canonicalNeeded: false };
     }
+    if (second === 'finder') {
+      return {
+        route: 'finder',
+        lang: urlLang,
+        brandSlug: null,
+        canonicalNeeded: parts.length > 2,
+      };
+    }
     if (second === 'devices') {
       if (parts[2]?.toLowerCase() === 'finder') {
         return {
           route: 'finder',
           lang: urlLang,
           brandSlug: null,
-          canonicalNeeded: parts[2] !== 'finder' || parts.length > 3,
+          canonicalNeeded: true,
         };
       }
       const { slug, changed } = parseBrandSlugSegment(parts[2]);
@@ -224,6 +233,10 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
       return { route: 'demo', lang: urlLang, canonicalNeeded: false };
     }
     return { route: 'landing', lang: urlLang, canonicalNeeded: true };
+  }
+
+  if (first === 'finder') {
+    return { route: 'finder', lang: null, brandSlug: null, canonicalNeeded: true };
   }
 
   if (first === 'devices') {
@@ -306,15 +319,6 @@ export default function App() {
   const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(
     () => isTauri && !hasCompletedOnboarding()
   );
-  const [postUpdateTransition, setPostUpdateTransition] =
-    useState<PostUpdateTransition | null>(() =>
-      isTauri
-        ? detectPostUpdateTransition(APP_VERSION, undefined, {
-            treatMissingAsLegacyUpdate: hasCompletedOnboarding(),
-          })
-        : null
-    );
-  const fetchedPostUpdateNotesRef = useRef<boolean>(false);
 
   // Browser-only initial URL normalization (/ -> /jp or /en, /devices/<brand> -> /jp/devices/<brand>, explicit /jp|/en syncs app language)
   useEffect(() => {
@@ -524,7 +528,67 @@ export default function App() {
     upToDateAnimKey: 0,
   });
   const [showUpdateConfirmModal, setShowUpdateConfirmModal] = useState<boolean>(false);
+  const [updateCompletedInfo, setUpdateCompletedInfo] = useState<{
+    previousVersion: string;
+    currentVersion: string;
+    rawReleaseNotes: string;
+  } | null>(null);
   const [showAnnouncementsModal, setShowAnnouncementsModal] = useState<boolean>(false);
+
+  // Detect completed desktop app update on Tauri launch and show What's New modal once
+  useEffect(() => {
+    if (!isTauri) return;
+    try {
+      const currentNorm = normalizeSemver(APP_VERSION);
+      const lastSeenRaw = window.localStorage.getItem(LAST_SEEN_VERSION_KEY);
+      const lastSeenNorm = normalizeSemver(lastSeenRaw);
+
+      if (!lastSeenNorm) {
+        window.localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
+        return;
+      }
+
+      if (currentNorm && lastSeenNorm !== currentNorm) {
+        let rawReleaseNotes = '';
+        let previousVersion = lastSeenRaw || lastSeenNorm;
+        const pendingRaw = window.localStorage.getItem(PENDING_UPDATE_META_KEY);
+        if (pendingRaw) {
+          try {
+            const parsed = JSON.parse(pendingRaw) as {
+              previousVersion?: unknown;
+              releaseNotes?: unknown;
+            };
+            if (typeof parsed.previousVersion === 'string' && parsed.previousVersion.trim()) {
+              previousVersion = parsed.previousVersion.trim();
+            }
+            if (typeof parsed.releaseNotes === 'string') {
+              rawReleaseNotes = parsed.releaseNotes;
+            }
+          } catch {
+            // Ignore malformed metadata
+          }
+          window.localStorage.removeItem(PENDING_UPDATE_META_KEY);
+        }
+        setUpdateCompletedInfo({
+          previousVersion,
+          currentVersion: APP_VERSION,
+          rawReleaseNotes,
+        });
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [isTauri]);
+
+  const handleCloseUpdateCompleted = useCallback(() => {
+    setUpdateCompletedInfo(null);
+    try {
+      window.localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
+      window.localStorage.removeItem(PENDING_UPDATE_META_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
   const {
     items: announcementItems,
     unreadCount: unreadAnnouncementCount,
@@ -1484,22 +1548,21 @@ export default function App() {
 
   runAppUpdateCheckRef.current = runAppUpdateCheck;
 
-  useEffect(() => {
-    if (!isTauri || !postUpdateTransition || fetchedPostUpdateNotesRef.current) return;
-    fetchedPostUpdateNotesRef.current = true;
-    void runAppUpdateCheck({ manual: false });
-  }, [isTauri, postUpdateTransition, runAppUpdateCheck]);
-
-  const handleCloseUpdateCompleted = useCallback(() => {
-    if (postUpdateTransition) {
-      markUpdateNoticeSeen(postUpdateTransition.currentVersion);
-    }
-    setPostUpdateTransition(null);
-  }, [postUpdateTransition]);
-
   const handleInstallAppUpdate = useCallback(async () => {
     setAppUpdate((prev) => ({ ...prev, status: 'installing' }));
     try {
+      try {
+        window.localStorage.setItem(
+          PENDING_UPDATE_META_KEY,
+          JSON.stringify({
+            previousVersion: appUpdateInfoRef.current?.currentVersion || APP_VERSION,
+            targetVersion: appUpdateInfoRef.current?.latestVersion || '',
+            releaseNotes: appUpdateInfoRef.current?.releaseNotes || '',
+          })
+        );
+      } catch {
+        // Ignore storage errors
+      }
       const res = await mouseApi.installAppUpdate();
       if (!mountedRef.current) return;
       setAppUpdate((prev) => ({
@@ -1786,6 +1849,7 @@ export default function App() {
             <WebLandingPage
               onEnterDemo={navigateToWebDemo}
               onOpenDevices={navigateToWebDevices}
+              onOpenFinder={navigateToWebFinder}
               onOpenAbout={navigateToWebAbout}
               onOpenContact={navigateToWebContact}
               onOpenTerms={navigateToWebTerms}
@@ -1913,10 +1977,10 @@ export default function App() {
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="flex-1 min-h-screen w-full flex flex-col items-center justify-center px-6 text-center select-none"
           >
-            <div className="text-sm font-mono tracking-wide text-[#F4F4F6]">
+            <div className="text-sm font-medium tracking-wide text-[#F4F4F6]">
               {t.app.loadingTitle}
             </div>
-            <p className="mt-2 text-xs text-[#8E8E96]">
+            <p className="mt-2 text-xs text-[#A1A1AA]">
               {t.app.loadingSub}
             </p>
           </motion.div>
@@ -2185,26 +2249,24 @@ export default function App() {
         onClose={() => setShowGuideModal(false)}
       />
 
-      <UpdateCompletedModal
-        open={
-          Boolean(postUpdateTransition) &&
-          !showLanguageWelcomeModal &&
-          !isWebLanding &&
-          !showInitialHydrationLoading &&
-          !showConnectionGate &&
-          !showWelcomeModal
-        }
-        previousVersion={postUpdateTransition?.previousVersion ?? ''}
-        currentVersion={postUpdateTransition?.currentVersion ?? APP_VERSION}
-        releaseNotes={extractLocalizedReleaseNotes(appUpdate.info?.releaseNotes, lang, 1200)}
-        onClose={handleCloseUpdateCompleted}
-      />
-
       <UpdateConfirmModal
         open={showUpdateConfirmModal}
         updateState={appUpdate}
         onInstall={handleInstallAppUpdate}
         onClose={() => setShowUpdateConfirmModal(false)}
+      />
+
+      <UpdateCompletedModal
+        open={
+          Boolean(updateCompletedInfo) &&
+          !showLanguageWelcomeModal &&
+          !showWelcomeModal &&
+          !showInitialHydrationLoading
+        }
+        previousVersion={updateCompletedInfo?.previousVersion ?? ''}
+        currentVersion={updateCompletedInfo?.currentVersion ?? APP_VERSION}
+        releaseNotes={extractLocalizedReleaseNotes(updateCompletedInfo?.rawReleaseNotes, lang)}
+        onClose={handleCloseUpdateCompleted}
       />
 
       <AnnouncementsModal
@@ -2241,7 +2303,7 @@ export default function App() {
               <div className="h-[2px] w-full bg-[#FF5500]" aria-hidden="true" />
               <div className="p-6 space-y-5">
                 <div className="space-y-2">
-                  <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#FF5500]">
+                  <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#FF5500]">
                     {t.collection.returnConfirmDialog.kicker}
                   </div>
                   <h3

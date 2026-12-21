@@ -102,10 +102,10 @@ export const UpdateCompletedModal: React.FC<UpdateCompletedModalProps> = ({
                     </h2>
 
                     {(showTransition || currLabel) && (
-                      <div className="mt-2 inline-flex items-center gap-2 px-2.5 py-1 bg-[#111113] border border-[#27272A] text-[12px] font-mono tabular-nums leading-none">
+                      <div className="mt-2 inline-flex items-center gap-2 px-2.5 py-1 bg-[#111113] border border-[#27272A] text-xs font-semibold tabular-nums leading-none">
                         {showTransition ? (
                           <>
-                            <span className="text-[#8E8E96]">{prevLabel}</span>
+                            <span className="font-medium text-[#A1A1AA]">{prevLabel}</span>
                             <ArrowRight
                               className="w-3.5 h-3.5 text-[#FF5500] shrink-0"
                               strokeWidth={2}
@@ -134,7 +134,7 @@ export const UpdateCompletedModal: React.FC<UpdateCompletedModalProps> = ({
 
             {/* Release Notes Section */}
             <div className="border-t border-[#27272A] bg-[#111113]/65 px-6 py-4">
-              <div className="text-[11px] font-semibold tracking-[0.06em] uppercase text-[#8E8E96] mb-2.5">
+              <div className="text-xs font-semibold tracking-[0.06em] uppercase text-[#A1A1AA] mb-2.5">
                 {t.updateCompletedModal.whatsNewLabel}
               </div>
 

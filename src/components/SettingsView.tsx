@@ -108,7 +108,7 @@ const SwitchControl: React.FC<SwitchControlProps> = ({
     aria-label={label}
     aria-checked={checked}
     onClick={onToggle}
-    className="shrink-0 flex items-center gap-3 font-mono text-xs cursor-pointer focus-visible:outline-none"
+    className="shrink-0 flex items-center gap-3 text-xs font-semibold cursor-pointer focus-visible:outline-none"
   >
     <span
       className={`inline-block w-8 text-right ${checked ? 'text-[#FF5500]' : 'text-[#8E8E96]'}`}
@@ -217,7 +217,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     webLocked ? (
       <span
         data-testid="windows-only-badge"
-        className="inline-flex items-center gap-1 px-1.5 py-0.5 border border-white/[0.12] bg-white/[0.04] text-[10px] font-mono tracking-wide text-[#A1A1AA] shrink-0 select-none"
+        className="inline-flex items-center gap-1 px-1.5 py-0.5 border border-white/[0.12] bg-white/[0.04] text-[11px] font-medium tracking-wide text-[#A1A1AA] shrink-0 select-none"
       >
         <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
           <rect x="2.5" y="5.5" width="7" height="5" stroke="currentColor" strokeWidth="1.2" />
@@ -549,7 +549,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     onClick={() => setAutoStartOpen((prev) => !prev)}
                     className="inline-flex items-center gap-2 text-xs text-[#8E8E96] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                   >
-                    <span className="font-mono">{autoStartModeSummary}</span>
+                    <span className="font-medium text-[#A1A1AA]">{autoStartModeSummary}</span>
                     <span aria-hidden="true" className="text-white/20">
                       ·
                     </span>
@@ -682,7 +682,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     onClick={() => setTaskbarOpen((prev) => !prev)}
                     className="inline-flex items-center gap-2 text-xs text-[#8E8E96] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                   >
-                    <span className="font-mono tabular-nums">
+                    <span className="font-medium tabular-nums text-[#A1A1AA]">
                       {t.settings.taskbarActiveSummary(taskbarEnabledCount)}
                     </span>
                     <span aria-hidden="true" className="text-white/20">
@@ -866,7 +866,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onClick={() => setBatteryNotifyOpen((prev) => !prev)}
                 className="inline-flex items-center gap-2 text-xs text-[#8E8E96] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                <span className="font-mono tabular-nums">{batteryNotifySummary}</span>
+                <span className="font-medium tabular-nums text-[#A1A1AA]">{batteryNotifySummary}</span>
                 <span aria-hidden="true" className="text-white/20">
                   ·
                 </span>
@@ -920,15 +920,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           >
                             <div className="mt-4 pl-4 border-l border-white/[0.08] pt-1 pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                               <div className="space-y-1">
-                                <div className="text-xs text-[#8E8E96]">
+                                <div className="text-xs font-medium text-[#A1A1AA]">
                                   {t.settings.lowBatteryThresholdLabel}
                                 </div>
-                                <div className="inline-block min-w-[4ch] font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
+                                <div className="inline-block min-w-[4ch] tabular-nums text-2xl font-semibold text-[#F4F4F6]">
                                   {clampedLowThreshold}%
                                 </div>
                               </div>
 
-                              <div className="flex-1 max-w-xl flex items-center gap-3 font-mono tabular-nums text-xs text-[#8E8E96]">
+                              <div className="flex-1 max-w-xl flex items-center gap-3 tabular-nums text-xs font-medium text-[#A1A1AA]">
                                 <span>1%</span>
                                 <input
                                   type="range"
@@ -1009,15 +1009,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                             <div className="mt-4 pl-4 border-l border-white/[0.08] pt-1 pb-1 space-y-4">
                               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                                 <div className="space-y-1">
-                                  <div className="text-xs text-[#8E8E96]">
+                                  <div className="text-xs font-medium text-[#A1A1AA]">
                                     {t.settings.chargeTargetValueLabel}
                                   </div>
-                                  <div className="inline-block min-w-[4ch] font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
+                                  <div className="inline-block min-w-[4ch] tabular-nums text-2xl font-semibold text-[#F4F4F6]">
                                     {clampedChargeTarget}%
                                   </div>
                                 </div>
 
-                                <div className="flex-1 max-w-xl flex items-center gap-3 font-mono tabular-nums text-xs text-[#8E8E96]">
+                                <div className="flex-1 max-w-xl flex items-center gap-3 tabular-nums text-xs font-medium text-[#A1A1AA]">
                                   <span>50%</span>
                                   <input
                                     type="range"
@@ -1040,7 +1040,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                                 </div>
                               </div>
 
-                              <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums text-xs">
+                              <div className="flex flex-wrap items-center gap-2 tabular-nums font-semibold text-xs">
                                 {[60, 70, 80, 85, 90, 95].map((preset) => {
                                   const isSelected = clampedChargeTarget === preset;
                                   return (
@@ -1271,7 +1271,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <span
                     data-testid="device-info-header-model"
                     title={connectedMouseName}
-                    className="font-mono text-xs text-[#8E8E96] truncate min-w-0"
+                    className="text-xs font-medium text-[#A1A1AA] truncate min-w-0"
                   >
                     {connectedMouseName}
                   </span>
@@ -1306,13 +1306,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <div className="mt-4 pl-4 border-l border-white/[0.1] divide-y divide-white/[0.06]">
                     {/* マウス名 */}
                     <div className="py-2.5 flex items-center justify-between gap-4">
-                      <span className="text-sm text-[#8E8E96] shrink-0">
+                      <span className="text-sm font-medium text-[#A1A1AA] shrink-0">
                         {t.settings.mouseModelTitle}
                       </span>
                       <span
                         data-testid="device-info-mouse-model"
                         title={connectedMouseName}
-                        className="font-mono text-sm text-[#F4F4F6] text-right truncate min-w-0"
+                        className="text-sm font-semibold text-[#F4F4F6] text-right truncate min-w-0"
                       >
                         {connectedMouseName}
                       </span>
@@ -1321,12 +1321,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     {/* マウス本体 FW + 有線接続ステータス */}
                     <div className="py-2.5 flex items-center justify-between gap-4">
                       <div className="flex flex-wrap items-center gap-3">
-                        <span className="text-sm text-[#8E8E96]">
+                        <span className="text-sm font-medium text-[#A1A1AA]">
                           {t.settings.mouseFwTitle}
                         </span>
                         {isTauri ? (
                           <span
-                            className={`text-[11px] font-mono px-2 py-0.5 border select-none cursor-default ${
+                            className={`text-[11px] font-medium px-2 py-0.5 border select-none cursor-default ${
                               telemetry.wiredConnected
                                 ? 'border-white/20 text-[#F4F4F6]'
                                 : 'border-[#FF5500]/60 text-[#FF5500]'
@@ -1345,7 +1345,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                               })
                             }
                             title={t.settings.simulateWiredTitle}
-                            className={`text-[11px] font-mono px-2 py-0.5 border transition-colors cursor-pointer ${
+                            className={`text-[11px] font-medium px-2 py-0.5 border transition-colors cursor-pointer ${
                               telemetry.wiredConnected
                                 ? 'border-white/20 text-[#F4F4F6] hover:border-[#FF5500]'
                                 : 'border-[#FF5500]/60 text-[#FF5500]'
@@ -1357,7 +1357,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           </button>
                         )}
                       </div>
-                      <span className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                      <span className="tabular-nums text-sm font-semibold text-[#F4F4F6]">
                         {settings.mouseFwVersion}
                       </span>
                     </div>
@@ -1365,12 +1365,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     {/* 2.4GHz ドングル FW + 2.4GHz レシーバー接続ステータス */}
                     <div className="pt-2.5 pb-1 flex items-center justify-between gap-4">
                       <div className="flex flex-wrap items-center gap-3">
-                        <span className="text-sm text-[#8E8E96]">
+                        <span className="text-sm font-medium text-[#A1A1AA]">
                           {t.settings.dongleFwTitle}
                         </span>
                         {isTauri ? (
                           <span
-                            className={`text-[11px] font-mono px-2 py-0.5 border select-none cursor-default ${
+                            className={`text-[11px] font-medium px-2 py-0.5 border select-none cursor-default ${
                               telemetry.dongleConnected
                                 ? 'border-white/20 text-[#F4F4F6]'
                                 : 'border-[#FF5500]/60 text-[#FF5500]'
@@ -1389,7 +1389,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                               })
                             }
                             title={t.settings.simulateDongleTitle}
-                            className={`text-[11px] font-mono px-2 py-0.5 border transition-colors cursor-pointer ${
+                            className={`text-[11px] font-medium px-2 py-0.5 border transition-colors cursor-pointer ${
                               telemetry.dongleConnected
                                 ? 'border-white/20 text-[#F4F4F6] hover:border-[#FF5500]'
                                 : 'border-[#FF5500]/60 text-[#FF5500]'
@@ -1401,7 +1401,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           </button>
                         )}
                       </div>
-                      <span className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                      <span className="tabular-nums text-sm font-semibold text-[#F4F4F6]">
                         {settings.dongleFwVersion}
                       </span>
                     </div>
@@ -1409,12 +1409,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     {/* Bluetooth 接続ステータス（Bluetooth 対応または接続時のみ表示） */}
                     {(telemetry.bluetoothConnected || deviceSpec?.supportsBluetooth) && (
                       <div className="py-2.5 flex items-center justify-between gap-4">
-                        <span className="text-sm text-[#8E8E96]">Bluetooth</span>
+                        <span className="text-sm font-medium text-[#A1A1AA]">Bluetooth</span>
                         <span
-                          className={`text-[11px] font-mono px-2 py-0.5 border select-none cursor-default ${
+                          className={`text-[11px] font-medium px-2 py-0.5 border select-none cursor-default ${
                             telemetry.bluetoothConnected
                               ? 'border-white/20 text-[#F4F4F6]'
-                              : 'border-white/[0.1] text-[#8E8E96]'
+                              : 'border-white/[0.1] text-[#A1A1AA]'
                           }`}
                         >
                           {telemetry.bluetoothConnected
@@ -1427,7 +1427,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     {/* 詳細ハードウェアスペック（存在するフィールドのみ汎用描画） */}
                     {deviceSpec && (
                       <div className="pt-4 pb-1 space-y-2.5">
-                        <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8E8E96]">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA]">
                           {t.settings.hardwareSpecsTitle}
                         </div>
                         <HardwareSpecsList
@@ -1550,7 +1550,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           <div className="text-sm font-medium text-[#F4F4F6]">
                             {t.settings.supportEmailLabel}
                           </div>
-                          <div className="text-xs font-mono text-[#8E8E96] truncate">
+                          <div className="text-xs font-medium text-[#A1A1AA] truncate">
                             {CONTACT_EMAIL}
                           </div>
                         </div>
@@ -1605,7 +1605,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         href={DEVELOPER_X_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-mono text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
                       >
                         <span>{DEVELOPER_X_HANDLE}</span>
                         <svg
@@ -1628,11 +1628,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
                     {/* Discord */}
                     <div className="pt-2.5 pb-1 flex items-center justify-between gap-4">
-                      <span className="text-sm text-[#8E8E96]">
+                      <span className="text-sm text-[#A1A1AA]">
                         {t.settings.supportDiscordLabel}
                       </span>
                       <div className="inline-flex items-center gap-2.5">
-                        <span className="text-xs font-mono text-[#F4F4F6]">
+                        <span className="text-xs font-semibold text-[#F4F4F6]">
                           {DEVELOPER_DISCORD_ID}
                         </span>
                         <button
@@ -1640,7 +1640,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           data-testid="settings-copy-discord-btn"
                           aria-label={t.settings.supportCopyDiscordAria}
                           onClick={() => void handleCopyDiscord()}
-                          className={`px-2 py-0.5 border text-[11px] font-mono transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none ${
+                          className={`px-2 py-0.5 border text-[11px] font-medium transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none ${
                             copiedDiscord
                               ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
                               : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
@@ -1718,7 +1718,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             data-testid="settings-version-footer"
             className="pt-3 flex justify-end select-none"
           >
-            <span className="font-mono tabular-nums text-[11px] text-[#52525B]">
+            <span className="tabular-nums text-[11px] font-medium text-[#8E8E96]">
               MOUSE DECK v{APP_VERSION.replace(/^v/i, '')}
             </span>
           </div>
@@ -1746,7 +1746,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               className="w-full max-w-md bg-[#161619] border border-white/15 p-8 space-y-6"
             >
               <div className="space-y-2">
-                <div className="text-xs font-mono text-[#FF5500]">
+                <div className="text-xs font-semibold text-[#FF5500]">
                   {t.settings.resetDialog.kicker}
                 </div>
                 <h3 id="reset-dialog-title" className="text-lg font-semibold text-[#F4F4F6]">
@@ -1806,7 +1806,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <div className="p-6 space-y-5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1.5 min-w-0">
-                    <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#FF5500]">
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#FF5500]">
                       <svg
                         width="11"
                         height="11"

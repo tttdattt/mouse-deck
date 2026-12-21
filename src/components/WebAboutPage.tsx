@@ -186,7 +186,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
             <div
               role="group"
               aria-label={t.webLanding.langSwitchAria}
-              className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wide shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide shrink-0"
             >
               {LANG_OPTIONS.map((opt, idx) => {
                 const active = lang === opt.value;
@@ -203,8 +203,8 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
                       onClick={() => handleChangeLang(opt.value)}
                       className={`px-0.5 py-0.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
                         active
-                          ? 'text-[#F4F4F6] font-medium'
-                          : 'text-[#71717A] hover:text-[#D4D4D8]'
+                          ? 'text-[#F4F4F6] font-semibold'
+                          : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
                       }`}
                     >
                       {opt.label}
@@ -225,7 +225,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
           >
-            <div className="font-mono text-[11px] tracking-[0.2em] text-[#FF5500] uppercase">
+            <div className="text-xs font-semibold tracking-[0.14em] text-[#FF5500] uppercase">
               {t.webAbout.kicker}
             </div>
             <h1 className="mt-3 text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.15] text-[#F4F4F6]">
@@ -238,7 +238,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
         <section className="w-full border-t border-white/[0.08]">
           <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
             <div className="md:col-span-4">
-              <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+              <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
                 01
               </div>
               <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
@@ -257,7 +257,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
         <section className="w-full border-t border-white/[0.08]">
           <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
             <div className="md:col-span-4">
-              <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+              <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
                 02
               </div>
               <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
@@ -276,7 +276,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
         <section className="w-full border-t border-white/[0.08]">
           <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-12 lg:py-14 space-y-7">
             <div>
-              <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+              <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
                 03
               </div>
               <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
@@ -310,7 +310,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
         <section className="w-full border-t border-white/[0.08]">
           <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-12 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
             <div className="md:col-span-4">
-              <div className="font-mono text-[11px] text-[#71717A] tracking-[0.14em] uppercase">
+              <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
                 04
               </div>
               <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
@@ -321,7 +321,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
             <div className="md:col-span-8 space-y-5">
               <p className="text-sm text-[#A1A1AA] leading-relaxed">{t.webAbout.linksBody}</p>
 
-              <div className="border border-white/[0.08] bg-[#18181B]/60 divide-y divide-white/[0.08] font-mono text-xs">
+              <div className="border border-white/[0.08] bg-[#18181B]/60 divide-y divide-white/[0.08] text-xs">
                 {/* X (Twitter) */}
                 <a
                   href={DEVELOPER_X_URL}
@@ -331,8 +331,8 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
                   className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-white/[0.03] transition-colors duration-150 group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-[#71717A] w-24 shrink-0">{t.webLanding.footerX}</span>
-                    <span className="text-[#F4F4F6] group-hover:text-[#FF5500] transition-colors truncate">
+                    <span className="font-medium text-[#A1A1AA] w-24 shrink-0">{t.webLanding.footerX}</span>
+                    <span className="font-semibold text-[#F4F4F6] group-hover:text-[#FF5500] transition-colors truncate">
                       {DEVELOPER_X_HANDLE}
                     </span>
                   </div>
@@ -342,7 +342,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
                     viewBox="0 0 12 12"
                     fill="none"
                     aria-hidden="true"
-                    className="shrink-0 text-[#71717A] group-hover:text-[#FF5500] transition-colors"
+                    className="shrink-0 text-[#A1A1AA] group-hover:text-[#FF5500] transition-colors"
                   >
                     <path
                       d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
@@ -356,17 +356,17 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
                 {/* Discord (with copy button) */}
                 <div className="px-5 py-4 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-[#71717A] w-24 shrink-0">
+                    <span className="font-medium text-[#A1A1AA] w-24 shrink-0">
                       {t.webLanding.footerDiscord}
                     </span>
-                    <span className="text-[#F4F4F6] truncate">{DEVELOPER_DISCORD_ID}</span>
+                    <span className="font-semibold text-[#F4F4F6] truncate">{DEVELOPER_DISCORD_ID}</span>
                   </div>
                   <button
                     type="button"
                     data-testid="about-copy-discord-btn"
                     aria-label={t.webLanding.copyDiscordAria}
                     onClick={() => void handleCopyDiscord()}
-                    className={`px-2.5 py-1 border text-[11px] transition-colors duration-150 active:scale-[0.96] cursor-pointer shrink-0 focus-visible:outline-none ${
+                    className={`px-2.5 py-1 border text-xs font-medium transition-colors duration-150 active:scale-[0.96] cursor-pointer shrink-0 focus-visible:outline-none ${
                       copiedDiscord
                         ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
                         : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
@@ -385,10 +385,10 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
                   className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-white/[0.03] transition-colors duration-150 group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-[#71717A] w-24 shrink-0">
+                    <span className="font-medium text-[#A1A1AA] w-24 shrink-0">
                       {t.webLanding.footerGithub}
                     </span>
-                    <span className="text-[#F4F4F6] group-hover:text-[#FF5500] transition-colors truncate">
+                    <span className="font-semibold text-[#F4F4F6] group-hover:text-[#FF5500] transition-colors truncate">
                       tttdattt/mouse-deck
                     </span>
                   </div>

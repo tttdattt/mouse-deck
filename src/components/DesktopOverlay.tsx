@@ -468,7 +468,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
               style={{ backgroundColor: activeStage.color }}
             />
           )}
-          <span className="text-[10px] font-mono leading-none tracking-wider opacity-65 whitespace-nowrap">
+          <span className="text-[10px] font-medium leading-none tracking-wider opacity-75 whitespace-nowrap">
             {label}
           </span>
         </div>
@@ -486,7 +486,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
               <path d="M9.5 1L3 9h4.5L6.5 15 13 7H8.5L9.5 1z" />
             </svg>
           )}
-          <span className="font-mono tabular-nums text-xs leading-none font-medium tracking-tight whitespace-nowrap">
+          <span className="tabular-nums text-xs leading-none font-semibold tracking-tight whitespace-nowrap">
             {value}
           </span>
         </div>
@@ -748,7 +748,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
                   ? t.overlay.hud.hoverDetailCharge
                   : t.overlay.hud.hoverDetailRuntime}
               </span>
-              <span className="font-mono tabular-nums text-xs font-medium whitespace-nowrap shrink-0">
+              <span className="tabular-nums text-xs font-semibold whitespace-nowrap shrink-0">
                 {isOffline
                   ? t.overlay.hud.offline
                   : isChargeMode
@@ -758,7 +758,7 @@ export const DesktopOverlay: React.FC<DesktopOverlayProps> = ({
             </div>
 
             {!isOffline && chargeTargetText && (
-              <div className="text-[10px] font-mono tabular-nums opacity-70 text-right whitespace-nowrap">
+              <div className="text-[11px] font-medium tabular-nums opacity-75 text-right whitespace-nowrap">
                 {chargeTargetText}
               </div>
             )}

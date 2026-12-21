@@ -607,7 +607,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
             aria-label={t.overlay.enableTitle}
             aria-checked={overlay.enabled}
             onClick={handleToggleMaster}
-            className="shrink-0 flex items-center gap-3 font-mono text-xs cursor-pointer focus-visible:outline-none"
+            className="shrink-0 flex items-center gap-3 text-xs font-semibold cursor-pointer focus-visible:outline-none"
           >
             <span
               className={`inline-block w-8 text-right ${
@@ -646,7 +646,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
               onClick={() => setDetailsOpen((prev) => !prev)}
               className="inline-flex items-center gap-2 text-xs text-[#8E8E96] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              <span className="font-mono tabular-nums">
+              <span className="font-medium tabular-nums text-[#A1A1AA]">
                 {t.overlay.activeTilesSummary(enabledCount)}
               </span>
               <span aria-hidden="true" className="text-white/20">
@@ -761,7 +761,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                     aria-label={t.overlay.monitorAria}
                     value={selectedMonitor ? selectedMonitor.index : 0}
                     onChange={(e) => updateOverlay({ monitorIndex: Number(e.target.value) })}
-                    className="min-w-[240px] bg-[#161619] border border-white/20 px-3 py-2 text-xs font-mono tabular-nums text-[#F4F4F6] hover:border-white/35 focus:border-[#FF5500] focus:outline-none transition-colors cursor-pointer"
+                    className="min-w-[240px] bg-[#161619] border border-white/20 px-3 py-2 text-xs font-medium tabular-nums text-[#F4F4F6] hover:border-white/35 focus:border-[#FF5500] focus:outline-none transition-colors cursor-pointer"
                   >
                     {monitors.map((m) => (
                       <option
@@ -785,7 +785,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                     <div
                       role="radiogroup"
                       aria-label={t.overlay.positionTitle}
-                      className="flex flex-wrap items-center gap-2 font-mono text-xs"
+                      className="flex flex-wrap items-center gap-2 font-medium text-xs"
                     >
                       {ANCHOR_PRESETS.map((anchorKey) => {
                         const selected = overlay.anchor === anchorKey;
@@ -848,7 +848,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                             aria-hidden="true"
                             className="absolute inset-0 flex items-center justify-center pointer-events-none"
                           >
-                            <span className="font-mono tabular-nums text-[10px] text-white/25">
+                            <span className="tabular-nums font-medium text-[11px] text-white/30">
                               {selectedMonitor.name} · {selectedMonitor.width}×
                               {selectedMonitor.height}
                             </span>
@@ -876,12 +876,12 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                     <div className="md:col-span-6 space-y-5">
                       <div className="space-y-2">
                         <div className="flex items-baseline justify-between gap-2 text-xs">
-                          <span className="text-[#8E8E96]">{t.overlay.posXLabel}</span>
-                          <span className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                          <span className="text-[#A1A1AA]">{t.overlay.posXLabel}</span>
+                          <span className="tabular-nums text-sm font-semibold text-[#F4F4F6]">
                             {effectiveCoords.x}%
                           </span>
                         </div>
-                        <div className="flex items-center gap-3 font-mono tabular-nums text-[11px] text-[#8E8E96]">
+                        <div className="flex items-center gap-3 tabular-nums text-[11px] font-medium text-[#A1A1AA]">
                           <span>0%</span>
                           <input
                             type="range"
@@ -905,12 +905,12 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
 
                       <div className="space-y-2">
                         <div className="flex items-baseline justify-between gap-2 text-xs">
-                          <span className="text-[#8E8E96]">{t.overlay.posYLabel}</span>
-                          <span className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                          <span className="text-[#A1A1AA]">{t.overlay.posYLabel}</span>
+                          <span className="tabular-nums text-sm font-semibold text-[#F4F4F6]">
                             {effectiveCoords.y}%
                           </span>
                         </div>
-                        <div className="flex items-center gap-3 font-mono tabular-nums text-[11px] text-[#8E8E96]">
+                        <div className="flex items-center gap-3 tabular-nums text-[11px] font-medium text-[#A1A1AA]">
                           <span>0%</span>
                           <input
                             type="range"
@@ -967,7 +967,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                           aria-label={t.overlay.autoArrangeToggleLabel}
                           aria-checked={autoArrangeEnabled}
                           onClick={handleToggleAutoArrange}
-                          className="shrink-0 flex items-center gap-2 font-mono text-xs cursor-pointer focus-visible:outline-none"
+                          className="shrink-0 flex items-center gap-2 text-xs font-semibold cursor-pointer focus-visible:outline-none"
                         >
                           <span
                             className={`inline-block w-7 text-right ${
@@ -996,7 +996,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                         </button>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                      <div className="flex flex-wrap items-center gap-2 font-medium text-xs">
                         {(
                           [
                             { preset: 'row', label: t.overlay.autoArrange.row },
@@ -1017,7 +1017,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#8E8E96]">
+                  <div className="flex items-center justify-between text-[11px] font-medium tabular-nums text-[#A1A1AA]">
                     <span>
                       {t.overlay.frameSizeLabel}: {overlay.frameWidth} × {overlay.frameHeight} px
                     </span>
@@ -1031,7 +1031,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                   {/* Live scaled interactive preview stage with 4-corner resize handles */}
                   <div className="overlay-editor-stage border border-white/10 p-7 min-h-[216px] overflow-x-auto subtle-scrollbar flex items-center justify-center">
                     {enabledCount === 0 ? (
-                      <p className="text-xs text-[#8E8E96] font-mono">
+                      <p className="text-xs text-[#A1A1AA]">
                         {t.overlay.emptyTilesHint}
                       </p>
                     ) : (
@@ -1131,7 +1131,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                     <div className="text-sm font-medium text-[#F4F4F6]">
                       {t.overlay.visibleTilesTitle}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                    <div className="flex flex-wrap items-center gap-2 font-medium text-xs">
                       {visibleTileIds.map((tileId) => {
                         const tile = overlay.tiles.find((item) => item.id === tileId);
                         const active = Boolean(tile?.enabled);
@@ -1164,12 +1164,12 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                       <div className="space-y-2">
                         <div className="flex items-baseline justify-between gap-2 text-xs">
-                          <span className="text-[#8E8E96]">{t.overlay.opacityLabel}</span>
-                          <span className="font-mono tabular-nums text-base font-light text-[#F4F4F6]">
+                          <span className="text-[#A1A1AA]">{t.overlay.opacityLabel}</span>
+                          <span className="tabular-nums text-base font-semibold text-[#F4F4F6]">
                             {Math.round(overlay.opacity * 100)}%
                           </span>
                         </div>
-                        <div className="flex items-center gap-3 font-mono tabular-nums text-[11px] text-[#8E8E96]">
+                        <div className="flex items-center gap-3 tabular-nums text-[11px] font-medium text-[#A1A1AA]">
                           <span>10%</span>
                           <input
                             type="range"
@@ -1189,12 +1189,12 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
 
                       <div className="space-y-2">
                         <div className="flex items-baseline justify-between gap-2 text-xs">
-                          <span className="text-[#8E8E96]">{t.overlay.scaleLabel}</span>
-                          <span className="font-mono tabular-nums text-base font-light text-[#F4F4F6]">
+                          <span className="text-[#A1A1AA]">{t.overlay.scaleLabel}</span>
+                          <span className="tabular-nums text-base font-semibold text-[#F4F4F6]">
                             {Math.round(overlay.scale * 100)}%
                           </span>
                         </div>
-                        <div className="flex items-center gap-3 font-mono tabular-nums text-[11px] text-[#8E8E96]">
+                        <div className="flex items-center gap-3 tabular-nums text-[11px] font-medium text-[#A1A1AA]">
                           <span>60%</span>
                           <input
                             type="range"
@@ -1218,7 +1218,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                       <div className="space-y-2.5">
                         <div className="min-h-[24px] flex items-center justify-between gap-4">
                           <div className="flex items-center gap-1.5">
-                            <span className="block text-xs text-[#8E8E96]">
+                            <span className="block text-xs text-[#A1A1AA]">
                               {t.overlay.bgColorLabel}
                             </span>
                             <HelpTooltip
@@ -1235,7 +1235,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                             onClick={() =>
                               updateOverlay({ showBackground: !showBackgroundEnabled })
                             }
-                            className="shrink-0 flex items-center gap-2.5 font-mono text-xs cursor-pointer focus-visible:outline-none"
+                            className="shrink-0 flex items-center gap-2.5 text-xs font-semibold cursor-pointer focus-visible:outline-none"
                           >
                             <span
                               className={`inline-block w-8 text-right ${
@@ -1340,7 +1340,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                                       handleHexCommit('bgColor');
                                     }
                                   }}
-                                  className="w-[78px] bg-transparent border-b border-white/20 focus:border-[#FF5500] py-0.5 font-mono tabular-nums text-xs uppercase text-[#F4F4F6] focus:outline-none transition-colors"
+                                  className="w-[78px] bg-transparent border-b border-white/20 focus:border-[#FF5500] py-0.5 tabular-nums text-xs font-semibold uppercase text-[#F4F4F6] focus:outline-none transition-colors"
                                 />
                               </div>
                             </motion.div>
@@ -1416,7 +1416,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                                 handleHexCommit('textColor');
                               }
                             }}
-                            className="w-[78px] bg-transparent border-b border-white/20 focus:border-[#FF5500] py-0.5 font-mono tabular-nums text-xs uppercase text-[#F4F4F6] focus:outline-none transition-colors"
+                            className="w-[78px] bg-transparent border-b border-white/20 focus:border-[#FF5500] py-0.5 tabular-nums text-xs font-semibold uppercase text-[#F4F4F6] focus:outline-none transition-colors"
                           />
                         </div>
                       </div>
@@ -1439,7 +1439,7 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                         aria-label={t.overlay.showBorderLabel}
                         aria-checked={overlay.showBorder}
                         onClick={() => updateOverlay({ showBorder: !overlay.showBorder })}
-                        className="shrink-0 flex items-center gap-3 font-mono text-xs cursor-pointer focus-visible:outline-none"
+                        className="shrink-0 flex items-center gap-3 text-xs font-semibold cursor-pointer focus-visible:outline-none"
                       >
                         <span
                           className={`inline-block w-8 text-right ${

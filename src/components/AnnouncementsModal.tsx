@@ -67,7 +67,7 @@ export const AnnouncementCategoryBadge: React.FC<{
   isLatest?: boolean;
 }> = ({ category, label, isLatest = true }) => (
   <span
-    className={`inline-block min-w-[36px] text-[11px] font-mono tracking-[0.04em] leading-none shrink-0 whitespace-nowrap ${getAnnouncementCategoryStyle(
+    className={`inline-block min-w-[36px] text-xs tracking-[0.03em] leading-none shrink-0 whitespace-nowrap ${getAnnouncementCategoryStyle(
       category,
       isLatest
     )}`}
@@ -80,7 +80,7 @@ export const AnnouncementPinBadge: React.FC<{ title?: string }> = ({ title }) =>
   <span
     title={title}
     aria-label={title}
-    className="inline-flex items-center px-1.5 py-[2px] border border-[#FF5500]/55 text-[#FF5500] font-mono text-[9px] font-semibold tracking-[0.1em] uppercase leading-none shrink-0 whitespace-nowrap"
+    className="inline-flex items-center px-1.5 py-[2px] border border-[#FF5500]/55 text-[#FF5500] text-[10px] font-semibold tracking-[0.08em] uppercase leading-none shrink-0 whitespace-nowrap"
   >
     PIN
   </span>
@@ -366,7 +366,7 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                         <div className="flex items-center gap-2 shrink-0">
                           {item.pinned && <AnnouncementPinBadge title={t.announcements.pinnedLabel} />}
                           {dateLabel && (
-                            <time className="font-mono tabular-nums text-[11px] text-[#8E8E96] whitespace-nowrap">
+                            <time className="tabular-nums text-xs font-medium text-[#A1A1AA] whitespace-nowrap">
                               {dateLabel}
                             </time>
                           )}

@@ -801,7 +801,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                 setIsDevBusy(true);
                 void onDevAddAllModels().finally(() => setIsDevBusy(false));
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-[#FF5500]/35 bg-[#FF5500]/[0.08] hover:border-[#FF5500] hover:text-[#FF5500] text-[11px] font-mono text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-[#FF5500]/35 bg-[#FF5500]/[0.08] hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-50"
             >
               <span>{t.collection.devAddAllModelsBtn}</span>
             </button>
@@ -817,7 +817,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                 setIsDevBusy(true);
                 void onDevResetCollection().finally(() => setIsDevBusy(false));
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-white/[0.14] hover:border-white/35 text-[11px] font-mono text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-white/[0.14] hover:border-white/35 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-50"
             >
               <RotateCcw className="w-3 h-3 shrink-0" strokeWidth={1.75} />
               <span>{t.collection.devResetBtn}</span>
@@ -858,7 +858,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               {unreadAnnouncementCount > 0 && (
                 <span
                   data-testid="collection-announcements-unread-dot"
-                  className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-1 bg-[#FF5500] text-[#111113] font-mono text-[9px] font-bold leading-[14px] text-center"
+                  className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-1 bg-[#FF5500] text-[#111113] tabular-nums text-[10px] font-bold leading-[14px] text-center"
                 >
                   {unreadAnnouncementCount > 9 ? '9+' : unreadAnnouncementCount}
                 </span>
@@ -881,7 +881,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
       {/* Subtle Web Demo Strip */}
       {isWebDemo && (
         <div className="w-full px-6 md:px-10 py-2 border-b border-white/[0.06] bg-[#161619] flex items-center justify-between gap-4">
-          <span className="text-xs font-mono text-[#A1A1AA]">{t.collection.demoBanner}</span>
+          <span className="text-xs font-medium text-[#A1A1AA]">{t.collection.demoBanner}</span>
         </div>
       )}
 
@@ -1043,7 +1043,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                             );
                           }
                           return (
-                            <span className="font-mono text-[11px] font-medium tracking-[0.14em] uppercase text-[#8E8E96] truncate">
+                            <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#A1A1AA] truncate">
                               {brandLabel}
                             </span>
                           );
@@ -1056,7 +1056,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                           />
                         )}
                         {!galleryMode && device.isActive && device.online && (
-                          <span className="font-mono text-[10px] tracking-wider uppercase text-[#FF5500] shrink-0">
+                          <span className="text-[11px] font-semibold tracking-[0.04em] uppercase text-[#FF5500] shrink-0">
                             · {t.collection.activeLabel}
                           </span>
                         )}
@@ -1300,10 +1300,10 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
 
                             {!wiredOnly && (
                               <span
-                                className={`font-mono tabular-nums font-medium shrink-0 ${
+                                className={`tabular-nums font-semibold shrink-0 ${
                                   batteryPct !== null && device.online
                                     ? 'text-[#F4F4F6]'
-                                    : 'text-[#71717A]'
+                                    : 'text-[#A1A1AA]'
                                 }`}
                               >
                                 {batteryPct !== null ? `${batteryPct}%` : t.collection.batteryUnknown}
@@ -1338,7 +1338,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
           className="mt-auto pt-4 flex justify-end select-none"
         >
           <span
-            className={`font-mono tabular-nums text-[11px] text-[#52525B] ${
+            className={`tabular-nums text-[11px] font-medium text-[#71717A] ${
               galleryMode
                 ? 'px-3 py-2 -mr-3 -mb-2 opacity-0 hover:opacity-100 has-[:focus-visible]:opacity-100 transition-opacity duration-200'
                 : ''
@@ -1447,7 +1447,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                 <div className="p-6 space-y-5">
                   {/* Top Bar: Kicker + Close */}
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FF5500]">
+                    <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#FF5500]">
                       {t.collection.switchDialog.kicker}
                     </span>
                     <button
@@ -1500,7 +1500,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                             className="h-4 max-w-[132px] w-auto object-contain opacity-85 select-none"
                           />
                         ) : (
-                          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8E8E96]">
+                          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                             {switchBrand}
                           </span>
                         )}
@@ -1527,7 +1527,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                       </span>
 
                       {!switchWiredOnly && (
-                        <span className="font-mono tabular-nums font-medium text-[#F4F4F6]">
+                        <span className="tabular-nums font-semibold text-[#F4F4F6]">
                           {switchBatteryPct !== null
                             ? `${switchBatteryPct}%`
                             : t.collection.batteryUnknown}
@@ -1551,29 +1551,29 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   {/* Key Specs Summary */}
                   <div className="grid grid-cols-3 gap-2 pt-1">
                     <div className="bg-[#111113] border border-white/[0.06] px-3 py-2.5 space-y-1 min-w-0">
-                      <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#71717A] truncate">
+                      <div className="text-[11px] font-medium tracking-[0.03em] text-[#A1A1AA] truncate">
                         {t.collection.switchDialog.specSensor}
                       </div>
                       <div
                         title={switchSensor}
-                        className="font-mono text-xs font-medium text-[#E4E4E7] truncate"
+                        className="text-xs font-semibold tabular-nums text-[#F4F4F6] truncate"
                       >
                         {switchSensor}
                       </div>
                     </div>
                     <div className="bg-[#111113] border border-white/[0.06] px-3 py-2.5 space-y-1 min-w-0">
-                      <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#71717A] truncate">
+                      <div className="text-[11px] font-medium tracking-[0.03em] text-[#A1A1AA] truncate">
                         {t.collection.switchDialog.specWeight}
                       </div>
-                      <div className="font-mono tabular-nums text-xs font-medium text-[#E4E4E7] truncate">
+                      <div className="tabular-nums text-xs font-semibold text-[#F4F4F6] truncate">
                         {switchWeight}
                       </div>
                     </div>
                     <div className="bg-[#111113] border border-white/[0.06] px-3 py-2.5 space-y-1 min-w-0">
-                      <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#71717A] truncate">
+                      <div className="text-[11px] font-medium tracking-[0.03em] text-[#A1A1AA] truncate">
                         {t.collection.switchDialog.specMaxPolling}
                       </div>
-                      <div className="font-mono tabular-nums text-xs font-medium text-[#E4E4E7] truncate">
+                      <div className="tabular-nums text-xs font-semibold text-[#F4F4F6] truncate">
                         {switchPolling}
                       </div>
                     </div>
@@ -1638,7 +1638,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               />
               <div className="p-6 space-y-5">
                 <div className="space-y-2">
-                  <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8E8E96]">
+                  <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                     {t.collection.offlineDialog.kicker}
                   </div>
                   <h3
@@ -1714,7 +1714,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               <div className="h-[2px] w-full bg-[#EF4444]" aria-hidden="true" />
               <div className="p-6 space-y-5">
                 <div className="space-y-2">
-                  <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#F87171]">
+                  <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[#F87171]">
                     {t.collection.removeDialog.kicker}
                   </div>
                   <h3
@@ -1780,7 +1780,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               {/* Wizard Header */}
               <div className="px-6 pt-5 pb-4 border-b border-white/[0.08] flex items-start justify-between gap-4 shrink-0">
                 <div className="space-y-1 min-w-0">
-                  <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#FF5500]">
+                  <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[#FF5500]">
                     {wizardView === 'step1'
                       ? t.collection.addWizard.step1Kicker
                       : t.collection.addWizard.step2Kicker}
@@ -1834,7 +1834,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                         <div className="space-y-2">
                           <div
                             data-testid="add-wizard-step1-methods"
-                            className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs font-mono font-medium text-[#F4F4F6]"
+                            className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs font-semibold text-[#F4F4F6]"
                           >
                             {t.collection.addWizard.step1Methods.map((method, idx) => (
                               <React.Fragment key={method}>
@@ -1901,10 +1901,10 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                             ) : (
                               <div className="space-y-3">
                                 <div className="flex items-center justify-between gap-2 text-xs">
-                                  <span className="font-mono text-[#FF5500]">
+                                  <span className="font-semibold tabular-nums text-[#FF5500]">
                                     {t.collection.addWizard.detectedCount(detectedCandidates.length)}
                                   </span>
-                                  <span className="text-[#8E8E96]">
+                                  <span className="text-[#A1A1AA]">
                                     {t.collection.addWizard.selectToContinueHint}
                                   </span>
                                 </div>
@@ -1955,7 +1955,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
 
                                         <div className="flex-1 min-w-0 space-y-1">
                                           {candBrand && (
-                                            <div className="font-mono text-[10px] tracking-[0.12em] uppercase text-[#8E8E96] truncate">
+                                            <div className="text-[11px] font-semibold tracking-[0.06em] uppercase text-[#A1A1AA] truncate">
                                               {candBrand}
                                             </div>
                                           )}
@@ -1965,7 +1965,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                           >
                                             {cand.displayName}
                                           </div>
-                                          <div className="flex items-center gap-2 text-[11px] font-mono text-[#A1A1AA]">
+                                          <div className="flex items-center gap-2 text-xs font-medium text-[#A1A1AA]">
                                             <span className="inline-block w-1.5 h-1.5 bg-[#22C55E] shrink-0" />
                                             <span>{modeLabel}</span>
                                           </div>
@@ -2049,7 +2049,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                               selectedCandidate.brand,
                               selectedCandidate.spec?.brand
                             ) && (
-                              <div className="font-mono text-[10px] tracking-[0.12em] uppercase text-[#8E8E96] truncate">
+                              <div className="text-[11px] font-semibold tracking-[0.06em] uppercase text-[#A1A1AA] truncate">
                                 {getBrandLabel(
                                   selectedCandidate.brand,
                                   selectedCandidate.spec?.brand
@@ -2062,7 +2062,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                             >
                               {selectedCandidate.displayName}
                             </div>
-                            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                            <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
                               <span className="text-[#A1A1AA]">
                                 {formatModeShort(
                                   selectedCandidate.connectionMode,
@@ -2070,7 +2070,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                 )}
                               </span>
                               {wizardStep2AutoDetected && (
-                                <span className="px-1.5 py-0.5 border border-[#FF5500]/50 bg-[#FF5500]/10 text-[#FF5500]">
+                                <span className="px-1.5 py-0.5 border border-[#FF5500]/50 bg-[#FF5500]/10 font-semibold text-[#FF5500]">
                                   {t.collection.addWizard.step2AutoDetectedBadge}
                                 </span>
                               )}
@@ -2101,7 +2101,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                         <div className="flex-1 overflow-y-auto subtle-scrollbar p-6">
                           {wizardStep2AutoDetected ? (
                             <div className="py-4 px-4 border border-white/[0.08] bg-[#111113] space-y-1.5">
-                              <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#FF5500]">
+                              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#FF5500]">
                                 {t.collection.addWizard.step2AutoDetectedBadge}
                               </div>
                               <div className="text-sm font-medium text-[#F4F4F6]">
@@ -2255,7 +2255,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               {/* Header */}
               <div className="px-6 pt-5 pb-4 border-b border-white/[0.08] flex items-start justify-between gap-4 shrink-0">
                 <div className="space-y-1 min-w-0">
-                  <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#FF5500]">
+                  <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[#FF5500]">
                     {t.collection.colorPresetDialog.kicker}
                   </div>
                   <h3

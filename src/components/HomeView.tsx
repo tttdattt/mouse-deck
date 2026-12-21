@@ -378,11 +378,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {!wiredOnly && (
             <div className="bg-white/[0.02] border border-white/[0.08] px-5 py-4 2xl:px-7 2xl:py-6">
               <div className="flex items-center justify-between gap-4 pb-3 border-b border-white/[0.07]">
-                <span className="text-xs font-mono text-[#8E8E96]">{t.home.batteryOverview}</span>
+                <span className="text-xs font-medium text-[#A1A1AA]">{t.home.batteryOverview}</span>
                 <button
                   type="button"
                   onClick={onNavigateBattery}
-                  className="text-xs font-medium text-[#8E8E96] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+                  className="text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
                 >
                   {t.home.batteryDetailsLink} →
                 </button>
@@ -391,13 +391,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="pt-4 2xl:pt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 2xl:gap-8">
                 {/* Left Metric: Est. Remaining Runtime / Est. Time to Full */}
                 <div className="space-y-1 2xl:space-y-1.5 min-w-0">
-                  <div className="text-[11px] 2xl:text-xs text-[#8E8E96] whitespace-nowrap">
+                  <div className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap">
                     {isChargeMode ? t.home.chargeTimeToFull : t.battery.remainingRuntime}
                   </div>
-                  <div className="font-mono tabular-nums text-2xl 2xl:text-3xl font-light text-[#F4F4F6] tracking-tight whitespace-nowrap">
+                  <div className="tabular-nums text-2xl 2xl:text-3xl font-semibold text-[#F4F4F6] tracking-tight whitespace-nowrap">
                     {isChargeMode ? mainChargeText : remainingHoursText}
                   </div>
-                  <div className="font-mono tabular-nums text-[11px] 2xl:text-xs text-[#8E8E96] whitespace-nowrap">
+                  <div className="tabular-nums text-xs font-medium text-[#A1A1AA] whitespace-nowrap">
                     {isChargeMode
                       ? subChargeText
                       : `${t.home.activeContinuous}: ${activeContinuousText}`}
@@ -406,17 +406,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
                 {/* Right Metric: Precision Battery Level */}
                 <div className="sm:border-l sm:border-white/[0.08] sm:pl-4 2xl:pl-8 space-y-1 2xl:space-y-1.5 min-w-0">
-                  <div className="flex items-center gap-1.5 text-[11px] 2xl:text-xs text-[#8E8E96]">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA]">
                     <span className="whitespace-nowrap">{t.battery.precisionBattery}</span>
                     <HelpTooltip
                       text={t.battery.help.precisionBattery}
                       label={t.battery.precisionBattery}
                     />
                   </div>
-                  <div className="font-mono tabular-nums text-2xl 2xl:text-3xl font-light text-[#F4F4F6] tracking-tight whitespace-nowrap">
+                  <div className="tabular-nums text-2xl 2xl:text-3xl font-semibold text-[#F4F4F6] tracking-tight whitespace-nowrap">
                     {virtualBatteryPercentText}
                   </div>
-                  <div className="font-mono tabular-nums text-[11px] 2xl:text-xs text-[#8E8E96] whitespace-nowrap">
+                  <div className="tabular-nums text-xs font-medium text-[#A1A1AA] whitespace-nowrap">
                     {t.home.hardwareReported}: {displayBatteryPercentText}
                   </div>
                 </div>
@@ -427,8 +427,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {/* Block 2: DPI Control */}
           <div className="space-y-6 xl:space-y-7">
             <div className="flex items-center justify-between gap-4 pb-3 border-b border-white/[0.08]">
-              <h2 className="text-sm font-medium text-[#F4F4F6]">{t.home.dpiSectionTitle}</h2>
-              <div className="flex items-center gap-2 text-xs font-mono tabular-nums text-[#8E8E96]">
+              <h2 className="text-sm font-semibold text-[#F4F4F6]">{t.home.dpiSectionTitle}</h2>
+              <div className="flex items-center gap-2 text-xs font-medium tabular-nums text-[#A1A1AA]">
                 <span>{t.dpi.stageLabel(safeActiveIdx + 1)}</span>
                 <span
                   className="inline-block w-2.5 h-2.5 shrink-0 transition-colors duration-200"
@@ -439,7 +439,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
 
             {/* Active DPI Hero Readout */}
-            <div className="flex items-baseline font-mono tabular-nums min-h-[56px]">
+            <div className="flex items-baseline tabular-nums min-h-[56px]">
               <AnimatePresence initial={false}>
                 {effectiveXyIndependent && (
                   <motion.span
@@ -448,7 +448,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     animate={{ width: 'auto', opacity: 1, marginRight: 8 }}
                     exit={{ width: 0, opacity: 0, marginRight: 0 }}
                     transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                    className="inline-block overflow-hidden whitespace-nowrap text-xs text-[#8E8E96]"
+                    className="inline-block overflow-hidden whitespace-nowrap text-xs font-medium text-[#A1A1AA]"
                   >
                     {t.dpi.xAxis}
                   </motion.span>
@@ -457,7 +457,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
               <span
                 data-testid="active-dpi-readout"
-                className="inline-block min-w-[3ch] text-left font-mono tabular-nums text-5xl xl:text-6xl font-light tracking-tight text-[#F4F4F6] leading-none"
+                className="inline-block min-w-[3ch] text-left tabular-nums text-5xl xl:text-6xl font-semibold tracking-tight text-[#F4F4F6] leading-none"
               >
                 {activeStage.x}
               </span>
@@ -472,16 +472,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
                     className="flex items-baseline overflow-hidden whitespace-nowrap"
                   >
-                    <span className="text-2xl text-white/20 font-light mx-3">/</span>
-                    <span className="text-xs text-[#8E8E96] mr-2">{t.dpi.yAxis}</span>
-                    <span className="inline-block min-w-[3ch] text-left font-mono tabular-nums text-5xl xl:text-6xl font-light tracking-tight text-[#F4F4F6] leading-none">
+                    <span className="text-2xl text-white/20 font-normal mx-3">/</span>
+                    <span className="text-xs font-medium text-[#A1A1AA] mr-2">{t.dpi.yAxis}</span>
+                    <span className="inline-block min-w-[3ch] text-left tabular-nums text-5xl xl:text-6xl font-semibold tracking-tight text-[#F4F4F6] leading-none">
                       {activeStage.y}
                     </span>
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              <span className="text-xs text-[#8E8E96] ml-3 shrink-0">DPI</span>
+              <span className="text-xs font-semibold text-[#A1A1AA] ml-3 shrink-0">DPI</span>
             </div>
 
             {/* One-Click Stage Switcher Strip */}
@@ -517,17 +517,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       style={{ backgroundColor: stage.color }}
                       aria-hidden="true"
                     />
-                    <div className="flex items-center justify-between gap-1 text-[10px] font-mono tabular-nums text-[#8E8E96]">
+                    <div className="flex items-center justify-between gap-1 text-[11px] font-medium tabular-nums text-[#A1A1AA]">
                       <span>0{idx + 1}</span>
                       {isCurrent && visibleStages.length <= 5 && (
-                        <span className="text-[#FF5500] truncate">{t.dpi.inUse}</span>
+                        <span className="font-semibold text-[#FF5500] truncate">{t.dpi.inUse}</span>
                       )}
                     </div>
                     <div
-                      className={`mt-1 font-mono tabular-nums ${
+                      className={`mt-1 tabular-nums ${
                         visibleStages.length >= 6 ? 'text-xs' : 'text-sm'
-                      } font-medium truncate transition-colors ${
-                        isCurrent ? 'text-[#F4F4F6]' : 'text-[#8E8E96]'
+                      } font-semibold truncate transition-colors ${
+                        isCurrent ? 'text-[#F4F4F6]' : 'text-[#A1A1AA]'
                       }`}
                     >
                       {effectiveXyIndependent && stage.x !== stage.y
@@ -552,7 +552,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         animate={{ width: 22, opacity: 1 }}
                         exit={{ width: 0, opacity: 0 }}
                         transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                        className="text-xs font-mono text-[#8E8E96] overflow-hidden whitespace-nowrap shrink-0"
+                        className="text-xs font-semibold text-[#A1A1AA] overflow-hidden whitespace-nowrap shrink-0"
                       >
                         {t.dpi.xAxis}
                       </motion.span>
@@ -579,7 +579,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     className="industrial-slider flex-1"
                   />
 
-                  <div className="flex items-center gap-1 font-mono tabular-nums shrink-0">
+                  <div className="flex items-center gap-1 tabular-nums shrink-0">
                     <button
                       type="button"
                       onClick={() =>
@@ -590,7 +590,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         )
                       }
                       aria-label={t.dpi.stepDownAria(safeActiveIdx + 1)}
-                      className="w-6 py-1 text-center text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                      className="w-6 py-1 text-center text-xs font-semibold text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                     >
                       -
                     </button>
@@ -615,7 +615,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           e.currentTarget.blur();
                         }
                       }}
-                      className="w-[72px] bg-transparent border-b border-white/20 focus:border-[#FF5500] py-1 text-right font-mono tabular-nums text-base text-[#F4F4F6] transition-colors focus:outline-none"
+                      className="w-[72px] bg-transparent border-b border-white/20 focus:border-[#FF5500] py-1 text-right font-semibold tabular-nums text-base text-[#F4F4F6] transition-colors focus:outline-none"
                     />
                     <button
                       type="button"
@@ -627,7 +627,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         )
                       }
                       aria-label={t.dpi.stepUpAria(safeActiveIdx + 1)}
-                      className="w-6 py-1 text-center text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                      className="w-6 py-1 text-center text-xs font-semibold text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                     >
                       +
                     </button>
@@ -646,7 +646,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       className="overflow-hidden"
                     >
                       <div className="pt-1 flex items-center gap-3">
-                        <span className="text-xs font-mono text-[#8E8E96] w-[22px] shrink-0">
+                        <span className="text-xs font-semibold text-[#A1A1AA] w-[22px] shrink-0">
                           {t.dpi.yAxis}
                         </span>
                         <input
@@ -661,12 +661,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           }
                           className="industrial-slider flex-1"
                         />
-                        <div className="flex items-center gap-1 font-mono tabular-nums shrink-0">
+                        <div className="flex items-center gap-1 tabular-nums shrink-0">
                           <button
                             type="button"
                             onClick={() => handleStepDpi(safeActiveIdx, 'y', -dpiStep)}
                             aria-label={t.dpi.stepDownAria(safeActiveIdx + 1, 'y')}
-                            className="w-6 py-1 text-center text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                            className="w-6 py-1 text-center text-xs font-semibold text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                           >
                             -
                           </button>
@@ -688,13 +688,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
                                 e.currentTarget.blur();
                               }
                             }}
-                            className="w-[72px] bg-transparent border-b border-white/20 focus:border-[#FF5500] py-1 text-right font-mono tabular-nums text-base text-[#F4F4F6] transition-colors focus:outline-none"
+                            className="w-[72px] bg-transparent border-b border-white/20 focus:border-[#FF5500] py-1 text-right font-semibold tabular-nums text-base text-[#F4F4F6] transition-colors focus:outline-none"
                           />
                           <button
                             type="button"
                             onClick={() => handleStepDpi(safeActiveIdx, 'y', dpiStep)}
                             aria-label={t.dpi.stepUpAria(safeActiveIdx + 1, 'y')}
-                            className="w-6 py-1 text-center text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                            className="w-6 py-1 text-center text-xs font-semibold text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                           >
                             +
                           </button>
@@ -704,7 +704,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   )}
                 </AnimatePresence>
 
-                <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#8E8E96]">
+                <div className="flex items-center justify-between text-[11px] font-medium tabular-nums text-[#A1A1AA]">
                   <span>{minDpi.toLocaleString('en-US')} DPI</span>
                   <span>{maxDpi.toLocaleString('en-US')} DPI</span>
                 </div>
@@ -712,7 +712,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
               {/* Active Stage Color Swatches + Custom Color Picker */}
               <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
-                <span className="text-xs text-[#8E8E96]">{t.home.stageColorLabel}</span>
+                <span className="text-xs font-medium text-[#A1A1AA]">{t.home.stageColorLabel}</span>
                 <div className="flex items-center gap-2.5">
                   <div className="flex items-center gap-2">
                     {STAGE_COLOR_PRESETS.map((preset) => {
@@ -740,7 +740,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     })}
                   </div>
                   <span aria-hidden="true" className="text-white/15 mx-0.5">|</span>
-                  <label className="relative flex items-center gap-1.5 text-xs font-mono tabular-nums text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer">
+                  <label className="relative flex items-center gap-1.5 text-xs font-medium tabular-nums text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer">
                     <input
                       type="color"
                       value={activeStage.color}
@@ -762,13 +762,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
               {/* Stage Count & X/Y Independent Toggle */}
               <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-5">
                 <div>
-                  <div className="text-xs text-[#8E8E96] mb-2">
+                  <div className="text-xs font-medium text-[#A1A1AA] mb-2">
                     {t.dpi.stageCountTitleMax(maxDpiStages)}
                   </div>
                   <div
                     role="group"
                     aria-label={t.dpi.stageCountAria}
-                    className="flex items-center gap-3.5 font-mono tabular-nums text-xs"
+                    className="flex items-center gap-3.5 tabular-nums text-xs"
                   >
                     {availableStageCounts.map((cnt) => {
                       const selected = effectiveStageCount === cnt;
@@ -778,10 +778,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           type="button"
                           onClick={() => handleStageCountChange(cnt)}
                           aria-label={t.dpi.stageCountOptionAria(cnt)}
-                          className={`relative w-5 py-1 text-center font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
+                          className={`relative w-5 py-1 text-center font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
                             selected
                               ? 'text-[#FF5500]'
-                              : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                              : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
                           }`}
                         >
                           0{cnt}
@@ -800,13 +800,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
                 {supportsXyIndependent && (
                   <div>
-                    <div className="text-xs text-[#8E8E96] mb-2">{t.dpi.xyIndependentTitle}</div>
+                    <div className="text-xs font-medium text-[#A1A1AA] mb-2">{t.dpi.xyIndependentTitle}</div>
                     <button
                       type="button"
                       role="switch"
                       aria-checked={effectiveXyIndependent}
                       onClick={handleToggleXyIndependent}
-                      className="group flex items-center gap-2.5 py-1 text-xs font-mono tabular-nums cursor-pointer focus-visible:outline-none"
+                      className="group flex items-center gap-2.5 py-1 text-xs tabular-nums cursor-pointer focus-visible:outline-none"
                     >
                       <span
                         className={`block w-8 h-4 relative transition-colors duration-200 border shrink-0 ${
@@ -844,12 +844,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="lg:col-span-7 lg:border-l lg:border-white/10 lg:pl-8 xl:pl-10 2xl:pl-16 flex flex-col justify-between gap-6 xl:gap-7 2xl:gap-9">
           {/* Header */}
           <div className="flex items-center justify-between gap-4 pb-3 border-b border-white/[0.08]">
-            <h2 className="text-sm font-medium text-[#F4F4F6]">
+            <h2 className="text-sm font-semibold text-[#F4F4F6]">
               {t.home.performanceSectionTitle}
             </h2>
             <span
               data-testid="home-connection-mode-label"
-              className="text-xs text-[#8E8E96] font-mono whitespace-nowrap"
+              className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap"
             >
               {connectionMode === 'Bluetooth'
                 ? t.performance.bluetoothMode
@@ -863,7 +863,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
           {/* Primary Control 1: Polling Rate (spacious horizontal strip) */}
           <div className="space-y-2.5">
-            <div className="text-xs text-[#8E8E96]">{t.performance.pollingRate}</div>
+            <div className="text-xs font-medium text-[#A1A1AA]">{t.performance.pollingRate}</div>
             <div
               role="radiogroup"
               aria-label={t.performance.pollingRateAria}
@@ -888,7 +888,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
                       onClick={() => handleSelectPollingRate(hz)}
                       className={`flex-1 pt-4 pb-2 px-2 text-left transition-colors duration-150 relative cursor-pointer focus-visible:outline-none ${
-                        isSelected ? 'text-[#F4F4F6]' : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                        isSelected ? 'text-[#F4F4F6]' : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
                       }`}
                     >
                       {isSelected && (
@@ -898,10 +898,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           className="absolute top-0 left-2 w-7 h-[2px] bg-[#FF5500] pointer-events-none"
                         />
                       )}
-                      <div className="font-mono tabular-nums text-2xl font-light tracking-tight">
+                      <div className="tabular-nums text-2xl font-semibold tracking-tight">
                         {hz}
                       </div>
-                      <div className="text-[11px] font-mono tabular-nums text-[#8E8E96] mt-0.5 whitespace-nowrap">
+                      <div className="text-[11px] font-medium tabular-nums text-[#A1A1AA] mt-0.5 whitespace-nowrap">
                         {intervalMs}ms
                       </div>
                     </motion.button>
@@ -922,7 +922,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               {spec.supportsHyperMode && (
                 <div className="bg-white/[0.02] border border-white/[0.08] px-5 py-4 xl:px-6 xl:py-5 flex flex-col justify-between gap-3.5">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-sm font-medium text-[#F4F4F6] truncate">
+                    <span className="text-sm font-semibold text-[#F4F4F6] truncate">
                       {t.performance.hyperMode}
                     </span>
                     <HelpTooltip
@@ -933,7 +933,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
                   <div className="flex items-center justify-between gap-3">
                     <span
-                      className={`text-[11px] font-mono truncate transition-opacity duration-150 text-[#FF5500] ${
+                      className={`text-xs font-medium truncate transition-opacity duration-150 text-[#FF5500] ${
                         perf.hyperMode ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'
                       }`}
                     >
@@ -946,11 +946,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       aria-label={t.performance.hyperMode}
                       aria-checked={perf.hyperMode}
                       onClick={handleToggleHyperMode}
-                      className="shrink-0 flex items-center gap-2.5 font-mono text-xs cursor-pointer focus-visible:outline-none"
+                      className="shrink-0 flex items-center gap-2.5 font-semibold text-xs cursor-pointer focus-visible:outline-none"
                     >
                       <span
                         className={`inline-block w-8 text-right ${
-                          perf.hyperMode ? 'text-[#FF5500]' : 'text-[#8E8E96]'
+                          perf.hyperMode ? 'text-[#FF5500]' : 'text-[#A1A1AA]'
                         }`}
                       >
                         {perf.hyperMode ? t.common.on : t.common.off}
@@ -983,14 +983,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-sm font-medium text-[#F4F4F6] truncate">
+                    <span className="text-sm font-semibold text-[#F4F4F6] truncate">
                       {t.performance.fps20k}
                     </span>
                     <HelpTooltip text={t.performance.help.fps20k} label={t.performance.fps20k} />
                   </div>
 
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-[11px] font-mono text-[#8E8E96] truncate">
+                    <span className="text-xs font-medium text-[#A1A1AA] truncate">
                       {perf.hyperMode
                         ? t.performance.fps20kAvailable
                         : t.performance.fps20kRequiresHyper}
@@ -1007,13 +1007,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           updatePerformance({ fps20k: !perf.fps20k });
                         }
                       }}
-                      className={`shrink-0 flex items-center gap-2.5 font-mono text-xs focus-visible:outline-none ${
+                      className={`shrink-0 flex items-center gap-2.5 font-semibold text-xs focus-visible:outline-none ${
                         perf.hyperMode ? 'cursor-pointer' : 'cursor-not-allowed'
                       }`}
                     >
                       <span
                         className={`inline-block w-8 text-right ${
-                          perf.fps20k ? 'text-[#FF5500]' : 'text-[#8E8E96]'
+                          perf.fps20k ? 'text-[#FF5500]' : 'text-[#A1A1AA]'
                         }`}
                       >
                         {perf.fps20k ? t.common.on : t.common.off}
@@ -1042,7 +1042,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
           {/* Sensor & Switch Tuning (Spacious 2-column grid + comfortable toggle rows) */}
           <div className="space-y-6 xl:space-y-7 pt-1">
-            <div className="text-xs font-mono text-[#8E8E96]">{t.home.fineSensorTuning}</div>
+            <div className="text-xs font-semibold text-[#A1A1AA]">{t.home.fineSensorTuning}</div>
 
             {/* Sliders / Selectors driven by deviceSpec capabilities */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 xl:gap-x-12 gap-y-7">
@@ -1073,7 +1073,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         <div
                           role="group"
                           aria-label={t.performance.lod}
-                          className="inline-flex items-center gap-3 font-mono text-[11px] shrink-0"
+                          className="inline-flex items-center gap-3 text-xs shrink-0"
                         >
                           <button
                             type="button"
@@ -1086,8 +1086,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                             }
                             className={`transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
                               !isPreciseActive
-                                ? 'text-[#FF5500] font-medium'
-                                : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                                ? 'text-[#FF5500] font-semibold'
+                                : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
                             }`}
                           >
                             {t.performance.lodModeStandard}
@@ -1106,8 +1106,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                             }
                             className={`transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
                               isPreciseActive
-                                ? 'text-[#FF5500] font-medium'
-                                : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                                ? 'text-[#FF5500] font-semibold'
+                                : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
                             }`}
                           >
                             {t.performance.lodModePrecise}
@@ -1128,12 +1128,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           className="border-t border-white/[0.08] pt-3 space-y-2.5"
                         >
                           <div className="flex items-center justify-between gap-3">
-                            <span className="font-mono tabular-nums text-base font-light text-[#F4F4F6]">
+                            <span className="tabular-nums text-base font-semibold text-[#F4F4F6]">
                               {resolvedPreciseLod.replace('mm', '')}
-                              <span className="text-[11px] text-[#8E8E96] ml-0.5">mm</span>
+                              <span className="text-xs font-medium text-[#A1A1AA] ml-0.5">mm</span>
                             </span>
 
-                            <div className="flex items-center gap-1.5 font-mono text-xs">
+                            <div className="flex items-center gap-1.5 text-xs font-semibold">
                               <button
                                 type="button"
                                 disabled={preciseIndex <= 0}
@@ -1166,7 +1166,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           </div>
 
                           <div className="flex items-center gap-3">
-                            <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">
+                            <span className="text-[11px] font-medium tabular-nums text-[#A1A1AA]">
                               {preciseLodOptions[0]}
                             </span>
                             <input
@@ -1188,7 +1188,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                               }}
                               className="industrial-slider flex-1"
                             />
-                            <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">
+                            <span className="text-[11px] font-medium tabular-nums text-[#A1A1AA]">
                               {preciseLodOptions[preciseLodOptions.length - 1]}
                             </span>
                           </div>
@@ -1221,7 +1221,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                                 className={`pt-3 pb-1 px-1.5 text-left transition-colors duration-150 relative cursor-pointer focus-visible:outline-none ${
                                   isSelected
                                     ? 'text-[#F4F4F6]'
-                                    : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                                    : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
                                 }`}
                               >
                                 {isSelected && (
@@ -1231,10 +1231,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                                     className="absolute top-0 left-1.5 w-5 h-[2px] bg-[#FF5500] pointer-events-none"
                                   />
                                 )}
-                                <span className="font-mono tabular-nums text-base font-light">
+                                <span className="tabular-nums text-base font-semibold">
                                   {lodVal.replace('mm', '')}
                                 </span>
-                                <span className="text-[10px] font-mono text-[#8E8E96] ml-0.5">
+                                <span className="text-[11px] font-medium text-[#A1A1AA] ml-0.5">
                                   mm
                                 </span>
                               </button>
@@ -1250,15 +1250,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
               {/* Sleep Timer */}
               <div className="space-y-3">
                 <div className="flex items-baseline justify-between gap-2 text-xs">
-                  <span className="text-[#8E8E96]">{t.performance.sleepTime}</span>
-                  <span className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                  <span className="font-medium text-[#A1A1AA]">{t.performance.sleepTime}</span>
+                  <span className="font-semibold tabular-nums text-sm text-[#F4F4F6]">
                     {currentSleepLabel}
                   </span>
                 </div>
                 <div
                   role="radiogroup"
                   aria-label={t.performance.sleepTimeAria}
-                  className="grid border-t border-white/[0.08] pt-2.5 font-mono tabular-nums text-xs"
+                  className="grid border-t border-white/[0.08] pt-2.5 tabular-nums text-xs"
                   style={{
                     gridTemplateColumns: `repeat(${Math.min(6, sleepOptions.length)}, minmax(0, 1fr))`,
                   }}
@@ -1272,10 +1272,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         role="radio"
                         aria-checked={selected}
                         onClick={() => updatePerformance({ sleepTime: sleepVal })}
-                        className={`relative py-1 text-center font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
+                        className={`relative py-1 text-center font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
                           selected
                             ? 'text-[#FF5500]'
-                            : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                            : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
                         }`}
                       >
                         {t.performance.sleepLabels[sleepVal]}
@@ -1295,14 +1295,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
               {/* Debounce (dynamic min–max ms) */}
               <div className="space-y-3">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-xs text-[#8E8E96]">{t.performance.debounce}</span>
-                  <span className="font-mono tabular-nums text-base text-[#F4F4F6]">
+                  <span className="text-xs font-medium text-[#A1A1AA]">{t.performance.debounce}</span>
+                  <span className="font-semibold tabular-nums text-base text-[#F4F4F6]">
                     {Math.min(debounceMaxMs, Math.max(debounceMinMs, perf.debounceMs))}
-                    <span className="text-[11px] text-[#8E8E96] ml-0.5">ms</span>
+                    <span className="text-xs font-medium text-[#A1A1AA] ml-0.5">ms</span>
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">
+                  <span className="text-[11px] font-medium tabular-nums text-[#A1A1AA]">
                     {debounceMinMs}
                   </span>
                   <input
@@ -1319,7 +1319,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     }}
                     className="industrial-slider flex-1"
                   />
-                  <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">
+                  <span className="text-[11px] font-medium tabular-nums text-[#A1A1AA]">
                     {debounceMaxMs}
                   </span>
                 </div>
@@ -1329,24 +1329,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
               {spec.supportsAngleTune && (
                 <div className="space-y-3">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-xs text-[#8E8E96]">{t.performance.angleTune}</span>
+                    <span className="text-xs font-medium text-[#A1A1AA]">{t.performance.angleTune}</span>
                     <div className="flex items-baseline gap-2.5">
                       <button
                         type="button"
                         onClick={() => updatePerformance({ angleTuneDeg: 0 })}
-                        className={`text-[11px] font-mono text-[#8E8E96] hover:text-[#FF5500] transition-opacity duration-150 cursor-pointer ${
+                        className={`text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-opacity duration-150 cursor-pointer ${
                           perf.angleTuneDeg !== 0 ? 'opacity-100' : 'opacity-0 pointer-events-none'
                         }`}
                       >
                         {t.performance.resetToZero}
                       </button>
-                      <span className="font-mono tabular-nums text-base text-[#F4F4F6]">
+                      <span className="font-semibold tabular-nums text-base text-[#F4F4F6]">
                         {perf.angleTuneDeg > 0 ? `+${perf.angleTuneDeg}` : perf.angleTuneDeg}°
                       </span>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">-30°</span>
+                    <span className="text-[11px] font-medium tabular-nums text-[#A1A1AA]">-30°</span>
                     <input
                       type="range"
                       min={-30}
@@ -1357,7 +1357,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       onChange={(e) => updatePerformance({ angleTuneDeg: Number(e.target.value) })}
                       className="industrial-slider flex-1"
                     />
-                    <span className="text-[11px] font-mono tabular-nums text-[#8E8E96]">+30°</span>
+                    <span className="text-[11px] font-medium tabular-nums text-[#A1A1AA]">+30°</span>
                   </div>
                 </div>
               )}
@@ -1417,11 +1417,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         aria-label={toggle.label}
                         aria-checked={toggle.checked}
                         onClick={() => updatePerformance({ [toggle.key]: !toggle.checked })}
-                        className="shrink-0 flex items-center gap-2.5 font-mono text-xs cursor-pointer focus-visible:outline-none"
+                        className="shrink-0 flex items-center gap-2.5 font-semibold text-xs cursor-pointer focus-visible:outline-none"
                       >
                         <span
                           className={`inline-block w-8 text-right ${
-                            toggle.checked ? 'text-[#FF5500]' : 'text-[#8E8E96]'
+                            toggle.checked ? 'text-[#FF5500]' : 'text-[#A1A1AA]'
                           }`}
                         >
                           {toggle.checked ? t.common.on : t.common.off}
@@ -1472,22 +1472,22 @@ export const HomeView: React.FC<HomeViewProps> = ({
               className="w-full max-w-md bg-[#161619] border border-white/15 p-8 space-y-6"
             >
               <div className="space-y-2">
-                <div className="text-xs font-mono text-[#FF5500]">
+                <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[#FF5500]">
                   {t.performance.hyperDialog.kicker}
                 </div>
                 <h3 id="hypermode-dialog-title" className="text-lg font-semibold text-[#F4F4F6]">
                   {t.performance.hyperDialog.title}
                 </h3>
-                <p className="text-xs text-[#8E8E96] leading-relaxed">
+                <p className="text-xs text-[#A1A1AA] leading-relaxed">
                   {t.performance.hyperDialog.body}
                 </p>
               </div>
 
-              <div className="flex items-center justify-end gap-6 pt-4 border-t border-white/[0.08] font-mono text-xs">
+              <div className="flex items-center justify-end gap-6 pt-4 border-t border-white/[0.08] text-xs font-medium">
                 <button
                   type="button"
                   onClick={() => setShowHyperConfirm(false)}
-                  className="py-2 px-3 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                  className="py-2 px-3 text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                 >
                   {t.common.cancel}
                 </button>

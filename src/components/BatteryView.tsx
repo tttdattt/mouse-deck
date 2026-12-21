@@ -257,7 +257,7 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
           </h2>
 
           <div className="pt-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono tabular-nums text-xs">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-medium tabular-nums text-xs">
               <div className="inline-flex items-center gap-2 text-[#F4F4F6]">
                 <span
                   className="relative inline-flex items-center justify-center w-2 h-2 shrink-0"
@@ -275,10 +275,10 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
                 <span>{confidenceMeta.label}</span>
               </div>
 
-              <div className="inline-flex items-center gap-1.5 text-[#8E8E96]">
+              <div className="inline-flex items-center gap-1.5 text-[#A1A1AA]">
                 <span>
                   {t.battery.accuracyLabel}{' '}
-                  <span className="text-[#F4F4F6]">
+                  <span className="font-semibold text-[#F4F4F6]">
                     {clampedAccuracyPct !== null ? `${clampedAccuracyPct}%` : '--%'}
                   </span>
                 </span>
@@ -287,7 +287,7 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
             </div>
 
             {unplugGuardRemSec > 0 && (
-              <div className="font-mono tabular-nums text-xs text-[#FF5500] pt-0.5">
+              <div className="font-semibold tabular-nums text-xs text-[#FF5500] pt-0.5">
                 {t.battery.unplugGuard(unplugGuardRemSec)}
               </div>
             )}
@@ -306,8 +306,8 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
               if (!isChargeMode) {
                 return (
                   <div className="pb-6 border-b border-white/[0.08] space-y-1.5">
-                    <div className="text-xs text-[#8E8E96]">{t.battery.remainingRuntime}</div>
-                    <div className="font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
+                    <div className="text-xs font-medium text-[#A1A1AA]">{t.battery.remainingRuntime}</div>
+                    <div className="tabular-nums text-2xl font-semibold tracking-tight text-[#F4F4F6]">
                       {remainingHoursText}
                     </div>
                   </div>
@@ -357,11 +357,11 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
 
               return (
                 <div className="pb-6 border-b border-white/[0.08] space-y-1.5">
-                  <div className="text-xs text-[#8E8E96]">{t.battery.remainingChargeTime}</div>
-                  <div className="font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
+                  <div className="text-xs font-medium text-[#A1A1AA]">{t.battery.remainingChargeTime}</div>
+                  <div className="tabular-nums text-2xl font-semibold tracking-tight text-[#F4F4F6]">
                     {mainChargeText}
                   </div>
-                  <div className="font-mono tabular-nums text-xs text-[#8E8E96]">
+                  <div className="tabular-nums text-xs font-medium text-[#A1A1AA]">
                     {subChargeText}
                   </div>
                 </div>
@@ -370,31 +370,31 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
 
             {/* 2) Precision Battery Level */}
             <div className="pb-6 border-b border-white/[0.08] space-y-1.5">
-              <div className="flex items-center gap-1.5 text-xs text-[#8E8E96]">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA]">
                 <span>{t.battery.precisionBattery}</span>
                 <HelpTooltip
                   text={t.battery.help.precisionBattery}
                   label={t.battery.precisionBattery}
                 />
               </div>
-              <div className="font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
+              <div className="tabular-nums text-2xl font-semibold tracking-tight text-[#F4F4F6]">
                 {virtualBatteryPercentText}
               </div>
-              <div className="font-mono tabular-nums text-xs text-[#8E8E96]">
+              <div className="tabular-nums text-xs font-medium text-[#A1A1AA]">
                 {t.battery.deviceReported}: {displayBatteryPercentText}
               </div>
             </div>
 
             {/* 3) Today's Usage & Drain */}
             <div className="pb-6 border-b border-white/[0.08] space-y-1.5">
-              <div className="flex items-center gap-1.5 text-xs text-[#8E8E96]">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA]">
                 <span>{t.battery.todayUsage}</span>
                 <HelpTooltip text={t.battery.help.todayUsage} label={t.battery.todayUsage} />
               </div>
-              <div className="font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
+              <div className="tabular-nums text-2xl font-semibold tracking-tight text-[#F4F4F6]">
                 {todayUsageText}
               </div>
-              <div className="font-mono tabular-nums text-xs text-[#8E8E96]">{todayDrainText}</div>
+              <div className="tabular-nums text-xs font-medium text-[#A1A1AA]">{todayDrainText}</div>
             </div>
           </div>
 
@@ -404,29 +404,29 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
             className="border border-white/[0.08] bg-white/[0.02] p-5 space-y-4"
           >
             <div className="flex items-center justify-between gap-4">
-              <span className="text-xs font-medium text-[#D4D4D8]">
+              <span className="text-xs font-semibold text-[#D4D4D8]">
                 {t.battery.estimateBasisTitle}
               </span>
-              <span className="font-mono text-[11px] text-[#8E8E96] tabular-nums">
+              <span className="text-xs font-medium text-[#A1A1AA] tabular-nums">
                 {formatHzShort(basisPollingHz)} · {basisModeLabel}
               </span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-3 border-t border-white/[0.06]">
               <div className="space-y-1">
-                <div className="text-[11px] text-[#8E8E96]">
+                <div className="text-xs font-medium text-[#A1A1AA]">
                   {t.battery.estimateBasisPollingMode}
                 </div>
-                <div className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                <div className="tabular-nums text-sm font-semibold text-[#F4F4F6]">
                   {formatHzShort(basisPollingHz)} · {basisModeLabel}
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="text-[11px] text-[#8E8E96]">
+                <div className="text-xs font-medium text-[#A1A1AA]">
                   {t.battery.estimateBasisOfficial1k}
                 </div>
-                <div className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                <div className="tabular-nums text-sm font-semibold text-[#F4F4F6]">
                   {isFiniteNum(basisOfficial1k)
                     ? formatRemainingHours(basisOfficial1k, { spaced: true, lang })
                     : '--'}
@@ -434,10 +434,10 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
               </div>
 
               <div className="space-y-1">
-                <div className="text-[11px] text-[#8E8E96]">
+                <div className="text-xs font-medium text-[#A1A1AA]">
                   {t.battery.estimateBasisExpectedAtHz}
                 </div>
-                <div className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                <div className="tabular-nums text-sm font-semibold text-[#F4F4F6]">
                   {isFiniteNum(basisExpectedAtHz)
                     ? formatRemainingHours(basisExpectedAtHz, { spaced: true, lang })
                     : '--'}
@@ -445,10 +445,10 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
               </div>
 
               <div className="space-y-1">
-                <div className="text-[11px] text-[#8E8E96]">
+                <div className="text-xs font-medium text-[#A1A1AA]">
                   {t.battery.estimateBasisActiveDuty}
                 </div>
-                <div className="font-mono tabular-nums text-sm text-[#F4F4F6]">
+                <div className="tabular-nums text-sm font-semibold text-[#F4F4F6]">
                   {isFiniteNum(basisActiveDutyPct) ? `${Math.round(basisActiveDutyPct)}%` : '--%'}
                 </div>
               </div>
@@ -462,14 +462,14 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
         <div className="lg:col-span-4 xl:col-span-3 pt-1 space-y-2">
           <h2 className="text-base font-medium text-[#F4F4F6]">{t.battery.weeklyTitle}</h2>
           {weeklyHistory.length > 0 && (
-            <div className="pt-1 space-y-1 font-mono tabular-nums text-xs text-[#8E8E96]">
+            <div className="pt-1 space-y-1 tabular-nums text-xs font-medium text-[#A1A1AA]">
               <div>
                 {t.battery.weeklyTotalUsage}:{' '}
-                <span className="text-[#D4D4D8]">{formatDurationShort(totalWeeklyUsageSec)}</span>
+                <span className="font-semibold text-[#F4F4F6]">{formatDurationShort(totalWeeklyUsageSec)}</span>
               </div>
               <div>
                 {t.battery.weeklyTotalDrain}:{' '}
-                <span className="text-[#D4D4D8]">-{totalWeeklyDrainPct.toFixed(1)}%</span>
+                <span className="font-semibold text-[#F4F4F6]">-{totalWeeklyDrainPct.toFixed(1)}%</span>
               </div>
             </div>
           )}
@@ -512,10 +512,10 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
               </div>
 
               {/* Active/hovered day detail readout */}
-              <div className="font-mono tabular-nums text-xs text-[#A1A1AA] min-h-[18px]">
+              <div className="tabular-nums text-xs font-medium text-[#A1A1AA] min-h-[18px]">
                 {hoveredDayIdx !== null && weeklyHistory[hoveredDayIdx] ? (
                   <span>
-                    <span className="text-[#F4F4F6] mr-2">
+                    <span className="font-semibold text-[#F4F4F6] mr-2">
                       {weeklyHistory[hoveredDayIdx].date}
                     </span>
                     {t.battery.weeklyTooltipUsage(
@@ -531,7 +531,7 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
             </div>
 
             {weeklyHistory.length === 0 ? (
-              <div className="py-12 text-center text-xs font-mono text-[#71717A]">
+              <div className="py-12 text-center text-xs font-medium text-[#A1A1AA]">
                 {t.battery.weeklyNoData}
               </div>
             ) : (
@@ -563,8 +563,8 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
                       className="group h-full flex flex-col items-center justify-end gap-2 cursor-pointer focus-visible:outline-none"
                     >
                       <span
-                        className={`font-mono tabular-nums text-[10px] transition-colors ${
-                          isHovered || isToday ? 'text-[#F4F4F6]' : 'text-[#71717A]'
+                        className={`tabular-nums text-[11px] font-semibold transition-colors ${
+                          isHovered || isToday ? 'text-[#F4F4F6]' : 'text-[#A1A1AA]'
                         }`}
                       >
                         {valueLabel}
@@ -584,8 +584,8 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
                         />
                       </div>
                       <span
-                        className={`font-mono tabular-nums text-[11px] ${
-                          isToday ? 'text-[#FF5500] font-medium' : 'text-[#8E8E96]'
+                        className={`tabular-nums text-[11px] ${
+                          isToday ? 'text-[#FF5500] font-semibold' : 'font-medium text-[#A1A1AA]'
                         }`}
                       >
                         {formatShortDateLabel(item.date)}
@@ -603,15 +603,15 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
             className="grid grid-cols-1 sm:grid-cols-2 gap-6 border border-white/[0.08] bg-white/[0.02] p-5"
           >
             <div className="space-y-1.5">
-              <div className="text-xs text-[#8E8E96]">{t.battery.chargeCyclesLabel}</div>
-              <div className="font-mono tabular-nums text-xl font-light text-[#F4F4F6]">
+              <div className="text-xs font-medium text-[#A1A1AA]">{t.battery.chargeCyclesLabel}</div>
+              <div className="tabular-nums text-xl font-semibold tracking-tight text-[#F4F4F6]">
                 {chargeCyclesText}
               </div>
             </div>
 
             <div className="sm:border-l sm:border-white/[0.08] sm:pl-6 space-y-1.5">
-              <div className="text-xs text-[#8E8E96]">{t.battery.lastFullChargeLabel}</div>
-              <div className="font-mono tabular-nums text-xl font-light text-[#F4F4F6]">
+              <div className="text-xs font-medium text-[#A1A1AA]">{t.battery.lastFullChargeLabel}</div>
+              <div className="tabular-nums text-xl font-semibold tracking-tight text-[#F4F4F6]">
                 {lastFullChargeText}
               </div>
             </div>
@@ -640,11 +640,11 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
                 aria-label={t.battery.lowBatteryNotify}
                 aria-checked={settings.lowBatteryNotify}
                 onClick={() => onUpdateSettings({ lowBatteryNotify: !settings.lowBatteryNotify })}
-                className="shrink-0 flex items-center gap-3 font-mono text-xs cursor-pointer focus-visible:outline-none"
+                className="shrink-0 flex items-center gap-3 font-semibold text-xs cursor-pointer focus-visible:outline-none"
               >
                 <span
                   className={`inline-block w-8 text-right ${
-                    settings.lowBatteryNotify ? 'text-[#FF5500]' : 'text-[#8E8E96]'
+                    settings.lowBatteryNotify ? 'text-[#FF5500]' : 'text-[#A1A1AA]'
                   }`}
                 >
                   {settings.lowBatteryNotify ? t.common.on : t.common.off}
@@ -681,15 +681,15 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
                 >
                   <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                     <div className="space-y-1">
-                      <div className="text-xs text-[#8E8E96]">
+                      <div className="text-xs font-medium text-[#A1A1AA]">
                         {t.battery.lowBatteryThreshold}
                       </div>
-                      <div className="inline-block min-w-[4ch] font-mono tabular-nums text-2xl font-light text-[#F4F4F6]">
+                      <div className="inline-block min-w-[4ch] tabular-nums text-2xl font-semibold tracking-tight text-[#F4F4F6]">
                         {Math.min(99, Math.max(1, settings.lowBatteryThreshold))}%
                       </div>
                     </div>
 
-                    <div className="flex-1 max-w-xl flex items-center gap-3 font-mono tabular-nums text-xs text-[#8E8E96]">
+                    <div className="flex-1 max-w-xl flex items-center gap-3 font-medium tabular-nums text-xs text-[#A1A1AA]">
                       <span>1%</span>
                       <input
                         type="range"
@@ -724,11 +724,11 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
               aria-label={t.battery.fullBatteryNotify}
               aria-checked={settings.fullBatteryNotify}
               onClick={() => onUpdateSettings({ fullBatteryNotify: !settings.fullBatteryNotify })}
-              className="shrink-0 flex items-center gap-3 font-mono text-xs cursor-pointer focus-visible:outline-none"
+              className="shrink-0 flex items-center gap-3 font-semibold text-xs cursor-pointer focus-visible:outline-none"
             >
               <span
                 className={`inline-block w-8 text-right ${
-                  settings.fullBatteryNotify ? 'text-[#FF5500]' : 'text-[#8E8E96]'
+                  settings.fullBatteryNotify ? 'text-[#FF5500]' : 'text-[#A1A1AA]'
                 }`}
               >
                 {settings.fullBatteryNotify ? t.common.on : t.common.off}
@@ -758,7 +758,7 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
       {/* Subtle footer link for changing BMS log folder */}
       <div className="pt-4 border-t border-white/[0.06] flex items-center justify-end gap-3">
         {logDirChangedToast && (
-          <span className="text-xs font-mono text-[#22C55E]">{t.battery.logFolderUpdated}</span>
+          <span className="text-xs font-medium text-[#22C55E]">{t.battery.logFolderUpdated}</span>
         )}
         <button
           type="button"

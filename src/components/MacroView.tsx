@@ -289,8 +289,8 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
         {/* 左カラム：最大30スロット管理（スクロールバー完全非表示） */}
         <div className="lg:col-span-4 xl:col-span-3 lg:pr-8 xl:pr-10 space-y-4">
           <div className="flex items-baseline justify-between border-b border-white/[0.08] pb-3">
-            <span className="text-xs font-mono text-[#8E8E96]">{t.macro.slotListHeader}</span>
-            <span className="inline-block min-w-[84px] text-right text-xs font-mono tabular-nums text-[#FF5500]">
+            <span className="text-xs font-medium text-[#A1A1AA]">{t.macro.slotListHeader}</span>
+            <span className="inline-block min-w-[84px] text-right text-xs font-semibold tabular-nums text-[#FF5500]">
               {t.macro.registeredCount(macros.filter((m) => m.created).length)}
             </span>
           </div>
@@ -316,7 +316,7 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                         isSelected ? 'bg-[#FF5500]' : 'bg-white/10 group-hover:bg-white/30'
                       }`}
                     />
-                    <span className="font-mono tabular-nums text-xs text-[#8E8E96] shrink-0">
+                    <span className="tabular-nums text-xs font-medium text-[#A1A1AA] shrink-0">
                       #{String(slot.slotId).padStart(2, '0')}
                     </span>
                     <span
@@ -332,7 +332,7 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                     </span>
                   </div>
 
-                  <span className="inline-block min-w-[44px] text-right font-mono tabular-nums text-[11px] text-[#8E8E96] shrink-0">
+                  <span className="inline-block min-w-[44px] text-right tabular-nums text-[11px] font-medium text-[#A1A1AA] shrink-0">
                     {slot.slotId === currentMacro.slotId && isRecording && draftEvents !== null
                       ? t.macro.stepsShort(draftEvents.length)
                       : slot.created
@@ -350,14 +350,14 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
           {/* スロットヘッダー：名前変更（下線が文字の長さにぴったり追従）・作成・録画・削除 */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div className="space-y-2">
-              <div className="text-xs font-mono tabular-nums text-[#8E8E96]">
+              <div className="text-xs font-medium tabular-nums text-[#A1A1AA]">
                 {t.macro.slotMeta(String(currentMacro.slotId).padStart(2, '0'), currentMacro.created)}
               </div>
               <div className="relative inline-grid items-center max-w-full">
                 {/* 文字幅計測用の非表示ミラー要素（入力文字の長さに下線幅を一致させる） */}
                 <span
                   aria-hidden="true"
-                  className="col-start-1 row-start-1 invisible whitespace-pre py-1.5 pr-1 text-2xl font-light pointer-events-none select-none"
+                  className="col-start-1 row-start-1 invisible whitespace-pre py-1.5 pr-1 text-2xl font-semibold pointer-events-none select-none"
                 >
                   {currentMacro.name || t.macro.defaultMacroName(currentMacro.slotId)}
                 </span>
@@ -375,7 +375,7 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                     }))
                   }
                   placeholder={t.macro.defaultMacroName(currentMacro.slotId)}
-                  className="col-start-1 row-start-1 w-full min-w-[4ch] bg-transparent border-b border-white/25 focus:border-[#FF5500] py-1.5 pr-1 text-2xl font-light text-[#F4F4F6] focus:outline-none transition-colors"
+                  className="col-start-1 row-start-1 w-full min-w-[4ch] bg-transparent border-b border-white/25 focus:border-[#FF5500] py-1.5 pr-1 text-2xl font-semibold text-[#F4F4F6] focus:outline-none transition-colors"
                 />
               </div>
             </div>
@@ -439,7 +439,7 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
 
           {/* ディレイモード切替：文字幅に合わせたタブレール＋連続展開サブ設定 */}
           <div className="space-y-3">
-            <div className="text-xs font-mono text-[#8E8E96]">{t.macro.delayModeTitle}</div>
+            <div className="text-xs font-medium text-[#A1A1AA]">{t.macro.delayModeTitle}</div>
             <div className="inline-flex items-center gap-8 border-b border-white/[0.08] text-xs">
               {DELAY_MODE_VALUES.map((dmVal) => {
                 const active = currentMacro.delayMode === dmVal;
@@ -514,8 +514,8 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                           className="overflow-hidden"
                         >
                           <div className="pt-1 flex flex-wrap items-center gap-4 text-xs">
-                            <span className="text-[#8E8E96]">{t.macro.fixedDelayLabel}</span>
-                            <div className="flex items-center gap-2 font-mono">
+                            <span className="text-[#A1A1AA]">{t.macro.fixedDelayLabel}</span>
+                            <div className="flex items-center gap-2 tabular-nums">
                               <input
                                 type="number"
                                 min={1}
@@ -525,9 +525,9 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                                 onChange={(e) =>
                                   handleChangeCustomFixedDelayMs(Number(e.target.value))
                                 }
-                                className="w-16 bg-transparent border-b border-[#FF5500] py-0.5 text-right text-base text-[#F4F4F6] focus:outline-none"
+                                className="w-16 bg-transparent border-b border-[#FF5500] py-0.5 text-right text-base font-semibold text-[#F4F4F6] focus:outline-none"
                               />
-                              <span className="text-[#8E8E96]">ms</span>
+                              <span className="text-[#A1A1AA] font-medium">ms</span>
                             </div>
                           </div>
                         </motion.div>
@@ -541,12 +541,12 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
 
           {/* 手動イベント挿入バー */}
           <div className="space-y-4">
-            <div className="text-xs font-mono text-[#8E8E96]">{t.macro.manualInsertTitle}</div>
+            <div className="text-xs font-medium text-[#A1A1AA]">{t.macro.manualInsertTitle}</div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {/* 1. 待機時間 (Delay) */}
               <div className="space-y-2.5">
                 <div className="text-xs text-[#F4F4F6] font-medium">{t.macro.manualDelayLabel}</div>
-                <div className="flex items-center gap-2.5 font-mono text-xs">
+                <div className="flex items-center gap-2.5 tabular-nums text-xs">
                   <input
                     type="number"
                     min={1}
@@ -554,9 +554,9 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                     aria-label={t.macro.manualDelayAria}
                     value={manualDelayMs}
                     onChange={(e) => setManualDelayMs(Math.max(1, Number(e.target.value) || 10))}
-                    className="w-14 bg-transparent border-b border-white/25 py-1 text-right text-[#F4F4F6] focus:border-[#FF5500] focus:outline-none"
+                    className="w-14 bg-transparent border-b border-white/25 py-1 text-right font-semibold text-[#F4F4F6] focus:border-[#FF5500] focus:outline-none"
                   />
-                  <span className="text-[#8E8E96]">ms</span>
+                  <span className="text-[#A1A1AA] font-medium">ms</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -609,7 +609,7 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                         action: manualMouseAction,
                       })
                     }
-                    className="ml-2 font-mono text-[#FF5500] hover:underline active:scale-[0.97] transition-transform cursor-pointer whitespace-nowrap"
+                    className="ml-2 font-medium text-[#FF5500] hover:underline active:scale-[0.97] transition-transform cursor-pointer whitespace-nowrap"
                   >
                     {t.common.add}
                   </button>
@@ -623,7 +623,7 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                   <div className="relative inline-grid items-center">
                     <span
                       aria-hidden="true"
-                      className="col-start-1 row-start-1 invisible whitespace-pre py-1 px-0.5 font-mono pointer-events-none select-none"
+                      className="col-start-1 row-start-1 invisible whitespace-pre py-1 px-0.5 font-mono font-medium pointer-events-none select-none"
                     >
                       {manualKbKey || 'Space'}
                     </span>
@@ -634,14 +634,14 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                       aria-label={t.macro.manualKbKeyAria}
                       value={manualKbKey}
                       onChange={(e) => setManualKbKey(e.target.value || 'Space')}
-                      className="col-start-1 row-start-1 w-full min-w-[2ch] bg-transparent border-b border-white/25 py-1 px-0.5 font-mono text-[#F4F4F6] focus:border-[#FF5500] focus:outline-none"
+                      className="col-start-1 row-start-1 w-full min-w-[2ch] bg-transparent border-b border-white/25 py-1 px-0.5 font-mono font-medium text-[#F4F4F6] focus:border-[#FF5500] focus:outline-none"
                     />
                   </div>
                   <select
                     aria-label={t.macro.manualKbActionAria}
                     value={manualKbAction}
                     onChange={(e) => setManualKbAction(e.target.value as KeyActionState)}
-                    className="bg-[#111113] border-b border-white/25 py-1 text-[#8E8E96] focus:border-[#FF5500] focus:outline-none"
+                    className="bg-[#111113] border-b border-white/25 py-1 text-[#A1A1AA] focus:border-[#FF5500] focus:outline-none"
                   >
                     <option value="Down">{t.macro.actionsShort.Down}</option>
                     <option value="Up">{t.macro.actionsShort.Up}</option>
@@ -657,7 +657,7 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                         action: manualKbAction,
                       })
                     }
-                    className="ml-2 font-mono text-[#FF5500] hover:underline active:scale-[0.97] transition-transform cursor-pointer whitespace-nowrap"
+                    className="ml-2 font-medium text-[#FF5500] hover:underline active:scale-[0.97] transition-transform cursor-pointer whitespace-nowrap"
                   >
                     {t.common.add}
                   </button>
@@ -668,9 +668,9 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
 
           {/* 登録イベントシーケンス一覧 */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs font-mono text-[#8E8E96]">
+            <div className="flex items-center justify-between text-xs font-medium text-[#A1A1AA]">
               <span>{t.macro.eventListTitle(displayedEvents.length)}</span>
-              {isRecording && <span className="text-[#FF5500]">{t.macro.recordingNow}</span>}
+              {isRecording && <span className="text-[#FF5500] font-semibold">{t.macro.recordingNow}</span>}
             </div>
 
             {displayedEvents.length === 0 ? (
@@ -692,19 +692,19 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                     >
                       <div className="py-3 flex items-center justify-between gap-4 text-xs">
                         <div className="flex items-center gap-5">
-                          <span className="font-mono text-[#8E8E96] w-6">
+                          <span className="tabular-nums font-medium text-[#A1A1AA] w-6">
                             {String(index + 1).padStart(2, '0')}
                           </span>
                           <span
                             className={`w-24 ${
-                              ev.type === 'Delay' ? 'text-[#8E8E96]' : 'text-[#F4F4F6] font-medium'
+                              ev.type === 'Delay' ? 'text-[#A1A1AA]' : 'text-[#F4F4F6] font-medium'
                             }`}
                           >
                             {t.macro.eventType[ev.type]}
                           </span>
 
                           {ev.type === 'Delay' ? (
-                            <div className="flex items-center gap-1.5 font-mono">
+                            <div className="flex items-center gap-1.5 tabular-nums">
                               <input
                                 type="number"
                                 min={1}
@@ -714,27 +714,33 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                                 onChange={(e) =>
                                   handleEditDelayValue(ev.id, Number(e.target.value))
                                 }
-                                className="w-14 bg-transparent border-b border-white/20 focus:border-[#FF5500] py-0.5 text-right text-[#FF5500] focus:outline-none"
+                                className="w-14 bg-transparent border-b border-white/20 focus:border-[#FF5500] py-0.5 text-right font-semibold text-[#FF5500] focus:outline-none"
                               />
-                              <span className="text-[#8E8E96]">ms</span>
+                              <span className="text-[#A1A1AA] font-medium">ms</span>
                             </div>
                           ) : (
                             <div className="flex items-center gap-3">
-                              <span className="font-mono text-[#F4F4F6]">
+                              <span
+                                className={
+                                  ev.type === 'KeyboardKey'
+                                    ? 'font-mono font-medium text-[#F4F4F6]'
+                                    : 'font-medium text-[#F4F4F6]'
+                                }
+                              >
                                 {ev.type === 'MouseKey'
                                   ? t.macro.mouseKeys[ev.keyOrButton || 'LeftClick'] ||
                                     ev.keyOrButton
                                   : ev.keyOrButton}
                               </span>
                               <span className="text-[#8E8E96]">·</span>
-                              <span className="text-[#8E8E96]">
+                              <span className="text-[#A1A1AA]">
                                 {ev.action ? t.macro.actions[ev.action] : ''}
                               </span>
                             </div>
                           )}
                         </div>
 
-                        <div className="flex items-center gap-4 font-mono text-[#8E8E96]">
+                        <div className="flex items-center gap-4 font-medium text-[#A1A1AA]">
                           <button
                             type="button"
                             disabled={index === 0}
@@ -798,7 +804,7 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
               {confirmAction === 'clearEvents' ? (
                 <>
                   <div className="space-y-2">
-                    <div className="text-xs font-mono text-[#FF5500]">
+                    <div className="text-xs font-semibold text-[#FF5500]">
                       {t.macro.clearDialog.kicker}
                     </div>
                     <h3
@@ -807,7 +813,7 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                     >
                       {t.macro.clearDialog.title}
                     </h3>
-                    <p className="text-xs text-[#8E8E96] leading-relaxed">
+                    <p className="text-xs text-[#A1A1AA] leading-relaxed">
                       {t.macro.clearDialog.body(
                         String(currentMacro.slotId).padStart(2, '0'),
                         currentMacro.name,
@@ -816,11 +822,11 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-end gap-6 pt-4 border-t border-white/[0.08] font-mono text-xs">
+                  <div className="flex items-center justify-end gap-6 pt-4 border-t border-white/[0.08] text-xs">
                     <button
                       type="button"
                       onClick={() => setConfirmAction(null)}
-                      className="py-2 px-3 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                      className="py-2 px-3 font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                     >
                       {t.common.cancel}
                     </button>
@@ -836,7 +842,7 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
               ) : (
                 <>
                   <div className="space-y-2">
-                    <div className="text-xs font-mono text-[#FF5500]">
+                    <div className="text-xs font-semibold text-[#FF5500]">
                       {t.macro.deleteDialog.kicker}
                     </div>
                     <h3
@@ -845,7 +851,7 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                     >
                       {t.macro.deleteDialog.title}
                     </h3>
-                    <p className="text-xs text-[#8E8E96] leading-relaxed">
+                    <p className="text-xs text-[#A1A1AA] leading-relaxed">
                       {t.macro.deleteDialog.body(
                         String(currentMacro.slotId).padStart(2, '0'),
                         currentMacro.name
@@ -853,7 +859,7 @@ export const MacroView: React.FC<MacroViewProps> = ({ macros, onUpdateMacro }) =
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-end gap-6 pt-4 border-t border-white/[0.08] font-mono text-xs">
+                  <div className="flex items-center justify-end gap-6 pt-4 border-t border-white/[0.08] text-xs">
                     <button
                       type="button"
                       onClick={() => setConfirmAction(null)}

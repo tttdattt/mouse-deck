@@ -548,7 +548,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
             {contact.errorDirectEmailNote}{' '}
             <a
               href={CONTACT_EMAIL_MAILTO}
-              className="font-mono text-[#F4F4F6] underline decoration-white/30 underline-offset-4 hover:text-[#FF5500] hover:decoration-[#FF5500] transition-colors"
+              className="font-semibold text-[#F4F4F6] underline decoration-white/30 underline-offset-4 hover:text-[#FF5500] hover:decoration-[#FF5500] transition-colors"
             >
               {CONTACT_EMAIL}
             </a>
@@ -668,7 +668,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
             >
               {contact.fieldNameLabel}
             </label>
-            <span className="font-mono text-[11px] text-[#71717A]">
+            <span className="text-xs font-medium text-[#A1A1AA]">
               {contact.fieldNameOptional}
             </span>
           </div>
@@ -699,7 +699,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
             >
               {contact.fieldEmailLabel}
             </label>
-            <span className="font-mono text-[11px] text-[#FF5500]">
+            <span className="text-xs font-semibold text-[#FF5500]">
               {contact.fieldEmailRequired}
             </span>
           </div>
@@ -731,7 +731,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
             >
               {contact.fieldSubjectLabel}
             </label>
-            <span className="font-mono text-[11px] text-[#FF5500]">
+            <span className="text-xs font-semibold text-[#FF5500]">
               {contact.fieldSubjectRequired}
             </span>
           </div>
@@ -751,11 +751,11 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
             placeholder={contact.fieldSubjectPlaceholder}
             className="w-full h-11 px-3.5 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-sm text-[#F4F4F6] placeholder:text-[#52525B] transition-colors duration-150 focus:outline-none disabled:opacity-50"
           />
-          <div className="flex items-center justify-end text-[11px] text-[#71717A]">
+          <div className="flex items-center justify-end text-xs text-[#A1A1AA]">
             <span
               data-testid="contact-subject-count"
-              className={`font-mono tabular-nums ${
-                subject.length > SUBJECT_MAX_LEN ? 'text-[#F87171]' : 'text-[#71717A]'
+              className={`font-medium tabular-nums ${
+                subject.length > SUBJECT_MAX_LEN ? 'text-[#F87171]' : 'text-[#A1A1AA]'
               }`}
             >
               {subject.length} / {SUBJECT_MAX_LEN}
@@ -772,7 +772,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
             >
               {contact.fieldMessageLabel}
             </label>
-            <span className="font-mono text-[11px] text-[#FF5500]">
+            <span className="text-xs font-semibold text-[#FF5500]">
               {contact.fieldMessageRequired}
             </span>
           </div>
@@ -793,12 +793,12 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
             placeholder={contact.fieldMessagePlaceholder}
             className="w-full px-3.5 py-3 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-sm text-[#F4F4F6] placeholder:text-[#52525B] leading-relaxed resize-y min-h-[128px] transition-colors duration-150 focus:outline-none disabled:opacity-50"
           />
-          <div className="flex items-center justify-between gap-3 text-[11px] text-[#71717A]">
+          <div className="flex items-center justify-between gap-3 text-xs text-[#A1A1AA]">
             <span>{contact.fieldMessageHint}</span>
             <span
               data-testid="contact-message-count"
-              className={`font-mono tabular-nums ${
-                message.length > MESSAGE_MAX_LEN ? 'text-[#F87171]' : 'text-[#71717A]'
+              className={`font-medium tabular-nums ${
+                message.length > MESSAGE_MAX_LEN ? 'text-[#F87171]' : 'text-[#A1A1AA]'
               }`}
             >
               {message.length} / {MESSAGE_MAX_LEN}
@@ -827,7 +827,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
                     >
                       {contact.fieldDiagnosticsLabel}
                     </label>
-                    <span className="font-mono text-[11px] text-[#71717A]">
+                    <span className="text-xs font-medium text-[#A1A1AA]">
                       {contact.fieldDiagnosticsOptional}
                     </span>
                   </div>
@@ -879,13 +879,13 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
                             rows={3}
                             data-testid="contact-input-diagnostics"
                             value={diagnostics}
-                            className="w-full px-3.5 py-2.5 bg-[#0D0D0F] border border-white/[0.14] text-xs font-mono text-[#D4D4D8] leading-relaxed resize-none focus:outline-none select-text cursor-default"
+                            className="w-full px-3.5 py-2.5 bg-[#0D0D0F] border border-white/[0.14] text-xs font-mono font-medium text-[#D4D4D8] leading-relaxed resize-none focus:outline-none select-text cursor-default"
                           />
                         </motion.div>
                       )}
                     </AnimatePresence>
 
-                    <p className="text-[11px] text-[#71717A] leading-relaxed">
+                    <p className="text-xs text-[#A1A1AA] leading-relaxed">
                       {hasAppDiagnosticsAttached
                         ? contact.fieldDiagnosticsAppHint
                         : contact.fieldDiagnosticsAppIdleHint}
@@ -906,16 +906,16 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
                         if (submitState.kind !== 'idle') setSubmitState({ kind: 'idle' });
                       }}
                       placeholder={contact.fieldDiagnosticsWebPlaceholder}
-                      className="w-full px-3.5 py-2.5 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-xs font-mono text-[#F4F4F6] placeholder:text-[#52525B] leading-relaxed resize-y min-h-[84px] transition-colors duration-150 focus:outline-none disabled:opacity-50"
+                      className="w-full px-3.5 py-2.5 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-xs font-mono font-medium text-[#F4F4F6] placeholder:text-[#52525B] leading-relaxed resize-y min-h-[84px] transition-colors duration-150 focus:outline-none disabled:opacity-50"
                     />
-                    <div className="flex items-center justify-between gap-3 text-[11px] text-[#71717A]">
+                    <div className="flex items-center justify-between gap-3 text-xs text-[#A1A1AA]">
                       <span>{contact.fieldDiagnosticsWebHint}</span>
                       <span
                         data-testid="contact-diagnostics-count"
-                        className={`font-mono tabular-nums shrink-0 ${
+                        className={`font-medium tabular-nums shrink-0 ${
                           diagnostics.length > DIAGNOSTICS_MAX_LEN
                             ? 'text-[#F87171]'
-                            : 'text-[#71717A]'
+                            : 'text-[#A1A1AA]'
                         }`}
                       >
                         {diagnostics.length.toLocaleString('en-US')} /{' '}
@@ -1105,7 +1105,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
 
           <div
             data-testid="contact-direct-list"
-            className="border border-white/[0.08] bg-[#18181B]/60 divide-y divide-white/[0.08] font-mono text-xs"
+            className="border border-white/[0.08] bg-[#18181B]/60 divide-y divide-white/[0.08] text-xs"
           >
             {/* X (Twitter) */}
             <a
@@ -1116,8 +1116,8 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
               className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-white/[0.03] transition-colors duration-150 group focus-visible:outline-none focus-visible:bg-white/[0.04]"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="text-[#71717A] w-24 shrink-0">{contact.directXLabel}</span>
-                <span className="text-[#F4F4F6] group-hover:text-[#FF5500] transition-colors truncate">
+                <span className="font-medium text-[#A1A1AA] w-24 shrink-0">{contact.directXLabel}</span>
+                <span className="font-semibold text-[#F4F4F6] group-hover:text-[#FF5500] transition-colors truncate">
                   {DEVELOPER_X_HANDLE}
                 </span>
               </div>
@@ -1127,7 +1127,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
                 viewBox="0 0 12 12"
                 fill="none"
                 aria-hidden="true"
-                className="shrink-0 text-[#71717A] group-hover:text-[#FF5500] transition-colors"
+                className="shrink-0 text-[#A1A1AA] group-hover:text-[#FF5500] transition-colors"
               >
                 <path
                   d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
@@ -1144,15 +1144,15 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
               className="px-5 py-4 flex items-center justify-between gap-4"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="text-[#71717A] w-24 shrink-0">{contact.directDiscordLabel}</span>
-                <span className="text-[#F4F4F6] truncate">{DEVELOPER_DISCORD_ID}</span>
+                <span className="font-medium text-[#A1A1AA] w-24 shrink-0">{contact.directDiscordLabel}</span>
+                <span className="font-semibold text-[#F4F4F6] truncate">{DEVELOPER_DISCORD_ID}</span>
               </div>
               <button
                 type="button"
                 data-testid="contact-copy-discord-btn"
                 aria-label={t.webLanding.copyDiscordAria}
                 onClick={() => void handleCopyDiscord()}
-                className={`px-2.5 py-1 border text-[11px] transition-colors duration-150 active:scale-[0.96] cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                className={`px-2.5 py-1 border text-xs font-medium transition-colors duration-150 active:scale-[0.96] cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                   copiedDiscord
                     ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
                     : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
@@ -1168,11 +1168,11 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
               className="px-5 py-4 flex items-center justify-between gap-4"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="text-[#71717A] w-24 shrink-0">{contact.directEmailLabel}</span>
+                <span className="font-medium text-[#A1A1AA] w-24 shrink-0">{contact.directEmailLabel}</span>
                 <a
                   href={CONTACT_EMAIL_MAILTO}
                   data-testid="contact-direct-email-link"
-                  className="text-[#F4F4F6] hover:text-[#FF5500] transition-colors truncate focus-visible:outline-none focus-visible:text-[#FF5500]"
+                  className="font-semibold text-[#F4F4F6] hover:text-[#FF5500] transition-colors truncate focus-visible:outline-none focus-visible:text-[#FF5500]"
                 >
                   {CONTACT_EMAIL}
                 </a>

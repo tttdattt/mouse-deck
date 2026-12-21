@@ -188,7 +188,7 @@ export const DualRangeSlider: React.FC<DualRangeSliderProps> = ({
       className="space-y-3 select-none"
     >
       {/* Numeric Readout */}
-      <div className="flex items-center justify-between gap-2 font-mono tabular-nums text-xs">
+      <div className="flex items-center justify-between gap-2 font-semibold tabular-nums text-xs">
         <span
           data-testid={testIdPrefix ? `${testIdPrefix}-min-readout` : undefined}
           className="px-2 py-0.5 bg-[#111113] border border-white/[0.08] text-[#F4F4F6]"
@@ -281,7 +281,7 @@ export const DualRangeSlider: React.FC<DualRangeSliderProps> = ({
       </div>
 
       {/* Min / Max Boundary Labels */}
-      <div className="flex items-center justify-between font-mono tabular-nums text-[10px] text-[#71717A]">
+      <div className="flex items-center justify-between font-medium tabular-nums text-[11px] text-[#A1A1AA]">
         <span>{formatValue(min)}</span>
         <span>{formatValue(max)}</span>
       </div>

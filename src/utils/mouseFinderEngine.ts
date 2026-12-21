@@ -140,6 +140,7 @@ export function classifySensorTier(dev: SupportedDeviceItem): SensorTier {
 
   if (
     s.includes('3950') ||
+    s.includes('3955') ||
     s.includes('xs-1') ||
     s.includes('xs1') ||
     s.includes('hero 2') ||
@@ -161,6 +162,8 @@ export function classifySensorTier(dev: SupportedDeviceItem): SensorTier {
     s.includes('hero 25k') ||
     s.includes('bamf 2') ||
     s.includes('bamf2') ||
+    s.includes('truemove pro') ||
+    s.includes('truemove air') ||
     (ips !== null && ips >= 600)
   ) {
     return 'high_end';

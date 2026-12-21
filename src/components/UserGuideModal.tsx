@@ -469,7 +469,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                 >
                   {locale.modalTitle}
                 </h2>
-                <p className="text-[11px] font-mono text-[#8E8E96] mt-0.5 truncate">
+                <p className="text-xs font-medium text-[#A1A1AA] mt-0.5 truncate">
                   {locale.modalSubtitle}
                 </p>
               </div>
@@ -604,7 +604,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                               {entry.heading}
                             </h4>
                             {entry.tag && (
-                              <span className="text-[11px] font-mono tabular-nums text-[#FF5500]">
+                              <span className="text-xs font-semibold tabular-nums text-[#FF5500]">
                                 {entry.tag}
                               </span>
                             )}

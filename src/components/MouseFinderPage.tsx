@@ -1066,7 +1066,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
               <div
                 role="group"
                 aria-label={t.webLanding.langSwitchAria}
-                className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wide shrink-0"
+                className="inline-flex items-center gap-1.5 text-xs tracking-wide shrink-0"
               >
                 {LANG_OPTIONS.map((opt, idx) => {
                   const active = lang === opt.value;
@@ -1083,8 +1083,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         onClick={() => handleChangeLang(opt.value)}
                         className={`px-0.5 py-0.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
                           active
-                            ? 'text-[#F4F4F6] font-medium'
-                            : 'text-[#71717A] hover:text-[#D4D4D8]'
+                            ? 'text-[#F4F4F6] font-semibold'
+                            : 'text-[#A1A1AA] font-medium hover:text-[#F4F4F6]'
                         }`}
                       >
                         {opt.label}
@@ -1107,7 +1107,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="min-w-0">
-              <div className="font-mono text-[11px] font-semibold tracking-[0.16em] uppercase text-[#FF5500]">
+              <div className="text-xs font-semibold tracking-[0.14em] uppercase text-[#FF5500]">
                 {mf.kicker}
               </div>
               <h1 className="mt-2 text-2xl sm:text-3xl lg:text-4xl font-bold tracking-[-0.025em] leading-[1.12] text-[#F4F4F6]">
@@ -1119,7 +1119,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
             </div>
 
             {status === 'ready' && devices.length > 0 && (
-              <div className="font-mono text-[11px] text-[#8E8E96] tabular-nums shrink-0 border border-white/[0.08] bg-[#141417] px-3 py-1.5 self-start md:self-auto">
+              <div className="text-xs font-semibold text-[#A1A1AA] tabular-nums shrink-0 border border-white/[0.08] bg-[#141417] px-3 py-1.5 self-start md:self-auto">
                 {mf.results.totalAnalyzed(devices.length)}
               </div>
             )}
@@ -1134,7 +1134,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
               className="border border-white/[0.08] bg-[#141417] px-6 py-16 text-center"
             >
               <div className="inline-block w-6 h-6 border-2 border-[#FF5500]/30 border-t-[#FF5500] animate-spin" />
-              <p className="mt-4 font-mono text-xs text-[#A1A1AA]">{mf.loadingText}</p>
+              <p className="mt-4 text-xs font-medium text-[#A1A1AA]">{mf.loadingText}</p>
             </div>
           ) : status === 'error' ? (
             <div
@@ -1158,14 +1158,14 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
               {/* 12-Step Progress Bar + Real-time Match Count + Skip to Results */}
               <div className="border border-white/[0.08] bg-[#141417] p-4 sm:p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="font-mono text-xs font-semibold tracking-[0.12em] text-[#FF5500] tabular-nums">
+                  <span className="text-xs font-semibold tracking-[0.1em] text-[#FF5500] tabular-nums">
                     {mf.stepCounter(stepIndex + 1, TOTAL_BASIC_STEPS)}
                   </span>
 
                   <div className="flex items-center gap-4">
                     <span
                       data-testid="finder-live-match-count"
-                      className="font-mono text-xs font-semibold tabular-nums text-[#E4E4E7]"
+                      className="text-xs font-semibold tabular-nums text-[#E4E4E7]"
                     >
                       {mf.matchingCount(evaluation.strictMatchCount)}
                     </span>
@@ -1227,7 +1227,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           {currentSingleQuestion.hint && (
                             <p
                               data-testid="finder-handsize-measure-hint"
-                              className="mt-1.5 font-mono text-xs text-[#A1A1AA]"
+                              className="mt-1.5 text-xs font-medium text-[#A1A1AA]"
                             >
                               {currentSingleQuestion.hint}
                             </p>
@@ -1291,7 +1291,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         {/* 1. Preferred Brands (Multi-select) */}
                         <div className="space-y-2.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A1A1AA]">
+                            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                               {mf.questions.extra.brandsLabel}
                             </span>
                             {answers.preferredBrands.length > 0 && (
@@ -1344,7 +1344,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                   }`}
                                 >
                                   <span>{brand}</span>
-                                  <span className="font-mono text-[10px] opacity-55 tabular-nums">
+                                  <span className="text-[11px] font-medium opacity-70 tabular-nums">
                                     {count}
                                   </span>
                                 </button>
@@ -1355,7 +1355,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
 
                         {/* 2. Objective Size Classes (XS / S / M / L) */}
                         <div className="space-y-2.5">
-                          <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A1A1AA]">
+                          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                             {mf.questions.extra.sizeLabel}
                           </div>
                           <div className="flex flex-wrap gap-2">
@@ -1388,7 +1388,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                   }`}
                                 >
                                   <span>{formatObjectiveSizeKey(item.key, lang)}</span>
-                                  <span className="font-mono text-[10px] opacity-65">
+                                  <span className="text-[11px] font-medium tabular-nums opacity-75">
                                     {item.range}
                                   </span>
                                 </button>
@@ -1400,7 +1400,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         {/* 3. Release Era & 4. MOUSE DECK Support Mode */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                           <div className="space-y-2.5">
-                            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A1A1AA]">
+                            <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                               {mf.questions.extra.eraLabel}
                             </div>
                             <div className="flex flex-wrap gap-2">
@@ -1433,7 +1433,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
 
                           <div className="space-y-2.5">
-                            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A1A1AA]">
+                            <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                               {mf.questions.extra.supportLabel}
                             </div>
                             <div className="flex flex-wrap gap-2">
@@ -1546,7 +1546,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
 
                   {/* Page Indicator & Mandatory Actions */}
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[11px] tabular-nums text-[#8E8E96] mr-1">
+                    <span className="text-xs font-medium tabular-nums text-[#A1A1AA] mr-1">
                       {mf.results.pageIndicator(safePage + 1, totalPages)}
                     </span>
                     <button
@@ -1582,7 +1582,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 {/* Active Criteria Quick-Jump Strip (Click any chip to edit that exact step) */}
                 {activeSummaryChips.length > 0 && (
                   <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#71717A] mr-1">
+                    <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#A1A1AA] mr-1">
                       {mf.results.quickSummaryLabel}:
                     </span>
                     {activeSummaryChips.map((chip) => (
@@ -1620,7 +1620,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       {evaluation.relaxedConstraints.map((key) => (
                         <span
                           key={key}
-                          className="px-2 py-0.5 border border-[#FF5500]/55 bg-[#0B0B0D]/80 font-mono text-[11px] text-[#FF5500]"
+                          className="px-2 py-0.5 border border-[#FF5500]/55 bg-[#0B0B0D]/80 text-xs font-medium text-[#FF5500]"
                         >
                           {mf.results.relaxedConstraintLabels[key]}
                         </span>
@@ -1655,16 +1655,16 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       />
 
                       <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-10">
-                        <span className="px-2.5 py-1 bg-[#FF5500] text-white font-mono text-[10px] font-bold tracking-[0.14em] uppercase">
+                        <span className="px-2.5 py-1 bg-[#FF5500] text-white text-[11px] font-bold tracking-[0.1em] uppercase">
                           {safePage === 0
                             ? mf.results.topPickBadge
                             : mf.results.candidateRank(safePage * CANDIDATES_PER_PAGE + 1)}
                         </span>
                         <div className="flex items-baseline gap-1.5 bg-[#141417]/90 border border-white/[0.1] px-3 py-1">
-                          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#8E8E96]">
+                          <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#A1A1AA]">
                             {mf.results.matchScoreLabel}
                           </span>
-                          <span className="font-mono text-base font-bold tabular-nums text-[#FF5500]">
+                          <span className="text-base font-bold tabular-nums text-[#FF5500]">
                             {primaryCandidate.score}%
                           </span>
                         </div>
@@ -1702,7 +1702,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         )}
                       </div>
 
-                      <div className="relative z-10 mt-2 font-mono text-[11px] text-[#8E8E96] tabular-nums">
+                      <div className="relative z-10 mt-2 text-xs font-medium text-[#A1A1AA] tabular-nums">
                         {formatDimensionsWithClass(primaryCandidate.device, lang)}
                       </div>
                     </div>
@@ -1711,7 +1711,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                     <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
                       <div className="space-y-5">
                         <div>
-                          <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#8E8E96]">
+                          <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#A1A1AA]">
                             {primaryCandidate.device.brand}
                           </div>
                           <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F4F4F6] leading-tight">
@@ -1737,10 +1737,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         {/* Structured Key Specs Grid */}
                         <dl className="grid grid-cols-2 sm:grid-cols-2 gap-x-6 gap-y-3.5 pt-2 border-t border-white/[0.08]">
                           <div>
-                            <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#71717A]">
+                            <dt className="text-xs font-medium text-[#A1A1AA]">
                               {mf.results.specWeight}
                             </dt>
-                            <dd className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[#F4F4F6]">
+                            <dd className="mt-0.5 text-sm font-semibold tabular-nums text-[#F4F4F6]">
                               {primaryCandidate.device.weightLabel ??
                                 (primaryCandidate.device.weightGrams
                                   ? `${primaryCandidate.device.weightGrams} g`
@@ -1749,10 +1749,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
 
                           <div>
-                            <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#71717A]">
+                            <dt className="text-xs font-medium text-[#A1A1AA]">
                               {mf.results.specShapeSize}
                             </dt>
-                            <dd className="mt-0.5 text-sm font-medium text-[#F4F4F6]">
+                            <dd className="mt-0.5 text-sm font-semibold text-[#F4F4F6]">
                               {formatShapeSize(
                                 primaryCandidate.device.shape,
                                 primaryCandidate.device.sizeClass,
@@ -1763,55 +1763,55 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
 
                           <div>
-                            <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#71717A]">
+                            <dt className="text-xs font-medium text-[#A1A1AA]">
                               {mf.results.specDimensions}
                             </dt>
-                            <dd className="mt-0.5 font-mono text-xs sm:text-sm tabular-nums text-[#E4E4E7]">
+                            <dd className="mt-0.5 text-xs sm:text-sm font-semibold tabular-nums text-[#F4F4F6]">
                               {formatDimensionsWithClass(primaryCandidate.device, lang)}
                             </dd>
                           </div>
 
                           <div>
-                            <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#71717A]">
+                            <dt className="text-xs font-medium text-[#A1A1AA]">
                               {mf.results.specPolling}
                             </dt>
-                            <dd className="mt-0.5 font-mono text-sm tabular-nums text-[#E4E4E7]">
+                            <dd className="mt-0.5 text-sm font-semibold tabular-nums text-[#F4F4F6]">
                               {formatPollingSummary(primaryCandidate.device)}
                             </dd>
                           </div>
 
                           <div>
-                            <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#71717A]">
+                            <dt className="text-xs font-medium text-[#A1A1AA]">
                               {mf.results.specSensor}
                             </dt>
-                            <dd className="mt-0.5 font-mono text-xs sm:text-sm text-[#E4E4E7] truncate">
+                            <dd className="mt-0.5 text-xs sm:text-sm font-semibold tabular-nums text-[#F4F4F6] truncate">
                               {primaryCandidate.device.sensor ?? '—'}
                             </dd>
                           </div>
 
                           <div>
-                            <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#71717A]">
+                            <dt className="text-xs font-medium text-[#A1A1AA]">
                               {mf.results.specConnectivity}
                             </dt>
-                            <dd className="mt-0.5 text-xs sm:text-sm text-[#E4E4E7]">
+                            <dd className="mt-0.5 text-xs sm:text-sm font-semibold text-[#F4F4F6]">
                               {formatConnectivitySummary(primaryCandidate.device, lang)}
                             </dd>
                           </div>
 
                           <div>
-                            <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#71717A]">
+                            <dt className="text-xs font-medium text-[#A1A1AA]">
                               {mf.results.specReleaseYear}
                             </dt>
-                            <dd className="mt-0.5 font-mono text-sm tabular-nums text-[#E4E4E7]">
+                            <dd className="mt-0.5 text-sm font-semibold tabular-nums text-[#F4F4F6]">
                               {primaryCandidate.device.releaseYear ?? '—'}
                             </dd>
                           </div>
 
                           <div>
-                            <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#71717A]">
+                            <dt className="text-xs font-medium text-[#A1A1AA]">
                               {mf.results.specBattery}
                             </dt>
-                            <dd className="mt-0.5 font-mono text-xs sm:text-sm tabular-nums text-[#E4E4E7]">
+                            <dd className="mt-0.5 text-xs sm:text-sm font-semibold tabular-nums text-[#F4F4F6]">
                               {primaryCandidate.device.officialMaxHours1000Hz
                                 ? `${primaryCandidate.device.officialMaxHours1000Hz}h`
                                 : primaryCandidate.device.batteryCapacityMah
@@ -1863,16 +1863,16 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           <h2 className="text-sm sm:text-base font-bold text-[#F4F4F6]">
                             {mf.results.compareTitle}
                           </h2>
-                          <span className="px-2 py-0.5 border border-[#FF5500]/45 bg-[#FF5500]/10 font-mono text-[10px] font-semibold text-[#FF5500]">
+                          <span className="px-2 py-0.5 border border-[#FF5500]/45 bg-[#FF5500]/10 text-[11px] font-semibold tabular-nums text-[#FF5500]">
                             {mf.results.compareScaleBadge}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-[#8E8E96]">{mf.results.compareHint}</p>
+                        <p className="mt-1 text-xs text-[#A1A1AA]">{mf.results.compareHint}</p>
                       </div>
 
                       {/* Alignment Mode Segmented Control */}
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#71717A]">
+                        <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#A1A1AA]">
                           {mf.results.alignLabel}:
                         </span>
                         <div className="inline-flex border border-white/[0.12] bg-[#0B0B0D] p-0.5">
@@ -2025,7 +2025,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                               style={{ width: '24px' }}
                               aria-hidden="true"
                             />
-                            <span className="font-mono text-[10px] text-[#A1A1AA]">
+                            <span className="text-[11px] font-medium tabular-nums text-[#A1A1AA]">
                               1 grid = 10 mm (3.2 px/mm)
                             </span>
                           </div>
@@ -2036,7 +2036,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       <div className="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between gap-5">
                         <div className="space-y-3.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A1A1AA]">
+                            <span className="text-xs font-semibold tabular-nums uppercase tracking-[0.08em] text-[#A1A1AA]">
                               {compareSlots.length} / {MAX_COMPARE_SLOTS} MODELS
                             </span>
                             <button
@@ -2092,7 +2092,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                           >
                                             {dev.displayName}
                                           </button>
-                                          <div className="mt-0.5 font-mono text-[10px] text-[#8E8E96] tabular-nums">
+                                          <div className="mt-0.5 text-[11px] font-medium text-[#A1A1AA] tabular-nums">
                                             {dev.brand} · {formatDimensionsWithClass(dev, lang)} ·{' '}
                                             {dev.weightGrams ? `${dev.weightGrams} g` : '—'}
                                           </div>
@@ -2101,14 +2101,14 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
 
                                       <div className="flex items-center gap-1 shrink-0">
                                         {isBase ? (
-                                          <span className="px-1.5 py-0.5 bg-[#FF5500]/18 border border-[#FF5500]/50 font-mono text-[10px] font-semibold text-[#FF5500]">
+                                          <span className="px-1.5 py-0.5 bg-[#FF5500]/18 border border-[#FF5500]/50 text-[11px] font-semibold text-[#FF5500]">
                                             {mf.results.referenceBadge}
                                           </span>
                                         ) : (
                                           <button
                                             type="button"
                                             onClick={() => setReferenceDeviceId(dev.id)}
-                                            className="px-1.5 py-0.5 border border-white/[0.12] hover:border-[#FF5500]/60 font-mono text-[10px] text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer"
+                                            className="px-1.5 py-0.5 border border-white/[0.12] hover:border-[#FF5500]/60 text-[11px] font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer"
                                           >
                                             {mf.results.setAsReference}
                                           </button>
@@ -2155,7 +2155,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                     {/* Tint Swatches + Opacity Slider */}
                                     <div className="flex flex-wrap items-center justify-between gap-3">
                                       <div className="flex items-center gap-1.5">
-                                        <span className="font-mono text-[10px] text-[#71717A] mr-0.5">
+                                        <span className="text-[11px] font-medium text-[#A1A1AA] mr-0.5">
                                           {mf.results.tintLabel}
                                         </span>
                                         {TINT_PRESETS.map((preset) => {
@@ -2195,7 +2195,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                       </div>
 
                                       <div className="flex items-center gap-2 min-w-[140px] flex-1 max-w-[200px]">
-                                        <span className="font-mono text-[10px] text-[#71717A] shrink-0">
+                                        <span className="text-[11px] font-medium text-[#A1A1AA] shrink-0">
                                           {mf.results.opacityLabel}
                                         </span>
                                         <input
@@ -2216,7 +2216,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                           }}
                                           className="w-full accent-[#FF5500] cursor-pointer"
                                         />
-                                        <span className="font-mono text-[10px] tabular-nums text-[#A1A1AA] w-8 text-right shrink-0">
+                                        <span className="text-[11px] font-semibold tabular-nums text-[#E4E4E7] w-9 text-right shrink-0">
                                           {Math.round(slot.opacity * 100)}%
                                         </span>
                                       </div>
@@ -2224,12 +2224,12 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
 
                                     {/* Physical Delta Readout vs Base Model */}
                                     {referenceDevice && (
-                                      <div className="pt-2.5 border-t border-white/[0.06] grid grid-cols-4 gap-2 font-mono text-[11px] tabular-nums">
+                                      <div className="pt-2.5 border-t border-white/[0.06] grid grid-cols-4 gap-2 text-xs tabular-nums">
                                         <div>
-                                          <div className="text-[9px] text-[#71717A]">
+                                          <div className="text-[11px] font-medium text-[#A1A1AA]">
                                             {mf.results.diffLength}
                                           </div>
-                                          <div className={isBase ? 'text-[#8E8E96]' : 'text-[#E4E4E7]'}>
+                                          <div className={isBase ? 'font-semibold text-[#A1A1AA]' : 'font-semibold text-[#F4F4F6]'}>
                                             {isBase
                                               ? dev.dimensionsMm
                                                 ? `${dev.dimensionsMm.length} mm`
@@ -2241,10 +2241,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                           </div>
                                         </div>
                                         <div>
-                                          <div className="text-[9px] text-[#71717A]">
+                                          <div className="text-[11px] font-medium text-[#A1A1AA]">
                                             {mf.results.diffWidth}
                                           </div>
-                                          <div className={isBase ? 'text-[#8E8E96]' : 'text-[#E4E4E7]'}>
+                                          <div className={isBase ? 'font-semibold text-[#A1A1AA]' : 'font-semibold text-[#F4F4F6]'}>
                                             {isBase
                                               ? dev.dimensionsMm
                                                 ? `${dev.dimensionsMm.width} mm`
@@ -2256,10 +2256,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                           </div>
                                         </div>
                                         <div>
-                                          <div className="text-[9px] text-[#71717A]">
+                                          <div className="text-[11px] font-medium text-[#A1A1AA]">
                                             {mf.results.diffHeight}
                                           </div>
-                                          <div className={isBase ? 'text-[#8E8E96]' : 'text-[#E4E4E7]'}>
+                                          <div className={isBase ? 'font-semibold text-[#A1A1AA]' : 'font-semibold text-[#F4F4F6]'}>
                                             {isBase
                                               ? dev.dimensionsMm
                                                 ? `${dev.dimensionsMm.height} mm`
@@ -2271,10 +2271,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                           </div>
                                         </div>
                                         <div>
-                                          <div className="text-[9px] text-[#71717A]">
+                                          <div className="text-[11px] font-medium text-[#A1A1AA]">
                                             {mf.results.diffWeight}
                                           </div>
-                                          <div className={isBase ? 'text-[#8E8E96]' : 'text-[#E4E4E7]'}>
+                                          <div className={isBase ? 'font-semibold text-[#A1A1AA]' : 'font-semibold text-[#F4F4F6]'}>
                                             {isBase
                                               ? dev.weightGrams
                                                 ? `${dev.weightGrams} g`
@@ -2320,10 +2320,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         >
                           <div>
                             <div className="px-4 pt-3.5 flex items-center justify-between gap-2">
-                              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#A1A1AA]">
+                              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                                 {mf.results.candidateRank(rank)}
                               </span>
-                              <span className="font-mono text-xs font-bold tabular-nums text-[#FF5500]">
+                              <span className="text-xs font-bold tabular-nums text-[#FF5500]">
                                 {cand.score}%
                               </span>
                             </div>
@@ -2361,7 +2361,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
 
                             <div className="px-4 pb-4 space-y-3">
                               <div>
-                                <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#71717A]">
+                                <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#A1A1AA]">
                                   {cand.device.brand}
                                 </div>
                                 <h3
@@ -2372,24 +2372,24 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                 </h3>
                               </div>
 
-                              <dl className="space-y-1.5 text-[11px] border-t border-white/[0.06] pt-2.5">
+                              <dl className="space-y-1.5 text-xs border-t border-white/[0.06] pt-2.5">
                                 <div className="flex items-baseline justify-between gap-2">
-                                  <dt className="text-[#71717A]">{mf.results.specWeight}</dt>
-                                  <dd className="font-mono tabular-nums text-[#E4E4E7]">
+                                  <dt className="font-medium text-[#A1A1AA]">{mf.results.specWeight}</dt>
+                                  <dd className="font-semibold tabular-nums text-[#F4F4F6]">
                                     {cand.device.weightGrams ? `${cand.device.weightGrams} g` : '—'}
                                   </dd>
                                 </div>
                                 <div className="flex items-baseline justify-between gap-2">
-                                  <dt className="text-[#71717A]">{mf.results.specDimensions}</dt>
-                                  <dd className="font-mono tabular-nums text-[#E4E4E7] truncate">
+                                  <dt className="font-medium text-[#A1A1AA]">{mf.results.specDimensions}</dt>
+                                  <dd className="font-semibold tabular-nums text-[#F4F4F6] truncate">
                                     {cand.device.dimensionsMm
                                       ? `${cand.device.dimensionsMm.length}×${cand.device.dimensionsMm.width}×${cand.device.dimensionsMm.height}`
                                       : '—'}
                                   </dd>
                                 </div>
                                 <div className="flex items-baseline justify-between gap-2">
-                                  <dt className="text-[#71717A]">{mf.results.specShapeSize}</dt>
-                                  <dd className="text-[#E4E4E7] truncate">
+                                  <dt className="font-medium text-[#A1A1AA]">{mf.results.specShapeSize}</dt>
+                                  <dd className="font-semibold text-[#F4F4F6] truncate">
                                     {formatShapeSize(
                                       cand.device.shape,
                                       cand.device.sizeClass,
@@ -2399,8 +2399,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                   </dd>
                                 </div>
                                 <div className="flex items-baseline justify-between gap-2">
-                                  <dt className="text-[#71717A]">{mf.results.specPolling}</dt>
-                                  <dd className="font-mono tabular-nums text-[#E4E4E7]">
+                                  <dt className="font-medium text-[#A1A1AA]">{mf.results.specPolling}</dt>
+                                  <dd className="font-semibold tabular-nums text-[#F4F4F6]">
                                     {formatPollingSummary(cand.device)}
                                   </dd>
                                 </div>
@@ -2499,7 +2499,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         </div>
 
                         <div className="min-w-0 flex-1 space-y-1.5">
-                          <span className="inline-block font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#FF5500]">
+                          <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#FF5500]">
                             {mf.results.subAngleLabels[sub.angle]}
                           </span>
                           <button
@@ -2510,7 +2510,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           >
                             {sub.device.displayName}
                           </button>
-                          <div className="font-mono text-[11px] text-[#8E8E96] tabular-nums truncate">
+                          <div className="text-xs font-medium text-[#A1A1AA] tabular-nums truncate">
                             {sub.device.brand} ·{' '}
                             {sub.device.weightGrams ? `${sub.device.weightGrams} g` : '—'} ·{' '}
                             {formatObjectiveSizeClass(
@@ -2579,8 +2579,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       {/* Web-Only Footer */}
       {!isAppMode && (
         <footer className="w-full border-t border-white/[0.08] bg-[#0B0B0D] mt-auto">
-          <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#71717A]">
-            <div className="font-mono">© {new Date().getFullYear()} MOUSE DECK</div>
+          <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#A1A1AA]">
+            <div className="font-medium tabular-nums">© {new Date().getFullYear()} MOUSE DECK</div>
             <div className="flex flex-wrap items-center gap-5">
               <a
                 href={aboutHref}
@@ -2707,14 +2707,14 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                             <div className="text-xs font-semibold text-[#F4F4F6] truncate">
                               {dev.displayName}
                             </div>
-                            <div className="font-mono text-[10px] text-[#8E8E96] tabular-nums truncate">
+                            <div className="text-[11px] font-medium text-[#A1A1AA] tabular-nums truncate">
                               {dev.brand} · {formatDimensionsWithClass(dev, lang)} ·{' '}
                               {dev.weightGrams ? `${dev.weightGrams} g` : '—'}
                             </div>
                           </div>
                         </div>
 
-                        <span className="font-mono text-[10px] text-[#FF5500] shrink-0">
+                        <span className="text-xs font-semibold text-[#FF5500] shrink-0">
                           {alreadyIn ? mf.results.inCompareBadge : `+ ${mf.results.addToCompareBtn}`}
                         </span>
                       </button>

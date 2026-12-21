@@ -225,7 +225,7 @@ export const Header: React.FC<HeaderProps> = ({
           <motion.div
             layout="position"
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-            className="flex items-center text-xs text-[#8E8E96] font-mono tabular-nums shrink-0"
+            className="flex items-center text-xs font-medium text-[#A1A1AA] tabular-nums shrink-0"
           >
             <motion.span
               layout
@@ -319,7 +319,7 @@ export const Header: React.FC<HeaderProps> = ({
 
                   <span
                     title={batteryRemainingTitle}
-                    className={`inline-block min-w-[30px] text-left tabular-nums transition-colors duration-200 ${
+                    className={`inline-block min-w-[30px] text-left font-semibold tabular-nums transition-colors duration-200 ${
                       isLowBattery ? 'text-[#FF5500]' : 'text-[#F4F4F6]'
                     }`}
                   >
@@ -368,7 +368,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Zone 3 (右グループ): デモ終了 / 更新通知ピル ＋ 保存ステータスドット ＋ プロファイルプルダウン */}
         <div
           ref={dropdownRef}
-          className="relative flex items-center gap-2 text-xs font-mono tabular-nums whitespace-nowrap shrink-0"
+          className="relative flex items-center gap-2 text-xs tabular-nums whitespace-nowrap shrink-0"
         >
           {/* Web ライブデモ時のみ表示するサイトホーム復帰ボタン（現在の言語に合わせて /jp または /en へ SPA 遷移） */}
           <AnimatePresence initial={false}>
@@ -519,7 +519,7 @@ export const Header: React.FC<HeaderProps> = ({
                 aria-expanded={isProfileMenuOpen}
                 aria-label={t.header.profile.menuAriaLabel}
                 onClick={() => setIsProfileMenuOpen((prev) => !prev)}
-                className="w-[116px] flex items-center justify-between gap-2 py-1.5 px-2 text-xs font-medium text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer focus-visible:outline-none"
+                className="w-[116px] flex items-center justify-between gap-2 py-1.5 px-2 text-xs font-semibold text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer focus-visible:outline-none"
               >
                 <span className="tabular-nums">{t.header.profile.label(activeProfileId)}</span>
                 <motion.svg

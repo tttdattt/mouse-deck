@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowUpDown, ChevronDown, Shuffle, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, ChevronDown, Crosshair, Shuffle, SlidersHorizontal, X } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { BrandLockup } from './BrandLockup';
 import {
@@ -1130,6 +1130,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   const suppressBrandClickRef = useRef<boolean>(false);
 
   const homeHref = lang === 'ja' ? '/jp' : '/en';
+  const finderHref = lang === 'ja' ? '/jp/finder' : '/en/finder';
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
@@ -1844,6 +1845,22 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
           {!isAppMode && (
             <div className="flex items-center gap-4 sm:gap-5 shrink-0">
+              {onOpenFinder && (
+                <a
+                  href={finderHref}
+                  data-testid="devices-nav-finder-link"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onOpenFinder();
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[#FF5500] hover:text-[#ff7029] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:underline underline-offset-4"
+                >
+                  <Crosshair className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <span>{t.webLanding.navFinder}</span>
+                </a>
+              )}
+
               <a
                 href={homeHref}
                 data-testid="devices-back-home-link"
@@ -1857,7 +1874,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
               <div
                 role="group"
                 aria-label={t.webLanding.langSwitchAria}
-                className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wide shrink-0"
+                className="inline-flex items-center gap-1.5 text-xs tracking-wide shrink-0"
               >
                 {LANG_OPTIONS.map((opt, idx) => {
                   const active = lang === opt.value;
@@ -1874,8 +1891,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                         onClick={() => handleChangeLang(opt.value)}
                         className={`px-0.5 py-0.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
                           active
-                            ? 'text-[#F4F4F6] font-medium'
-                            : 'text-[#71717A] hover:text-[#D4D4D8]'
+                            ? 'text-[#F4F4F6] font-semibold'
+                            : 'text-[#A1A1AA] font-medium hover:text-[#F4F4F6]'
                         }`}
                       >
                         {opt.label}
@@ -1993,7 +2010,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                   {activeDrawerFilterCount > 0 && (
                     <span
                       data-testid="devices-filter-count-badge"
-                      className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 bg-[#FF5500] text-[#111113] font-mono tabular-nums text-[10px] font-bold"
+                      className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 bg-[#FF5500] text-[#111113] tabular-nums text-[11px] font-bold"
                     >
                       {activeDrawerFilterCount}
                     </span>
@@ -2018,7 +2035,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     <span
                       key={chip.key}
                       data-testid={`active-filter-chip-${chip.key}`}
-                      className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 border border-[#FF5500]/45 bg-[#FF5500]/10 text-xs font-mono text-[#F4F4F6]"
+                      className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 border border-[#FF5500]/45 bg-[#FF5500]/10 text-xs font-medium tabular-nums text-[#F4F4F6]"
                     >
                       <span>{chip.label}</span>
                       <button
@@ -2049,7 +2066,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
               <div className="pt-3.5 border-t border-white/[0.06] flex items-center gap-2.5 min-w-0">
                 {/* Fixed Left Controls: Label + All Button + Thin Vertical Divider */}
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="font-mono text-[11px] text-[#71717A] uppercase tracking-[0.08em] mr-0.5 select-none">
+                  <span className="text-xs font-medium text-[#A1A1AA] uppercase tracking-[0.06em] mr-0.5 select-none">
                     {t.webDevices.brandFilterLabel}
                   </span>
 
@@ -2123,7 +2140,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                             if (suppressBrandClickRef.current) return;
                             handleSelectBrand(selectedBrand === brand ? null : brand);
                           }}
-                          className={`group/brand inline-flex items-center justify-center h-8 px-3 text-xs font-mono border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                          className={`group/brand inline-flex items-center justify-center h-8 px-3 text-xs font-medium border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                             isDraggingBrands ? 'cursor-grabbing' : 'cursor-pointer'
                           } ${
                             active
@@ -2191,7 +2208,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                               className="max-w-[168px] w-auto object-contain opacity-95 select-none"
                             />
                           ) : (
-                            <span className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[#D4D4D8]">
+                            <span className="text-xs font-semibold tracking-[0.12em] uppercase text-[#D4D4D8]">
                               {selectedBrand}
                             </span>
                           )}
@@ -2210,7 +2227,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
               <div className="flex items-center gap-3.5 min-w-0">
                 <div
                   data-testid="devices-result-count"
-                  className="font-mono tabular-nums text-[#A1A1AA] whitespace-nowrap"
+                  className="font-medium tabular-nums text-[#A1A1AA] whitespace-nowrap"
                 >
                   {t.webDevices.showingCount(filteredDevices.length)}
                 </div>
@@ -2507,45 +2524,45 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
                           <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 [text-shadow:0_1px_8px_rgba(13,13,16,0.9)]">
                             <div className="min-w-0">
-                              <dt className="text-[10px] font-mono text-[#8E8E96] tracking-[0.04em]">
+                              <dt className="text-[11px] font-medium text-[#A1A1AA]">
                                 {t.webDevices.specBrand}
                               </dt>
                               <dd
                                 title={dev.brand}
-                                className="mt-0.5 text-xs font-medium text-[#E4E4E7] truncate"
+                                className="mt-0.5 text-xs font-semibold text-[#F4F4F6] truncate"
                               >
                                 {dev.brand || '—'}
                               </dd>
                             </div>
 
                             <div className="min-w-0">
-                              <dt className="text-[10px] font-mono text-[#8E8E96] tracking-[0.04em]">
+                              <dt className="text-[11px] font-medium text-[#A1A1AA]">
                                 {t.webDevices.specShapeSize}
                               </dt>
                               <dd
                                 title={shapeSizeText}
-                                className="mt-0.5 text-xs font-medium text-[#E4E4E7] truncate"
+                                className="mt-0.5 text-xs font-semibold text-[#F4F4F6] truncate"
                               >
                                 {shapeSizeText}
                               </dd>
                             </div>
 
                             <div className="min-w-0">
-                              <dt className="text-[10px] font-mono text-[#8E8E96] tracking-[0.04em]">
+                              <dt className="text-[11px] font-medium text-[#A1A1AA]">
                                 {t.webDevices.specPolling}
                               </dt>
-                              <dd className="mt-0.5 text-xs font-mono tabular-nums text-[#E4E4E7] truncate">
+                              <dd className="mt-0.5 text-xs font-semibold tabular-nums text-[#F4F4F6] truncate">
                                 {pollingPair}
                               </dd>
                             </div>
 
                             <div className="min-w-0">
-                              <dt className="text-[10px] font-mono text-[#8E8E96] tracking-[0.04em]">
+                              <dt className="text-[11px] font-medium text-[#A1A1AA]">
                                 {t.webDevices.specSensor}
                               </dt>
                               <dd
                                 title={dev.sensor ?? undefined}
-                                className="mt-0.5 text-xs font-mono text-[#E4E4E7] truncate"
+                                className="mt-0.5 text-xs font-semibold tabular-nums text-[#F4F4F6] truncate"
                               >
                                 {dev.sensor ?? '—'}
                               </dd>
@@ -2586,7 +2603,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                                     ))}
                                   </div>
                                 )}
-                                <div className="flex items-center gap-1.5 min-w-0 font-mono tabular-nums text-[11px] truncate">
+                                <div className="flex items-center gap-1.5 min-w-0 font-medium tabular-nums text-xs truncate">
                                   {hasMultipleColors && (
                                     <span className="text-[#A1A1AA] shrink-0">
                                       {t.webDevices.colorsCount(standardColors.length)}
@@ -2716,7 +2733,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     {t.webDevices.filterDrawerTitle}
                   </h2>
                   {draftActiveCount > 0 && (
-                    <span className="px-1.5 py-0.5 bg-[#FF5500]/15 border border-[#FF5500]/45 font-mono tabular-nums text-[10px] font-semibold text-[#FF5500]">
+                    <span className="px-1.5 py-0.5 bg-[#FF5500]/15 border border-[#FF5500]/45 tabular-nums text-[11px] font-semibold text-[#FF5500]">
                       {draftActiveCount}
                     </span>
                   )}
@@ -2739,13 +2756,13 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 {(filterMeta.wirelessPollingOptions.length > 0 ||
                   filterMeta.wiredPollingOptions.length > 0) && (
                   <div className="px-6 py-5 space-y-4">
-                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA]">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                       {t.webDevices.filterPollingTitle}
                     </h3>
 
                     {filterMeta.wirelessPollingOptions.length > 0 && (
                       <div className="space-y-2">
-                        <div className="text-xs text-[#8E8E96]">
+                        <div className="text-xs font-medium text-[#A1A1AA]">
                           {t.webDevices.filterPollingWireless}
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -2769,7 +2786,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                                     ),
                                   }))
                                 }
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono tabular-nums border transition-[background-color,border-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium tabular-nums border transition-[background-color,border-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                                   active
                                     ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
                                     : disabledZero
@@ -2779,12 +2796,12 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                               >
                                 <span>{formatHzCompact(hz)}</span>
                                 <span
-                                  className={`text-[10px] tabular-nums ${
+                                  className={`text-[11px] tabular-nums ${
                                     active
-                                      ? 'text-[#FF5500]/80'
+                                      ? 'text-[#FF5500]/85'
                                       : disabledZero
                                         ? 'text-[#52525B]'
-                                        : 'text-[#71717A]'
+                                        : 'text-[#A1A1AA]'
                                   }`}
                                 >
                                   {count}
@@ -2798,7 +2815,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
                     {filterMeta.wiredPollingOptions.length > 0 && (
                       <div className="space-y-2">
-                        <div className="text-xs text-[#8E8E96]">
+                        <div className="text-xs font-medium text-[#A1A1AA]">
                           {t.webDevices.filterPollingWired}
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -2819,7 +2836,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                                     wiredPollingHz: toggleArrayValue(prev.wiredPollingHz, hz),
                                   }))
                                 }
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono tabular-nums border transition-[background-color,border-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium tabular-nums border transition-[background-color,border-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                                   active
                                     ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
                                     : disabledZero
@@ -2829,12 +2846,12 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                               >
                                 <span>{formatHzCompact(hz)}</span>
                                 <span
-                                  className={`text-[10px] tabular-nums ${
+                                  className={`text-[11px] tabular-nums ${
                                     active
-                                      ? 'text-[#FF5500]/80'
+                                      ? 'text-[#FF5500]/85'
                                       : disabledZero
                                         ? 'text-[#52525B]'
-                                        : 'text-[#71717A]'
+                                        : 'text-[#A1A1AA]'
                                   }`}
                                 >
                                   {count}
@@ -2851,7 +2868,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 {/* 2. Sensor */}
                 {filterMeta.sensorOptions.length > 0 && (
                   <div className="px-6 py-5 space-y-3">
-                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA]">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                       {t.webDevices.filterSensorTitle}
                     </h3>
                     <div className="flex flex-wrap gap-2">
@@ -2872,7 +2889,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                                 sensors: toggleArrayValue(prev.sensors, sensor),
                               }))
                             }
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono border transition-[background-color,border-color,color,opacity,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border transition-[background-color,border-color,color,opacity,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                               active
                                 ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
                                 : disabledZero
@@ -2882,12 +2899,12 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                           >
                             <span>{sensor}</span>
                             <span
-                              className={`text-[10px] tabular-nums ${
+                              className={`text-[11px] tabular-nums ${
                                 active
-                                  ? 'text-[#FF5500]/80'
+                                  ? 'text-[#FF5500]/85'
                                   : disabledZero
                                     ? 'text-[#52525B]'
-                                    : 'text-[#71717A]'
+                                    : 'text-[#A1A1AA]'
                               }`}
                             >
                               {count}
@@ -2902,7 +2919,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 {/* 3. Main Switch */}
                 {filterMeta.mainSwitchOptions.length > 0 && (
                   <div className="px-6 py-5 space-y-3">
-                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA]">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                       {t.webDevices.filterMainSwitchTitle}
                     </h3>
                     <div className="flex flex-wrap gap-2">
@@ -2923,7 +2940,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                                 mainSwitches: toggleArrayValue(prev.mainSwitches, sw),
                               }))
                             }
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border transition-[background-color,border-color,color,opacity,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border transition-[background-color,border-color,color,opacity,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                               active
                                 ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
                                 : disabledZero
@@ -2933,12 +2950,12 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                           >
                             <span>{sw}</span>
                             <span
-                              className={`font-mono text-[10px] tabular-nums ${
+                              className={`text-[11px] tabular-nums ${
                                 active
-                                  ? 'text-[#FF5500]/80'
+                                  ? 'text-[#FF5500]/85'
                                   : disabledZero
                                     ? 'text-[#52525B]'
-                                    : 'text-[#71717A]'
+                                    : 'text-[#A1A1AA]'
                               }`}
                             >
                               {count}
@@ -2953,7 +2970,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 {/* 4. Connectivity */}
                 {filterMeta.connectivityOptions.length > 0 && (
                   <div className="px-6 py-5 space-y-3">
-                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA]">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                       {t.webDevices.filterConnectivityTitle}
                     </h3>
                     <div className="flex flex-wrap gap-2">
@@ -2974,7 +2991,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                                 connectivity: toggleArrayValue(prev.connectivity, conn),
                               }))
                             }
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border transition-[background-color,border-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border transition-[background-color,border-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                               active
                                 ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
                                 : disabledZero
@@ -2984,12 +3001,12 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                           >
                             <span>{connectivityLabel(conn)}</span>
                             <span
-                              className={`font-mono text-[10px] tabular-nums ${
+                              className={`text-[11px] tabular-nums ${
                                 active
-                                  ? 'text-[#FF5500]/80'
+                                  ? 'text-[#FF5500]/85'
                                   : disabledZero
                                     ? 'text-[#52525B]'
-                                    : 'text-[#71717A]'
+                                    : 'text-[#A1A1AA]'
                               }`}
                             >
                               {count}
@@ -3004,7 +3021,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 {/* 5. Max DPI (Dual Range Slider) */}
                 {filterMeta.dpiBounds && filterMeta.dpiBounds.max > filterMeta.dpiBounds.min && (
                   <div className="px-6 py-5 space-y-3.5">
-                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA]">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                       {t.webDevices.filterMaxDpiTitle}
                     </h3>
                     <DualRangeSlider
@@ -3035,7 +3052,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 {filterMeta.batteryBounds &&
                   filterMeta.batteryBounds.max > filterMeta.batteryBounds.min && (
                     <div className="px-6 py-5 space-y-3.5">
-                      <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA]">
+                      <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                         {t.webDevices.filterBatteryTitle}
                       </h3>
                       <DualRangeSlider
@@ -3066,7 +3083,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 {filterMeta.yearBounds &&
                   filterMeta.yearBounds.max > filterMeta.yearBounds.min && (
                     <div className="px-6 py-5 space-y-3.5">
-                      <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A1A1AA]">
+                      <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                         {t.webDevices.filterReleaseYearTitle}
                       </h3>
                       <DualRangeSlider
@@ -3114,7 +3131,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                   type="button"
                   data-testid="devices-filter-drawer-apply"
                   onClick={handleApplyDrawer}
-                  className="flex-1 px-5 py-2.5 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs font-semibold font-mono tabular-nums active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60"
+                  className="flex-1 px-5 py-2.5 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs font-semibold tabular-nums active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60"
                 >
                   {t.webDevices.filterDrawerApply(draftMatchCount)}
                 </button>

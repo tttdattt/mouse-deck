@@ -966,6 +966,7 @@ export interface Translations {
   webLanding: {
     navTryDemo: string;
     navDevices: string;
+    navFinder: string;
     langSwitchAria: string;
     heroKicker: string;
     heroTitle: string;
@@ -1003,6 +1004,22 @@ export interface Translations {
       body: string;
       tag: string;
     }>;
+    finderSection: {
+      kicker: string;
+      title: string;
+      body: string;
+      dynamicCountLabel: (count: number) => string;
+      fallbackCountLabel: string;
+      ctaPrimary: string;
+      ctaDevices: string;
+      scaleBadge: string;
+      visualCaption: string;
+      highlights: Array<{
+        num: string;
+        title: string;
+        body: string;
+      }>;
+    };
     smartScreenTitle: string;
     smartScreenBody: string;
     smartScreenSteps: string;
@@ -2643,6 +2660,7 @@ export const translations: Record<Language, Translations> = {
     webLanding: {
       navTryDemo: 'ブラウザで試す',
       navDevices: '対応デバイス',
+      navFinder: 'MOUSE FINDER',
       langSwitchAria: '表示言語の切替',
       heroKicker: 'WINDOWS DESKTOP HUB · DIRECT USB HID',
       heroTitle: 'MOUSE DECK',
@@ -2702,6 +2720,34 @@ export const translations: Record<Language, Translations> = {
           body: '単体の実行ファイル（.exe）ですぐ起動でき、常駐時もメモリ消費を最小限に抑えます。アプリ内からの自動アップデートに対応し、ソースコードも GitHub で公開しています。',
         },
       ],
+      finderSection: {
+        kicker: 'MOUSE FINDER',
+        title: 'あなたの手とプレイスタイルに合う 1 台を、12 問診断と実寸比較で。',
+        body: '用途・センサー性能クラス・持ち方・手のサイズ・重量・接続方式など 12 問に答えるだけで、対応ラインナップから候補をピンポイントに絞り込み。さらに 1 mm = 3.2 px の実寸シルエットを重ね合わせて、形状やサイズ感のわずかな違いまで比較できます。',
+        dynamicCountLabel: (count) => `対応全 ${count} 機種から診断`,
+        fallbackCountLabel: '全対応機種から診断',
+        ctaPrimary: 'MOUSE FINDER をはじめる',
+        ctaDevices: '対応デバイス一覧を見る',
+        scaleBadge: '実寸 3.2 px/mm 重ね比較',
+        visualCaption: '最大 3 機種のトップダウン実寸シルエットを中央・後端・先端基準で重ねて比較',
+        highlights: [
+          {
+            num: '01',
+            title: '12 問のシンプル診断',
+            body: '1 タップで進む質問に答えるだけで、条件に合う該当機種数をリアルタイムに表示しながら最適候補を抽出。',
+          },
+          {
+            num: '02',
+            title: '実寸 3.2 px/mm シルエット比較',
+            body: '全対応マウスの正確な寸法データにもとづき、実際のサイズ比のまま重ねて横幅・全長・くびれを確認。',
+          },
+          {
+            num: '03',
+            title: '詳細スペックもその場で比較',
+            body: 'センサー・重量・最大ポーリングレート・スイッチ構成まで一画面で並べて見比べられます。',
+          },
+        ],
+      },
       smartScreenTitle: '初回起動時のご案内（Windows Defender SmartScreen）',
       smartScreenBody:
         '未署名のオープンソースアプリのため、初回起動時に Windows の保護警告が表示される場合があります。警告画面内の「詳細情報」をクリックし、続けて「実行」を押して起動してください。',
@@ -2807,10 +2853,10 @@ export const translations: Record<Language, Translations> = {
       footerRequestHint: 'お探しのマウスがない場合は →',
     },
     mouseFinder: {
-      kicker: 'MOUSE FINDER & REAL-SCALE COMPARE',
-      title: '自分に合ったマウスを探す',
+      kicker: 'MOUSE FINDER',
+      title: 'MOUSE FINDER — 自分に合ったマウスを探す',
       subtitle:
-        '質問に答えるだけで全対応モデルから最適候補を絞り込み、1 mm = 3.2 px の実寸シルエット重ね合わせで比較できます。',
+        '12 問の質問に答えるだけで全対応モデルから最適候補を絞り込み、1 mm = 3.2 px の実寸シルエット重ね合わせで比較できます。',
       backToDevices: '対応デバイス一覧へ戻る',
       backToHome: 'トップへ戻る',
       loadingText: '対応マウスデータを読み込み中...',
@@ -4426,6 +4472,7 @@ export const translations: Record<Language, Translations> = {
     webLanding: {
       navTryDemo: 'Try in Browser',
       navDevices: 'Devices',
+      navFinder: 'MOUSE FINDER',
       langSwitchAria: 'Switch display language',
       heroKicker: 'WINDOWS DESKTOP HUB · DIRECT USB HID',
       heroTitle: 'MOUSE DECK',
@@ -4485,6 +4532,34 @@ export const translations: Record<Language, Translations> = {
           body: 'Runs directly from a single standalone .exe with minimal background memory usage while you game. Supports one-click in-app updates with full source code published on GitHub.',
         },
       ],
+      finderSection: {
+        kicker: 'MOUSE FINDER',
+        title: 'Pinpoint the right mouse for your hand in 12 questions & true-scale overlay.',
+        body: 'Answer 12 focused questions covering play style, sensor tier, grip, hand size, weight, and connectivity to narrow down the entire supported lineup—then overlay up to 3 mice at exact 1 mm = 3.2 px scale to compare shape contours side by side.',
+        dynamicCountLabel: (count) => `Diagnostically matched across all ${count} models`,
+        fallbackCountLabel: 'Matched across all supported models',
+        ctaPrimary: 'Launch MOUSE FINDER',
+        ctaDevices: 'Browse Supported Devices',
+        scaleBadge: 'True 3.2 px/mm Overlay',
+        visualCaption: 'Overlay up to 3 top-down silhouettes aligned by center, rear hump, or front edge',
+        highlights: [
+          {
+            num: '01',
+            title: '12-Question Guided Diagnosis',
+            body: 'Click-to-advance steps with live matching counts pinpoint top candidates without manual filter juggling.',
+          },
+          {
+            num: '02',
+            title: 'True 3.2 px/mm Scale Overlay',
+            body: 'Compare real millimeter footprints directly to inspect length, grip width, and curvature differences.',
+          },
+          {
+            num: '03',
+            title: 'Full Hardware Spec Comparison',
+            body: 'Review sensor tier, weight, max polling rate, and switch type side by side before choosing.',
+          },
+        ],
+      },
       smartScreenTitle: 'First Launch Note (Windows Defender SmartScreen)',
       smartScreenBody:
         'Because MOUSE DECK is an unsigned open-source app, Windows Defender SmartScreen may display a warning on first launch. Click "More info" and then "Run anyway" to open the app.',
@@ -4589,10 +4664,10 @@ export const translations: Record<Language, Translations> = {
       footerRequestHint: 'Missing a mouse? →',
     },
     mouseFinder: {
-      kicker: 'MOUSE FINDER & REAL-SCALE COMPARE',
-      title: 'Find the Right Mouse',
+      kicker: 'MOUSE FINDER',
+      title: 'MOUSE FINDER — Find the Right Mouse',
       subtitle:
-        'Answer quick questions to pinpoint top-performing models across the entire catalog, then overlay silhouettes at true 1 mm = 3.2 px scale.',
+        'Answer 12 quick questions to pinpoint top-performing models across the entire catalog, then overlay silhouettes at true 1 mm = 3.2 px scale.',
       backToDevices: 'Back to Supported Devices',
       backToHome: 'Back to Home',
       loadingText: 'Loading supported mouse catalog...',
