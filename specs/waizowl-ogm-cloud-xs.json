@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "waizowl-ogm-cloud-xs",
+  "brand": "Waizowl",
+  "displayName": "Waizowl OGM Cloud XS",
+  "shortDisplayName": "OGM Cloud XS",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/waizowl-ogm-cloud-xs-typo.webp",
+  "vendorId": "0x1915",
+  "sensor": "PixArt PAW3950 (Hawkeye V1)",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "RAESHA Optical (90M)",
+  "sideSwitch": "Kailh Blue Shell Green Dot",
+  "encoder": "TTC Silver",
+  "weightGrams": 45,
+  "weightLabel": "45g",
+  "dimensionsMm": {
+    "length": 117.0,
+    "width": 64.0,
+    "height": 36.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Small",
+  "shellMaterial": "Plastic",
+  "coating": "Feather 3.0",
+  "feet": "Pure PTFE (3-Type Included)",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [
+    "OGM 05",
+    "OGM Cloud XS BT"
+  ],
+  "includedDongle": "8K 2.4GHz Dongle",
+  "cable": "Braided USB-C",
+  "releaseYear": 2025,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 140,
+  "communityMaxHours1000Hz": 78,
+  "maxHoursAt100Pct": 140,
+  "hoursByHz": {
+    "125": 140.0,
+    "250": 120.0,
+    "500": 100.0,
+    "1000": 78.0,
+    "2000": 38.0,
+    "4000": 19.0,
+    "8000": 16.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 30000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "5min",
+    "10min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "Official Waizowl Spec & OwlNest WebHID (owlnest.waizowl.com)",
+  "notes": "45g compact symmetrical 8K wireless mouse (WGM837, PAW3950 Hawkeye V1, RAESHA Optical, UP 0xFF0A, DeviceID f6070000).",
+  "supportLevel": "full_hid",
+  "protocol": "waizowl",
+  "usbPids": {
+    "wired": [
+      "0x07A3"
+    ],
+    "wireless": [
+      "0x0728"
+    ]
+  },
+  "usbProductNameHints": [
+    "WAIZOWL Cloud XS",
+    "Cloud XS",
+    "OGM Cloud XS"
+  ]
+}

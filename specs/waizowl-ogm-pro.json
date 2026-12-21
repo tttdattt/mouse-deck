@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "waizowl-ogm-pro",
+  "brand": "Waizowl",
+  "displayName": "Waizowl OGM Pro",
+  "shortDisplayName": "OGM Pro",
+  "wirelessReceiverLabel": "4K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/waizowl-ogm-pro-panda.webp",
+  "vendorId": "0x1915",
+  "sensor": "PixArt PAW3395",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "TTC Dustproof Gold (80M)",
+  "sideSwitch": "Kailh Red Plunger",
+  "encoder": "TTC Gold (13mm)",
+  "weightGrams": 68,
+  "weightLabel": "68g",
+  "dimensionsMm": {
+    "length": 121.0,
+    "width": 66.0,
+    "height": 40.0
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Medium",
+  "shellMaterial": "Plastic",
+  "coating": "Feather-like Matte",
+  "feet": "Pure PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [
+    "OGM Pro BT"
+  ],
+  "includedDongle": "1K Dongle (4K Sold Separately)",
+  "cable": "Braided USB-C",
+  "releaseYear": 2023,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 70,
+  "communityMaxHours1000Hz": 70,
+  "maxHoursAt100Pct": 70,
+  "hoursByHz": {
+    "125": 90.0,
+    "250": 82.0,
+    "500": 75.0,
+    "1000": 70.0,
+    "2000": 40.0,
+    "4000": 24.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 4000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 100,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 1,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "5min",
+    "10min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "Official Waizowl Spec, OwlNest WebHID & TechPowerUp",
+  "notes": "68g first-gen ergonomic PAW3395 mouse (GM825, UP 0xFF0A, Wired 0x0726, 1K 0x0727 / 4K 0x0728, DeviceID b0070000). Includes Ice Feather edition.",
+  "supportLevel": "full_hid",
+  "protocol": "waizowl",
+  "usbPids": {
+    "wired": [
+      "0x0726"
+    ],
+    "wireless": [
+      "0x0727",
+      "0x0728"
+    ]
+  },
+  "usbProductNameHints": [
+    "WAIZOWL OGM PRO",
+    "OGM PRO",
+    "OGM Pro"
+  ]
+}

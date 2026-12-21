@@ -128,6 +128,18 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     wordmarkScale: 1.08,
     fullScale: 1.25,
   },
+  wallhack: {
+    full: '/brand-logos/wallhack.svg',
+    wordmark: '/brand-logos/wallhack-wordmark.svg',
+    wordmarkScale: 1.05,
+    fullScale: 1.2,
+  },
+  waizowl: {
+    full: '/brand-logos/waizowl.webp',
+    wordmark: '/brand-logos/waizowl-wordmark.webp',
+    wordmarkScale: 1.1,
+    fullScale: 1.15,
+  },
 };
 
 export function toBrandSlug(brand: string | null | undefined): string {

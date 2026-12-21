@@ -319,6 +319,8 @@ fn is_direct_spec_protocol(proto: &str) -> bool {
             | "ajazz"
             | "scyrox_gen2"
             | "steelseries"
+            | "waizowl"
+            | "wallhack"
             | "driverless"
     )
 }
@@ -1499,6 +1501,81 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
                     (false, if spec.is_wired_only() { 0 } else { 80 }, false)
                 }
             }
+            "wallhack" => {
+                if let Ok(client) =
+                    crate::wallhack_protocol::WallhackHidClient::connect_for_kind(k, Some(mode))
+                {
+                    if let Some(settings) = client.read_settings() {
+                        if let Some(dpi) = settings.dpi {
+                            if let Some(st) = p1.stages.get_mut(p1.active_stage_index) {
+                                st.x = dpi;
+                                st.y = dpi;
+                            }
+                        }
+                        if let Some(hz) = settings.polling_hz {
+                            p1.performance.polling_rate_wireless = hz;
+                        }
+                        if let Some(lod_str) = settings.lod {
+                            p1.performance.lod = lod_str.to_string();
+                        }
+                        if let Some(ms) = settings.motion_sync {
+                            p1.performance.motion_sync = ms;
+                        }
+                        if let Some(asnap) = settings.angle_snap {
+                            p1.performance.angle_snap = asnap;
+                        }
+                        if let Some(rc) = settings.ripple_control {
+                            p1.performance.ripple_control = rc;
+                        }
+                        if let Some(deg) = settings.sensor_angle_deg {
+                            p1.performance.angle_tune_deg = deg;
+                        }
+                        if let Some(hm) = settings.hyper_mode {
+                            p1.performance.hyper_mode = hm;
+                        }
+                    }
+                    if let Some(bat) = client.read_battery() {
+                        (false, bat.mouse_percent, true)
+                    } else {
+                        (false, 80, true)
+                    }
+                } else {
+                    (false, 80, false)
+                }
+            }
+            "waizowl" => {
+                if let Ok(client) =
+                    crate::waizowl_protocol::WaizowlHidClient::connect_for_kind(k, Some(mode))
+                {
+                    if let Ok(sensor) = client.read_sensor() {
+                        for (i, &(x, y)) in sensor.dpi_stages.iter().enumerate() {
+                            if let Some(st) = p1.stages.get_mut(i) {
+                                if x >= 50 {
+                                    st.x = x;
+                                    st.y = if y >= 50 { y } else { x };
+                                }
+                            }
+                        }
+                        p1.active_stage_index =
+                            (sensor.active_dpi_index as usize).min(p1.stages.len().saturating_sub(1));
+                        p1.performance.polling_rate_wireless = sensor.polling_hz;
+                        p1.performance.lod = format!("{}mm", sensor.lod_mm);
+                        p1.performance.motion_sync = sensor.motion_sync;
+                        p1.performance.angle_snap = sensor.angle_snap;
+                        p1.performance.ripple_control = sensor.ripple_control;
+                        p1.performance.angle_tune_deg = sensor.angle_tune;
+                        p1.performance.hyper_mode = sensor.full_speed;
+                        p1.performance.debounce_ms = sensor.debounce_ms;
+                    }
+                    if let Ok((pct, chg)) = client.read_battery() {
+                        (chg, pct, true)
+                    } else {
+                        (false, 80, true)
+                    }
+                } else {
+                    (false, 80, false)
+                }
+            }
             "endgame_gear" => {
                 if let Ok(client) = crate::egg_protocol::EggHidClient::open_for_device_kind(k, Some(mode)) {
                     if let Some(dpi) = client.get_dpi() {
@@ -1981,6 +2058,16 @@ pub async fn get_telemetry(
                             .map(|(c, p, _, _)| (c, p, true))
                             .unwrap_or((false, if spec.is_wired_only() { 0 } else { 80 }, false))
                     }
+                    "wallhack" => {
+                        crate::wallhack_protocol::WallhackHidClient::probe_battery_for_kind(k)
+                            .map(|(c, p, _, _)| (c, p, true))
+                            .unwrap_or((false, 80, false))
+                    }
+                    "waizowl" => {
+                        crate::waizowl_protocol::WaizowlHidClient::probe_battery_for_kind(k)
+                            .map(|(c, p, _, _)| (c, p, true))
+                            .unwrap_or((false, 80, false))
+                    }
                     _ => (false, 0, false),
                 }
             };
@@ -2338,6 +2425,46 @@ pub async fn sync_profile_to_device(
                     let _ = client.set_sleep_timer_ms((sleep_secs as u32).saturating_mul(1000));
                 }
                 let _ = client.save_to_flash();
+            }
+            "wallhack" => {
+                let client =
+                    crate::wallhack_protocol::WallhackHidClient::connect_for_kind(device_kind, None)?;
+                let _ = client.set_dpi(dx);
+                let _ = client.set_polling_rate(hz);
+                if let Some(lod) = lod_mm {
+                    let _ = client.set_lod_mm(lod);
+                }
+                let _ = client.set_motion_sync(profile.performance.motion_sync);
+                let _ = client.set_angle_snap(profile.performance.angle_snap);
+                let _ = client.set_ripple_control(profile.performance.ripple_control);
+                let _ = client.set_sensor_angle(profile.performance.angle_tune_deg);
+                let _ = client.set_hyper_mode(profile.performance.hyper_mode);
+                let _ = client.set_sleep_secs(sleep_secs);
+            }
+            "waizowl" => {
+                let client =
+                    crate::waizowl_protocol::WaizowlHidClient::connect_for_kind(device_kind, None)?;
+                let mut dpi_stages = [(dx, dy); 5];
+                for (i, st) in profile.stages.iter().take(5).enumerate() {
+                    dpi_stages[i] = (st.x, st.y);
+                }
+                let enabled_mask = ((1u8 << profile.stages.len().clamp(1, 5)) - 1).max(1);
+                let snap = crate::waizowl_protocol::WaizowlSensorSnapshot {
+                    dpi_stages,
+                    active_dpi_index: profile.active_stage_index.min(4) as u8,
+                    dpi_enabled_mask: enabled_mask,
+                    lod_mm: if lod_mm.unwrap_or(1.0) >= 1.5 { 2 } else { 1 },
+                    angle_tune: profile.performance.angle_tune_deg,
+                    motion_sync: profile.performance.motion_sync,
+                    ripple_control: profile.performance.ripple_control,
+                    angle_snap: profile.performance.angle_snap,
+                    full_speed: profile.performance.hyper_mode,
+                    max_speed_20k: profile.performance.hyper_mode,
+                    sleep_minutes: ((sleep_secs / 60).max(1)) as u16,
+                    debounce_ms: profile.performance.debounce_ms,
+                    polling_hz: hz,
+                };
+                let _ = client.write_sensor(&snap);
             }
             _ => {}
         }

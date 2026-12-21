@@ -837,6 +837,15 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "steelseries-rival-700",
     "steelseries-rival-300",
     "steelseries-rival-100",
+    "wallhack-m-001",
+    "waizowl-triaina",
+    "waizowl-cloud-ultra",
+    "waizowl-ogm-cloud-xs",
+    "waizowl-ogm-cloud-3950",
+    "waizowl-ogm-pro-v2",
+    "waizowl-ogm-cloud",
+    "waizowl-ogm-pro",
+    "waizowl-ogm-one",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -1466,6 +1475,15 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "steelseries-rival-700" => include_str!("../../specs/steelseries-rival-700.json"),
         "steelseries-rival-300" => include_str!("../../specs/steelseries-rival-300.json"),
         "steelseries-rival-100" => include_str!("../../specs/steelseries-rival-100.json"),
+        "wallhack-m-001" => include_str!("../../specs/wallhack-m-001.json"),
+        "waizowl-triaina" => include_str!("../../specs/waizowl-triaina.json"),
+        "waizowl-cloud-ultra" => include_str!("../../specs/waizowl-cloud-ultra.json"),
+        "waizowl-ogm-cloud-xs" => include_str!("../../specs/waizowl-ogm-cloud-xs.json"),
+        "waizowl-ogm-cloud-3950" => include_str!("../../specs/waizowl-ogm-cloud-3950.json"),
+        "waizowl-ogm-pro-v2" => include_str!("../../specs/waizowl-ogm-pro-v2.json"),
+        "waizowl-ogm-cloud" => include_str!("../../specs/waizowl-ogm-cloud.json"),
+        "waizowl-ogm-pro" => include_str!("../../specs/waizowl-ogm-pro.json"),
+        "waizowl-ogm-one" => include_str!("../../specs/waizowl-ogm-one.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -2094,7 +2112,7 @@ mod tests {
         assert_eq!(razer_basilisk_v4.brand_name(), "Razer");
         assert!(razer_basilisk_v4.supports_bluetooth);
         assert!(razer_basilisk_v4.matches_bluetooth_device_name("Basilisk V4 Pro"));
-        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 522);
+        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 531);
 
         let pulsar_xlite_wired = builtin_spec("pulsar-xlite-wired-2021");
         assert_eq!(pulsar_xlite_wired.brand_name(), "Pulsar");
@@ -2418,6 +2436,8 @@ mod tests {
                         | "ajazz"
                         | "scyrox_gen2"
                         | "steelseries"
+                        | "waizowl"
+                        | "wallhack"
                         | "driverless"
                 ),
                 "{kind} has unknown protocol: {}",
@@ -2440,7 +2460,26 @@ mod tests {
 
         assert_eq!(full_hid_count + detect_only_count, ALL_SUPPORTED_DEVICE_KINDS.len());
         assert_eq!(detect_only_count, 84, "expected exactly 84 pure-driverless models, got {detect_only_count}");
-        assert_eq!(full_hid_count, 438, "expected exactly 438 full_hid models, got {full_hid_count}");
+        assert_eq!(full_hid_count, 447, "expected exactly 447 full_hid models, got {full_hid_count}");
+
+        // Waizowl VID/PID resolution tests (OwlNest 0x1915, UWB 0x1FC9, OGM One x11 0x1D57)
+        assert_eq!(find_spec_for_usb_device(0x1915, 0x3302, Some("WAIZOWL TRIAINA")), Some(("waizowl-triaina", true)));
+        assert_eq!(find_spec_for_usb_device(0x1915, 0x3301, Some("WAIZOWL TRIAINA")), Some(("waizowl-triaina", false)));
+        assert_eq!(find_spec_for_usb_device(0x1FC9, 0x00A4, Some("Waizowl Cloud Ultra")), Some(("waizowl-cloud-ultra", true)));
+        assert_eq!(find_spec_for_usb_device(0x1915, 0x07A0, Some("WAIZOWL OGM PRO V2")), Some(("waizowl-ogm-pro-v2", true)));
+        assert_eq!(find_spec_for_usb_device(0x1915, 0x07A2, Some("WAIZOWL OGM PRO V2")), Some(("waizowl-ogm-pro-v2", true)));
+        assert_eq!(find_spec_for_usb_device(0x1D57, 0xFA60, Some("WAIZOWL OGM ONE")), Some(("waizowl-ogm-one", true)));
+
+        // WALLHACK VID 0x3879 resolution tests (must match M-001 0x1110 wireless-only and NOT K-001 0x0806)
+        assert_eq!(find_spec_for_usb_device(0x3879, 0x1110, Some("WALLHACK M-001")), Some(("wallhack-m-001", false)));
+        assert_eq!(find_spec_for_usb_device(0x3879, 0x0806, Some("WALLHACK K-001")), None);
+        let wh = builtin_spec("wallhack-m-001");
+        assert_eq!(wh.brand_name(), "WALLHACK");
+        assert!(wh.wireless_only);
+        assert!(wh.hot_swap_battery);
+        assert!(wh.has_charging_dock);
+        assert!(!wh.is_wired_only());
+        assert_eq!(wh.battery_capacity_mah, 250);
 
         // SteelSeries VID 0x1038 resolution tests (must NOT match Acer Predator 0x1714 or Arctis 0x2206)
         assert_eq!(find_spec_for_usb_device(0x1038, 0x1892, Some("Aerox 3 Wireless Gen 2")), Some(("steelseries-aerox-3-wireless-gen-2", true)));

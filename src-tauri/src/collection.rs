@@ -765,6 +765,12 @@ pub fn probe_background_battery(device_kind: &str) -> Option<(bool, u8, Connecti
         "steelseries" => {
             crate::steelseries_protocol::SteelSeriesHidClient::probe_battery_for_kind(device_kind)
         }
+        "wallhack" => {
+            crate::wallhack_protocol::WallhackHidClient::probe_battery_for_kind(device_kind)
+        }
+        "waizowl" => {
+            crate::waizowl_protocol::WaizowlHidClient::probe_battery_for_kind(device_kind)
+        }
         "ajazz" => crate::ajazz_protocol::AjazzHidClient::connect_for_kind(device_kind, None)
             .ok()
             .and_then(|c| {

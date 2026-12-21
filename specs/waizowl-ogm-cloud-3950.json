@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "waizowl-ogm-cloud-3950",
+  "brand": "Waizowl",
+  "displayName": "Waizowl OGM Cloud 3950",
+  "shortDisplayName": "OGM Cloud 3950",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/waizowl-ogm-cloud-3950-black.webp",
+  "vendorId": "0x1915",
+  "sensor": "PixArt PAW3950 (Hawkeye V1)",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Huano Transparent Pink Dot (80M) / Green Shell White Dot (100M)",
+  "sideSwitch": null,
+  "encoder": "TTC Silver",
+  "weightGrams": 55,
+  "weightLabel": "55g",
+  "dimensionsMm": {
+    "length": 126.0,
+    "width": 68.0,
+    "height": 38.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Large",
+  "shellMaterial": "Plastic",
+  "coating": "Feather 3.0",
+  "feet": "Pure PTFE (3-Type Included)",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [
+    "OGM 05",
+    "OGM Cloud BT"
+  ],
+  "includedDongle": "8K 2.4GHz Dongle",
+  "cable": "Braided USB-C",
+  "releaseYear": 2024,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 130,
+  "communityMaxHours1000Hz": 85,
+  "maxHoursAt100Pct": 130,
+  "hoursByHz": {
+    "125": 130.0,
+    "250": 115.0,
+    "500": 100.0,
+    "1000": 85.0,
+    "2000": 44.0,
+    "4000": 24.0,
+    "8000": 16.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 30000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "5min",
+    "10min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "Official Waizowl Spec & OwlNest WebHID (owlnest.waizowl.com)",
+  "notes": "55g Sensei-inspired symmetrical 8K wireless mouse (WGM832, PAW3950 Hawkeye V1, UP 0xFF0A, DeviceID f4070000).",
+  "supportLevel": "full_hid",
+  "protocol": "waizowl",
+  "usbPids": {
+    "wired": [
+      "0x07A1"
+    ],
+    "wireless": [
+      "0x0728"
+    ]
+  },
+  "usbProductNameHints": [
+    "WAIZOWL Cloud 3950",
+    "Cloud 3950",
+    "OGM Cloud 3950"
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "waizowl-ogm-one",
+  "brand": "Waizowl",
+  "displayName": "Waizowl OGM One",
+  "shortDisplayName": "OGM One",
+  "wirelessReceiverLabel": "2.4GHz RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/waizowl-ogm-one-black.webp",
+  "vendorId": "0x1D57",
+  "sensor": "PixArt PMW3325",
+  "mcu": "Beken",
+  "maxIps": 100,
+  "maxAccelG": 20,
+  "mainSwitch": null,
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 75,
+  "weightLabel": "75g",
+  "dimensionsMm": {
+    "length": 121.0,
+    "width": 66.0,
+    "height": 40.0
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Medium",
+  "shellMaterial": "Plastic",
+  "coating": "Matte",
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "1K 2.4GHz Dongle",
+  "cable": "USB-C",
+  "releaseYear": 2023,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 60,
+  "communityMaxHours1000Hz": 60,
+  "maxHoursAt100Pct": 60,
+  "hoursByHz": {
+    "125": 65.0,
+    "250": 63.0,
+    "500": 62.0,
+    "1000": 60.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 200,
+  "maxDpi": 10000,
+  "dpiStep": 100,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": false,
+  "lodOptions": [],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 4,
+  "debounceMaxMs": 50,
+  "debounceStepMs": 2,
+  "sleepTimeOptions": [
+    "1min",
+    "5min",
+    "10min",
+    "30min"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": false,
+  "supportsMotionSync": false,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Disable"
+  ],
+  "supportsOnboardMacros": false,
+  "onboardMacroSlots": 0,
+  "profileCount": 3,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "Official Waizowl OGM One Driver (OGM_one_driver.zip, VID 0x1D57 PID 0xFA60/0xFA61)",
+  "notes": "75g entry-level ergonomic PMW3325 RGB wireless mouse. Reuses x11_protocol (VID 0x1D57, Wired 0xFA60, 2.4GHz Dongle 0xFA61) disambiguated by product name.",
+  "supportLevel": "full_hid",
+  "protocol": "x11",
+  "usbPids": {
+    "wired": [
+      "0xFA60"
+    ],
+    "wireless": [
+      "0xFA61"
+    ]
+  },
+  "usbProductNameHints": [
+    "WAIZOWL OGM ONE",
+    "WAIZOWL OGM One",
+    "WAIZOWL"
+  ]
+}

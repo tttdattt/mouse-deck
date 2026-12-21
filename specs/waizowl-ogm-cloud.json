@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "waizowl-ogm-cloud",
+  "brand": "Waizowl",
+  "displayName": "Waizowl OGM Cloud",
+  "shortDisplayName": "OGM Cloud",
+  "wirelessReceiverLabel": "4K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/waizowl-ogm-cloud-red.webp",
+  "vendorId": "0x1915",
+  "sensor": "PixArt PAW3395",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "Huano Blue Transparent Shell Pink Dot",
+  "sideSwitch": "Huano Black Shell White Dot",
+  "encoder": "F-Switch (11mm)",
+  "weightGrams": 55,
+  "weightLabel": "55g",
+  "dimensionsMm": {
+    "length": 126.0,
+    "width": 68.0,
+    "height": 38.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Large",
+  "shellMaterial": "Plastic",
+  "coating": "Matte",
+  "feet": "Pure PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [
+    "OGM 05",
+    "OGM Cloud BT"
+  ],
+  "includedDongle": "1K Dongle (4K Sold Separately)",
+  "cable": "Braided USB-C",
+  "releaseYear": 2024,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 130,
+  "communityMaxHours1000Hz": 87,
+  "maxHoursAt100Pct": 130,
+  "hoursByHz": {
+    "125": 160.0,
+    "250": 145.0,
+    "500": 135.0,
+    "1000": 130.0,
+    "2000": 68.0,
+    "4000": 45.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 4000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "5min",
+    "10min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "Official Waizowl Spec, OwlNest WebHID & TechPowerUp",
+  "notes": "55g original PAW3395 Sensei-inspired symmetrical mouse (WGM832, UP 0xFF0A, Wired 0x072C, 1K 0x0727 / 4K 0x0728, DeviceID f2070000).",
+  "supportLevel": "full_hid",
+  "protocol": "waizowl",
+  "usbPids": {
+    "wired": [
+      "0x072C"
+    ],
+    "wireless": [
+      "0x0727",
+      "0x0728"
+    ]
+  },
+  "usbProductNameHints": [
+    "WAIZOWL OGM Cloud",
+    "OGM Cloud"
+  ]
+}

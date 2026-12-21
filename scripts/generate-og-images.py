@@ -44,6 +44,8 @@ BRANDS = [
     ('ajazz', 'ajazz.webp'),
     ('scyrox', 'scyrox.webp'),
     ('steelseries', 'steelseries.svg'),
+    ('wallhack', 'wallhack.svg'),
+    ('waizowl', 'waizowl.webp'),
 ]
 
 

@@ -19017,5 +19017,481 @@
         "imageUrl": "/mouse-images/steelseries-rival-100-proton-yellow.webp"
       }
     ]
+  },
+  "wallhack-m-001": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "slate",
+            "label": "Slate",
+            "colorHex": "#2C2E33",
+            "imageUrl": "/mouse-images/wallhack-m-001-slate.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "slate",
+        "label": "Slate",
+        "colorHex": "#2C2E33",
+        "imageUrl": "/mouse-images/wallhack-m-001-slate.webp"
+      }
+    ]
+  },
+  "waizowl-triaina": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "abyss",
+            "label": "Abyss",
+            "colorHex": "#1A1A1D",
+            "imageUrl": "/mouse-images/waizowl-triaina-abyss.webp"
+          },
+          {
+            "id": "riptide",
+            "label": "Riptide",
+            "colorHex": "#ECEEF2",
+            "imageUrl": "/mouse-images/waizowl-triaina-riptide.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "abyss",
+        "label": "Abyss",
+        "colorHex": "#1A1A1D",
+        "imageUrl": "/mouse-images/waizowl-triaina-abyss.webp"
+      },
+      {
+        "id": "riptide",
+        "label": "Riptide",
+        "colorHex": "#ECEEF2",
+        "imageUrl": "/mouse-images/waizowl-triaina-riptide.webp"
+      }
+    ]
+  },
+  "waizowl-cloud-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "nebula",
+            "label": "Nebula",
+            "colorHex": "#6D4AFF",
+            "imageUrl": "/mouse-images/waizowl-cloud-ultra-nebula.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "nebula",
+        "label": "Nebula",
+        "colorHex": "#6D4AFF",
+        "imageUrl": "/mouse-images/waizowl-cloud-ultra-nebula.webp"
+      }
+    ]
+  },
+  "waizowl-ogm-cloud-xs": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "typo",
+            "label": "Typo",
+            "colorHex": "#1E1E22",
+            "imageUrl": "/mouse-images/waizowl-ogm-cloud-xs-typo.webp"
+          },
+          {
+            "id": "cardinal",
+            "label": "Cardinal",
+            "colorHex": "#C61F26",
+            "imageUrl": "/mouse-images/waizowl-ogm-cloud-xs-cardinal.webp"
+          },
+          {
+            "id": "flamingo",
+            "label": "Flamingo",
+            "colorHex": "#F37FA4",
+            "imageUrl": "/mouse-images/waizowl-ogm-cloud-xs-flamingo.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "typo",
+        "label": "Typo",
+        "colorHex": "#1E1E22",
+        "imageUrl": "/mouse-images/waizowl-ogm-cloud-xs-typo.webp"
+      },
+      {
+        "id": "cardinal",
+        "label": "Cardinal",
+        "colorHex": "#C61F26",
+        "imageUrl": "/mouse-images/waizowl-ogm-cloud-xs-cardinal.webp"
+      },
+      {
+        "id": "flamingo",
+        "label": "Flamingo",
+        "colorHex": "#F37FA4",
+        "imageUrl": "/mouse-images/waizowl-ogm-cloud-xs-flamingo.webp"
+      }
+    ]
+  },
+  "waizowl-ogm-cloud-3950": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181B",
+            "imageUrl": "/mouse-images/waizowl-ogm-cloud-3950-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "crimson-lion",
+        "label": "Crimson Lion",
+        "officialName": "Waizowl OGM Cloud 3950 Crimson Lion",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "crimson-lion",
+            "label": "Crimson Lion",
+            "colorHex": "#C81D25",
+            "imageUrl": "/mouse-images/waizowl-ogm-cloud-3950-crimson-lion.webp",
+            "officialName": "Waizowl OGM Cloud 3950 Crimson Lion"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#18181B",
+        "imageUrl": "/mouse-images/waizowl-ogm-cloud-3950-black.webp"
+      },
+      {
+        "id": "crimson-lion",
+        "label": "Crimson Lion",
+        "colorHex": "#C81D25",
+        "imageUrl": "/mouse-images/waizowl-ogm-cloud-3950-crimson-lion.webp"
+      }
+    ]
+  },
+  "waizowl-ogm-pro-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "typo-black",
+            "label": "Typo Black",
+            "colorHex": "#22211E",
+            "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-typo-black.webp"
+          },
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#18181B",
+            "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-black.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#C9242B",
+            "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-red.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#F280A8",
+            "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-pink.webp"
+          },
+          {
+            "id": "skye-fade",
+            "label": "Skye Fade",
+            "colorHex": "#7FC8D9",
+            "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-skye-fade.webp"
+          },
+          {
+            "id": "purple-fade",
+            "label": "Purple Fade",
+            "colorHex": "#B566D6",
+            "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-purple-fade.webp"
+          },
+          {
+            "id": "kanagawa-wave",
+            "label": "Kanagawa Wave",
+            "colorHex": "#28658A",
+            "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-kanagawa-wave.webp"
+          }
+        ]
+      },
+      {
+        "id": "zeus",
+        "label": "Zeus Limited Edition",
+        "officialName": "Waizowl OGM Pro V2 Zeus Limited Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "zeus",
+            "label": "Zeus",
+            "colorHex": "#E8D59E",
+            "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-zeus.webp",
+            "officialName": "Waizowl OGM Pro V2 Zeus Limited Edition"
+          }
+        ]
+      },
+      {
+        "id": "hades",
+        "label": "Hades Limited Edition",
+        "officialName": "Waizowl OGM Pro V2 Hades Limited Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "hades",
+            "label": "Hades",
+            "colorHex": "#26262C",
+            "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-hades.webp",
+            "officialName": "Waizowl OGM Pro V2 Hades Limited Edition"
+          }
+        ]
+      },
+      {
+        "id": "poseidon",
+        "label": "Poseidon Limited Edition",
+        "officialName": "Waizowl OGM Pro V2 Poseidon Limited Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "poseidon",
+            "label": "Poseidon",
+            "colorHex": "#D9E8F2",
+            "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-poseidon.webp",
+            "officialName": "Waizowl OGM Pro V2 Poseidon Limited Edition"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "typo-black",
+        "label": "Typo Black",
+        "colorHex": "#22211E",
+        "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-typo-black.webp"
+      },
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#18181B",
+        "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-black.webp"
+      },
+      {
+        "id": "red",
+        "label": "Red",
+        "colorHex": "#C9242B",
+        "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-red.webp"
+      },
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#F280A8",
+        "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-pink.webp"
+      },
+      {
+        "id": "skye-fade",
+        "label": "Skye Fade",
+        "colorHex": "#7FC8D9",
+        "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-skye-fade.webp"
+      },
+      {
+        "id": "purple-fade",
+        "label": "Purple Fade",
+        "colorHex": "#B566D6",
+        "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-purple-fade.webp"
+      },
+      {
+        "id": "kanagawa-wave",
+        "label": "Kanagawa Wave",
+        "colorHex": "#28658A",
+        "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-kanagawa-wave.webp"
+      },
+      {
+        "id": "zeus",
+        "label": "Zeus Limited Edition",
+        "colorHex": "#E8D59E",
+        "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-zeus.webp"
+      },
+      {
+        "id": "hades",
+        "label": "Hades Limited Edition",
+        "colorHex": "#26262C",
+        "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-hades.webp"
+      },
+      {
+        "id": "poseidon",
+        "label": "Poseidon Limited Edition",
+        "colorHex": "#D9E8F2",
+        "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-poseidon.webp"
+      }
+    ]
+  },
+  "waizowl-ogm-cloud": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#C62026",
+            "imageUrl": "/mouse-images/waizowl-ogm-cloud-red.webp"
+          },
+          {
+            "id": "jett",
+            "label": "Jett",
+            "colorHex": "#F3F4F6",
+            "imageUrl": "/mouse-images/waizowl-ogm-cloud-jett.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "red",
+        "label": "Red",
+        "colorHex": "#C62026",
+        "imageUrl": "/mouse-images/waizowl-ogm-cloud-red.webp"
+      },
+      {
+        "id": "jett",
+        "label": "Jett",
+        "colorHex": "#F3F4F6",
+        "imageUrl": "/mouse-images/waizowl-ogm-cloud-jett.webp"
+      }
+    ]
+  },
+  "waizowl-ogm-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "panda",
+            "label": "Panda",
+            "colorHex": "#EFEFF2",
+            "imageUrl": "/mouse-images/waizowl-ogm-pro-panda.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#C62026",
+            "imageUrl": "/mouse-images/waizowl-ogm-pro-red.webp"
+          }
+        ]
+      },
+      {
+        "id": "ice-feather",
+        "label": "Ice Feather",
+        "officialName": "Waizowl OGM Pro Ice Feather",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "ice-feather",
+            "label": "Ice Feather",
+            "colorHex": "#286D67",
+            "imageUrl": "/mouse-images/waizowl-ogm-pro-ice-feather.webp",
+            "officialName": "Waizowl OGM Pro Ice Feather"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "panda",
+        "label": "Panda",
+        "colorHex": "#EFEFF2",
+        "imageUrl": "/mouse-images/waizowl-ogm-pro-panda.webp"
+      },
+      {
+        "id": "red",
+        "label": "Red",
+        "colorHex": "#C62026",
+        "imageUrl": "/mouse-images/waizowl-ogm-pro-red.webp"
+      },
+      {
+        "id": "ice-feather",
+        "label": "Ice Feather",
+        "colorHex": "#286D67",
+        "imageUrl": "/mouse-images/waizowl-ogm-pro-ice-feather.webp"
+      }
+    ]
+  },
+  "waizowl-ogm-one": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/waizowl-ogm-one-black.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/waizowl-ogm-one-black.webp"
+      }
+    ]
   }
 }

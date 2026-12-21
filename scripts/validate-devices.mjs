@@ -83,6 +83,8 @@ const ALLOWED_PROTOCOLS = new Set([
   'ajazz',
   'scyrox_gen2',
   'steelseries',
+  'waizowl',
+  'wallhack',
   'driverless',
 ]);
 let fullHidCount = 0;

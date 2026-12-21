@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "waizowl-ogm-pro-v2",
+  "brand": "Waizowl",
+  "displayName": "Waizowl OGM Pro V2",
+  "shortDisplayName": "OGM Pro V2",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/waizowl-ogm-pro-v2-typo-black.webp",
+  "vendorId": "0x1915",
+  "sensor": "PixArt PAW3950",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Huano Blue Shell Pink Dot / RAESHA Optical / Omron Optical",
+  "sideSwitch": "Kailh Blue Bottom Green Dot",
+  "encoder": "TTC Silver",
+  "weightGrams": 49,
+  "weightLabel": "49g",
+  "dimensionsMm": {
+    "length": 120.0,
+    "width": 66.0,
+    "height": 40.0
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Medium",
+  "shellMaterial": "Plastic",
+  "coating": "Feather 3.0",
+  "feet": "Pure PTFE (0.8mm, 3-Type Included)",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [
+    "OGM V2 BT",
+    "OGM Pro V2 BT"
+  ],
+  "includedDongle": "8K 2.4GHz Dongle",
+  "cable": "Braided USB-C",
+  "releaseYear": 2024,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 130,
+  "communityMaxHours1000Hz": 80,
+  "maxHoursAt100Pct": 130,
+  "hoursByHz": {
+    "125": 135.0,
+    "250": 115.0,
+    "500": 98.0,
+    "1000": 80.0,
+    "2000": 45.0,
+    "4000": 25.0,
+    "8000": 16.0
+  },
+  "typicalFullChargeMinutes": 150,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 30000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "5min",
+    "10min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "Official Waizowl Spec & OwlNest WebHID (owlnest.waizowl.com)",
+  "notes": "49g ergonomic 8K wireless mouse (WGM833, PAW3950, Mech PID 0x07A0 / DeviceID f3070000, Optical PID 0x07A2 / DeviceID f5070000, UP 0xFF0A). Includes Zeus, Hades & Poseidon Limited Editions.",
+  "supportLevel": "full_hid",
+  "protocol": "waizowl",
+  "usbPids": {
+    "wired": [
+      "0x07A0",
+      "0x07A2"
+    ],
+    "wireless": [
+      "0x0728"
+    ]
+  },
+  "usbProductNameHints": [
+    "WAIZOWL OGM PRO V2",
+    "OGM PRO V2",
+    "OGM Pro V2"
+  ]
+}

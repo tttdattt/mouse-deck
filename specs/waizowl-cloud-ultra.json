@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "waizowl-cloud-ultra",
+  "brand": "Waizowl",
+  "displayName": "Waizowl Cloud Ultra",
+  "shortDisplayName": "Cloud Ultra",
+  "wirelessReceiverLabel": "8K UWB RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/waizowl-cloud-ultra-nebula.webp",
+  "vendorId": "0x1FC9",
+  "sensor": "PixArt PAW3950",
+  "mcu": "Nordic nRF54LM20 + SPARK SR1120 (UWB)",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "3rd Gen Optical",
+  "sideSwitch": null,
+  "encoder": "TTC Silver",
+  "weightGrams": 60,
+  "weightLabel": "60g",
+  "dimensionsMm": {
+    "length": 126.0,
+    "width": 68.0,
+    "height": 38.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Large",
+  "shellMaterial": null,
+  "coating": "Matte",
+  "feet": "Pure PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K UWB Receiver",
+  "cable": "Braided USB-C",
+  "releaseYear": 2025,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 80,
+  "communityMaxHours1000Hz": 80,
+  "maxHoursAt100Pct": 80,
+  "hoursByHz": {
+    "1000": 80.0,
+    "2000": 48.0,
+    "4000": 28.0,
+    "8000": 18.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 30000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": true,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "3min",
+    "5min",
+    "10min",
+    "20min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "Official Waizowl UWB WebHID (uwb.waizowl.com) & MaxGaming",
+  "notes": "60g SPARK Microsystems Ultra-Wideband (UWB) 8K wireless gaming mouse (VID 0x1FC9, Feature Report ID 2, 63B).",
+  "supportLevel": "full_hid",
+  "protocol": "waizowl",
+  "usbPids": {
+    "wired": [
+      "0x00A4",
+      "0x00A5",
+      "0x00A7"
+    ],
+    "wireless": [
+      "0x00A4",
+      "0x00A5",
+      "0x00A7"
+    ]
+  },
+  "usbProductNameHints": [
+    "Waizowl Cloud Ultra",
+    "Cloud Ultra"
+  ]
+}

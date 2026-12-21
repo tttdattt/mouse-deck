@@ -612,6 +612,8 @@ const KNOWN_OG_BRAND_SLUGS = new Set([
   'ajazz',
   'scyrox',
   'steelseries',
+  'wallhack',
+  'waizowl',
 ]);
 
 const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
@@ -635,6 +637,8 @@ const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
   ajazz: 'AJAZZ',
   scyrox: 'Scyrox',
   steelseries: 'SteelSeries',
+  wallhack: 'WALLHACK',
+  waizowl: 'Waizowl',
 };
 
 function toBrandSlugWorker(brand: string | null | undefined): string {
