@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
+import { DISCORD_INVITE_URL } from '../constants/links';
 import { BrandLockup } from './BrandLockup';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
 import {
@@ -2595,6 +2596,15 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 className="hover:text-[#F4F4F6] transition-colors"
               >
                 {t.webLanding.footerContact}
+              </a>
+              <a
+                href={DISCORD_INVITE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="finder-footer-discord-link"
+                className="hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+              >
+                {t.webLanding.footerDiscord}
               </a>
               <a
                 href={termsHref}

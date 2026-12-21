@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Crosshair, Pause, Play, ShieldAlert } from 'lucide-react';
 import { APP_VERSION } from '../services/mouseApi';
 import { Language, useI18n } from '../i18n';
+import { DISCORD_INVITE_URL } from '../constants/links';
 import { BrandLockup } from './BrandLockup';
 import { useAnnouncements } from './AnnouncementsModal';
 import { WebAnnouncementsSection } from './WebAnnouncementsSection';
@@ -1786,6 +1787,16 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
               {t.webLanding.footerContact}
+            </a>
+
+            <a
+              href={DISCORD_INVITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="landing-footer-discord-link"
+              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+            >
+              {t.webLanding.footerDiscord}
             </a>
 
             <a

@@ -1481,6 +1481,9 @@ export interface Translations {
     directDiscordLabel: string;
     directEmailLabel: string;
     copyEmailAria: string;
+    discordCommunityTitle: string;
+    discordCommunityDesc: string;
+    discordCommunityBtn: string;
   };
   hardwareSpecs: {
     modalKicker: string;
@@ -3294,6 +3297,10 @@ export const translations: Record<Language, Translations> = {
       directDiscordLabel: 'Discord',
       directEmailLabel: 'Email',
       copyEmailAria: 'メールアドレスをコピー',
+      discordCommunityTitle: '公式 Discord コミュニティ',
+      discordCommunityDesc:
+        '質問・機種リクエスト・不具合報告・コレクション画像の共有などはDiscordで受け付けています。',
+      discordCommunityBtn: 'Discordコミュニティに参加',
     },
     hardwareSpecs: {
       modalKicker: '詳細スペック',
@@ -5106,6 +5113,10 @@ export const translations: Record<Language, Translations> = {
       directDiscordLabel: 'Discord',
       directEmailLabel: 'Email',
       copyEmailAria: 'Copy email address',
+      discordCommunityTitle: 'Official Discord Community',
+      discordCommunityDesc:
+        'Questions, mouse requests, bug reports, and collection image sharing are all welcome on our Discord.',
+      discordCommunityBtn: 'Join our Discord',
     },
     hardwareSpecs: {
       modalKicker: 'HARDWARE SPECS',
