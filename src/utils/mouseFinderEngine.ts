@@ -1126,11 +1126,12 @@ function scoreDevice(
   const specRatio = hasSpec ? clamp01(specEarned / specMax) : fitRatio;
   const combinedRatio = hasFit ? fitRatio : 0.65;
 
-  // Very light catalog completeness tie-breaker (no longer dominates ranking)
-  let tieBreakQuality = 0;
-  if (sensorTier === 'flagship') tieBreakQuality += 1.2;
-  else if (sensorTier === 'high_end') tieBreakQuality += 0.8;
-  tieBreakQuality += (dev.imageUrl ? 0.5 : 0) + (dev.dimensionsMm ? 0.4 : 0);
+  // Cap preference tie-breakers so stacked preferences (lightweight/holes/click/freshness)
+  // never override core fit (shape/size/grip/pain points).
+  const cappedPrefDelta = Math.max(-4, Math.min(4, prefDelta));
+
+  // Unbiased catalog completeness tie-breaker: zero hidden boost for flagship/8K when user chose 'any'
+  const tieBreakQuality = (dev.imageUrl ? 0.3 : 0) + (dev.dimensionsMm ? 0.2 : 0);
 
   let displayScore: number | null = null;
   if (answeredCount >= 2 && (hasFit || gatePenalty > 0)) {
@@ -1155,7 +1156,7 @@ function scoreDevice(
         effectiveCap = Math.min(effectiveCap, 88);
       }
     }
-    const baseScore = Math.pow(combinedRatio, 1.06) * effectiveCap + prefDelta * 0.45 - gatePenalty * 0.85;
+    const baseScore = Math.pow(combinedRatio, 1.06) * effectiveCap + cappedPrefDelta * 0.45 - gatePenalty * 0.85;
     displayScore = Math.max(18, Math.min(effectiveCap, Math.round(baseScore)));
   }
 
