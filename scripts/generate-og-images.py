@@ -304,8 +304,8 @@ def main() -> None:
     for slug, filename in BRANDS:
         generate_brand_og(slug, filename)
 
-    # Build a 2-column preview sheet in scratch for visual QA
-    scratch = Path(r'C:\Users\datto\.gemini\antigravity\brain\0b486749-030b-47ed-b3b6-2a46b999f4c7\scratch')
+    # Build a 2-column preview sheet only if scratch directory exists
+    qa_dir = ROOT / 'scripts'
     cards = ['default.png'] + [f'brand-{s}.png' for s, _ in BRANDS]
     cw, ch = 480, 252
     rows = (len(cards) + 1) // 2
@@ -314,7 +314,7 @@ def main() -> None:
         r, c = divmod(i, 2)
         im = Image.open(OG_DIR / name).resize((cw, ch), Image.Resampling.LANCZOS)
         sheet.paste(im, (10 + c * (cw + 10), 10 + r * (ch + 10)))
-    qa_path = scratch / 'og_cards_qa.png'
+    qa_path = qa_dir / 'og_cards_qa.png'
     sheet.save(qa_path)
     print(f'Saved QA sheet: {qa_path}')
 

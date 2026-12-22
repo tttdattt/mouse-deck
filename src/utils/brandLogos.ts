@@ -135,10 +135,10 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     fullScale: 0.45,
   },
   waizowl: {
-    full: '/brand-logos/waizowl.webp',
+    full: '/brand-logos/waizowl.webp?v=2',
     wordmark: '/brand-logos/waizowl-wordmark.webp',
     wordmarkScale: 1.1,
-    fullScale: 0.48,
+    fullScale: 0.56,
   },
   vgn: {
     full: '/brand-logos/vgn.webp',
@@ -153,10 +153,10 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     fullScale: 1.00,
   },
   mchose: {
-    full: '/brand-logos/mchose.webp',
+    full: '/brand-logos/mchose.webp?v=2',
     wordmark: '/brand-logos/mchose-wordmark.webp',
     wordmarkScale: 1.18,
-    fullScale: 0.61,
+    fullScale: 0.54,
   },
   asusrog: {
     full: '/brand-logos/asus-rog.svg',
