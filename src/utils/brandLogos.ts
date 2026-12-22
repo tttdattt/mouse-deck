@@ -149,7 +149,7 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
   pwnage: {
     full: '/brand-logos/pwnage.svg',
     wordmark: '/brand-logos/pwnage-wordmark.svg',
-    wordmarkScale: 1.85,
+    wordmarkScale: 1.55,
     fullScale: 0.88,
   },
   mchose: {
