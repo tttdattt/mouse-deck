@@ -85,6 +85,10 @@ const ALLOWED_PROTOCOLS = new Set([
   'steelseries',
   'waizowl',
   'wallhack',
+  'vgn',
+  'pwnage',
+  'mchose',
+  'asus_rog',
   'driverless',
 ]);
 const ALLOWED_SHAPES = new Set([
@@ -110,6 +114,8 @@ const KNOWN_CROSS_PROTOCOL_VID_PIDS = new Set([
   '0x3710:0x5401',
   '0x3710:0x5402',
   '0x3710:0x5403',
+  '0xa8a4:0x2255',
+  '0xa8a5:0x2255',
 ]);
 const vidPidProtocols = new Map();
 let fullHidCount = 0;

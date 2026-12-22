@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "vgn-dragonfly-f1-se",
+  "brand": "VGN",
+  "displayName": "VGN Dragonfly F1 SE",
+  "shortDisplayName": "Dragonfly F1 SE",
+  "wirelessReceiverLabel": "1K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/vgn-dragonfly-f1-se-black.webp",
+  "vendorId": "0x3554",
+  "sensor": "PixArt PAW3311",
+  "mcu": null,
+  "maxIps": 300,
+  "maxAccelG": 35,
+  "mainSwitch": "Omron Mechanical",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 57,
+  "weightLabel": "57g",
+  "dimensionsMm": {
+    "length": 121.2,
+    "width": 63.5,
+    "height": 37.6
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Matte Coating",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "VGN Dragonfly F1 SE",
+    "Dragonfly F1 SE",
+    "Dragonfly F1 SE BT",
+    "Dragonfly F1 SE 5.0",
+    "VGN F1 SE"
+  ],
+  "includedDongle": "1K 2.4GHz Receiver",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2025,
+  "batteryCapacityMah": 600,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 156,
+  "communityMaxHours1000Hz": 132.6,
+  "maxHoursAt100Pct": 156,
+  "hoursByHz": {
+    "125": 179.4,
+    "250": 171.6,
+    "500": 163.8,
+    "1000": 156.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 12000,
+  "dpiStep": 50,
+  "maxDpiStages": 4,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (VGN Official vgnlab.com & VGN HUB hub.vgnlab.com)",
+  "notes": "0x3554:0xF511 is shared with AJAZZ CompX; disambiguated via compxCid=118 (mids 13..16) and productNameHints.",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xF511",
+      "0xFB51"
+    ],
+    "wireless": [
+      "0xFB50"
+    ]
+  },
+  "usbProductNameHints": [
+    "VGN F1 SE",
+    "Dragonfly F1 SE"
+  ],
+  "compxCid": 118
+}

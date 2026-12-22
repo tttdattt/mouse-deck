@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "pwnage-stormbreaker",
+  "brand": "Pwnage",
+  "displayName": "Pwnage StormBreaker",
+  "shortDisplayName": "StormBreaker",
+  "wirelessReceiverLabel": "4K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/pwnage-stormbreaker-black.webp",
+  "vendorId": "0x3662",
+  "sensor": "PixArt PAW3395",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron D2FC-F-7N (20M) / Optical Omron (50M on BLG)",
+  "sideSwitch": "Omron SMD",
+  "encoder": "TTC Gold 13mm",
+  "weightGrams": 50,
+  "weightLabel": "50g",
+  "dimensionsMm": {
+    "length": 122.0,
+    "width": 64.0,
+    "height": 42.0
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Medium",
+  "shellMaterial": "Magnesium Alloy",
+  "coating": "Matte",
+  "feet": "100% Virgin PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "4K Pyramid Receiver",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2023,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 120,
+  "communityMaxHours1000Hz": 102.0,
+  "maxHoursAt100Pct": 120,
+  "hoursByHz": {
+    "125": 138.0,
+    "250": 132.0,
+    "500": 126.0,
+    "1000": 120.0,
+    "2000": 69.6,
+    "4000": 38.4
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 4000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 2,
+  "debounceMaxMs": 30,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (Pwnage Official Store, Drivers Hub & Extracted Drivers)",
+  "notes": "Original V1 ACROX nRF52840+52820 platform extracted from PwnageStormBreaker2v132.exe (VID 0x3662, wired 0x0001/0x0003, wireless 0x0002/0x0004, UP 0xFF1C U 0x0092). BLG Standard & Collector's Edition share identical mouse hardware and are merged into one BLG edition.",
+  "supportLevel": "full_hid",
+  "protocol": "pwnage",
+  "usbPids": {
+    "wired": [
+      "0x0001",
+      "0x0003"
+    ],
+    "wireless": [
+      "0x0002",
+      "0x0004"
+    ]
+  },
+  "usbProductNameHints": [
+    "PwnageStormBreaker",
+    "StormBreaker"
+  ]
+}

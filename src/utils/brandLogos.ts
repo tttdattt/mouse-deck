@@ -140,6 +140,30 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     wordmarkScale: 1.1,
     fullScale: 1.15,
   },
+  vgn: {
+    full: '/brand-logos/vgn.webp',
+    wordmark: '/brand-logos/vgn-wordmark.webp',
+    wordmarkScale: 1.0,
+    fullScale: 1.15,
+  },
+  pwnage: {
+    full: '/brand-logos/pwnage.svg',
+    wordmark: '/brand-logos/pwnage-wordmark.svg',
+    wordmarkScale: 1.3,
+    fullScale: 1.2,
+  },
+  mchose: {
+    full: '/brand-logos/mchose.webp',
+    wordmark: '/brand-logos/mchose-wordmark.webp',
+    wordmarkScale: 1.0,
+    fullScale: 1.1,
+  },
+  asusrog: {
+    full: '/brand-logos/asus-rog.svg',
+    wordmark: '/brand-logos/asus-rog-wordmark.svg',
+    wordmarkScale: 1.05,
+    fullScale: 1.2,
+  },
 };
 
 export function toBrandSlug(brand: string | null | undefined): string {

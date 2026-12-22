@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "asus-rog-gladius-iv-ace-max",
+  "brand": "ASUS ROG",
+  "displayName": "ROG Gladius IV Ace Max",
+  "shortDisplayName": "Gladius IV Ace Max",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/asus-rog-gladius-iv-ace-max-black.webp",
+  "vendorId": "0x0B05",
+  "sensor": "ROG AimPoint Pro 65K",
+  "mcu": null,
+  "maxIps": 800,
+  "maxAccelG": 70,
+  "mainSwitch": "ROG 100M Optical Micro Switch",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 59,
+  "weightLabel": "59g",
+  "dimensionsMm": {
+    "length": 128.6,
+    "width": 69.0,
+    "height": 44.5
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Large",
+  "humpPosition": "center",
+  "shellMaterial": "Solid Polymer",
+  "coating": "Matte",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.1",
+  "bluetoothDeviceNames": [
+    "ROG Gladius IV Ace Max"
+  ],
+  "includedDongle": "SpeedNova 8K Gen II Receiver",
+  "cable": "ROG Paracord USB",
+  "releaseYear": 2026,
+  "wirelessOnly": false,
+  "hotSwapBattery": false,
+  "batteryCapacityMah": 290,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 145,
+  "communityMaxHours1000Hz": 127.6,
+  "maxHoursAt100Pct": 145,
+  "hoursByHz": {
+    "125": 166.8,
+    "250": 159.5,
+    "500": 152.2,
+    "1000": 145.0,
+    "2000": 84.1,
+    "4000": 46.4,
+    "8000": 26.1
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 100,
+  "maxDpi": 65000,
+  "dpiStep": 50,
+  "maxDpiStages": 4,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": true,
+  "preciseLodOptions": [
+    "0.7mm",
+    "0.8mm",
+    "0.9mm",
+    "1.0mm",
+    "1.1mm",
+    "1.2mm",
+    "1.3mm",
+    "1.4mm",
+    "1.5mm",
+    "1.6mm",
+    "1.7mm"
+  ],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 4,
+  "debounceMaxMs": 32,
+  "debounceStepMs": 4,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "3min",
+    "5min",
+    "10min",
+    "Never"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": false,
+  "onboardMacroSlots": 0,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (ASUS ROG Official, Gear Link WebHID & Armoury Crate)",
+  "notes": "P730. Gear Link native WebHID, SpeedNova 8K Gen II, 290mAh (145h @ 1K), internal 3/5/7g weight system.",
+  "supportLevel": "full_hid",
+  "protocol": "asus_rog",
+  "usbPids": {
+    "wired": [
+      "0x1E4E"
+    ],
+    "wireless": [
+      "0x1E4F"
+    ]
+  },
+  "usbProductNameHints": [
+    "ROG Gladius IV Ace Max"
+  ]
+}

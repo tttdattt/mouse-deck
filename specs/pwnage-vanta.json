@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "pwnage-vanta",
+  "brand": "Pwnage",
+  "displayName": "Pwnage Vanta Gaming Mouse",
+  "shortDisplayName": "Vanta",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/pwnage-vanta-black.webp",
+  "vendorId": "0x3662",
+  "sensor": "Pwnage XERO (PixArt PAW3950)",
+  "mcu": "Nordic nRF54L15",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "SPDT Mechanical (70M, VANTAGE Adjustable)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 49,
+  "weightLabel": "49g",
+  "dimensionsMm": {
+    "length": 120.0,
+    "width": 61.0,
+    "height": 39.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "Magnesium Alloy",
+  "coating": "Matte",
+  "feet": "100% Virgin PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K Wireless Receiver",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2026,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 120,
+  "communityMaxHours1000Hz": 102.0,
+  "maxHoursAt100Pct": 120,
+  "hoursByHz": {
+    "125": 138.0,
+    "250": 132.0,
+    "500": 126.0,
+    "1000": 120.0,
+    "2000": 69.6,
+    "4000": 38.4,
+    "8000": 21.6
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 36000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 30,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (Pwnage Official Store, Drivers Hub & Extracted Drivers)",
+  "notes": "hub-3.5.4.min.js confirms wiredProductId=8203 (0x200B), wirelessProductId=8202 (0x200A). Battery response uses [2]=pct, [3]=charging.",
+  "supportLevel": "full_hid",
+  "protocol": "pwnage",
+  "usbPids": {
+    "wired": [
+      "0x200B"
+    ],
+    "wireless": [
+      "0x200A"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pwnage Vanta",
+    "Vanta"
+  ]
+}

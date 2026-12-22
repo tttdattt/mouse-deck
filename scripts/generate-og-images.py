@@ -46,6 +46,10 @@ BRANDS = [
     ('steelseries', 'steelseries.svg'),
     ('wallhack', 'wallhack.svg'),
     ('waizowl', 'waizowl.webp'),
+    ('vgn', 'vgn.webp'),
+    ('pwnage', 'pwnage.svg'),
+    ('mchose', 'mchose.webp'),
+    ('asusrog', 'asus-rog.svg'),
 ]
 
 

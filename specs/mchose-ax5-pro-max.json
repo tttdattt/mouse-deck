@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "mchose-ax5-pro-max",
+  "brand": "MCHOSE",
+  "displayName": "MCHOSE AX5 Pro Max",
+  "shortDisplayName": "MCHOSE AX5 Pro Max",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/mchose-ax5-pro-max-black.webp",
+  "vendorId": "0x2023",
+  "sensor": "PixArt PAW3395",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "TTC Silent",
+  "sideSwitch": null,
+  "encoder": "TTC Gold",
+  "weightGrams": 53,
+  "weightLabel": "53g",
+  "dimensionsMm": {
+    "length": 121.6,
+    "width": 61.5,
+    "height": 37.7
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "humpPosition": "center",
+  "shellMaterial": "Magnesium Alloy",
+  "coating": "Ice-Feeling Coating",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "MCHOSE AX5"
+  ],
+  "includedDongle": "8K Dongle",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2024,
+  "batteryCapacityMah": 500,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 170,
+  "communityMaxHours1000Hz": 170,
+  "maxHoursAt100Pct": 170,
+  "hoursByHz": {
+    "125": 195.5,
+    "500": 178.5,
+    "1000": 170.0,
+    "2000": 98.6,
+    "4000": 54.4,
+    "8000": 27.2
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (MCHOSE Official M-HUB WebHID & mchose.com.cn)",
+  "notes": "MCHOSE AX5 Pro Max (MCHOSE mchose_legacy_2023; VID 0x2023, altVIDs=0x0BDA; Wired=[0xF022], Wireless=[0xF024,0xF021,0x4762]).",
+  "supportLevel": "full_hid",
+  "protocol": "mchose",
+  "usbPids": {
+    "wired": [
+      "0xF022"
+    ],
+    "wireless": [
+      "0xF024",
+      "0xF021",
+      "0x4762"
+    ]
+  },
+  "usbProductNameHints": [
+    "MCHOSE AX5 Pro Max",
+    "AX5 promax"
+  ]
+}

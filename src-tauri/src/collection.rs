@@ -166,6 +166,12 @@ pub fn enumerate_connected_spec_usb_devices() -> Vec<ConnectedDevicePresence> {
         }
         let vid = d.vendor_id();
         let pid = d.product_id();
+        // ROG Omni Receiver (0x0B05:0x1ACE) is dynamically resolved via HID pair-list below.
+        if vid == crate::protocols::asus_rog_protocol::ASUS_ROG_VID
+            && pid == crate::protocols::asus_rog_protocol::ASUS_OMNI_RECEIVER_PID
+        {
+            continue;
+        }
         let pname = d.product_string();
         let Some((kind, is_wired)) =
             crate::mouse_specs::find_spec_for_usb_device(vid, pid, pname)
@@ -184,6 +190,26 @@ pub fn enumerate_connected_spec_usb_devices() -> Vec<ConnectedDevicePresence> {
             entry.wired_connected = true;
             entry.vid = vid;
             entry.pid = pid;
+        } else {
+            entry.dongle_connected = true;
+        }
+    }
+    // Dynamic ROG Omni Receiver (0x0B05:0x1ACE) & ASUS ROG HID enumeration
+    for rog in crate::protocols::asus_rog_protocol::enumerate_asus_rog_devices(&api) {
+        let entry = by_kind
+            .entry(rog.device_kind)
+            .or_insert(ConnectedDevicePresence {
+                device_kind: rog.device_kind,
+                dongle_connected: false,
+                wired_connected: false,
+                bluetooth_connected: false,
+                vid: rog.vid,
+                pid: rog.pid,
+            });
+        if rog.connection_mode == ConnectionMode::Wired {
+            entry.wired_connected = true;
+            entry.vid = rog.vid;
+            entry.pid = rog.pid;
         } else {
             entry.dongle_connected = true;
         }
@@ -770,6 +796,20 @@ pub fn probe_background_battery(device_kind: &str) -> Option<(bool, u8, Connecti
         }
         "waizowl" => {
             crate::waizowl_protocol::WaizowlHidClient::probe_battery_for_kind(device_kind)
+        }
+        "vgn" => {
+            crate::protocols::vgn_protocol::VgnHidClient::probe_battery_for_kind(device_kind)
+        }
+        "pwnage" => {
+            crate::protocols::pwnage_protocol::PwnageHidClient::probe_battery_for_kind(device_kind)
+        }
+        "mchose" => {
+            crate::protocols::mchose_protocol::MchoseHidClient::probe_battery_for_kind(device_kind)
+        }
+        "asus_rog" => {
+            crate::protocols::asus_rog_protocol::AsusRogHidConnection::probe_battery_for_kind(
+                device_kind,
+            )
         }
         "ajazz" => crate::ajazz_protocol::AjazzHidClient::connect_for_kind(device_kind, None)
             .ok()

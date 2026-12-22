@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "asus-rog-harpe-ace-extreme",
+  "brand": "ASUS ROG",
+  "displayName": "ROG Harpe Ace Extreme",
+  "shortDisplayName": "Harpe Ace Extreme",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/asus-rog-harpe-ace-extreme-black.webp",
+  "vendorId": "0x0B05",
+  "sensor": "ROG AimPoint Pro (PAW3950)",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "ROG 100M Optical Micro Switch",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 47,
+  "weightLabel": "47g",
+  "dimensionsMm": {
+    "length": 127.5,
+    "width": 63.7,
+    "height": 39.6
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "humpPosition": "center",
+  "shellMaterial": "Solid Polymer",
+  "coating": "Matte",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.1",
+  "bluetoothDeviceNames": [
+    "ROG Harpe Ace Extreme"
+  ],
+  "includedDongle": "ROG Omni Receiver + 8K Booster",
+  "cable": "ROG Paracord USB",
+  "releaseYear": 2024,
+  "wirelessOnly": false,
+  "hotSwapBattery": false,
+  "batteryCapacityMah": 200,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 70,
+  "communityMaxHours1000Hz": 61.6,
+  "maxHoursAt100Pct": 70,
+  "hoursByHz": {
+    "125": 80.5,
+    "250": 77.0,
+    "500": 73.5,
+    "1000": 70.0,
+    "2000": 40.6,
+    "4000": 22.4,
+    "8000": 12.6
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 100,
+  "maxDpi": 42000,
+  "dpiStep": 50,
+  "maxDpiStages": 4,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 4,
+  "debounceMaxMs": 32,
+  "debounceStepMs": 4,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "3min",
+    "5min",
+    "10min",
+    "Never"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": false,
+  "onboardMacroSlots": 0,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (ASUS ROG Official, Gear Link WebHID & Armoury Crate)",
+  "notes": "P718. Carbon fiber shell, includes Omni Receiver + AC09 8K Polling Rate Booster, 200mAh (70h @ 1K).",
+  "supportLevel": "full_hid",
+  "protocol": "asus_rog",
+  "usbPids": {
+    "wired": [
+      "0x1B67"
+    ],
+    "wireless": [
+      "0x1ACE"
+    ]
+  },
+  "usbProductNameHints": [
+    "ROG Harpe Ace Extreme"
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "asus-rog-harpe-ace-mini",
+  "brand": "ASUS ROG",
+  "displayName": "ROG Harpe Ace Mini",
+  "shortDisplayName": "Harpe Ace Mini",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/asus-rog-harpe-ace-mini-black.webp",
+  "vendorId": "0x0B05",
+  "sensor": "ROG AimPoint Pro (PAW3950)",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "ROG 100M Optical Micro Switch",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 49,
+  "weightLabel": "49g",
+  "dimensionsMm": {
+    "length": 117.0,
+    "width": 63.0,
+    "height": 37.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Small",
+  "humpPosition": "center",
+  "shellMaterial": "Solid Polymer",
+  "coating": "Matte",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.1",
+  "bluetoothDeviceNames": [
+    "ROG Harpe Ace Mini"
+  ],
+  "includedDongle": "ROG Omni Receiver (1K)",
+  "cable": "ROG Paracord USB",
+  "releaseYear": 2024,
+  "wirelessOnly": false,
+  "hotSwapBattery": false,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 105,
+  "communityMaxHours1000Hz": 92.4,
+  "maxHoursAt100Pct": 105,
+  "hoursByHz": {
+    "125": 120.7,
+    "250": 115.5,
+    "500": 110.2,
+    "1000": 105.0,
+    "2000": 60.9,
+    "4000": 33.6,
+    "8000": 18.9
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 100,
+  "maxDpi": 42000,
+  "dpiStep": 50,
+  "maxDpiStages": 4,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 4,
+  "debounceMaxMs": 32,
+  "debounceStepMs": 4,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "3min",
+    "5min",
+    "10min",
+    "Never"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": false,
+  "onboardMacroSlots": 0,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (ASUS ROG Official, Gear Link WebHID & Armoury Crate)",
+  "notes": "P716. 1K Omni Receiver (8K with AC09 Booster), 300mAh.",
+  "supportLevel": "full_hid",
+  "protocol": "asus_rog",
+  "usbPids": {
+    "wired": [
+      "0x1B63"
+    ],
+    "wireless": [
+      "0x1ACE"
+    ]
+  },
+  "usbProductNameHints": [
+    "ROG Harpe Ace Mini"
+  ]
+}

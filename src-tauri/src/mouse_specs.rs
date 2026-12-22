@@ -846,6 +846,154 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "waizowl-ogm-cloud",
     "waizowl-ogm-pro",
     "waizowl-ogm-one",
+    // VGN (22 CompX + 22 VGN-native across YJX/KC2/RY/Bytech/LD/King)
+    "vgn-dragonfly-f1-pro",
+    "vgn-dragonfly-f1-pro-max",
+    "vgn-dragonfly-f1-moba",
+    "vgn-dragonfly-f1-se",
+    "vgn-dragonfly-f1-v2-se",
+    "vgn-dragonfly-f1-v2-se-plus",
+    "vgn-dragonfly-f1-v2-pro",
+    "vgn-dragonfly-f1-v2-pro-plus",
+    "vgn-dragonfly-f1-v2-pro-max",
+    "vgn-dragonfly-f1-v5-turbo",
+    "vgn-dragonfly-f1-v5-turbo-plus",
+    "vgn-dragonfly-f1-v5-ultra",
+    "vgn-dragonfly-f2-pro-max",
+    "vgn-dragonfly-f2-ultra-plus",
+    "vgn-dragonfly-f2-master",
+    "vgn-dragonfly-f2-master-plus",
+    "vgn-dragonfly-f2-master-gt",
+    "vgn-dragonfly-f2-turbo",
+    "vgn-dragonfly-f2-turbo-plus",
+    "vgn-dragonfly-y2-pro",
+    "vgn-dragonfly-y2-pro-plus",
+    "vgn-dragonfly-y2-ultra",
+    "vgn-dragonfly-y2-ultra-plus",
+    "vgn-dragonfly-y2-pro-max",
+    "vgn-dragonfly-y2-master",
+    "vgn-dragonfly-y2-master-plus",
+    "vgn-dragonfly-y2-v2-plus",
+    "vgn-dragonfly-y2-v2-pro",
+    "vgn-dragonfly-y2-v2-pro-max",
+    "vgn-dragonfly-y2-v2-master-gt",
+    "vgn-dragonfly-3-se",
+    "vgn-dragonfly-3-pro",
+    "vgn-dragonfly-3-pro-max",
+    "vgn-dragonfly-3-master",
+    "vgn-dragonfly-3-master-plus",
+    "vgn-dragonfly-3-ultra",
+    "vgn-dragonfly-3-master-gt",
+    "vgn-dragonfly-3-turbo",
+    "vgn-dragonfly-3-turbo-plus",
+    "vgn-dragonfly-3-mini-turbo",
+    "vgn-dragonfly-3-mini-turbo-plus",
+    "vgn-dragonfly-king",
+    "vgn-falcon-3-extreme",
+    "vgn-falcon-3-extreme-plus",
+    // Pwnage (5 CompX + 12 Pwnage-native across Hub/SbV1/Sinowealth)
+    "pwnage-vanta",
+    "pwnage-ultra-custom-pro-symm-3",
+    "pwnage-trinity-cf",
+    "pwnage-stormbreaker-v3",
+    "pwnage-stormbreaker-max-cf",
+    "pwnage-stormbreaker-v2",
+    "pwnage-stormbreaker",
+    "pwnage-ultra-custom-wireless-ambi",
+    "pwnage-ultra-custom-wireless-ergo-gen-2",
+    "pwnage-ultra-custom-wireless-symm-1-gen-2",
+    "pwnage-ultra-custom-wireless-symm-2",
+    "pwnage-ultra-custom-wired-symm-2",
+    "pwnage-ultra-custom-wired-symm",
+    "pwnage-ultra-custom-wireless-symm",
+    "pwnage-ultra-custom-wired-ergo",
+    "pwnage-ultra-custom-wireless-ergo",
+    "pwnage-altier",
+    // MCHOSE (44 models)
+    "mchose-a5-ultra",
+    "mchose-a5-v2-ultra",
+    "mchose-a5-v3",
+    "mchose-ax5-v2",
+    "mchose-a7",
+    "mchose-a7-pro",
+    "mchose-a7-ultra",
+    "mchose-a7-ultra-re",
+    "mchose-a7-v2-pro",
+    "mchose-a7-v2-ultra",
+    "mchose-a7x-ultra",
+    "mchose-l7",
+    "mchose-l7-pro",
+    "mchose-l7-ultra",
+    "mchose-l7-pro-plus",
+    "mchose-l7-ultra-plus",
+    "mchose-m7",
+    "mchose-m7-pro",
+    "mchose-m7-ultra",
+    "mchose-k7-ultra",
+    "mchose-g3-ultra",
+    "mchose-a5-v3-pro",
+    "mchose-a5-v3-ultra-plus",
+    "mchose-a7-v3",
+    "mchose-a7-v3-pro",
+    "mchose-a7-v3-ultra-plus",
+    "mchose-k7-v2-pro",
+    "mchose-k7-v2-pro-plus",
+    "mchose-k7-v2-ultra-plus",
+    "mchose-k5-pro",
+    "mchose-k5-ultra",
+    "mchose-v7",
+    "mchose-v7-pro",
+    "mchose-g3-v3",
+    "mchose-g3-a",
+    "mchose-g3-v2",
+    "mchose-g3-v2-pro",
+    "mchose-g7",
+    "mchose-g7-pro",
+    "mchose-g7-max",
+    "mchose-a5-pro",
+    "mchose-a5-pro-max",
+    "mchose-ax5-pro",
+    "mchose-ax5-pro-max",
+    // ASUS ROG (39 models)
+    "asus-rog-chakram",
+    "asus-rog-chakram-core",
+    "asus-rog-chakram-x",
+    "asus-rog-chakram-x-origin",
+    "asus-rog-gladius-ii",
+    "asus-rog-gladius-ii-core",
+    "asus-rog-gladius-ii-origin",
+    "asus-rog-gladius-ii-wireless",
+    "asus-rog-gladius-iii",
+    "asus-rog-gladius-iii-core",
+    "asus-rog-gladius-iii-wireless",
+    "asus-rog-gladius-iii-wireless-aimpoint",
+    "asus-rog-gladius-iv-ace",
+    "asus-rog-gladius-iv-ace-max",
+    "asus-rog-gx860-buzzard",
+    "asus-rog-harpe-ace-aim-lab-edition",
+    "asus-rog-harpe-ace-extreme",
+    "asus-rog-harpe-ace-mini",
+    "asus-rog-harpe-ii-ace",
+    "asus-rog-harpe-ii-ace-mini",
+    "asus-rog-harpe-ii-extreme-edition-20",
+    "asus-rog-harpe-mini-core",
+    "asus-rog-keris",
+    "asus-rog-keris-ii-ace",
+    "asus-rog-keris-ii-origin",
+    "asus-rog-keris-wireless",
+    "asus-rog-keris-wireless-aimpoint",
+    "asus-rog-pugio",
+    "asus-rog-pugio-ii",
+    "asus-rog-spatha",
+    "asus-rog-spatha-x",
+    "asus-rog-spatha-x-65k",
+    "asus-rog-strix-carry",
+    "asus-rog-strix-evolve",
+    "asus-rog-strix-impact",
+    "asus-rog-strix-impact-ii",
+    "asus-rog-strix-impact-ii-wireless",
+    "asus-rog-strix-impact-iii",
+    "asus-rog-strix-impact-iii-wireless",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -1484,6 +1632,150 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "waizowl-ogm-cloud" => include_str!("../../specs/waizowl-ogm-cloud.json"),
         "waizowl-ogm-pro" => include_str!("../../specs/waizowl-ogm-pro.json"),
         "waizowl-ogm-one" => include_str!("../../specs/waizowl-ogm-one.json"),
+        "vgn-dragonfly-f1-pro" => include_str!("../../specs/vgn-dragonfly-f1-pro.json"),
+        "vgn-dragonfly-f1-pro-max" => include_str!("../../specs/vgn-dragonfly-f1-pro-max.json"),
+        "vgn-dragonfly-f1-moba" => include_str!("../../specs/vgn-dragonfly-f1-moba.json"),
+        "vgn-dragonfly-f1-se" => include_str!("../../specs/vgn-dragonfly-f1-se.json"),
+        "vgn-dragonfly-f1-v2-se" => include_str!("../../specs/vgn-dragonfly-f1-v2-se.json"),
+        "vgn-dragonfly-f1-v2-se-plus" => include_str!("../../specs/vgn-dragonfly-f1-v2-se-plus.json"),
+        "vgn-dragonfly-f1-v2-pro" => include_str!("../../specs/vgn-dragonfly-f1-v2-pro.json"),
+        "vgn-dragonfly-f1-v2-pro-plus" => include_str!("../../specs/vgn-dragonfly-f1-v2-pro-plus.json"),
+        "vgn-dragonfly-f1-v2-pro-max" => include_str!("../../specs/vgn-dragonfly-f1-v2-pro-max.json"),
+        "vgn-dragonfly-f1-v5-turbo" => include_str!("../../specs/vgn-dragonfly-f1-v5-turbo.json"),
+        "vgn-dragonfly-f1-v5-turbo-plus" => include_str!("../../specs/vgn-dragonfly-f1-v5-turbo-plus.json"),
+        "vgn-dragonfly-f1-v5-ultra" => include_str!("../../specs/vgn-dragonfly-f1-v5-ultra.json"),
+        "vgn-dragonfly-f2-pro-max" => include_str!("../../specs/vgn-dragonfly-f2-pro-max.json"),
+        "vgn-dragonfly-f2-ultra-plus" => include_str!("../../specs/vgn-dragonfly-f2-ultra-plus.json"),
+        "vgn-dragonfly-f2-master" => include_str!("../../specs/vgn-dragonfly-f2-master.json"),
+        "vgn-dragonfly-f2-master-plus" => include_str!("../../specs/vgn-dragonfly-f2-master-plus.json"),
+        "vgn-dragonfly-f2-master-gt" => include_str!("../../specs/vgn-dragonfly-f2-master-gt.json"),
+        "vgn-dragonfly-f2-turbo" => include_str!("../../specs/vgn-dragonfly-f2-turbo.json"),
+        "vgn-dragonfly-f2-turbo-plus" => include_str!("../../specs/vgn-dragonfly-f2-turbo-plus.json"),
+        "vgn-dragonfly-y2-pro" => include_str!("../../specs/vgn-dragonfly-y2-pro.json"),
+        "vgn-dragonfly-y2-pro-plus" => include_str!("../../specs/vgn-dragonfly-y2-pro-plus.json"),
+        "vgn-dragonfly-y2-ultra" => include_str!("../../specs/vgn-dragonfly-y2-ultra.json"),
+        "vgn-dragonfly-y2-ultra-plus" => include_str!("../../specs/vgn-dragonfly-y2-ultra-plus.json"),
+        "vgn-dragonfly-y2-pro-max" => include_str!("../../specs/vgn-dragonfly-y2-pro-max.json"),
+        "vgn-dragonfly-y2-master" => include_str!("../../specs/vgn-dragonfly-y2-master.json"),
+        "vgn-dragonfly-y2-master-plus" => include_str!("../../specs/vgn-dragonfly-y2-master-plus.json"),
+        "vgn-dragonfly-y2-v2-plus" => include_str!("../../specs/vgn-dragonfly-y2-v2-plus.json"),
+        "vgn-dragonfly-y2-v2-pro" => include_str!("../../specs/vgn-dragonfly-y2-v2-pro.json"),
+        "vgn-dragonfly-y2-v2-pro-max" => include_str!("../../specs/vgn-dragonfly-y2-v2-pro-max.json"),
+        "vgn-dragonfly-y2-v2-master-gt" => include_str!("../../specs/vgn-dragonfly-y2-v2-master-gt.json"),
+        "vgn-dragonfly-3-se" => include_str!("../../specs/vgn-dragonfly-3-se.json"),
+        "vgn-dragonfly-3-pro" => include_str!("../../specs/vgn-dragonfly-3-pro.json"),
+        "vgn-dragonfly-3-pro-max" => include_str!("../../specs/vgn-dragonfly-3-pro-max.json"),
+        "vgn-dragonfly-3-master" => include_str!("../../specs/vgn-dragonfly-3-master.json"),
+        "vgn-dragonfly-3-master-plus" => include_str!("../../specs/vgn-dragonfly-3-master-plus.json"),
+        "vgn-dragonfly-3-ultra" => include_str!("../../specs/vgn-dragonfly-3-ultra.json"),
+        "vgn-dragonfly-3-master-gt" => include_str!("../../specs/vgn-dragonfly-3-master-gt.json"),
+        "vgn-dragonfly-3-turbo" => include_str!("../../specs/vgn-dragonfly-3-turbo.json"),
+        "vgn-dragonfly-3-turbo-plus" => include_str!("../../specs/vgn-dragonfly-3-turbo-plus.json"),
+        "vgn-dragonfly-3-mini-turbo" => include_str!("../../specs/vgn-dragonfly-3-mini-turbo.json"),
+        "vgn-dragonfly-3-mini-turbo-plus" => include_str!("../../specs/vgn-dragonfly-3-mini-turbo-plus.json"),
+        "vgn-dragonfly-king" => include_str!("../../specs/vgn-dragonfly-king.json"),
+        "vgn-falcon-3-extreme" => include_str!("../../specs/vgn-falcon-3-extreme.json"),
+        "vgn-falcon-3-extreme-plus" => include_str!("../../specs/vgn-falcon-3-extreme-plus.json"),
+        "pwnage-vanta" => include_str!("../../specs/pwnage-vanta.json"),
+        "pwnage-ultra-custom-pro-symm-3" => include_str!("../../specs/pwnage-ultra-custom-pro-symm-3.json"),
+        "pwnage-trinity-cf" => include_str!("../../specs/pwnage-trinity-cf.json"),
+        "pwnage-stormbreaker-v3" => include_str!("../../specs/pwnage-stormbreaker-v3.json"),
+        "pwnage-stormbreaker-max-cf" => include_str!("../../specs/pwnage-stormbreaker-max-cf.json"),
+        "pwnage-stormbreaker-v2" => include_str!("../../specs/pwnage-stormbreaker-v2.json"),
+        "pwnage-stormbreaker" => include_str!("../../specs/pwnage-stormbreaker.json"),
+        "pwnage-ultra-custom-wireless-ambi" => include_str!("../../specs/pwnage-ultra-custom-wireless-ambi.json"),
+        "pwnage-ultra-custom-wireless-ergo-gen-2" => include_str!("../../specs/pwnage-ultra-custom-wireless-ergo-gen-2.json"),
+        "pwnage-ultra-custom-wireless-symm-1-gen-2" => include_str!("../../specs/pwnage-ultra-custom-wireless-symm-1-gen-2.json"),
+        "pwnage-ultra-custom-wireless-symm-2" => include_str!("../../specs/pwnage-ultra-custom-wireless-symm-2.json"),
+        "pwnage-ultra-custom-wired-symm-2" => include_str!("../../specs/pwnage-ultra-custom-wired-symm-2.json"),
+        "pwnage-ultra-custom-wired-symm" => include_str!("../../specs/pwnage-ultra-custom-wired-symm.json"),
+        "pwnage-ultra-custom-wireless-symm" => include_str!("../../specs/pwnage-ultra-custom-wireless-symm.json"),
+        "pwnage-ultra-custom-wired-ergo" => include_str!("../../specs/pwnage-ultra-custom-wired-ergo.json"),
+        "pwnage-ultra-custom-wireless-ergo" => include_str!("../../specs/pwnage-ultra-custom-wireless-ergo.json"),
+        "pwnage-altier" => include_str!("../../specs/pwnage-altier.json"),
+        "mchose-a5-ultra" => include_str!("../../specs/mchose-a5-ultra.json"),
+        "mchose-a5-v2-ultra" => include_str!("../../specs/mchose-a5-v2-ultra.json"),
+        "mchose-a5-v3" => include_str!("../../specs/mchose-a5-v3.json"),
+        "mchose-ax5-v2" => include_str!("../../specs/mchose-ax5-v2.json"),
+        "mchose-a7" => include_str!("../../specs/mchose-a7.json"),
+        "mchose-a7-pro" => include_str!("../../specs/mchose-a7-pro.json"),
+        "mchose-a7-ultra" => include_str!("../../specs/mchose-a7-ultra.json"),
+        "mchose-a7-ultra-re" => include_str!("../../specs/mchose-a7-ultra-re.json"),
+        "mchose-a7-v2-pro" => include_str!("../../specs/mchose-a7-v2-pro.json"),
+        "mchose-a7-v2-ultra" => include_str!("../../specs/mchose-a7-v2-ultra.json"),
+        "mchose-a7x-ultra" => include_str!("../../specs/mchose-a7x-ultra.json"),
+        "mchose-l7" => include_str!("../../specs/mchose-l7.json"),
+        "mchose-l7-pro" => include_str!("../../specs/mchose-l7-pro.json"),
+        "mchose-l7-ultra" => include_str!("../../specs/mchose-l7-ultra.json"),
+        "mchose-l7-pro-plus" => include_str!("../../specs/mchose-l7-pro-plus.json"),
+        "mchose-l7-ultra-plus" => include_str!("../../specs/mchose-l7-ultra-plus.json"),
+        "mchose-m7" => include_str!("../../specs/mchose-m7.json"),
+        "mchose-m7-pro" => include_str!("../../specs/mchose-m7-pro.json"),
+        "mchose-m7-ultra" => include_str!("../../specs/mchose-m7-ultra.json"),
+        "mchose-k7-ultra" => include_str!("../../specs/mchose-k7-ultra.json"),
+        "mchose-g3-ultra" => include_str!("../../specs/mchose-g3-ultra.json"),
+        "mchose-a5-v3-pro" => include_str!("../../specs/mchose-a5-v3-pro.json"),
+        "mchose-a5-v3-ultra-plus" => include_str!("../../specs/mchose-a5-v3-ultra-plus.json"),
+        "mchose-a7-v3" => include_str!("../../specs/mchose-a7-v3.json"),
+        "mchose-a7-v3-pro" => include_str!("../../specs/mchose-a7-v3-pro.json"),
+        "mchose-a7-v3-ultra-plus" => include_str!("../../specs/mchose-a7-v3-ultra-plus.json"),
+        "mchose-k7-v2-pro" => include_str!("../../specs/mchose-k7-v2-pro.json"),
+        "mchose-k7-v2-pro-plus" => include_str!("../../specs/mchose-k7-v2-pro-plus.json"),
+        "mchose-k7-v2-ultra-plus" => include_str!("../../specs/mchose-k7-v2-ultra-plus.json"),
+        "mchose-k5-pro" => include_str!("../../specs/mchose-k5-pro.json"),
+        "mchose-k5-ultra" => include_str!("../../specs/mchose-k5-ultra.json"),
+        "mchose-v7" => include_str!("../../specs/mchose-v7.json"),
+        "mchose-v7-pro" => include_str!("../../specs/mchose-v7-pro.json"),
+        "mchose-g3-v3" => include_str!("../../specs/mchose-g3-v3.json"),
+        "mchose-g3-a" => include_str!("../../specs/mchose-g3-a.json"),
+        "mchose-g3-v2" => include_str!("../../specs/mchose-g3-v2.json"),
+        "mchose-g3-v2-pro" => include_str!("../../specs/mchose-g3-v2-pro.json"),
+        "mchose-g7" => include_str!("../../specs/mchose-g7.json"),
+        "mchose-g7-pro" => include_str!("../../specs/mchose-g7-pro.json"),
+        "mchose-g7-max" => include_str!("../../specs/mchose-g7-max.json"),
+        "mchose-a5-pro" => include_str!("../../specs/mchose-a5-pro.json"),
+        "mchose-a5-pro-max" => include_str!("../../specs/mchose-a5-pro-max.json"),
+        "mchose-ax5-pro" => include_str!("../../specs/mchose-ax5-pro.json"),
+        "mchose-ax5-pro-max" => include_str!("../../specs/mchose-ax5-pro-max.json"),
+        "asus-rog-chakram" => include_str!("../../specs/asus-rog-chakram.json"),
+        "asus-rog-chakram-core" => include_str!("../../specs/asus-rog-chakram-core.json"),
+        "asus-rog-chakram-x" => include_str!("../../specs/asus-rog-chakram-x.json"),
+        "asus-rog-chakram-x-origin" => include_str!("../../specs/asus-rog-chakram-x-origin.json"),
+        "asus-rog-gladius-ii" => include_str!("../../specs/asus-rog-gladius-ii.json"),
+        "asus-rog-gladius-ii-core" => include_str!("../../specs/asus-rog-gladius-ii-core.json"),
+        "asus-rog-gladius-ii-origin" => include_str!("../../specs/asus-rog-gladius-ii-origin.json"),
+        "asus-rog-gladius-ii-wireless" => include_str!("../../specs/asus-rog-gladius-ii-wireless.json"),
+        "asus-rog-gladius-iii" => include_str!("../../specs/asus-rog-gladius-iii.json"),
+        "asus-rog-gladius-iii-core" => include_str!("../../specs/asus-rog-gladius-iii-core.json"),
+        "asus-rog-gladius-iii-wireless" => include_str!("../../specs/asus-rog-gladius-iii-wireless.json"),
+        "asus-rog-gladius-iii-wireless-aimpoint" => include_str!("../../specs/asus-rog-gladius-iii-wireless-aimpoint.json"),
+        "asus-rog-gladius-iv-ace" => include_str!("../../specs/asus-rog-gladius-iv-ace.json"),
+        "asus-rog-gladius-iv-ace-max" => include_str!("../../specs/asus-rog-gladius-iv-ace-max.json"),
+        "asus-rog-gx860-buzzard" => include_str!("../../specs/asus-rog-gx860-buzzard.json"),
+        "asus-rog-harpe-ace-aim-lab-edition" => include_str!("../../specs/asus-rog-harpe-ace-aim-lab-edition.json"),
+        "asus-rog-harpe-ace-extreme" => include_str!("../../specs/asus-rog-harpe-ace-extreme.json"),
+        "asus-rog-harpe-ace-mini" => include_str!("../../specs/asus-rog-harpe-ace-mini.json"),
+        "asus-rog-harpe-ii-ace" => include_str!("../../specs/asus-rog-harpe-ii-ace.json"),
+        "asus-rog-harpe-ii-ace-mini" => include_str!("../../specs/asus-rog-harpe-ii-ace-mini.json"),
+        "asus-rog-harpe-ii-extreme-edition-20" => include_str!("../../specs/asus-rog-harpe-ii-extreme-edition-20.json"),
+        "asus-rog-harpe-mini-core" => include_str!("../../specs/asus-rog-harpe-mini-core.json"),
+        "asus-rog-keris" => include_str!("../../specs/asus-rog-keris.json"),
+        "asus-rog-keris-ii-ace" => include_str!("../../specs/asus-rog-keris-ii-ace.json"),
+        "asus-rog-keris-ii-origin" => include_str!("../../specs/asus-rog-keris-ii-origin.json"),
+        "asus-rog-keris-wireless" => include_str!("../../specs/asus-rog-keris-wireless.json"),
+        "asus-rog-keris-wireless-aimpoint" => include_str!("../../specs/asus-rog-keris-wireless-aimpoint.json"),
+        "asus-rog-pugio" => include_str!("../../specs/asus-rog-pugio.json"),
+        "asus-rog-pugio-ii" => include_str!("../../specs/asus-rog-pugio-ii.json"),
+        "asus-rog-spatha" => include_str!("../../specs/asus-rog-spatha.json"),
+        "asus-rog-spatha-x" => include_str!("../../specs/asus-rog-spatha-x.json"),
+        "asus-rog-spatha-x-65k" => include_str!("../../specs/asus-rog-spatha-x-65k.json"),
+        "asus-rog-strix-carry" => include_str!("../../specs/asus-rog-strix-carry.json"),
+        "asus-rog-strix-evolve" => include_str!("../../specs/asus-rog-strix-evolve.json"),
+        "asus-rog-strix-impact" => include_str!("../../specs/asus-rog-strix-impact.json"),
+        "asus-rog-strix-impact-ii" => include_str!("../../specs/asus-rog-strix-impact-ii.json"),
+        "asus-rog-strix-impact-ii-wireless" => include_str!("../../specs/asus-rog-strix-impact-ii-wireless.json"),
+        "asus-rog-strix-impact-iii" => include_str!("../../specs/asus-rog-strix-impact-iii.json"),
+        "asus-rog-strix-impact-iii-wireless" => include_str!("../../specs/asus-rog-strix-impact-iii-wireless.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -1566,6 +1858,10 @@ impl MouseSpec {
             "GravaStar"
         } else if self.device_kind.starts_with("vaxee-") {
             "VAXEE"
+        } else if self.device_kind.starts_with("vgn-") {
+            "VGN"
+        } else if self.device_kind.starts_with("pwnage-") {
+            "Pwnage"
         } else {
             "LAMZU"
         }
@@ -1700,8 +1996,31 @@ pub fn find_spec_for_usb_device(
     if vid == 0 || pid == 0 {
         return None;
     }
+    if crate::protocols::mchose_protocol::is_blacklisted_non_mouse_pid(vid, pid) {
+        return None;
+    }
+    if crate::protocols::asus_rog_protocol::is_excluded_asus_pid(vid, pid) {
+        return None;
+    }
+    if vid == crate::protocols::asus_rog_protocol::ASUS_ROG_VID
+        && pid == crate::protocols::asus_rog_protocol::ASUS_SPEEDNOVA_8K_PID
+    {
+        return Some((
+            crate::protocols::asus_rog_protocol::resolve_speednova_8k_kind(
+                product_name.unwrap_or(""),
+            ),
+            false,
+        ));
+    }
     let mut matches: Vec<(&'static str, bool, MouseSpec)> = Vec::new();
     for &kind in ALL_SUPPORTED_DEVICE_KINDS {
+        if kind == "mchose-g3-a"
+            && vid == 0x3837
+            && pid == 0x4042
+            && !crate::protocols::mchose_protocol::is_mchose_product_name(product_name)
+        {
+            continue;
+        }
         let spec = get_spec_for_device(kind);
         if spec.vendor_id_u16() != Some(vid) {
             continue;
@@ -1713,6 +2032,33 @@ pub fn find_spec_for_usb_device(
         }
     }
     if matches.is_empty() {
+        // Fallback for multi-VID VGN native & CompX hardware revisions
+        if let Some(entry) = crate::protocols::vgn_protocol::lookup_vgn_entry_by_vid_pid(vid, pid) {
+            return Some((entry.device_kind, entry.is_wired));
+        }
+        if vid == 0x3554 && (pid == 0xFB59 || pid == 0xFB58) {
+            let is_wired = pid == 0xFB59;
+            let is_plus = product_name
+                .map(|p| p.to_ascii_lowercase().contains("master+"))
+                .unwrap_or(false);
+            return Some((
+                if is_plus {
+                    "vgn-dragonfly-3-master-plus"
+                } else {
+                    "vgn-dragonfly-3-master"
+                },
+                is_wired,
+            ));
+        }
+        if vid == 0x391D && (pid == 0x1038 || pid == 0x1A32) {
+            return Some(("vgn-dragonfly-f1-v2-se-plus", pid == 0x1038));
+        }
+        // Fallback for multi-VID MCHOSE hardware revisions
+        if let Some(entry) =
+            crate::protocols::mchose_protocol::lookup_mchose_entry_by_vid_pid(vid, pid, product_name)
+        {
+            return Some((entry.device_kind, entry.is_wired));
+        }
         return None;
     }
     if matches.len() == 1 {
@@ -2112,7 +2458,7 @@ mod tests {
         assert_eq!(razer_basilisk_v4.brand_name(), "Razer");
         assert!(razer_basilisk_v4.supports_bluetooth);
         assert!(razer_basilisk_v4.matches_bluetooth_device_name("Basilisk V4 Pro"));
-        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 531);
+        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 675);
 
         let pulsar_xlite_wired = builtin_spec("pulsar-xlite-wired-2021");
         assert_eq!(pulsar_xlite_wired.brand_name(), "Pulsar");
@@ -2438,6 +2784,10 @@ mod tests {
                         | "steelseries"
                         | "waizowl"
                         | "wallhack"
+                        | "vgn"
+                        | "pwnage"
+                        | "mchose"
+                        | "asus_rog"
                         | "driverless"
                 ),
                 "{kind} has unknown protocol: {}",
@@ -2460,7 +2810,204 @@ mod tests {
 
         assert_eq!(full_hid_count + detect_only_count, ALL_SUPPORTED_DEVICE_KINDS.len());
         assert_eq!(detect_only_count, 84, "expected exactly 84 pure-driverless models, got {detect_only_count}");
-        assert_eq!(full_hid_count, 447, "expected exactly 447 full_hid models, got {full_hid_count}");
+        assert_eq!(full_hid_count, 591, "expected exactly 591 full_hid models, got {full_hid_count}");
+
+        // ASUS ROG VID/PID, excluded non-mouse/bootloader PID, and SpeedNova 8K disambiguation tests (39 models)
+        let rog_kinds: Vec<&str> = ALL_SUPPORTED_DEVICE_KINDS
+            .iter()
+            .copied()
+            .filter(|k| k.starts_with("asus-rog-"))
+            .collect();
+        assert_eq!(rog_kinds.len(), 39);
+        for kind in &rog_kinds {
+            let sp = builtin_spec(kind);
+            assert_eq!(sp.brand_name(), "ASUS ROG");
+            assert_eq!(sp.support_level, "full_hid");
+            assert_eq!(sp.protocol, "asus_rog");
+        }
+        assert_eq!(
+            find_spec_for_usb_device(0x0B05, 0x1ACF, Some("ROG OMNI BOOTLOADER")),
+            None
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x0B05, 0x1AD0, Some("ROG HARPE II EXTREME EDITION 20")),
+            Some(("asus-rog-harpe-ii-extreme-edition-20", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x0B05, 0x1AD0, Some("ROG HARPE II ACE")),
+            Some(("asus-rog-harpe-ii-ace", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x0B05, 0x1C69, Some("ROG HARPE II ACE")),
+            Some(("asus-rog-harpe-ii-ace", true))
+        );
+
+        // MCHOSE VID/PID, blacklist exclusion, and shared-PID disambiguation tests (44 models, 0 collisions)
+        let mchose_kinds: Vec<&str> = ALL_SUPPORTED_DEVICE_KINDS
+            .iter()
+            .copied()
+            .filter(|k| k.starts_with("mchose-"))
+            .collect();
+        assert_eq!(mchose_kinds.len(), 44);
+        for kind in &mchose_kinds {
+            let sp = builtin_spec(kind);
+            assert_eq!(sp.brand_name(), "MCHOSE");
+            assert_eq!(sp.support_level, "full_hid");
+            assert_eq!(sp.protocol, "mchose");
+        }
+        assert_eq!(find_spec_for_usb_device(0x3837, 0x1015, Some("MCHOSE Keyboard")), None);
+        assert_eq!(
+            find_spec_for_usb_device(0xA8A4, 0x2255, Some("MCHOSE G7 Gaming Mouse")),
+            Some(("mchose-g7", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3837, 0x4033, Some("MCHOSE A7 V3 Ultra+")),
+            Some(("mchose-a7-v3-ultra-plus", true))
+        );
+
+        // Pwnage VID/PID, wired-only, keyboard exclusion, and CompX CID=7 disambiguation tests (17 models, 0 collisions)
+        let pwnage_kinds: Vec<&str> = ALL_SUPPORTED_DEVICE_KINDS
+            .iter()
+            .copied()
+            .filter(|k| k.starts_with("pwnage-"))
+            .collect();
+        assert_eq!(pwnage_kinds.len(), 17);
+        let mut pwnage_wired_only = 0usize;
+        for kind in &pwnage_kinds {
+            let sp = builtin_spec(kind);
+            assert_eq!(sp.brand_name(), "Pwnage");
+            assert_eq!(sp.support_level, "full_hid");
+            assert!(sp.protocol == "compx" || sp.protocol == "pwnage");
+            assert!(!sp.supports_bluetooth, "{kind} must be Bluetooth-free");
+            if sp.is_wired_only() {
+                pwnage_wired_only += 1;
+            }
+            let vid = sp.vendor_id_u16().expect("pwnage vendor_id");
+            for pid in sp.wired_pids_u16() {
+                assert!(
+                    find_spec_for_usb_device(vid, pid, Some(&sp.display_name)).is_some(),
+                    "failed to resolve Pwnage wired {kind} ({vid:04X}:{pid:04X})"
+                );
+            }
+            for pid in sp.wireless_pids_u16() {
+                assert!(
+                    find_spec_for_usb_device(vid, pid, Some(&sp.display_name)).is_some(),
+                    "failed to resolve Pwnage wireless {kind} ({vid:04X}:{pid:04X})"
+                );
+            }
+        }
+        assert_eq!(pwnage_wired_only, 4);
+        // Zenblade 65 keyboards MUST NEVER match as mice
+        assert_eq!(find_spec_for_usb_device(0x3662, 0x1001, Some("Zenblade 65")), None);
+        assert_eq!(find_spec_for_usb_device(0x3662, 0x1002, Some("Zenblade 65 V2")), None);
+        // Pwnage Hub & Symm 3 direct VID/PID resolution
+        assert_eq!(find_spec_for_usb_device(0x3662, 0x200B, None), Some(("pwnage-vanta", true)));
+        assert_eq!(find_spec_for_usb_device(0x3662, 0x200A, None), Some(("pwnage-vanta", false)));
+        assert_eq!(find_spec_for_usb_device(0x3662, 0x2011, None), Some(("pwnage-ultra-custom-pro-symm-3", true)));
+        assert_eq!(find_spec_for_usb_device(0x3662, 0x2012, None), Some(("pwnage-ultra-custom-pro-symm-3", false)));
+        assert_eq!(find_spec_for_usb_device(0x3662, 0x0001, None), Some(("pwnage-stormbreaker", true)));
+        assert_eq!(find_spec_for_usb_device(0x3662, 0x0004, None), Some(("pwnage-stormbreaker", false)));
+        assert_eq!(find_spec_for_usb_device(0x258A, 0x1007, None), Some(("pwnage-altier", true)));
+        // Shared BK 0x25A7:0xFA7B/0xFA7C zero-collision check: Pwnage (CID=7) vs LAMZU (CID=0x27) vs Pulsar (CID=0x06)
+        assert_eq!(
+            crate::compx_protocol::resolve_compx_device_kind(0x25A7, 0xFA7B, Some((7, 1)), None),
+            "pwnage-ultra-custom-wireless-symm-1-gen-2"
+        );
+        assert_eq!(
+            crate::compx_protocol::resolve_compx_device_kind(0x25A7, 0xFA7C, Some((7, 2)), None),
+            "pwnage-ultra-custom-wireless-symm-2"
+        );
+        assert_eq!(
+            crate::compx_protocol::resolve_compx_device_kind(0x25A7, 0xFA7B, Some((7, 3)), None),
+            "pwnage-ultra-custom-wireless-ergo-gen-2"
+        );
+        assert_eq!(
+            crate::compx_protocol::resolve_compx_device_kind(0x25A7, 0xFA7C, Some((7, 4)), None),
+            "pwnage-ultra-custom-wireless-ambi"
+        );
+        assert_eq!(
+            crate::compx_protocol::resolve_compx_device_kind(0x25A7, 0xFA7B, Some((0x27, 1)), None),
+            "lamzu-atlantis-og-bk"
+        );
+        assert_eq!(
+            crate::compx_protocol::resolve_compx_device_kind(0x25A7, 0xFA7C, Some((0x27, 2)), None),
+            "lamzu-atlantis-mini-bk"
+        );
+        assert_eq!(
+            crate::compx_protocol::resolve_compx_device_kind(0x25A7, 0xFA7C, Some((0x06, 1)), Some("Pulsar X2")),
+            "pulsar-x2"
+        );
+
+        // VGN VID/PID, alt-VID, BT, and CompX CID/MID disambiguation tests (44 models, 0 collisions)
+        let vgn_kinds: Vec<&str> = ALL_SUPPORTED_DEVICE_KINDS
+            .iter()
+            .copied()
+            .filter(|k| k.starts_with("vgn-"))
+            .collect();
+        assert_eq!(vgn_kinds.len(), 44);
+        for kind in &vgn_kinds {
+            let sp = builtin_spec(kind);
+            assert_eq!(sp.brand_name(), "VGN");
+            assert_eq!(sp.support_level, "full_hid");
+            assert!(sp.protocol == "compx" || sp.protocol == "vgn");
+            let vid = sp.vendor_id_u16().expect("vgn vendor_id");
+            for pid in sp.wired_pids_u16() {
+                assert!(
+                    find_spec_for_usb_device(vid, pid, Some(&sp.display_name)).is_some(),
+                    "failed to resolve VGN wired {kind} ({vid:04X}:{pid:04X})"
+                );
+            }
+            for pid in sp.wireless_pids_u16() {
+                assert!(
+                    find_spec_for_usb_device(vid, pid, Some(&sp.display_name)).is_some(),
+                    "failed to resolve VGN wireless {kind} ({vid:04X}:{pid:04X})"
+                );
+            }
+            if sp.supports_bluetooth {
+                let first_bt = sp.bluetooth_device_names.first().expect("vgn bt name");
+                assert_eq!(
+                    find_spec_for_bluetooth_device(first_bt),
+                    Some(*kind),
+                    "BT name {first_bt} must resolve to {kind}"
+                );
+            }
+        }
+        // Alt-VID hardware revisions
+        assert_eq!(find_spec_for_usb_device(0x3837, 0x4042, None), Some(("vgn-dragonfly-3-se", false)));
+        assert_eq!(find_spec_for_usb_device(0x372E, 0x10AC, None), Some(("vgn-dragonfly-king", true)));
+        assert_eq!(find_spec_for_usb_device(0x372E, 0x10AD, None), Some(("vgn-dragonfly-king", false)));
+        assert_eq!(find_spec_for_usb_device(0x3554, 0xFB59, Some("VGN Dragonfly 3 Master")), Some(("vgn-dragonfly-3-master", true)));
+        assert_eq!(find_spec_for_usb_device(0x3554, 0xFB58, Some("VGN Dragonfly 3 Master+")), Some(("vgn-dragonfly-3-master-plus", false)));
+        assert_eq!(find_spec_for_usb_device(0x391D, 0x1038, None), Some(("vgn-dragonfly-f1-v2-se-plus", true)));
+        // Shared 0x3554:0xF511 disambiguation: VGN F1 SE (cid=118) vs AJAZZ (cid=20)
+        assert_eq!(
+            find_spec_for_usb_device(0x3554, 0xF511, Some("VGN Dragonfly F1 SE")),
+            Some(("vgn-dragonfly-f1-se", true))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x3554, 0xF511, Some("AJAZZ AJ199")),
+            Some(("ajazz-aj199", true))
+        );
+        assert_eq!(
+            crate::compx_protocol::resolve_compx_device_kind(0x3554, 0xF511, Some((118, 13)), None),
+            "vgn-dragonfly-f1-se"
+        );
+        assert_eq!(
+            crate::compx_protocol::resolve_compx_device_kind(0x3554, 0xF511, Some((20, 0)), None),
+            "ajazz-aj199"
+        );
+        assert_eq!(
+            crate::compx_protocol::resolve_compx_device_kind(0x3554, 0xF502, Some((2, 1)), None),
+            "vgn-dragonfly-f1-pro"
+        );
+        assert_eq!(
+            crate::compx_protocol::resolve_compx_device_kind(0x3554, 0xF502, Some((2, 5)), None),
+            "vgn-dragonfly-f1-moba"
+        );
+        assert_eq!(
+            crate::compx_protocol::resolve_compx_device_kind(0x391D, 0x1032, Some((118, 64)), None),
+            "vgn-dragonfly-f2-master-gt"
+        );
 
         // Waizowl VID/PID resolution tests (OwlNest 0x1915, UWB 0x1FC9, OGM One x11 0x1D57)
         assert_eq!(find_spec_for_usb_device(0x1915, 0x3302, Some("WAIZOWL TRIAINA")), Some(("waizowl-triaina", true)));

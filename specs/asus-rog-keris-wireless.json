@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "asus-rog-keris-wireless",
+  "brand": "ASUS ROG",
+  "displayName": "ROG Keris Wireless",
+  "shortDisplayName": "Keris Wireless",
+  "wirelessReceiverLabel": "2.4G RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/asus-rog-keris-wireless-black.webp",
+  "vendorId": "0x0B05",
+  "sensor": "PixArt PAW3335",
+  "mcu": "STM32L412",
+  "maxIps": 400,
+  "maxAccelG": 40,
+  "mainSwitch": "ROG 70M Mechanical Micro Switch (Push-Fit)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 79,
+  "weightLabel": "79g",
+  "dimensionsMm": {
+    "length": 118.0,
+    "width": 62.0,
+    "height": 39.0
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Small",
+  "humpPosition": "center",
+  "shellMaterial": "Solid Polymer",
+  "coating": "Matte",
+  "feet": "100% PTFE",
+  "buttonCount": 7,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.1",
+  "bluetoothDeviceNames": [
+    "ROG Keris Wireless",
+    "ROG Keris Wireless EVA"
+  ],
+  "includedDongle": "2.4GHz Receiver (1K)",
+  "cable": "ROG Paracord USB",
+  "releaseYear": 2021,
+  "wirelessOnly": false,
+  "hotSwapBattery": false,
+  "batteryCapacityMah": 500,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 78,
+  "communityMaxHours1000Hz": 68.6,
+  "maxHoursAt100Pct": 78,
+  "hoursByHz": {
+    "125": 89.7,
+    "250": 85.8,
+    "500": 81.9,
+    "1000": 78.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 100,
+  "maxDpi": 16000,
+  "dpiStep": 50,
+  "maxDpiStages": 4,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 4,
+  "debounceMaxMs": 32,
+  "debounceStepMs": 4,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "3min",
+    "5min",
+    "10min",
+    "Never"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": false,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": false,
+  "onboardMacroSlots": 0,
+  "profileCount": 3,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (ASUS ROG Official, Gear Link WebHID & Armoury Crate)",
+  "notes": "P513 (Standard) / P517 (EVA Edition). DOUBLE_DPI quirk, 78h @ 1K.",
+  "supportLevel": "full_hid",
+  "protocol": "asus_rog",
+  "usbPids": {
+    "wired": [
+      "0x195E",
+      "0x1A57"
+    ],
+    "wireless": [
+      "0x1960",
+      "0x1A59"
+    ]
+  },
+  "usbProductNameHints": [
+    "ROG Keris Wireless"
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "vgn-dragonfly-f1-v2-pro-plus",
+  "brand": "VGN",
+  "displayName": "VGN Dragonfly F1 V2 Pro+",
+  "shortDisplayName": "Dragonfly F1 V2 Pro+",
+  "wirelessReceiverLabel": "1K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-black-gold.webp",
+  "vendorId": "0x391D",
+  "sensor": "PixArt PAW3395 Extreme",
+  "mcu": null,
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": null,
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 57,
+  "weightLabel": "57g",
+  "dimensionsMm": {
+    "length": 121.3,
+    "width": 64.3,
+    "height": 37.3
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Ice-Feel Coating",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "VGN Dragonfly F1 V2 Pro+",
+    "Dragonfly F1 V2 Pro+",
+    "Dragonfly F1 V2 Pro+ BT",
+    "Dragonfly F1 V2 Pro+ 5.0",
+    "VGN F1 V2 Pro+"
+  ],
+  "includedDongle": "1K 2.4GHz Receiver",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2026,
+  "batteryCapacityMah": 800,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 208,
+  "communityMaxHours1000Hz": 176.8,
+  "maxHoursAt100Pct": 208,
+  "hoursByHz": {
+    "125": 239.2,
+    "250": 228.8,
+    "500": 218.4,
+    "1000": 208.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 36000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (VGN Official vgnlab.com & VGN HUB hub.vgnlab.com)",
+  "notes": "VGN Dragonfly F1 V2 Pro+ (vgn_bytech).",
+  "supportLevel": "full_hid",
+  "protocol": "vgn",
+  "usbPids": {
+    "wired": [
+      "0x103E"
+    ],
+    "wireless": [
+      "0x1A37"
+    ]
+  },
+  "usbProductNameHints": [
+    "Dragonfly F1 V2 Pro+",
+    "VGN F1 V2 Pro+"
+  ]
+}

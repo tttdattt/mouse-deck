@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "vgn-falcon-3-extreme-plus",
+  "brand": "VGN",
+  "displayName": "VGN Falcon 3 Extreme+",
+  "shortDisplayName": "Falcon 3 Extreme+",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/vgn-falcon-3-black.webp",
+  "vendorId": "0x391D",
+  "sensor": "PixArt PAW3955 Extreme",
+  "mcu": "Airoha AB1623",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": null,
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 57,
+  "weightLabel": "57g",
+  "dimensionsMm": {
+    "length": 127.0,
+    "width": 64.3,
+    "height": 40.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Large",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Ice-Feel Coating",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "VGN Falcon 3 Extreme+",
+    "Falcon 3 Extreme+",
+    "Falcon 3 Extreme+ BT",
+    "Falcon 3 Extreme+ 5.0",
+    "Falcon3 Extreme+",
+    "VGN Falcon3 Extreme+"
+  ],
+  "includedDongle": "8K Wireless Receiver",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2026,
+  "batteryCapacityMah": 500,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 130,
+  "communityMaxHours1000Hz": 110.5,
+  "maxHoursAt100Pct": 130,
+  "hoursByHz": {
+    "125": 149.5,
+    "250": 143.0,
+    "500": 136.5,
+    "1000": 130.0,
+    "2000": 75.4,
+    "4000": 41.6,
+    "8000": 23.4
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 50000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (VGN Official vgnlab.com & VGN HUB hub.vgnlab.com)",
+  "notes": "VGN Falcon 3 Extreme+ (vgn_ld).",
+  "supportLevel": "full_hid",
+  "protocol": "vgn",
+  "usbPids": {
+    "wired": [
+      "0x1037"
+    ],
+    "wireless": [
+      "0x1A29"
+    ]
+  },
+  "usbProductNameHints": [
+    "Falcon3 Extreme+",
+    "Falcon 3 Extreme+",
+    "VGN Falcon 3 Extreme+"
+  ]
+}

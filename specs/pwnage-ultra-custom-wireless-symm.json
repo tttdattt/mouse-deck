@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "pwnage-ultra-custom-wireless-symm",
+  "brand": "Pwnage",
+  "displayName": "Pwnage Ultra Custom Wireless Symm",
+  "shortDisplayName": "Ultra Custom Wireless Symm",
+  "wirelessReceiverLabel": "1K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-symm-black.webp",
+  "vendorId": "0x25A7",
+  "sensor": "PixArt PAW3335",
+  "mcu": "SinoWealth Wireless",
+  "maxIps": 400,
+  "maxAccelG": 40,
+  "mainSwitch": "Omron D2FC-F-K (50M)",
+  "sideSwitch": "Huano",
+  "encoder": null,
+  "weightGrams": 68,
+  "weightLabel": "68g",
+  "dimensionsMm": {
+    "length": 120.0,
+    "width": 60.0,
+    "height": 38.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Matte",
+  "feet": "100% Virgin PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "1K USB Wireless Receiver",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2021,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 40,
+  "communityMaxHours1000Hz": 34.0,
+  "maxHoursAt100Pct": 40,
+  "hoursByHz": {
+    "125": 46.0,
+    "250": 44.0,
+    "500": 42.0,
+    "1000": 40.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 100,
+  "maxDpi": 16000,
+  "dpiStep": 100,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 2,
+  "debounceMaxMs": 30,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": false,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (Pwnage Official Store, Drivers Hub & Extracted Drivers)",
+  "notes": "Verified from Pwnage_UltraCustomSymm_v2.0_0106.exe Cfg.ini: VID 0x25A7 PID 0xFA40 (wireless) / 0xFA3F (wired), Sensor 0x3335.",
+  "supportLevel": "full_hid",
+  "protocol": "pwnage",
+  "usbPids": {
+    "wired": [
+      "0xFA3F"
+    ],
+    "wireless": [
+      "0xFA40"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pwnage Ultra Custom Symm",
+    "Ultra Custom Wireless Symm"
+  ]
+}

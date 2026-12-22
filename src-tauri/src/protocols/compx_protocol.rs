@@ -18,6 +18,13 @@ use std::time::{Duration, Instant};
 
 pub const COMPX_VID: u16 = 0x3554;
 pub const ATK_VID: u16 = 0x373B;
+pub const VGN_VID: u16 = 0x391D;
+pub const PWNAGE_VID: u16 = 0x3662;
+pub const PWNAGE_SYMM3_WIRED_PID: u16 = 0x2011;
+pub const PWNAGE_SYMM3_WIRELESS_PID: u16 = 0x2012;
+pub const PWNAGE_COMPX_CID: u8 = 7;
+pub const PULSAR_COMPX_CID: u8 = 0x06;
+pub const LAMZU_BK_COMPX_CID: u8 = 0x27;
 pub const COMPX_WIRED_PID: u16 = 0xF50F;
 pub const COMPX_1K_DONGLE_PID: u16 = 0xF50D;
 pub const COMPX_4K_DONGLE_PID: u16 = 0xF510;
@@ -26,6 +33,9 @@ pub const COMPX_8K_CRYSTAL_PID: u16 = 0xF517;
 pub const ATTACK_SHARK_COMPX_CID: u8 = 124;
 // Scyrox Gen 1 CompX (cid = 62 / 0x3E) from www.scyrox.net/cfg.json (V8 mid=[1,10,11], V6 mid=[2,12,13])
 pub const SCYROX_COMPX_CID: u8 = 62;
+// VGN CompX (cid = 2 for Dragonfly F1 series; cid = 118 / 0x76 for F1 SE / F2 / Y2 / Dragonfly 3 Master)
+pub const VGN_F1_COMPX_CID: u8 = 2;
+pub const VGN_COMPX_CID: u8 = 118;
 pub const COMPX_AS_WIRED_PIDS: &[u16] = &[0xF5F6, 0xF515, 0xF50E, 0xF516];
 pub const COMPX_AS_WIRELESS_PIDS: &[u16] = &[0xFB43, 0xFB44];
 
@@ -91,6 +101,18 @@ pub fn collect_compx_candidates(preferred: Option<ConnectionMode>) -> Vec<(u16, 
             }
         }
     }
+    // Additional VGN CompX hardware revisions (alternate VID/PIDs)
+    for &(vid, pid, is_w) in &[
+        (COMPX_VID, 0xFB59, true),  // VGN Dragonfly 3 Master / Master+ alt wired
+        (COMPX_VID, 0xFB58, false), // VGN Dragonfly 3 Master / Master+ alt 8K dongle
+        (VGN_VID, 0x1038, true),    // VGN Dragonfly F1 V2 SE+ CompX rev wired
+        (VGN_VID, 0x1A32, false),   // VGN Dragonfly F1 V2 SE+ CompX rev wireless
+    ] {
+        let target = if is_w { &mut wired } else { &mut wireless };
+        if !target.contains(&(vid, pid, is_w)) {
+            target.push((vid, pid, is_w));
+        }
+    }
     match preferred {
         Some(ConnectionMode::Wired) => wired,
         Some(ConnectionMode::Wireless24G) => wireless,
@@ -110,15 +132,30 @@ pub fn resolve_compx_device_kind(
     cid_mid: Option<(u8, u8)>,
     product_name: Option<&str>,
 ) -> &'static str {
+    if vid == PWNAGE_VID
+        && matches!(pid, PWNAGE_SYMM3_WIRED_PID | PWNAGE_SYMM3_WIRELESS_PID)
+    {
+        return "pwnage-ultra-custom-pro-symm-3";
+    }
     if let Some((cid, mid)) = cid_mid {
         if let Some(kind) = crate::mouse_specs::find_spec_for_compx_cid_mid(vid, cid, mid) {
             return kind;
+        }
+        if cid == PWNAGE_COMPX_CID {
+            if let Some(kind) = pwnage_device_kind_from_mid(mid) {
+                return kind;
+            }
         }
         if cid == ATTACK_SHARK_COMPX_CID {
             return attack_shark_device_kind_from_mid(mid);
         }
         if cid == SCYROX_COMPX_CID {
             return scyrox_device_kind_from_mid(mid);
+        }
+        if cid == VGN_F1_COMPX_CID || cid == VGN_COMPX_CID {
+            if let Some(kind) = vgn_device_kind_from_cid_mid(cid, mid) {
+                return kind;
+            }
         }
         let is_lamzu_shared_pid = (vid == COMPX_VID
             && matches!(
@@ -128,7 +165,7 @@ pub fn resolve_compx_device_kind(
                     | COMPX_4K_DONGLE_PID
                     | COMPX_8K_CRYSTAL_PID
             ))
-            || vid == BK_VID;
+            || (vid == BK_VID && cid != PULSAR_COMPX_CID);
         if is_lamzu_shared_pid {
             return device_kind_from_mid(vid, mid);
         }
@@ -137,6 +174,17 @@ pub fn resolve_compx_device_kind(
         return kind;
     }
     default_kind_for_vid_pid(vid, pid)
+}
+
+/// Maps Pwnage Ultra Custom Wireless PAW3370 CompX/BK (`cid == 7`, VID `0x25A7`) `mid` to exact `device_kind`.
+pub fn pwnage_device_kind_from_mid(mid: u8) -> Option<&'static str> {
+    match mid {
+        1 => Some("pwnage-ultra-custom-wireless-symm-1-gen-2"),
+        2 => Some("pwnage-ultra-custom-wireless-symm-2"),
+        3 => Some("pwnage-ultra-custom-wireless-ergo-gen-2"),
+        4 => Some("pwnage-ultra-custom-wireless-ambi"),
+        _ => None,
+    }
 }
 
 /// Maps Attack Shark ControlHub CompX (`cid == 124`) `mid` to `device_kind`.
@@ -170,6 +218,38 @@ pub fn scyrox_device_kind_from_mid(mid: u8) -> &'static str {
     }
 }
 
+/// Maps VGN V-HUB CompX (`cid == 2` or `cid == 118`) `mid` to exact `device_kind`.
+pub fn vgn_device_kind_from_cid_mid(cid: u8, mid: u8) -> Option<&'static str> {
+    match (cid, mid) {
+        // Dragonfly F1 Gen 1 (cid=2, VID 0x3554)
+        (VGN_F1_COMPX_CID, 1 | 2 | 23 | 24) => Some("vgn-dragonfly-f1-pro"),
+        (VGN_F1_COMPX_CID, 3 | 4 | 25 | 26 | 48 | 52) => Some("vgn-dragonfly-f1-pro-max"),
+        (VGN_F1_COMPX_CID, 5 | 6 | 33) => Some("vgn-dragonfly-f1-moba"),
+        // VGN Gen 2 / F1 SE / F2 / Y2 / Dragonfly 3 Master (cid=118, VID 0x3554 & 0x391D)
+        (VGN_COMPX_CID, 1 | 6 | 7 | 8) => Some("vgn-dragonfly-f2-ultra-plus"),
+        (VGN_COMPX_CID, 2) => Some("vgn-dragonfly-y2-ultra"),
+        (VGN_COMPX_CID, 3) => Some("vgn-dragonfly-y2-ultra-plus"),
+        (VGN_COMPX_CID, 4) => Some("vgn-dragonfly-y2-pro"),
+        (VGN_COMPX_CID, 5) => Some("vgn-dragonfly-y2-pro-plus"),
+        (VGN_COMPX_CID, 9 | 10 | 11 | 12) => Some("vgn-dragonfly-f2-pro-max"),
+        (VGN_COMPX_CID, 13 | 14 | 15 | 16) => Some("vgn-dragonfly-f1-se"),
+        (VGN_COMPX_CID, 17 | 18 | 19 | 20 | 55) => Some("vgn-dragonfly-y2-master"),
+        (VGN_COMPX_CID, 21 | 22 | 23 | 24 | 56) => Some("vgn-dragonfly-y2-master-plus"),
+        (VGN_COMPX_CID, 25 | 26 | 27) => Some("vgn-dragonfly-y2-pro-max"),
+        (VGN_COMPX_CID, 28 | 29 | 30 | 31 | 37) => Some("vgn-dragonfly-f2-master"),
+        (VGN_COMPX_CID, 32 | 33 | 34 | 35 | 36 | 38 | 39 | 46) => Some("vgn-dragonfly-f2-master-plus"),
+        (VGN_COMPX_CID, 40 | 41 | 42 | 48) => Some("vgn-dragonfly-3-master-plus"),
+        (VGN_COMPX_CID, 43 | 44 | 45 | 47) => Some("vgn-dragonfly-3-master"),
+        (VGN_COMPX_CID, 57 | 58 | 59 | 60 | 61) => Some("vgn-dragonfly-3-master-gt"),
+        (VGN_COMPX_CID, 62 | 63) => Some("vgn-dragonfly-y2-v2-master-gt"),
+        (VGN_COMPX_CID, 64 | 65 | 66) => Some("vgn-dragonfly-f2-master-gt"),
+        (VGN_COMPX_CID, 71 | 72 | 73 | 74) => Some("vgn-dragonfly-f2-turbo-plus"),
+        (VGN_COMPX_CID, 75 | 76) => Some("vgn-dragonfly-f2-turbo"),
+        (VGN_COMPX_CID, 77 | 78 | 79) => Some("vgn-dragonfly-f1-v2-se-plus"),
+        _ => None,
+    }
+}
+
 /// Maps official `Config.ini` / `Cfg.ini` Model ID (`MID`) to `device_kind`.
 pub fn device_kind_from_mid(vid: u16, mid: u8) -> &'static str {
     if vid == BK_VID {
@@ -192,7 +272,9 @@ pub fn device_kind_from_mid(vid: u16, mid: u8) -> &'static str {
 }
 
 fn default_kind_for_vid_pid(vid: u16, pid: u16) -> &'static str {
-    if vid == BK_VID {
+    if vid == PWNAGE_VID && matches!(pid, PWNAGE_SYMM3_WIRED_PID | PWNAGE_SYMM3_WIRELESS_PID) {
+        "pwnage-ultra-custom-pro-symm-3"
+    } else if vid == BK_VID {
         "lamzu-atlantis-og-bk"
     } else if pid == COMPX_8K_CRYSTAL_PID {
         "lamzu-atlantis-mini-champion"
@@ -1066,6 +1148,58 @@ mod tests {
         assert_eq!(
             resolve_compx_device_kind(COMPX_VID, 0xF5F6, Some((ATTACK_SHARK_COMPX_CID, 3)), None),
             "attack-shark-r5-ultra"
+        );
+    }
+
+    #[test]
+    fn pwnage_compx_symm3_and_bk_cid7_disambiguate_with_zero_collision() {
+        // Pwnage Ultra Custom Pro Symm 3 on VID 0x3662 PID 0x2011/0x2012
+        assert_eq!(
+            resolve_compx_device_kind(PWNAGE_VID, PWNAGE_SYMM3_WIRED_PID, None, None),
+            "pwnage-ultra-custom-pro-symm-3"
+        );
+        assert_eq!(
+            resolve_compx_device_kind(PWNAGE_VID, PWNAGE_SYMM3_WIRELESS_PID, None, None),
+            "pwnage-ultra-custom-pro-symm-3"
+        );
+
+        // Shared BK 0x25A7:0xFA7B/0xFA7C: Pwnage CID=7 MID 1..4
+        assert_eq!(
+            resolve_compx_device_kind(BK_VID, BK_WIRED_PID, Some((PWNAGE_COMPX_CID, 1)), None),
+            "pwnage-ultra-custom-wireless-symm-1-gen-2"
+        );
+        assert_eq!(
+            resolve_compx_device_kind(BK_VID, BK_DONGLE_PID, Some((PWNAGE_COMPX_CID, 2)), None),
+            "pwnage-ultra-custom-wireless-symm-2"
+        );
+        assert_eq!(
+            resolve_compx_device_kind(BK_VID, BK_WIRED_PID, Some((PWNAGE_COMPX_CID, 3)), None),
+            "pwnage-ultra-custom-wireless-ergo-gen-2"
+        );
+        assert_eq!(
+            resolve_compx_device_kind(BK_VID, BK_DONGLE_PID, Some((PWNAGE_COMPX_CID, 4)), None),
+            "pwnage-ultra-custom-wireless-ambi"
+        );
+
+        // Zero regression: LAMZU BK CID=0x27 MID 1..2 on same 0x25A7:0xFA7B/0xFA7C
+        assert_eq!(
+            resolve_compx_device_kind(BK_VID, BK_WIRED_PID, Some((LAMZU_BK_COMPX_CID, 1)), None),
+            "lamzu-atlantis-og-bk"
+        );
+        assert_eq!(
+            resolve_compx_device_kind(BK_VID, BK_DONGLE_PID, Some((LAMZU_BK_COMPX_CID, 2)), None),
+            "lamzu-atlantis-mini-bk"
+        );
+
+        // Zero regression: Pulsar Areson P1 CID=0x06 on same 0x25A7:0xFA7C resolves via product name
+        assert_eq!(
+            resolve_compx_device_kind(
+                BK_VID,
+                BK_DONGLE_PID,
+                Some((PULSAR_COMPX_CID, 1)),
+                Some("Pulsar X2")
+            ),
+            "pulsar-x2"
         );
     }
 }

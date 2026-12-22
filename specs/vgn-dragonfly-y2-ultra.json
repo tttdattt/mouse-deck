@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "vgn-dragonfly-y2-ultra",
+  "brand": "VGN",
+  "displayName": "VGN Dragonfly Y2 Ultra",
+  "shortDisplayName": "Dragonfly Y2 Ultra",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/vgn-dragonfly-y2-black.webp",
+  "vendorId": "0x3554",
+  "sensor": "PixArt PAW3950",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron Optical 70M",
+  "sideSwitch": null,
+  "encoder": "TTC Gold",
+  "weightGrams": 41,
+  "weightLabel": "41g",
+  "dimensionsMm": {
+    "length": 119.0,
+    "width": 63.3,
+    "height": 39.4
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Ice-Feel Coating",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "VGN Dragonfly Y2 Ultra",
+    "Dragonfly Y2 Ultra",
+    "Dragonfly Y2 Ultra BT",
+    "Dragonfly Y2 Ultra 5.0",
+    "VGN Y2 Ultra"
+  ],
+  "includedDongle": "8K Wireless Receiver",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2025,
+  "batteryCapacityMah": 250,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 65,
+  "communityMaxHours1000Hz": 55.2,
+  "maxHoursAt100Pct": 65,
+  "hoursByHz": {
+    "125": 74.8,
+    "250": 71.5,
+    "500": 68.2,
+    "1000": 65.0,
+    "2000": 37.7,
+    "4000": 20.8,
+    "8000": 11.7
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 42000,
+  "dpiStep": 50,
+  "maxDpiStages": 4,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (VGN Official vgnlab.com & VGN HUB hub.vgnlab.com)",
+  "notes": "VGN Dragonfly Y2 Ultra (compx).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xFB3D"
+    ],
+    "wireless": [
+      "0xFB3E",
+      "0xFB49"
+    ]
+  },
+  "usbProductNameHints": [
+    "VGN Y2 Ultra",
+    "Dragonfly Y2 Ultra"
+  ],
+  "compxCid": 118,
+  "compxMid": 2
+}

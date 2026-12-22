@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "mchose-l7-ultra-plus",
+  "brand": "MCHOSE",
+  "displayName": "MCHOSE L7 Ultra+",
+  "shortDisplayName": "MCHOSE L7 Ultra+",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/mchose-l7-ultra-plus-black.webp",
+  "vendorId": "0x3837",
+  "sensor": "PixArt PAW3950",
+  "mcu": "Realtek RTL8762GKH",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron Optical 70M",
+  "sideSwitch": null,
+  "encoder": "TTC Gold",
+  "weightGrams": 48,
+  "weightLabel": "48g",
+  "dimensionsMm": {
+    "length": 119.6,
+    "width": 62.9,
+    "height": 38.1
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "humpPosition": "center",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Ice-Feeling Coating",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "MCHOSE L7"
+  ],
+  "includedDongle": "8K Dongle",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2025,
+  "batteryCapacityMah": 500,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 120,
+  "communityMaxHours1000Hz": 120,
+  "maxHoursAt100Pct": 120,
+  "hoursByHz": {
+    "125": 138.0,
+    "500": 126.0,
+    "1000": 120.0,
+    "2000": 69.6,
+    "4000": 38.4,
+    "8000": 19.2
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 42000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": true,
+  "preciseLodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (MCHOSE Official M-HUB WebHID & mchose.com.cn)",
+  "notes": "MCHOSE L7 Ultra+ (MCHOSE mchose_classic; VID 0x3837, altVIDs=0x5253; Wired=[0x4016], Wireless=[0x1021,0x1020]).",
+  "supportLevel": "full_hid",
+  "protocol": "mchose",
+  "usbPids": {
+    "wired": [
+      "0x4016"
+    ],
+    "wireless": [
+      "0x1021",
+      "0x1020"
+    ]
+  },
+  "usbProductNameHints": [
+    "MCHOSE L7 Ultra+"
+  ]
+}

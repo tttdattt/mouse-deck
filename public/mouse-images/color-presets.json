@@ -19433,5 +19433,6111 @@
         "imageUrl": "/mouse-images/waizowl-ogm-one-black.webp"
       }
     ]
+  },
+  "vgn-dragonfly-f1-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-white.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f1-pro-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "jojo",
+        "label": "JoJo's Bizarre Adventure",
+        "officialName": "VGN Dragonfly F1 Pro Max — JoJo's Bizarre Adventure",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "jolyne-cujoh",
+            "label": "Jolyne Cujoh",
+            "officialName": "VGN Dragonfly F1 Pro Max — JoJo's Bizarre Adventure Jolyne Cujoh",
+            "colorHex": "#3B9C73",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-pro-max-jolyne-cujoh.webp"
+          },
+          {
+            "id": "jotaro-kujo",
+            "label": "Jotaro Kujo",
+            "officialName": "VGN Dragonfly F1 Pro Max — JoJo's Bizarre Adventure Jotaro Kujo",
+            "colorHex": "#2F354C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-pro-max-jotaro-kujo.webp"
+          }
+        ]
+      },
+      {
+        "id": "elden-ring",
+        "label": "Elden Ring",
+        "officialName": "VGN Dragonfly F1 Pro Max — Elden Ring",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "ranni",
+            "label": "Ranni",
+            "officialName": "VGN Dragonfly F1 Pro Max — Elden Ring Ranni",
+            "colorHex": "#4D6D9E",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-pro-max-ranni.webp"
+          },
+          {
+            "id": "tarnished",
+            "label": "Tarnished",
+            "officialName": "VGN Dragonfly F1 Pro Max — Elden Ring Tarnished",
+            "colorHex": "#7A6A53",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-pro-max-tarnished.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-white.webp"
+      },
+      {
+        "id": "jolyne-cujoh",
+        "label": "Jolyne Cujoh",
+        "colorHex": "#3B9C73",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-pro-max-jolyne-cujoh.webp"
+      },
+      {
+        "id": "jotaro-kujo",
+        "label": "Jotaro Kujo",
+        "colorHex": "#2F354C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-pro-max-jotaro-kujo.webp"
+      },
+      {
+        "id": "ranni",
+        "label": "Ranni",
+        "colorHex": "#4D6D9E",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-pro-max-ranni.webp"
+      },
+      {
+        "id": "tarnished",
+        "label": "Tarnished",
+        "colorHex": "#7A6A53",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-pro-max-tarnished.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f1-moba": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-moba-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-moba-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-moba-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-moba-white.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f1-se": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-se-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-se-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#F2A8BD",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-se-pink.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#3B77B6",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-se-blue.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-se-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-se-white.webp"
+      },
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#F2A8BD",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-se-pink.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#3B77B6",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-se-blue.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f1-v2-se": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#C73A5C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-rose-red.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-white.webp"
+      },
+      {
+        "id": "rose-red",
+        "label": "Rose Red",
+        "colorHex": "#C73A5C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-rose-red.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f1-v2-se-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#C73A5C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-rose-red.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-white.webp"
+      },
+      {
+        "id": "rose-red",
+        "label": "Rose Red",
+        "colorHex": "#C73A5C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-rose-red.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f1-v2-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#C73A5C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-rose-red.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-white.webp"
+      },
+      {
+        "id": "rose-red",
+        "label": "Rose Red",
+        "colorHex": "#C73A5C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-rose-red.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f1-v2-pro-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#C73A5C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-rose-red.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-white.webp"
+      },
+      {
+        "id": "rose-red",
+        "label": "Rose Red",
+        "colorHex": "#C73A5C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-rose-red.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f1-v2-pro-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#C73A5C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-rose-red.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-white.webp"
+      },
+      {
+        "id": "rose-red",
+        "label": "Rose Red",
+        "colorHex": "#C73A5C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v2-plus-rose-red.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f1-v5-turbo": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#C73A5C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-rose-red.webp"
+          },
+          {
+            "id": "supercar-red",
+            "label": "Supercar Red",
+            "colorHex": "#C81E24",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-supercar-red.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-white.webp"
+      },
+      {
+        "id": "rose-red",
+        "label": "Rose Red",
+        "colorHex": "#C73A5C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-rose-red.webp"
+      },
+      {
+        "id": "supercar-red",
+        "label": "Supercar Red",
+        "colorHex": "#C81E24",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-supercar-red.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f1-v5-turbo-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#C73A5C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-rose-red.webp"
+          },
+          {
+            "id": "supercar-red",
+            "label": "Supercar Red",
+            "colorHex": "#C81E24",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-supercar-red.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-white.webp"
+      },
+      {
+        "id": "rose-red",
+        "label": "Rose Red",
+        "colorHex": "#C73A5C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-rose-red.webp"
+      },
+      {
+        "id": "supercar-red",
+        "label": "Supercar Red",
+        "colorHex": "#C81E24",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-supercar-red.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f1-v5-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-ultra-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-ultra-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#C73A5C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-ultra-rose-red.webp"
+          },
+          {
+            "id": "supercar-red",
+            "label": "Supercar Red",
+            "colorHex": "#C81E24",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-supercar-red.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-ultra-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-ultra-white.webp"
+      },
+      {
+        "id": "rose-red",
+        "label": "Rose Red",
+        "colorHex": "#C73A5C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-ultra-rose-red.webp"
+      },
+      {
+        "id": "supercar-red",
+        "label": "Supercar Red",
+        "colorHex": "#C81E24",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f1-v5-supercar-red.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f2-pro-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-white.webp"
+          },
+          {
+            "id": "green",
+            "label": "Green",
+            "colorHex": "#4B7F52",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-green.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#F2A8BD",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-pink.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-white.webp"
+      },
+      {
+        "id": "green",
+        "label": "Green",
+        "colorHex": "#4B7F52",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-green.webp"
+      },
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#F2A8BD",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-pink.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f2-ultra-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-white.webp"
+          },
+          {
+            "id": "green",
+            "label": "Green",
+            "colorHex": "#4B7F52",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-green.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#F2A8BD",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-pink.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-white.webp"
+      },
+      {
+        "id": "green",
+        "label": "Green",
+        "colorHex": "#4B7F52",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-green.webp"
+      },
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#F2A8BD",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-pink.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f2-master": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-white.webp"
+          },
+          {
+            "id": "green",
+            "label": "Green",
+            "colorHex": "#4B7F52",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-green.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#F2A8BD",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-pink.webp"
+          },
+          {
+            "id": "black-pink",
+            "label": "Black Pink",
+            "colorHex": "#2A2129",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-black-pink.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-white.webp"
+      },
+      {
+        "id": "green",
+        "label": "Green",
+        "colorHex": "#4B7F52",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-green.webp"
+      },
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#F2A8BD",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-pink.webp"
+      },
+      {
+        "id": "black-pink",
+        "label": "Black Pink",
+        "colorHex": "#2A2129",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-black-pink.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f2-master-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-white.webp"
+          },
+          {
+            "id": "green",
+            "label": "Green",
+            "colorHex": "#4B7F52",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-green.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#F2A8BD",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-pink.webp"
+          },
+          {
+            "id": "black-pink",
+            "label": "Black Pink",
+            "colorHex": "#2A2129",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-black-pink.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#C73A5C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-rose-red.webp"
+          },
+          {
+            "id": "supercar-red",
+            "label": "Supercar Red",
+            "colorHex": "#C81E24",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-supercar-red.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-white.webp"
+      },
+      {
+        "id": "green",
+        "label": "Green",
+        "colorHex": "#4B7F52",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-green.webp"
+      },
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#F2A8BD",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-pink.webp"
+      },
+      {
+        "id": "black-pink",
+        "label": "Black Pink",
+        "colorHex": "#2A2129",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-black-pink.webp"
+      },
+      {
+        "id": "rose-red",
+        "label": "Rose Red",
+        "colorHex": "#C73A5C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-rose-red.webp"
+      },
+      {
+        "id": "supercar-red",
+        "label": "Supercar Red",
+        "colorHex": "#C81E24",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-supercar-red.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f2-master-gt": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-pink",
+            "label": "Black Pink",
+            "colorHex": "#2A2129",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-black-pink.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-white.webp"
+          },
+          {
+            "id": "racing-green",
+            "label": "Racing Green",
+            "colorHex": "#1F5738",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-racing-green.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-pink",
+        "label": "Black Pink",
+        "colorHex": "#2A2129",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-black-pink.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-white.webp"
+      },
+      {
+        "id": "racing-green",
+        "label": "Racing Green",
+        "colorHex": "#1F5738",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-racing-green.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f2-turbo": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-pink",
+            "label": "Black Pink",
+            "colorHex": "#2A2129",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-black-pink.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-pink",
+        "label": "Black Pink",
+        "colorHex": "#2A2129",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-black-pink.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-white.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-f2-turbo-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-pink",
+            "label": "Black Pink",
+            "colorHex": "#2A2129",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-black-pink.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-white.webp"
+          },
+          {
+            "id": "racing-green",
+            "label": "Racing Green",
+            "colorHex": "#1F5738",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-racing-green.webp"
+          },
+          {
+            "id": "racing-red",
+            "label": "Racing Red",
+            "colorHex": "#C42228",
+            "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-racing-red.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-pink",
+        "label": "Black Pink",
+        "colorHex": "#2A2129",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-black-pink.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-white.webp"
+      },
+      {
+        "id": "racing-green",
+        "label": "Racing Green",
+        "colorHex": "#1F5738",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-racing-green.webp"
+      },
+      {
+        "id": "racing-red",
+        "label": "Racing Red",
+        "colorHex": "#C42228",
+        "imageUrl": "/mouse-images/vgn-dragonfly-f2-master-racing-red.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-y2-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#3B77B6",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-blue.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-white.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#3B77B6",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-blue.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-y2-pro-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#3B77B6",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-blue.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-white.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#3B77B6",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-blue.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-y2-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#3B77B6",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-blue.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-white.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#3B77B6",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-blue.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-y2-ultra-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#3B77B6",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-blue.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-white.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#3B77B6",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-blue.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-y2-pro-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#F2A8BD",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-pink.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#3B77B6",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-blue.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-white.webp"
+      },
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#F2A8BD",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-pink.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#3B77B6",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-blue.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-y2-master": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#F2A8BD",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-pink.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#3B77B6",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-blue.webp"
+          },
+          {
+            "id": "starry-orange",
+            "label": "Starry Orange",
+            "colorHex": "#E06D2B",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-starry-orange.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-white.webp"
+      },
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#F2A8BD",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-pink.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#3B77B6",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-blue.webp"
+      },
+      {
+        "id": "starry-orange",
+        "label": "Starry Orange",
+        "colorHex": "#E06D2B",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-starry-orange.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-y2-master-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#F2A8BD",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-pink.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#3B77B6",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-blue.webp"
+          },
+          {
+            "id": "starry-orange",
+            "label": "Starry Orange",
+            "colorHex": "#E06D2B",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-starry-orange.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-white.webp"
+      },
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#F2A8BD",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-pink.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#3B77B6",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-blue.webp"
+      },
+      {
+        "id": "starry-orange",
+        "label": "Starry Orange",
+        "colorHex": "#E06D2B",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-starry-orange.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-y2-v2-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#F2A8BD",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-pink.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#3B77B6",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-blue.webp"
+          },
+          {
+            "id": "starry-orange",
+            "label": "Starry Orange",
+            "colorHex": "#E06D2B",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-starry-orange.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#F2A8BD",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-pink.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-white.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#3B77B6",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-blue.webp"
+      },
+      {
+        "id": "starry-orange",
+        "label": "Starry Orange",
+        "colorHex": "#E06D2B",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-starry-orange.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-y2-v2-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#F2A8BD",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-pink.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#3B77B6",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-blue.webp"
+          },
+          {
+            "id": "starry-orange",
+            "label": "Starry Orange",
+            "colorHex": "#E06D2B",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-starry-orange.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#F2A8BD",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-pink.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-white.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#3B77B6",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-blue.webp"
+      },
+      {
+        "id": "starry-orange",
+        "label": "Starry Orange",
+        "colorHex": "#E06D2B",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-starry-orange.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-y2-v2-pro-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#F2A8BD",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-pink.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#3B77B6",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-blue.webp"
+          },
+          {
+            "id": "starry-orange",
+            "label": "Starry Orange",
+            "colorHex": "#E06D2B",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-starry-orange.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#F2A8BD",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-pink.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-white.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#3B77B6",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-blue.webp"
+      },
+      {
+        "id": "starry-orange",
+        "label": "Starry Orange",
+        "colorHex": "#E06D2B",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-starry-orange.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-y2-v2-master-gt": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#F2A8BD",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-pink.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#F2A8BD",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-pink.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-y2-master-white.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-3-se": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#C73A5C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-rose-red.webp"
+          },
+          {
+            "id": "starry-orange",
+            "label": "Starry Orange",
+            "colorHex": "#E06D2B",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-starry-orange.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+      },
+      {
+        "id": "rose-red",
+        "label": "Rose Red",
+        "colorHex": "#C73A5C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-rose-red.webp"
+      },
+      {
+        "id": "starry-orange",
+        "label": "Starry Orange",
+        "colorHex": "#E06D2B",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-starry-orange.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-3-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#C73A5C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-rose-red.webp"
+          },
+          {
+            "id": "starry-orange",
+            "label": "Starry Orange",
+            "colorHex": "#E06D2B",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-starry-orange.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+      },
+      {
+        "id": "rose-red",
+        "label": "Rose Red",
+        "colorHex": "#C73A5C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-rose-red.webp"
+      },
+      {
+        "id": "starry-orange",
+        "label": "Starry Orange",
+        "colorHex": "#E06D2B",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-starry-orange.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-3-pro-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#C73A5C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-rose-red.webp"
+          },
+          {
+            "id": "starry-orange",
+            "label": "Starry Orange",
+            "colorHex": "#E06D2B",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-starry-orange.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+      },
+      {
+        "id": "rose-red",
+        "label": "Rose Red",
+        "colorHex": "#C73A5C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-rose-red.webp"
+      },
+      {
+        "id": "starry-orange",
+        "label": "Starry Orange",
+        "colorHex": "#E06D2B",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-starry-orange.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-3-master": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#C73A5C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-rose-red.webp"
+          },
+          {
+            "id": "starry-orange",
+            "label": "Starry Orange",
+            "colorHex": "#E06D2B",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-starry-orange.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+      },
+      {
+        "id": "rose-red",
+        "label": "Rose Red",
+        "colorHex": "#C73A5C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-rose-red.webp"
+      },
+      {
+        "id": "starry-orange",
+        "label": "Starry Orange",
+        "colorHex": "#E06D2B",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-starry-orange.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-3-master-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#C73A5C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-rose-red.webp"
+          },
+          {
+            "id": "starry-orange",
+            "label": "Starry Orange",
+            "colorHex": "#E06D2B",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-starry-orange.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+      },
+      {
+        "id": "rose-red",
+        "label": "Rose Red",
+        "colorHex": "#C73A5C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-rose-red.webp"
+      },
+      {
+        "id": "starry-orange",
+        "label": "Starry Orange",
+        "colorHex": "#E06D2B",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-starry-orange.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-3-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#C73A5C",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-rose-red.webp"
+          },
+          {
+            "id": "starry-orange",
+            "label": "Starry Orange",
+            "colorHex": "#E06D2B",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-starry-orange.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+      },
+      {
+        "id": "rose-red",
+        "label": "Rose Red",
+        "colorHex": "#C73A5C",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-rose-red.webp"
+      },
+      {
+        "id": "starry-orange",
+        "label": "Starry Orange",
+        "colorHex": "#E06D2B",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-starry-orange.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-3-master-gt": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#F2A8BD",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-rose-red.webp"
+          },
+          {
+            "id": "starry-orange",
+            "label": "Starry Orange",
+            "colorHex": "#E06D2B",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-starry-orange.webp"
+          }
+        ]
+      },
+      {
+        "id": "cyber-panda",
+        "label": "Cyber Panda",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "cyber-panda",
+            "label": "Cyber Panda",
+            "officialName": "VGN Dragonfly 3 MasterGT — Cyber Panda",
+            "colorHex": "#E4E6EC",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-cyber-panda.webp"
+          }
+        ],
+        "officialName": "VGN Dragonfly 3 MasterGT — Cyber Panda"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+      },
+      {
+        "id": "pink",
+        "label": "Pink",
+        "colorHex": "#F2A8BD",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-rose-red.webp"
+      },
+      {
+        "id": "starry-orange",
+        "label": "Starry Orange",
+        "colorHex": "#E06D2B",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-starry-orange.webp"
+      },
+      {
+        "id": "cyber-panda",
+        "label": "Cyber Panda",
+        "colorHex": "#E4E6EC",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-cyber-panda.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-3-turbo": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#3B77B6",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-blue.webp"
+          }
+        ]
+      },
+      {
+        "id": "cyber-panda",
+        "label": "Cyber Panda",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "cyber-panda",
+            "label": "Cyber Panda",
+            "officialName": "VGN Dragonfly 3 Turbo — Cyber Panda",
+            "colorHex": "#E4E6EC",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-cyber-panda.webp"
+          }
+        ],
+        "officialName": "VGN Dragonfly 3 Turbo — Cyber Panda"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#3B77B6",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-blue.webp"
+      },
+      {
+        "id": "cyber-panda",
+        "label": "Cyber Panda",
+        "colorHex": "#E4E6EC",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-cyber-panda.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-3-turbo-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#3B77B6",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-blue.webp"
+          }
+        ]
+      },
+      {
+        "id": "cyber-panda",
+        "label": "Cyber Panda",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "cyber-panda",
+            "label": "Cyber Panda",
+            "officialName": "VGN Dragonfly 3 Turbo+ — Cyber Panda",
+            "colorHex": "#E4E6EC",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-cyber-panda.webp"
+          }
+        ],
+        "officialName": "VGN Dragonfly 3 Turbo+ — Cyber Panda"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-white.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#3B77B6",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-blue.webp"
+      },
+      {
+        "id": "cyber-panda",
+        "label": "Cyber Panda",
+        "colorHex": "#E4E6EC",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-cyber-panda.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-3-mini-turbo": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-white.webp"
+          },
+          {
+            "id": "gray-red",
+            "label": "Gray Red",
+            "colorHex": "#5D5E64",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-gray-red.webp"
+          },
+          {
+            "id": "blue-pink",
+            "label": "Blue Pink",
+            "colorHex": "#6A7BB8",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-blue-pink.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-white.webp"
+      },
+      {
+        "id": "gray-red",
+        "label": "Gray Red",
+        "colorHex": "#5D5E64",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-gray-red.webp"
+      },
+      {
+        "id": "blue-pink",
+        "label": "Blue Pink",
+        "colorHex": "#6A7BB8",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-blue-pink.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-3-mini-turbo-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#23211D",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-white.webp"
+          },
+          {
+            "id": "gray-red",
+            "label": "Gray Red",
+            "colorHex": "#5D5E64",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-gray-red.webp"
+          },
+          {
+            "id": "blue-pink",
+            "label": "Blue Pink",
+            "colorHex": "#6A7BB8",
+            "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-blue-pink.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black-gold",
+        "label": "Black Gold",
+        "colorHex": "#23211D",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-black-gold.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-white.webp"
+      },
+      {
+        "id": "gray-red",
+        "label": "Gray Red",
+        "colorHex": "#5D5E64",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-gray-red.webp"
+      },
+      {
+        "id": "blue-pink",
+        "label": "Blue Pink",
+        "colorHex": "#6A7BB8",
+        "imageUrl": "/mouse-images/vgn-dragonfly-3-mini-blue-pink.webp"
+      }
+    ]
+  },
+  "vgn-dragonfly-king": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "space-silver",
+            "label": "Space Silver",
+            "colorHex": "#A9ADB5",
+            "imageUrl": "/mouse-images/vgn-dragonfly-king-space-silver.webp"
+          },
+          {
+            "id": "pearl-white",
+            "label": "Pearl White",
+            "colorHex": "#ECEEF2",
+            "imageUrl": "/mouse-images/vgn-dragonfly-king-pearl-white.webp"
+          },
+          {
+            "id": "cherry-blossom-pink",
+            "label": "Cherry Blossom Pink",
+            "colorHex": "#F0B6C8",
+            "imageUrl": "/mouse-images/vgn-dragonfly-king-cherry-blossom-pink.webp"
+          },
+          {
+            "id": "crystal-silver",
+            "label": "Crystal Silver",
+            "colorHex": "#CFD5DF",
+            "imageUrl": "/mouse-images/vgn-dragonfly-king-crystal-silver.webp"
+          }
+        ]
+      },
+      {
+        "id": "hollow",
+        "label": "Hollow Edition",
+        "officialName": "VGN Dragonfly King — Hollow Edition",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "cherry-blossom-pink-hollow",
+            "label": "Cherry Blossom Pink (Hollow)",
+            "officialName": "VGN Dragonfly King — Hollow Edition Cherry Blossom Pink",
+            "colorHex": "#EEADC3",
+            "imageUrl": "/mouse-images/vgn-dragonfly-king-cherry-blossom-pink-hollow.webp"
+          },
+          {
+            "id": "mint-green-hollow",
+            "label": "Mint Green (Hollow)",
+            "officialName": "VGN Dragonfly King — Hollow Edition Mint Green",
+            "colorHex": "#9AD7C4",
+            "imageUrl": "/mouse-images/vgn-dragonfly-king-mint-green-hollow.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "space-silver",
+        "label": "Space Silver",
+        "colorHex": "#A9ADB5",
+        "imageUrl": "/mouse-images/vgn-dragonfly-king-space-silver.webp"
+      },
+      {
+        "id": "pearl-white",
+        "label": "Pearl White",
+        "colorHex": "#ECEEF2",
+        "imageUrl": "/mouse-images/vgn-dragonfly-king-pearl-white.webp"
+      },
+      {
+        "id": "cherry-blossom-pink",
+        "label": "Cherry Blossom Pink",
+        "colorHex": "#F0B6C8",
+        "imageUrl": "/mouse-images/vgn-dragonfly-king-cherry-blossom-pink.webp"
+      },
+      {
+        "id": "crystal-silver",
+        "label": "Crystal Silver",
+        "colorHex": "#CFD5DF",
+        "imageUrl": "/mouse-images/vgn-dragonfly-king-crystal-silver.webp"
+      },
+      {
+        "id": "cherry-blossom-pink-hollow",
+        "label": "Cherry Blossom Pink (Hollow)",
+        "colorHex": "#EEADC3",
+        "imageUrl": "/mouse-images/vgn-dragonfly-king-cherry-blossom-pink-hollow.webp"
+      },
+      {
+        "id": "mint-green-hollow",
+        "label": "Mint Green (Hollow)",
+        "colorHex": "#9AD7C4",
+        "imageUrl": "/mouse-images/vgn-dragonfly-king-mint-green-hollow.webp"
+      }
+    ]
+  },
+  "vgn-falcon-3-extreme": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-falcon-3-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-falcon-3-white.webp"
+          },
+          {
+            "id": "supercar-red",
+            "label": "Supercar Red",
+            "colorHex": "#C81E24",
+            "imageUrl": "/mouse-images/vgn-falcon-3-supercar-red.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-falcon-3-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-falcon-3-white.webp"
+      },
+      {
+        "id": "supercar-red",
+        "label": "Supercar Red",
+        "colorHex": "#C81E24",
+        "imageUrl": "/mouse-images/vgn-falcon-3-supercar-red.webp"
+      }
+    ]
+  },
+  "vgn-falcon-3-extreme-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/vgn-falcon-3-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/vgn-falcon-3-white.webp"
+          },
+          {
+            "id": "supercar-red",
+            "label": "Supercar Red",
+            "colorHex": "#C81E24",
+            "imageUrl": "/mouse-images/vgn-falcon-3-supercar-red.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/vgn-falcon-3-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/vgn-falcon-3-white.webp"
+      },
+      {
+        "id": "supercar-red",
+        "label": "Supercar Red",
+        "colorHex": "#C81E24",
+        "imageUrl": "/mouse-images/vgn-falcon-3-supercar-red.webp"
+      }
+    ]
+  },
+  "pwnage-vanta": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/pwnage-vanta-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/pwnage-vanta-white.webp"
+          },
+          {
+            "id": "platinum",
+            "label": "Platinum",
+            "colorHex": "#C6CBD2",
+            "imageUrl": "/mouse-images/pwnage-vanta-platinum.webp"
+          }
+        ]
+      },
+      {
+        "id": "nacho",
+        "label": "Nacho Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "nacho",
+            "label": "Nacho",
+            "colorHex": "#7A5AF8",
+            "imageUrl": "/mouse-images/pwnage-vanta-nacho.webp",
+            "officialName": "Pwnage Vanta Gaming Mouse - Nacho"
+          }
+        ],
+        "officialName": "Pwnage Vanta Gaming Mouse - Nacho"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/pwnage-vanta-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/pwnage-vanta-white.webp"
+      },
+      {
+        "id": "platinum",
+        "label": "Platinum",
+        "colorHex": "#C6CBD2",
+        "imageUrl": "/mouse-images/pwnage-vanta-platinum.webp"
+      },
+      {
+        "id": "nacho",
+        "label": "Nacho",
+        "colorHex": "#7A5AF8",
+        "imageUrl": "/mouse-images/pwnage-vanta-nacho.webp",
+        "officialName": "Pwnage Vanta Gaming Mouse - Nacho"
+      }
+    ]
+  },
+  "pwnage-ultra-custom-pro-symm-3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-pro-symm-3-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-pro-symm-3-white.webp"
+          },
+          {
+            "id": "black-transparent",
+            "label": "Black Transparent",
+            "colorHex": "#2C2E36",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-pro-symm-3-black-transparent.webp"
+          },
+          {
+            "id": "pink-transparent",
+            "label": "Pink Transparent",
+            "colorHex": "#E8A0B8",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-pro-symm-3-pink-transparent.webp"
+          }
+        ]
+      },
+      {
+        "id": "nyomi",
+        "label": "Limited Edition Nyomi",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "nyomi-purple",
+            "label": "Nyomi Purple",
+            "colorHex": "#9A6BFF",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-pro-symm-3-nyomi-purple.webp",
+            "officialName": "Pwnage Ultra Custom Pro Symm 3 - Limited Edition Nyomi Purple"
+          }
+        ],
+        "officialName": "Pwnage Ultra Custom Pro Symm 3 - Limited Edition Nyomi Purple"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-pro-symm-3-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-pro-symm-3-white.webp"
+      },
+      {
+        "id": "black-transparent",
+        "label": "Black Transparent",
+        "colorHex": "#2C2E36",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-pro-symm-3-black-transparent.webp"
+      },
+      {
+        "id": "pink-transparent",
+        "label": "Pink Transparent",
+        "colorHex": "#E8A0B8",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-pro-symm-3-pink-transparent.webp"
+      },
+      {
+        "id": "nyomi-purple",
+        "label": "Nyomi Purple",
+        "colorHex": "#9A6BFF",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-pro-symm-3-nyomi-purple.webp",
+        "officialName": "Pwnage Ultra Custom Pro Symm 3 - Limited Edition Nyomi Purple"
+      }
+    ]
+  },
+  "pwnage-trinity-cf": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/pwnage-trinity-cf-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/pwnage-trinity-cf-white.webp"
+          },
+          {
+            "id": "platinum",
+            "label": "Platinum",
+            "colorHex": "#C6CBD2",
+            "imageUrl": "/mouse-images/pwnage-trinity-cf-platinum.webp"
+          },
+          {
+            "id": "midnight-eclipse",
+            "label": "Midnight Eclipse",
+            "colorHex": "#1F3A68",
+            "imageUrl": "/mouse-images/pwnage-trinity-cf-midnight-eclipse.webp"
+          }
+        ]
+      },
+      {
+        "id": "nacho",
+        "label": "Limited Edition Nacho",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "nacho",
+            "label": "Nacho",
+            "colorHex": "#7A5AF8",
+            "imageUrl": "/mouse-images/pwnage-trinity-cf-nacho.webp",
+            "officialName": "Pwnage Trinity CF Limited Edition Nacho"
+          }
+        ],
+        "officialName": "Pwnage Trinity CF Limited Edition Nacho"
+      },
+      {
+        "id": "sakura-samurai",
+        "label": "Sakura Samurai",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "sakura-samurai",
+            "label": "Sakura Samurai",
+            "colorHex": "#D88BA8",
+            "imageUrl": "/mouse-images/pwnage-trinity-cf-sakura-samurai.webp",
+            "officialName": "Pwnage Trinity CF Sakura Samurai"
+          }
+        ],
+        "officialName": "Pwnage Trinity CF Sakura Samurai"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/pwnage-trinity-cf-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/pwnage-trinity-cf-white.webp"
+      },
+      {
+        "id": "platinum",
+        "label": "Platinum",
+        "colorHex": "#C6CBD2",
+        "imageUrl": "/mouse-images/pwnage-trinity-cf-platinum.webp"
+      },
+      {
+        "id": "midnight-eclipse",
+        "label": "Midnight Eclipse",
+        "colorHex": "#1F3A68",
+        "imageUrl": "/mouse-images/pwnage-trinity-cf-midnight-eclipse.webp"
+      },
+      {
+        "id": "nacho",
+        "label": "Nacho",
+        "colorHex": "#7A5AF8",
+        "imageUrl": "/mouse-images/pwnage-trinity-cf-nacho.webp",
+        "officialName": "Pwnage Trinity CF Limited Edition Nacho"
+      },
+      {
+        "id": "sakura-samurai",
+        "label": "Sakura Samurai",
+        "colorHex": "#D88BA8",
+        "imageUrl": "/mouse-images/pwnage-trinity-cf-sakura-samurai.webp",
+        "officialName": "Pwnage Trinity CF Sakura Samurai"
+      }
+    ]
+  },
+  "pwnage-stormbreaker-v3": {
+    "editions": [
+      {
+        "id": "bloodline",
+        "label": "Limited Edition Bloodline",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "bloodline",
+            "label": "Bloodline",
+            "colorHex": "#A81C24",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-v3-bloodline.webp",
+            "officialName": "Pwnage StormBreaker V3 Magnesium Wireless Gaming Mouse - Bloodline"
+          }
+        ],
+        "officialName": "Pwnage StormBreaker V3 Magnesium Wireless Gaming Mouse - Bloodline"
+      },
+      {
+        "id": "nyomi",
+        "label": "Limited Edition Nyomi",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "nyomi-purple",
+            "label": "Nyomi Purple",
+            "colorHex": "#9A6BFF",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-v3-nyomi-purple.webp",
+            "officialName": "Pwnage StormBreaker V3 Magnesium Wireless Gaming Mouse - Nyomi Purple"
+          }
+        ],
+        "officialName": "Pwnage StormBreaker V3 Magnesium Wireless Gaming Mouse - Nyomi Purple"
+      }
+    ],
+    "presets": [
+      {
+        "id": "bloodline",
+        "label": "Bloodline",
+        "colorHex": "#A81C24",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-v3-bloodline.webp",
+        "officialName": "Pwnage StormBreaker V3 Magnesium Wireless Gaming Mouse - Bloodline"
+      },
+      {
+        "id": "nyomi-purple",
+        "label": "Nyomi Purple",
+        "colorHex": "#9A6BFF",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-v3-nyomi-purple.webp",
+        "officialName": "Pwnage StormBreaker V3 Magnesium Wireless Gaming Mouse - Nyomi Purple"
+      }
+    ]
+  },
+  "pwnage-stormbreaker-max-cf": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-black.webp"
+          },
+          {
+            "id": "platinum",
+            "label": "Platinum",
+            "colorHex": "#C6CBD2",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-platinum.webp"
+          },
+          {
+            "id": "carnage",
+            "label": "Carnage",
+            "colorHex": "#B82028",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-carnage.webp"
+          },
+          {
+            "id": "ninja",
+            "label": "Ninja",
+            "colorHex": "#25262B",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-ninja.webp"
+          },
+          {
+            "id": "frostfire",
+            "label": "Frostfire",
+            "colorHex": "#5FA8D3",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-frostfire.webp"
+          },
+          {
+            "id": "solar-blitz",
+            "label": "Solar Blitz",
+            "colorHex": "#E8B923",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-solar-blitz.webp"
+          }
+        ]
+      },
+      {
+        "id": "nacho",
+        "label": "Limited Edition Nacho",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "nacho",
+            "label": "Nacho",
+            "colorHex": "#7A5AF8",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-nacho.webp",
+            "officialName": "Pwnage StormBreaker Max CF Limited Edition Nacho"
+          }
+        ],
+        "officialName": "Pwnage StormBreaker Max CF Limited Edition Nacho"
+      },
+      {
+        "id": "whzy",
+        "label": "Pwnage x Whzy Collector's Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "whzy",
+            "label": "Whzy",
+            "colorHex": "#2E7D32",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-whzy.webp",
+            "officialName": "Pwnage x Whzy StormBreaker Max CF"
+          }
+        ],
+        "officialName": "Pwnage x Whzy StormBreaker Max CF"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-black.webp"
+      },
+      {
+        "id": "platinum",
+        "label": "Platinum",
+        "colorHex": "#C6CBD2",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-platinum.webp"
+      },
+      {
+        "id": "carnage",
+        "label": "Carnage",
+        "colorHex": "#B82028",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-carnage.webp"
+      },
+      {
+        "id": "ninja",
+        "label": "Ninja",
+        "colorHex": "#25262B",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-ninja.webp"
+      },
+      {
+        "id": "frostfire",
+        "label": "Frostfire",
+        "colorHex": "#5FA8D3",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-frostfire.webp"
+      },
+      {
+        "id": "solar-blitz",
+        "label": "Solar Blitz",
+        "colorHex": "#E8B923",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-solar-blitz.webp"
+      },
+      {
+        "id": "nacho",
+        "label": "Nacho",
+        "colorHex": "#7A5AF8",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-nacho.webp",
+        "officialName": "Pwnage StormBreaker Max CF Limited Edition Nacho"
+      },
+      {
+        "id": "whzy",
+        "label": "Whzy",
+        "colorHex": "#2E7D32",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-max-cf-whzy.webp",
+        "officialName": "Pwnage x Whzy StormBreaker Max CF"
+      }
+    ]
+  },
+  "pwnage-stormbreaker-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "platinum",
+            "label": "Platinum",
+            "colorHex": "#C6CBD2",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-v2-platinum.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "platinum",
+        "label": "Platinum",
+        "colorHex": "#C6CBD2",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-v2-platinum.webp"
+      }
+    ]
+  },
+  "pwnage-stormbreaker": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#C8232C",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-red.webp"
+          },
+          {
+            "id": "mint",
+            "label": "Mint",
+            "colorHex": "#6AD1B8",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-mint.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2A64B8",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-blue.webp"
+          },
+          {
+            "id": "gray",
+            "label": "Gray",
+            "colorHex": "#7B8088",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-gray.webp"
+          },
+          {
+            "id": "olive",
+            "label": "Olive",
+            "colorHex": "#5C6848",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-olive.webp"
+          },
+          {
+            "id": "platinum",
+            "label": "Platinum",
+            "colorHex": "#C6CBD2",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-platinum.webp"
+          }
+        ]
+      },
+      {
+        "id": "nacho",
+        "label": "Limited Edition Nacho",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "nacho-purple",
+            "label": "Nacho Purple",
+            "colorHex": "#7A5AF8",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-nacho-purple.webp",
+            "officialName": "Pwnage StormBreaker Limited Edition Nacho Purple"
+          }
+        ],
+        "officialName": "Pwnage StormBreaker Limited Edition Nacho Purple"
+      },
+      {
+        "id": "blg",
+        "label": "Pwnage X BLG Valorant",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "blg",
+            "label": "BLG",
+            "colorHex": "#45A5E5",
+            "imageUrl": "/mouse-images/pwnage-stormbreaker-blg.webp",
+            "officialName": "Pwnage X BLG Valorant Stormbreaker Gaming Mouse"
+          }
+        ],
+        "officialName": "Pwnage X BLG Valorant Stormbreaker Gaming Mouse"
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-white.webp"
+      },
+      {
+        "id": "red",
+        "label": "Red",
+        "colorHex": "#C8232C",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-red.webp"
+      },
+      {
+        "id": "mint",
+        "label": "Mint",
+        "colorHex": "#6AD1B8",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-mint.webp"
+      },
+      {
+        "id": "blue",
+        "label": "Blue",
+        "colorHex": "#2A64B8",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-blue.webp"
+      },
+      {
+        "id": "gray",
+        "label": "Gray",
+        "colorHex": "#7B8088",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-gray.webp"
+      },
+      {
+        "id": "olive",
+        "label": "Olive",
+        "colorHex": "#5C6848",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-olive.webp"
+      },
+      {
+        "id": "platinum",
+        "label": "Platinum",
+        "colorHex": "#C6CBD2",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-platinum.webp"
+      },
+      {
+        "id": "nacho-purple",
+        "label": "Nacho Purple",
+        "colorHex": "#7A5AF8",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-nacho-purple.webp",
+        "officialName": "Pwnage StormBreaker Limited Edition Nacho Purple"
+      },
+      {
+        "id": "blg",
+        "label": "BLG",
+        "colorHex": "#45A5E5",
+        "imageUrl": "/mouse-images/pwnage-stormbreaker-blg.webp",
+        "officialName": "Pwnage X BLG Valorant Stormbreaker Gaming Mouse"
+      }
+    ]
+  },
+  "pwnage-ultra-custom-wireless-ambi": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-ambi-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-ambi-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-ambi-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-ambi-white.webp"
+      }
+    ]
+  },
+  "pwnage-ultra-custom-wireless-ergo-gen-2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-ergo-gen-2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-ergo-gen-2-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-ergo-gen-2-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-ergo-gen-2-white.webp"
+      }
+    ]
+  },
+  "pwnage-ultra-custom-wireless-symm-1-gen-2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-symm-1-gen-2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-symm-1-gen-2-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-symm-1-gen-2-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-symm-1-gen-2-white.webp"
+      }
+    ]
+  },
+  "pwnage-ultra-custom-wireless-symm-2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-symm-2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-symm-2-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-symm-2-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-symm-2-white.webp"
+      }
+    ]
+  },
+  "pwnage-ultra-custom-wired-symm-2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wired-symm-2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wired-symm-2-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wired-symm-2-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wired-symm-2-white.webp"
+      }
+    ]
+  },
+  "pwnage-ultra-custom-wired-symm": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wired-symm-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wired-symm-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wired-symm-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wired-symm-white.webp"
+      }
+    ]
+  },
+  "pwnage-ultra-custom-wireless-symm": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-symm-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-symm-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-symm-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-symm-white.webp"
+      }
+    ]
+  },
+  "pwnage-ultra-custom-wired-ergo": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wired-ergo-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wired-ergo-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wired-ergo-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wired-ergo-white.webp"
+      }
+    ]
+  },
+  "pwnage-ultra-custom-wireless-ergo": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-ergo-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-ergo-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-ergo-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-ergo-white.webp"
+      }
+    ]
+  },
+  "pwnage-altier": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#1D1D20",
+            "imageUrl": "/mouse-images/pwnage-altier-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#F2F2F5",
+            "imageUrl": "/mouse-images/pwnage-altier-white.webp"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "black",
+        "label": "Black",
+        "colorHex": "#1D1D20",
+        "imageUrl": "/mouse-images/pwnage-altier-black.webp"
+      },
+      {
+        "id": "white",
+        "label": "White",
+        "colorHex": "#F2F2F5",
+        "imageUrl": "/mouse-images/pwnage-altier-white.webp"
+      }
+    ]
+  },
+  "mchose-a5-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-a5-ultra-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a5-ultra-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-a5-ultra-blue.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#e11d48",
+            "imageUrl": "/mouse-images/mchose-a5-ultra-rose-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a5-v2-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-a5-v2-ultra-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a5-v2-ultra-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-a5-v2-ultra-blue.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#e11d48",
+            "imageUrl": "/mouse-images/mchose-a5-v2-ultra-rose-red.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/mchose-a5-v2-ultra-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a5-v3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-a5-v3-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a5-v3-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-a5-v3-blue.webp"
+          },
+          {
+            "id": "berry-red",
+            "label": "Berry Red",
+            "colorHex": "#be123c",
+            "imageUrl": "/mouse-images/mchose-a5-v3-berry-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-ax5-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-ax5-v2-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/mchose-ax5-v2-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a7": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-a7-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a7-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a7-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-a7-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a7-pro-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-a7-pro-blue.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#e11d48",
+            "imageUrl": "/mouse-images/mchose-a7-pro-rose-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a7-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-a7-ultra-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a7-ultra-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-a7-ultra-blue.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#e11d48",
+            "imageUrl": "/mouse-images/mchose-a7-ultra-rose-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a7-ultra-re": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a7-ultra-re-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#e11d48",
+            "imageUrl": "/mouse-images/mchose-a7-ultra-re-rose-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a7-v2-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-a7-v2-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a7-v2-pro-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#e11d48",
+            "imageUrl": "/mouse-images/mchose-a7-v2-pro-rose-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a7-v2-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-a7-v2-ultra-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a7-v2-ultra-white.webp"
+          },
+          {
+            "id": "cyber-green",
+            "label": "Cyber Green",
+            "colorHex": "#22c55e",
+            "imageUrl": "/mouse-images/mchose-a7-v2-ultra-cyber-green.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#e11d48",
+            "imageUrl": "/mouse-images/mchose-a7-v2-ultra-rose-red.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/mchose-a7-v2-ultra-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a7x-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-a7x-ultra-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a7x-ultra-white.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#e11d48",
+            "imageUrl": "/mouse-images/mchose-a7x-ultra-rose-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-l7": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-l7-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-l7-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-l7-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-l7-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-l7-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-l7-pro-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-l7-pro-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-l7-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-l7-ultra-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-l7-ultra-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-l7-ultra-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-l7-pro-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-l7-pro-plus-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-l7-pro-plus-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/mchose-l7-pro-plus-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-l7-ultra-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-l7-ultra-plus-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-l7-ultra-plus-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/mchose-l7-ultra-plus-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-m7": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-m7-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-m7-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-m7-blue.webp"
+          },
+          {
+            "id": "orange",
+            "label": "Orange",
+            "colorHex": "#f97316",
+            "imageUrl": "/mouse-images/mchose-m7-orange.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-m7-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-m7-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-m7-pro-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-m7-pro-blue.webp"
+          },
+          {
+            "id": "orange",
+            "label": "Orange",
+            "colorHex": "#f97316",
+            "imageUrl": "/mouse-images/mchose-m7-pro-orange.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-m7-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-m7-ultra-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-m7-ultra-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-m7-ultra-blue.webp"
+          },
+          {
+            "id": "orange",
+            "label": "Orange",
+            "colorHex": "#f97316",
+            "imageUrl": "/mouse-images/mchose-m7-ultra-orange.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-k7-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-k7-ultra-black.webp"
+          },
+          {
+            "id": "white-gold",
+            "label": "White Gold",
+            "colorHex": "#fef3c7",
+            "imageUrl": "/mouse-images/mchose-k7-ultra-white-gold.webp"
+          },
+          {
+            "id": "iron-red",
+            "label": "Iron Red",
+            "colorHex": "#991b1b",
+            "imageUrl": "/mouse-images/mchose-k7-ultra-iron-red.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#e11d48",
+            "imageUrl": "/mouse-images/mchose-k7-ultra-rose-red.webp"
+          },
+          {
+            "id": "gray",
+            "label": "Gray",
+            "colorHex": "#71717a",
+            "imageUrl": "/mouse-images/mchose-k7-ultra-gray.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-g3-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-g3-ultra-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-g3-ultra-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-g3-ultra-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a5-v3-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a5-v3-pro-white.webp"
+          },
+          {
+            "id": "berry-red",
+            "label": "Berry Red",
+            "colorHex": "#be123c",
+            "imageUrl": "/mouse-images/mchose-a5-v3-pro-berry-red.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/mchose-a5-v3-pro-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a5-v3-ultra-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#292524",
+            "imageUrl": "/mouse-images/mchose-a5-v3-ultra-plus-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a5-v3-ultra-plus-white.webp"
+          },
+          {
+            "id": "berry-red",
+            "label": "Berry Red",
+            "colorHex": "#be123c",
+            "imageUrl": "/mouse-images/mchose-a5-v3-ultra-plus-berry-red.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/mchose-a5-v3-ultra-plus-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a7-v3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a7-v3-white.webp"
+          },
+          {
+            "id": "berry-red",
+            "label": "Berry Red",
+            "colorHex": "#be123c",
+            "imageUrl": "/mouse-images/mchose-a7-v3-berry-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a7-v3-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a7-v3-pro-white.webp"
+          },
+          {
+            "id": "berry-red",
+            "label": "Berry Red",
+            "colorHex": "#be123c",
+            "imageUrl": "/mouse-images/mchose-a7-v3-pro-berry-red.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/mchose-a7-v3-pro-pink.webp"
+          },
+          {
+            "id": "peachy-pink",
+            "label": "Peachy Pink",
+            "colorHex": "#fda4af",
+            "imageUrl": "/mouse-images/mchose-a7-v3-pro-peachy-pink.webp"
+          },
+          {
+            "id": "xuanying",
+            "label": "Xuan Ying",
+            "colorHex": "#e4e4e7",
+            "imageUrl": "/mouse-images/mchose-a7-v3-pro-xuanying.webp"
+          },
+          {
+            "id": "liuying",
+            "label": "Liu Ying",
+            "colorHex": "#a3e635",
+            "imageUrl": "/mouse-images/mchose-a7-v3-pro-liuying.webp"
+          },
+          {
+            "id": "chiying",
+            "label": "Chi Ying",
+            "colorHex": "#ec4899",
+            "imageUrl": "/mouse-images/mchose-a7-v3-pro-chiying.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a7-v3-ultra-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#292524",
+            "imageUrl": "/mouse-images/mchose-a7-v3-ultra-plus-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a7-v3-ultra-plus-white.webp"
+          },
+          {
+            "id": "sky-white",
+            "label": "Sky White",
+            "colorHex": "#e0f2fe",
+            "imageUrl": "/mouse-images/mchose-a7-v3-ultra-plus-sky-white.webp"
+          },
+          {
+            "id": "berry-red",
+            "label": "Berry Red",
+            "colorHex": "#be123c",
+            "imageUrl": "/mouse-images/mchose-a7-v3-ultra-plus-berry-red.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/mchose-a7-v3-ultra-plus-pink.webp"
+          },
+          {
+            "id": "xuanying",
+            "label": "Xuan Ying",
+            "colorHex": "#e4e4e7",
+            "imageUrl": "/mouse-images/mchose-a7-v3-ultra-plus-xuanying.webp"
+          },
+          {
+            "id": "liuying",
+            "label": "Liu Ying",
+            "colorHex": "#a3e635",
+            "imageUrl": "/mouse-images/mchose-a7-v3-ultra-plus-liuying.webp"
+          },
+          {
+            "id": "chiying",
+            "label": "Chi Ying",
+            "colorHex": "#ec4899",
+            "imageUrl": "/mouse-images/mchose-a7-v3-ultra-plus-chiying.webp"
+          }
+        ]
+      },
+      {
+        "id": "v3-x",
+        "label": "V3-X",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "a7-v3-x-shadow",
+            "label": "V3-X — Translucent Shadow",
+            "colorHex": "#27272a",
+            "imageUrl": "/mouse-images/mchose-a7-v3-x-shadow.webp",
+            "officialName": "MCHOSE A7 V3-X"
+          },
+          {
+            "id": "a7-v3-x-sakura",
+            "label": "V3-X — Translucent Sakura",
+            "colorHex": "#fbcfe8",
+            "imageUrl": "/mouse-images/mchose-a7-v3-x-sakura.webp",
+            "officialName": "MCHOSE A7 V3-X"
+          }
+        ],
+        "officialName": "MCHOSE A7 V3-X"
+      }
+    ]
+  },
+  "mchose-k7-v2-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#292524",
+            "imageUrl": "/mouse-images/mchose-k7-v2-pro-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-k7-v2-pro-white.webp"
+          },
+          {
+            "id": "electric-yellow",
+            "label": "Electric Yellow",
+            "colorHex": "#eab308",
+            "imageUrl": "/mouse-images/mchose-k7-v2-pro-electric-yellow.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-k7-v2-pro-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#292524",
+            "imageUrl": "/mouse-images/mchose-k7-v2-pro-plus-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-k7-v2-pro-plus-white.webp"
+          },
+          {
+            "id": "berry-red",
+            "label": "Berry Red",
+            "colorHex": "#be123c",
+            "imageUrl": "/mouse-images/mchose-k7-v2-pro-plus-berry-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-k7-v2-ultra-plus": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#292524",
+            "imageUrl": "/mouse-images/mchose-k7-v2-ultra-plus-black-gold.webp"
+          },
+          {
+            "id": "white-gold",
+            "label": "White Gold",
+            "colorHex": "#fef3c7",
+            "imageUrl": "/mouse-images/mchose-k7-v2-ultra-plus-white-gold.webp"
+          },
+          {
+            "id": "blue-gold",
+            "label": "Blue Gold",
+            "colorHex": "#1d4ed8",
+            "imageUrl": "/mouse-images/mchose-k7-v2-ultra-plus-blue-gold.webp"
+          },
+          {
+            "id": "pink-gold",
+            "label": "Pink Gold",
+            "colorHex": "#f9a8d4",
+            "imageUrl": "/mouse-images/mchose-k7-v2-ultra-plus-pink-gold.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-k5-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#292524",
+            "imageUrl": "/mouse-images/mchose-k5-pro-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-k5-pro-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-k5-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-gold",
+            "label": "Black Gold",
+            "colorHex": "#292524",
+            "imageUrl": "/mouse-images/mchose-k5-ultra-black-gold.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-k5-ultra-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/mchose-k5-ultra-pink.webp"
+          }
+        ]
+      },
+      {
+        "id": "collectors-edition",
+        "label": "Collector's Edition",
+        "isCollab": true,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "ce-white-gold",
+            "label": "Collector's Edition — White Gold",
+            "colorHex": "#fef3c7",
+            "imageUrl": "/mouse-images/mchose-k5-ultra-ce-white-gold.webp",
+            "officialName": "MCHOSE K5 Ultra Collector's Edition"
+          },
+          {
+            "id": "ce-bordeaux-red",
+            "label": "Collector's Edition — Bordeaux Red",
+            "colorHex": "#7f1d1d",
+            "imageUrl": "/mouse-images/mchose-k5-ultra-ce-bordeaux-red.webp",
+            "officialName": "MCHOSE K5 Ultra Collector's Edition"
+          },
+          {
+            "id": "ce-water-wave-blue",
+            "label": "Collector's Edition — Water Wave Blue",
+            "colorHex": "#38bdf8",
+            "imageUrl": "/mouse-images/mchose-k5-ultra-ce-water-wave-blue.webp",
+            "officialName": "MCHOSE K5 Ultra Collector's Edition"
+          }
+        ],
+        "officialName": "MCHOSE K5 Ultra Collector's Edition"
+      }
+    ]
+  },
+  "mchose-v7": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-v7-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-v7-white.webp"
+          },
+          {
+            "id": "berry-red",
+            "label": "Berry Red",
+            "colorHex": "#be123c",
+            "imageUrl": "/mouse-images/mchose-v7-berry-red.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/mchose-v7-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-v7-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-v7-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-v7-pro-white.webp"
+          },
+          {
+            "id": "hacker-gold",
+            "label": "Hacker Gold",
+            "colorHex": "#ca8a04",
+            "imageUrl": "/mouse-images/mchose-v7-pro-hacker-gold.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-g3-v3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-g3-v3-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-g3-v3-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-g3-a": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-g3-a-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-g3-a-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-g3-a-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-g3-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-g3-v2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-g3-v2-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-g3-v2-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-g3-v2-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-g3-v2-pro-white.webp"
+          },
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-g3-v2-pro-black.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-g3-v2-pro-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-g7": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-g7-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-g7-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-g7-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-g7-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-g7-pro-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-g7-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-g7-max-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-g7-max-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a5-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-a5-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a5-pro-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-a5-pro-blue.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#e11d48",
+            "imageUrl": "/mouse-images/mchose-a5-pro-rose-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-a5-pro-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-a5-pro-max-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-a5-pro-max-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/mchose-a5-pro-max-blue.webp"
+          },
+          {
+            "id": "rose-red",
+            "label": "Rose Red",
+            "colorHex": "#e11d48",
+            "imageUrl": "/mouse-images/mchose-a5-pro-max-rose-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-ax5-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-ax5-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-ax5-pro-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "mchose-ax5-pro-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/mchose-ax5-pro-max-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/mchose-ax5-pro-max-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "colorHex": "#f472b6",
+            "imageUrl": "/mouse-images/mchose-ax5-pro-max-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-harpe-ii-ace-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-harpe-ii-ace-mini-black.webp"
+          },
+          {
+            "id": "moonlight-white",
+            "label": "Moonlight White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/asus-rog-harpe-ii-ace-mini-moonlight-white.webp"
+          },
+          {
+            "id": "lava-red",
+            "label": "Lava Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/asus-rog-harpe-ii-ace-mini-lava-red.webp"
+          },
+          {
+            "id": "aqua-blue",
+            "label": "Aqua Blue",
+            "colorHex": "#38bdf8",
+            "imageUrl": "/mouse-images/asus-rog-harpe-ii-ace-mini-aqua-blue.webp"
+          }
+        ]
+      },
+      {
+        "id": "demon1",
+        "label": "Demon1 Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "gradient-lilac",
+            "label": "Gradient Lilac",
+            "colorHex": "#9b72cf",
+            "imageUrl": "/mouse-images/asus-rog-harpe-ii-ace-mini-demon1.webp",
+            "officialName": "ROG Harpe II Ace Mini Demon1 Edition"
+          }
+        ],
+        "officialName": "ROG Harpe II Ace Mini Demon1 Edition"
+      }
+    ]
+  },
+  "asus-rog-gladius-iv-ace-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-gladius-iv-ace-max-black.webp"
+          },
+          {
+            "id": "moonlight-white",
+            "label": "Moonlight White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/asus-rog-gladius-iv-ace-max-moonlight-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-gladius-iv-ace": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-gladius-iv-ace-black.webp"
+          },
+          {
+            "id": "moonlight-white",
+            "label": "Moonlight White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/asus-rog-gladius-iv-ace-moonlight-white.webp"
+          },
+          {
+            "id": "lava-red",
+            "label": "Lava Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/asus-rog-gladius-iv-ace-lava-red.webp"
+          },
+          {
+            "id": "aqua-blue",
+            "label": "Aqua Blue",
+            "colorHex": "#38bdf8",
+            "imageUrl": "/mouse-images/asus-rog-gladius-iv-ace-aqua-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-spatha-x-65k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-spatha-x-65k-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-harpe-ii-extreme-edition-20": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "translucent-black-gold",
+            "label": "Translucent Black & 24K Gold",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-harpe-ii-extreme-edition-20-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-harpe-ii-ace": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-harpe-ii-ace-black.webp"
+          },
+          {
+            "id": "moonlight-white",
+            "label": "Moonlight White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/asus-rog-harpe-ii-ace-moonlight-white.webp"
+          },
+          {
+            "id": "lava-red",
+            "label": "Lava Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/asus-rog-harpe-ii-ace-lava-red.webp"
+          }
+        ]
+      },
+      {
+        "id": "phantom-blade-zero",
+        "label": "Phantom Blade Zero Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black-crimson",
+            "label": "Black-to-Crimson Gradient",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-harpe-ii-ace-pbz.webp",
+            "officialName": "ROG Harpe II Ace Phantom Blade Zero Edition"
+          }
+        ],
+        "officialName": "ROG Harpe II Ace Phantom Blade Zero Edition"
+      }
+    ]
+  },
+  "asus-rog-harpe-mini-core": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-harpe-mini-core-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-gladius-iii-core": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-gladius-iii-core-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-keris-ii-origin": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-keris-ii-origin-black.webp"
+          },
+          {
+            "id": "moonlight-white",
+            "label": "Moonlight White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/asus-rog-keris-ii-origin-moonlight-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "kjp",
+        "label": "KOJIMA PRODUCTIONS Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "ludens-white-gold",
+            "label": "Ludens White & Gold",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/asus-rog-keris-ii-origin-kjp.webp",
+            "officialName": "ROG Keris II Origin-KJP"
+          }
+        ],
+        "officialName": "ROG Keris II Origin-KJP"
+      }
+    ]
+  },
+  "asus-rog-harpe-ace-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-harpe-ace-mini-black.webp"
+          },
+          {
+            "id": "moonlight-white",
+            "label": "Moonlight White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/asus-rog-harpe-ace-mini-moonlight-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-harpe-ace-extreme": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "carbon-black",
+            "label": "Carbon Fiber Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-harpe-ace-extreme-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-keris-ii-ace": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-keris-ii-ace-black.webp"
+          },
+          {
+            "id": "moonlight-white",
+            "label": "Moonlight White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/asus-rog-keris-ii-ace-moonlight-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-strix-impact-iii-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-strix-impact-iii-wireless-black.webp"
+          },
+          {
+            "id": "moonlight-white",
+            "label": "Moonlight White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/asus-rog-strix-impact-iii-wireless-moonlight-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-harpe-ace-aim-lab-edition": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-harpe-ace-aim-lab-black.webp"
+          },
+          {
+            "id": "moonlight-white",
+            "label": "Moonlight White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/asus-rog-harpe-ace-aim-lab-moonlight-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-strix-impact-iii": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-strix-impact-iii-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-gladius-iii-wireless-aimpoint": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-gladius-iii-wireless-aimpoint-black.webp"
+          },
+          {
+            "id": "moonlight-white",
+            "label": "Moonlight White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/asus-rog-gladius-iii-wireless-aimpoint-moonlight-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "eva-02",
+        "label": "EVA-02 Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "eva-02-red",
+            "label": "Red & Orange",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/asus-rog-gladius-iii-wireless-aimpoint-eva-02.webp",
+            "officialName": "ROG Gladius III Wireless AimPoint EVA-02 Edition"
+          }
+        ],
+        "officialName": "ROG Gladius III Wireless AimPoint EVA-02 Edition"
+      }
+    ]
+  },
+  "asus-rog-keris-wireless-aimpoint": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-keris-wireless-aimpoint-black.webp"
+          },
+          {
+            "id": "moonlight-white",
+            "label": "Moonlight White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/asus-rog-keris-wireless-aimpoint-moonlight-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-chakram-x-origin": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "translucent-black",
+            "label": "Translucent Black & Silver",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-chakram-x-origin-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-spatha-x": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-spatha-x-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-chakram-x": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "translucent-black",
+            "label": "Translucent Black & Silver",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-chakram-x-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-gladius-iii-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-gladius-iii-wireless-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-gladius-iii": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-gladius-iii-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-keris-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-keris-wireless-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "eva-01",
+        "label": "EVA Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "eva-01-purple",
+            "label": "Purple & Green",
+            "colorHex": "#7c3aed",
+            "imageUrl": "/mouse-images/asus-rog-keris-wireless-eva.webp",
+            "officialName": "ROG Keris Wireless EVA Edition"
+          }
+        ],
+        "officialName": "ROG Keris Wireless EVA Edition"
+      }
+    ]
+  },
+  "asus-rog-keris": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-keris-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-chakram-core": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-chakram-core-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-chakram": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-chakram-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-pugio-ii": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-pugio-ii-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-strix-impact-ii-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-strix-impact-ii-wireless-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-strix-impact-ii": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-strix-impact-ii-black.webp"
+          },
+          {
+            "id": "moonlight-white",
+            "label": "Moonlight White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/asus-rog-strix-impact-ii-moonlight-white.webp"
+          }
+        ]
+      },
+      {
+        "id": "electro-punk",
+        "label": "Electro Punk",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black-pink",
+            "label": "Black & Pink",
+            "colorHex": "#ec4899",
+            "imageUrl": "/mouse-images/asus-rog-strix-impact-ii-electro-punk.webp",
+            "officialName": "ROG Strix Impact II Electro Punk"
+          }
+        ],
+        "officialName": "ROG Strix Impact II Electro Punk"
+      },
+      {
+        "id": "gundam",
+        "label": "GUNDAM EDITION",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "rx-78-2",
+            "label": "RX-78-2 White/Blue/Red",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/asus-rog-strix-impact-ii-gundam.webp",
+            "officialName": "ROG Strix Impact II GUNDAM EDITION"
+          }
+        ],
+        "officialName": "ROG Strix Impact II GUNDAM EDITION"
+      }
+    ]
+  },
+  "asus-rog-gladius-ii-core": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-gladius-ii-core-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-strix-carry": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black / Gunmetal Grey",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-strix-carry-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-gladius-ii-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-gladius-ii-wireless-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-gladius-ii-origin": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-gladius-ii-origin-black.webp"
+          }
+        ]
+      },
+      {
+        "id": "pnk-ltd",
+        "label": "PNK LTD",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "pink-gray",
+            "label": "Pink & Gray",
+            "colorHex": "#ec4899",
+            "imageUrl": "/mouse-images/asus-rog-gladius-ii-origin-pnk-ltd.webp",
+            "officialName": "ROG Gladius II Origin PNK LTD"
+          }
+        ],
+        "officialName": "ROG Gladius II Origin PNK LTD"
+      },
+      {
+        "id": "cod-bo4",
+        "label": "Call of Duty: Black Ops 4 Edition",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black-orange",
+            "label": "Black & Orange",
+            "colorHex": "#ea580c",
+            "imageUrl": "/mouse-images/asus-rog-gladius-ii-origin-cod-bo4.webp",
+            "officialName": "ROG Gladius II Origin Call of Duty: Black Ops 4 Edition"
+          }
+        ],
+        "officialName": "ROG Gladius II Origin Call of Duty: Black Ops 4 Edition"
+      }
+    ]
+  },
+  "asus-rog-gladius-ii": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-gladius-ii-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-pugio": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Gunmetal Grey",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-pugio-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-strix-impact": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-strix-impact-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-strix-evolve": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-strix-evolve-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-spatha": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "titanium-black",
+            "label": "Titanium Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-spatha-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "asus-rog-gx860-buzzard": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/asus-rog-gx860-buzzard-black.webp"
+          }
+        ]
+      }
+    ]
   }
 }

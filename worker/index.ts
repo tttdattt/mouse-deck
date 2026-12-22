@@ -614,6 +614,10 @@ const KNOWN_OG_BRAND_SLUGS = new Set([
   'steelseries',
   'wallhack',
   'waizowl',
+  'vgn',
+  'pwnage',
+  'mchose',
+  'asusrog',
 ]);
 
 const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
@@ -639,6 +643,10 @@ const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
   steelseries: 'SteelSeries',
   wallhack: 'WALLHACK',
   waizowl: 'Waizowl',
+  vgn: 'VGN',
+  pwnage: 'Pwnage',
+  mchose: 'MCHOSE',
+  asusrog: 'ASUS ROG',
 };
 
 function toBrandSlugWorker(brand: string | null | undefined): string {

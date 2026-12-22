@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "asus-rog-spatha",
+  "brand": "ASUS ROG",
+  "displayName": "ROG Spatha",
+  "shortDisplayName": "Spatha",
+  "wirelessReceiverLabel": "2.4G RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/asus-rog-spatha-black.webp",
+  "vendorId": "0x0B05",
+  "sensor": "8,200 DPI Laser",
+  "mcu": null,
+  "maxIps": 150,
+  "maxAccelG": 30,
+  "mainSwitch": "Omron / Push-Fit Socket",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 178,
+  "weightLabel": "178g",
+  "dimensionsMm": {
+    "length": 137.0,
+    "width": 89.0,
+    "height": 45.0
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Large",
+  "humpPosition": "center",
+  "shellMaterial": "Solid Polymer",
+  "coating": "Matte",
+  "feet": "100% PTFE",
+  "buttonCount": 12,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "Magnetic Charging Dock (1K)",
+  "cable": "ROG Paracord USB",
+  "releaseYear": 2016,
+  "wirelessOnly": false,
+  "hotSwapBattery": false,
+  "batteryCapacityMah": 1000,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 33,
+  "communityMaxHours1000Hz": 29.0,
+  "maxHoursAt100Pct": 33,
+  "hoursByHz": {
+    "125": 37.9,
+    "250": 36.3,
+    "500": 34.6,
+    "1000": 33.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 2000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000
+  ],
+  "minDpi": 100,
+  "maxDpi": 8200,
+  "dpiStep": 50,
+  "maxDpiStages": 4,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 4,
+  "debounceMaxMs": 32,
+  "debounceStepMs": 4,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "3min",
+    "5min",
+    "10min",
+    "Never"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": false,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": false,
+  "onboardMacroSlots": 0,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": true,
+  "calibrationSource": "SpecBaseline (ASUS ROG Official, Gear Link WebHID & Armoury Crate)",
+  "notes": "L701. 1st-gen MMO wireless laser mouse with charging dock. Uses Gen1 9-byte Feature Report 0x0C (OpenRGB & rogdrv).",
+  "supportLevel": "full_hid",
+  "protocol": "asus_rog",
+  "usbPids": {
+    "wired": [
+      "0x181C"
+    ],
+    "wireless": [
+      "0x1824"
+    ]
+  },
+  "usbProductNameHints": [
+    "ROG Spatha"
+  ]
+}

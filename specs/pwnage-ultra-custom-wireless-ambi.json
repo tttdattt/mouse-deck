@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "pwnage-ultra-custom-wireless-ambi",
+  "brand": "Pwnage",
+  "displayName": "Pwnage Ultra Custom Wireless Ambi",
+  "shortDisplayName": "Ultra Custom Wireless Ambi",
+  "wirelessReceiverLabel": "1K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/pwnage-ultra-custom-wireless-ambi-black.webp",
+  "vendorId": "0x25A7",
+  "sensor": "PixArt PAW3370",
+  "mcu": "CompX / Areson BK",
+  "maxIps": 400,
+  "maxAccelG": 50,
+  "mainSwitch": "Kailh GM 8.0 (80M)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 71,
+  "weightLabel": "71g",
+  "dimensionsMm": {
+    "length": 118.0,
+    "width": 60.0,
+    "height": 39.0
+  },
+  "shape": "Ambidextrous",
+  "sizeClass": "Small",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Matte",
+  "feet": "100% Virgin PTFE",
+  "buttonCount": 8,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "1K USB Wireless Receiver",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2022,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 60,
+  "communityMaxHours1000Hz": 51.0,
+  "maxHoursAt100Pct": 60,
+  "hoursByHz": {
+    "125": 69.0,
+    "250": 66.0,
+    "500": 63.0,
+    "1000": 60.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 100,
+  "maxDpi": 19000,
+  "dpiStep": 100,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (Pwnage Official Store, Drivers Hub & Extracted Drivers)",
+  "notes": "Verified from Pwnage_UltraCustom_Ambi_Wireless_Setup_v1.2.exe Cfg.ini [DEV_4]: VID 0x25A7 PID 0xFA7B/0xFA7C, CID=7, MID=4, KM=16 (8 buttons).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xFA7B"
+    ],
+    "wireless": [
+      "0xFA7C"
+    ]
+  },
+  "usbProductNameHints": [
+    "Pwnage Ultra Custom Ambi",
+    "Ultra Custom Ambi"
+  ],
+  "compxCid": 7,
+  "compxMids": [
+    4
+  ]
+}

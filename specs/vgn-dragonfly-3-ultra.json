@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "vgn-dragonfly-3-ultra",
+  "brand": "VGN",
+  "displayName": "VGN Dragonfly 3 Ultra",
+  "shortDisplayName": "Dragonfly 3 Ultra",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/vgn-dragonfly-3-black-gold.webp",
+  "vendorId": "0x391D",
+  "sensor": "PixArt PAW3955 Extreme",
+  "mcu": null,
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": null,
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 58,
+  "weightLabel": "58g",
+  "dimensionsMm": {
+    "length": 125.0,
+    "width": 63.3,
+    "height": 40.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Ice-Feel Coating",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "VGN Dragonfly 3 Ultra",
+    "Dragonfly 3 Ultra",
+    "Dragonfly 3 Ultra BT",
+    "Dragonfly 3 Ultra 5.0",
+    "Dragonfly3 Ultra"
+  ],
+  "includedDongle": "8K Wireless Receiver",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2026,
+  "batteryCapacityMah": 800,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 208,
+  "communityMaxHours1000Hz": 176.8,
+  "maxHoursAt100Pct": 208,
+  "hoursByHz": {
+    "125": 239.2,
+    "250": 228.8,
+    "500": 218.4,
+    "1000": 208.0,
+    "2000": 120.6,
+    "4000": 66.6,
+    "8000": 37.4
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 42000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (VGN Official vgnlab.com & VGN HUB hub.vgnlab.com)",
+  "notes": "VGN Dragonfly 3 Ultra (vgn_ry).",
+  "supportLevel": "full_hid",
+  "protocol": "vgn",
+  "usbPids": {
+    "wired": [
+      "0x1028"
+    ],
+    "wireless": [
+      "0x1A25"
+    ]
+  },
+  "usbProductNameHints": [
+    "Dragonfly 3 Ultra",
+    "VGN Dragonfly 3 Ultra"
+  ]
+}

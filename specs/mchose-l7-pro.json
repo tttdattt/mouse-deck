@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "mchose-l7-pro",
+  "brand": "MCHOSE",
+  "displayName": "MCHOSE L7 Pro",
+  "shortDisplayName": "MCHOSE L7 Pro",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/mchose-l7-pro-black.webp",
+  "vendorId": "0x5253",
+  "sensor": "PixArt PAW3395",
+  "mcu": "Realtek RTL8762GKH",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron Optical 70M",
+  "sideSwitch": null,
+  "encoder": "TTC Gold",
+  "weightGrams": 39,
+  "weightLabel": "39g",
+  "dimensionsMm": {
+    "length": 115.6,
+    "width": 60.6,
+    "height": 36.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Small",
+  "humpPosition": "center",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Ice-Feeling Coating",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "MCHOSE L7"
+  ],
+  "includedDongle": "8K Dongle",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2024,
+  "batteryCapacityMah": 250,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 60,
+  "communityMaxHours1000Hz": 60,
+  "maxHoursAt100Pct": 60,
+  "hoursByHz": {
+    "125": 69.0,
+    "500": 63.0,
+    "1000": 60.0,
+    "2000": 34.8,
+    "4000": 19.2,
+    "8000": 9.6
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (MCHOSE Official M-HUB WebHID & mchose.com.cn)",
+  "notes": "MCHOSE L7 Pro (MCHOSE mchose_classic; VID 0x5253; Wired=[0x00B0], Wireless=[0x1021,0x1020]).",
+  "supportLevel": "full_hid",
+  "protocol": "mchose",
+  "usbPids": {
+    "wired": [
+      "0x00B0"
+    ],
+    "wireless": [
+      "0x1021",
+      "0x1020"
+    ]
+  },
+  "usbProductNameHints": [
+    "MCHOSE L7 Pro"
+  ]
+}

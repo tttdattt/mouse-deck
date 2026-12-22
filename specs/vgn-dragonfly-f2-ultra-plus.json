@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "vgn-dragonfly-f2-ultra-plus",
+  "brand": "VGN",
+  "displayName": "VGN Dragonfly F2 Ultra+",
+  "shortDisplayName": "Dragonfly F2 Ultra+",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/vgn-dragonfly-f2-black.webp",
+  "vendorId": "0x3554",
+  "sensor": "PixArt PAW3950",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron Optical",
+  "sideSwitch": null,
+  "encoder": "TTC Gold",
+  "weightGrams": 51,
+  "weightLabel": "51g",
+  "dimensionsMm": {
+    "length": 122.4,
+    "width": 65.1,
+    "height": 38.3
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Ice-Feel Coating",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "VGN Dragonfly F2 Ultra+",
+    "Dragonfly F2 Ultra+",
+    "Dragonfly F2 Ultra+ BT",
+    "Dragonfly F2 Ultra+ 5.0",
+    "VGN F2 Ultra+",
+    "VGN F2 Ultra"
+  ],
+  "includedDongle": "8K Wireless Receiver",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2025,
+  "batteryCapacityMah": 500,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 130,
+  "communityMaxHours1000Hz": 110.5,
+  "maxHoursAt100Pct": 130,
+  "hoursByHz": {
+    "125": 149.5,
+    "250": 143.0,
+    "500": 136.5,
+    "1000": 130.0,
+    "2000": 75.4,
+    "4000": 41.6,
+    "8000": 23.4
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 42000,
+  "dpiStep": 50,
+  "maxDpiStages": 4,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (VGN Official vgnlab.com & VGN HUB hub.vgnlab.com)",
+  "notes": "VGN Dragonfly F2 Ultra+ (compx).",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0xFB3D"
+    ],
+    "wireless": [
+      "0xFB3E",
+      "0xFB49"
+    ]
+  },
+  "usbProductNameHints": [
+    "VGN F2 Ultra+",
+    "VGN F2 Ultra",
+    "Dragonfly F2 Ultra+"
+  ],
+  "compxCid": 118
+}

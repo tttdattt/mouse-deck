@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "mchose-k5-ultra",
+  "brand": "MCHOSE",
+  "displayName": "MCHOSE K5 Ultra",
+  "shortDisplayName": "MCHOSE K5 Ultra",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/mchose-k5-ultra-black-gold.webp",
+  "vendorId": "0x3837",
+  "sensor": "PixArt PAW3955 TI",
+  "mcu": "Nordic nRF54L",
+  "maxIps": 750,
+  "maxAccelG": 60,
+  "mainSwitch": "MCHOSE Custom Optical 150M",
+  "sideSwitch": null,
+  "encoder": "TTC Gold",
+  "weightGrams": 45,
+  "weightLabel": "45g",
+  "dimensionsMm": {
+    "length": 122.8,
+    "width": 62.6,
+    "height": 37.4
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "humpPosition": "center",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Ice-Feeling Coating",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "MCHOSE K5 Ultra",
+    "MCHOSE K5"
+  ],
+  "includedDongle": "8K Dongle",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2026,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 72,
+  "communityMaxHours1000Hz": 72,
+  "maxHoursAt100Pct": 72,
+  "hoursByHz": {
+    "125": 82.8,
+    "500": 75.6,
+    "1000": 72.0,
+    "2000": 41.8,
+    "4000": 23.0,
+    "8000": 11.5
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 50000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": true,
+  "preciseLodOptions": [
+    "0.7mm",
+    "0.9mm",
+    "1.2mm",
+    "1.4mm",
+    "1.7mm"
+  ],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (MCHOSE Official M-HUB WebHID & mchose.com.cn)",
+  "notes": "MCHOSE K5 Ultra (MCHOSE mchose_v3; VID 0x3837; Wired=[0x4038], Wireless=[0x1014,0x1018]).",
+  "supportLevel": "full_hid",
+  "protocol": "mchose",
+  "usbPids": {
+    "wired": [
+      "0x4038"
+    ],
+    "wireless": [
+      "0x1014",
+      "0x1018"
+    ]
+  },
+  "usbProductNameHints": [
+    "MCHOSE K5 Ultra"
+  ]
+}

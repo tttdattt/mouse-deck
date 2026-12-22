@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "asus-rog-keris-ii-ace",
+  "brand": "ASUS ROG",
+  "displayName": "ROG Keris II Ace",
+  "shortDisplayName": "Keris II Ace",
+  "wirelessReceiverLabel": "4K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/asus-rog-keris-ii-ace-black.webp",
+  "vendorId": "0x0B05",
+  "sensor": "ROG AimPoint Pro (PAW3950)",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "ROG 100M Optical Micro Switch",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 54,
+  "weightLabel": "54g",
+  "dimensionsMm": {
+    "length": 121.0,
+    "width": 67.0,
+    "height": 42.0
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Medium",
+  "humpPosition": "center",
+  "shellMaterial": "Solid Polymer",
+  "coating": "Matte",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.1",
+  "bluetoothDeviceNames": [
+    "ROG Keris II Ace"
+  ],
+  "includedDongle": "ROG Omni Receiver + 4K/8K Booster",
+  "cable": "ROG Paracord USB",
+  "releaseYear": 2024,
+  "wirelessOnly": false,
+  "hotSwapBattery": false,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 107,
+  "communityMaxHours1000Hz": 94.2,
+  "maxHoursAt100Pct": 107,
+  "hoursByHz": {
+    "125": 123.0,
+    "250": 117.7,
+    "500": 112.4,
+    "1000": 107.0,
+    "2000": 62.1,
+    "4000": 34.2
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 4000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 100,
+  "maxDpi": 42000,
+  "dpiStep": 50,
+  "maxDpiStages": 4,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 4,
+  "debounceMaxMs": 32,
+  "debounceStepMs": 4,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "3min",
+    "5min",
+    "10min",
+    "Never"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": false,
+  "onboardMacroSlots": 0,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (ASUS ROG Official, Gear Link WebHID & Armoury Crate)",
+  "notes": "P714. Includes Omni Receiver + AC09 Booster (4K wireless / 8K wired), 300mAh (107h @ 1K).",
+  "supportLevel": "full_hid",
+  "protocol": "asus_rog",
+  "usbPids": {
+    "wired": [
+      "0x1B16"
+    ],
+    "wireless": [
+      "0x1ACE"
+    ]
+  },
+  "usbProductNameHints": [
+    "ROG Keris II Ace"
+  ]
+}

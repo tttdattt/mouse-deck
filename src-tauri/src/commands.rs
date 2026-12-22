@@ -321,6 +321,10 @@ fn is_direct_spec_protocol(proto: &str) -> bool {
             | "steelseries"
             | "waizowl"
             | "wallhack"
+            | "vgn"
+            | "pwnage"
+            | "mchose"
+            | "asus_rog"
             | "driverless"
     )
 }
@@ -348,9 +352,24 @@ pub fn detect_connected_vid_pid(
         let vid = dev.vendor_id();
         let pid = dev.product_id();
         if crate::compx_protocol::is_compx_or_bk_device_kind(kind) {
-            if vid == crate::compx_protocol::COMPX_VID || vid == crate::compx_protocol::BK_VID {
+            if vid == crate::compx_protocol::COMPX_VID
+                || vid == crate::compx_protocol::ATK_VID
+                || vid == crate::compx_protocol::VGN_VID
+                || vid == crate::compx_protocol::BK_VID
+                || (vid == crate::compx_protocol::PWNAGE_VID
+                    && matches!(
+                        pid,
+                        crate::compx_protocol::PWNAGE_SYMM3_WIRED_PID
+                            | crate::compx_protocol::PWNAGE_SYMM3_WIRELESS_PID
+                    ))
+            {
                 let is_wired = pid == crate::compx_protocol::COMPX_WIRED_PID
-                    || pid == crate::compx_protocol::BK_WIRED_PID;
+                    || pid == crate::compx_protocol::BK_WIRED_PID
+                    || (vid == crate::compx_protocol::PWNAGE_VID
+                        && pid == crate::compx_protocol::PWNAGE_SYMM3_WIRED_PID)
+                    || crate::mouse_specs::get_spec_for_device(kind)
+                        .wired_pids_u16()
+                        .contains(&pid);
                 if is_wired == prefer_wired {
                     return (Some(vid), Some(pid));
                 }
@@ -377,7 +396,47 @@ pub fn detect_connected_vid_pid(
             fallback.get_or_insert((vid, pid));
         } else {
             let spec = crate::mouse_specs::get_spec_for_device(kind);
-            if spec.vendor_id_u16() == Some(vid) {
+            if spec.protocol == "mchose" {
+                let pname = dev.product_string();
+                if let Some(entry) =
+                    crate::protocols::mchose_protocol::lookup_mchose_entry_by_vid_pid(vid, pid, pname)
+                {
+                    if entry.device_kind == kind {
+                        if entry.is_wired == prefer_wired {
+                            return (Some(vid), Some(pid));
+                        }
+                        fallback.get_or_insert((vid, pid));
+                    }
+                }
+            } else if spec.protocol == "asus_rog" {
+                if vid == crate::protocols::asus_rog_protocol::ASUS_ROG_VID {
+                    if pid == crate::protocols::asus_rog_protocol::ASUS_OMNI_RECEIVER_PID {
+                        if let Some(dev_info) =
+                            crate::protocols::asus_rog_protocol::enumerate_asus_rog_devices(&api)
+                                .into_iter()
+                                .find(|d| d.device_kind == kind)
+                        {
+                            let is_wired = dev_info.connection_mode == ConnectionMode::Wired;
+                            if is_wired == prefer_wired {
+                                return (Some(dev_info.vid), Some(dev_info.pid));
+                            }
+                            fallback.get_or_insert((dev_info.vid, dev_info.pid));
+                        }
+                    } else if let Some(entry) =
+                        crate::protocols::asus_rog_protocol::lookup_direct_pid(
+                            pid,
+                            dev.product_string().unwrap_or(""),
+                        )
+                    {
+                        if entry.device_kind == kind {
+                            if entry.is_wired == prefer_wired {
+                                return (Some(vid), Some(pid));
+                            }
+                            fallback.get_or_insert((vid, pid));
+                        }
+                    }
+                }
+            } else if spec.vendor_id_u16() == Some(vid) {
                 let is_wired = spec.wired_pids_u16().contains(&pid);
                 let is_wireless = spec.wireless_pids_u16().contains(&pid);
                 if is_wired || is_wireless {
@@ -1576,6 +1635,215 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
                     (false, 80, false)
                 }
             }
+            "vgn" => {
+                if let Ok(client) =
+                    crate::protocols::vgn_protocol::VgnHidClient::connect_for_kind(k, Some(mode))
+                {
+                    if let Ok(s) = client.read_settings() {
+                        for (i, &(x, y)) in s.dpi_stages.iter().enumerate() {
+                            if let Some(st) = p1.stages.get_mut(i) {
+                                if x >= 50 {
+                                    st.x = x;
+                                    st.y = if y >= 50 { y } else { x };
+                                }
+                            }
+                        }
+                        p1.active_stage_index =
+                            (s.active_dpi_index as usize).min(p1.stages.len().saturating_sub(1));
+                        if mode == ConnectionMode::Wired {
+                            p1.performance.polling_rate_wired = s.polling_hz;
+                        } else {
+                            p1.performance.polling_rate_wireless = s.polling_hz;
+                        }
+                        p1.performance.lod = if s.lod_mm_x10 % 10 == 0 {
+                            format!("{}mm", s.lod_mm_x10 / 10)
+                        } else {
+                            format!("{:.1}mm", s.lod_mm_x10 as f32 / 10.0)
+                        };
+                        p1.performance.motion_sync = s.motion_sync;
+                        p1.performance.angle_snap = s.angle_snap;
+                        p1.performance.ripple_control = s.ripple_control;
+                        p1.performance.angle_tune_deg = s.angle_tune_deg;
+                        p1.performance.hyper_mode = s.hyper_mode;
+                        p1.performance.debounce_ms = s.debounce_ms;
+                        if let Some(pct) = s.battery_percent {
+                            (s.is_charging, pct, true)
+                        } else if let Ok((pct, chg)) = client.read_battery() {
+                            (chg, pct, true)
+                        } else {
+                            (false, 80, true)
+                        }
+                    } else if let Ok((pct, chg)) = client.read_battery() {
+                        (chg, pct, true)
+                    } else {
+                        (false, 80, true)
+                    }
+                } else {
+                    (false, 80, false)
+                }
+            }
+            "pwnage" => {
+                if let Ok(client) =
+                    crate::protocols::pwnage_protocol::PwnageHidClient::connect_for_kind(k, Some(mode))
+                {
+                    if let Ok(s) = client.read_settings() {
+                        for (i, &(x, y)) in s.dpi_stages.iter().enumerate() {
+                            if let Some(st) = p1.stages.get_mut(i) {
+                                if x >= 50 {
+                                    st.x = x;
+                                    st.y = if y >= 50 { y } else { x };
+                                }
+                            }
+                        }
+                        p1.active_stage_index =
+                            (s.active_dpi_index as usize).min(p1.stages.len().saturating_sub(1));
+                        if mode == ConnectionMode::Wired {
+                            p1.performance.polling_rate_wired = s.polling_hz;
+                        } else {
+                            p1.performance.polling_rate_wireless = s.polling_hz;
+                        }
+                        p1.performance.lod = if s.lod_mm_x10 % 10 == 0 {
+                            format!("{}mm", s.lod_mm_x10 / 10)
+                        } else {
+                            format!("{:.1}mm", s.lod_mm_x10 as f32 / 10.0)
+                        };
+                        p1.performance.motion_sync = s.motion_sync;
+                        p1.performance.angle_snap = s.angle_snap;
+                        p1.performance.ripple_control = s.ripple_control;
+                        p1.performance.angle_tune_deg = s.angle_tune_deg;
+                        p1.performance.hyper_mode = s.hyper_mode;
+                        p1.performance.debounce_ms = s.debounce_ms;
+                        if spec.is_wired_only() {
+                            (false, 0, true)
+                        } else if let Some(pct) = s.battery_percent {
+                            (s.is_charging, pct, true)
+                        } else if let Ok((pct, chg)) = client.read_battery() {
+                            (chg, pct, true)
+                        } else {
+                            (false, 80, true)
+                        }
+                    } else if spec.is_wired_only() {
+                        (false, 0, true)
+                    } else if let Ok((pct, chg)) = client.read_battery() {
+                        (chg, pct, true)
+                    } else {
+                        (false, 80, true)
+                    }
+                } else {
+                    (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                }
+            }
+            "mchose" => {
+                if let Ok(client) =
+                    crate::protocols::mchose_protocol::MchoseHidClient::connect_for_kind(k, Some(mode))
+                {
+                    if let Ok(s) = client.read_settings() {
+                        for (i, &(x, y)) in s.dpi_stages.iter().enumerate() {
+                            if let Some(st) = p1.stages.get_mut(i) {
+                                if x >= 50 {
+                                    st.x = x;
+                                    st.y = if y >= 50 { y } else { x };
+                                }
+                            }
+                        }
+                        p1.active_stage_index =
+                            (s.active_dpi_index as usize).min(p1.stages.len().saturating_sub(1));
+                        if mode == ConnectionMode::Wired {
+                            p1.performance.polling_rate_wired = s.polling_hz;
+                        } else {
+                            p1.performance.polling_rate_wireless = s.polling_hz;
+                        }
+                        p1.performance.lod = if s.lod_mm_x10 % 10 == 0 {
+                            format!("{}mm", s.lod_mm_x10 / 10)
+                        } else {
+                            format!("{:.1}mm", s.lod_mm_x10 as f32 / 10.0)
+                        };
+                        p1.performance.motion_sync = s.motion_sync;
+                        p1.performance.angle_snap = s.angle_snap;
+                        p1.performance.ripple_control = s.ripple_control;
+                        p1.performance.angle_tune_deg = s.angle_tune_deg;
+                        p1.performance.hyper_mode = s.hyper_mode;
+                        p1.performance.debounce_ms = s.debounce_ms;
+                        if let Some(pct) = s.battery_percent {
+                            (s.is_charging, pct, true)
+                        } else if let Ok((pct, chg)) = client.read_battery() {
+                            (chg, pct, true)
+                        } else {
+                            (false, 80, true)
+                        }
+                    } else if let Ok((pct, chg)) = client.read_battery() {
+                        (chg, pct, true)
+                    } else {
+                        (false, 80, true)
+                    }
+                } else {
+                    (false, 80, false)
+                }
+            }
+            "asus_rog" => {
+                if let Ok(client) =
+                    crate::protocols::asus_rog_protocol::AsusRogHidConnection::connect_for_kind(
+                        k,
+                        Some(mode),
+                    )
+                {
+                    if let Ok(s) = client.read_settings() {
+                        for (i, &(x, y)) in s.dpi_stages.iter().enumerate() {
+                            if let Some(st) = p1.stages.get_mut(i) {
+                                if x >= 50 {
+                                    let x_u16 = x.min(u16::MAX as u32) as u16;
+                                    let y_u16 = if y >= 50 {
+                                        y.min(u16::MAX as u32) as u16
+                                    } else {
+                                        x_u16
+                                    };
+                                    st.x = x_u16;
+                                    st.y = y_u16;
+                                }
+                            }
+                        }
+                        p1.active_stage_index =
+                            (s.active_dpi_index as usize).min(p1.stages.len().saturating_sub(1));
+                        if s.polling_hz > 0 {
+                            if mode == ConnectionMode::Wired {
+                                p1.performance.polling_rate_wired = s.polling_hz;
+                            } else {
+                                p1.performance.polling_rate_wireless = s.polling_hz;
+                            }
+                        }
+                        if s.lod_mm_x10 > 0 {
+                            p1.performance.lod = if s.lod_mm_x10 % 10 == 0 {
+                                format!("{}mm", s.lod_mm_x10 / 10)
+                            } else {
+                                format!("{:.1}mm", s.lod_mm_x10 as f32 / 10.0)
+                            };
+                        }
+                        p1.performance.motion_sync = s.motion_sync;
+                        p1.performance.angle_snap = s.angle_snap;
+                        p1.performance.angle_tune_deg = s.angle_tune_deg.clamp(-30, 30) as i8;
+                        if s.debounce_ms > 0 {
+                            p1.performance.debounce_ms = s.debounce_ms;
+                        }
+                        if spec.is_wired_only() {
+                            (false, 0, true)
+                        } else if let Some(pct) = s.battery_percent {
+                            (s.is_charging, pct, true)
+                        } else if let Ok((pct, chg)) = client.read_battery() {
+                            (chg, pct, true)
+                        } else {
+                            (false, 80, true)
+                        }
+                    } else if spec.is_wired_only() {
+                        (false, 0, true)
+                    } else if let Ok((pct, chg)) = client.read_battery() {
+                        (chg, pct, true)
+                    } else {
+                        (false, 80, true)
+                    }
+                } else {
+                    (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                }
+            }
             "endgame_gear" => {
                 if let Ok(client) = crate::egg_protocol::EggHidClient::open_for_device_kind(k, Some(mode)) {
                     if let Some(dpi) = client.get_dpi() {
@@ -2068,6 +2336,34 @@ pub async fn get_telemetry(
                             .map(|(c, p, _, _)| (c, p, true))
                             .unwrap_or((false, 80, false))
                     }
+                    "vgn" => {
+                        crate::protocols::vgn_protocol::VgnHidClient::probe_battery_for_kind(k)
+                            .map(|(c, p, _, _)| (c, p, true))
+                            .unwrap_or((false, 80, false))
+                    }
+                    "pwnage" => {
+                        if spec.is_wired_only() {
+                            (false, 0, true)
+                        } else {
+                            crate::protocols::pwnage_protocol::PwnageHidClient::probe_battery_for_kind(k)
+                                .map(|(c, p, _, _)| (c, p, true))
+                                .unwrap_or((false, 80, false))
+                        }
+                    }
+                    "mchose" => {
+                        crate::protocols::mchose_protocol::MchoseHidClient::probe_battery_for_kind(k)
+                            .map(|(c, p, _, _)| (c, p, true))
+                            .unwrap_or((false, 80, false))
+                    }
+                    "asus_rog" => {
+                        if spec.is_wired_only() {
+                            (false, 0, true)
+                        } else {
+                            crate::protocols::asus_rog_protocol::AsusRogHidConnection::probe_battery_for_kind(k)
+                                .map(|(c, p, _, _)| (c, p, true))
+                                .unwrap_or((false, 80, false))
+                        }
+                    }
                     _ => (false, 0, false),
                 }
             };
@@ -2465,6 +2761,149 @@ pub async fn sync_profile_to_device(
                     polling_hz: hz,
                 };
                 let _ = client.write_sensor(&snap);
+            }
+            "vgn" => {
+                let client =
+                    crate::protocols::vgn_protocol::VgnHidClient::connect_for_kind(device_kind, None)?;
+                let dpi_stages: Vec<(u16, u16)> = profile
+                    .stages
+                    .iter()
+                    .take(7)
+                    .map(|st| (st.x, st.y))
+                    .collect();
+                let lod_x10 = (lod_mm.unwrap_or(1.0) * 10.0).round().clamp(7.0, 20.0) as u8;
+                let snap = crate::protocols::vgn_protocol::VgnSettingsSnapshot {
+                    dpi_stages: if dpi_stages.is_empty() {
+                        vec![(dx, dy)]
+                    } else {
+                        dpi_stages
+                    },
+                    active_dpi_index: profile.active_stage_index.min(6) as u8,
+                    polling_hz: hz,
+                    lod_mm_x10: lod_x10,
+                    debounce_ms: profile.performance.debounce_ms,
+                    sleep_secs: sleep_secs.clamp(30, 1800) as u16,
+                    motion_sync: profile.performance.motion_sync,
+                    angle_snap: profile.performance.angle_snap,
+                    ripple_control: profile.performance.ripple_control,
+                    angle_tune_deg: profile.performance.angle_tune_deg,
+                    hyper_mode: profile.performance.hyper_mode,
+                    fps_20k: profile.performance.hyper_mode,
+                    active_profile: profile.id.saturating_sub(1) as u8,
+                    battery_percent: None,
+                    is_charging: false,
+                };
+                let _ = client.write_settings(&snap);
+            }
+            "pwnage" => {
+                let client =
+                    crate::protocols::pwnage_protocol::PwnageHidClient::connect_for_kind(
+                        device_kind,
+                        None,
+                    )?;
+                let dpi_stages: Vec<(u16, u16)> = profile
+                    .stages
+                    .iter()
+                    .take(6)
+                    .map(|st| (st.x, st.y))
+                    .collect();
+                let lod_x10 = (lod_mm.unwrap_or(1.0) * 10.0).round().clamp(7.0, 20.0) as u8;
+                let snap = crate::protocols::pwnage_protocol::PwnageSettingsSnapshot {
+                    dpi_stages: if dpi_stages.is_empty() {
+                        vec![(dx, dy)]
+                    } else {
+                        dpi_stages
+                    },
+                    active_dpi_index: profile.active_stage_index.min(5) as u8,
+                    polling_hz: hz,
+                    lod_mm_x10: lod_x10,
+                    debounce_ms: profile.performance.debounce_ms,
+                    debounce_break_ms: profile.performance.debounce_ms,
+                    sleep_secs: sleep_secs.clamp(30, 1800) as u16,
+                    light_sleep_secs: (sleep_secs / 3).clamp(10, 600) as u16,
+                    motion_sync: profile.performance.motion_sync,
+                    angle_snap: profile.performance.angle_snap,
+                    ripple_control: profile.performance.ripple_control,
+                    angle_tune_deg: profile.performance.angle_tune_deg,
+                    hyper_mode: profile.performance.hyper_mode,
+                    slam_click: false,
+                    active_profile: profile.id.saturating_sub(1) as u8,
+                    battery_percent: None,
+                    is_charging: false,
+                    firmware_version: None,
+                };
+                let _ = client.write_settings(&snap);
+            }
+            "mchose" => {
+                let client =
+                    crate::protocols::mchose_protocol::MchoseHidClient::connect_for_kind(
+                        device_kind,
+                        None,
+                    )?;
+                let dpi_stages: Vec<(u16, u16)> = profile
+                    .stages
+                    .iter()
+                    .take(6)
+                    .map(|st| (st.x, st.y))
+                    .collect();
+                let lod_x10 = (lod_mm.unwrap_or(1.0) * 10.0).round().clamp(7.0, 20.0) as u8;
+                let snap = crate::protocols::mchose_protocol::MchoseSettingsSnapshot {
+                    dpi_stages: if dpi_stages.is_empty() {
+                        vec![(dx, dy)]
+                    } else {
+                        dpi_stages
+                    },
+                    active_dpi_index: profile.active_stage_index.min(5) as u8,
+                    polling_hz: hz,
+                    lod_mm_x10: lod_x10,
+                    debounce_ms: profile.performance.debounce_ms,
+                    sleep_secs: sleep_secs.clamp(60, 3600) as u16,
+                    motion_sync: profile.performance.motion_sync,
+                    angle_snap: profile.performance.angle_snap,
+                    ripple_control: profile.performance.ripple_control,
+                    angle_tune_deg: profile.performance.angle_tune_deg,
+                    hyper_mode: profile.performance.hyper_mode,
+                    active_profile: profile.id.saturating_sub(1) as u8,
+                    battery_percent: None,
+                    is_charging: false,
+                };
+                let _ = client.write_settings(&snap);
+            }
+            "asus_rog" => {
+                let client =
+                    crate::protocols::asus_rog_protocol::AsusRogHidConnection::connect_for_kind(
+                        device_kind,
+                        None,
+                    )?;
+                let dpi_stages: Vec<(u32, u32)> = profile
+                    .stages
+                    .iter()
+                    .take(4)
+                    .map(|st| (st.x as u32, st.y as u32))
+                    .collect();
+                let lod_x10 = (lod_mm.unwrap_or(1.0) * 10.0).round().clamp(7.0, 20.0) as u8;
+                let snap = crate::protocols::asus_rog_protocol::AsusRogSettingsSnapshot {
+                    dpi_stages: if dpi_stages.is_empty() {
+                        vec![(dx as u32, dy as u32)]
+                    } else {
+                        dpi_stages
+                    },
+                    active_dpi_index: profile.active_stage_index.min(3) as u8,
+                    polling_hz: hz,
+                    debounce_ms: profile.performance.debounce_ms,
+                    angle_snap: profile.performance.angle_snap,
+                    angle_tune_deg: profile.performance.angle_tune_deg as i16,
+                    motion_sync: profile.performance.motion_sync,
+                    sensor_20k_fps: false,
+                    lod_mm_x10: lod_x10,
+                    sleep_secs: sleep_secs.clamp(60, 1800) as u16,
+                    low_battery_warn_pct: 25,
+                    active_profile: profile.id.saturating_sub(1) as u8,
+                    battery_percent: None,
+                    is_charging: false,
+                    firmware_version: None,
+                };
+                let _ = client.write_settings(&snap);
             }
             _ => {}
         }

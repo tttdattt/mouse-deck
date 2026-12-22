@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "mchose-a5-ultra",
+  "brand": "MCHOSE",
+  "displayName": "MCHOSE A5 Ultra",
+  "shortDisplayName": "MCHOSE A5 Ultra",
+  "wirelessReceiverLabel": "4K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/mchose-a5-ultra-black.webp",
+  "vendorId": "0x0BDA",
+  "sensor": "PixArt PAW3395",
+  "mcu": "Realtek RTL8762GKH",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron 60M Mechanical",
+  "sideSwitch": null,
+  "encoder": "TTC Gold",
+  "weightGrams": 59,
+  "weightLabel": "59g",
+  "dimensionsMm": {
+    "length": 121.6,
+    "width": 61.5,
+    "height": 37.7
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "humpPosition": "center",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Ice-Feeling Coating",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "MCHOSE A5 Ultra"
+  ],
+  "includedDongle": "4K Dongle",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2024,
+  "batteryCapacityMah": 500,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 130,
+  "communityMaxHours1000Hz": 130,
+  "maxHoursAt100Pct": 130,
+  "hoursByHz": {
+    "125": 149.5,
+    "500": 136.5,
+    "1000": 130.0,
+    "2000": 75.4,
+    "4000": 41.6
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 4000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (MCHOSE Official M-HUB WebHID & mchose.com.cn)",
+  "notes": "MCHOSE A5 Ultra (MCHOSE mchose_classic; VID 0x0BDA, altVIDs=0x3837; Wired=[0x2B67], Wireless=[0x4762,0x100C]).",
+  "supportLevel": "full_hid",
+  "protocol": "mchose",
+  "usbPids": {
+    "wired": [
+      "0x2B67"
+    ],
+    "wireless": [
+      "0x4762",
+      "0x100C"
+    ]
+  },
+  "usbProductNameHints": [
+    "A5 ultra",
+    "MCHOSE A5 Ultra"
+  ]
+}

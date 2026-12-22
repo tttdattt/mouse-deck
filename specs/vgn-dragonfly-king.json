@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "vgn-dragonfly-king",
+  "brand": "VGN",
+  "displayName": "VGN Dragonfly King",
+  "shortDisplayName": "Dragonfly King",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/vgn-dragonfly-king-space-silver.webp",
+  "vendorId": "0x9981",
+  "sensor": "PixArt PAW3950",
+  "mcu": "Sparklink NearLink",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron Optical 100M / VGN Custom Kailh Optical 160M",
+  "sideSwitch": null,
+  "encoder": "TTC Gold",
+  "weightGrams": 55,
+  "weightLabel": "55g",
+  "dimensionsMm": {
+    "length": 119.0,
+    "width": 60.0,
+    "height": 39.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Small",
+  "shellMaterial": "Magnesium Alloy",
+  "coating": "Ice-Feel Coating",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K Wireless Receiver",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2025,
+  "batteryCapacityMah": 500,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 130,
+  "communityMaxHours1000Hz": 110.5,
+  "maxHoursAt100Pct": 130,
+  "hoursByHz": {
+    "125": 149.5,
+    "250": 143.0,
+    "500": 136.5,
+    "1000": 130.0,
+    "2000": 75.4,
+    "4000": 41.6,
+    "8000": 23.4
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 42000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (VGN Official vgnlab.com & VGN HUB hub.vgnlab.com)",
+  "notes": "AZ91D Magnesium Alloy; Wired + NearLink 8K (mapped to wireless24g in MOUSE DECK 3-mode schema; no Bluetooth). Dual VID: 0x9981 and 0x372E.",
+  "supportLevel": "full_hid",
+  "protocol": "vgn",
+  "usbPids": {
+    "wired": [
+      "0x6002"
+    ],
+    "wireless": [
+      "0x7002"
+    ]
+  },
+  "usbProductNameHints": [
+    "VGN Dragonfly King",
+    "Dragonfly King"
+  ]
+}

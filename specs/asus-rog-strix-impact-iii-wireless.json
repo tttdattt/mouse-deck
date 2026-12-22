@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "asus-rog-strix-impact-iii-wireless",
+  "brand": "ASUS ROG",
+  "displayName": "ROG Strix Impact III Wireless",
+  "shortDisplayName": "Strix Impact III Wireless",
+  "wirelessReceiverLabel": "2.4G RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/asus-rog-strix-impact-iii-wireless-black.webp",
+  "vendorId": "0x0B05",
+  "sensor": "ROG AimPoint (PAW3395)",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "ROG 70M Mechanical Micro Switch (Push-Fit)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 57,
+  "weightLabel": "57g",
+  "dimensionsMm": {
+    "length": 120.0,
+    "width": 62.0,
+    "height": 39.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "humpPosition": "rear",
+  "shellMaterial": "Solid Polymer",
+  "coating": "Matte",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.1",
+  "bluetoothDeviceNames": [
+    "ROG Strix Impact III Wireless"
+  ],
+  "includedDongle": "ROG Omni Receiver (1K)",
+  "cable": null,
+  "releaseYear": 2024,
+  "wirelessOnly": true,
+  "hotSwapBattery": true,
+  "batteryCapacityMah": 2000,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 450,
+  "communityMaxHours1000Hz": 396.0,
+  "maxHoursAt100Pct": 450,
+  "hoursByHz": {
+    "125": 517.5,
+    "250": 495.0,
+    "500": 472.5,
+    "1000": 450.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 0,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [],
+  "minDpi": 100,
+  "maxDpi": 36000,
+  "dpiStep": 50,
+  "maxDpiStages": 4,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 4,
+  "debounceMaxMs": 32,
+  "debounceStepMs": 4,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "3min",
+    "5min",
+    "10min",
+    "Never"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": false,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": false,
+  "onboardMacroSlots": 0,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (ASUS ROG Official, Gear Link WebHID & Armoury Crate)",
+  "notes": "P520. AA/AAA dry-cell wireless-only mouse (no USB wired mode), Omni Receiver 0x1ACE reportId 0x03.",
+  "supportLevel": "full_hid",
+  "protocol": "asus_rog",
+  "usbPids": {
+    "wired": [],
+    "wireless": [
+      "0x1ACE"
+    ]
+  },
+  "usbProductNameHints": [
+    "ROG Strix Impact III Wireless"
+  ]
+}

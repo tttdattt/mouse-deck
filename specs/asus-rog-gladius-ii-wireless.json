@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "asus-rog-gladius-ii-wireless",
+  "brand": "ASUS ROG",
+  "displayName": "ROG Gladius II Wireless",
+  "shortDisplayName": "Gladius II Wireless",
+  "wirelessReceiverLabel": "2.4G RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/asus-rog-gladius-ii-wireless-black.webp",
+  "vendorId": "0x0B05",
+  "sensor": "PixArt PMW3389",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 400,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron D2FC-F-K 50M (Push-Fit)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 124,
+  "weightLabel": "124g",
+  "dimensionsMm": {
+    "length": 126.0,
+    "width": 67.0,
+    "height": 45.0
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Large",
+  "humpPosition": "center",
+  "shellMaterial": "Solid Polymer",
+  "coating": "Matte",
+  "feet": "100% PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.1",
+  "bluetoothDeviceNames": [
+    "ROG Gladius II Wireless"
+  ],
+  "includedDongle": "2.4GHz Receiver (1K)",
+  "cable": "ROG Paracord USB",
+  "releaseYear": 2018,
+  "wirelessOnly": false,
+  "hotSwapBattery": false,
+  "batteryCapacityMah": 800,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 36,
+  "communityMaxHours1000Hz": 31.7,
+  "maxHoursAt100Pct": 36,
+  "hoursByHz": {
+    "125": 41.4,
+    "250": 39.6,
+    "500": 37.8,
+    "1000": 36.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 100,
+  "maxDpi": 16000,
+  "dpiStep": 50,
+  "maxDpiStages": 4,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 4,
+  "debounceMaxMs": 32,
+  "debounceStepMs": 4,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "3min",
+    "5min",
+    "10min",
+    "Never"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": false,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": false,
+  "onboardMacroSlots": 0,
+  "profileCount": 3,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (ASUS ROG Official, Gear Link WebHID & Armoury Crate)",
+  "notes": "P702. Uses interface mi_02 (0x18A0) / mi_01 0xFF13 (0x189E), Micro-USB.",
+  "supportLevel": "full_hid",
+  "protocol": "asus_rog",
+  "usbPids": {
+    "wired": [
+      "0x189E"
+    ],
+    "wireless": [
+      "0x18A0"
+    ]
+  },
+  "usbProductNameHints": [
+    "ROG Gladius II Wireless"
+  ]
+}

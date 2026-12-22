@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "asus-rog-chakram-x",
+  "brand": "ASUS ROG",
+  "displayName": "ROG Chakram X",
+  "shortDisplayName": "Chakram X",
+  "wirelessReceiverLabel": "2.4G RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/asus-rog-chakram-x-black.webp",
+  "vendorId": "0x0B05",
+  "sensor": "ROG AimPoint (PAW3395)",
+  "mcu": null,
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "ROG 70M Mechanical Micro Switch (Push-Fit II)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 127,
+  "weightLabel": "127g",
+  "dimensionsMm": {
+    "length": 132.7,
+    "width": 76.6,
+    "height": 42.8
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Large",
+  "humpPosition": "center",
+  "shellMaterial": "Solid Polymer",
+  "coating": "Matte",
+  "feet": "100% PTFE",
+  "buttonCount": 11,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.1",
+  "bluetoothDeviceNames": [
+    "ROG Chakram X"
+  ],
+  "includedDongle": "2.4GHz Receiver (1K)",
+  "cable": "ROG Paracord USB",
+  "releaseYear": 2022,
+  "wirelessOnly": false,
+  "hotSwapBattery": false,
+  "batteryCapacityMah": 1250,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 114,
+  "communityMaxHours1000Hz": 100.3,
+  "maxHoursAt100Pct": 114,
+  "hoursByHz": {
+    "125": 131.1,
+    "250": 125.4,
+    "500": 119.7,
+    "1000": 114.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 100,
+  "maxDpi": 36000,
+  "dpiStep": 50,
+  "maxDpiStages": 4,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 4,
+  "debounceMaxMs": 32,
+  "debounceStepMs": 4,
+  "sleepTimeOptions": [
+    "1min",
+    "2min",
+    "3min",
+    "5min",
+    "10min",
+    "Never"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": false,
+  "onboardMacroSlots": 0,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (ASUS ROG Official, Gear Link WebHID & Armoury Crate)",
+  "notes": "P708 (Qi wireless charging). 8K wired / 1K wireless, 1250mAh (114h @ 1K).",
+  "supportLevel": "full_hid",
+  "protocol": "asus_rog",
+  "usbPids": {
+    "wired": [
+      "0x1A18"
+    ],
+    "wireless": [
+      "0x1A1A"
+    ]
+  },
+  "usbProductNameHints": [
+    "ROG Chakram X"
+  ]
+}

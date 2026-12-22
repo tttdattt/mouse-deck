@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "mchose-g3-ultra",
+  "brand": "MCHOSE",
+  "displayName": "MCHOSE G3 Ultra",
+  "shortDisplayName": "MCHOSE G3 Ultra",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/mchose-g3-ultra-black.webp",
+  "vendorId": "0x0BDA",
+  "sensor": "PixArt PAW3395",
+  "mcu": "Realtek RTL8762GKH",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "Omron 100M Mechanical",
+  "sideSwitch": null,
+  "encoder": "TTC Gold",
+  "weightGrams": 64,
+  "weightLabel": "64g",
+  "dimensionsMm": {
+    "length": 116.5,
+    "width": 62.9,
+    "height": 38.2
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Small",
+  "humpPosition": "center",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Ice-Feeling Coating",
+  "feet": "100% PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "G3 Mouse",
+    "MCHOSE G3"
+  ],
+  "includedDongle": "8K Dongle",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2024,
+  "batteryCapacityMah": 500,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 170,
+  "communityMaxHours1000Hz": 170,
+  "maxHoursAt100Pct": 170,
+  "hoursByHz": {
+    "125": 195.5,
+    "500": 178.5,
+    "1000": 170.0,
+    "2000": 98.6,
+    "4000": 54.4,
+    "8000": 27.2
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (MCHOSE Official M-HUB WebHID & mchose.com.cn)",
+  "notes": "MCHOSE G3 Ultra (MCHOSE mchose_classic; VID 0x0BDA, altVIDs=0x3837,0x5253; Wired=[0x4762], Wireless=[0x4762,0x1020,0x100C]).",
+  "supportLevel": "full_hid",
+  "protocol": "mchose",
+  "usbPids": {
+    "wired": [
+      "0x4762"
+    ],
+    "wireless": [
+      "0x4762",
+      "0x1020",
+      "0x100C"
+    ]
+  },
+  "usbProductNameHints": [
+    "MCHOSE G3 Ultra",
+    "G3 Mouse 8K",
+    "G3 Mouse 4K"
+  ]
+}

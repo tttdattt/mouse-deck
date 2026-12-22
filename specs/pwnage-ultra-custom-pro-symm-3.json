@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "pwnage-ultra-custom-pro-symm-3",
+  "brand": "Pwnage",
+  "displayName": "Pwnage Ultra Custom Pro Symm 3",
+  "shortDisplayName": "Ultra Custom Pro Symm 3",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/pwnage-ultra-custom-pro-symm-3-black.webp",
+  "vendorId": "0x3662",
+  "sensor": "Pwnage XERO (PixArt PAW3950)",
+  "mcu": "Nordic nRF54L15 + CompX CX364T",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Huano Blue Shell Pink Dot (80M) / FE Optical (Hot-Swap)",
+  "sideSwitch": "TTC 2-pin",
+  "encoder": "TTC Blue/Yellow Core 9mm",
+  "weightGrams": 50,
+  "weightLabel": "50g",
+  "dimensionsMm": {
+    "length": 120.0,
+    "width": 62.0,
+    "height": 39.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Matte",
+  "feet": "100% Virgin PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K Wireless Receiver",
+  "cable": "Paracord USB-C to USB-A",
+  "releaseYear": 2026,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 120,
+  "communityMaxHours1000Hz": 102.0,
+  "maxHoursAt100Pct": 120,
+  "hoursByHz": {
+    "125": 138.0,
+    "250": 132.0,
+    "500": 126.0,
+    "1000": 120.0,
+    "2000": 69.6,
+    "4000": 38.4,
+    "8000": 21.6
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 36000,
+  "dpiStep": 50,
+  "maxDpiStages": 6,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 15,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": false,
+  "bottomDpiMode": null,
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (Pwnage Official Store, Drivers Hub & Extracted Drivers)",
+  "notes": "CompX Report-8 protocol on Pwnage VID 0x3662 (wired 0x2011 / wireless 0x2012). Verified identical to compx_protocol.rs via hub-3.5.4.min.js qe.EepromAddr.",
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0x2011"
+    ],
+    "wireless": [
+      "0x2012"
+    ]
+  },
+  "usbProductNameHints": [
+    "PUC Pro Symm 3",
+    "Symm 3",
+    "Ultra Custom Pro Symm 3"
+  ]
+}
