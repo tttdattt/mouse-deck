@@ -18,7 +18,7 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
     full: '/brand-logos/attack-shark.webp',
     wordmark: '/brand-logos/attack-shark-wordmark.webp',
     wordmarkScale: 1.05,
-    fullScale: 1.38,
+    fullScale: 1.20,
   },
   wlmouse: {
     full: '/brand-logos/wlmouse.svg',
@@ -35,8 +35,8 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
   atk: {
     full: '/brand-logos/atk.webp',
     wordmark: '/brand-logos/atk-wordmark.webp',
-    wordmarkScale: 0.96,
-    fullScale: 1.28,
+    wordmarkScale: 1.12,
+    fullScale: 1.18,
   },
   vxe: {
     full: '/brand-logos/vxe.webp',
@@ -53,32 +53,32 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
   aim1: {
     full: '/brand-logos/aim1.svg',
     wordmark: '/brand-logos/aim1-wordmark.svg',
-    wordmarkScale: 1.0,
-    fullScale: 1.0,
+    wordmarkScale: 0.88,
+    fullScale: 0.90,
   },
   ninjutso: {
     full: '/brand-logos/ninjutso.webp',
     wordmark: '/brand-logos/ninjutso-wordmark.webp',
     wordmarkScale: 1.28,
-    fullScale: 1.38,
+    fullScale: 1.20,
   },
   logitechg: {
     full: '/brand-logos/logitech-g.svg',
     wordmark: '/brand-logos/logitech-g-wordmark.svg',
     wordmarkScale: 1.57,
-    fullScale: 1.38,
+    fullScale: 1.20,
   },
   razer: {
     full: '/brand-logos/razer.svg',
     wordmark: '/brand-logos/razer-wordmark.svg',
     wordmarkScale: 0.96,
-    fullScale: 1.35,
+    fullScale: 1.20,
   },
   pulsar: {
     full: '/brand-logos/pulsar.svg',
     wordmark: '/brand-logos/pulsar-wordmark.svg',
-    wordmarkScale: 1.32,
-    fullScale: 1.25,
+    wordmarkScale: 1.48,
+    fullScale: 1.20,
   },
   finalmouse: {
     full: '/brand-logos/finalmouse.svg',
@@ -89,14 +89,14 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
   zowie: {
     full: '/brand-logos/zowie.svg',
     wordmark: '/brand-logos/zowie-wordmark.svg',
-    wordmarkScale: 1.0,
-    fullScale: 1.25,
+    wordmarkScale: 1.10,
+    fullScale: 1.20,
   },
   gravastar: {
     full: '/brand-logos/gravastar.webp',
     wordmark: '/brand-logos/gravastar-wordmark.webp',
-    wordmarkScale: 1.0,
-    fullScale: 1.1,
+    wordmarkScale: 0.88,
+    fullScale: 0.95,
   },
   vaxee: {
     full: '/brand-logos/vaxee.webp',
@@ -107,26 +107,26 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
   sonyinzone: {
     full: '/brand-logos/sony-inzone.svg',
     wordmark: '/brand-logos/sony-inzone-wordmark.svg',
-    wordmarkScale: 1.05,
-    fullScale: 1.15,
+    wordmarkScale: 1.28,
+    fullScale: 1.16,
   },
   ajazz: {
     full: '/brand-logos/ajazz.webp',
     wordmark: '/brand-logos/ajazz-wordmark.webp',
-    wordmarkScale: 0.96,
-    fullScale: 1.28,
+    wordmarkScale: 1.14,
+    fullScale: 1.22,
   },
   scyrox: {
     full: '/brand-logos/scyrox.webp',
     wordmark: '/brand-logos/scyrox-wordmark.webp',
-    wordmarkScale: 1.28,
-    fullScale: 1.22,
+    wordmarkScale: 1.52,
+    fullScale: 1.20,
   },
   steelseries: {
     full: '/brand-logos/steelseries.svg',
     wordmark: '/brand-logos/steelseries-wordmark.svg',
-    wordmarkScale: 1.08,
-    fullScale: 1.25,
+    wordmarkScale: 1.22,
+    fullScale: 1.20,
   },
   wallhack: {
     full: '/brand-logos/wallhack.svg',
@@ -149,20 +149,20 @@ const BRAND_LOGO_MAP: Record<string, BrandLogoEntry> = {
   pwnage: {
     full: '/brand-logos/pwnage.svg',
     wordmark: '/brand-logos/pwnage-wordmark.svg',
-    wordmarkScale: 1.3,
-    fullScale: 1.2,
+    wordmarkScale: 1.85,
+    fullScale: 0.88,
   },
   mchose: {
     full: '/brand-logos/mchose.webp',
     wordmark: '/brand-logos/mchose-wordmark.webp',
-    wordmarkScale: 1.0,
-    fullScale: 1.1,
+    wordmarkScale: 1.18,
+    fullScale: 1.10,
   },
   asusrog: {
     full: '/brand-logos/asus-rog.svg',
     wordmark: '/brand-logos/asus-rog-wordmark.svg',
-    wordmarkScale: 1.05,
-    fullScale: 1.2,
+    wordmarkScale: 0.94,
+    fullScale: 1.06,
   },
 };
 
