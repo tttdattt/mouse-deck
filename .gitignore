@@ -25,3 +25,4 @@ metadata.json
 Thumbs.db
 
 .wrangler/
+.r2-sync-manifest.json

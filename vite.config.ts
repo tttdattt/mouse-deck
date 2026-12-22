@@ -65,6 +65,21 @@ export default defineConfig(() => {
                 test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
                 priority: 15,
               },
+              {
+                name: 'app-i18n',
+                test: /src[\\/]i18n[\\/]/,
+                priority: 12,
+              },
+              {
+                name: 'app-finder',
+                test: /src[\\/](components[\\/](MouseFinderPage|FinderGuideDiagrams)|utils[\\/]mouseFinderEngine)/,
+                priority: 11,
+              },
+              {
+                name: 'app-devices',
+                test: /src[\\/]components[\\/](WebDevicesPage|HardwareSpecsView|CollectionExportModal)/,
+                priority: 10,
+              },
             ],
           },
         },

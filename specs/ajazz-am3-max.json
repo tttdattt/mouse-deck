@@ -8,7 +8,7 @@
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/ajazz-am3-max-white.webp",
   "vendorId": "0x3554",
-  "sensor": "PAW3950 APEX-AJ",
+  "sensor": "PixArt PAW3950 APEX-AJ",
   "mcu": null,
   "maxIps": 750,
   "maxAccelG": 50,

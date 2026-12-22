@@ -195,6 +195,7 @@ const devices = files
       dimensionsMm,
       shape: strOrNull(raw.shape),
       sizeClass: strOrNull(raw.sizeClass),
+      humpPosition: strOrNull(raw.humpPosition),
       shellMaterial: strOrNull(raw.shellMaterial),
       coating: strOrNull(raw.coating),
       feet: strOrNull(raw.feet),

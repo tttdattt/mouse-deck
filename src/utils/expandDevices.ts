@@ -30,6 +30,7 @@ export interface SupportedDeviceItem {
   dimensionsMm?: MouseDimensionsMm | null;
   shape?: string | null;
   sizeClass?: string | null;
+  humpPosition?: 'rear' | 'center' | 'flat' | null;
   shellMaterial?: string | null;
   coating?: string | null;
   feet?: string | null;

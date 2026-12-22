@@ -87,6 +87,31 @@ const ALLOWED_PROTOCOLS = new Set([
   'wallhack',
   'driverless',
 ]);
+const ALLOWED_SHAPES = new Set([
+  'Symmetrical',
+  'Ergonomic',
+  'Ambidextrous',
+  'Symmetrical (Left-Handed)',
+]);
+const ALLOWED_SIZE_CLASSES = new Set([
+  'Mini',
+  'Small',
+  'Small-Medium',
+  'Medium',
+  'Medium-Large',
+  'Large',
+  'Extra Large',
+]);
+const ALLOWED_HUMP_POSITIONS = new Set(['rear', 'center', 'flat']);
+// Verified cross-protocol VID:PID pairs explicitly disambiguated in Rust (Product Name / CID / FW)
+const KNOWN_CROSS_PROTOCOL_VID_PIDS = new Set([
+  '0x25a7:0xfa7b',
+  '0x25a7:0xfa7c',
+  '0x3710:0x5401',
+  '0x3710:0x5402',
+  '0x3710:0x5403',
+]);
+const vidPidProtocols = new Map();
 let fullHidCount = 0;
 let pureDriverlessCount = 0;
 const pendingHidByBrand = new Map();
@@ -97,8 +122,31 @@ for (const file of specFiles) {
   specsByKind.set(dk, sp);
 
   const len = sp?.dimensionsMm?.length;
+  const wid = sp?.dimensionsMm?.width;
+  const hgt = sp?.dimensionsMm?.height;
   if (typeof len !== 'number' || len < 70 || len > 160) {
     errors.push(`[dimensionsMm] ${file}: missing or out-of-range dimensionsMm.length (${len})`);
+  }
+  if (typeof wid !== 'number' || wid < 35 || wid > 110) {
+    errors.push(`[dimensionsMm] ${file}: missing or out-of-range dimensionsMm.width (${wid})`);
+  }
+  if (typeof hgt !== 'number' || hgt < 20 || hgt > 90) {
+    errors.push(`[dimensionsMm] ${file}: missing or out-of-range dimensionsMm.height (${hgt})`);
+  }
+  if (sp.weightGrams != null && (typeof sp.weightGrams !== 'number' || sp.weightGrams < 15 || sp.weightGrams > 260)) {
+    errors.push(`[weightGrams] ${file}: out-of-range weightGrams (${sp.weightGrams})`);
+  }
+  if (sp.shape != null && !ALLOWED_SHAPES.has(sp.shape)) {
+    errors.push(`[enum-shape] ${file}: disallowed shape "${sp.shape}" (allowed: ${Array.from(ALLOWED_SHAPES).join(', ')})`);
+  }
+  if (sp.sizeClass != null && !ALLOWED_SIZE_CLASSES.has(sp.sizeClass)) {
+    errors.push(`[enum-sizeClass] ${file}: disallowed sizeClass "${sp.sizeClass}"`);
+  }
+  if (sp.humpPosition != null && !ALLOWED_HUMP_POSITIONS.has(sp.humpPosition)) {
+    errors.push(`[enum-humpPosition] ${file}: disallowed humpPosition "${sp.humpPosition}" (allowed: rear, center, flat)`);
+  }
+  if (typeof sp.sensor === 'string' && /^PAW\d{4}/i.test(sp.sensor.trim())) {
+    errors.push(`[sensor-prefix] ${file}: sensor "${sp.sensor}" is missing "PixArt " prefix`);
   }
 
   // Mechanical hardware detection & protocol gate (mouse-deck.md strict rule)
@@ -136,6 +184,10 @@ for (const file of specFiles) {
   for (const p of [...wiredPids, ...wirelessPids]) {
     if (typeof p !== 'string' || !HEX_16_RE.test(p) || p.toLowerCase() === '0x0000') {
       errors.push(`[hardware-pid] ${file}: invalid usbPid "${p}"`);
+    } else if (typeof vid === 'string' && HEX_16_RE.test(vid)) {
+      const pairKey = `${vid.toLowerCase()}:${p.toLowerCase()}`;
+      if (!vidPidProtocols.has(pairKey)) vidPidProtocols.set(pairKey, new Set());
+      vidPidProtocols.get(pairKey).add(sp.protocol);
     }
   }
   if (wiredPids.length === 0 && wirelessPids.length === 0) {
@@ -146,6 +198,12 @@ for (const file of specFiles) {
     !sp.supportsBluetooth && !(Array.isArray(sp.connectivity) && sp.connectivity.includes('wireless24g'));
   if (isWiredOnly && wirelessPids.length > 0) {
     errors.push(`[hardware-wired-only] ${file}: wired-only model must not define wireless usbPids`);
+  }
+  if (isWiredOnly && typeof sp.batteryCapacityMah === 'number' && sp.batteryCapacityMah > 0) {
+    errors.push(`[hardware-wired-only] ${file}: wired-only model must have batteryCapacityMah === 0 (got ${sp.batteryCapacityMah})`);
+  }
+  if (!isWiredOnly && sp.batteryCapacityMah != null && sp.batteryCapacityMah !== 0 && (typeof sp.batteryCapacityMah !== 'number' || sp.batteryCapacityMah < 50 || sp.batteryCapacityMah > 3000)) {
+    errors.push(`[battery] ${file}: out-of-range batteryCapacityMah (${sp.batteryCapacityMah})`);
   }
   if (sp.wirelessOnly !== undefined && typeof sp.wirelessOnly !== 'boolean') {
     errors.push(`[hardware-wireless-only] ${file}: wirelessOnly must be a boolean`);
@@ -266,6 +324,14 @@ for (const [family, tagMap] of collabKeywordsByFamily.entries()) {
         `[cross-gen-collab] Collab "${tag}" appears on multiple models in family "${family}": ${Array.from(dks).join(', ')}`
       );
     }
+  }
+}
+
+for (const [pairKey, protos] of vidPidProtocols.entries()) {
+  if (protos.size > 1 && !KNOWN_CROSS_PROTOCOL_VID_PIDS.has(pairKey)) {
+    errors.push(
+      `[hardware-vid-pid-collision] Unverified cross-protocol VID:PID collision ${pairKey} across protocols [${Array.from(protos).join(', ')}] — add Rust disambiguation & tests before allowing`
+    );
   }
 }
 

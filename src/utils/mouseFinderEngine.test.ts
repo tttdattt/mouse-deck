@@ -9,6 +9,7 @@ import {
   evaluateFinderMatches,
   getActiveQuestions,
 } from './mouseFinderEngine';
+import { resolveMouseImageUrl } from './assetUrl';
 import type { SupportedDeviceItem } from './expandDevices';
 
 const fallbackPath = path.resolve(process.cwd(), 'public', 'devices-fallback.json');
@@ -105,4 +106,44 @@ test('classifySensorTier recognizes PAW3955 as flagship and SteelSeries TrueMove
   assert.equal(classifySensorTier({ ...base, sensor: 'PixArt PAW3955', maxIps: 750 }), 'flagship');
   assert.equal(classifySensorTier({ ...base, sensor: 'SteelSeries TrueMove Pro', maxIps: 450 }), 'high_end');
   assert.equal(classifySensorTier({ ...base, sensor: 'SteelSeries TrueMove Air', maxIps: 400 }), 'high_end');
+});
+
+test('optional humpPosition softly boosts matching grip without penalizing unspecified models', () => {
+  const base: SupportedDeviceItem = {
+    ...(allDevices.find((d) => d.shape === 'Symmetrical' && d.dimensionsMm) ?? allDevices[0]),
+    dimensionsMm: { length: 120, width: 62, height: 38 },
+    weightGrams: 50,
+    shape: 'Symmetrical',
+  };
+  const rear = { ...base, id: 'test-rear', displayName: 'Test Rear', humpPosition: 'rear' as const };
+  const flat = { ...base, id: 'test-flat', displayName: 'Test Flat', humpPosition: 'flat' as const };
+  const none = { ...base, id: 'test-none', displayName: 'Test None', humpPosition: null };
+
+  const clawRes = evaluateFinderMatches([rear, flat, none], {
+    ...DEFAULT_FINDER_ANSWERS,
+    useCase: 'fps_tps',
+    grip: 'claw',
+    handSize: 'medium',
+  });
+  assert.equal(clawRes.candidates[0]?.device.id, 'test-rear');
+
+  const tipRes = evaluateFinderMatches([rear, flat, none], {
+    ...DEFAULT_FINDER_ANSWERS,
+    useCase: 'fps_tps',
+    grip: 'fingertip',
+    handSize: 'medium',
+  });
+  assert.equal(tipRes.candidates[0]?.device.id, 'test-flat');
+});
+
+test('resolveMouseImageUrl rewrites /mouse-images/* only when CDN base is configured', () => {
+  assert.equal(resolveMouseImageUrl('/mouse-images/lamzu-maya.webp', ''), '/mouse-images/lamzu-maya.webp');
+  assert.equal(
+    resolveMouseImageUrl('/mouse-images/lamzu-maya.webp', 'https://assets.mouse-deck.example/'),
+    'https://assets.mouse-deck.example/mouse-images/lamzu-maya.webp'
+  );
+  assert.equal(
+    resolveMouseImageUrl('https://cdn.other.test/a.webp', 'https://assets.mouse-deck.example'),
+    'https://cdn.other.test/a.webp'
+  );
 });

@@ -697,12 +697,18 @@ function scoreDevice(
   if (answers.grip !== 'any') {
     fitMax += 11;
     let gripScore = 0.55;
+    let humpDelta = 0;
     if (answers.grip === 'palm') {
       if (height !== null) {
         gripScore = scoreBoundsContinuous(height, 39.5, 44.5, 3.2);
       }
       if (canonicalShape === 'ergonomic' && !answers.leftHanded) {
         gripScore = Math.min(1, gripScore + 0.15);
+      }
+      if (dev.humpPosition === 'center' || dev.humpPosition === 'rear') {
+        humpDelta = 0.1;
+      } else if (dev.humpPosition === 'flat') {
+        humpDelta = -0.08;
       }
       if (canonicalShape === 'fingertip') gripScore = 0.1;
     } else if (answers.grip === 'claw') {
@@ -711,6 +717,13 @@ function scoreDevice(
       }
       if (canonicalShape === 'symmetrical') {
         gripScore = Math.min(1, gripScore + 0.12);
+      }
+      if (dev.humpPosition === 'rear') {
+        humpDelta = 0.1;
+      } else if (dev.humpPosition === 'center') {
+        humpDelta = 0.04;
+      } else if (dev.humpPosition === 'flat') {
+        humpDelta = -0.06;
       }
       if (canonicalShape === 'fingertip') gripScore = 0.22;
     } else if (answers.grip === 'fingertip') {
@@ -722,8 +735,14 @@ function scoreDevice(
           gripScore = Math.min(1, gripScore + 0.12);
         }
       }
+      if (dev.humpPosition === 'flat') {
+        humpDelta = 0.1;
+      } else if (dev.humpPosition === 'rear') {
+        humpDelta = -0.08;
+      }
     }
-    fitEarned += 11 * clamp01(gripScore);
+    const baseGrip = Math.min(0.9, clamp01(gripScore) * 0.9);
+    fitEarned += 11 * clamp01(baseGrip + humpDelta);
   }
 
   // A3. Shape & Left-Handed Operation (Q7)
