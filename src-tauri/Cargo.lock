@@ -2020,7 +2020,7 @@ dependencies = [
 
 [[package]]
 name = "lamzu-maya-hub"
-version = "1.9.61"
+version = "1.9.62"
 dependencies = [
  "hidapi",
  "log",

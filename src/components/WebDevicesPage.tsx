@@ -2599,7 +2599,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                       const showFullLogo =
                         Boolean(fullLogoSrc) && !failedBrandLogos[fullLogoSrc!];
                       const fullScale = getBrandLogoScale(selectedBrand, 'full');
-                      const fullHeightPx = Math.min(58, Math.round(54 * fullScale));
+                      const fullHeightPx = Math.min(54, Math.round(54 * fullScale));
 
                       return (
                         <motion.div
@@ -2615,7 +2615,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                             aria-hidden="true"
                             className="w-8 sm:w-14 md:w-16 bg-gradient-to-l from-[#0B0B0D] via-[#0B0B0D]/80 to-transparent shrink-0"
                           />
-                          <div className="h-full py-[3px] pl-1.5 pr-1 sm:pl-2.5 sm:pr-1.5 bg-[#0B0B0D] flex items-center justify-end shrink-0">
+                          <div className="h-full py-[3px] sm:py-1 pl-1.5 pr-1 sm:pl-2.5 sm:pr-1.5 bg-[#0B0B0D] flex items-center justify-end shrink-0">
                             {showFullLogo && fullLogoSrc ? (
                               <img
                                 src={fullLogoSrc}
@@ -2628,10 +2628,10 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                                     [fullLogoSrc]: true,
                                   }))
                                 }
-                                className="max-h-full w-auto max-w-[116px] sm:max-w-[200px] md:max-w-[240px] lg:max-w-[260px] object-contain object-right opacity-95 select-none"
+                                className="max-h-full w-auto max-w-[128px] sm:max-w-[220px] md:max-w-[240px] object-contain object-right opacity-95 select-none"
                               />
                             ) : (
-                              <span className="text-xs sm:text-[13px] font-semibold tracking-[0.12em] uppercase text-[#D4D4D8] whitespace-nowrap max-w-[116px] sm:max-w-[200px] truncate">
+                              <span className="text-xs sm:text-[13px] font-semibold tracking-[0.12em] uppercase text-[#D4D4D8] whitespace-nowrap max-w-[128px] sm:max-w-[220px] truncate">
                                 {selectedBrand}
                               </span>
                             )}
