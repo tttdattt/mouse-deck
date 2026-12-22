@@ -1233,9 +1233,9 @@ export function evaluateFinderMatches(
       let penalty = 0;
       const n = recentBrands.length;
       if (n >= 1 && recentBrands[n - 1] === bKey) {
-        penalty += 2.8;
+        penalty += 4.5;
       } else if (n >= 2 && recentBrands[n - 2] === bKey) {
-        penalty += 1.1;
+        penalty += 2.0;
       }
       const eff = cand.rawScore - penalty;
       if (eff > bestEff) {
@@ -1249,16 +1249,19 @@ export function evaluateFinderMatches(
     recentBrands.push(picked.device.brand.trim().toLowerCase());
   }
 
-  // Gentle rank separation so top candidates never form a flat wall of identical %
+  // Gentle rank separation so top candidates never form a flat wall of identical %,
+  // and guarantee strictly non-increasing displayed % across the entire list.
   if (answeredCount >= 2 && diversified.length > 1) {
     let prevScore = diversified[0].score;
-    for (let i = 1; i < Math.min(diversified.length, 16); i += 1) {
+    for (let i = 1; i < diversified.length; i += 1) {
       const cur = diversified[i];
       if (cur.score === null || prevScore === null) continue;
-      if (cur.score >= prevScore) {
+      if (i < 16 && cur.score >= prevScore) {
         const gap = diversified[i - 1].rawScore - cur.rawScore;
         const drop = gap >= 2.2 ? 2 : 1;
         cur.score = Math.max(18, prevScore - drop);
+      } else if (cur.score > prevScore) {
+        cur.score = prevScore;
       }
       prevScore = cur.score;
     }

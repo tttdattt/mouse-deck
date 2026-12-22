@@ -81,7 +81,6 @@ import {
   LiftFrequencyPref,
   QUESTION_ROLE_MAP,
   ReferencePainPoint,
-  ReleaseFreshnessPref,
   ShellHolesPref,
   ShellMaterialPref,
   buildGroupedResultCandidates,
@@ -111,6 +110,15 @@ type TintId = 'natural' | TintColorId;
 type ResultEraFilter = 'all' | 'recent' | 'classic';
 type ResultShellFilter = 'all' | 'solid' | 'perforated' | 'magnesium';
 type ResultSwitchFilter = 'all' | 'optical' | 'mechanical';
+type ClawSubtypePref = 'rear' | 'middle' | 'fingertip_leaning' | 'none';
+type ExtendedSideButtonPref =
+  | 'none'
+  | 'one_plus'
+  | 'exact_two'
+  | 'two_plus'
+  | 'three_plus'
+  | 'any';
+type ExtendedReleasePref = 'prefer_new' | 'prefer_classic' | 'any';
 
 interface CompareSlot {
   deviceId: string;
@@ -162,7 +170,33 @@ const DEFAULT_SLOT_TINTS: TintColorId[] = ['orange', 'cyan', 'lime'];
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const DEVICES_API_URL = '/api/devices';
 const CANDIDATES_PER_PAGE = 4;
+const MAX_FOLDED_SIBLINGS_PER_GROUP = 4;
 const MAX_COMPARE_SLOTS = 3;
+
+function limitFoldedSiblingsForUi(groups: CandidateGroup[]): CandidateGroup[] {
+  const capped: CandidateGroup[] = [];
+  const overflow: CandidateGroup[] = [];
+
+  for (const group of groups) {
+    if (group.siblings.length <= MAX_FOLDED_SIBLINGS_PER_GROUP) {
+      capped.push(group);
+    } else {
+      capped.push({
+        ...group,
+        siblings: group.siblings.slice(0, MAX_FOLDED_SIBLINGS_PER_GROUP),
+      });
+      for (const extra of group.siblings.slice(MAX_FOLDED_SIBLINGS_PER_GROUP)) {
+        overflow.push({
+          primary: extra.candidate,
+          siblings: [],
+          roleTag: null,
+        });
+      }
+    }
+  }
+
+  return overflow.length > 0 ? [...capped, ...overflow] : capped;
+}
 // Every MOUSE DECK top-down transparent image uses 1 mm = 3.2 px on a 512x512 canvas.
 // 3.2 / 512 = 0.00625 => 0.625% of canvas height per 1 mm.
 const CANVAS_PX = 512;
@@ -569,6 +603,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   const [answers, setAnswers] = useState<ExtendedFinderAnswers>(createInitialExtendedAnswers);
   const [refMouseQuery, setRefMouseQuery] = useState<string>('');
   const [isSingleEditMode, setIsSingleEditMode] = useState<boolean>(false);
+  const [isAdjustDetailsOpen, setIsAdjustDetailsOpen] = useState<boolean>(false);
+  const [clawSubtype, setClawSubtype] = useState<ClawSubtypePref>('none');
+  const [sideButtonChoice, setSideButtonChoice] = useState<ExtendedSideButtonPref>('any');
+  const [releasePrefChoice, setReleasePrefChoice] = useState<ExtendedReleasePref>('any');
 
   const activeQuestions = useMemo(
     () => getExtendedActiveQuestions(finderMode, answers),
@@ -624,19 +662,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     [devices, engineAnswers]
   );
 
-  const resultAvailableBrands = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const c of evaluation.candidates) {
-      const b = c.device.brand.trim();
-      if (!b) continue;
-      counts.set(b, (counts.get(b) ?? 0) + 1);
-    }
-    return Array.from(counts.entries())
-      .map(([brand, count]) => ({ brand, count }))
-      .sort((a, b) => b.count - a.count || a.brand.localeCompare(b.brand));
-  }, [evaluation.candidates]);
-
-  const filteredCandidates = useMemo(() => {
+  const candidatesBeforeBrandFilter = useMemo(() => {
     const useOrConnectivity =
       answers.connectivityMatchMode === 'any' && answers.connectivityModes.length >= 2;
 
@@ -650,11 +676,15 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         });
         if (!matchesAny) return false;
       }
-      if (
-        resultBrandFilter !== 'all' &&
-        c.device.brand.trim().toLowerCase() !== resultBrandFilter.toLowerCase()
-      ) {
-        return false;
+      if (sideButtonChoice === 'one_plus') {
+        if (typeof c.device.buttonCount === 'number' && c.device.buttonCount < 4) return false;
+      } else if (sideButtonChoice === 'exact_two') {
+        if (
+          typeof c.device.buttonCount === 'number' &&
+          (c.device.buttonCount < 5 || c.device.buttonCount > 6)
+        ) {
+          return false;
+        }
       }
       if (resultEraFilter === 'recent') {
         if ((c.device.releaseYear ?? 0) < 2025) return false;
@@ -677,18 +707,52 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     evaluation.candidates,
     answers.connectivityMatchMode,
     answers.connectivityModes,
-    resultBrandFilter,
+    sideButtonChoice,
     resultEraFilter,
     resultShellFilter,
     resultSwitchFilter,
   ]);
 
+  const resultAvailableBrands = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const c of candidatesBeforeBrandFilter) {
+      const b = c.device.brand.trim();
+      if (!b) continue;
+      counts.set(b, (counts.get(b) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .filter(([, count]) => count > 0)
+      .map(([brand, count]) => ({ brand, count }))
+      .sort((a, b) => b.count - a.count || a.brand.localeCompare(b.brand));
+  }, [candidatesBeforeBrandFilter]);
+
+  useEffect(() => {
+    if (resultBrandFilter === 'all') return;
+    const stillAvailable = resultAvailableBrands.some(
+      (b) => b.brand.toLowerCase() === resultBrandFilter.toLowerCase()
+    );
+    if (!stillAvailable) {
+      setResultBrandFilter('all');
+      setCandidatePage(0);
+    }
+  }, [resultBrandFilter, resultAvailableBrands]);
+
+  const filteredCandidates = useMemo(() => {
+    if (resultBrandFilter === 'all') return candidatesBeforeBrandFilter;
+    const target = resultBrandFilter.toLowerCase();
+    return candidatesBeforeBrandFilter.filter(
+      (c) => c.device.brand.trim().toLowerCase() === target
+    );
+  }, [candidatesBeforeBrandFilter, resultBrandFilter]);
+
   const groupedCandidates = useMemo<CandidateGroup[]>(
     () =>
-      buildGroupedResultCandidates(filteredCandidates, {
-        lang,
-        allowBrandDiversity: resultBrandFilter === 'all',
-      }),
+      limitFoldedSiblingsForUi(
+        buildGroupedResultCandidates(filteredCandidates, {
+          lang,
+          allowBrandDiversity: resultBrandFilter === 'all',
+        })
+      ),
     [filteredCandidates, lang, resultBrandFilter]
   );
 
@@ -777,6 +841,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     setAnswers(createInitialExtendedAnswers());
     setStepIndex(0);
     setIsSingleEditMode(false);
+    setIsAdjustDetailsOpen(false);
+    setClawSubtype('none');
+    setSideButtonChoice('any');
+    setReleasePrefChoice('any');
     setIsConditionsOpen(false);
     setIsQuestionPickerOpen(false);
     setExpandedSiblingIds({});
@@ -809,10 +877,12 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       const sourceCandidates = overrideAnswers
         ? evaluateFinderMatches(devices, toEngineAnswers(overrideAnswers)).candidates
         : evaluation.candidates;
-      const grouped = buildGroupedResultCandidates(sourceCandidates, {
-        lang,
-        allowBrandDiversity: true,
-      });
+      const grouped = limitFoldedSiblingsForUi(
+        buildGroupedResultCandidates(sourceCandidates, {
+          lang,
+          allowBrandDiversity: true,
+        })
+      );
       const topInitial = grouped.slice(0, CANDIDATES_PER_PAGE).map((g) => g.primary);
       seedCompareSlotsFromCandidates(topInitial, effectiveAnswers.referenceMouseId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -889,6 +959,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     setAnswers(createInitialExtendedAnswers());
     setStepIndex(0);
     setIsSingleEditMode(false);
+    setIsAdjustDetailsOpen(false);
+    setClawSubtype('none');
+    setSideButtonChoice('any');
+    setReleasePrefChoice('any');
     setIsConditionsOpen(false);
     setIsQuestionPickerOpen(false);
     setExpandedSiblingIds({});
@@ -1079,12 +1153,18 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       const adj = answers.referenceAdjust;
       const parts: string[] = [];
       if (hasAnyReferenceAdjustment(adj)) {
+        if (adj.length === 'shorter' && adj.width === 'narrower') {
+          parts.push(mf.questions.referenceAdjust.size.smaller);
+        } else if (adj.length === 'longer' && adj.width === 'wider') {
+          parts.push(mf.questions.referenceAdjust.size.larger);
+        } else {
+          if (adj.length === 'shorter') parts.push(mf.questions.referenceAdjust.length.shorter);
+          else if (adj.length === 'longer') parts.push(mf.questions.referenceAdjust.length.longer);
+          if (adj.width === 'narrower') parts.push(mf.questions.referenceAdjust.width.narrower);
+          else if (adj.width === 'wider') parts.push(mf.questions.referenceAdjust.width.wider);
+        }
         if (adj.weight === 'lighter') parts.push(mf.questions.referenceAdjust.weight.lighter);
         else if (adj.weight === 'heavier') parts.push(mf.questions.referenceAdjust.weight.heavier);
-        if (adj.length === 'shorter') parts.push(mf.questions.referenceAdjust.length.shorter);
-        else if (adj.length === 'longer') parts.push(mf.questions.referenceAdjust.length.longer);
-        if (adj.width === 'narrower') parts.push(mf.questions.referenceAdjust.width.narrower);
-        else if (adj.width === 'wider') parts.push(mf.questions.referenceAdjust.width.wider);
         if (adj.palmContact === 'less') parts.push(mf.questions.referenceAdjust.palmContact.less);
         else if (adj.palmContact === 'more')
           parts.push(mf.questions.referenceAdjust.palmContact.more);
@@ -1117,7 +1197,16 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         claw: mf.questions.grip.clawShort,
         fingertip: mf.questions.grip.fingertipShort,
       };
-      chips.push({ key: 'grip', label: map[answers.grip], questionId: 'grip' });
+      const clawSubMap: Record<Exclude<ClawSubtypePref, 'none'>, string> = {
+        rear: mf.questions.grip.clawSubtypes.rear,
+        middle: mf.questions.grip.clawSubtypes.middle,
+        fingertip_leaning: mf.questions.grip.clawSubtypes.fingertipLeaning,
+      };
+      const gripLabel =
+        answers.grip === 'claw' && clawSubtype !== 'none'
+          ? `${map.claw}（${clawSubMap[clawSubtype]}）`
+          : map[answers.grip];
+      chips.push({ key: 'grip', label: gripLabel, questionId: 'grip' });
     }
     if (answers.aimStyle !== 'any' || answers.liftFrequency !== 'any') {
       const moveParts: string[] = [];
@@ -1185,15 +1274,17 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       };
       chips.push({ key: 'weight', label: map[answers.weight], questionId: 'weight' });
     }
-    if (answers.sideButtons !== 'any') {
-      const map: Record<Exclude<SideButtonPref, 'any'>, string> = {
+    if (sideButtonChoice !== 'any') {
+      const map: Record<Exclude<ExtendedSideButtonPref, 'any'>, string> = {
         none: mf.questions.sideButtons.none,
-        two: mf.questions.sideButtons.two,
+        one_plus: mf.questions.sideButtons.onePlus,
+        exact_two: mf.questions.sideButtons.exactTwo,
+        two_plus: mf.questions.sideButtons.two,
         three_plus: mf.questions.sideButtons.threePlus,
       };
       chips.push({
         key: 'sideButtons',
-        label: map[answers.sideButtons],
+        label: map[sideButtonChoice],
         questionId: 'sideButtons',
       });
     }
@@ -1260,16 +1351,19 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         questionId: 'clickFeel',
       });
     }
-    if (answers.releaseFreshness !== 'any') {
+    if (releasePrefChoice !== 'any') {
       chips.push({
         key: 'releaseFreshness',
-        label: mf.questions.releaseFreshness.preferNew,
+        label:
+          releasePrefChoice === 'prefer_classic'
+            ? mf.questions.releaseFreshness.preferClassic
+            : mf.questions.releaseFreshness.preferNew,
         questionId: 'releaseFreshness',
       });
     }
 
     return chips;
-  }, [answers, mf, referenceMouseDevice]);
+  }, [answers, clawSubtype, mf, referenceMouseDevice, releasePrefChoice, sideButtonChoice]);
 
   // Single-select auto-advance question definitions driven by dynamic activeQuestions
   const currentSingleQuestion = useMemo(() => {
@@ -1282,9 +1376,9 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
           value: answers.useCase,
           options: [
             { value: 'fps_tps' as UseCasePref, label: mf.questions.useCase.fpsTps },
-            { value: 'mmo_moba' as UseCasePref, label: mf.questions.useCase.mmoMoba },
-            { value: 'all_round' as UseCasePref, label: mf.questions.useCase.allRound },
             { value: 'work_portable' as UseCasePref, label: mf.questions.useCase.workPortable },
+            { value: 'all_round' as UseCasePref, label: mf.questions.useCase.allRound },
+            { value: 'mmo_moba' as UseCasePref, label: mf.questions.useCase.mmoMoba },
           ],
           neutralOption: { value: 'any' as UseCasePref, label: mf.questions.useCase.any },
           onSelect: (val: string) =>
@@ -1302,8 +1396,15 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
             { value: 'fingertip' as GripStyle, label: mf.questions.grip.fingertip },
           ],
           neutralOption: { value: 'any' as GripStyle, label: mf.questions.grip.any },
-          onSelect: (val: string) =>
-            handleAdvanceWithAnswers({ ...answers, grip: val as GripStyle }),
+          onSelect: (val: string) => {
+            const nextGrip = val as GripStyle;
+            if (nextGrip === 'claw') {
+              setAnswers((prev) => ({ ...prev, grip: 'claw' }));
+              return;
+            }
+            setClawSubtype('none');
+            handleAdvanceWithAnswers({ ...answers, grip: nextGrip });
+          },
         };
       case 'handSize':
         return {
@@ -1324,7 +1425,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         return {
           id: 'shape' as const,
           title: mf.questions.shape.title,
-          hint: answers.leftHanded ? mf.questions.shape.leftHint : (null as string | null),
+          hint: null as string | null,
           value: answers.shape,
           options: [
             { value: 'symmetrical' as ShapePref, label: mf.questions.shape.symmetrical },
@@ -1360,15 +1461,40 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
           id: 'sideButtons' as const,
           title: mf.questions.sideButtons.title,
           hint: mf.questions.sideButtons.hint,
-          value: answers.sideButtons,
+          value: sideButtonChoice,
           options: [
-            { value: 'none' as SideButtonPref, label: mf.questions.sideButtons.none },
-            { value: 'two' as SideButtonPref, label: mf.questions.sideButtons.two },
-            { value: 'three_plus' as SideButtonPref, label: mf.questions.sideButtons.threePlus },
+            { value: 'none' as ExtendedSideButtonPref, label: mf.questions.sideButtons.none },
+            {
+              value: 'one_plus' as ExtendedSideButtonPref,
+              label: mf.questions.sideButtons.onePlus,
+            },
+            {
+              value: 'exact_two' as ExtendedSideButtonPref,
+              label: mf.questions.sideButtons.exactTwo,
+            },
+            { value: 'two_plus' as ExtendedSideButtonPref, label: mf.questions.sideButtons.two },
+            {
+              value: 'three_plus' as ExtendedSideButtonPref,
+              label: mf.questions.sideButtons.threePlus,
+            },
           ],
-          neutralOption: { value: 'any' as SideButtonPref, label: mf.questions.sideButtons.any },
-          onSelect: (val: string) =>
-            handleAdvanceWithAnswers({ ...answers, sideButtons: val as SideButtonPref }),
+          neutralOption: {
+            value: 'any' as ExtendedSideButtonPref,
+            label: mf.questions.sideButtons.any,
+          },
+          onSelect: (val: string) => {
+            const nextChoice = val as ExtendedSideButtonPref;
+            setSideButtonChoice(nextChoice);
+            const mappedEngineSideButtons: SideButtonPref =
+              nextChoice === 'none'
+                ? 'none'
+                : nextChoice === 'three_plus'
+                  ? 'three_plus'
+                  : nextChoice === 'exact_two' || nextChoice === 'two_plus'
+                    ? 'two'
+                    : 'any';
+            handleAdvanceWithAnswers({ ...answers, sideButtons: mappedEngineSideButtons });
+          },
         };
       case 'charging':
         return {
@@ -1422,13 +1548,13 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
           id: 'polling' as const,
           title: mf.questions.polling.title,
           hint: mf.questions.polling.hint,
-          value: answers.polling,
+          value: answers.polling === '1000' ? 'any' : answers.polling,
           options: [
-            { value: '1000' as PollingPref, label: mf.questions.polling.hz1000 },
+            { value: 'any' as PollingPref, label: mf.questions.polling.hz1000 },
             { value: '4000' as PollingPref, label: mf.questions.polling.hz4000 },
             { value: '8000' as PollingPref, label: mf.questions.polling.hz8000 },
           ],
-          neutralOption: { value: 'any' as PollingPref, label: mf.questions.polling.any },
+          neutralOption: null as { value: string; label: string } | null,
           onSelect: (val: string) =>
             handleAdvanceWithAnswers({ ...answers, polling: val as PollingPref }),
         };
@@ -1451,23 +1577,29 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
           id: 'releaseFreshness' as const,
           title: mf.questions.releaseFreshness.title,
           hint: null as string | null,
-          value: answers.releaseFreshness,
+          value: releasePrefChoice,
           options: [
             {
-              value: 'prefer_new' as ReleaseFreshnessPref,
+              value: 'prefer_new' as ExtendedReleasePref,
               label: mf.questions.releaseFreshness.preferNew,
             },
             {
-              value: 'any' as ReleaseFreshnessPref,
-              label: mf.questions.releaseFreshness.any,
+              value: 'prefer_classic' as ExtendedReleasePref,
+              label: mf.questions.releaseFreshness.preferClassic,
             },
           ],
-          neutralOption: null as { value: string; label: string } | null,
-          onSelect: (val: string) =>
+          neutralOption: {
+            value: 'any' as ExtendedReleasePref,
+            label: mf.questions.releaseFreshness.any,
+          },
+          onSelect: (val: string) => {
+            const nextPref = val as ExtendedReleasePref;
+            setReleasePrefChoice(nextPref);
             handleAdvanceWithAnswers({
               ...answers,
-              releaseFreshness: val as ReleaseFreshnessPref,
-            }),
+              releaseFreshness: nextPref === 'prefer_new' ? 'prefer_new' : 'any',
+            });
+          },
         };
       case 'referenceMouse':
       case 'referenceAdjust':
@@ -1477,7 +1609,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       default:
         return null;
     }
-  }, [currentQuestionId, answers, mf, handleAdvanceWithAnswers]);
+  }, [currentQuestionId, answers, mf, handleAdvanceWithAnswers, sideButtonChoice, releasePrefChoice]);
 
   // Alignment datum Y coordinate in 512x512 SVG viewBox
   const refLengthMm = referenceDevice?.dimensionsMm?.length ?? 122;
@@ -2026,6 +2158,64 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                             })}
                           </div>
 
+                          <AnimatePresence initial={false}>
+                            {currentSingleQuestion.id === 'grip' && answers.grip === 'claw' && (
+                              <motion.div
+                                key="claw-subtypes"
+                                data-testid="finder-claw-subtypes"
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={{ opacity: 0, height: 0 }}
+                                transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                                className="overflow-hidden"
+                              >
+                                <div className="pt-1 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                  {(
+                                    [
+                                      {
+                                        value: 'rear' as ClawSubtypePref,
+                                        label: mf.questions.grip.clawSubtypes.rear,
+                                      },
+                                      {
+                                        value: 'middle' as ClawSubtypePref,
+                                        label: mf.questions.grip.clawSubtypes.middle,
+                                      },
+                                      {
+                                        value: 'fingertip_leaning' as ClawSubtypePref,
+                                        label: mf.questions.grip.clawSubtypes.fingertipLeaning,
+                                      },
+                                      {
+                                        value: 'none' as ClawSubtypePref,
+                                        label: mf.questions.grip.clawSubtypes.none,
+                                      },
+                                    ]
+                                  ).map((sub) => {
+                                    const active = clawSubtype === sub.value;
+                                    return (
+                                      <button
+                                        key={sub.value}
+                                        type="button"
+                                        data-testid={`finder-opt-claw-sub-${sub.value}`}
+                                        aria-pressed={active}
+                                        onClick={() => {
+                                          setClawSubtype(sub.value);
+                                          handleAdvanceWithAnswers({ ...answers, grip: 'claw' });
+                                        }}
+                                        className={`px-3 py-2 text-xs font-medium text-center transition-colors cursor-pointer ${
+                                          active
+                                            ? 'bg-[#FF5500]/18 text-[#FF5500] font-semibold'
+                                            : 'bg-[#0E0E11] text-[#A1A1AA] hover:bg-[#1A1A1F] hover:text-[#F4F4F6]'
+                                        }`}
+                                      >
+                                        {sub.label}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+
                           {currentSingleQuestion.neutralOption && (
                             <div className="pt-1">
                               <button
@@ -2249,303 +2439,421 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
                         </motion.div>
                       ) : currentQuestionId === 'referenceAdjust' ? (
-                        /* Q2: 5-Axis Relative Adjustment Matrix (Only shown when Q1 selected a mouse) */
-                        <motion.div
-                          key="step-reference-adjust"
-                          data-testid="finder-step-reference-adjust"
-                          initial={{ opacity: 0, x: 10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: -10 }}
-                          transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                          className="space-y-5"
-                        >
-                          <div className="space-y-1.5">
-                            <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
-                              {mf.questions.referenceAdjust.title}
-                            </h2>
-                            <p className="text-xs text-[#A1A1AA] [word-break:auto-phrase]">
-                              {mf.questions.referenceAdjust.subtitle}
-                            </p>
-                            {referenceMouseDevice && (
-                              <p className="text-xs font-medium text-[#D4D4D8] tabular-nums pt-1">
-                                {referenceMouseDevice.brand} {referenceMouseDevice.displayName}
-                                {referenceMouseDevice.dimensionsMm
-                                  ? ` (${referenceMouseDevice.dimensionsMm.length} × ${referenceMouseDevice.dimensionsMm.width} × ${referenceMouseDevice.dimensionsMm.height} mm`
-                                  : ''}
-                                {referenceMouseDevice.weightGrams
-                                  ? referenceMouseDevice.dimensionsMm
-                                    ? ` · ${referenceMouseDevice.weightGrams} g)`
-                                    : ` (${referenceMouseDevice.weightGrams} g)`
-                                  : referenceMouseDevice.dimensionsMm
-                                    ? ')'
-                                    : ''}
-                              </p>
-                            )}
-                          </div>
+                        /* Q2: Simple Size & Weight First, Optional Fine Details & Pain Points Folded */
+                        (() => {
+                          const { length, width, palmContact } = answers.referenceAdjust;
+                          const unifiedSize: 'smaller' | 'same' | 'larger' | 'custom' =
+                            length === 'shorter' && width === 'narrower'
+                              ? 'smaller'
+                              : length === 'longer' && width === 'wider'
+                                ? 'larger'
+                                : length === 'same' && width === 'same'
+                                  ? 'same'
+                                  : 'custom';
+                          const extraDetailCount =
+                            answers.referencePainPoints.length +
+                            (palmContact !== 'same' ? 1 : 0) +
+                            (unifiedSize === 'custom' ? 1 : 0);
 
-                          {/* 5 Independent Axis Rows — Clean Hairline Dividers, Zero Nested Borders */}
-                          <div className="divide-y divide-white/[0.06] border-t border-b border-white/[0.06]">
-                            {/* Axis 1: Weight */}
-                            <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                              <span className="text-xs sm:text-[13px] font-semibold text-[#E4E4E7] shrink-0">
-                                {mf.questions.referenceAdjust.weight.label}
-                              </span>
-                              <div className="grid grid-cols-3 gap-1.5 sm:w-[390px]">
-                                {(
-                                  [
-                                    {
-                                      value: 'lighter' as ReferenceWeightDir,
-                                      label: mf.questions.referenceAdjust.weight.lighter,
-                                    },
-                                    {
-                                      value: 'same' as ReferenceWeightDir,
-                                      label: mf.questions.referenceAdjust.weight.same,
-                                    },
-                                    {
-                                      value: 'heavier' as ReferenceWeightDir,
-                                      label: mf.questions.referenceAdjust.weight.heavier,
-                                    },
-                                  ]
-                                ).map((opt) => {
-                                  const active = answers.referenceAdjust.weight === opt.value;
-                                  return (
-                                    <button
-                                      key={opt.value}
-                                      type="button"
-                                      data-testid={`finder-adj-weight-${opt.value}`}
-                                      aria-pressed={active}
-                                      onClick={() =>
-                                        setAnswers((prev) => ({
-                                          ...prev,
-                                          referenceAdjust: {
-                                            ...prev.referenceAdjust,
-                                            weight: opt.value,
-                                          },
-                                        }))
-                                      }
-                                      className={`px-2.5 py-2 text-xs font-medium text-center transition-colors cursor-pointer ${
-                                        active
-                                          ? 'bg-[#FF5500]/18 text-[#FF5500] font-semibold'
-                                          : 'bg-[#0E0E11] text-[#A1A1AA] hover:bg-white/[0.05] hover:text-[#F4F4F6]'
-                                      }`}
-                                    >
-                                      {opt.label}
-                                    </button>
-                                  );
-                                })}
+                          return (
+                            <motion.div
+                              key="step-reference-adjust"
+                              data-testid="finder-step-reference-adjust"
+                              initial={{ opacity: 0, x: 10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              exit={{ opacity: 0, x: -10 }}
+                              transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                              className="space-y-5"
+                            >
+                              <div className="space-y-1.5">
+                                <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
+                                  {mf.questions.referenceAdjust.title}
+                                </h2>
+                                <p className="text-xs text-[#A1A1AA] [word-break:auto-phrase]">
+                                  {mf.questions.referenceAdjust.subtitle}
+                                </p>
+                                {referenceMouseDevice && (
+                                  <p className="text-xs font-medium text-[#D4D4D8] tabular-nums pt-1">
+                                    {referenceMouseDevice.brand} {referenceMouseDevice.displayName}
+                                    {referenceMouseDevice.dimensionsMm
+                                      ? ` (${referenceMouseDevice.dimensionsMm.length} × ${referenceMouseDevice.dimensionsMm.width} × ${referenceMouseDevice.dimensionsMm.height} mm`
+                                      : ''}
+                                    {referenceMouseDevice.weightGrams
+                                      ? referenceMouseDevice.dimensionsMm
+                                        ? ` · ${referenceMouseDevice.weightGrams} g)`
+                                        : ` (${referenceMouseDevice.weightGrams} g)`
+                                      : referenceMouseDevice.dimensionsMm
+                                        ? ')'
+                                        : ''}
+                                  </p>
+                                )}
                               </div>
-                            </div>
 
-                            {/* Axis 2: Length */}
-                            <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                              <span className="text-xs sm:text-[13px] font-semibold text-[#E4E4E7] shrink-0">
-                                {mf.questions.referenceAdjust.length.label}
-                              </span>
-                              <div className="grid grid-cols-3 gap-1.5 sm:w-[390px]">
-                                {(
-                                  [
-                                    {
-                                      value: 'shorter' as ReferenceLengthDir,
-                                      label: mf.questions.referenceAdjust.length.shorter,
-                                    },
-                                    {
-                                      value: 'same' as ReferenceLengthDir,
-                                      label: mf.questions.referenceAdjust.length.same,
-                                    },
-                                    {
-                                      value: 'longer' as ReferenceLengthDir,
-                                      label: mf.questions.referenceAdjust.length.longer,
-                                    },
-                                  ]
-                                ).map((opt) => {
-                                  const active = answers.referenceAdjust.length === opt.value;
-                                  return (
-                                    <button
-                                      key={opt.value}
-                                      type="button"
-                                      data-testid={`finder-adj-length-${opt.value}`}
-                                      aria-pressed={active}
-                                      onClick={() =>
-                                        setAnswers((prev) => ({
-                                          ...prev,
-                                          referenceAdjust: {
-                                            ...prev.referenceAdjust,
-                                            length: opt.value,
-                                          },
-                                        }))
-                                      }
-                                      className={`px-2.5 py-2 text-xs font-medium text-center transition-colors cursor-pointer ${
-                                        active
-                                          ? 'bg-[#FF5500]/18 text-[#FF5500] font-semibold'
-                                          : 'bg-[#0E0E11] text-[#A1A1AA] hover:bg-white/[0.05] hover:text-[#F4F4F6]'
-                                      }`}
-                                    >
-                                      {opt.label}
-                                    </button>
-                                  );
-                                })}
+                              {/* Primary 2 Simple Axes: Size & Weight */}
+                              <div className="divide-y divide-white/[0.06] border-t border-b border-white/[0.06]">
+                                {/* Row 1: Unified Size */}
+                                <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                                  <span className="text-xs sm:text-[13px] font-semibold text-[#E4E4E7] shrink-0">
+                                    {mf.questions.referenceAdjust.size.label}
+                                  </span>
+                                  <div className="grid grid-cols-3 gap-1.5 sm:w-[400px]">
+                                    {(
+                                      [
+                                        {
+                                          value: 'smaller' as const,
+                                          label: mf.questions.referenceAdjust.size.smaller,
+                                          length: 'shorter' as ReferenceLengthDir,
+                                          width: 'narrower' as ReferenceWidthDir,
+                                        },
+                                        {
+                                          value: 'same' as const,
+                                          label: mf.questions.referenceAdjust.size.same,
+                                          length: 'same' as ReferenceLengthDir,
+                                          width: 'same' as ReferenceWidthDir,
+                                        },
+                                        {
+                                          value: 'larger' as const,
+                                          label: mf.questions.referenceAdjust.size.larger,
+                                          length: 'longer' as ReferenceLengthDir,
+                                          width: 'wider' as ReferenceWidthDir,
+                                        },
+                                      ]
+                                    ).map((opt) => {
+                                      const active = unifiedSize === opt.value;
+                                      return (
+                                        <button
+                                          key={opt.value}
+                                          type="button"
+                                          data-testid={`finder-adj-size-${opt.value}`}
+                                          aria-pressed={active}
+                                          onClick={() =>
+                                            setAnswers((prev) => ({
+                                              ...prev,
+                                              referenceAdjust: {
+                                                ...prev.referenceAdjust,
+                                                length: opt.length,
+                                                width: opt.width,
+                                              },
+                                            }))
+                                          }
+                                          className={`px-2.5 py-2.5 text-xs font-medium text-center transition-colors cursor-pointer ${
+                                            active
+                                              ? 'bg-[#FF5500]/18 text-[#FF5500] font-semibold'
+                                              : 'bg-[#0E0E11] text-[#A1A1AA] hover:bg-white/[0.05] hover:text-[#F4F4F6]'
+                                          }`}
+                                        >
+                                          {opt.label}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+
+                                {/* Row 2: Weight */}
+                                <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                                  <span className="text-xs sm:text-[13px] font-semibold text-[#E4E4E7] shrink-0">
+                                    {mf.questions.referenceAdjust.weight.label}
+                                  </span>
+                                  <div className="grid grid-cols-3 gap-1.5 sm:w-[400px]">
+                                    {(
+                                      [
+                                        {
+                                          value: 'lighter' as ReferenceWeightDir,
+                                          label: mf.questions.referenceAdjust.weight.lighter,
+                                        },
+                                        {
+                                          value: 'same' as ReferenceWeightDir,
+                                          label: mf.questions.referenceAdjust.weight.same,
+                                        },
+                                        {
+                                          value: 'heavier' as ReferenceWeightDir,
+                                          label: mf.questions.referenceAdjust.weight.heavier,
+                                        },
+                                      ]
+                                    ).map((opt) => {
+                                      const active = answers.referenceAdjust.weight === opt.value;
+                                      return (
+                                        <button
+                                          key={opt.value}
+                                          type="button"
+                                          data-testid={`finder-adj-weight-${opt.value}`}
+                                          aria-pressed={active}
+                                          onClick={() =>
+                                            setAnswers((prev) => ({
+                                              ...prev,
+                                              referenceAdjust: {
+                                                ...prev.referenceAdjust,
+                                                weight: opt.value,
+                                              },
+                                            }))
+                                          }
+                                          className={`px-2.5 py-2.5 text-xs font-medium text-center transition-colors cursor-pointer ${
+                                            active
+                                              ? 'bg-[#FF5500]/18 text-[#FF5500] font-semibold'
+                                              : 'bg-[#0E0E11] text-[#A1A1AA] hover:bg-white/[0.05] hover:text-[#F4F4F6]'
+                                          }`}
+                                        >
+                                          {opt.label}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
                               </div>
-                            </div>
 
-                            {/* Axis 3: Width */}
-                            <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                              <span className="text-xs sm:text-[13px] font-semibold text-[#E4E4E7] shrink-0">
-                                {mf.questions.referenceAdjust.width.label}
-                              </span>
-                              <div className="grid grid-cols-3 gap-1.5 sm:w-[390px]">
-                                {(
-                                  [
-                                    {
-                                      value: 'narrower' as ReferenceWidthDir,
-                                      label: mf.questions.referenceAdjust.width.narrower,
-                                    },
-                                    {
-                                      value: 'same' as ReferenceWidthDir,
-                                      label: mf.questions.referenceAdjust.width.same,
-                                    },
-                                    {
-                                      value: 'wider' as ReferenceWidthDir,
-                                      label: mf.questions.referenceAdjust.width.wider,
-                                    },
-                                  ]
-                                ).map((opt) => {
-                                  const active = answers.referenceAdjust.width === opt.value;
-                                  return (
-                                    <button
-                                      key={opt.value}
-                                      type="button"
-                                      data-testid={`finder-adj-width-${opt.value}`}
-                                      aria-pressed={active}
-                                      onClick={() =>
-                                        setAnswers((prev) => ({
-                                          ...prev,
-                                          referenceAdjust: {
-                                            ...prev.referenceAdjust,
-                                            width: opt.value,
-                                          },
-                                        }))
-                                      }
-                                      className={`px-2.5 py-2 text-xs font-medium text-center transition-colors cursor-pointer ${
-                                        active
-                                          ? 'bg-[#FF5500]/18 text-[#FF5500] font-semibold'
-                                          : 'bg-[#0E0E11] text-[#A1A1AA] hover:bg-white/[0.05] hover:text-[#F4F4F6]'
-                                      }`}
-                                    >
-                                      {opt.label}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </div>
-
-                            {/* Axis 4: Palm Contact */}
-                            <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                              <span className="text-xs sm:text-[13px] font-semibold text-[#E4E4E7] shrink-0">
-                                {mf.questions.referenceAdjust.palmContact.label}
-                              </span>
-                              <div className="grid grid-cols-3 gap-1.5 sm:w-[390px]">
-                                {(
-                                  [
-                                    {
-                                      value: 'less' as ReferencePalmDir,
-                                      label: mf.questions.referenceAdjust.palmContact.less,
-                                    },
-                                    {
-                                      value: 'same' as ReferencePalmDir,
-                                      label: mf.questions.referenceAdjust.palmContact.same,
-                                    },
-                                    {
-                                      value: 'more' as ReferencePalmDir,
-                                      label: mf.questions.referenceAdjust.palmContact.more,
-                                    },
-                                  ]
-                                ).map((opt) => {
-                                  const active = answers.referenceAdjust.palmContact === opt.value;
-                                  return (
-                                    <button
-                                      key={opt.value}
-                                      type="button"
-                                      data-testid={`finder-adj-palm-${opt.value}`}
-                                      aria-pressed={active}
-                                      onClick={() =>
-                                        setAnswers((prev) => ({
-                                          ...prev,
-                                          referenceAdjust: {
-                                            ...prev.referenceAdjust,
-                                            palmContact: opt.value,
-                                          },
-                                        }))
-                                      }
-                                      className={`px-2.5 py-2 text-xs font-medium text-center transition-colors cursor-pointer ${
-                                        active
-                                          ? 'bg-[#FF5500]/18 text-[#FF5500] font-semibold'
-                                          : 'bg-[#0E0E11] text-[#A1A1AA] hover:bg-white/[0.05] hover:text-[#F4F4F6]'
-                                      }`}
-                                    >
-                                      {opt.label}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </div>
-
-                          </div>
-
-                          {/* Optional Pain Points Multi-Select (Separate from Side Button Count Gate) */}
-                          <div className="pt-2 space-y-2.5">
-                            <div className="space-y-0.5">
-                              <h3 className="text-xs sm:text-[13px] font-semibold text-[#E4E4E7] [word-break:auto-phrase]">
-                                {mf.questions.referenceAdjust.painPointsHeading}
-                              </h3>
-                              <p className="text-[11px] text-[#8E8E96] [word-break:auto-phrase]">
-                                {mf.questions.referenceAdjust.painPointsHint}
-                              </p>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                              {(
-                                [
-                                  'pinky_cramp',
-                                  'slippery',
-                                  'click_too_heavy',
-                                  'click_too_light',
-                                  'side_button_misclick',
-                                  'side_button_hard_to_press',
-                                  'palm_fatigue',
-                                ] as ReferencePainPoint[]
-                              ).map((point) => {
-                                const active = answers.referencePainPoints.includes(point);
-                                return (
-                                  <button
-                                    key={point}
-                                    type="button"
-                                    data-testid={`finder-pain-${point}`}
-                                    aria-pressed={active}
-                                    onClick={() => handleTogglePainPoint(point)}
-                                    className={`group text-left px-3.5 py-2.5 flex items-center justify-between gap-2.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                                      active
-                                        ? 'bg-[#FF5500]/[0.14] text-[#FF5500]'
-                                        : 'bg-[#0E0E11] hover:bg-[#1A1A1F] text-[#D4D4D8] hover:text-white'
+                              {/* Optional Collapsible Section: Fine Shape & Pain Points */}
+                              <div className="space-y-3">
+                                <button
+                                  type="button"
+                                  data-testid="finder-adj-details-toggle"
+                                  aria-expanded={isAdjustDetailsOpen}
+                                  onClick={() => setIsAdjustDetailsOpen((prev) => !prev)}
+                                  className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                                >
+                                  <span>{mf.questions.referenceAdjust.moreDetailsToggle}</span>
+                                  {extraDetailCount > 0 && (
+                                    <span className="text-xs font-semibold text-[#FF5500] tabular-nums">
+                                      ({extraDetailCount})
+                                    </span>
+                                  )}
+                                  <ChevronDown
+                                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                                      isAdjustDetailsOpen ? 'rotate-180' : ''
                                     }`}
-                                  >
-                                    <span className="text-xs font-medium leading-snug [word-break:auto-phrase]">
-                                      {mf.questions.referenceAdjust.painPoints[point]}
-                                    </span>
-                                    <span
-                                      className={`w-3.5 h-3.5 flex items-center justify-center shrink-0 transition-colors ${
-                                        active
-                                          ? 'bg-[#FF5500] text-[#0B0B0D]'
-                                          : 'bg-white/[0.06] group-hover:bg-white/[0.12]'
-                                      }`}
+                                    strokeWidth={1.75}
+                                  />
+                                </button>
+
+                                <AnimatePresence initial={false}>
+                                  {isAdjustDetailsOpen && (
+                                    <motion.div
+                                      key="reference-adjust-details"
+                                      initial={{ opacity: 0, height: 0 }}
+                                      animate={{ opacity: 1, height: 'auto' }}
+                                      exit={{ opacity: 0, height: 0 }}
+                                      transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                                      className="overflow-hidden"
                                     >
-                                      {active && <Check className="w-2.5 h-2.5" strokeWidth={2.5} />}
-                                    </span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </motion.div>
+                                      <div className="bg-[#101013] px-4 py-4 space-y-5">
+                                        {/* Fine Shape Axes: Length, Width, Palm Support */}
+                                        <div className="space-y-1">
+                                          <h3 className="text-xs font-semibold text-[#D4D4D8] pb-1">
+                                            {mf.questions.referenceAdjust.fineShapeHeading}
+                                          </h3>
+                                          <div className="divide-y divide-white/[0.06]">
+                                            {/* Length */}
+                                            <div className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                              <span className="text-xs font-medium text-[#A1A1AA] shrink-0">
+                                                {mf.questions.referenceAdjust.length.label}
+                                              </span>
+                                              <div className="grid grid-cols-3 gap-1.5 sm:w-[340px]">
+                                                {(
+                                                  [
+                                                    {
+                                                      value: 'shorter' as ReferenceLengthDir,
+                                                      label: mf.questions.referenceAdjust.length.shorter,
+                                                    },
+                                                    {
+                                                      value: 'same' as ReferenceLengthDir,
+                                                      label: mf.questions.referenceAdjust.length.same,
+                                                    },
+                                                    {
+                                                      value: 'longer' as ReferenceLengthDir,
+                                                      label: mf.questions.referenceAdjust.length.longer,
+                                                    },
+                                                  ]
+                                                ).map((opt) => {
+                                                  const active = length === opt.value;
+                                                  return (
+                                                    <button
+                                                      key={opt.value}
+                                                      type="button"
+                                                      data-testid={`finder-adj-length-${opt.value}`}
+                                                      aria-pressed={active}
+                                                      onClick={() =>
+                                                        setAnswers((prev) => ({
+                                                          ...prev,
+                                                          referenceAdjust: {
+                                                            ...prev.referenceAdjust,
+                                                            length: opt.value,
+                                                          },
+                                                        }))
+                                                      }
+                                                      className={`px-2 py-2 text-xs font-medium text-center transition-colors cursor-pointer ${
+                                                        active
+                                                          ? 'bg-[#FF5500]/18 text-[#FF5500] font-semibold'
+                                                          : 'bg-[#0B0B0D] text-[#A1A1AA] hover:bg-white/[0.05] hover:text-[#F4F4F6]'
+                                                      }`}
+                                                    >
+                                                      {opt.label}
+                                                    </button>
+                                                  );
+                                                })}
+                                              </div>
+                                            </div>
+
+                                            {/* Width */}
+                                            <div className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                              <span className="text-xs font-medium text-[#A1A1AA] shrink-0">
+                                                {mf.questions.referenceAdjust.width.label}
+                                              </span>
+                                              <div className="grid grid-cols-3 gap-1.5 sm:w-[340px]">
+                                                {(
+                                                  [
+                                                    {
+                                                      value: 'narrower' as ReferenceWidthDir,
+                                                      label: mf.questions.referenceAdjust.width.narrower,
+                                                    },
+                                                    {
+                                                      value: 'same' as ReferenceWidthDir,
+                                                      label: mf.questions.referenceAdjust.width.same,
+                                                    },
+                                                    {
+                                                      value: 'wider' as ReferenceWidthDir,
+                                                      label: mf.questions.referenceAdjust.width.wider,
+                                                    },
+                                                  ]
+                                                ).map((opt) => {
+                                                  const active = width === opt.value;
+                                                  return (
+                                                    <button
+                                                      key={opt.value}
+                                                      type="button"
+                                                      data-testid={`finder-adj-width-${opt.value}`}
+                                                      aria-pressed={active}
+                                                      onClick={() =>
+                                                        setAnswers((prev) => ({
+                                                          ...prev,
+                                                          referenceAdjust: {
+                                                            ...prev.referenceAdjust,
+                                                            width: opt.value,
+                                                          },
+                                                        }))
+                                                      }
+                                                      className={`px-2 py-2 text-xs font-medium text-center transition-colors cursor-pointer ${
+                                                        active
+                                                          ? 'bg-[#FF5500]/18 text-[#FF5500] font-semibold'
+                                                          : 'bg-[#0B0B0D] text-[#A1A1AA] hover:bg-white/[0.05] hover:text-[#F4F4F6]'
+                                                      }`}
+                                                    >
+                                                      {opt.label}
+                                                    </button>
+                                                  );
+                                                })}
+                                              </div>
+                                            </div>
+
+                                            {/* Palm Support */}
+                                            <div className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                              <span className="text-xs font-medium text-[#A1A1AA] shrink-0">
+                                                {mf.questions.referenceAdjust.palmContact.label}
+                                              </span>
+                                              <div className="grid grid-cols-3 gap-1.5 sm:w-[340px]">
+                                                {(
+                                                  [
+                                                    {
+                                                      value: 'less' as ReferencePalmDir,
+                                                      label: mf.questions.referenceAdjust.palmContact.less,
+                                                    },
+                                                    {
+                                                      value: 'same' as ReferencePalmDir,
+                                                      label: mf.questions.referenceAdjust.palmContact.same,
+                                                    },
+                                                    {
+                                                      value: 'more' as ReferencePalmDir,
+                                                      label: mf.questions.referenceAdjust.palmContact.more,
+                                                    },
+                                                  ]
+                                                ).map((opt) => {
+                                                  const active = palmContact === opt.value;
+                                                  return (
+                                                    <button
+                                                      key={opt.value}
+                                                      type="button"
+                                                      data-testid={`finder-adj-palm-${opt.value}`}
+                                                      aria-pressed={active}
+                                                      onClick={() =>
+                                                        setAnswers((prev) => ({
+                                                          ...prev,
+                                                          referenceAdjust: {
+                                                            ...prev.referenceAdjust,
+                                                            palmContact: opt.value,
+                                                          },
+                                                        }))
+                                                      }
+                                                      className={`px-2 py-2 text-xs font-medium text-center transition-colors cursor-pointer ${
+                                                        active
+                                                          ? 'bg-[#FF5500]/18 text-[#FF5500] font-semibold'
+                                                          : 'bg-[#0B0B0D] text-[#A1A1AA] hover:bg-white/[0.05] hover:text-[#F4F4F6]'
+                                                      }`}
+                                                    >
+                                                      {opt.label}
+                                                    </button>
+                                                  );
+                                                })}
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+
+                                        {/* Pain Points Multi-Select */}
+                                        <div className="space-y-2.5 pt-3 border-t border-white/[0.06]">
+                                          <h3 className="text-xs font-semibold text-[#D4D4D8]">
+                                            {mf.questions.referenceAdjust.painPointsHeading}
+                                          </h3>
+                                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                            {(
+                                              [
+                                                'pinky_cramp',
+                                                'slippery',
+                                                'click_too_heavy',
+                                                'click_too_light',
+                                                'side_button_misclick',
+                                                'side_button_hard_to_press',
+                                                'palm_fatigue',
+                                              ] as ReferencePainPoint[]
+                                            ).map((point) => {
+                                              const active = answers.referencePainPoints.includes(point);
+                                              return (
+                                                <button
+                                                  key={point}
+                                                  type="button"
+                                                  data-testid={`finder-pain-${point}`}
+                                                  aria-pressed={active}
+                                                  onClick={() => handleTogglePainPoint(point)}
+                                                  className={`group text-left px-3 py-2 flex items-center justify-between gap-2 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                                    active
+                                                      ? 'bg-[#FF5500]/[0.14] text-[#FF5500]'
+                                                      : 'bg-[#0B0B0D] hover:bg-white/[0.05] text-[#D4D4D8] hover:text-white'
+                                                  }`}
+                                                >
+                                                  <span className="text-xs font-medium leading-snug [word-break:auto-phrase]">
+                                                    {mf.questions.referenceAdjust.painPoints[point]}
+                                                  </span>
+                                                  <span
+                                                    className={`w-3.5 h-3.5 flex items-center justify-center shrink-0 transition-colors ${
+                                                      active
+                                                        ? 'bg-[#FF5500] text-[#0B0B0D]'
+                                                        : 'bg-white/[0.06] group-hover:bg-white/[0.12]'
+                                                    }`}
+                                                  >
+                                                    {active && (
+                                                      <Check className="w-2.5 h-2.5" strokeWidth={2.5} />
+                                                    )}
+                                                  </span>
+                                                </button>
+                                              );
+                                            })}
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </motion.div>
+                                  )}
+                                </AnimatePresence>
+                              </div>
+                            </motion.div>
+                          );
+                        })()
                       ) : currentQuestionId === 'movementStyle' ? (
                         /* Movement Style + Independent Lift Frequency (Non-Exclusive) */
                         <motion.div
@@ -2831,8 +3139,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                             )}
                           </AnimatePresence>
 
-                          {/* Quiet Left-Handed Operation Gate Checkbox (Accessible from Quick Mode) */}
-                          <div className="pt-4 border-t border-white/[0.06] space-y-2">
+                          {/* Quiet Left-Handed Operation Checkbox (Always reachable even when shape is skipped) */}
+                          <div className="pt-1">
                             <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
                               <input
                                 type="checkbox"
@@ -2850,14 +3158,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                 {mf.questions.shape.leftHandedCheckbox}
                               </span>
                             </label>
-                            {answers.leftHanded && (
-                              <p
-                                data-testid="finder-left-handed-hint"
-                                className="pl-6 text-xs text-[#A1A1AA] [word-break:auto-phrase]"
-                              >
-                                {mf.questions.shape.leftHint}
-                              </p>
-                            )}
                           </div>
 
                           {/* Separate Neutral Skip for Connectivity */}
@@ -3088,6 +3388,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       ) : (
                         (currentQuestionId === 'referenceMouse' ||
                           currentQuestionId === 'referenceAdjust' ||
+                          (currentQuestionId === 'grip' && answers.grip === 'claw') ||
                           currentQuestionId === 'movementStyle' ||
                           currentQuestionId === 'connectivity' ||
                           currentQuestionId === 'shellPreference') &&

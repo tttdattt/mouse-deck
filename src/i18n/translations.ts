@@ -1165,12 +1165,20 @@ export interface Translations {
       referenceAdjust: {
         title: string;
         subtitle: string;
+        size: {
+          label: string;
+          smaller: string;
+          same: string;
+          larger: string;
+        };
         weight: {
           label: string;
           lighter: string;
           same: string;
           heavier: string;
         };
+        moreDetailsToggle: string;
+        fineShapeHeading: string;
         length: {
           label: string;
           shorter: string;
@@ -1225,6 +1233,12 @@ export interface Translations {
         claw: string;
         fingertip: string;
         any: string;
+        clawSubtypes: {
+          rear: string;
+          middle: string;
+          fingertipLeaning: string;
+          none: string;
+        };
       };
       movementStyle: {
         title: string;
@@ -1282,6 +1296,8 @@ export interface Translations {
         title: string;
         hint: string;
         none: string;
+        onePlus: string;
+        exactTwo: string;
         two: string;
         threePlus: string;
         any: string;
@@ -1347,6 +1363,7 @@ export interface Translations {
       releaseFreshness: {
         title: string;
         preferNew: string;
+        preferClassic: string;
         any: string;
       };
     };
@@ -3019,12 +3036,12 @@ export const translations: Record<Language, Translations> = {
           normal: {
             title: 'ノーマル',
             desc: '形・重さ・サイドボタン・充電や本体の作りまでしっかり探す',
-            countLabel: '最大 11 問',
+            countLabel: '10〜12 問',
           },
           deep: {
             title: 'Deep',
             desc: '手の横幅・支え方・ポーリングレート・クリック感まで細かく診断する',
-            countLabel: '最大 16 問',
+            countLabel: '14〜16 問',
           },
         },
       },
@@ -3041,31 +3058,39 @@ export const translations: Record<Language, Translations> = {
           selectedHint: 'このモデルを基準に、変えたい点や不満点を比べます',
         },
         referenceAdjust: {
-          title: '今のマウスと比べて変えたい点・不満点',
+          title: '今のマウスと比べてどう変えたいですか？',
           subtitle: '変えたい項目だけ選んでください',
+          size: {
+            label: 'サイズ',
+            smaller: '小さくしたい',
+            same: '同じくらいがいい',
+            larger: '大きくしたい',
+          },
           weight: {
             label: '重さ',
-            lighter: '軽く',
-            same: 'そのまま',
-            heavier: '重く',
+            lighter: '軽くしたい',
+            same: '同じくらいがいい',
+            heavier: '重くてもいい',
           },
+          moreDetailsToggle: 'さらに気になる点があれば（痛み・滑り・誤爆など）',
+          fineShapeHeading: '個別調整（全体サイズより優先）',
           length: {
-            label: '前後の長さ',
+            label: '長さ',
             shorter: '短く',
             same: 'そのまま',
             longer: '長く',
           },
           width: {
-            label: '握りの太さ（横幅）',
+            label: '横幅',
             narrower: '細く',
             same: 'そのまま',
             wider: '太く',
           },
           palmContact: {
             label: '手のひらの支え',
-            less: '低く・平らに',
+            less: '低く・平ら',
             same: 'そのまま',
-            more: 'しっかり支える',
+            more: 'しっかり',
           },
           sideButtons: {
             label: 'サイドボタン',
@@ -3073,13 +3098,13 @@ export const translations: Record<Language, Translations> = {
             betterMore: '押しやすく',
             ok: '問題なし',
           },
-          painPointsHeading: '気になる不満（任意・複数選択）',
+          painPointsHeading: '気になる不満（複数選択）',
           painPointsHint: 'なければそのまま次へ',
           painPoints: {
-            pinky_cramp: '小指・薬指の擦れ／窮屈',
+            pinky_cramp: '小指・薬指の擦れ',
             slippery: '滑りやすい',
             click_too_heavy: 'クリックが重い',
-            click_too_light: 'クリックが軽すぎる（誤爆）',
+            click_too_light: 'クリックの誤爆',
             side_button_misclick: 'サイドボタンの誤爆',
             side_button_hard_to_press: 'サイドボタンが押しにくい',
             palm_fatigue: '手首・手のひらの疲れ',
@@ -3088,10 +3113,10 @@ export const translations: Record<Language, Translations> = {
         useCase: {
           title: '主な使い方',
           hint: '用途の参考として使用します',
-          fpsTps: 'FPS・TPS',
+          fpsTps: 'FPS・競技',
           mmoMoba: 'MMO・MOBA',
-          allRound: 'ゲーム全般',
-          workPortable: '仕事・日常兼用',
+          allRound: 'ゲーム＋普段使い（兼用）',
+          workPortable: '普段使い・仕事',
           any: 'こだわらない（スキップ）',
         },
         grip: {
@@ -3100,9 +3125,15 @@ export const translations: Record<Language, Translations> = {
           clawShort: 'つかみ持ち',
           fingertipShort: 'つまみ持ち',
           palm: 'かぶせ持ち（全体）',
-          claw: 'つかみ持ち（後ろ当て）',
+          claw: 'つかみ持ち',
           fingertip: 'つまみ持ち（指先のみ）',
           any: 'わからない（スキップ）',
+          clawSubtypes: {
+            rear: '後ろ当て',
+            middle: '真ん中',
+            fingertipLeaning: '指先寄り',
+            none: '指定なし',
+          },
         },
         movementStyle: {
           title: '動かし方・持ち上げ頻度',
@@ -3123,8 +3154,8 @@ export const translations: Record<Language, Translations> = {
           rulerFallbackHint: '定規がなければスマホ縦約 15cm・一万円札横 16cm を目安に',
           tipLabel: '中指の先',
           wristLabel: '手首の最初のしわ',
-          small: '小さめ（S：17.5cm 未満）',
-          medium: '普通（M：17.5cm 以上 19.0cm 未満）',
+          small: '小さめ（S：17.5cm 以下）',
+          medium: '普通（M：17.5cm 超〜19.0cm 未満）',
           large: '大きめ（L：19.0cm 以上）',
           any: 'わからない（スキップ）',
         },
@@ -3137,7 +3168,7 @@ export const translations: Record<Language, Translations> = {
           any: 'こだわらない（スキップ）',
           matchModeLabel: '複数選択時の条件',
           matchAll: 'すべて対応（AND）',
-          matchAny: 'いずれか対応（OR）',
+          matchAny: 'どれか対応（OR）',
         },
         shape: {
           title: '形状の好み',
@@ -3150,18 +3181,20 @@ export const translations: Record<Language, Translations> = {
         },
         weight: {
           title: '好みの重さ',
-          ultralight: '超軽量（〜45g）',
-          light: '軽量（46〜58g）',
-          medium: '標準（59〜75g）',
-          heavy: '重め（76g〜）',
+          ultralight: '超軽量（45g 以下）',
+          light: '軽量（45g 超〜58g）',
+          medium: '標準（58g 超〜75g）',
+          heavy: '重め（75g 超）',
           any: 'こだわらない（スキップ）',
         },
         sideButtons: {
           title: 'サイドボタン数',
           hint: '必要なボタン数（必須条件）',
           none: 'なし',
-          two: '2 個（標準）',
-          threePlus: '3 個以上（多ボタン）',
+          onePlus: '1 個以上',
+          exactTwo: 'ちょうど 2 個',
+          two: '2 個以上',
+          threePlus: '3 個以上',
           any: 'こだわらない（スキップ）',
         },
         charging: {
@@ -3193,9 +3226,9 @@ export const translations: Record<Language, Translations> = {
         },
         palmContact: {
           title: '手のひらの支え位置',
-          full: '後ろ側（手首寄り）',
-          balanced: '真ん中（標準）',
-          minimal: '低め・平ら',
+          full: '後ろ側',
+          balanced: '真ん中',
+          minimal: 'あまり当てない',
           any: 'こだわらない（スキップ）',
         },
         polling: {
@@ -3213,8 +3246,8 @@ export const translations: Record<Language, Translations> = {
           guideBody: '多くの人は 1K〜4K で十分です。8K は 240Hz 以上のモニターと高性能 PC で競技 FPS を遊ぶ人向けです。',
           hz8000: '8K',
           hz4000: '4K 以上',
-          hz1000: '1K 以上（標準）',
-          any: 'こだわらない（スキップ）',
+          hz1000: 'こだわらない（1K 標準）',
+          any: 'こだわらない（1K 標準）',
         },
         clickFeel: {
           title: 'クリック感の好み',
@@ -3225,7 +3258,8 @@ export const translations: Record<Language, Translations> = {
         releaseFreshness: {
           title: 'モデルの発売時期',
           preferNew: '新しいモデル優先',
-          any: 'こだわらない（形を優先）',
+          preferClassic: '定番・実績重視',
+          any: 'こだわらない',
         },
       },
       results: {
@@ -3242,8 +3276,8 @@ export const translations: Record<Language, Translations> = {
           steady_pick: '安定感・使い勝手寄せ',
           runner_up: '次点の有力候補',
         },
-        siblingsToggleShow: (count) => `近い派生・近似モデル ${count} 台を見る`,
-        siblingsToggleHide: '派生・近似モデルを閉じる',
+        siblingsToggleShow: (count) => `近似モデル ${count} 台を見る`,
+        siblingsToggleHide: '近似モデルを閉じる',
         pageIndicator: (current, total) => `${current} / ${total}`,
         totalAnalyzed: (total) => `全 ${total} 機種`,
         viewSpecsBtn: '詳細スペックを見る',
@@ -4976,12 +5010,12 @@ export const translations: Record<Language, Translations> = {
           normal: {
             title: 'Normal',
             desc: 'Dial in shape, weight, side buttons, charging, and shell preferences',
-            countLabel: 'Up to 11 questions',
+            countLabel: '10–12 questions',
           },
           deep: {
             title: 'Deep',
             desc: 'Fine-tune down to hand width, palm support, polling rate, and click feel',
-            countLabel: 'Up to 16 questions',
+            countLabel: '14–16 questions',
           },
         },
       },
@@ -4998,14 +5032,22 @@ export const translations: Record<Language, Translations> = {
           selectedHint: 'We will compare your desired changes and pain points against this model',
         },
         referenceAdjust: {
-          title: 'Changes & Pain Points vs. Current Mouse',
-          subtitle: 'Select only what you want to change',
+          title: 'Compared to your current mouse?',
+          subtitle: 'Change only what you want',
+          size: {
+            label: 'Size',
+            smaller: 'Smaller',
+            same: 'About the same',
+            larger: 'Larger',
+          },
           weight: {
             label: 'Weight',
             lighter: 'Lighter',
-            same: 'Keep same',
-            heavier: 'Heavier',
+            same: 'About the same',
+            heavier: 'Heavier OK',
           },
+          moreDetailsToggle: 'More details (pain, slip, misclicks, etc.)',
+          fineShapeHeading: 'Individual overrides (takes priority over overall size)',
           length: {
             label: 'Length',
             shorter: 'Shorter',
@@ -5013,16 +5055,16 @@ export const translations: Record<Language, Translations> = {
             longer: 'Longer',
           },
           width: {
-            label: 'Grip Width',
+            label: 'Width',
             narrower: 'Narrower',
             same: 'Keep same',
             wider: 'Wider',
           },
           palmContact: {
-            label: 'Palm Support',
-            less: 'Lower / flatter',
+            label: 'Palm support',
+            less: 'Lower / flat',
             same: 'Keep same',
-            more: 'More support',
+            more: 'Fuller',
           },
           sideButtons: {
             label: 'Side Buttons',
@@ -5030,13 +5072,13 @@ export const translations: Record<Language, Translations> = {
             betterMore: 'Easier to press',
             ok: 'No issue',
           },
-          painPointsHeading: 'Pain points (optional, multi-select)',
+          painPointsHeading: 'Specific issues (multi-select)',
           painPointsHint: 'Skip if none apply',
           painPoints: {
-            pinky_cramp: 'Ring / pinky rub or cramp',
+            pinky_cramp: 'Ring / pinky rub',
             slippery: 'Slippery grip',
             click_too_heavy: 'Heavy clicks',
-            click_too_light: 'Too-light clicks (misclicks)',
+            click_too_light: 'Accidental clicks',
             side_button_misclick: 'Side button misclicks',
             side_button_hard_to_press: 'Hard-to-press side buttons',
             palm_fatigue: 'Hand / wrist fatigue',
@@ -5045,10 +5087,10 @@ export const translations: Record<Language, Translations> = {
         useCase: {
           title: 'Primary Use',
           hint: 'Used for general context',
-          fpsTps: 'FPS / TPS',
+          fpsTps: 'FPS / Competitive',
           mmoMoba: 'MMO / MOBA',
-          allRound: 'All-round gaming',
-          workPortable: 'Work & everyday',
+          allRound: 'Gaming + Everyday (Hybrid)',
+          workPortable: 'Work & Everyday',
           any: 'No preference (Skip)',
         },
         grip: {
@@ -5057,9 +5099,15 @@ export const translations: Record<Language, Translations> = {
           clawShort: 'Claw Grip',
           fingertipShort: 'Fingertip Grip',
           palm: 'Palm (Full contact)',
-          claw: 'Claw (Rear palm)',
+          claw: 'Claw',
           fingertip: 'Fingertip (Fingers only)',
           any: 'Not sure (Skip)',
+          clawSubtypes: {
+            rear: 'Rear palm',
+            middle: 'Mid palm',
+            fingertipLeaning: 'Fingertip-leaning',
+            none: 'No preference',
+          },
         },
         movementStyle: {
           title: 'Aiming & Lift Frequency',
@@ -5080,9 +5128,9 @@ export const translations: Record<Language, Translations> = {
           rulerFallbackHint: 'No ruler? A typical smartphone is ~15 cm tall and a banknote is ~16 cm long',
           tipLabel: 'Tip of middle finger',
           wristLabel: 'First wrist crease',
-          small: 'Small (S: under 17.5 cm)',
-          medium: 'Medium (M: 17.5 cm to under 19.0 cm)',
-          large: 'Large (L: 19.0 cm and above)',
+          small: 'Small (S: 17.5cm or under)',
+          medium: 'Medium (M: over 17.5cm to under 19.0cm)',
+          large: 'Large (L: 19.0cm or over)',
           any: 'Not sure (Skip)',
         },
         connectivity: {
@@ -5107,18 +5155,20 @@ export const translations: Record<Language, Translations> = {
         },
         weight: {
           title: 'Weight Preference',
-          ultralight: 'Ultralight (≤45g)',
-          light: 'Light (46–58g)',
-          medium: 'Standard (59–75g)',
-          heavy: 'Heavy (76g+)',
+          ultralight: 'Ultralight (45g or under)',
+          light: 'Light (over 45g–58g)',
+          medium: 'Standard (over 58g–75g)',
+          heavy: 'Heavy (over 75g)',
           any: 'No preference (Skip)',
         },
         sideButtons: {
           title: 'Side Buttons',
           hint: 'Minimum button count (must-have)',
           none: 'None',
-          two: '2 (Standard)',
-          threePlus: '3+ (Multi-button)',
+          onePlus: '1 or more',
+          exactTwo: 'Exactly 2',
+          two: '2 or more',
+          threePlus: '3 or more',
           any: 'No preference (Skip)',
         },
         charging: {
@@ -5150,9 +5200,9 @@ export const translations: Record<Language, Translations> = {
         },
         palmContact: {
           title: 'Palm Support Position',
-          full: 'Rear (Back hump)',
-          balanced: 'Center (Standard)',
-          minimal: 'Low / Flat',
+          full: 'Rear',
+          balanced: 'Center',
+          minimal: 'Minimal contact',
           any: 'No preference (Skip)',
         },
         polling: {
@@ -5170,8 +5220,8 @@ export const translations: Record<Language, Translations> = {
           guideBody: '1K–4K is plenty for most players. 8K is best for competitive FPS on a 240Hz+ monitor and high-end PC.',
           hz8000: '8K',
           hz4000: '4K+',
-          hz1000: '1K+ (Standard)',
-          any: 'No preference (Skip)',
+          hz1000: 'No preference (1K standard)',
+          any: 'No preference (1K standard)',
         },
         clickFeel: {
           title: 'Click Feel',
@@ -5181,8 +5231,9 @@ export const translations: Record<Language, Translations> = {
         },
         releaseFreshness: {
           title: 'Release Year',
-          preferNew: 'Newer models',
-          any: 'No preference (Fit first)',
+          preferNew: 'Prefer newer models',
+          preferClassic: 'Proven classics',
+          any: 'No preference',
         },
       },
       results: {
@@ -5199,8 +5250,8 @@ export const translations: Record<Language, Translations> = {
           steady_pick: 'Steadier / Longer-Battery Option',
           runner_up: 'Strong Runner-Up',
         },
-        siblingsToggleShow: (count) => `View ${count} similar variant${count > 1 ? 's' : ''}`,
-        siblingsToggleHide: 'Hide similar variants',
+        siblingsToggleShow: (count) => `View ${count} similar model${count > 1 ? 's' : ''}`,
+        siblingsToggleHide: 'Hide similar models',
         pageIndicator: (current, total) => `${current} / ${total}`,
         totalAnalyzed: (total) => `${total} models`,
         viewSpecsBtn: 'View Full Specs',
