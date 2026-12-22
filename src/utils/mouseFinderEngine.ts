@@ -83,6 +83,15 @@ export interface FinderAnswers {
   handWidth: HandWidth;
   palmContact: PalmContactPref;
   polling: PollingPref;
+  /** Extended 3-tier fields (optional for backward compatibility) */
+  referencePainPoints?: string[];
+  aimStyle?: 'wrist' | 'arm' | 'mixed' | 'any';
+  liftFrequency?: 'often' | 'sometimes' | 'rarely' | 'any';
+  connectivityMatchMode?: 'all' | 'any';
+  shellHoles?: 'solid' | 'perforated_ok' | 'any';
+  shellMaterial?: 'resin' | 'metal_carbon' | 'any';
+  clickFeel?: 'light_fast' | 'crisp_firm' | 'any';
+  releaseFreshness?: 'prefer_new' | 'any';
 }
 
 export const DEFAULT_FINDER_ANSWERS: FinderAnswers = {
@@ -863,13 +872,107 @@ function scoreDevice(
   }
 
   // =========================================================================
-  // PILLAR B: USE CASE, CONNECTIVITY, BUTTONS, CHARGING & POLLING
+  // 3-TIER SCORING:
+  //   1) GATE (must-have): zero bonus when met; clear penalty when missed
+  //   2) FIT (differentiators): reference diff, pain points, aim/lift, grip/size/shape
+  //   3) PREFERENCE (tie-breakers): battery vs weight, shell holes/material, click feel, freshness
   // =========================================================================
 
-  // B1. Use Case (Q3)
+  let gatePenalty = 0;
+
+  // --- FIT: Reference Pain Points (new extended field) ---
+  const painPoints = answers.referencePainPoints ?? [];
+  if (painPoints.length > 0) {
+    const swType = classifySwitchType(dev);
+    const shell = classifyShellKind(dev);
+    for (const pain of painPoints) {
+      if (pain === 'pinky_cramp') {
+        fitMax += 8;
+        let pts = 0.5;
+        if (width !== null) pts = scoreBoundsContinuous(width, 62.5, 68.5, 3.0);
+        if (canonicalShape === 'ergonomic' && !answers.leftHanded) pts = Math.min(1, pts + 0.14);
+        fitEarned += 8 * clamp01(pts);
+      } else if (pain === 'slippery') {
+        fitMax += 7;
+        const coatingStr = (dev.coating ?? '').toLowerCase();
+        const hasCoating = coatingStr.length > 0 && !coatingStr.includes('none');
+        let pts = hasCoating ? 0.85 : 0.45;
+        if (shell.isSolid) pts = Math.min(1, pts + 0.15);
+        fitEarned += 7 * clamp01(pts);
+      } else if (pain === 'click_too_heavy') {
+        fitMax += 8;
+        const pts = swType === 'optical' ? 0.92 : swType === 'mechanical' ? 0.48 : 0.55;
+        fitEarned += 8 * pts;
+      } else if (pain === 'click_too_light') {
+        fitMax += 8;
+        const pts = swType === 'mechanical' ? 0.92 : swType === 'optical' ? 0.45 : 0.55;
+        fitEarned += 8 * pts;
+      } else if (pain === 'side_button_misclick') {
+        fitMax += 9;
+        const pts =
+          !isMultiButtonMouse(dev) && (btnCount === null || btnCount <= 5)
+            ? 0.95
+            : btnCount === 6
+              ? 0.58
+              : 0.2;
+        fitEarned += 9 * pts;
+      } else if (pain === 'side_button_hard_to_press') {
+        fitMax += 7;
+        let pts = 0.55;
+        if (canonicalShape === 'ergonomic' && !answers.leftHanded) pts = 0.85;
+        else if (width !== null && width <= 64.5) pts = 0.78;
+        fitEarned += 7 * pts;
+      } else if (pain === 'palm_fatigue') {
+        fitMax += 9;
+        let pts = 0.5;
+        if (weight !== null) pts = scoreBoundsContinuous(weight, 25, 58, 12);
+        if (height !== null) pts = pts * 0.6 + scoreBoundsContinuous(height, 36.0, 41.0, 3.0) * 0.4;
+        if (canonicalShape === 'ergonomic' && !answers.leftHanded) pts = Math.min(1, pts + 0.12);
+        fitEarned += 9 * clamp01(pts);
+      }
+    }
+  }
+
+  // --- FIT: Aim Style & Lift Frequency (independent axes) ---
+  if (answers.aimStyle && answers.aimStyle !== 'any') {
+    const aimW = 9;
+    fitMax += aimW;
+    let pts = 0.55;
+    if (answers.aimStyle === 'wrist') {
+      const lScore = len !== null ? scoreBoundsContinuous(len, 108, 121, 5.5) : 0.5;
+      const wScore = weight !== null ? scoreBoundsContinuous(weight, 25, 56, 11) : 0.5;
+      pts = lScore * 0.55 + wScore * 0.45;
+    } else if (answers.aimStyle === 'arm') {
+      const lScore = len !== null ? scoreBoundsContinuous(len, 121, 132, 5.5) : 0.5;
+      const wScore = weight !== null ? scoreBoundsContinuous(weight, 44, 72, 13) : 0.5;
+      pts = lScore * 0.55 + wScore * 0.45;
+    } else {
+      const lScore = len !== null ? scoreBoundsContinuous(len, 118, 126, 6.0) : 0.6;
+      pts = lScore;
+    }
+    fitEarned += aimW * clamp01(pts);
+  }
+
+  if (answers.liftFrequency && answers.liftFrequency !== 'any') {
+    const liftW = 8;
+    fitMax += liftW;
+    let pts = 0.55;
+    if (answers.liftFrequency === 'often') {
+      const wScore = weight !== null ? scoreBoundsContinuous(weight, 25, 52, 10) : 0.5;
+      const wdScore = width !== null ? scoreBoundsContinuous(width, 55, 63.5, 3.0) : 0.5;
+      pts = wScore * 0.65 + wdScore * 0.35;
+    } else if (answers.liftFrequency === 'sometimes') {
+      pts = weight !== null ? scoreBoundsContinuous(weight, 40, 68, 12) : 0.6;
+    } else {
+      pts = weight !== null ? scoreBoundsContinuous(weight, 52, 110, 18) : 0.6;
+    }
+    fitEarned += liftW * clamp01(pts);
+  }
+
+  // --- FIT (Light context): Use Case ---
   if (answers.useCase !== 'any') {
-    const ucWeight = 16;
-    specMax += ucWeight;
+    const ucWeight = 6;
+    fitMax += ucWeight;
     let score = 0.5;
     if (answers.useCase === 'fps_tps') {
       let pts = 0;
@@ -897,17 +1000,15 @@ function scoreDevice(
       pts += shell.isSolid ? 0.25 : 0.12;
       score = clamp01(pts);
     }
-    specEarned += ucWeight * score;
+    fitEarned += ucWeight * score;
   }
 
-  // B2. Connectivity Requirements (Q6 — Multi-select soft-weighted with strong priority)
+  // --- GATE 1: Connectivity (zero bonus when met; penalty when missed) ---
   if (answers.connectivityModes.length > 0) {
     const wants24g = answers.connectivityModes.includes('wireless_24g');
     const wantsBt = answers.connectivityModes.includes('bluetooth');
     const wantsWired = answers.connectivityModes.includes('wired');
-
-    const cWeight = 24;
-    specMax += cWeight;
+    const matchMode = answers.connectivityMatchMode ?? 'all';
 
     let reqs = 0;
     let met = 0;
@@ -924,134 +1025,115 @@ function scoreDevice(
       if (conn.wired) met += 1;
     }
 
-    const ratio = reqs > 0 ? met / reqs : 1;
-    // Penalize missed requirements noticeably without hard-eliminating great shape matches
-    const shaped = ratio === 1 ? 1.0 : ratio >= 0.5 ? 0.34 : 0.06;
-    specEarned += cWeight * shaped;
+    if (matchMode === 'any') {
+      if (reqs > 0 && met === 0) gatePenalty += 28;
+    } else {
+      const missed = reqs - met;
+      if (missed > 0) {
+        gatePenalty += missed >= reqs ? 32 : 18 * missed;
+      }
+    }
   }
 
-  // B3. Side Buttons (Q9 — Normal)
+  // --- GATE 2: Side Button Count (zero bonus when met; penalty when missed) ---
   if (answers.sideButtons !== 'any') {
-    const sbWeight = 16;
-    specMax += sbWeight;
     if (answers.sideButtons === 'three_plus') {
-      if (isMultiButtonMouse(dev)) {
-        specEarned += sbWeight;
-      } else if (btnCount !== null && btnCount === 5) {
-        specEarned += sbWeight * 0.24;
-      } else {
-        specEarned += sbWeight * 0.15;
+      if (!isMultiButtonMouse(dev)) {
+        gatePenalty += btnCount === 5 ? 24 : 28;
       }
     } else if (answers.sideButtons === 'two') {
-      if (btnCount !== null) {
-        if (btnCount >= 5 && btnCount <= 6) specEarned += sbWeight;
-        else if (btnCount >= 7 && btnCount <= 8) specEarned += sbWeight * 0.65;
-        else specEarned += sbWeight * 0.25;
-      } else {
-        specEarned += isMultiButtonMouse(dev) ? sbWeight * 0.55 : sbWeight * 0.85;
+      if (btnCount !== null && (btnCount < 5 || btnCount > 8)) {
+        gatePenalty += 18;
+      } else if (isMultiButtonMouse(dev)) {
+        gatePenalty += 12;
       }
     } else {
       // none
-      if (!isMultiButtonMouse(dev) && (btnCount === null || btnCount <= 5)) {
-        specEarned += sbWeight;
-      } else if (btnCount !== null && btnCount === 6) {
-        specEarned += sbWeight * 0.68;
-      } else {
-        specEarned += sbWeight * 0.32;
-      }
+      if (isMultiButtonMouse(dev)) gatePenalty += 22;
+      else if (btnCount !== null && btnCount >= 7) gatePenalty += 14;
     }
   }
 
-  // B4. Charging Preference (Q10 — Normal, skipped when wired-only)
+  // --- GATE 3: Polling Rate minimum threshold (zero bonus when met; penalty when below) ---
+  if (answers.polling !== 'any') {
+    if (answers.polling === '8000') {
+      if (maxPoll < 8000) gatePenalty += maxPoll >= 4000 ? 12 : 24;
+    } else if (answers.polling === '4000') {
+      if (maxPoll < 4000) gatePenalty += maxPoll >= 2000 ? 10 : 20;
+    } else {
+      // 1000Hz min: 1K / 2K / 4K / 8K all pass with 0 penalty
+      if (maxPoll < 1000) gatePenalty += 18;
+    }
+  }
+
+  // --- PREFERENCE (light tie-breakers, never override clear fit winner) ---
+  let prefDelta = 0;
+
   const isWiredOnly =
     answers.connectivityModes.length === 1 && answers.connectivityModes[0] === 'wired';
   if (!isWiredOnly && answers.charging !== 'any') {
-    const chWeight = 13;
-    specMax += chWeight;
     if (answers.charging === 'long_battery') {
       const hrs = finitePos(dev.officialMaxHours1000Hz);
       const mah = finitePos(dev.batteryCapacityMah);
-      if (hrs !== null) {
-        specEarned += chWeight * clamp01((hrs - 25) / 65);
-      } else if (mah !== null) {
-        specEarned += chWeight * clamp01((mah - 180) / 300);
-      } else {
-        specEarned += chWeight * 0.4;
-      }
-    } else {
-      // lightweight_over_battery
-      if (weight !== null) {
-        specEarned += chWeight * scoreBoundsContinuous(weight, 25, 52, 11);
-      } else {
-        specEarned += chWeight * 0.5;
-      }
+      if (hrs !== null) prefDelta += (clamp01((hrs - 35) / 65) - 0.5) * 4.5;
+      else if (mah !== null) prefDelta += (clamp01((mah - 220) / 300) - 0.5) * 4.0;
+    } else if (weight !== null) {
+      prefDelta += (scoreBoundsContinuous(weight, 25, 52, 11) - 0.5) * 4.5;
     }
   }
 
-  // B5. Polling Rate (Q13 — Deep)
-  if (answers.polling !== 'any') {
-    const pWeight = 15;
-    specMax += pWeight;
-    if (answers.polling === '8000') {
-      if (maxPoll >= 8000 && hasIncluded8kDongle(dev)) {
-        specEarned += pWeight;
-      } else if (maxPoll >= 8000) {
-        specEarned += pWeight * 0.78;
-      } else if (maxPoll >= 4000) {
-        specEarned += pWeight * 0.45;
-      } else {
-        specEarned += pWeight * 0.16;
-      }
-    } else if (answers.polling === '4000') {
-      if (maxPoll >= 4000) specEarned += pWeight;
-      else if (maxPoll >= 2000) specEarned += pWeight * 0.6;
-      else specEarned += pWeight * 0.22;
+  const shellKind = classifyShellKind(dev);
+  if (answers.shellHoles && answers.shellHoles !== 'any') {
+    if (answers.shellHoles === 'solid') {
+      prefDelta += shellKind.isSolid ? 2.2 : -2.2;
     } else {
-      // 1000Hz is enough
-      specEarned += maxPoll >= 1000 ? pWeight : pWeight * 0.5;
+      prefDelta += shellKind.isPerforated ? 1.8 : 0;
     }
   }
 
-  // Combine Hand/Ergonomic Fit (60%) & Functional/Spec Fit (40%)
+  if (answers.shellMaterial && answers.shellMaterial !== 'any') {
+    const matStr = (dev.shellMaterial ?? '').toLowerCase();
+    const isMetalCarbon =
+      matStr.includes('magnesium') ||
+      matStr.includes('carbon') ||
+      matStr.includes('alloy') ||
+      matStr.includes('metal');
+    if (answers.shellMaterial === 'metal_carbon') {
+      prefDelta += isMetalCarbon ? 2.5 : -0.8;
+    } else if (answers.shellMaterial === 'resin') {
+      prefDelta += !isMetalCarbon && matStr.length > 0 ? 1.8 : 0;
+    }
+  }
+
+  if (answers.clickFeel && answers.clickFeel !== 'any') {
+    const sw = classifySwitchType(dev);
+    if (answers.clickFeel === 'light_fast') {
+      prefDelta += sw === 'optical' ? 1.8 : sw === 'mechanical' ? -0.6 : 0;
+    } else if (answers.clickFeel === 'crisp_firm') {
+      prefDelta += sw === 'mechanical' ? 1.8 : sw === 'optical' ? -0.6 : 0;
+    }
+  }
+
+  if (answers.releaseFreshness === 'prefer_new' && yr !== null) {
+    const age = Math.max(0, maxYear - yr);
+    if (age === 0) prefDelta += 2.2;
+    else if (age === 1) prefDelta += 1.2;
+  }
+
   const hasFit = fitMax > 0;
   const hasSpec = specMax > 0;
   const fitRatio = hasFit ? clamp01(fitEarned / fitMax) : 0;
-  const specRatio = hasSpec ? clamp01(specEarned / specMax) : 0;
+  const specRatio = hasSpec ? clamp01(specEarned / specMax) : fitRatio;
+  const combinedRatio = hasFit ? fitRatio : 0.65;
 
-  let combinedRatio = 0;
-  if (hasFit && hasSpec) {
-    combinedRatio = fitRatio * 0.6 + specRatio * 0.4;
-  } else if (hasFit) {
-    combinedRatio = fitRatio;
-  } else if (hasSpec) {
-    combinedRatio = specRatio;
-  }
-
-  // Hardware quality & catalog completeness tie-breaker
+  // Very light catalog completeness tie-breaker (no longer dominates ranking)
   let tieBreakQuality = 0;
-  if (sensorTier === 'flagship') tieBreakQuality += 4.2;
-  else if (sensorTier === 'high_end') tieBreakQuality += 2.8;
-  else tieBreakQuality += 0.5;
-
-  if (yr !== null) {
-    const age = Math.max(0, maxYear - yr);
-    if (age === 0) tieBreakQuality += 3.0;
-    else if (age === 1) tieBreakQuality += 2.4;
-    else if (age === 2) tieBreakQuality += 1.5;
-    else if (age === 3) tieBreakQuality += 0.7;
-  }
-
-  if (maxPoll >= 8000) tieBreakQuality += 1.2;
-  else if (maxPoll >= 4000) tieBreakQuality += 0.8;
-
-  tieBreakQuality +=
-    (dev.imageUrl ? 0.9 : 0) +
-    (dev.dimensionsMm ? 0.8 : 0) +
-    (dev.weightGrams ? 0.5 : 0) +
-    (dev.sensor ? 0.3 : 0);
+  if (sensorTier === 'flagship') tieBreakQuality += 1.2;
+  else if (sensorTier === 'high_end') tieBreakQuality += 0.8;
+  tieBreakQuality += (dev.imageUrl ? 0.5 : 0) + (dev.dimensionsMm ? 0.4 : 0);
 
   let displayScore: number | null = null;
-  if (answeredCount >= 2 && (hasFit || hasSpec)) {
+  if (answeredCount >= 2 && (hasFit || gatePenalty > 0)) {
     let effectiveCap = getScoreCapByAnsweredCount(answeredCount);
     if (referenceDevice) {
       const refChangedAxes = countExplicitRefChanges(answers.referenceAdjust);
@@ -1059,9 +1141,7 @@ function scoreDevice(
         0,
         answeredCount - 1 - (refChangedAxes > 0 ? 1 : 0)
       );
-      if (refChangedAxes === 0) {
-        // When Q2 stays all "Keep same", moderate match % ceiling based on other answered conditions
-        // without changing rawScore or ranking order.
+      if (refChangedAxes === 0 && painPoints.length === 0) {
         const unchangedCap =
           nonRefAnswered <= 2
             ? 81
@@ -1075,12 +1155,11 @@ function scoreDevice(
         effectiveCap = Math.min(effectiveCap, 88);
       }
     }
-    const shaped = Math.pow(combinedRatio, 1.08);
-    const rawPct = Math.round(shaped * effectiveCap);
-    displayScore = Math.max(18, Math.min(effectiveCap, rawPct));
+    const baseScore = Math.pow(combinedRatio, 1.06) * effectiveCap + prefDelta * 0.45 - gatePenalty * 0.85;
+    displayScore = Math.max(18, Math.min(effectiveCap, Math.round(baseScore)));
   }
 
-  const rawScore = combinedRatio * 100 + tieBreakQuality * 0.68;
+  const rawScore = combinedRatio * 100 + prefDelta - gatePenalty + tieBreakQuality * 0.5;
 
   return {
     device: dev,

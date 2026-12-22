@@ -179,10 +179,7 @@ export function toEngineAnswers(answers: ExtendedFinderAnswers): FinderAnswers {
     useCase: answers.useCase,
     grip: answers.grip,
     handSize: answers.handSize,
-    connectivityModes:
-      answers.connectivityMatchMode === 'any' && answers.connectivityModes.length >= 2
-        ? []
-        : answers.connectivityModes,
+    connectivityModes: answers.connectivityModes,
     leftHanded: answers.leftHanded,
     shape: answers.shape,
     weight: answers.weight,
@@ -191,6 +188,14 @@ export function toEngineAnswers(answers: ExtendedFinderAnswers): FinderAnswers {
     handWidth: answers.handWidth,
     palmContact: answers.palmContact,
     polling: answers.polling,
+    referencePainPoints: answers.referencePainPoints,
+    aimStyle: answers.aimStyle,
+    liftFrequency: answers.liftFrequency,
+    connectivityMatchMode: answers.connectivityMatchMode,
+    shellHoles: answers.shellHoles,
+    shellMaterial: answers.shellMaterial,
+    clickFeel: answers.clickFeel,
+    releaseFreshness: answers.releaseFreshness,
   };
 }
 
