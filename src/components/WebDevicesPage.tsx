@@ -2301,9 +2301,18 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
         {/* Search & Filter Controls (Unboxed, Quiet Bottom Divider) */}
         <section className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 pb-6">
-          <div className="pb-5 border-b border-white/[0.08] space-y-4">
-            {/* Search Box + Filter Drawer Trigger Button */}
-            <div className="flex items-center gap-3">
+          <div
+            className={`border-b border-white/[0.08] ${
+              status === 'ready' && brandStats.length > 0 ? '' : 'pb-5'
+            }`}
+          >
+            <div
+              className={`space-y-4 ${
+                status === 'ready' && brandStats.length > 0 ? 'pb-4' : ''
+              }`}
+            >
+              {/* Search Box + Filter Drawer Trigger Button */}
+              <div className="flex items-center gap-3">
               {/* Keyword Search */}
               <div className="relative flex-1 min-w-0">
                 <svg
@@ -2423,10 +2432,11 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 </motion.div>
               )}
             </AnimatePresence>
+            </div>
 
             {/* Dynamic Brand Filter Row: Fixed All + Thin Divider + Drag-Scroll Wordmarks + Right-Edge Selected Full Logo */}
             {status === 'ready' && brandStats.length > 0 && (
-              <div className="pt-3.5 border-t border-white/[0.06] flex items-center gap-2.5 min-w-0">
+              <div className="border-t border-white/[0.06] flex items-center gap-2.5 min-w-0 h-[56px] sm:h-[64px]">
                 {/* Fixed Left Controls: Label + All Button + Thin Vertical Divider */}
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="text-xs font-medium text-[#A1A1AA] uppercase tracking-[0.06em] mr-0.5 select-none">
@@ -2454,7 +2464,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 </div>
 
                 {/* Horizontally Scrollable Infinite Marquee Brand Wordmark Strip + Right-Edge Full Logo Overlay */}
-                <div className="relative flex-1 min-w-0 flex items-center">
+                <div className="relative flex-1 min-w-0 h-full flex items-center">
                   {/* Subtle Left Fade Mask */}
                   {canScrollBrands && (
                     <div
@@ -2589,7 +2599,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                       const showFullLogo =
                         Boolean(fullLogoSrc) && !failedBrandLogos[fullLogoSrc!];
                       const fullScale = getBrandLogoScale(selectedBrand, 'full');
-                      const fullHeightPx = Math.min(30, Math.round(22 * fullScale));
+                      const fullHeightPx = Math.min(58, Math.round(54 * fullScale));
 
                       return (
                         <motion.div
@@ -2599,27 +2609,33 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                           animate={{ opacity: 1, x: 0 }}
                           exit={{ opacity: 0, x: 6 }}
                           transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                          className="pointer-events-none absolute right-0 inset-y-0 z-10 flex items-center bg-gradient-to-l from-[#0B0B0D] via-[#0B0B0D]/95 via-70% to-transparent pl-14 pr-1 select-none"
+                          className="pointer-events-none absolute right-0 inset-y-0 z-10 flex items-stretch select-none"
                         >
-                          {showFullLogo && fullLogoSrc ? (
-                            <img
-                              src={fullLogoSrc}
-                              alt={selectedBrand}
-                              draggable={false}
-                              style={{ height: `${fullHeightPx}px`, maxHeight: '30px' }}
-                              onError={() =>
-                                setFailedBrandLogos((prev) => ({
-                                  ...prev,
-                                  [fullLogoSrc]: true,
-                                }))
-                              }
-                              className="max-w-[168px] w-auto object-contain opacity-95 select-none"
-                            />
-                          ) : (
-                            <span className="text-xs font-semibold tracking-[0.12em] uppercase text-[#D4D4D8]">
-                              {selectedBrand}
-                            </span>
-                          )}
+                          <div
+                            aria-hidden="true"
+                            className="w-8 sm:w-14 md:w-16 bg-gradient-to-l from-[#0B0B0D] via-[#0B0B0D]/80 to-transparent shrink-0"
+                          />
+                          <div className="h-full py-[3px] pl-1.5 pr-1 sm:pl-2.5 sm:pr-1.5 bg-[#0B0B0D] flex items-center justify-end shrink-0">
+                            {showFullLogo && fullLogoSrc ? (
+                              <img
+                                src={fullLogoSrc}
+                                alt={selectedBrand}
+                                draggable={false}
+                                style={{ height: `${fullHeightPx}px` }}
+                                onError={() =>
+                                  setFailedBrandLogos((prev) => ({
+                                    ...prev,
+                                    [fullLogoSrc]: true,
+                                  }))
+                                }
+                                className="max-h-full w-auto max-w-[116px] sm:max-w-[200px] md:max-w-[240px] lg:max-w-[260px] object-contain object-right opacity-95 select-none"
+                              />
+                            ) : (
+                              <span className="text-xs sm:text-[13px] font-semibold tracking-[0.12em] uppercase text-[#D4D4D8] whitespace-nowrap max-w-[116px] sm:max-w-[200px] truncate">
+                                {selectedBrand}
+                              </span>
+                            )}
+                          </div>
                         </motion.div>
                       );
                     })()}
