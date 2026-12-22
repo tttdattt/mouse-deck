@@ -88,8 +88,6 @@ def make_backdrop() -> Image.Image:
     draw = ImageDraw.Draw(img)
     # Subtle top accent bar (#FF5500)
     draw.rectangle([0, 0, W, 4], fill=(255, 85, 0, 255))
-    # Very subtle inner border
-    draw.rectangle([28, 28, W - 29, H - 29], outline=(255, 255, 255, 18), width=1)
     return img
 
 
