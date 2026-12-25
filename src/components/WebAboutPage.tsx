@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback } from 'react';
 import { motion } from 'motion/react';
 import { Code2, Crosshair, Feather, LayoutGrid } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
@@ -20,37 +20,7 @@ export interface WebAboutPageProps {
 }
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
-const DEVELOPER_X_URL = 'https://x.com/3koN0u9a';
-const DEVELOPER_X_HANDLE = '@3koN0u9a';
-const DEVELOPER_DISCORD_ID = 'dr.3ko_';
 const GITHUB_REPO_URL = 'https://github.com/tttdattt/mouse-deck';
-
-async function copyTextToClipboard(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Fall back below
-  }
-
-  try {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    textarea.style.pointerEvents = 'none';
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
-}
 
 function renderValueIcon(id: string) {
   switch (id) {
@@ -81,23 +51,10 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
   offlineCount = null,
 }) => {
   const { lang, t } = useI18n();
-  const [copiedDiscord, setCopiedDiscord] = useState<boolean>(false);
-  const discordTimerRef = useRef<number | null>(null);
-  const mountedRef = useRef<boolean>(true);
 
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
   const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      if (discordTimerRef.current !== null) {
-        window.clearTimeout(discordTimerRef.current);
-      }
-    };
-  }, []);
 
   const handleContactLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -128,19 +85,6 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
     },
     [onOpenPrivacy]
   );
-
-  const handleCopyDiscord = useCallback(async () => {
-    const ok = await copyTextToClipboard(DEVELOPER_DISCORD_ID);
-    if (!ok || !mountedRef.current) return;
-    setCopiedDiscord(true);
-    if (discordTimerRef.current !== null) {
-      window.clearTimeout(discordTimerRef.current);
-    }
-    discordTimerRef.current = window.setTimeout(() => {
-      discordTimerRef.current = null;
-      if (mountedRef.current) setCopiedDiscord(false);
-    }, 2200);
-  }, []);
 
   return (
     <div
@@ -245,7 +189,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
           </div>
         </section>
 
-        {/* 4. リンク / Links */}
+        {/* 4. GitHub */}
         <section className="w-full border-t border-white/[0.08]">
           <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-12 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
             <div className="md:col-span-4">
@@ -258,64 +202,11 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
             </div>
 
             <div className="md:col-span-8 space-y-5">
-              <p className="text-sm text-[#A1A1AA] leading-relaxed">{t.webAbout.linksBody}</p>
+              <p className="text-sm sm:text-[15px] text-[#D4D4D8] leading-[1.85]">
+                {t.webAbout.linksBody}
+              </p>
 
-              <div className="border border-white/[0.08] bg-[#18181B]/60 divide-y divide-white/[0.08] text-xs">
-                {/* X (Twitter) */}
-                <a
-                  href={DEVELOPER_X_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-testid="about-link-x"
-                  className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-white/[0.03] transition-colors duration-150 group"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="font-medium text-[#A1A1AA] w-24 shrink-0">{t.webLanding.footerX}</span>
-                    <span className="font-semibold text-[#F4F4F6] group-hover:text-[#FF5500] transition-colors truncate">
-                      {DEVELOPER_X_HANDLE}
-                    </span>
-                  </div>
-                  <svg
-                    width="11"
-                    height="11"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                    aria-hidden="true"
-                    className="shrink-0 text-[#A1A1AA] group-hover:text-[#FF5500] transition-colors"
-                  >
-                    <path
-                      d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
-                      stroke="currentColor"
-                      strokeWidth="1.3"
-                      strokeLinecap="square"
-                    />
-                  </svg>
-                </a>
-
-                {/* Discord (with copy button) */}
-                <div className="px-5 py-4 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="font-medium text-[#A1A1AA] w-24 shrink-0">
-                      {t.webLanding.footerDiscord}
-                    </span>
-                    <span className="font-semibold text-[#F4F4F6] truncate">{DEVELOPER_DISCORD_ID}</span>
-                  </div>
-                  <button
-                    type="button"
-                    data-testid="about-copy-discord-btn"
-                    aria-label={t.webLanding.copyDiscordAria}
-                    onClick={() => void handleCopyDiscord()}
-                    className={`px-2.5 py-1 border text-xs font-medium transition-colors duration-150 active:scale-[0.96] cursor-pointer shrink-0 focus-visible:outline-none ${
-                      copiedDiscord
-                        ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
-                        : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
-                    }`}
-                  >
-                    {copiedDiscord ? t.webLanding.copiedBtn : t.webLanding.copyBtn}
-                  </button>
-                </div>
-
-                {/* GitHub */}
+              <div className="border border-white/[0.08] bg-[#18181B]/60 text-xs">
                 <a
                   href={GITHUB_REPO_URL}
                   target="_blank"

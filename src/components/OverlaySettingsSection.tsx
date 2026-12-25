@@ -619,15 +619,15 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
             <span
               className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
                 overlay.enabled
-                  ? 'border-[#FF5500] bg-[#FF5500]/15'
-                  : 'border-white/25 bg-transparent'
+                  ? 'border-[#FF5500] bg-[#FF5500]'
+                  : 'border-white/25 bg-white/[0.04]'
               }`}
             >
               <motion.span
                 initial={false}
                 animate={{
-                  x: overlay.enabled ? 20 : 3,
-                  backgroundColor: overlay.enabled ? '#FF5500' : '#8E8E96',
+                  x: overlay.enabled ? 21 : 2,
+                  backgroundColor: overlay.enabled ? '#FFFFFF' : '#71717A',
                 }}
                 transition={{ type: 'spring', stiffness: 520, damping: 35 }}
                 className="block absolute left-0 top-[2px] w-2.5 h-2.5"
@@ -979,15 +979,15 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                           <span
                             className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
                               autoArrangeEnabled
-                                ? 'border-[#FF5500] bg-[#FF5500]/15'
-                                : 'border-white/25 bg-transparent'
+                                ? 'border-[#FF5500] bg-[#FF5500]'
+                                : 'border-white/25 bg-white/[0.04]'
                             }`}
                           >
                             <motion.span
                               initial={false}
                               animate={{
-                                x: autoArrangeEnabled ? 20 : 3,
-                                backgroundColor: autoArrangeEnabled ? '#FF5500' : '#8E8E96',
+                                x: autoArrangeEnabled ? 21 : 2,
+                                backgroundColor: autoArrangeEnabled ? '#FFFFFF' : '#71717A',
                               }}
                               transition={{ type: 'spring', stiffness: 520, damping: 35 }}
                               className="block absolute left-0 top-[2px] w-2.5 h-2.5"
@@ -1247,15 +1247,15 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                             <span
                               className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
                                 showBackgroundEnabled
-                                  ? 'border-[#FF5500] bg-[#FF5500]/15'
-                                  : 'border-white/25 bg-transparent'
+                                  ? 'border-[#FF5500] bg-[#FF5500]'
+                                  : 'border-white/25 bg-white/[0.04]'
                               }`}
                             >
                               <motion.span
                                 initial={false}
                                 animate={{
-                                  x: showBackgroundEnabled ? 20 : 3,
-                                  backgroundColor: showBackgroundEnabled ? '#FF5500' : '#8E8E96',
+                                  x: showBackgroundEnabled ? 21 : 2,
+                                  backgroundColor: showBackgroundEnabled ? '#FFFFFF' : '#71717A',
                                 }}
                                 transition={{ type: 'spring', stiffness: 520, damping: 35 }}
                                 className="block absolute left-0 top-[2px] w-2.5 h-2.5"
@@ -1451,15 +1451,15 @@ export const OverlaySettingsSection: React.FC<OverlaySettingsSectionProps> = ({
                         <span
                           className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
                             overlay.showBorder
-                              ? 'border-[#FF5500] bg-[#FF5500]/15'
-                              : 'border-white/25 bg-transparent'
+                              ? 'border-[#FF5500] bg-[#FF5500]'
+                              : 'border-white/25 bg-white/[0.04]'
                           }`}
                         >
                           <motion.span
                             initial={false}
                             animate={{
-                              x: overlay.showBorder ? 20 : 3,
-                              backgroundColor: overlay.showBorder ? '#FF5500' : '#8E8E96',
+                              x: overlay.showBorder ? 21 : 2,
+                              backgroundColor: overlay.showBorder ? '#FFFFFF' : '#71717A',
                             }}
                             transition={{ type: 'spring', stiffness: 520, damping: 35 }}
                             className="block absolute left-0 top-[2px] w-2.5 h-2.5"

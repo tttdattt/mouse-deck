@@ -117,14 +117,14 @@ const SwitchControl: React.FC<SwitchControlProps> = ({
     </span>
     <span
       className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
-        checked ? 'border-[#FF5500] bg-[#FF5500]/15' : 'border-white/25 bg-transparent'
+        checked ? 'border-[#FF5500] bg-[#FF5500]' : 'border-white/25 bg-white/[0.04]'
       }`}
     >
       <motion.span
         initial={false}
         animate={{
-          x: checked ? 20 : 3,
-          backgroundColor: checked ? '#FF5500' : '#8E8E96',
+          x: checked ? 21 : 2,
+          backgroundColor: checked ? '#FFFFFF' : '#71717A',
         }}
         transition={{ type: 'spring', stiffness: 520, damping: 35 }}
         className="block absolute left-0 top-[2px] w-2.5 h-2.5"
@@ -1486,11 +1486,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         type="button"
                         data-testid="settings-copy-diagnostics-btn"
                         onClick={() => void handleCopyDiagnostics()}
-                        className={`min-w-[144px] px-3 py-2 border text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] shrink-0 cursor-pointer focus-visible:outline-none ${
-                          copiedDiagnostics
-                            ? 'border-[#22C55E]/50 bg-[#22C55E]/10 text-[#4ADE80]'
-                            : 'border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] text-[#F4F4F6]'
-                        }`}
+                        className="min-w-[144px] px-3 py-2 border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] text-[#F4F4F6] text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-[border-color,color,transform] duration-150 active:scale-[0.98] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
                       >
                         {copiedDiagnostics ? (
                           <svg
@@ -1499,12 +1495,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                             viewBox="0 0 14 14"
                             fill="none"
                             aria-hidden="true"
-                            className="shrink-0"
+                            className="shrink-0 text-[#22C55E]"
                           >
                             <path
                               d="M2.5 7.2L5.6 10.3L11.5 3.8"
                               stroke="currentColor"
-                              strokeWidth="1.5"
+                              strokeWidth="1.8"
                               strokeLinecap="square"
                             />
                           </svg>
@@ -1532,11 +1528,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                             />
                           </svg>
                         )}
-                        <span>
-                          {copiedDiagnostics
-                            ? t.settings.supportCopied
-                            : t.settings.supportCopyDiagnostics}
-                        </span>
+                        <span>{t.settings.supportCopyDiagnostics}</span>
                       </button>
                     </div>
 
@@ -1640,13 +1632,48 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                           data-testid="settings-copy-discord-btn"
                           aria-label={t.settings.supportCopyDiscordAria}
                           onClick={() => void handleCopyDiscord()}
-                          className={`px-2 py-0.5 border text-[11px] font-medium transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none ${
-                            copiedDiscord
-                              ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
-                              : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
-                          }`}
+                          className="inline-flex items-center justify-center p-1 text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                         >
-                          {copiedDiscord ? t.settings.supportCopied : t.settings.supportCopyBtn}
+                          {copiedDiscord ? (
+                            <svg
+                              width="13"
+                              height="13"
+                              viewBox="0 0 14 14"
+                              fill="none"
+                              aria-hidden="true"
+                              className="shrink-0 text-[#22C55E]"
+                            >
+                              <path
+                                d="M2.5 7.2L5.6 10.3L11.5 3.8"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinecap="square"
+                              />
+                            </svg>
+                          ) : (
+                            <svg
+                              width="13"
+                              height="13"
+                              viewBox="0 0 16 16"
+                              fill="none"
+                              aria-hidden="true"
+                              className="shrink-0"
+                            >
+                              <rect
+                                x="5.5"
+                                y="5.5"
+                                width="8"
+                                height="8"
+                                stroke="currentColor"
+                                strokeWidth="1.3"
+                              />
+                              <path
+                                d="M10.5 5.5V2.5H2.5V10.5H5.5"
+                                stroke="currentColor"
+                                strokeWidth="1.3"
+                              />
+                            </svg>
+                          )}
                         </button>
                       </div>
                     </div>

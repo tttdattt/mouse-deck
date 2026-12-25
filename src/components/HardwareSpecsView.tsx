@@ -1359,23 +1359,14 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                   type="button"
                   data-testid="device-specs-copy-link"
                   onClick={handleCopyShareUrl}
-                  className={`inline-flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
-                    copiedShareUrl
-                      ? 'text-[#22C55E]'
-                      : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
-                  }`}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                 >
                   {copiedShareUrl ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
-                      <span>{t.hardwareSpecs.linkCopied}</span>
-                    </>
+                    <Check className="w-3.5 h-3.5 shrink-0 text-[#22C55E]" strokeWidth={2.25} />
                   ) : (
-                    <>
-                      <Link2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                      <span>{t.hardwareSpecs.copyLink}</span>
-                    </>
+                    <Link2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                   )}
+                  <span>{t.hardwareSpecs.copyLink}</span>
                 </button>
               ) : (
                 <span />

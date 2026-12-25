@@ -809,17 +809,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       className="group flex items-center gap-2.5 py-1 text-xs tabular-nums cursor-pointer focus-visible:outline-none"
                     >
                       <span
-                        className={`block w-8 h-4 relative transition-colors duration-200 border shrink-0 ${
+                        className={`block w-9 h-4 relative transition-colors duration-200 border shrink-0 ${
                           effectiveXyIndependent
-                            ? 'border-[#FF5500] bg-[#FF5500]/15'
-                            : 'border-white/25 bg-transparent'
+                            ? 'border-[#FF5500] bg-[#FF5500]'
+                            : 'border-white/25 bg-white/[0.04]'
                         }`}
                       >
                         <span
                           className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                             effectiveXyIndependent
-                              ? 'translate-x-[16px] bg-[#FF5500]'
-                              : 'translate-x-[2px] bg-[#8E8E96]'
+                              ? 'translate-x-[21px] bg-white'
+                              : 'translate-x-[2px] bg-[#71717A]'
                           }`}
                         />
                       </span>

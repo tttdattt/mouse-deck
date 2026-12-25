@@ -928,49 +928,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   className="absolute right-0 top-full pt-2 z-40"
                 >
                   <div className="min-w-[192px] bg-[#16161A] border border-white/[0.1] py-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.5)]">
-                    <button
-                      type="button"
-                      role="menuitem"
-                      data-testid="collection-export-btn"
-                      disabled={allDevices.length === 0}
-                      onClick={() => {
-                        setToolsMenuOpen(false);
-                        setShowExportModal(true);
-                      }}
-                      className="group/item w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] enabled:hover:text-[#F4F4F6] enabled:focus-visible:text-[#F4F4F6] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"
-                    >
-                      <span className="relative inline-block pb-0.5">
-                        {t.collection.exportBtn}
-                        {allDevices.length > 0 && (
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out"
-                          />
-                        )}
-                      </span>
-                    </button>
-
-                    {onOpenSupportedDevices && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        data-testid="collection-menu-devices"
-                        onClick={() => {
-                          setToolsMenuOpen(false);
-                          onOpenSupportedDevices();
-                        }}
-                        className="group/item w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-[#F4F4F6] focus-visible:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"
-                      >
-                        <span className="relative inline-block pb-0.5">
-                          {t.webLanding.navDevices}
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out"
-                          />
-                        </span>
-                      </button>
-                    )}
-
                     {onOpenFinder && (
                       <button
                         type="button"
@@ -1012,6 +969,49 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                         </span>
                       </button>
                     )}
+
+                    {onOpenSupportedDevices && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        data-testid="collection-menu-devices"
+                        onClick={() => {
+                          setToolsMenuOpen(false);
+                          onOpenSupportedDevices();
+                        }}
+                        className="group/item w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-[#F4F4F6] focus-visible:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"
+                      >
+                        <span className="relative inline-block pb-0.5">
+                          {t.webLanding.navDevices}
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out"
+                          />
+                        </span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-testid="collection-export-btn"
+                      disabled={allDevices.length === 0}
+                      onClick={() => {
+                        setToolsMenuOpen(false);
+                        setShowExportModal(true);
+                      }}
+                      className="group/item w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] enabled:hover:text-[#F4F4F6] enabled:focus-visible:text-[#F4F4F6] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"
+                    >
+                      <span className="relative inline-block pb-0.5">
+                        {t.collection.exportBtn}
+                        {allDevices.length > 0 && (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out"
+                          />
+                        )}
+                      </span>
+                    </button>
                   </div>
                 </motion.div>
               )}
@@ -1034,13 +1034,13 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               data-testid="collection-announcements-btn"
               aria-label={t.announcements.bellAria(unreadAnnouncementCount)}
               onClick={onOpenAnnouncements}
-              className="relative inline-flex items-center justify-center w-8 h-8 border border-white/[0.14] hover:border-[#FF5500] text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.96] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+              className="relative inline-flex items-center justify-center p-1.5 text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.96] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              <Bell className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <Bell className="w-4 h-4" strokeWidth={1.75} />
               {unreadAnnouncementCount > 0 && (
                 <span
                   data-testid="collection-announcements-unread-dot"
-                  className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-1 bg-[#FF5500] text-[#111113] tabular-nums text-[10px] font-bold leading-[14px] text-center"
+                  className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-1 bg-[#FF5500] text-[#111113] tabular-nums text-[10px] font-bold leading-[14px] text-center"
                 >
                   {unreadAnnouncementCount > 9 ? '9+' : unreadAnnouncementCount}
                 </span>

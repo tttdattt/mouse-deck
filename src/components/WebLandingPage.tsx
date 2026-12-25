@@ -48,12 +48,12 @@ const VIDEO_SLIDE: Extract<LandingSlide, { type: 'video' }> = {
 };
 
 const IMAGE_SLIDES: readonly Exclude<LandingSlide, { type: 'video' }>[] = [
-  { id: 'collection', type: 'image', labelKey: 'collection' },
   { id: 'home', type: 'image', tabKey: 'Home' },
   { id: 'buttons', type: 'image', tabKey: 'Buttons' },
   { id: 'macros', type: 'image', tabKey: 'Macro' },
   { id: 'battery', type: 'image', tabKey: 'Battery' },
   { id: 'settings', type: 'image', tabKey: 'Settings' },
+  { id: 'collection', type: 'image', labelKey: 'collection' },
 ] as const;
 
 function getSlideSrc(language: Language, slide: LandingSlide): string {

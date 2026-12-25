@@ -1856,7 +1856,7 @@ export const translations: Record<Language, Translations> = {
       returnConfirmDialog: {
         kicker: 'コレクションへ戻る',
         title: 'コレクションに戻りますか？',
-        body: '現在のマウス監視（オーバーレイ・タスクバー表示・バッテリー通知）は一時停止されます。',
+        body: '現在接続中のマウス監視はそのまま維持されます。別のマウスを切り替えるか、デバイスを追加できます。',
         cancel: 'キャンセル',
         confirm: '戻る',
       },
@@ -2903,7 +2903,7 @@ export const translations: Record<Language, Translations> = {
       footerTerms: '利用規約',
       footerPrivacy: 'プライバシーポリシー',
       footerX: 'X (Twitter)',
-      footerDiscord: 'Discord',
+      footerDiscord: 'コミュニティ',
       footerGithub: 'GitHub',
       copyBtn: 'コピー',
       copiedBtn: 'コピーしました',
@@ -2993,7 +2993,7 @@ export const translations: Record<Language, Translations> = {
       sortWeightDesc: '重い順',
       sortNameAsc: '名前順 (A–Z)',
       shuffleRecommendedAria: 'おすすめをシャッフルし直す',
-      finderLink: 'ファインダーで自分に合ったモデルを探す',
+      finderLink: '自分に合ったモデルを探す',
       footerRequestHint: 'お探しのマウスがない場合は →',
     },
     mouseFinder: {
@@ -3410,8 +3410,9 @@ export const translations: Record<Language, Translations> = {
           body: 'コードは GitHub で公開しており、匿名バッテリー計測も個人情報は含めず設定からいつでもオフにできます。実寸キャリブレーション等の設定も端末内のみに保存されます。',
         },
       ],
-      linksHeading: 'リンク',
-      linksBody: '不具合の報告や対応マウスの要望などがあれば、お気軽にご連絡ください。',
+      linksHeading: 'GitHub',
+      linksBody:
+        'MOUSE DECK のソースコードは GitHub で公開しています。オープンソースとして、誰でもコードの閲覧や確認ができます。',
     },
     webTerms: {
       kicker: 'TERMS OF USE',
@@ -3831,7 +3832,7 @@ export const translations: Record<Language, Translations> = {
       returnConfirmDialog: {
         kicker: 'Return to Collection',
         title: 'Return to Collection?',
-        body: 'Active mouse monitoring (overlay, taskbar widget, and battery notifications) will be paused.',
+        body: 'Monitoring for the active mouse will stay running. You can switch to another mouse or add a new device.',
         cancel: 'Cancel',
         confirm: 'Return',
       },
@@ -4878,7 +4879,7 @@ export const translations: Record<Language, Translations> = {
       footerTerms: 'Terms of Use',
       footerPrivacy: 'Privacy Policy',
       footerX: 'X (Twitter)',
-      footerDiscord: 'Discord',
+      footerDiscord: 'Community',
       footerGithub: 'GitHub',
       copyBtn: 'Copy',
       copiedBtn: 'Copied',
@@ -4967,7 +4968,7 @@ export const translations: Record<Language, Translations> = {
       sortWeightDesc: 'Heaviest first',
       sortNameAsc: 'Name (A–Z)',
       shuffleRecommendedAria: 'Reshuffle recommendations',
-      finderLink: 'Find the right mouse with MOUSE FINDER',
+      finderLink: 'Find the right mouse for you',
       footerRequestHint: 'Missing a mouse? →',
     },
     mouseFinder: {
@@ -5384,8 +5385,9 @@ export const translations: Record<Language, Translations> = {
           body: 'Source code is open on GitHub, anonymous telemetry never includes personal data and can be turned off anytime in Settings, and web calibration stays local in your browser.',
         },
       ],
-      linksHeading: 'Links',
-      linksBody: 'Bug reports, feedback, and mouse support requests are always welcome.',
+      linksHeading: 'GitHub',
+      linksBody:
+        'The MOUSE DECK source code is publicly available on GitHub. As an open-source project, anyone can inspect and review the code.',
     },
     webTerms: {
       kicker: 'TERMS OF USE',

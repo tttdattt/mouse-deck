@@ -137,14 +137,6 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
     testId: string;
   }> = [
     {
-      id: 'devices',
-      label: t.webLanding.navDevices,
-      href: devicesHref,
-      active: activePage === 'devices',
-      onClick: interceptClick(onOpenDevices),
-      testId: 'web-header-nav-devices',
-    },
-    {
       id: 'finder',
       label: lang === 'ja' ? 'マウスを探す' : 'Find a Mouse',
       href: finderHref,
@@ -159,6 +151,14 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
       active: activePage === 'compare',
       onClick: interceptClick(onOpenCompare),
       testId: 'web-header-nav-compare',
+    },
+    {
+      id: 'devices',
+      label: t.webLanding.navDevices,
+      href: devicesHref,
+      active: activePage === 'devices',
+      onClick: interceptClick(onOpenDevices),
+      testId: 'web-header-nav-devices',
     },
   ];
 
@@ -252,10 +252,8 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
                               {item.label}
                               <span
                                 aria-hidden="true"
-                                className={`pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left transition-transform duration-200 ease-out ${
-                                  item.active
-                                    ? 'bg-[#FF5500] scale-x-100'
-                                    : 'bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100'
+                                className={`pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out ${
+                                  item.active ? 'bg-[#FF5500]' : 'bg-[#F4F4F6]/80'
                                 }`}
                               />
                             </span>

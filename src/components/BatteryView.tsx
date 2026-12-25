@@ -652,15 +652,15 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
                 <span
                   className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
                     settings.lowBatteryNotify
-                      ? 'border-[#FF5500] bg-[#FF5500]/15'
-                      : 'border-white/25 bg-transparent'
+                      ? 'border-[#FF5500] bg-[#FF5500]'
+                      : 'border-white/25 bg-white/[0.04]'
                   }`}
                 >
                   <motion.span
                     initial={false}
                     animate={{
-                      x: settings.lowBatteryNotify ? 20 : 3,
-                      backgroundColor: settings.lowBatteryNotify ? '#FF5500' : '#8E8E96',
+                      x: settings.lowBatteryNotify ? 21 : 2,
+                      backgroundColor: settings.lowBatteryNotify ? '#FFFFFF' : '#71717A',
                     }}
                     transition={{ type: 'spring', stiffness: 520, damping: 35 }}
                     className="block absolute left-0 top-[2px] w-2.5 h-2.5"
@@ -736,15 +736,15 @@ export const BatteryView: React.FC<BatteryViewProps> = ({
               <span
                 className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
                   settings.fullBatteryNotify
-                    ? 'border-[#FF5500] bg-[#FF5500]/15'
-                    : 'border-white/25 bg-transparent'
+                    ? 'border-[#FF5500] bg-[#FF5500]'
+                    : 'border-white/25 bg-white/[0.04]'
                 }`}
               >
                 <motion.span
                   initial={false}
                   animate={{
-                    x: settings.fullBatteryNotify ? 20 : 3,
-                    backgroundColor: settings.fullBatteryNotify ? '#FF5500' : '#8E8E96',
+                    x: settings.fullBatteryNotify ? 21 : 2,
+                    backgroundColor: settings.fullBatteryNotify ? '#FFFFFF' : '#71717A',
                   }}
                   transition={{ type: 'spring', stiffness: 520, damping: 35 }}
                   className="block absolute left-0 top-[2px] w-2.5 h-2.5"

@@ -9,7 +9,6 @@ import {
   Search,
   Shuffle,
   SlidersHorizontal,
-  Smartphone,
   X,
 } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
@@ -98,27 +97,14 @@ const SLOT_TINT_PRESETS: Array<{ hex: string; nameJa: string; nameEn: string }> 
 ];
 
 const RESOLUTION_PRESETS: Array<{ label: string; w: number; h: number }> = [
-  { label: 'FHD (1920 × 1080)', w: 1920, h: 1080 },
-  { label: 'WQHD (2560 × 1440)', w: 2560, h: 1440 },
-  { label: '4K (3840 × 2160)', w: 3840, h: 2160 },
-  { label: 'WQXGA (2560 × 1600)', w: 2560, h: 1600 },
-  { label: 'UWQHD (3440 × 1440)', w: 3440, h: 1440 },
+  { label: '1920×1080', w: 1920, h: 1080 },
+  { label: '2560×1440', w: 2560, h: 1440 },
+  { label: '3840×2160', w: 3840, h: 2160 },
+  { label: '2560×1600', w: 2560, h: 1600 },
+  { label: '3440×1440', w: 3440, h: 1440 },
 ];
 
 const INCH_PRESETS: number[] = [13.3, 14, 15.6, 16, 24, 24.5, 27, 32, 34];
-
-const IPHONE_CALIBRATION_MODELS: Array<{
-  id: string;
-  label: string;
-  widthMm: number;
-  heightMm: number;
-}> = [
-  { id: 'iphone16', label: 'iPhone 16 / 15', widthMm: 71.6, heightMm: 147.6 },
-  { id: 'iphone16pro', label: 'iPhone 16 Pro', widthMm: 71.5, heightMm: 149.6 },
-  { id: 'iphone16promax', label: 'iPhone 16 Pro Max', widthMm: 77.6, heightMm: 163.0 },
-  { id: 'iphone15pro', label: 'iPhone 15 Pro', widthMm: 70.6, heightMm: 146.6 },
-  { id: 'iphonese3', label: 'iPhone SE (2nd/3rd)', widthMm: 67.3, heightMm: 138.4 },
-];
 
 // Recognizable mainstream flagship mouse patterns for quick-add candidates
 const FLAGSHIP_QUICK_PATTERNS: RegExp[] = [
@@ -188,6 +174,22 @@ function saveCalibration(cal: TrueScaleCalibration): void {
   } catch {
     // ignore storage quota errors
   }
+}
+
+function clearSavedCalibration(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(TRUE_SCALE_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function parseDecimalInput(raw: string): number | null {
+  const normalized = raw.trim().replace(',', '.');
+  if (!normalized) return null;
+  const num = Number(normalized);
+  return Number.isFinite(num) ? num : null;
 }
 
 function parseModelsFromUrlSearch(search: string): string[] {
@@ -458,16 +460,11 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
   const [pickerBrand, setPickerBrand] = useState<string>('ALL');
   const pickerInputRef = useRef<HTMLInputElement | null>(null);
 
-  // 1:1 True-Size Calibration State
+  // 1:1 True-Size Display Calibration State
   const [calibration, setCalibration] = useState<TrueScaleCalibration | null>(() =>
     loadSavedCalibration()
   );
   const [isCalModalOpen, setIsCalModalOpen] = useState<boolean>(false);
-  const [calTab, setCalTab] = useState<'auto' | 'manual'>('auto');
-  const [manualSubMode, setManualSubMode] = useState<'iphone' | 'mouse'>('iphone');
-  const [selectedIphoneId, setSelectedIphoneId] = useState<string>('iphone16');
-  const [manualMouseId, setManualMouseId] = useState<string>('');
-  const [manualMouseQuery, setManualMouseQuery] = useState<string>('');
 
   const detectedDpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
   const detectedResW =
@@ -475,13 +472,14 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
   const detectedResH =
     typeof window !== 'undefined' ? Math.round(window.screen.height * detectedDpr) : 1440;
 
-  const [draftResW, setDraftResW] = useState<number>(() => calibration?.resolutionW ?? detectedResW);
-  const [draftResH, setDraftResH] = useState<number>(() => calibration?.resolutionH ?? detectedResH);
-  const [draftInches, setDraftInches] = useState<number>(() => calibration?.diagonalInches ?? 27);
-  const [draftManualPxPerMm, setDraftManualPxPerMm] = useState<number>(
-    () =>
-      calibration?.cssPxPerMm ??
-      computeCssPxPerMm(detectedResW, detectedResH, 27, detectedDpr)
+  const [draftResWInput, setDraftResWInput] = useState<string>(() =>
+    String(calibration?.resolutionW ?? detectedResW)
+  );
+  const [draftResHInput, setDraftResHInput] = useState<string>(() =>
+    String(calibration?.resolutionH ?? detectedResH)
+  );
+  const [draftInchesInput, setDraftInchesInput] = useState<string>(() =>
+    String(calibration?.diagonalInches ?? 27)
   );
 
   // Fetch web catalog or app presets
@@ -807,58 +805,60 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
     };
   }, [handleReorderSlot]);
 
-  const autoComputedPxPerMm = useMemo(
-    () => computeCssPxPerMm(draftResW, draftResH, draftInches, detectedDpr),
-    [draftResW, draftResH, draftInches, detectedDpr]
+  const parsedDraftResW = parseDecimalInput(draftResWInput);
+  const parsedDraftResH = parseDecimalInput(draftResHInput);
+  const parsedDraftInches = parseDecimalInput(draftInchesInput);
+
+  const commitDisplaySettings = useCallback(
+    (nextWStr: string, nextHStr: string, nextInchesStr: string) => {
+      const w = parseDecimalInput(nextWStr);
+      const h = parseDecimalInput(nextHStr);
+      const inches = parseDecimalInput(nextInchesStr);
+      if (
+        w === null ||
+        h === null ||
+        inches === null ||
+        w < 640 ||
+        w > 7680 ||
+        h < 480 ||
+        h > 4320 ||
+        inches < 10 ||
+        inches > 65
+      ) {
+        return;
+      }
+      const roundedW = Math.round(w);
+      const roundedH = Math.round(h);
+      const next: TrueScaleCalibration = {
+        cssPxPerMm: computeCssPxPerMm(roundedW, roundedH, inches, detectedDpr),
+        mode: 'auto',
+        resolutionW: roundedW,
+        resolutionH: roundedH,
+        diagonalInches: inches,
+        dpr: detectedDpr,
+        referenceLabel: `${inches}" · ${roundedW}×${roundedH}`,
+        updatedAt: Date.now(),
+      };
+      setCalibration(next);
+      saveCalibration(next);
+    },
+    [detectedDpr]
   );
 
-  const handleApplyAutoCalibration = useCallback(() => {
-    const next: TrueScaleCalibration = {
-      cssPxPerMm: autoComputedPxPerMm,
-      mode: 'auto',
-      resolutionW: draftResW,
-      resolutionH: draftResH,
-      diagonalInches: draftInches,
-      dpr: detectedDpr,
-      referenceLabel: `${draftInches}" · ${draftResW}×${draftResH}`,
-      updatedAt: Date.now(),
-    };
-    setCalibration(next);
-    setDraftManualPxPerMm(next.cssPxPerMm);
-    saveCalibration(next);
-    setIsCalModalOpen(false);
-  }, [autoComputedPxPerMm, draftResW, draftResH, draftInches, detectedDpr]);
+  const handleOpenCalModal = useCallback(() => {
+    setDraftResWInput(String(calibration?.resolutionW ?? detectedResW));
+    setDraftResHInput(String(calibration?.resolutionH ?? detectedResH));
+    setDraftInchesInput(String(calibration?.diagonalInches ?? 27));
+    setIsCalModalOpen(true);
+  }, [calibration, detectedResW, detectedResH]);
 
-  const handleApplyManualCalibration = useCallback(() => {
-    const label =
-      manualSubMode === 'iphone'
-        ? IPHONE_CALIBRATION_MODELS.find((m) => m.id === selectedIphoneId)?.label ?? 'iPhone'
-        : devicesById.get(manualMouseId)?.displayName ?? (lang === 'ja' ? '手持ちマウス' : 'My Mouse');
-    const next: TrueScaleCalibration = {
-      cssPxPerMm: draftManualPxPerMm,
-      mode: manualSubMode === 'iphone' ? 'manual_iphone' : 'manual_mouse',
-      resolutionW: draftResW,
-      resolutionH: draftResH,
-      diagonalInches: draftInches,
-      dpr: detectedDpr,
-      referenceLabel: label,
-      updatedAt: Date.now(),
-    };
-    setCalibration(next);
-    saveCalibration(next);
-    setIsCalModalOpen(false);
-  }, [
-    manualSubMode,
-    selectedIphoneId,
-    manualMouseId,
-    devicesById,
-    lang,
-    draftManualPxPerMm,
-    draftResW,
-    draftResH,
-    draftInches,
-    detectedDpr,
-  ]);
+  const handleResetCalibration = useCallback(() => {
+    clearSavedCalibration();
+    setCalibration(null);
+    setDraftResWInput(String(detectedResW));
+    setDraftResHInput(String(detectedResH));
+    setDraftInchesInput('27');
+  }, [detectedResW, detectedResH]);
 
   // Modal keyboard escape
   useEffect(() => {
@@ -903,27 +903,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
       .slice(0, 80);
   }, [devices, pickerBrand, pickerQuery]);
 
-  const manualMouseCandidates = useMemo(() => {
-    const q = manualMouseQuery.trim().toLowerCase();
-    const withDims = devices.filter((d) => Boolean(d.imageUrl) && Boolean(d.dimensionsMm?.length));
-    if (!q) return withDims.slice(0, 24);
-    return withDims
-      .filter(
-        (d) =>
-          d.displayName.toLowerCase().includes(q) || d.brand.toLowerCase().includes(q)
-      )
-      .slice(0, 24);
-  }, [devices, manualMouseQuery]);
 
-  const activeManualMouse = useMemo(() => {
-    if (manualMouseId && devicesById.has(manualMouseId)) {
-      return devicesById.get(manualMouseId) ?? null;
-    }
-    if (slots.length > 0) {
-      return devicesById.get(slots[0].deviceId) ?? null;
-    }
-    return quickCandidates[0] ?? devices[0] ?? null;
-  }, [manualMouseId, devicesById, slots, quickCandidates, devices]);
 
   // Resolved slots with device objects
   const resolvedSlots = useMemo(
@@ -950,7 +930,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
   const baselineDevice = resolvedSlots[0]?.device ?? null;
   const effectiveCssPxPerMm =
     calibration?.cssPxPerMm ??
-    computeCssPxPerMm(detectedResW, detectedResH, draftInches, detectedDpr);
+    computeCssPxPerMm(detectedResW, detectedResH, 27, detectedDpr);
   const trueScaleCanvasPx = Math.round(CANVAS_MM * effectiveCssPxPerMm);
   const stageWidthPx = Math.round(STAGE_WIDTH_MM * effectiveCssPxPerMm);
   const stageHeightPx = Math.round(STAGE_HEIGHT_MM * effectiveCssPxPerMm);
@@ -1211,10 +1191,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
             <button
               type="button"
               data-testid="compare-open-calibration-btn"
-              onClick={() => {
-                setCalTab('auto');
-                setIsCalModalOpen(true);
-              }}
+              onClick={handleOpenCalModal}
               className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors whitespace-nowrap cursor-pointer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
@@ -2117,7 +2094,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
         )}
       </AnimatePresence>
 
-      {/* 1:1 True-Size Calibration Wizard Modal */}
+      {/* Display Settings Modal */}
       <AnimatePresence>
         {isCalModalOpen && (
           <motion.div
@@ -2138,331 +2115,153 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
               exit={{ opacity: 0, y: 8, scale: 0.98 }}
               transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl max-h-[90vh] bg-[#141417] border border-white/[0.12] flex flex-col overflow-hidden"
+              className="w-full max-w-md bg-[#141417] border border-white/[0.12] flex flex-col overflow-hidden"
             >
               <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-base font-semibold text-[#F4F4F6]">
-                    {lang === 'ja' ? '画面設定' : 'Display Settings'}
-                  </h2>
-                  <p className="mt-0.5 text-xs text-[#8E8E96]">
-                    {lang === 'ja'
-                      ? 'モニター解像度とインチ数から実寸倍率を計算して保存します。'
-                      : 'Calculates and saves display scale from your resolution, diagonal inches, and OS scaling.'}
-                  </p>
-                </div>
+                <h2 className="text-sm font-semibold text-[#F4F4F6]">
+                  {lang === 'ja' ? '画面設定' : 'Display Settings'}
+                </h2>
                 <button
                   type="button"
                   onClick={() => setIsCalModalOpen(false)}
-                  className="p-1 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"
+                  aria-label={lang === 'ja' ? '閉じる' : 'Close'}
+                  className="p-1 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Primary Auto vs Quiet Secondary Manual Tab */}
-              <div className="px-6 pt-4 flex items-center justify-between gap-4 border-b border-white/[0.08]">
-                <div className="flex items-center gap-5">
-                  <button
-                    type="button"
-                    data-testid="calibration-tab-auto"
-                    onClick={() => setCalTab('auto')}
-                    className={`pb-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
-                      calTab === 'auto'
-                        ? 'border-[#FF5500] text-[#F4F4F6]'
-                        : 'border-transparent text-[#8E8E96] hover:text-[#D4D4D8]'
-                    }`}
-                  >
-                    {lang === 'ja' ? '解像度・インチから自動計算（推奨）' : 'Auto from Resolution & Size'}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="calibration-tab-manual"
-                    onClick={() => setCalTab('manual')}
-                    className={`pb-3 text-xs font-medium border-b-2 transition-colors cursor-pointer ${
-                      calTab === 'manual'
-                        ? 'border-[#FF5500] text-[#F4F4F6]'
-                        : 'border-transparent text-[#71717A] hover:text-[#A1A1AA]'
-                    }`}
-                  >
-                    {lang === 'ja' ? '実物を当てて手動調整' : 'Manual visual fine-tune'}
-                  </button>
+              <div className="px-6 py-6 space-y-6">
+                {/* Resolution */}
+                <div className="space-y-2.5">
+                  <label className="block text-xs font-medium text-[#D4D4D8]">
+                    {lang === 'ja' ? '解像度' : 'Resolution'}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={draftResWInput}
+                      onChange={(e) => {
+                        const cleaned = e.target.value.replace(/[^0-9]/g, '');
+                        setDraftResWInput(cleaned);
+                        commitDisplaySettings(cleaned, draftResHInput, draftInchesInput);
+                      }}
+                      aria-label={lang === 'ja' ? '横解像度' : 'Width px'}
+                      className="w-24 px-3 py-2 bg-[#0F0F12] border border-white/[0.1] text-sm tabular-nums text-[#F4F4F6] focus:border-[#FF5500] focus:outline-none"
+                    />
+                    <span className="text-xs text-[#71717A]">×</span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={draftResHInput}
+                      onChange={(e) => {
+                        const cleaned = e.target.value.replace(/[^0-9]/g, '');
+                        setDraftResHInput(cleaned);
+                        commitDisplaySettings(draftResWInput, cleaned, draftInchesInput);
+                      }}
+                      aria-label={lang === 'ja' ? '縦解像度' : 'Height px'}
+                      className="w-24 px-3 py-2 bg-[#0F0F12] border border-white/[0.1] text-sm tabular-nums text-[#F4F4F6] focus:border-[#FF5500] focus:outline-none"
+                    />
+                    <span className="text-[11px] text-[#71717A] tabular-nums ml-1">px</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 pt-0.5">
+                    {RESOLUTION_PRESETS.map((res) => {
+                      const active =
+                        parsedDraftResW === res.w && parsedDraftResH === res.h;
+                      return (
+                        <button
+                          key={res.label}
+                          type="button"
+                          onClick={() => {
+                            const nextW = String(res.w);
+                            const nextH = String(res.h);
+                            setDraftResWInput(nextW);
+                            setDraftResHInput(nextH);
+                            commitDisplaySettings(nextW, nextH, draftInchesInput);
+                          }}
+                          className={`text-[11px] tabular-nums transition-colors cursor-pointer ${
+                            active
+                              ? 'text-[#FF5500] font-semibold'
+                              : 'text-[#71717A] hover:text-[#E4E4E7]'
+                          }`}
+                        >
+                          {res.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Inches */}
+                <div className="space-y-2.5">
+                  <label className="block text-xs font-medium text-[#D4D4D8]">
+                    {lang === 'ja' ? 'インチ' : 'Inches'}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      data-testid="calibration-inches-input"
+                      value={draftInchesInput}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        if (/^[0-9]*\.?[0-9]*$/.test(raw)) {
+                          setDraftInchesInput(raw);
+                          commitDisplaySettings(draftResWInput, draftResHInput, raw);
+                        }
+                      }}
+                      aria-label={lang === 'ja' ? 'インチ' : 'Inches'}
+                      className="w-24 px-3 py-2 bg-[#0F0F12] border border-white/[0.1] text-sm tabular-nums text-[#F4F4F6] focus:border-[#FF5500] focus:outline-none"
+                    />
+                    <span className="text-xs text-[#71717A]">
+                      {lang === 'ja' ? 'インチ' : 'in'}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 pt-0.5">
+                    {INCH_PRESETS.map((inch) => {
+                      const active =
+                        parsedDraftInches !== null &&
+                        Math.abs(parsedDraftInches - inch) < 0.001;
+                      return (
+                        <button
+                          key={inch}
+                          type="button"
+                          onClick={() => {
+                            const nextInches = String(inch);
+                            setDraftInchesInput(nextInches);
+                            commitDisplaySettings(draftResWInput, draftResHInput, nextInches);
+                          }}
+                          className={`text-[11px] tabular-nums transition-colors cursor-pointer ${
+                            active
+                              ? 'text-[#FF5500] font-semibold'
+                              : 'text-[#71717A] hover:text-[#E4E4E7]'
+                          }`}
+                        >
+                          {inch}&quot;
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-                {calTab === 'auto' ? (
-                  <>
-                    {/* Resolution Presets + Custom */}
-                    <div className="space-y-2">
-                      <label className="block text-xs font-medium text-[#D4D4D8]">
-                        {lang === 'ja' ? 'モニター解像度 (物理解像度)' : 'Monitor Resolution (Physical)'}
-                      </label>
-                      <div className="flex flex-wrap gap-1.5">
-                        {RESOLUTION_PRESETS.map((res) => {
-                          const active = draftResW === res.w && draftResH === res.h;
-                          return (
-                            <button
-                              key={res.label}
-                              type="button"
-                              onClick={() => {
-                                setDraftResW(res.w);
-                                setDraftResH(res.h);
-                              }}
-                              className={`px-2.5 py-1.5 text-xs tabular-nums border transition-colors cursor-pointer ${
-                                active
-                                  ? 'border-[#FF5500] bg-[#FF5500]/15 text-[#F4F4F6] font-medium'
-                                  : 'border-white/[0.08] bg-[#1A1A1F] text-[#A1A1AA] hover:text-[#F4F4F6]'
-                              }`}
-                            >
-                              {res.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <div className="flex items-center gap-2 pt-1">
-                        <input
-                          type="number"
-                          min={640}
-                          max={7680}
-                          value={draftResW}
-                          onChange={(e) => setDraftResW(Math.max(640, Number(e.target.value) || 1920))}
-                          aria-label="Width px"
-                          className="w-24 px-2.5 py-1.5 bg-[#0F0F12] border border-white/[0.1] text-xs tabular-nums text-[#F4F4F6] focus:border-[#FF5500] focus:outline-none"
-                        />
-                        <span className="text-xs text-[#71717A]">×</span>
-                        <input
-                          type="number"
-                          min={480}
-                          max={4320}
-                          value={draftResH}
-                          onChange={(e) => setDraftResH(Math.max(480, Number(e.target.value) || 1080))}
-                          aria-label="Height px"
-                          className="w-24 px-2.5 py-1.5 bg-[#0F0F12] border border-white/[0.1] text-xs tabular-nums text-[#F4F4F6] focus:border-[#FF5500] focus:outline-none"
-                        />
-                        <span className="text-[11px] text-[#71717A] tabular-nums">
-                          (DPR: {Number(detectedDpr.toFixed(2))}x)
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Diagonal Inches Presets + Custom */}
-                    <div className="space-y-2">
-                      <label className="block text-xs font-medium text-[#D4D4D8]">
-                        {lang === 'ja' ? '画面サイズ（対角インチ）' : 'Display Size (Diagonal Inches)'}
-                      </label>
-                      <div className="flex flex-wrap gap-1.5">
-                        {INCH_PRESETS.map((inch) => {
-                          const active = Math.abs(draftInches - inch) < 0.05;
-                          return (
-                            <button
-                              key={inch}
-                              type="button"
-                              onClick={() => setDraftInches(inch)}
-                              className={`px-2.5 py-1.5 text-xs tabular-nums border transition-colors cursor-pointer ${
-                                active
-                                  ? 'border-[#FF5500] bg-[#FF5500]/15 text-[#F4F4F6] font-medium'
-                                  : 'border-white/[0.08] bg-[#1A1A1F] text-[#A1A1AA] hover:text-[#F4F4F6]'
-                              }`}
-                            >
-                              {inch}&quot;
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <div className="flex items-center gap-2 pt-1">
-                        <input
-                          type="number"
-                          min={10}
-                          max={65}
-                          step={0.1}
-                          value={draftInches}
-                          onChange={(e) =>
-                            setDraftInches(Math.max(10, Math.min(65, Number(e.target.value) || 27)))
-                          }
-                          aria-label="Diagonal inches"
-                          className="w-24 px-2.5 py-1.5 bg-[#0F0F12] border border-white/[0.1] text-xs tabular-nums text-[#F4F4F6] focus:border-[#FF5500] focus:outline-none"
-                        />
-                        <span className="text-xs text-[#8E8E96]">
-                          {lang === 'ja' ? 'インチ' : 'inches'}
-                        </span>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  /* Quiet Secondary Manual Calibration: iPhone or Current Mouse */
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setManualSubMode('iphone')}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border transition-colors cursor-pointer ${
-                          manualSubMode === 'iphone'
-                            ? 'border-[#FF5500] bg-[#FF5500]/15 text-[#F4F4F6] font-medium'
-                            : 'border-white/[0.08] text-[#A1A1AA] hover:text-[#F4F4F6]'
-                        }`}
-                      >
-                        <Smartphone className="w-3.5 h-3.5" />
-                        <span>{lang === 'ja' ? 'iPhone を当てて合わせる' : 'Match with iPhone'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setManualSubMode('mouse')}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border transition-colors cursor-pointer ${
-                          manualSubMode === 'mouse'
-                            ? 'border-[#FF5500] bg-[#FF5500]/15 text-[#F4F4F6] font-medium'
-                            : 'border-white/[0.08] text-[#A1A1AA] hover:text-[#F4F4F6]'
-                        }`}
-                      >
-                        <SlidersHorizontal className="w-3.5 h-3.5" />
-                        <span>{lang === 'ja' ? '手持ちマウスで合わせる' : 'Match with your mouse'}</span>
-                      </button>
-                    </div>
-
-                    {manualSubMode === 'iphone' ? (
-                      <div className="space-y-3">
-                        <div className="flex flex-wrap gap-1.5">
-                          {IPHONE_CALIBRATION_MODELS.map((m) => (
-                            <button
-                              key={m.id}
-                              type="button"
-                              onClick={() => setSelectedIphoneId(m.id)}
-                              className={`px-2.5 py-1 text-[11px] border transition-colors cursor-pointer ${
-                                selectedIphoneId === m.id
-                                  ? 'border-[#FF5500] text-[#FF5500] bg-[#FF5500]/10 font-medium'
-                                  : 'border-white/[0.08] text-[#A1A1AA] hover:text-[#F4F4F6]'
-                              }`}
-                            >
-                              {m.label}
-                            </button>
-                          ))}
-                        </div>
-
-                        {(() => {
-                          const phone =
-                            IPHONE_CALIBRATION_MODELS.find((m) => m.id === selectedIphoneId) ??
-                            IPHONE_CALIBRATION_MODELS[0];
-                          return (
-                            <div className="p-4 bg-[#0B0B0D] border border-white/[0.06] overflow-auto flex justify-center">
-                              <div
-                                className="border-2 border-[#FF5500] rounded-[18px] flex flex-col items-center justify-center text-center shrink-0 transition-[width,height] duration-75"
-                                style={{
-                                  width: `${Math.round(phone.widthMm * draftManualPxPerMm)}px`,
-                                  height: `${Math.round(phone.heightMm * draftManualPxPerMm)}px`,
-                                }}
-                              >
-                                <span className="text-xs font-semibold text-[#F4F4F6]">
-                                  {phone.label}
-                                </span>
-                                <span className="mt-1 text-[11px] text-[#8E8E96] tabular-nums">
-                                  {phone.widthMm} × {phone.heightMm} mm
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        })()}
-                      </div>
-                    ) : (
-                      <div className="space-y-3">
-                        <input
-                          type="text"
-                          value={manualMouseQuery}
-                          onChange={(e) => setManualMouseQuery(e.target.value)}
-                          placeholder={
-                            lang === 'ja'
-                              ? '手持ちのマウスを検索...'
-                              : 'Search your current mouse...'
-                          }
-                          className="w-full px-3 py-1.5 bg-[#0F0F12] border border-white/[0.1] text-xs text-[#F4F4F6] placeholder:text-[#71717A] focus:border-[#FF5500] focus:outline-none"
-                        />
-                        <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
-                          {manualMouseCandidates.map((d) => (
-                            <button
-                              key={d.id}
-                              type="button"
-                              onClick={() => setManualMouseId(d.id)}
-                              className={`px-2 py-1 text-[11px] border transition-colors cursor-pointer ${
-                                activeManualMouse?.id === d.id
-                                  ? 'border-[#FF5500] text-[#FF5500] bg-[#FF5500]/10 font-medium'
-                                  : 'border-white/[0.08] text-[#A1A1AA] hover:text-[#F4F4F6]'
-                              }`}
-                            >
-                              {d.displayName}
-                            </button>
-                          ))}
-                        </div>
-
-                        {activeManualMouse && (
-                          <div className="p-4 bg-[#0B0B0D] border border-white/[0.06] overflow-auto flex justify-center">
-                            <div
-                              className="relative flex items-center justify-center shrink-0"
-                              style={{
-                                width: `${Math.round(CANVAS_MM * draftManualPxPerMm)}px`,
-                                height: `${Math.round(CANVAS_MM * draftManualPxPerMm)}px`,
-                              }}
-                            >
-                              {activeManualMouse.imageUrl ? (
-                                <img
-                                  src={activeManualMouse.imageUrl}
-                                  alt={activeManualMouse.displayName}
-                                  referrerPolicy="no-referrer"
-                                  draggable={false}
-                                  className="w-full h-full object-contain"
-                                />
-                              ) : (
-                                <TopDownMouseSilhouette online={true} size="normal" />
-                              )}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Fine Calibration Slider */}
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-[#A1A1AA]">
-                          {lang === 'ja'
-                            ? '画面に実物を当てて枠と一致するよう調整'
-                            : 'Hold device to screen and slide until edges match'}
-                        </span>
-                        <span className="tabular-nums font-medium text-[#F4F4F6]">
-                          {draftManualPxPerMm.toFixed(2)} px/mm
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min={1.8}
-                        max={8.0}
-                        step={0.02}
-                        value={draftManualPxPerMm}
-                        onChange={(e) => setDraftManualPxPerMm(Number(e.target.value))}
-                        className="w-full accent-[#FF5500] cursor-pointer"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="px-6 py-4 border-t border-white/[0.08] bg-[#111113] flex items-center justify-end gap-3">
+              <div className="px-6 py-4 border-t border-white/[0.08] bg-[#111113] flex items-center justify-between gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsCalModalOpen(false)}
-                  className="px-4 py-2 text-xs text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"
+                  data-testid="calibration-reset-btn"
+                  onClick={handleResetCalibration}
+                  className="text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                 >
-                  {lang === 'ja' ? 'キャンセル' : 'Cancel'}
+                  {lang === 'ja' ? 'リセット' : 'Reset'}
                 </button>
                 <button
                   type="button"
                   data-testid="calibration-save-btn"
-                  onClick={
-                    calTab === 'auto'
-                      ? handleApplyAutoCalibration
-                      : handleApplyManualCalibration
-                  }
+                  onClick={() => setIsCalModalOpen(false)}
                   className="px-5 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
-                  {lang === 'ja' ? '保存' : 'Save'}
+                  {lang === 'ja' ? '閉じる' : 'Close'}
                 </button>
               </div>
             </motion.div>

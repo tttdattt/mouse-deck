@@ -3,10 +3,10 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
   ArrowLeft,
-  ArrowUpRight,
   Check,
   CheckCircle2,
   ChevronDown,
+  Copy,
   Loader2,
   Plus,
   Send,
@@ -14,7 +14,6 @@ import {
   X,
 } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
-import { DISCORD_INVITE_URL, handleExternalLinkClick } from '../constants/links';
 import { isTauriRuntime } from '../services/mouseApi';
 import { WebLegalLayout } from './WebLegalLayout';
 
@@ -67,20 +66,8 @@ const WEB_CONTACT_API_URL = '/api/contact';
 const APP_CONTACT_API_URL = 'https://mouse-deck.dr3ko.workers.dev/api/contact';
 const DEVELOPER_X_URL = 'https://x.com/3koN0u9a';
 const DEVELOPER_X_HANDLE = '@3koN0u9a';
-const DEVELOPER_DISCORD_ID = 'dr.3ko_';
 const CONTACT_EMAIL = 'mousedeck.app@gmail.com';
 const CONTACT_EMAIL_MAILTO = `mailto:${CONTACT_EMAIL}`;
-
-const DiscordLogoIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    aria-hidden="true"
-    className={className}
-  >
-    <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z" />
-  </svg>
-);
 
 const NAME_MAX_LEN = 100;
 const EMAIL_MAX_LEN = 200;
@@ -300,11 +287,10 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
     { kind: 'idle' } | { kind: 'success' } | { kind: 'error'; code: ContactErrorCode }
   >({ kind: 'idle' });
 
+  const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
   const [showLeaveModal, setShowLeaveModal] = useState<boolean>(false);
-  const [copiedDiscord, setCopiedDiscord] = useState<boolean>(false);
   const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
 
-  const discordTimerRef = useRef<number | null>(null);
   const emailTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
 
@@ -312,9 +298,6 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      if (discordTimerRef.current !== null) {
-        window.clearTimeout(discordTimerRef.current);
-      }
       if (emailTimerRef.current !== null) {
         window.clearTimeout(emailTimerRef.current);
       }
@@ -493,19 +476,6 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
     }
   }, [hasAppDiagnosticsAttached, appDiagnosticsText, submitState.kind]);
 
-  const handleCopyDiscord = useCallback(async () => {
-    const ok = await copyTextToClipboard(DEVELOPER_DISCORD_ID);
-    if (!ok || !mountedRef.current) return;
-    setCopiedDiscord(true);
-    if (discordTimerRef.current !== null) {
-      window.clearTimeout(discordTimerRef.current);
-    }
-    discordTimerRef.current = window.setTimeout(() => {
-      discordTimerRef.current = null;
-      if (mountedRef.current) setCopiedDiscord(false);
-    }, 2200);
-  }, []);
-
   const handleCopyEmail = useCallback(async () => {
     const ok = await copyTextToClipboard(CONTACT_EMAIL);
     if (!ok || !mountedRef.current) return;
@@ -672,45 +642,32 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
   const activeErrorMessage =
     submitState.kind === 'error' ? contact.errors[submitState.code] : null;
 
-  const discordCommunityCard = (
-    <div
-      data-testid="contact-discord-community"
-      className="border border-[#5865F2]/35 bg-[#141417]/85 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6"
-    >
-      <div className="flex items-start gap-3.5 min-w-0">
-        <div
-          aria-hidden="true"
-          className="w-10 h-10 bg-[#5865F2]/15 border border-[#5865F2]/35 text-[#5865F2] flex items-center justify-center shrink-0 mt-0.5"
-        >
-          <DiscordLogoIcon className="w-5 h-5" />
-        </div>
-        <div className="space-y-1 min-w-0">
-          <h2 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6] tracking-[-0.01em]">
-            {contact.discordCommunityTitle}
-          </h2>
-          <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
-            {contact.discordCommunityDesc}
-          </p>
-        </div>
-      </div>
-
-      <a
-        href={DISCORD_INVITE_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-testid="contact-discord-community-btn"
-        onClick={(e) => handleExternalLinkClick(e, DISCORD_INVITE_URL)}
-        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs sm:text-[13px] font-semibold tracking-tight transition-[background-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5865F2]/70"
-      >
-        <DiscordLogoIcon className="w-4 h-4 shrink-0" />
-        <span>{contact.discordCommunityBtn}</span>
-        <ArrowUpRight className="w-3.5 h-3.5 shrink-0 opacity-85" strokeWidth={1.85} aria-hidden="true" />
-      </a>
-    </div>
-  );
-
   const formContent = (
     <div className="space-y-5">
+      {!isFormOpen && (
+        <div>
+          <button
+            type="button"
+            data-testid="contact-expand-form-btn"
+            aria-expanded={isFormOpen}
+            onClick={() => setIsFormOpen(true)}
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#FF5500] hover:bg-[#ff661a] text-white text-sm font-semibold tracking-tight transition-[background-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60"
+          >
+            <span>{lang === 'ja' ? '問い合わせる' : 'Contact Us'}</span>
+          </button>
+        </div>
+      )}
+
+      <AnimatePresence initial={false}>
+        {isFormOpen && (
+          <motion.div
+            key="contact-form-collapsible"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+            className="overflow-hidden space-y-5"
+          >
       {/* Success Feedback */}
       {submitState.kind === 'success' && (
         <div
@@ -1245,7 +1202,14 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
         </AnimatePresence>
 
         {/* Submit Button */}
-        <div className="pt-1 flex items-center justify-end">
+        <div className="pt-1 flex items-center justify-end gap-4">
+          <button
+            type="button"
+            onClick={() => setIsFormOpen(false)}
+            className="px-2 py-2 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+          >
+            {t.common.close}
+          </button>
           <button
             type="submit"
             disabled={isSubmitting}
@@ -1266,6 +1230,9 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
           </button>
         </div>
       </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 
@@ -1304,8 +1271,6 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
                 {contact.subtitle}
               </p>
             </motion.div>
-
-            {discordCommunityCard}
 
             {formContent}
           </section>
@@ -1410,9 +1375,8 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
       onlineCount={onlineCount}
       offlineCount={offlineCount}
     >
-      {/* Unified Discord Community + Email Form */}
+      {/* Contact Form (Collapsed by default) */}
       <section id="form" className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 pb-12 space-y-6">
-        {discordCommunityCard}
         {formContent}
       </section>
 
@@ -1463,31 +1427,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
               </svg>
             </a>
 
-            {/* Discord (click-to-copy) */}
-            <div
-              data-testid="contact-direct-discord"
-              className="px-5 py-4 flex items-center justify-between gap-4"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="font-medium text-[#A1A1AA] w-24 shrink-0">{contact.directDiscordLabel}</span>
-                <span className="font-semibold text-[#F4F4F6] truncate">{DEVELOPER_DISCORD_ID}</span>
-              </div>
-              <button
-                type="button"
-                data-testid="contact-copy-discord-btn"
-                aria-label={t.webLanding.copyDiscordAria}
-                onClick={() => void handleCopyDiscord()}
-                className={`px-2.5 py-1 border text-xs font-medium transition-colors duration-150 active:scale-[0.96] cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                  copiedDiscord
-                    ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
-                    : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
-                }`}
-              >
-                {copiedDiscord ? t.webLanding.copiedBtn : t.webLanding.copyBtn}
-              </button>
-            </div>
-
-            {/* Email (mailto link + click-to-copy) */}
+            {/* Email (mailto link + icon copy button) */}
             <div
               data-testid="contact-direct-email"
               className="px-5 py-4 flex items-center justify-between gap-4"
@@ -1507,13 +1447,13 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
                 data-testid="contact-copy-email-btn"
                 aria-label={contact.copyEmailAria}
                 onClick={() => void handleCopyEmail()}
-                className={`px-2.5 py-1 border text-[11px] transition-colors duration-150 active:scale-[0.96] cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                  copiedEmail
-                    ? 'border-[#22C55E]/50 text-[#4ADE80] bg-[#22C55E]/10'
-                    : 'border-white/[0.12] text-[#A1A1AA] hover:text-[#F4F4F6] hover:border-white/25'
-                }`}
+                className="inline-flex items-center justify-center p-1.5 text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 active:scale-[0.94] cursor-pointer shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {copiedEmail ? t.webLanding.copiedBtn : t.webLanding.copyBtn}
+                {copiedEmail ? (
+                  <Check className="w-3.5 h-3.5 text-[#22C55E]" strokeWidth={2.25} aria-hidden="true" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>

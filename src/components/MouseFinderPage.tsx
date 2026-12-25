@@ -1,13 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, Reorder, motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   ChevronDown,
-  Eye,
-  EyeOff,
-  GripVertical,
   HelpCircle,
   Layers,
   Plus,
@@ -110,7 +107,6 @@ export interface MouseFinderPageProps {
   editionPresetsMap?: Record<string, ModelEditionPreset[] | DeviceEditionItem[]>;
 }
 
-type AlignMode = 'center' | 'rear' | 'front';
 type TintColorId = 'orange' | 'cyan' | 'lime' | 'rose' | 'violet';
 type TintId = 'natural' | TintColorId;
 type ResultEraFilter = 'all' | 'recent' | 'classic';
@@ -125,14 +121,6 @@ type ExtendedSideButtonPref =
   | 'three_plus'
   | 'any';
 type ExtendedReleasePref = 'prefer_new' | 'prefer_classic' | 'any';
-
-interface CompareSlot {
-  deviceId: string;
-  visible: boolean;
-  opacity: number; // 0.15 - 1.0
-  useTint: boolean;
-  tint: TintColorId;
-}
 
 const TINT_COLOR_PRESETS: Array<{ id: TintColorId; hex: string; filter: string }> = [
   {
@@ -172,12 +160,10 @@ const TINT_PRESETS: Array<{ id: TintId; hex: string; filter: string }> = [
   ...TINT_COLOR_PRESETS,
 ];
 
-const DEFAULT_SLOT_TINTS: TintColorId[] = ['orange', 'cyan', 'lime'];
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const DEVICES_API_URL = '/api/devices';
 const CANDIDATES_PER_PAGE = 4;
 const MAX_FOLDED_SIBLINGS_PER_GROUP = 4;
-const MAX_COMPARE_SLOTS = 3;
 
 function limitFoldedSiblingsForUi(groups: CandidateGroup[]): CandidateGroup[] {
   const capped: CandidateGroup[] = [];
@@ -930,8 +916,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     activeQuestions[safeStepIndex] ?? 'referenceMouse';
   const currentQuestionRole = QUESTION_ROLE_MAP[currentQuestionId];
 
-  // Result display mode, result-screen optional filters (Brand / Era / Shell / Switch) & pagination
-  const [resultMode, setResultMode] = useState<'best' | 'compare'>('best');
+  // Result-screen optional filters (Brand / Era / Shell / Switch) & pagination
   const [candidatePage, setCandidatePage] = useState<number>(0);
   const [resultBrandFilter, setResultBrandFilter] = useState<string>('all');
   const [resultEraFilter, setResultEraFilter] = useState<ResultEraFilter>('all');
@@ -940,12 +925,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   const [isConditionsOpen, setIsConditionsOpen] = useState<boolean>(false);
   const [isQuestionPickerOpen, setIsQuestionPickerOpen] = useState<boolean>(false);
   const [expandedSiblingIds, setExpandedSiblingIds] = useState<Record<string, boolean>>({});
-
-  // Real-scale overlay comparison state (index 0 is always frontmost layer & diff baseline)
-  const [compareSlots, setCompareSlots] = useState<CompareSlot[]>([]);
-  const [alignMode, setAlignMode] = useState<AlignMode>('center');
-  const [isPickerOpen, setIsPickerOpen] = useState<boolean>(false);
-  const [pickerQuery, setPickerQuery] = useState<string>('');
 
   // Shared DeviceSpecsModal, Polling Rate explainer modal & broken image tracking
   const [selectedSpecsDevice, setSelectedSpecsDevice] = useState<FinderDeviceItem | null>(null);
@@ -1109,44 +1088,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     return buildSubRecommendations(devices, primaryCandidate, excluded, filteredCandidates);
   }, [devices, primaryCandidate, pageGroups, filteredCandidates]);
 
-  const seedCompareSlotsFromCandidates = useCallback(
-    (list: ScoredCandidate[], refId?: string | null) => {
-      const primary = list[0];
-      if (!primary) {
-        setCompareSlots([]);
-        return;
-      }
-      if (refId && refId !== primary.device.id && deviceById.has(refId)) {
-        setCompareSlots([
-          {
-            deviceId: primary.device.id,
-            visible: true,
-            opacity: 0.92,
-            useTint: false,
-            tint: 'orange',
-          },
-          {
-            deviceId: refId,
-            visible: true,
-            opacity: 0.7,
-            useTint: true,
-            tint: 'cyan',
-          },
-        ]);
-        return;
-      }
-      const initial: CompareSlot[] = list.slice(0, 2).map((c, idx) => ({
-        deviceId: c.device.id,
-        visible: true,
-        opacity: idx === 0 ? 0.92 : 0.7,
-        useTint: idx !== 0,
-        tint: DEFAULT_SLOT_TINTS[idx] ?? 'orange',
-      }));
-      setCompareSlots(initial);
-    },
-    [deviceById]
-  );
-
   const handleSelectMode = useCallback((nextMode: FinderMode) => {
     setFinderMode(nextMode);
     setAnswers(createInitialExtendedAnswers());
@@ -1165,59 +1106,30 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     setResultEraFilter('all');
     setResultShellFilter('all');
     setResultSwitchFilter('all');
-    setResultMode('best');
-    setCompareSlots([]);
     setPhase('questions');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const handleEnterResults = useCallback(
-    (targetMode?: 'best' | 'compare', overrideAnswers?: ExtendedFinderAnswers) => {
-      setIsSingleEditMode(false);
-      setIsConditionsOpen(false);
-      setIsQuestionPickerOpen(false);
-      setExpandedSiblingIds({});
-      setCandidatePage(0);
-      setResultBrandFilter('all');
-      setResultEraFilter('all');
-      setResultShellFilter('all');
-      setResultSwitchFilter('all');
-      setPhase('results');
-      if (targetMode) setResultMode(targetMode);
-      const effectiveAnswers = overrideAnswers ?? answers;
-      const sourceCandidates = overrideAnswers
-        ? evaluateFinderMatches(devices, toEngineAnswers(overrideAnswers)).candidates
-        : evaluation.candidates;
-      const grouped = limitFoldedSiblingsForUi(
-        buildGroupedResultCandidates(sourceCandidates, {
-          lang,
-          allowBrandDiversity: true,
-        })
-      );
-      const topInitial = grouped.slice(0, CANDIDATES_PER_PAGE).map((g) => g.primary);
-      seedCompareSlotsFromCandidates(topInitial, effectiveAnswers.referenceMouseId);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    },
-    [answers, devices, evaluation.candidates, lang, seedCompareSlotsFromCandidates]
-  );
+  const handleEnterResults = useCallback(() => {
+    setIsSingleEditMode(false);
+    setIsConditionsOpen(false);
+    setIsQuestionPickerOpen(false);
+    setExpandedSiblingIds({});
+    setCandidatePage(0);
+    setResultBrandFilter('all');
+    setResultEraFilter('all');
+    setResultShellFilter('all');
+    setResultSwitchFilter('all');
+    setPhase('results');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const handleMoreCandidates = useCallback(() => {
     const nextPage = (safePage + 1) % totalPages;
     setCandidatePage(nextPage);
     setExpandedSiblingIds({});
-    const start = nextPage * CANDIDATES_PER_PAGE;
-    const nextSlice = groupedCandidates
-      .slice(start, start + CANDIDATES_PER_PAGE)
-      .map((g) => g.primary);
-    seedCompareSlotsFromCandidates(nextSlice, answers.referenceMouseId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [
-    safePage,
-    totalPages,
-    groupedCandidates,
-    answers.referenceMouseId,
-    seedCompareSlotsFromCandidates,
-  ]);
+  }, [safePage, totalPages]);
 
   const handleEditConditions = useCallback(
     (jumpQuestionId?: ExtendedFinderQuestionId) => {
@@ -1283,8 +1195,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     setResultEraFilter('all');
     setResultShellFilter('all');
     setResultSwitchFilter('all');
-    setResultMode('best');
-    setCompareSlots([]);
     setPhase('landing');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -1318,7 +1228,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       const nextActive = getExtendedActiveQuestions(finderMode, nextAnswers);
       const nextIdx = safeStepIndex + 1;
       if (nextIdx >= nextActive.length) {
-        handleEnterResults(undefined, nextAnswers);
+        handleEnterResults();
       } else {
         setStepIndex(nextIdx);
       }
@@ -1326,76 +1236,22 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     [finderMode, handleEnterResults, isSingleEditMode, safeStepIndex]
   );
 
-  const handleToggleCompareDevice = useCallback(
-    (deviceId: string, openCompareTab = false) => {
-      setCompareSlots((prev) => {
-        const exists = prev.some((s) => s.deviceId === deviceId);
-        if (exists) {
-          if (openCompareTab) {
-            return prev;
-          }
-          return prev.filter((s) => s.deviceId !== deviceId);
-        }
-        if (prev.length >= MAX_COMPARE_SLOTS) {
-          if (openCompareTab) {
-            return [
-              ...prev.slice(0, MAX_COMPARE_SLOTS - 1),
-              {
-                deviceId,
-                visible: true,
-                opacity: 0.72,
-                useTint: true,
-                tint: DEFAULT_SLOT_TINTS[MAX_COMPARE_SLOTS - 1] ?? 'lime',
-              },
-            ];
-          }
-          return prev;
-        }
-        const usedTints = new Set(prev.map((s) => s.tint));
-        const nextTint: TintColorId =
-          DEFAULT_SLOT_TINTS.find((tint) => !usedTints.has(tint)) ??
-          TINT_COLOR_PRESETS.find((p) => !usedTints.has(p.id))?.id ??
-          'cyan';
-        return [
-          ...prev,
-          {
-            deviceId,
-            visible: true,
-            opacity: prev.length === 0 ? 0.92 : 0.7,
-            useTint: prev.length !== 0,
-            tint: nextTint,
-          },
-        ];
-      });
-      if (openCompareTab) {
-        setResultMode('compare');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleOpenInCompare = useCallback(
+    (deviceIds: string[]) => {
+      if (!onOpenCompare) return;
+      const merged: string[] = [];
+      if (answers.referenceMouseId && deviceById.has(answers.referenceMouseId)) {
+        merged.push(answers.referenceMouseId);
       }
+      for (const id of deviceIds) {
+        if (id && !merged.includes(id)) {
+          merged.push(id);
+        }
+      }
+      onOpenCompare(merged.slice(0, 6));
     },
-    []
+    [onOpenCompare, answers.referenceMouseId, deviceById]
   );
-
-  useEffect(() => {
-    if (
-      phase === 'results' &&
-      resultMode === 'compare' &&
-      compareSlots.length === 0 &&
-      pageCandidates.length > 0
-    ) {
-      seedCompareSlotsFromCandidates(pageCandidates, answers.referenceMouseId);
-    }
-  }, [
-    phase,
-    resultMode,
-    compareSlots.length,
-    pageCandidates,
-    answers.referenceMouseId,
-    seedCompareSlotsFromCandidates,
-  ]);
-
-  // Top card (index 0) is ALWAYS the diff baseline & frontmost layer
-  const activeReferenceId = compareSlots[0]?.deviceId ?? null;
-  const referenceDevice = activeReferenceId ? deviceById.get(activeReferenceId) ?? null : null;
 
   const refMouseSuggestions = useMemo(() => {
     const q = refMouseQuery.trim().toLowerCase();
@@ -1408,17 +1264,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       })
       .slice(0, 8);
   }, [devices, refMouseQuery]);
-
-  const pickerResults = useMemo(() => {
-    const q = pickerQuery.trim().toLowerCase();
-    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
-    const list = devices.filter((dev) => {
-      if (tokens.length === 0) return true;
-      const hay = `${dev.brand} ${dev.displayName} ${dev.sensor ?? ''} ${dev.id}`.toLowerCase();
-      return tokens.every((tok) => hay.includes(tok));
-    });
-    return list.slice(0, 48);
-  }, [devices, pickerQuery]);
 
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
@@ -1909,14 +1754,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     }
   }, [currentQuestionId, answers, mf, handleAdvanceWithAnswers, sideButtonChoice, releasePrefChoice]);
 
-  // Alignment datum Y coordinate in 512x512 SVG viewBox
-  const refLengthMm = referenceDevice?.dimensionsMm?.length ?? 122;
-  const alignmentDatumY = useMemo(() => {
-    if (alignMode === 'center') return CANVAS_PX / 2;
-    if (alignMode === 'rear') return CANVAS_PX / 2 + (refLengthMm / 2) * PX_PER_MM;
-    return CANVAS_PX / 2 - (refLengthMm / 2) * PX_PER_MM;
-  }, [alignMode, refLengthMm]);
-
   const landingLegendTints: Array<{ tint: TintId; opacity: number; labelHex: string }> = [
     { tint: 'cyan', opacity: 0.55, labelHex: '#38BDF8' },
     { tint: 'orange', opacity: 0.62, labelHex: '#FF5500' },
@@ -2076,24 +1913,20 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                     })}
                   </div>
 
-                  {/* Borderless text link to jump straight into standalone real-scale compare */}
-                  <div className="pt-1">
-                    <button
-                      type="button"
-                      data-testid="finder-landing-open-compare"
-                      onClick={() => {
-                        if (onOpenCompare) {
-                          onOpenCompare();
-                        } else {
-                          handleEnterResults('compare');
-                        }
-                      }}
-                      className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#FF5500] underline decoration-white/25 hover:decoration-[#FF5500] underline-offset-4 transition-colors cursor-pointer"
-                    >
-                      <Layers className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                      <span>{mf.landing.openCompareDirectly}</span>
-                    </button>
-                  </div>
+                  {/* Borderless text link to jump straight into standalone Mouse Compare */}
+                  {onOpenCompare && (
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        data-testid="finder-landing-open-compare"
+                        onClick={() => onOpenCompare()}
+                        className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#FF5500] underline decoration-white/25 hover:decoration-[#FF5500] underline-offset-4 transition-colors cursor-pointer"
+                      >
+                        <Layers className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                        <span>{mf.landing.openCompareDirectly}</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Right: True-Scale Overlay Visual Using Real Catalog Mouse Photos */}
@@ -3716,66 +3549,11 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 {/* Unboxed Top Controls Bar: Borderless Underline Tabs + Quick Criteria Summary */}
                 <div className="pb-5 border-b border-white/[0.08] space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                    {/* 2 Result Display Modes (Borderless Underline Tabs with Sliding Orange Bar) */}
-                    <div
-                      role="tablist"
-                      className="inline-flex items-center gap-7 self-start"
-                    >
-                      <button
-                        type="button"
-                        role="tab"
-                        data-testid="finder-mode-best"
-                        aria-selected={resultMode === 'best'}
-                        onClick={() => setResultMode('best')}
-                        className={`relative inline-flex items-center gap-2 pb-2.5 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none ${
-                          resultMode === 'best'
-                            ? 'text-[#F4F4F6]'
-                            : 'text-[#8E8E96] hover:text-[#D4D4D8]'
-                        }`}
-                      >
-                        <Target
-                          className={`w-4 h-4 ${
-                            resultMode === 'best' ? 'text-[#FF5500]' : ''
-                          }`}
-                          strokeWidth={1.85}
-                        />
-                        <span>{mf.results.modeBestMatch}</span>
-                        {resultMode === 'best' && (
-                          <motion.span
-                            layoutId="finder-result-tab-underline"
-                            transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                            className="absolute inset-x-0 bottom-0 h-[2px] bg-[#FF5500]"
-                          />
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        role="tab"
-                        data-testid="finder-mode-compare"
-                        aria-selected={resultMode === 'compare'}
-                        onClick={() => setResultMode('compare')}
-                        className={`relative inline-flex items-center gap-2 pb-2.5 text-[13px] sm:text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-none ${
-                          resultMode === 'compare'
-                            ? 'text-[#F4F4F6]'
-                            : 'text-[#8E8E96] hover:text-[#D4D4D8]'
-                        }`}
-                      >
-                        <Layers
-                          className={`w-4 h-4 ${
-                            resultMode === 'compare' ? 'text-[#FF5500]' : ''
-                          }`}
-                          strokeWidth={1.85}
-                        />
-                        <span>{mf.results.modeCompare}</span>
-                        {resultMode === 'compare' && (
-                          <motion.span
-                            layoutId="finder-result-tab-underline"
-                            transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                            className="absolute inset-x-0 bottom-0 h-[2px] bg-[#FF5500]"
-                          />
-                        )}
-                      </button>
+                    <div className="inline-flex items-center gap-2 pb-1 self-start">
+                      <Target className="w-4 h-4 text-[#FF5500]" strokeWidth={1.85} />
+                      <h2 className="text-sm sm:text-base font-bold tracking-[-0.015em] text-[#F4F4F6]">
+                        {mf.results.modeBestMatch}
+                      </h2>
                     </div>
 
                     {/* Page Indicator & Borderless Actions */}
@@ -4110,16 +3888,19 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         {mf.results.filters.filteredEmptyAction}
                       </button>
                     </motion.div>
-                  ) : resultMode === 'best' && primaryCandidate ? (
+                  ) : primaryCandidate ? (
                     <motion.div
-                      key={`best-${primaryCandidate.device.id}`}
-                      data-testid="finder-best-match-card"
+                      key={`results-page-${safePage}-${primaryCandidate.device.id}`}
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                      className="bg-[#141417] overflow-hidden"
+                      className="space-y-6"
                     >
+                      <div
+                        data-testid="finder-best-match-card"
+                        className="bg-[#141417] overflow-hidden"
+                      >
                       <div className="grid grid-cols-1 lg:grid-cols-12">
                         {/* Left Visual Stage */}
                         <div className="lg:col-span-5 relative bg-[#0E0E11] border-b lg:border-b-0 lg:border-r border-white/[0.06] p-6 sm:p-8 flex flex-col items-center justify-center min-h-[340px] sm:min-h-[400px]">
@@ -4400,59 +4181,54 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                     className="overflow-hidden"
                                   >
                                     <div className="divide-y divide-white/[0.06] bg-[#0E0E11] px-3.5 py-1">
-                                      {primaryGroup.siblings.map((sib) => {
-                                        const sibInCompare = compareSlots.some(
-                                          (s) => s.deviceId === sib.candidate.device.id
-                                        );
-                                        return (
-                                          <div
-                                            key={sib.candidate.device.id}
-                                            className="py-2 flex items-center justify-between gap-3"
-                                          >
-                                            <div className="min-w-0">
+                                      {primaryGroup.siblings.map((sib) => (
+                                        <div
+                                          key={sib.candidate.device.id}
+                                          className="py-2 flex items-center justify-between gap-3"
+                                        >
+                                          <div className="min-w-0">
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                setSelectedSpecsDevice(sib.candidate.device)
+                                              }
+                                              className="text-left text-xs font-semibold text-[#F4F4F6] hover:text-[#FF5500] truncate block max-w-full transition-colors cursor-pointer"
+                                            >
+                                              {sib.candidate.device.displayName}
+                                            </button>
+                                            {sib.diffParts.length > 0 && (
+                                              <div className="text-[11px] text-[#8E8E96] tabular-nums">
+                                                {sib.diffParts.join(' · ')}
+                                              </div>
+                                            )}
+                                          </div>
+                                          <div className="flex items-center gap-2.5 shrink-0">
+                                            {onOpenCompare && (
                                               <button
                                                 type="button"
                                                 onClick={() =>
-                                                  setSelectedSpecsDevice(sib.candidate.device)
-                                                }
-                                                className="text-left text-xs font-semibold text-[#F4F4F6] hover:text-[#FF5500] truncate block max-w-full transition-colors cursor-pointer"
-                                              >
-                                                {sib.candidate.device.displayName}
-                                              </button>
-                                              {sib.diffParts.length > 0 && (
-                                                <div className="text-[11px] text-[#8E8E96] tabular-nums">
-                                                  {sib.diffParts.join(' · ')}
-                                                </div>
-                                              )}
-                                            </div>
-                                            <div className="flex items-center gap-2.5 shrink-0">
-                                              <button
-                                                type="button"
-                                                onClick={() =>
-                                                  handleToggleCompareDevice(
+                                                  handleOpenInCompare([
+                                                    primaryCandidate.device.id,
                                                     sib.candidate.device.id,
-                                                    true
-                                                  )
+                                                  ])
                                                 }
                                                 className="text-[11px] font-medium text-[#D4D4D8] hover:text-[#FF5500] transition-colors cursor-pointer whitespace-nowrap"
                                               >
-                                                {sibInCompare
-                                                  ? mf.results.inCompareBadge
-                                                  : mf.results.addToCompareBtn}
+                                                {lang === 'ja' ? 'マウス比較' : 'Compare'}
                                               </button>
-                                              <button
-                                                type="button"
-                                                onClick={() =>
-                                                  setSelectedSpecsDevice(sib.candidate.device)
-                                                }
-                                                className="text-[11px] text-[#8E8E96] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-                                              >
-                                                {mf.results.specsShortBtn}
-                                              </button>
-                                            </div>
+                                            )}
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                setSelectedSpecsDevice(sib.candidate.device)
+                                              }
+                                              className="text-[11px] text-[#8E8E96] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                                            >
+                                              {mf.results.specsShortBtn}
+                                            </button>
                                           </div>
-                                        );
-                                      })}
+                                        </div>
+                                      ))}
                                     </div>
                                   </motion.div>
                                 )}
@@ -4472,674 +4248,47 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         >
                           {mf.results.viewSpecsBtn}
                         </button>
-                        <button
-                          type="button"
-                          data-testid="finder-best-open-compare"
-                          onClick={() =>
-                            handleToggleCompareDevice(primaryCandidate.device.id, true)
-                          }
-                          className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/[0.06] hover:bg-white/[0.11] text-xs sm:text-[13px] font-medium text-[#F4F4F6] hover:text-white transition-colors cursor-pointer"
-                        >
-                          <Layers className="w-3.5 h-3.5" strokeWidth={1.75} />
-                          <span>{mf.results.modeCompare}</span>
-                        </button>
+                        {onOpenCompare && (
+                          <button
+                            type="button"
+                            data-testid="finder-best-open-compare"
+                            onClick={() => {
+                              const ids = [primaryCandidate.device.id];
+                              const second = pageGroups[1]?.primary.device.id;
+                              if (second && second !== primaryCandidate.device.id) {
+                                ids.push(second);
+                              }
+                              handleOpenInCompare(ids);
+                            }}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/[0.06] hover:bg-white/[0.11] text-xs sm:text-[13px] font-medium text-[#F4F4F6] hover:text-white transition-colors cursor-pointer"
+                          >
+                            <Layers className="w-3.5 h-3.5" strokeWidth={1.75} />
+                            <span>{lang === 'ja' ? 'マウス比較で比べる' : 'Compare Mice'}</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
-                    </motion.div>
-                  ) : resultMode === 'compare' ? (
-                    /* ========== MODE 2: MULTI-CANDIDATE + REAL-SCALE OVERLAY STUDIO ========== */
-                    <motion.div
-                      key="finder-mode-compare-panel"
-                      data-testid="finder-compare-section"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                      className="space-y-6"
-                    >
-                      {/* Real-Scale Silhouette Overlay Studio */}
-                      <div className="bg-[#141417] overflow-hidden">
-                        {/* Overlay Header & Borderless Alignment Controls */}
-                        <div className="px-5 sm:px-6 py-4 border-b border-white/[0.06] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                          <h2 className="text-sm sm:text-base font-bold text-[#F4F4F6]">
-                            {mf.results.compareTitle}
-                          </h2>
+                </div>
 
-                          {/* Quiet Borderless Alignment Controls */}
-                          <div className="flex flex-wrap items-center gap-2 shrink-0">
-                            <span className="text-xs font-medium text-[#8E8E96]">
-                              {mf.results.alignLabel}:
-                            </span>
-                            <div className="inline-flex items-center gap-1">
-                              {(
-                                [
-                                  { id: 'center' as AlignMode, label: mf.results.alignCenter },
-                                  { id: 'rear' as AlignMode, label: mf.results.alignRear },
-                                  { id: 'front' as AlignMode, label: mf.results.alignFront },
-                                ]
-                              ).map((a) => (
-                                <button
-                                  key={a.id}
-                                  type="button"
-                                  data-testid={`finder-align-${a.id}`}
-                                  aria-pressed={alignMode === a.id}
-                                  onClick={() => setAlignMode(a.id)}
-                                  className={`px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                                    alignMode === a.id
-                                      ? 'bg-[#FF5500]/16 text-[#FF5500] font-semibold'
-                                      : 'text-[#A1A1AA] hover:text-white hover:bg-white/[0.04]'
-                                  }`}
-                                >
-                                  {a.label}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
+                {/* Other Recommended Candidates Grid */}
+                {pageGroups.length > 1 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                    {pageGroups.slice(1).map((group, idx) => {
+                      const cand = group.primary;
+                      const rank = safePage * CANDIDATES_PER_PAGE + idx + 2;
+                      const isSiblingsOpen = Boolean(expandedSiblingIds[cand.device.id]);
+                      const roleLabel =
+                        safePage === 0 && group.roleTag
+                          ? mf.results.roleLabels[group.roleTag]
+                          : null;
 
-                        {/* Overlay Canvas + Drag-and-Drop Per-Mouse Layer Controls */}
-                        <div className="grid grid-cols-1 lg:grid-cols-12">
-                          {/* Left: Flush True-Scale Square Canvas (No Nested Border) */}
-                          <div className="lg:col-span-6 p-5 sm:p-6 bg-[#0B0B0D] border-b lg:border-b-0 lg:border-r border-white/[0.06] flex flex-col items-center justify-center">
-                            <div
-                              data-testid="finder-overlay-stage"
-                              className="relative w-full max-w-[430px] aspect-square bg-[#0D0D10] overflow-hidden select-none"
-                            >
-                              <svg
-                                viewBox="0 0 512 512"
-                                className="pointer-events-none absolute inset-0 w-full h-full"
-                                aria-hidden="true"
-                              >
-                                <defs>
-                                  <pattern
-                                    id="finder-grid-5mm"
-                                    width="16"
-                                    height="16"
-                                    patternUnits="userSpaceOnUse"
-                                  >
-                                    <path
-                                      d="M 16 0 L 0 0 0 16"
-                                      fill="none"
-                                      stroke="rgba(255,255,255,0.035)"
-                                      strokeWidth="1"
-                                    />
-                                  </pattern>
-                                  <pattern
-                                    id="finder-grid-10mm"
-                                    width="32"
-                                    height="32"
-                                    patternUnits="userSpaceOnUse"
-                                  >
-                                    <rect width="32" height="32" fill="url(#finder-grid-5mm)" />
-                                    <path
-                                      d="M 32 0 L 0 0 0 32"
-                                      fill="none"
-                                      stroke="rgba(255,255,255,0.08)"
-                                      strokeWidth="1"
-                                    />
-                                  </pattern>
-                                </defs>
-                                <rect width="512" height="512" fill="url(#finder-grid-10mm)" />
-
-                                <line
-                                  x1="256"
-                                  y1="0"
-                                  x2="256"
-                                  y2="512"
-                                  stroke="rgba(255,255,255,0.14)"
-                                  strokeWidth="1"
-                                  strokeDasharray="4 4"
-                                />
-
-                                <line
-                                  x1="0"
-                                  y1={alignmentDatumY}
-                                  x2="512"
-                                  y2={alignmentDatumY}
-                                  stroke="rgba(255,85,0,0.65)"
-                                  strokeWidth="1.25"
-                                  strokeDasharray="6 4"
-                                />
-                              </svg>
-
-                              {/* Overlaid True-Scale Transparent Mouse Images (Index 0 = Frontmost) */}
-                              <AnimatePresence initial={false}>
-                                {compareSlots.map((slot, idx) => {
-                                  if (!slot.visible) return null;
-                                  const dev = deviceById.get(slot.deviceId);
-                                  if (!dev) return null;
-                                  const devLen = dev.dimensionsMm?.length ?? refLengthMm;
-                                  let translateYPct = 0;
-                                  if (alignMode === 'rear') {
-                                    translateYPct = ((refLengthMm - devLen) / 2) * PCT_PER_MM;
-                                  } else if (alignMode === 'front') {
-                                    translateYPct = -((refLengthMm - devLen) / 2) * PCT_PER_MM;
-                                  }
-                                  const tintPreset = getTintPreset(slot.tint);
-                                  const imgFailed = failedImages[dev.id];
-
-                                  return (
-                                    <motion.div
-                                      key={slot.deviceId}
-                                      data-testid={`finder-overlay-layer-${slot.deviceId}`}
-                                      initial={{ opacity: 0 }}
-                                      animate={{ opacity: slot.opacity }}
-                                      exit={{ opacity: 0 }}
-                                      transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                                      className="pointer-events-none absolute inset-0 flex items-center justify-center transition-transform duration-200 ease-out"
-                                      style={{
-                                        transform: `translateY(${translateYPct}%)`,
-                                        zIndex: 20 - idx,
-                                      }}
-                                    >
-                                      {dev.imageUrl && !imgFailed ? (
-                                        <img
-                                          src={dev.imageUrl}
-                                          alt={dev.displayName}
-                                          referrerPolicy="no-referrer"
-                                          draggable={false}
-                                          onError={() =>
-                                            setFailedImages((prev) => ({
-                                              ...prev,
-                                              [dev.id]: true,
-                                            }))
-                                          }
-                                          style={{
-                                            filter: slot.useTint ? tintPreset.filter : 'none',
-                                          }}
-                                          className="w-full h-full object-contain transition-[filter] duration-150"
-                                        />
-                                      ) : (
-                                        <TopDownMouseSilhouette
-                                          online={true}
-                                          size="normal"
-                                          tintHex={slot.useTint ? tintPreset.hex : undefined}
-                                        />
-                                      )}
-                                    </motion.div>
-                                  );
-                                })}
-                              </AnimatePresence>
-                            </div>
-                          </div>
-
-                          {/* Right: Borderless Drag-and-Drop Layer List + Per-Slot Appearance & Delta */}
-                          <div className="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between gap-4">
-                            <div className="space-y-3">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-semibold tabular-nums text-[#A1A1AA]">
-                                  {mf.results.compareCount(compareSlots.length, MAX_COMPARE_SLOTS)}
-                                </span>
-                                <button
-                                  type="button"
-                                  data-testid="finder-open-model-picker"
-                                  disabled={compareSlots.length >= MAX_COMPARE_SLOTS}
-                                  onClick={() => {
-                                    setPickerQuery('');
-                                    setIsPickerOpen(true);
-                                  }}
-                                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#FF5500] hover:text-[#ff7029] hover:underline underline-offset-4 disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline transition-colors cursor-pointer"
-                                >
-                                  <Plus className="w-3.5 h-3.5" strokeWidth={2} />
-                                  <span>{mf.results.addAnyModelBtn}</span>
-                                </button>
-                              </div>
-
-                              {compareSlots.length > 1 && (
-                                <p className="text-[11px] text-[#8E8E96] [word-break:auto-phrase]">
-                                  {mf.results.dragToReorderHint}
-                                </p>
-                              )}
-
-                              {compareSlots.length === 0 ? (
-                                <div className="border-t border-white/[0.06] px-2 py-8 text-center text-xs text-[#8E8E96]">
-                                  {mf.results.compareSelectHint}
-                                </div>
-                              ) : (
-                                <Reorder.Group
-                                  axis="y"
-                                  values={compareSlots}
-                                  onReorder={setCompareSlots}
-                                  className="divide-y divide-white/[0.06] border-t border-white/[0.06]"
-                                >
-                                  <AnimatePresence initial={false}>
-                                    {compareSlots.map((slot, idx) => {
-                                      const dev = deviceById.get(slot.deviceId);
-                                      if (!dev) return null;
-                                      const isBase = idx === 0;
-                                      const opacityPct = Math.round(slot.opacity * 100);
-                                      const sliderFillPct = ((opacityPct - 15) / (100 - 15)) * 100;
-
-                                      return (
-                                        <Reorder.Item
-                                          key={slot.deviceId}
-                                          value={slot}
-                                          data-testid={`finder-compare-slot-${slot.deviceId}`}
-                                          layout
-                                          initial={{ opacity: 0, y: 6 }}
-                                          animate={{ opacity: 1, y: 0 }}
-                                          exit={{ opacity: 0, y: -6 }}
-                                          transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                                          whileDrag={{
-                                            scale: 1.01,
-                                            backgroundColor: '#1A1A1F',
-                                            boxShadow: '0 14px 30px rgba(0,0,0,0.48)',
-                                            zIndex: 30,
-                                          }}
-                                          className={`group/slot relative py-4 px-2 space-y-2.5 transition-colors select-none cursor-grab active:cursor-grabbing ${
-                                            isBase
-                                              ? 'bg-white/[0.02]'
-                                              : 'hover:bg-white/[0.015]'
-                                          }`}
-                                        >
-                                          <div className="flex items-start justify-between gap-2">
-                                            <div className="flex items-start gap-2 min-w-0">
-                                              <span
-                                                title={mf.results.dragHandleAria}
-                                                aria-hidden="true"
-                                                className="mt-1 text-[#71717A] group-hover/slot:text-[#A1A1AA] transition-colors shrink-0"
-                                              >
-                                                <GripVertical className="w-3.5 h-3.5" strokeWidth={1.75} />
-                                              </span>
-                                              <span
-                                                data-testid={`finder-slot-index-${slot.deviceId}`}
-                                                className={`mt-1 w-3.5 text-xs font-bold tabular-nums shrink-0 ${
-                                                  isBase ? 'text-[#FF5500]' : 'text-[#8E8E96]'
-                                                }`}
-                                              >
-                                                {idx + 1}
-                                              </span>
-                                              <div className="min-w-0">
-                                                {(!hasLeadingBrand(dev.brand, dev.displayName) || isBase) && (
-                                                  <div className="flex items-center gap-2 text-[11px] font-medium text-[#8E8E96]">
-                                                    {!hasLeadingBrand(dev.brand, dev.displayName) && (
-                                                      <span className="truncate">{dev.brand}</span>
-                                                    )}
-                                                    {isBase && (
-                                                      <span className="text-[#FF5500] font-semibold whitespace-nowrap">
-                                                        {mf.results.baselineTag}
-                                                      </span>
-                                                    )}
-                                                  </div>
-                                                )}
-                                                <button
-                                                  type="button"
-                                                  onPointerDown={(e) => e.stopPropagation()}
-                                                  onClick={() => setSelectedSpecsDevice(dev)}
-                                                  className="mt-0.5 block text-left text-base sm:text-[17px] font-bold tracking-[-0.015em] leading-snug text-[#F4F4F6] hover:text-[#FF5500] transition-colors truncate max-w-full cursor-pointer"
-                                                  title={dev.displayName}
-                                                >
-                                                  {dev.displayName}
-                                                </button>
-                                              </div>
-                                            </div>
-
-                                            <div
-                                              className="flex items-center gap-1 shrink-0"
-                                              onPointerDown={(e) => e.stopPropagation()}
-                                            >
-                                              <button
-                                                type="button"
-                                                aria-label={
-                                                  slot.visible
-                                                    ? mf.results.hideLayerAria
-                                                    : mf.results.showLayerAria
-                                                }
-                                                onClick={() =>
-                                                  setCompareSlots((prev) =>
-                                                    prev.map((s) =>
-                                                      s.deviceId === slot.deviceId
-                                                        ? { ...s, visible: !s.visible }
-                                                        : s
-                                                    )
-                                                  )
-                                                }
-                                                className="p-1 text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
-                                              >
-                                                {slot.visible ? (
-                                                  <Eye className="w-3.5 h-3.5" strokeWidth={1.75} />
-                                                ) : (
-                                                  <EyeOff className="w-3.5 h-3.5 opacity-50" strokeWidth={1.75} />
-                                                )}
-                                              </button>
-
-                                              {compareSlots.length > 1 && (
-                                                <button
-                                                  type="button"
-                                                  aria-label={mf.results.removeFromCompareAria}
-                                                  onClick={() => handleToggleCompareDevice(slot.deviceId)}
-                                                  className="p-1 text-[#8E8E96] hover:text-[#F43F5E] transition-colors cursor-pointer"
-                                                >
-                                                  <X className="w-3.5 h-3.5" strokeWidth={1.75} />
-                                                </button>
-                                              )}
-                                            </div>
-                                          </div>
-
-                                          {/* Per-Slot Appearance Mode (Original / Tint) + Opacity Slider */}
-                                          <div
-                                            onPointerDown={(e) => e.stopPropagation()}
-                                            className="pl-6 flex flex-wrap items-center justify-between gap-3"
-                                          >
-                                            <div className="inline-flex items-center gap-0.5 bg-white/[0.04] p-0.5">
-                                              <button
-                                                type="button"
-                                                data-testid={`finder-slot-original-${slot.deviceId}`}
-                                                aria-pressed={!slot.useTint}
-                                                onClick={() =>
-                                                  setCompareSlots((prev) =>
-                                                    prev.map((s) =>
-                                                      s.deviceId === slot.deviceId
-                                                        ? { ...s, useTint: false }
-                                                        : s
-                                                    )
-                                                  )
-                                                }
-                                                className={`px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                                                  !slot.useTint
-                                                    ? 'bg-white/[0.12] text-[#F4F4F6] font-semibold'
-                                                    : 'text-[#8E8E96] hover:text-[#D4D4D8]'
-                                                }`}
-                                              >
-                                                {mf.results.appearanceOriginal}
-                                              </button>
-                                              <button
-                                                type="button"
-                                                data-testid={`finder-slot-tint-${slot.deviceId}`}
-                                                aria-pressed={slot.useTint}
-                                                onClick={() =>
-                                                  setCompareSlots((prev) =>
-                                                    prev.map((s) =>
-                                                      s.deviceId === slot.deviceId
-                                                        ? { ...s, useTint: true }
-                                                        : s
-                                                    )
-                                                  )
-                                                }
-                                                className={`px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                                                  slot.useTint
-                                                    ? 'bg-[#FF5500]/18 text-[#FF5500] font-semibold'
-                                                    : 'text-[#8E8E96] hover:text-[#D4D4D8]'
-                                                }`}
-                                              >
-                                                {mf.results.appearanceTint}
-                                              </button>
-                                            </div>
-
-                                            <div className="flex items-center gap-2.5 min-w-[138px] flex-1 max-w-[205px]">
-                                              <span className="text-[11px] font-medium text-[#8E8E96] shrink-0">
-                                                {mf.results.opacityLabel}
-                                              </span>
-                                              <input
-                                                type="range"
-                                                min={15}
-                                                max={100}
-                                                step={5}
-                                                value={opacityPct}
-                                                aria-label={mf.results.opacityLabel}
-                                                onChange={(e) => {
-                                                  const nextOpacity = Number(e.target.value) / 100;
-                                                  setCompareSlots((prev) =>
-                                                    prev.map((s) =>
-                                                      s.deviceId === slot.deviceId
-                                                        ? { ...s, opacity: nextOpacity }
-                                                        : s
-                                                    )
-                                                  );
-                                                }}
-                                                style={{
-                                                  background: `linear-gradient(to right, #FF5500 0%, #FF5500 ${sliderFillPct}%, rgba(255,255,255,0.14) ${sliderFillPct}%, rgba(255,255,255,0.14) 100%)`,
-                                                }}
-                                                className="minimal-opacity-slider w-full"
-                                              />
-                                              <span className="text-[11px] font-semibold tabular-nums text-[#E4E4E7] w-8 text-right shrink-0">
-                                                {opacityPct}%
-                                              </span>
-                                            </div>
-                                          </div>
-
-                                          {/* Smoothly Expandable Tint Swatch Row (Visible ONLY when Tint is selected) */}
-                                          <AnimatePresence initial={false}>
-                                            {slot.useTint && (
-                                              <motion.div
-                                                key="tint-swatch-drawer"
-                                                data-testid={`finder-slot-swatches-${slot.deviceId}`}
-                                                initial={{ opacity: 0, height: 0 }}
-                                                animate={{ opacity: 1, height: 'auto' }}
-                                                exit={{ opacity: 0, height: 0 }}
-                                                transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                                                onPointerDown={(e) => e.stopPropagation()}
-                                                className="overflow-hidden"
-                                              >
-                                                <div className="pl-6 pt-0.5 flex items-center gap-2">
-                                                  <span className="text-[11px] font-medium text-[#8E8E96]">
-                                                    {mf.results.tintLabel}
-                                                  </span>
-                                                  <div className="flex items-center gap-1.5">
-                                                    {TINT_COLOR_PRESETS.map((preset) => {
-                                                      const active = slot.tint === preset.id;
-                                                      return (
-                                                        <button
-                                                          key={preset.id}
-                                                          type="button"
-                                                          aria-label={preset.id}
-                                                          aria-pressed={active}
-                                                          onClick={() =>
-                                                            setCompareSlots((prev) =>
-                                                              prev.map((s) =>
-                                                                s.deviceId === slot.deviceId
-                                                                  ? {
-                                                                      ...s,
-                                                                      tint: preset.id,
-                                                                      useTint: true,
-                                                                    }
-                                                                  : s
-                                                              )
-                                                            )
-                                                          }
-                                                          className={`w-4 h-4 transition-transform cursor-pointer ${
-                                                            active
-                                                              ? 'ring-1 ring-white ring-offset-1 ring-offset-[#141417] scale-110'
-                                                              : 'opacity-70 hover:opacity-100'
-                                                          }`}
-                                                          style={{ backgroundColor: preset.hex }}
-                                                        />
-                                                      );
-                                                    })}
-                                                  </div>
-                                                </div>
-                                              </motion.div>
-                                            )}
-                                          </AnimatePresence>
-
-                                          {/* Physical Delta Readout vs Top Baseline Card (2nd+ cards include actual value) */}
-                                          {referenceDevice && (
-                                            <div className="pl-6 pt-1 grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2 text-xs tabular-nums">
-                                              <div>
-                                                <div className="text-[11px] font-medium text-[#8E8E96]">
-                                                  {mf.results.diffLength}
-                                                </div>
-                                                <div
-                                                  className={
-                                                    isBase
-                                                      ? 'font-semibold text-[#A1A1AA]'
-                                                      : 'font-semibold text-[#F4F4F6]'
-                                                  }
-                                                >
-                                                  {isBase ? (
-                                                    dev.dimensionsMm ? (
-                                                      `${dev.dimensionsMm.length} mm`
-                                                    ) : (
-                                                      '—'
-                                                    )
-                                                  ) : (
-                                                    <>
-                                                      <span className="whitespace-nowrap">
-                                                        {formatDeltaMm(
-                                                          dev.dimensionsMm?.length,
-                                                          referenceDevice.dimensionsMm?.length,
-                                                          lang
-                                                        )}
-                                                      </span>
-                                                      {dev.dimensionsMm && (
-                                                        <span className="ml-1 text-[11px] font-normal text-[#8E8E96] whitespace-nowrap">
-                                                          ({dev.dimensionsMm.length} mm)
-                                                        </span>
-                                                      )}
-                                                    </>
-                                                  )}
-                                                </div>
-                                              </div>
-                                              <div>
-                                                <div className="text-[11px] font-medium text-[#8E8E96]">
-                                                  {mf.results.diffWidth}
-                                                </div>
-                                                <div
-                                                  className={
-                                                    isBase
-                                                      ? 'font-semibold text-[#A1A1AA]'
-                                                      : 'font-semibold text-[#F4F4F6]'
-                                                  }
-                                                >
-                                                  {isBase ? (
-                                                    dev.dimensionsMm ? (
-                                                      `${dev.dimensionsMm.width} mm`
-                                                    ) : (
-                                                      '—'
-                                                    )
-                                                  ) : (
-                                                    <>
-                                                      <span className="whitespace-nowrap">
-                                                        {formatDeltaMm(
-                                                          dev.dimensionsMm?.width,
-                                                          referenceDevice.dimensionsMm?.width,
-                                                          lang
-                                                        )}
-                                                      </span>
-                                                      {dev.dimensionsMm && (
-                                                        <span className="ml-1 text-[11px] font-normal text-[#8E8E96] whitespace-nowrap">
-                                                          ({dev.dimensionsMm.width} mm)
-                                                        </span>
-                                                      )}
-                                                    </>
-                                                  )}
-                                                </div>
-                                              </div>
-                                              <div>
-                                                <div className="text-[11px] font-medium text-[#8E8E96]">
-                                                  {mf.results.diffHeight}
-                                                </div>
-                                                <div
-                                                  className={
-                                                    isBase
-                                                      ? 'font-semibold text-[#A1A1AA]'
-                                                      : 'font-semibold text-[#F4F4F6]'
-                                                  }
-                                                >
-                                                  {isBase ? (
-                                                    dev.dimensionsMm ? (
-                                                      `${dev.dimensionsMm.height} mm`
-                                                    ) : (
-                                                      '—'
-                                                    )
-                                                  ) : (
-                                                    <>
-                                                      <span className="whitespace-nowrap">
-                                                        {formatDeltaMm(
-                                                          dev.dimensionsMm?.height,
-                                                          referenceDevice.dimensionsMm?.height,
-                                                          lang
-                                                        )}
-                                                      </span>
-                                                      {dev.dimensionsMm && (
-                                                        <span className="ml-1 text-[11px] font-normal text-[#8E8E96] whitespace-nowrap">
-                                                          ({dev.dimensionsMm.height} mm)
-                                                        </span>
-                                                      )}
-                                                    </>
-                                                  )}
-                                                </div>
-                                              </div>
-                                              <div>
-                                                <div className="text-[11px] font-medium text-[#8E8E96]">
-                                                  {mf.results.diffWeight}
-                                                </div>
-                                                <div
-                                                  className={
-                                                    isBase
-                                                      ? 'font-semibold text-[#A1A1AA]'
-                                                      : 'font-semibold text-[#F4F4F6]'
-                                                  }
-                                                >
-                                                  {isBase ? (
-                                                    dev.weightGrams ? (
-                                                      `${dev.weightGrams} g`
-                                                    ) : (
-                                                      '—'
-                                                    )
-                                                  ) : (
-                                                    <>
-                                                      <span className="whitespace-nowrap">
-                                                        {formatDeltaGrams(
-                                                          dev.weightGrams,
-                                                          referenceDevice.weightGrams,
-                                                          lang
-                                                        )}
-                                                      </span>
-                                                      {dev.weightGrams && (
-                                                        <span className="ml-1 text-[11px] font-normal text-[#8E8E96] whitespace-nowrap">
-                                                          ({dev.weightGrams} g)
-                                                        </span>
-                                                      )}
-                                                    </>
-                                                  )}
-                                                </div>
-                                              </div>
-                                            </div>
-                                          )}
-                                        </Reorder.Item>
-                                      );
-                                    })}
-                                  </AnimatePresence>
-                                </Reorder.Group>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Multi-Candidate Side-by-Side Comparison Grid with Smooth Page Transition */}
-                      <AnimatePresence mode="wait" initial={false}>
-                        <motion.div
-                          key={`candidates-page-${safePage}`}
-                          initial={{ opacity: 0, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -6 }}
-                          transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3"
+                      return (
+                        <article
+                          key={cand.device.id}
+                          data-testid={`finder-candidate-card-${cand.device.id}`}
+                          className="flex flex-col justify-between transition-colors bg-[#141417] hover:bg-[#18181C]"
                         >
-                          {pageGroups.map((group, idx) => {
-                            const cand = group.primary;
-                            const rank = safePage * CANDIDATES_PER_PAGE + idx + 1;
-                            const inCompare = compareSlots.some((s) => s.deviceId === cand.device.id);
-                            const canAddMore = compareSlots.length < MAX_COMPARE_SLOTS;
-                            const isSiblingsOpen = Boolean(expandedSiblingIds[cand.device.id]);
-                            const roleLabel =
-                              safePage === 0 && group.roleTag
-                                ? mf.results.roleLabels[group.roleTag]
-                                : null;
-
-                            return (
-                              <article
-                                key={cand.device.id}
-                                data-testid={`finder-candidate-card-${cand.device.id}`}
-                                className={`flex flex-col justify-between transition-colors ${
-                                  inCompare
-                                    ? 'bg-[#18181D]'
-                                    : 'bg-[#141417] hover:bg-[#18181C]'
-                                }`}
-                              >
                                 <div>
                                   <div className="px-4 pt-3.5 flex items-baseline justify-between gap-2">
                                     <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
@@ -5333,52 +4482,47 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                               className="overflow-hidden"
                                             >
                                               <div className="divide-y divide-white/[0.06] bg-[#0E0E11] px-2.5 py-1">
-                                                {group.siblings.map((sib) => {
-                                                  const sibInCompare = compareSlots.some(
-                                                    (s) => s.deviceId === sib.candidate.device.id
-                                                  );
-                                                  return (
-                                                    <div
-                                                      key={sib.candidate.device.id}
-                                                      className="py-1.5 space-y-1"
+                                                {group.siblings.map((sib) => (
+                                                  <div
+                                                    key={sib.candidate.device.id}
+                                                    className="py-1.5 space-y-1"
+                                                  >
+                                                    <button
+                                                      type="button"
+                                                      onClick={() =>
+                                                        setSelectedSpecsDevice(
+                                                          sib.candidate.device
+                                                        )
+                                                      }
+                                                      className="text-left text-[11px] font-semibold text-[#F4F4F6] hover:text-[#FF5500] truncate block w-full transition-colors cursor-pointer"
                                                     >
-                                                      <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                          setSelectedSpecsDevice(
-                                                            sib.candidate.device
-                                                          )
-                                                        }
-                                                        className="text-left text-[11px] font-semibold text-[#F4F4F6] hover:text-[#FF5500] truncate block w-full transition-colors cursor-pointer"
-                                                      >
-                                                        {sib.candidate.device.displayName}
-                                                      </button>
-                                                      <div className="flex items-center justify-between gap-2 text-[10px]">
-                                                        <span className="text-[#8E8E96] tabular-nums truncate">
-                                                          {sib.diffParts.length > 0
-                                                            ? sib.diffParts.join(' · ')
-                                                            : sib.candidate.device.weightGrams
-                                                              ? `${sib.candidate.device.weightGrams} g`
-                                                              : '—'}
-                                                        </span>
+                                                      {sib.candidate.device.displayName}
+                                                    </button>
+                                                    <div className="flex items-center justify-between gap-2 text-[10px]">
+                                                      <span className="text-[#8E8E96] tabular-nums truncate">
+                                                        {sib.diffParts.length > 0
+                                                          ? sib.diffParts.join(' · ')
+                                                          : sib.candidate.device.weightGrams
+                                                            ? `${sib.candidate.device.weightGrams} g`
+                                                            : '—'}
+                                                      </span>
+                                                      {onOpenCompare && (
                                                         <button
                                                           type="button"
-                                                          disabled={!sibInCompare && !canAddMore}
                                                           onClick={() =>
-                                                            handleToggleCompareDevice(
-                                                              sib.candidate.device.id
-                                                            )
+                                                            handleOpenInCompare([
+                                                              cand.device.id,
+                                                              sib.candidate.device.id,
+                                                            ])
                                                           }
-                                                          className="text-[#D4D4D8] hover:text-[#FF5500] disabled:opacity-35 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                                                          className="text-[#D4D4D8] hover:text-[#FF5500] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                                                         >
-                                                          {sibInCompare
-                                                            ? mf.results.inCompareBadge
-                                                            : mf.results.addToCompareBtn}
+                                                          {lang === 'ja' ? '比較' : 'Compare'}
                                                         </button>
-                                                      </div>
+                                                      )}
                                                     </div>
-                                                  );
-                                                })}
+                                                  </div>
+                                                ))}
                                               </div>
                                             </motion.div>
                                           )}
@@ -5389,28 +4533,21 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                 </div>
 
                                 <div className="px-4 py-3 border-t border-white/[0.06] bg-[#101013] flex items-center gap-2">
-                                  <button
-                                    type="button"
-                                    disabled={!inCompare && !canAddMore}
-                                    onClick={() => handleToggleCompareDevice(cand.device.id)}
-                                    className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
-                                      inCompare
-                                        ? 'bg-[#FF5500]/16 text-[#FF5500]'
-                                        : 'bg-white/[0.06] hover:bg-white/[0.11] text-[#E4E4E7] hover:text-white'
-                                    }`}
-                                  >
-                                    {inCompare ? (
-                                      <>
-                                        <Check className="w-3 h-3" strokeWidth={2.5} />
-                                        <span>{mf.results.inCompareBadge}</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Plus className="w-3 h-3" strokeWidth={2} />
-                                        <span>{mf.results.addToCompareBtn}</span>
-                                      </>
-                                    )}
-                                  </button>
+                                  {onOpenCompare && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleOpenInCompare([
+                                          primaryCandidate.device.id,
+                                          cand.device.id,
+                                        ])
+                                      }
+                                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer bg-white/[0.06] hover:bg-white/[0.11] text-[#E4E4E7] hover:text-white"
+                                    >
+                                      <Layers className="w-3 h-3" strokeWidth={1.75} />
+                                      <span>{lang === 'ja' ? 'マウス比較' : 'Compare'}</span>
+                                    </button>
+                                  )}
 
                                   <button
                                     type="button"
@@ -5423,8 +4560,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                               </article>
                             );
                           })}
-                        </motion.div>
-                      </AnimatePresence>
+                  </div>
+                )}
                     </motion.div>
                   ) : null}
                 </AnimatePresence>
@@ -5506,14 +4643,24 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                 .join(' · ')}
                             </div>
                             <div className="pt-1 flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => handleToggleCompareDevice(sub.device.id, true)}
-                                className="text-[11px] font-medium text-[#D4D4D8] hover:text-[#FF5500] underline decoration-[#FF5500]/60 underline-offset-4 transition-colors cursor-pointer"
-                              >
-                                {mf.results.addToCompareBtn}
-                              </button>
-                              <span className="text-white/20 text-[10px]">/</span>
+                              {onOpenCompare && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleOpenInCompare(
+                                        primaryCandidate
+                                          ? [primaryCandidate.device.id, sub.device.id]
+                                          : [sub.device.id]
+                                      )
+                                    }
+                                    className="text-[11px] font-medium text-[#D4D4D8] hover:text-[#FF5500] underline decoration-[#FF5500]/60 underline-offset-4 transition-colors cursor-pointer"
+                                  >
+                                    {lang === 'ja' ? 'マウス比較' : 'Compare'}
+                                  </button>
+                                  <span className="text-white/20 text-[10px]">/</span>
+                                </>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => setSelectedSpecsDevice(sub.device)}
@@ -5581,122 +4728,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
           </div>
         </footer>
       )}
-
-      {/* Searchable "Add Any Model" Overlay Picker Modal */}
-      <AnimatePresence>
-        {isPickerOpen && (
-          <motion.div
-            key="finder-model-picker-backdrop"
-            role="dialog"
-            aria-modal="true"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            onClick={() => setIsPickerOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 py-6"
-          >
-            <motion.div
-              data-testid="finder-model-picker-modal"
-              initial={{ opacity: 0, scale: 0.97, y: 8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.97, y: 8 }}
-              transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[540px] max-h-[80vh] flex flex-col bg-[#141417] shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden"
-            >
-              <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between gap-3">
-                <h3 className="text-sm font-semibold text-[#F4F4F6]">
-                  {mf.results.addAnyModelBtn}
-                </h3>
-                <button
-                  type="button"
-                  aria-label={t.common.close}
-                  onClick={() => setIsPickerOpen(false)}
-                  className="p-1 text-[#8E8E96] hover:text-white cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="p-4 border-b border-white/[0.06]">
-                <div className="relative">
-                  <Search
-                    className="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                    strokeWidth={1.75}
-                  />
-                  <input
-                    type="text"
-                    autoFocus
-                    data-testid="finder-picker-search"
-                    value={pickerQuery}
-                    onChange={(e) => setPickerQuery(e.target.value)}
-                    placeholder={mf.results.addAnyModelPlaceholder(devices.length)}
-                    className="w-full h-9 pl-9 pr-3 bg-[#0B0B0D] border-b border-white/[0.14] focus:border-[#FF5500] text-xs text-[#F4F4F6] placeholder:text-[#71717A] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="flex-1 overflow-y-auto subtle-scrollbar divide-y divide-white/[0.06]">
-                {pickerResults.length === 0 ? (
-                  <div className="px-5 py-10 text-center text-xs text-[#8E8E96]">
-                    {mf.results.addAnyModelEmpty}
-                  </div>
-                ) : (
-                  pickerResults.map((dev) => {
-                    const alreadyIn = compareSlots.some((s) => s.deviceId === dev.id);
-                    return (
-                      <button
-                        key={dev.id}
-                        type="button"
-                        disabled={alreadyIn}
-                        onClick={() => {
-                          handleToggleCompareDevice(dev.id);
-                          setIsPickerOpen(false);
-                        }}
-                        className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-10 h-10 bg-[#0B0B0D] flex items-center justify-center shrink-0">
-                            {dev.imageUrl && !failedImages[dev.id] ? (
-                              <img
-                                src={dev.imageUrl}
-                                alt={dev.displayName}
-                                referrerPolicy="no-referrer"
-                                className="relative z-10 w-8 h-8 object-contain"
-                              />
-                            ) : (
-                              <TopDownMouseSilhouette online={true} size="compact" />
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-xs font-semibold text-[#F4F4F6] truncate">
-                              {dev.displayName}
-                            </div>
-                            <div className="text-[11px] font-medium text-[#A1A1AA] tabular-nums truncate">
-                              {[
-                                !hasLeadingBrand(dev.brand, dev.displayName) ? dev.brand : null,
-                                formatDimensionsWithClass(dev, lang),
-                                dev.weightGrams ? `${dev.weightGrams} g` : '—',
-                              ]
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </div>
-                          </div>
-                        </div>
-
-                        <span className="text-xs font-semibold text-[#FF5500] shrink-0">
-                          {alreadyIn ? mf.results.inCompareBadge : `+ ${mf.results.addToCompareBtn}`}
-                        </span>
-                      </button>
-                    );
-                  })
-                )}
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Polling Rate Explainer Modal */}
       <AnimatePresence>

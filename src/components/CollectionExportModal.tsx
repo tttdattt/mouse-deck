@@ -1548,22 +1548,14 @@ export const CollectionExportModal: React.FC<CollectionExportModalProps> = ({
                   type="button"
                   data-testid="collection-export-copy-btn"
                   onClick={() => void handleCopyImage()}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 border text-xs font-medium transition-colors active:scale-[0.97] cursor-pointer whitespace-nowrap ${
-                    copyStatus === 'copied'
-                      ? 'border-[#22C55E]/50 bg-[#22C55E]/10 text-[#4ADE80]'
-                      : 'border-white/[0.15] hover:border-white/35 text-[#F4F4F6]'
-                  }`}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 border border-white/[0.15] hover:border-white/35 text-[#F4F4F6] text-xs font-medium transition-colors active:scale-[0.97] cursor-pointer whitespace-nowrap"
                 >
                   {copyStatus === 'copied' ? (
-                    <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                    <Check className="w-3.5 h-3.5 shrink-0 text-[#22C55E]" strokeWidth={2.25} />
                   ) : (
                     <Copy className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                   )}
-                  <span>
-                    {copyStatus === 'copied'
-                      ? t.collection.exportDialog.copiedBtn
-                      : t.collection.exportDialog.copyBtn}
-                  </span>
+                  <span>{t.collection.exportDialog.copyBtn}</span>
                 </button>
 
                 <button
