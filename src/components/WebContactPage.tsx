@@ -22,14 +22,22 @@ export interface WebContactPageProps {
   mode?: 'web' | 'app';
   onBackToHome?: () => void;
   onBack?: () => void;
+  onOpenDevices?: () => void;
+  onOpenFinder?: () => void;
+  onOpenCompare?: () => void;
+  onEnterDemo?: () => void;
+  onOpenAbout?: () => void;
   onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
   onSelectLang?: (nextLang: Language) => void;
+  onlineCount?: number | null;
+  offlineCount?: number | null;
   appDiagnosticsText?: string;
 }
 
 type ContactCategory = 'bug' | 'device' | 'feature' | 'legal' | 'other';
+type DeviceConnectivityChoice = '' | '2.4ghz' | 'bluetooth' | 'wired' | 'trimode';
 type ContactErrorCode =
   | 'invalid_email'
   | 'subject_required'
@@ -49,6 +57,9 @@ interface ContactDraft {
   subject: string;
   message: string;
   diagnostics: string;
+  deviceBrand: string;
+  deviceModel: string;
+  deviceConnectivity: DeviceConnectivityChoice;
 }
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -75,8 +86,9 @@ const NAME_MAX_LEN = 100;
 const EMAIL_MAX_LEN = 200;
 const SUBJECT_MAX_LEN = 300;
 const MESSAGE_MIN_LEN = 5;
-const MESSAGE_MAX_LEN = 300;
+const MESSAGE_MAX_LEN = 2000;
 const DIAGNOSTICS_MAX_LEN = 4000;
+const DEVICE_FIELD_MAX_LEN = 120;
 
 const CATEGORY_KEYS: readonly ContactCategory[] = [
   'bug',
@@ -85,6 +97,17 @@ const CATEGORY_KEYS: readonly ContactCategory[] = [
   'legal',
   'other',
 ] as const;
+
+const DEVICE_CONNECTIVITY_OPTIONS: ReadonlyArray<{
+  value: Exclude<DeviceConnectivityChoice, ''>;
+  ja: string;
+  en: string;
+}> = [
+  { value: '2.4ghz', ja: '2.4GHz 無線', en: '2.4GHz Wireless' },
+  { value: 'bluetooth', ja: 'Bluetooth', en: 'Bluetooth' },
+  { value: 'wired', ja: 'USB 有線', en: 'USB Wired' },
+  { value: 'trimode', ja: 'トライモード', en: 'Tri-Mode' },
+];
 
 const DIAGNOSTICS_CATEGORIES: readonly ContactCategory[] = ['bug', 'other'] as const;
 
@@ -98,6 +121,16 @@ function isContactCategory(val: unknown): val is ContactCategory {
   return typeof val === 'string' && (CATEGORY_KEYS as readonly string[]).includes(val);
 }
 
+function isDeviceConnectivityChoice(val: unknown): val is DeviceConnectivityChoice {
+  return (
+    val === '' ||
+    val === '2.4ghz' ||
+    val === 'bluetooth' ||
+    val === 'wired' ||
+    val === 'trimode'
+  );
+}
+
 function loadDraft(mode: 'web' | 'app'): ContactDraft {
   const empty: ContactDraft = {
     category: 'bug',
@@ -106,6 +139,9 @@ function loadDraft(mode: 'web' | 'app'): ContactDraft {
     subject: '',
     message: '',
     diagnostics: '',
+    deviceBrand: '',
+    deviceModel: '',
+    deviceConnectivity: '',
   };
   if (typeof window === 'undefined') return empty;
   try {
@@ -122,6 +158,17 @@ function loadDraft(mode: 'web' | 'app'): ContactDraft {
         typeof parsed.diagnostics === 'string'
           ? parsed.diagnostics.slice(0, DIAGNOSTICS_MAX_LEN)
           : '',
+      deviceBrand:
+        typeof parsed.deviceBrand === 'string'
+          ? parsed.deviceBrand.slice(0, DEVICE_FIELD_MAX_LEN)
+          : '',
+      deviceModel:
+        typeof parsed.deviceModel === 'string'
+          ? parsed.deviceModel.slice(0, DEVICE_FIELD_MAX_LEN)
+          : '',
+      deviceConnectivity: isDeviceConnectivityChoice(parsed.deviceConnectivity)
+        ? parsed.deviceConnectivity
+        : '',
     };
   } catch {
     return empty;
@@ -137,6 +184,9 @@ function saveDraft(mode: 'web' | 'app', draft: ContactDraft): void {
       draft.subject.length > 0 ||
       draft.message.length > 0 ||
       draft.diagnostics.length > 0 ||
+      draft.deviceBrand.length > 0 ||
+      draft.deviceModel.length > 0 ||
+      draft.deviceConnectivity.length > 0 ||
       draft.category !== 'bug';
     if (!hasAnyContent) {
       window.sessionStorage.removeItem(getDraftStorageKey(mode));
@@ -210,10 +260,17 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
   mode = 'web',
   onBackToHome,
   onBack,
+  onOpenDevices,
+  onOpenFinder,
+  onOpenCompare,
+  onEnterDemo,
+  onOpenAbout,
   onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
   onSelectLang,
+  onlineCount = null,
+  offlineCount = null,
   appDiagnosticsText = '',
 }) => {
   const { lang, t } = useI18n();
@@ -227,6 +284,11 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
   const [subject, setSubject] = useState<string>(initialDraft.subject);
   const [message, setMessage] = useState<string>(initialDraft.message);
   const [diagnostics, setDiagnostics] = useState<string>(initialDraft.diagnostics);
+  const [deviceBrand, setDeviceBrand] = useState<string>(initialDraft.deviceBrand);
+  const [deviceModel, setDeviceModel] = useState<string>(initialDraft.deviceModel);
+  const [deviceConnectivity, setDeviceConnectivity] = useState<DeviceConnectivityChoice>(
+    initialDraft.deviceConnectivity
+  );
   const [website, setWebsite] = useState<string>('');
 
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState<boolean>(false);
@@ -261,8 +323,29 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
 
   // Persist draft in sessionStorage so users can leave and resume seamlessly
   useEffect(() => {
-    saveDraft(mode, { category, name, email, subject, message, diagnostics });
-  }, [mode, category, name, email, subject, message, diagnostics]);
+    saveDraft(mode, {
+      category,
+      name,
+      email,
+      subject,
+      message,
+      diagnostics,
+      deviceBrand,
+      deviceModel,
+      deviceConnectivity,
+    });
+  }, [
+    mode,
+    category,
+    name,
+    email,
+    subject,
+    message,
+    diagnostics,
+    deviceBrand,
+    deviceModel,
+    deviceConnectivity,
+  ]);
 
   // Close category dropdown on outside click or Escape
   useEffect(() => {
@@ -302,13 +385,17 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
   }, [showLeaveModal]);
 
   const showDiagnosticsSection = (DIAGNOSTICS_CATEGORIES as readonly string[]).includes(category);
+  const showDeviceRequestFields = category === 'device';
   const hasAppDiagnosticsAttached = diagnostics.trim().length > 0;
   const hasDraftInput =
     name.trim().length > 0 ||
     email.trim().length > 0 ||
     subject.trim().length > 0 ||
     message.trim().length > 0 ||
-    diagnostics.trim().length > 0;
+    diagnostics.trim().length > 0 ||
+    deviceBrand.trim().length > 0 ||
+    deviceModel.trim().length > 0 ||
+    deviceConnectivity.length > 0;
 
   const resetFormAndDraft = useCallback(() => {
     clearDraft(mode);
@@ -318,6 +405,9 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
     setSubject('');
     setMessage('');
     setDiagnostics('');
+    setDeviceBrand('');
+    setDeviceModel('');
+    setDeviceConnectivity('');
     setWebsite('');
     setCategoryDropdownOpen(false);
   }, [mode]);
@@ -359,10 +449,32 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
   }, [hasDraftInput, onBack]);
 
   const handleLeaveKeepDraft = useCallback(() => {
-    saveDraft(mode, { category, name, email, subject, message, diagnostics });
+    saveDraft(mode, {
+      category,
+      name,
+      email,
+      subject,
+      message,
+      diagnostics,
+      deviceBrand,
+      deviceModel,
+      deviceConnectivity,
+    });
     setShowLeaveModal(false);
     onBack?.();
-  }, [mode, category, name, email, subject, message, diagnostics, onBack]);
+  }, [
+    mode,
+    category,
+    name,
+    email,
+    subject,
+    message,
+    diagnostics,
+    deviceBrand,
+    deviceModel,
+    deviceConnectivity,
+    onBack,
+  ]);
 
   const handleLeaveDiscardDraft = useCallback(() => {
     resetFormAndDraft();
@@ -417,6 +529,29 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
       const trimmedSubject = subject.trim();
       const trimmedMessage = message.trim();
       const effectiveDiagnostics = showDiagnosticsSection ? diagnostics.trim() : '';
+      const trimmedBrand = showDeviceRequestFields ? deviceBrand.trim() : '';
+      const trimmedModel = showDeviceRequestFields ? deviceModel.trim() : '';
+      const effectiveConn = showDeviceRequestFields ? deviceConnectivity : '';
+
+      const deviceLines: string[] = [];
+      if (showDeviceRequestFields) {
+        if (trimmedBrand) {
+          deviceLines.push(`${lang === 'ja' ? 'メーカー' : 'Brand'}: ${trimmedBrand}`);
+        }
+        if (trimmedModel) {
+          deviceLines.push(`${lang === 'ja' ? 'モデル名' : 'Model'}: ${trimmedModel}`);
+        }
+        if (effectiveConn) {
+          const opt = DEVICE_CONNECTIVITY_OPTIONS.find((item) => item.value === effectiveConn);
+          const connLabel = opt ? (lang === 'ja' ? opt.ja : opt.en) : effectiveConn;
+          deviceLines.push(`${lang === 'ja' ? '接続方式' : 'Connection'}: ${connLabel}`);
+        }
+      }
+
+      const serializedMessage =
+        deviceLines.length > 0
+          ? `[${lang === 'ja' ? '対象デバイス情報' : 'Device Details'}]\n${deviceLines.join('\n')}\n\n${trimmedMessage}`
+          : trimmedMessage;
 
       if (
         !trimmedEmail ||
@@ -468,8 +603,17 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
             email: trimmedEmail,
             category,
             subject: trimmedSubject,
-            message: trimmedMessage,
+            message: serializedMessage.slice(0, MESSAGE_MAX_LEN),
             diagnostics: effectiveDiagnostics,
+            ...(showDeviceRequestFields && (trimmedBrand || trimmedModel || effectiveConn)
+              ? {
+                  deviceRequest: {
+                    brand: trimmedBrand,
+                    model: trimmedModel,
+                    connectivity: effectiveConn,
+                  },
+                }
+              : {}),
             source: mode,
             lang,
             website,
@@ -511,7 +655,11 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
       subject,
       message,
       diagnostics,
+      deviceBrand,
+      deviceModel,
+      deviceConnectivity,
       showDiagnosticsSection,
+      showDeviceRequestFields,
       isAppMode,
       category,
       mode,
@@ -709,6 +857,123 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
           </div>
         </div>
 
+        {/* 1b. Structured Device Request Fields (shown ONLY when category === 'device') */}
+        <AnimatePresence initial={false}>
+          {showDeviceRequestFields && (
+            <motion.div
+              key="contact-device-request-fields"
+              data-testid="contact-device-request-fields"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+              className="overflow-hidden"
+            >
+              <div className="pt-4 pb-1 border-t border-white/[0.08] space-y-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#F4F4F6]">
+                    {lang === 'ja' ? '希望デバイスの情報' : 'Requested Mouse Details'}
+                  </span>
+                  <span className="text-xs text-[#A1A1AA]">
+                    {lang === 'ja' ? '任意・分かる範囲で' : 'Optional'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-device-brand"
+                      className="block text-xs font-medium text-[#E4E4E7]"
+                    >
+                      {lang === 'ja' ? 'メーカー名' : 'Brand'}
+                    </label>
+                    <input
+                      id="contact-device-brand"
+                      name="deviceBrand"
+                      type="text"
+                      maxLength={DEVICE_FIELD_MAX_LEN}
+                      disabled={isSubmitting}
+                      data-testid="contact-input-device-brand"
+                      value={deviceBrand}
+                      onChange={(e) => {
+                        setDeviceBrand(e.target.value);
+                        if (submitState.kind === 'success') setSubmitState({ kind: 'idle' });
+                      }}
+                      placeholder={
+                        lang === 'ja'
+                          ? '例: Logicool / Razer / Pulsar'
+                          : 'e.g. Logitech / Razer / Pulsar'
+                      }
+                      className="w-full h-10 px-3 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-sm text-[#F4F4F6] placeholder:text-[#52525B] transition-colors duration-150 focus:outline-none disabled:opacity-50"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="contact-device-model"
+                      className="block text-xs font-medium text-[#E4E4E7]"
+                    >
+                      {lang === 'ja' ? 'モデル名' : 'Model Name'}
+                    </label>
+                    <input
+                      id="contact-device-model"
+                      name="deviceModel"
+                      type="text"
+                      maxLength={DEVICE_FIELD_MAX_LEN}
+                      disabled={isSubmitting}
+                      data-testid="contact-input-device-model"
+                      value={deviceModel}
+                      onChange={(e) => {
+                        setDeviceModel(e.target.value);
+                        if (submitState.kind === 'success') setSubmitState({ kind: 'idle' });
+                      }}
+                      placeholder={
+                        lang === 'ja'
+                          ? '例: PRO X SUPERLIGHT 2'
+                          : 'e.g. PRO X SUPERLIGHT 2'
+                      }
+                      className="w-full h-10 px-3 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-sm text-[#F4F4F6] placeholder:text-[#52525B] transition-colors duration-150 focus:outline-none disabled:opacity-50"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="block text-xs font-medium text-[#E4E4E7]">
+                    {lang === 'ja' ? '接続方式' : 'Connection Type'}
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {DEVICE_CONNECTIVITY_OPTIONS.map((opt) => {
+                      const active = deviceConnectivity === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          disabled={isSubmitting}
+                          aria-pressed={active}
+                          data-testid={`contact-device-conn-${opt.value}`}
+                          onClick={() => {
+                            setDeviceConnectivity((prev) =>
+                              prev === opt.value ? '' : opt.value
+                            );
+                            if (submitState.kind === 'success') setSubmitState({ kind: 'idle' });
+                          }}
+                          className={`px-3 py-1.5 border text-xs font-medium transition-colors duration-150 cursor-pointer disabled:opacity-50 whitespace-nowrap ${
+                            active
+                              ? 'border-[#FF5500] bg-[#FF5500]/12 text-[#FF5500]'
+                              : 'border-white/[0.12] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white'
+                          }`}
+                        >
+                          {lang === 'ja' ? opt.ja : opt.en}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* 2. Name / Handle (Optional) */}
         <div className="space-y-2">
           <div className="flex items-baseline justify-between gap-2">
@@ -813,7 +1078,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
           </div>
         </div>
 
-        {/* 5. Message Body (Required, 5–300 chars) */}
+        {/* 5. Message Body (Required, 5–2000 chars) */}
         <div className="space-y-2">
           <div className="flex items-baseline justify-between gap-2">
             <label
@@ -832,7 +1097,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
             required
             minLength={MESSAGE_MIN_LEN}
             maxLength={MESSAGE_MAX_LEN}
-            rows={5}
+            rows={6}
             disabled={isSubmitting}
             data-testid="contact-input-message"
             value={message}
@@ -841,17 +1106,17 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
               if (submitState.kind !== 'idle') setSubmitState({ kind: 'idle' });
             }}
             placeholder={contact.fieldMessagePlaceholder}
-            className="w-full px-3.5 py-3 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-sm text-[#F4F4F6] placeholder:text-[#52525B] leading-relaxed resize-y min-h-[128px] transition-colors duration-150 focus:outline-none disabled:opacity-50"
+            className="w-full px-3.5 py-3 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] text-sm text-[#F4F4F6] placeholder:text-[#52525B] leading-relaxed resize-y min-h-[144px] transition-colors duration-150 focus:outline-none disabled:opacity-50"
           />
           <div className="flex items-center justify-between gap-3 text-xs text-[#A1A1AA]">
             <span>{contact.fieldMessageHint}</span>
             <span
               data-testid="contact-message-count"
-              className={`font-medium tabular-nums ${
+              className={`font-medium tabular-nums shrink-0 ${
                 message.length > MESSAGE_MAX_LEN ? 'text-[#F87171]' : 'text-[#A1A1AA]'
               }`}
             >
-              {message.length} / {MESSAGE_MAX_LEN}
+              {message.length.toLocaleString('en-US')} / {MESSAGE_MAX_LEN.toLocaleString('en-US')}
             </span>
           </div>
         </div>
@@ -1133,10 +1398,17 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
       headerMaxWidthClass="max-w-[780px]"
       headerBottomPaddingClass="pb-7"
       onBackToHome={onBackToHome ?? (() => onBack?.())}
+      onOpenDevices={onOpenDevices}
+      onOpenFinder={onOpenFinder}
+      onOpenCompare={onOpenCompare}
+      onEnterDemo={onEnterDemo}
+      onOpenAbout={onOpenAbout}
       onOpenContact={onOpenContact}
       onOpenTerms={onOpenTerms}
       onOpenPrivacy={onOpenPrivacy}
       onSelectLang={onSelectLang}
+      onlineCount={onlineCount}
+      offlineCount={offlineCount}
     >
       {/* Unified Single-Column Discord Community + Centered Email Form */}
       <section id="form" className="w-full max-w-[780px] mx-auto px-6 lg:px-10 pb-12 space-y-6">

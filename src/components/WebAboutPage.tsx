@@ -1,16 +1,22 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft, Code2, Crosshair, Feather, LayoutGrid } from 'lucide-react';
+import { Code2, Crosshair, Feather, LayoutGrid } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { DISCORD_INVITE_URL } from '../constants/links';
-import { BrandLockup } from './BrandLockup';
+import { WebSiteHeader } from './WebSiteHeader';
 
 export interface WebAboutPageProps {
   onBackToHome: () => void;
+  onOpenDevices?: () => void;
+  onOpenFinder?: () => void;
+  onOpenCompare?: () => void;
+  onEnterDemo?: () => void;
   onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
   onSelectLang?: (nextLang: Language) => void;
+  onlineCount?: number | null;
+  offlineCount?: number | null;
 }
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -18,11 +24,6 @@ const DEVELOPER_X_URL = 'https://x.com/3koN0u9a';
 const DEVELOPER_X_HANDLE = '@3koN0u9a';
 const DEVELOPER_DISCORD_ID = 'dr.3ko_';
 const GITHUB_REPO_URL = 'https://github.com/tttdattt/mouse-deck';
-
-const LANG_OPTIONS: Array<{ value: Language; label: string }> = [
-  { value: 'ja', label: '日本語' },
-  { value: 'en', label: 'EN' },
-];
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
   try {
@@ -68,17 +69,22 @@ function renderValueIcon(id: string) {
 
 export const WebAboutPage: React.FC<WebAboutPageProps> = ({
   onBackToHome,
+  onOpenDevices,
+  onOpenFinder,
+  onOpenCompare,
+  onEnterDemo,
   onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
   onSelectLang,
+  onlineCount = null,
+  offlineCount = null,
 }) => {
-  const { lang, setLang, t } = useI18n();
+  const { lang, t } = useI18n();
   const [copiedDiscord, setCopiedDiscord] = useState<boolean>(false);
   const discordTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
 
-  const homeHref = lang === 'ja' ? '/jp' : '/en';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
   const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
@@ -92,26 +98,6 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
       }
     };
   }, []);
-
-  const handleChangeLang = useCallback(
-    (nextLang: Language) => {
-      if (onSelectLang) {
-        onSelectLang(nextLang);
-      } else {
-        setLang(nextLang);
-      }
-    },
-    [onSelectLang, setLang]
-  );
-
-  const handleHomeLinkClick = useCallback(
-    (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      e.preventDefault();
-      onBackToHome();
-    },
-    [onBackToHome]
-  );
 
   const handleContactLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -161,62 +147,17 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
       data-testid="web-about-page"
       className="min-h-screen w-full bg-[#111113] text-[#F4F4F6] flex flex-col selection:bg-[#FF5500]/30 selection:text-white"
     >
-      {/* Sticky Top Bar */}
-      <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm">
-        <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
-          <a
-            href={homeHref}
-            data-testid="about-brand-home-link"
-            onClick={handleHomeLinkClick}
-            className="inline-flex items-center select-none whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
-          >
-            <BrandLockup size="md" />
-          </a>
-
-          <div className="flex items-center gap-4 sm:gap-5 shrink-0">
-            <a
-              href={homeHref}
-              data-testid="about-back-home-link"
-              onClick={handleHomeLinkClick}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
-            >
-              <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-              <span>{t.webAbout.backToHome}</span>
-            </a>
-
-            <div
-              role="group"
-              aria-label={t.webLanding.langSwitchAria}
-              className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide shrink-0"
-            >
-              {LANG_OPTIONS.map((opt, idx) => {
-                const active = lang === opt.value;
-                return (
-                  <React.Fragment key={opt.value}>
-                    {idx > 0 && (
-                      <span className="text-white/25 select-none" aria-hidden="true">
-                        /
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => handleChangeLang(opt.value)}
-                      className={`px-0.5 py-0.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
-                        active
-                          ? 'text-[#F4F4F6] font-semibold'
-                          : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  </React.Fragment>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </header>
+      <WebSiteHeader
+        activePage="about"
+        onBackToHome={onBackToHome}
+        onOpenDevices={onOpenDevices}
+        onOpenFinder={onOpenFinder}
+        onOpenCompare={onOpenCompare}
+        onEnterDemo={onEnterDemo}
+        onSelectLang={onSelectLang}
+        onlineCount={onlineCount}
+        offlineCount={offlineCount}
+      />
 
       <main className="flex-1 w-full">
         {/* Page Header */}

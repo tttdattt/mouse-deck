@@ -442,6 +442,37 @@ export default {
       );
     }
 
+    if (url.pathname === '/api/presence') {
+      let onlineCount: number | null = null;
+      let offlineCount: number | null = null;
+      try {
+        if (env.DB) {
+          const row = await env.DB.prepare(
+            `SELECT COUNT(*) AS total,
+                    SUM(CASE WHEN is_online = 1 AND last_seen_at >= datetime('now', '-10 minutes') THEN 1 ELSE 0 END) AS online
+             FROM users`
+          ).first<{ total: number | null; online: number | null }>();
+          const total = typeof row?.total === 'number' ? Math.max(0, row.total) : 0;
+          const online = typeof row?.online === 'number' ? Math.max(0, row.online) : 0;
+          onlineCount = online;
+          offlineCount = Math.max(0, total - online);
+        }
+      } catch {
+        onlineCount = null;
+        offlineCount = null;
+      }
+      return withSecurityHeaders(
+        new Response(JSON.stringify({ onlineCount, offlineCount }), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'public, max-age=60',
+            'Access-Control-Allow-Origin': '*',
+          },
+        })
+      );
+    }
+
     if (url.pathname === '/api/latest-release') {
       const info = await fetchLatestRelease(ctx);
       if (!info) {
@@ -693,11 +724,13 @@ async function rewriteHtmlOgp(
   let ogImage = `${origin}/og/default.png`;
 
   const finderMatch = /^\/(?:(?:jp|en)\/)?(?:devices\/)?finder\/?$/i.test(pathname);
-  const brandMatch = !finderMatch
-    ? pathname.match(/^\/(?:(?:jp|en)\/)?devices\/([a-z0-9-]+)\/?$/i)
-    : null;
+  const compareMatch = !finderMatch && /^\/(?:(?:jp|en)\/)?compare\/?$/i.test(pathname);
+  const brandMatch =
+    !finderMatch && !compareMatch
+      ? pathname.match(/^\/(?:(?:jp|en)\/)?devices\/([a-z0-9-]+)\/?$/i)
+      : null;
   const devicesRootMatch =
-    !finderMatch && !brandMatch && /^\/(?:(?:jp|en)\/)?devices\/?$/i.test(pathname);
+    !finderMatch && !compareMatch && !brandMatch && /^\/(?:(?:jp|en)\/)?devices\/?$/i.test(pathname);
 
   if (finderMatch) {
     ogImage = `${origin}/og/finder.png`;
@@ -713,6 +746,20 @@ async function rewriteHtmlOgp(
       : total > 0
         ? `Find your ideal gaming mouse across ${total} models by grip, hand size, weight, and shape — with real-size (3.2 px/mm) top-down shape comparison.`
         : 'Find your ideal gaming mouse by grip, hand size, weight, and shape — with real-size (3.2 px/mm) top-down shape comparison.';
+  } else if (compareMatch) {
+    ogImage = `${origin}/og/finder.png`;
+    const snapshot = await fetchSupportedDevicesSnapshot(env, ctx);
+    const total = snapshot?.summary.total ?? 0;
+    title = isJa
+      ? '実寸サイズ比較 — MOUSE DECK'
+      : 'Real-Size Shape Compare — MOUSE DECK';
+    description = isJa
+      ? total > 0
+        ? `全${total}機種から最大6台のゲーミングマウスを重ね合わせて、全長・幅・高さ・くびれを実寸（較正対応）で比較できます。`
+        : '最大6台のゲーミングマウスを重ね合わせて、全長・幅・高さ・くびれを実寸（較正対応）で比較できます。'
+      : total > 0
+        ? `Overlay and compare up to 6 gaming mice out of ${total} models at calibrated real-world scale.`
+        : 'Overlay and compare up to 6 gaming mice at calibrated real-world scale.';
   } else if (brandMatch) {
     const slug = toBrandSlugWorker(brandMatch[1]);
     const snapshot = await fetchSupportedDevicesSnapshot(env, ctx);

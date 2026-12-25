@@ -30,11 +30,17 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
   const { lang, t } = useI18n();
   const [activeCategory, setActiveCategory] = useState<AnnouncementFilter>('all');
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'featured' | 'changelog'>('featured');
   const [showAllModal, setShowAllModal] = useState<boolean>(false);
 
   const sortedItems = useMemo(() => sortAnnouncements(items), [items]);
   const latestChangelogId = useMemo(
     () => sortedItems.find((item) => item.category === 'changelog')?.id ?? null,
+    [sortedItems]
+  );
+
+  const changelogItems = useMemo(
+    () => sortedItems.filter((item) => item.category === 'changelog'),
     [sortedItems]
   );
 
@@ -79,12 +85,13 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
 
   return (
     <section
+      id="news"
       data-testid="web-announcements-section"
-      className="w-full border-t border-white/[0.08]"
+      className="w-full border-t border-white/[0.08] scroll-mt-20"
     >
       <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-14 lg:py-20">
-        {/* Wuthering Waves-style Geometric NEWS Header */}
-        <div className="pb-5 mb-7 border-b border-white/[0.1] flex items-end gap-4 sm:gap-6">
+        {/* Geometric NEWS Header + Calm View Toggle (Featured / Changelog History) */}
+        <div className="pb-5 mb-7 border-b border-white/[0.1] flex flex-wrap items-end justify-between gap-4 sm:gap-6">
           <div className="flex items-baseline gap-3 sm:gap-4 shrink-0">
             <h2 className="font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] text-3xl sm:text-4xl font-extrabold tracking-[0.14em] text-[#FF5500] leading-none">
               NEWS
@@ -121,9 +128,90 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
               <rect x="65.5" y="1.5" width="4" height="4" fill="#FF5500" fillOpacity="0.85" />
             </svg>
           </div>
+          {/* Quiet View Mode Toggle: Overview vs Changelog List */}
+          {changelogItems.length > 0 && (
+            <div className="inline-flex items-center gap-1 bg-[#16161A] p-0.5 border border-white/[0.08] shrink-0">
+              <button
+                type="button"
+                data-testid="web-news-view-featured"
+                onClick={() => setViewMode('featured')}
+                className={`px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                  viewMode === 'featured'
+                    ? 'bg-white/[0.12] text-[#F4F4F6]'
+                    : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                }`}
+              >
+                {lang === 'ja' ? 'お知らせ' : 'Overview'}
+              </button>
+              <button
+                type="button"
+                data-testid="web-news-view-changelog"
+                onClick={() => setViewMode('changelog')}
+                className={`px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                  viewMode === 'changelog'
+                    ? 'bg-white/[0.12] text-[#F4F4F6]'
+                    : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                }`}
+              >
+                {lang === 'ja' ? '更新履歴一覧' : 'Changelog'}
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* 2-Column Editorial Split (Left 7 cols: Tabs + 5-item List + MORE / Right 5 cols: Featured Preview Panel) */}
+        {viewMode === 'changelog' && changelogItems.length > 0 ? (
+          /* Structured Scannable Changelog History List */
+          <div
+            data-testid="web-news-changelog-list"
+            className="divide-y divide-white/[0.08] border-t border-b border-white/[0.08]"
+          >
+            {changelogItems.slice(0, 8).map((item) => {
+              const title = lang === 'ja' ? item.titleJa : item.titleEn;
+              const body = lang === 'ja' ? item.bodyJa : item.bodyEn;
+              const dateLabel = formatAnnouncementDate(item.publishedAt);
+              const hasLink = isSafeHttpUrl(item.linkUrl);
+              return (
+                <article
+                  key={item.id}
+                  className="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8"
+                >
+                  <div className="md:col-span-3 flex items-baseline gap-2.5">
+                    {dateLabel && (
+                      <time className="text-xs font-semibold tabular-nums text-[#FF5500] whitespace-nowrap">
+                        {dateLabel}
+                      </time>
+                    )}
+                    {item.id === latestChangelogId && (
+                      <span className="text-[11px] font-medium text-[#A1A1AA]">
+                        {lang === 'ja' ? '最新' : 'Latest'}
+                      </span>
+                    )}
+                  </div>
+                  <div className="md:col-span-9 space-y-2">
+                    <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6] leading-snug">
+                      {title}
+                    </h3>
+                    <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed whitespace-pre-line">
+                      {body}
+                    </p>
+                    {hasLink && (
+                      <a
+                        href={item.linkUrl!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 pt-0.5 text-xs font-medium text-[#FF5500] hover:underline underline-offset-4"
+                      >
+                        <span>{t.announcements.openLink}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.85} />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+        /* 2-Column Editorial Split (Left 7 cols: Tabs + 5-item List + MORE / Right 5 cols: Featured Preview Panel) */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch">
           {/* Left Column */}
           <div className="lg:col-span-7 flex flex-col min-w-0">
@@ -180,8 +268,6 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
                       type="button"
                       data-testid={`web-news-row-${item.id}`}
                       aria-current={isActive ? 'true' : undefined}
-                      onMouseEnter={() => setActiveItemId(item.id)}
-                      onFocus={() => setActiveItemId(item.id)}
                       onClick={() => setActiveItemId(item.id)}
                       className={`group relative w-full py-4 px-1.5 text-left border-b border-white/[0.08] flex items-center justify-between gap-3 transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
                         isActive ? 'bg-white/[0.02]' : 'hover:bg-white/[0.015]'
@@ -366,6 +452,7 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
             </div>
           </div>
         </div>
+        )}
       </div>
 
       {/* Full Announcements Modal triggered by MORE button */}

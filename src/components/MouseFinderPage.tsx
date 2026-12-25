@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
+  Copy,
   Eye,
   EyeOff,
   GripVertical,
@@ -21,7 +22,7 @@ import {
 } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { DISCORD_INVITE_URL } from '../constants/links';
-import { BrandLockup } from './BrandLockup';
+import { WebSiteHeader } from './WebSiteHeader';
 import { GripGuideDiagram, HandMeasureDiagram, HandWidthDiagram } from './FinderGuideDiagrams';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
 import {
@@ -94,11 +95,16 @@ export interface MouseFinderPageProps {
   mode?: 'web' | 'app';
   onBack?: () => void;
   onBackToHome?: () => void;
+  onOpenDevices?: () => void;
+  onOpenCompare?: (deviceIds?: string[]) => void;
+  onEnterDemo?: () => void;
   onOpenAbout?: () => void;
   onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
   onSelectLang?: (nextLang: Language) => void;
+  onlineCount?: number | null;
+  offlineCount?: number | null;
   appCatalogItems?: SupportedDeviceCatalogItem[];
   colorPresetsMap?: Record<string, ColorPresetItem[]>;
   editionPresetsMap?: Record<string, ModelEditionPreset[] | DeviceEditionItem[]>;
@@ -203,12 +209,81 @@ const CANVAS_PX = 512;
 const PX_PER_MM = 3.2;
 const PCT_PER_MM = (PX_PER_MM / CANVAS_PX) * 100;
 
-const LANG_OPTIONS: Array<{ value: Language; label: string }> = [
-  { value: 'ja', label: '日本語' },
-  { value: 'en', label: 'EN' },
-];
-
 const FINDER_MODES_ORDER: FinderMode[] = ['quick', 'normal', 'deep'];
+
+function encodeFinderStateToParam(
+  finderMode: FinderMode,
+  answers: ExtendedFinderAnswers
+): string | null {
+  try {
+    const initial = createInitialExtendedAnswers();
+    const diff: Record<string, unknown> = {};
+    for (const key of Object.keys(answers) as Array<keyof ExtendedFinderAnswers>) {
+      if (JSON.stringify(answers[key]) !== JSON.stringify(initial[key])) {
+        diff[key] = answers[key];
+      }
+    }
+    const payload = JSON.stringify({ m: finderMode, d: diff });
+    const bytes = new TextEncoder().encode(payload);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 1) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  } catch {
+    return null;
+  }
+}
+
+function decodeFinderStateFromSearch(search: string): {
+  mode: FinderMode;
+  answers: ExtendedFinderAnswers;
+  openResults: boolean;
+} | null {
+  try {
+    const params = new URLSearchParams(search);
+    if (params.get('res') !== '1') return null;
+    const raw = params.get('s');
+    const base = createInitialExtendedAnswers();
+    if (!raw) {
+      return { mode: 'normal', answers: base, openResults: true };
+    }
+    const normalized = raw.replace(/-/g, '+').replace(/_/g, '/');
+    const pad = normalized.length % 4 === 0 ? '' : '='.repeat(4 - (normalized.length % 4));
+    const binary = atob(normalized + pad);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const parsed = JSON.parse(new TextDecoder().decode(bytes)) as {
+      m?: unknown;
+      d?: Partial<ExtendedFinderAnswers>;
+    };
+    const mode: FinderMode =
+      parsed.m === 'quick' || parsed.m === 'normal' || parsed.m === 'deep'
+        ? parsed.m
+        : 'normal';
+    const merged: ExtendedFinderAnswers = {
+      ...base,
+      ...(parsed.d && typeof parsed.d === 'object' ? parsed.d : {}),
+      referenceAdjust: {
+        ...DEFAULT_REFERENCE_ADJUSTMENTS,
+        ...(parsed.d?.referenceAdjust && typeof parsed.d.referenceAdjust === 'object'
+          ? parsed.d.referenceAdjust
+          : {}),
+      },
+      connectivityModes: Array.isArray(parsed.d?.connectivityModes)
+        ? parsed.d.connectivityModes
+        : base.connectivityModes,
+      referencePainPoints: Array.isArray(parsed.d?.referencePainPoints)
+        ? parsed.d.referencePainPoints
+        : base.referencePainPoints,
+    };
+    return { mode, answers: merged, openResults: true };
+  } catch {
+    return null;
+  }
+}
 
 function asTrimmedString(val: unknown): string | null {
   if (typeof val !== 'string') return null;
@@ -422,10 +497,10 @@ function pickLandingPreviewDevices(devices: FinderDeviceItem[]): FinderDeviceIte
     return false;
   };
 
-  // Prefer iconic contrasting models across Large / Medium / Compact
-  tryPickByKeywords(['viper v3 pro', 'deathadder v3 pro', 'g pro x superlight 2']);
-  tryPickByKeywords(['maya x', 'superlight 2', 'op1w', 'sora v2', 'wlmouse beast x']);
-  tryPickByKeywords(['crazylight', 'maya', 'hitscan hyperlight', 'op1', 'x2h mini']);
+  // Prefer iconic, immediately recognizable mainstream flagships across Large / Medium / Compact
+  tryPickByKeywords(['viper v3 pro', 'deathadder v3 pro', 'zowie ec2']);
+  tryPickByKeywords(['g pro x superlight 2', 'superlight 2', 'maya x', 'vaxee xe']);
+  tryPickByKeywords(['x2 crazylight', 'op1 8k', 'op1w', 'hitscan hyperlight', 'sora v2', 'maya']);
 
   if (picked.length < 3) {
     const byLength = [...eligible]
@@ -457,16 +532,21 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   mode = 'web',
   onBack,
   onBackToHome,
+  onOpenDevices,
+  onOpenCompare,
+  onEnterDemo,
   onOpenAbout,
   onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
   onSelectLang,
+  onlineCount = null,
+  offlineCount = null,
   appCatalogItems,
   colorPresetsMap: externalColorPresetsMap,
   editionPresetsMap: externalEditionPresetsMap,
 }) => {
-  const { lang, setLang, t } = useI18n();
+  const { lang, t } = useI18n();
   const isAppMode = mode === 'app';
 
   // Dataset loading (identical between Web /api/devices and App catalog)
@@ -596,17 +676,68 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     [devices]
   );
 
+  // Restore shared diagnosis URL if present (?res=1&s=...)
+  const restoredFromUrl = useMemo(
+    () =>
+      !isAppMode && typeof window !== 'undefined'
+        ? decodeFinderStateFromSearch(window.location.search)
+        : null,
+    // Intentionally read initial URL query once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
   // 3-phase flow: landing (mode selection) -> dynamic questions -> results
-  const [phase, setPhase] = useState<'landing' | 'questions' | 'results'>('landing');
-  const [finderMode, setFinderMode] = useState<FinderMode>('normal');
+  const [phase, setPhase] = useState<'landing' | 'questions' | 'results'>(
+    restoredFromUrl?.openResults ? 'results' : 'landing'
+  );
+  const [finderMode, setFinderMode] = useState<FinderMode>(restoredFromUrl?.mode ?? 'normal');
   const [stepIndex, setStepIndex] = useState<number>(0);
-  const [answers, setAnswers] = useState<ExtendedFinderAnswers>(createInitialExtendedAnswers);
+  const [answers, setAnswers] = useState<ExtendedFinderAnswers>(
+    () => restoredFromUrl?.answers ?? createInitialExtendedAnswers()
+  );
   const [refMouseQuery, setRefMouseQuery] = useState<string>('');
   const [isSingleEditMode, setIsSingleEditMode] = useState<boolean>(false);
   const [isAdjustDetailsOpen, setIsAdjustDetailsOpen] = useState<boolean>(false);
   const [clawSubtype, setClawSubtype] = useState<ClawSubtypePref>('none');
   const [sideButtonChoice, setSideButtonChoice] = useState<ExtendedSideButtonPref>('any');
   const [releasePrefChoice, setReleasePrefChoice] = useState<ExtendedReleasePref>('any');
+  const [copiedShareUrl, setCopiedShareUrl] = useState<boolean>(false);
+
+  // Sync diagnosis result state to URL query in Web mode for 1-click sharing
+  useEffect(() => {
+    if (isAppMode || typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (phase === 'results') {
+      url.searchParams.set('res', '1');
+      const encoded = encodeFinderStateToParam(finderMode, answers);
+      if (encoded) {
+        url.searchParams.set('s', encoded);
+      } else {
+        url.searchParams.delete('s');
+      }
+    } else {
+      url.searchParams.delete('res');
+      url.searchParams.delete('s');
+    }
+    const nextSearch = url.searchParams.toString();
+    const nextUrl = `${url.pathname}${nextSearch ? `?${nextSearch}` : ''}${url.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }, [isAppMode, phase, finderMode, answers]);
+
+  const handleCopyResultShareUrl = useCallback(async () => {
+    if (typeof window === 'undefined') return;
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedShareUrl(true);
+      window.setTimeout(() => setCopiedShareUrl(false), 2200);
+    } catch {
+      // ignore clipboard errors
+    }
+  }, []);
 
   const activeQuestions = useMemo(
     () => getExtendedActiveQuestions(finderMode, answers),
@@ -1109,23 +1240,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     return list.slice(0, 48);
   }, [devices, pickerQuery]);
 
-  const homeHref = lang === 'ja' ? '/jp' : '/en';
-  const devicesHref = lang === 'ja' ? '/jp/devices' : '/en/devices';
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
   const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
-
-  const handleChangeLang = useCallback(
-    (nextLang: Language) => {
-      if (onSelectLang) {
-        onSelectLang(nextLang);
-      } else {
-        setLang(nextLang);
-      }
-    },
-    [onSelectLang, setLang]
-  );
 
   const handleLinkNav = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, handler?: () => void) => {
@@ -1631,9 +1749,9 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       className="min-h-screen w-full bg-[#0B0B0D] text-[#F4F4F6] flex flex-col selection:bg-[#FF5500]/30 selection:text-white"
     >
       {/* Unified Sticky Top Bar (App & Web consistent) */}
-      <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#0B0B0D]/95 backdrop-blur-sm">
-        <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
-          {isAppMode ? (
+      {isAppMode ? (
+        <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#0B0B0D]/95 backdrop-blur-sm">
+          <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 h-14 flex items-center justify-between gap-4">
             <button
               type="button"
               data-testid="app-finder-back-btn"
@@ -1643,63 +1761,32 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
               <span>{mf.backToDevices}</span>
             </button>
-          ) : (
-            <a
-              href={homeHref}
-              data-testid="finder-brand-home-link"
-              onClick={(e) => handleLinkNav(e, onBackToHome)}
-              className="inline-flex items-center select-none whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
-            >
-              <BrandLockup size="md" />
-            </a>
-          )}
 
-          {!isAppMode && (
-            <div className="flex items-center gap-4 sm:gap-5 shrink-0">
-              <a
-                href={devicesHref}
-                data-testid="finder-back-devices-link"
-                onClick={(e) => handleLinkNav(e, onBack)}
-                className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+            {onOpenCompare && (
+              <button
+                type="button"
+                onClick={() => onOpenCompare()}
+                className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                <span>{mf.backToDevices}</span>
-              </a>
-
-              <div
-                role="group"
-                aria-label={t.webLanding.langSwitchAria}
-                className="inline-flex items-center gap-1.5 text-xs tracking-wide shrink-0"
-              >
-                {LANG_OPTIONS.map((opt, idx) => {
-                  const active = lang === opt.value;
-                  return (
-                    <React.Fragment key={opt.value}>
-                      {idx > 0 && (
-                        <span className="text-white/25 select-none" aria-hidden="true">
-                          /
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => handleChangeLang(opt.value)}
-                        className={`px-0.5 py-0.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
-                          active
-                            ? 'text-[#F4F4F6] font-semibold'
-                            : 'text-[#A1A1AA] font-medium hover:text-[#F4F4F6]'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    </React.Fragment>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </div>
-      </header>
+                <Layers className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                <span>{lang === 'ja' ? '実寸比較' : 'Compare'}</span>
+              </button>
+            )}
+          </div>
+        </header>
+      ) : (
+        <WebSiteHeader
+          activePage="finder"
+          onBackToHome={onBackToHome}
+          onOpenDevices={onOpenDevices ?? onBack}
+          onOpenCompare={() => onOpenCompare?.()}
+          onEnterDemo={onEnterDemo}
+          onOpenAbout={onOpenAbout}
+          onSelectLang={onSelectLang}
+          onlineCount={onlineCount}
+          offlineCount={offlineCount}
+        />
+      )}
 
       <main className="flex-1 w-full">
         {/* Page Hero Header (Unified across Web & App; no orange kicker, no boxed count) */}
@@ -1820,12 +1907,18 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                     })}
                   </div>
 
-                  {/* Borderless text link to jump straight into real-scale shape compare */}
+                  {/* Borderless text link to jump straight into standalone real-scale compare */}
                   <div className="pt-1">
                     <button
                       type="button"
                       data-testid="finder-landing-open-compare"
-                      onClick={() => handleEnterResults('compare')}
+                      onClick={() => {
+                        if (onOpenCompare) {
+                          onOpenCompare();
+                        } else {
+                          handleEnterResults('compare');
+                        }
+                      }}
                       className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#FF5500] underline decoration-white/25 hover:decoration-[#FF5500] underline-offset-4 transition-colors cursor-pointer"
                     >
                       <Layers className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
@@ -3498,11 +3591,34 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       </button>
                     </div>
 
-                    {/* Page Indicator & Borderless Actions */}
+                    {/* Page Indicator & Borderless Actions + Result URL Share */}
                     <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pb-1">
                       <span className="text-[13px] font-medium tabular-nums text-[#8E8E96]">
                         {mf.results.pageIndicator(safePage + 1, totalPages)}
                       </span>
+                      {!isAppMode && (
+                        <button
+                          type="button"
+                          data-testid="finder-action-share-url"
+                          onClick={handleCopyResultShareUrl}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 bg-white/[0.06] hover:bg-white/[0.11] text-[13px] font-medium text-[#E4E4E7] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          {copiedShareUrl ? (
+                            <Check className="w-3.5 h-3.5 text-[#22C55E]" strokeWidth={2.2} />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          )}
+                          <span>
+                            {copiedShareUrl
+                              ? lang === 'ja'
+                                ? '結果 URL をコピーしました'
+                                : 'Result link copied'
+                              : lang === 'ja'
+                                ? '結果 URL をコピー'
+                                : 'Copy result link'}
+                          </span>
+                        </button>
+                      )}
                       <button
                         type="button"
                         data-testid="finder-action-more"
@@ -3927,7 +4043,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </h2>
                         </div>
 
-                        {/* Natural Recommendation Copy + Dynamic Trade-Off Note (Only When Unmet) */}
+                        {/* Structured Match Reason & Unmet/Caveat Trade-Off Note */}
                         {(() => {
                           const copy = buildRecommendationCopy(
                             primaryCandidate,
@@ -3936,17 +4052,40 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                             lang
                           );
                           return (
-                            <div data-testid="finder-best-match-reason" className="space-y-1.5">
-                              <p className="text-xs sm:text-[13px] text-[#E4E4E7] leading-relaxed [word-break:auto-phrase]">
-                                {copy.positive}
-                              </p>
+                            <div data-testid="finder-best-match-reason" className="space-y-2.5">
+                              <div className="flex items-start gap-2">
+                                <Check
+                                  className="w-3.5 h-3.5 text-[#22C55E] mt-0.5 shrink-0"
+                                  strokeWidth={2.2}
+                                  aria-hidden="true"
+                                />
+                                <div className="min-w-0 space-y-0.5">
+                                  <div className="text-[11px] font-semibold text-[#8E8E96]">
+                                    {lang === 'ja' ? '一致ポイント' : 'Why it fits'}
+                                  </div>
+                                  <p className="text-xs sm:text-[13px] text-[#E4E4E7] leading-relaxed [word-break:auto-phrase]">
+                                    {copy.positive}
+                                  </p>
+                                </div>
+                              </div>
                               {copy.caveat && (
-                                <p
+                                <div
                                   data-testid="finder-best-match-caveat"
-                                  className="text-xs text-[#A1A1AA] leading-relaxed [word-break:auto-phrase]"
+                                  className="flex items-start gap-2 pt-1.5 border-t border-white/[0.06]"
                                 >
-                                  {copy.caveat}
-                                </p>
+                                  <span
+                                    className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] mt-1.5 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                  <div className="min-w-0 space-y-0.5">
+                                    <div className="text-[11px] font-semibold text-[#F59E0B]/90">
+                                      {lang === 'ja' ? '条件との違い・注意点' : 'Trade-off / Note'}
+                                    </div>
+                                    <p className="text-xs text-[#A1A1AA] leading-relaxed [word-break:auto-phrase]">
+                                      {copy.caveat}
+                                    </p>
+                                  </div>
+                                </div>
                               )}
                             </div>
                           );
@@ -4163,6 +4302,30 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           <Layers className="w-3.5 h-3.5" strokeWidth={1.75} />
                           <span>{mf.results.modeCompare}</span>
                         </button>
+                        {onOpenCompare && (
+                          <button
+                            type="button"
+                            data-testid="finder-best-open-full-compare"
+                            onClick={() => {
+                              const ids = Array.from(
+                                new Set([
+                                  primaryCandidate.device.id,
+                                  ...(referenceMouseDevice ? [referenceMouseDevice.id] : []),
+                                  ...pageGroups.slice(0, 3).map((g) => g.primary.device.id),
+                                ])
+                              ).slice(0, 6);
+                              onOpenCompare(ids);
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer"
+                          >
+                            <span>
+                              {lang === 'ja'
+                                ? '実寸比較スタジオで開く (最大6台)'
+                                : 'Open in Compare Studio (up to 6)'}
+                            </span>
+                            <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -4918,6 +5081,28 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                         </dd>
                                       </div>
                                     </dl>
+
+                                    {/* Concise Per-Candidate Match Reason & Trade-off */}
+                                    {(() => {
+                                      const candCopy = buildRecommendationCopy(
+                                        cand,
+                                        engineAnswers,
+                                        referenceMouseDevice,
+                                        lang
+                                      );
+                                      return (
+                                        <div className="pt-2 border-t border-white/[0.06] space-y-1.5 text-[11px] leading-relaxed">
+                                          <p className="text-[#D4D4D8] line-clamp-2 [word-break:auto-phrase]">
+                                            {candCopy.positive}
+                                          </p>
+                                          {candCopy.caveat && (
+                                            <p className="text-[#F59E0B]/85 line-clamp-2 [word-break:auto-phrase]">
+                                              {candCopy.caveat}
+                                            </p>
+                                          )}
+                                        </div>
+                                      );
+                                    })()}
 
                                     {/* Collapsible Near-Duplicate / Sibling Variants */}
                                     {group.siblings.length > 0 && (

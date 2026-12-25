@@ -5,18 +5,32 @@ import { WebLegalLayout } from './WebLegalLayout';
 
 export interface WebPrivacyPageProps {
   onBackToHome: () => void;
+  onOpenDevices?: () => void;
+  onOpenFinder?: () => void;
+  onOpenCompare?: () => void;
+  onEnterDemo?: () => void;
+  onOpenAbout?: () => void;
   onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
   onSelectLang?: (nextLang: Language) => void;
+  onlineCount?: number | null;
+  offlineCount?: number | null;
 }
 
 export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
   onBackToHome,
+  onOpenDevices,
+  onOpenFinder,
+  onOpenCompare,
+  onEnterDemo,
+  onOpenAbout,
   onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
   onSelectLang,
+  onlineCount = null,
+  offlineCount = null,
 }) => {
   const { lang, t } = useI18n();
   const privacy = t.webPrivacy;
@@ -51,10 +65,17 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
       navAriaLabel={privacy.navAria}
       anchors={anchors}
       onBackToHome={onBackToHome}
+      onOpenDevices={onOpenDevices}
+      onOpenFinder={onOpenFinder}
+      onOpenCompare={onOpenCompare}
+      onEnterDemo={onEnterDemo}
+      onOpenAbout={onOpenAbout}
       onOpenContact={onOpenContact}
       onOpenTerms={onOpenTerms}
       onOpenPrivacy={onOpenPrivacy}
       onSelectLang={onSelectLang}
+      onlineCount={onlineCount}
+      offlineCount={offlineCount}
     >
       {/* 01. Information Collected & Purpose */}
       <section id="collection" className="w-full border-t border-white/[0.08] scroll-mt-20">

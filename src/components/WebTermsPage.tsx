@@ -5,18 +5,32 @@ import { WebLegalLayout } from './WebLegalLayout';
 
 export interface WebTermsPageProps {
   onBackToHome: () => void;
+  onOpenDevices?: () => void;
+  onOpenFinder?: () => void;
+  onOpenCompare?: () => void;
+  onEnterDemo?: () => void;
+  onOpenAbout?: () => void;
   onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
   onSelectLang?: (nextLang: Language) => void;
+  onlineCount?: number | null;
+  offlineCount?: number | null;
 }
 
 export const WebTermsPage: React.FC<WebTermsPageProps> = ({
   onBackToHome,
+  onOpenDevices,
+  onOpenFinder,
+  onOpenCompare,
+  onEnterDemo,
+  onOpenAbout,
   onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
   onSelectLang,
+  onlineCount = null,
+  offlineCount = null,
 }) => {
   const { lang, t } = useI18n();
   const terms = t.webTerms;
@@ -51,10 +65,17 @@ export const WebTermsPage: React.FC<WebTermsPageProps> = ({
       navAriaLabel={terms.navAria}
       anchors={anchors}
       onBackToHome={onBackToHome}
+      onOpenDevices={onOpenDevices}
+      onOpenFinder={onOpenFinder}
+      onOpenCompare={onOpenCompare}
+      onEnterDemo={onEnterDemo}
+      onOpenAbout={onOpenAbout}
       onOpenContact={onOpenContact}
       onOpenTerms={onOpenTerms}
       onOpenPrivacy={onOpenPrivacy}
       onSelectLang={onSelectLang}
+      onlineCount={onlineCount}
+      offlineCount={offlineCount}
     >
       {/* 01. Positioning & Trademarks */}
       <section id="positioning" className="w-full border-t border-white/[0.08] scroll-mt-20">

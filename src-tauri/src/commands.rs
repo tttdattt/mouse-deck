@@ -100,6 +100,12 @@ impl AppState {
             .and_then(|c| c.persisted.active_device_kind.clone())
     }
 
+    /// True when the user is on a device settings view OR has an active mouse selected
+    /// (so returning to Collection keeps HID + Virtual BMS + tray/overlay alive until another mouse is picked).
+    pub fn has_active_monitor_target(&self) -> bool {
+        !self.is_in_collection_view() || self.active_device_kind().is_some()
+    }
+
     pub fn record_active_eid(&self, device_kind: &str, eid: u16) {
         let to_save = if let Ok(mut col) = self.collection.lock() {
             if crate::collection::record_device_eid(&mut col.persisted, device_kind, eid) {
@@ -2131,7 +2137,7 @@ pub async fn get_hub_state(
     state: State<'_, AppState>,
 ) -> Result<MouseHubState, String> {
     let hub = get_hub_state_sync(&state)?;
-    if !state.is_in_collection_view() {
+    if state.has_active_monitor_target() {
         crate::tray_ui::refresh_tray_appearance(&app, &hub.settings, Some(&hub.telemetry));
     }
     Ok(hub)
@@ -2474,7 +2480,7 @@ pub async fn get_telemetry(
 
     // Release both `client` and `settings` locks BEFORE calling `refresh_tray_appearance`
     // to prevent AB-BA main-thread deadlock with tray/close callbacks.
-    if !state.is_in_collection_view() {
+    if state.has_active_monitor_target() {
         let settings_snap = state.settings.lock().ok().map(|s| s.clone());
         if let Some(s) = settings_snap {
             crate::tray_ui::refresh_tray_appearance(&app, &s, Some(&tel));
@@ -3451,7 +3457,7 @@ pub async fn update_device_settings(
         }
     }
 
-    if !state.is_in_collection_view() {
+    if state.has_active_monitor_target() {
         let tel_opt = state.last_telemetry.lock().ok().and_then(|t| t.clone());
         crate::tray_ui::refresh_tray_appearance(&app, &saved_settings, tel_opt.as_ref());
         if let Some(ov) = saved_settings.overlay.as_ref() {
@@ -3501,7 +3507,7 @@ pub async fn set_app_language(
         None
     };
     if let Some(updated) = updated_settings {
-        let tel_opt = if state.is_in_collection_view() {
+        let tel_opt = if !state.has_active_monitor_target() {
             None
         } else {
             state.last_telemetry.lock().ok().and_then(|t| t.clone())
@@ -3856,19 +3862,20 @@ pub async fn return_to_collection(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
 ) -> Result<crate::models::CollectionSnapshot, String> {
-    close_all_hid_clients(&state);
-    hide_active_overlays_for_collection(&app);
-    let settings_snap = state.settings.lock().ok().map(|s| s.clone());
-    if let Some(s) = settings_snap {
-        crate::tray_ui::refresh_tray_appearance(&app, &s, None);
-    }
-
+    // Keep the current mouse's HID connection, Virtual BMS, tray, and overlay alive
+    // while viewing Collection until the user explicitly opens a different mouse.
     let connected = crate::collection::enumerate_all_connected_devices();
     let now = crate::collection::now_unix_secs();
     let snapshot = {
         let mut col = state.collection.lock().map_err(|e| e.to_string())?;
         let _ = crate::collection::reconcile_connected_devices(&mut col.persisted, &connected, now);
         col.persisted.in_collection_view = true;
+        if col.persisted.active_device_kind.is_none() {
+            hide_active_overlays_for_collection(&app);
+            if let Ok(s) = state.settings.lock() {
+                crate::tray_ui::refresh_tray_appearance(&app, &s, None);
+            }
+        }
         crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
         crate::collection::build_snapshot(&col, &connected)
     };
@@ -4519,5 +4526,25 @@ mod tests {
         let norm_precise_invalid =
             normalize_profile_config_for_spec(base_profile("9.9mm", Some(true)), &beast_v2);
         assert_eq!(norm_precise_invalid.performance.lod, "1mm");
+    }
+
+    #[test]
+    fn app_state_keeps_monitor_target_alive_in_collection_when_active_mouse_is_set() {
+        let tmp = std::env::temp_dir().join("mouse_deck_test_monitor_target");
+        let _ = std::fs::remove_dir_all(&tmp);
+        let state = AppState::new(tmp.clone());
+        {
+            let mut col = state.collection.lock().unwrap();
+            col.persisted.in_collection_view = true;
+            col.persisted.active_device_kind = None;
+        }
+        assert!(!state.has_active_monitor_target());
+
+        {
+            let mut col = state.collection.lock().unwrap();
+            col.persisted.active_device_kind = Some("lamzu-maya-x".to_string());
+        }
+        assert!(state.has_active_monitor_target());
+        let _ = std::fs::remove_dir_all(&tmp);
     }
 }

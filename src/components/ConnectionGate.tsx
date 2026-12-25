@@ -42,6 +42,7 @@ import { DeviceSpecsModal, HardwareSpecData } from './HardwareSpecsView';
 import { GalleryCard3D } from './GalleryCard3D';
 import { BrandLockup } from './BrandLockup';
 import { CollectionExportModal } from './CollectionExportModal';
+import { PresenceIndicator } from './PresenceIndicator';
 import { getBrandLogoPath, getBrandLogoScale } from '../utils/brandLogos';
 import { normalizeFlatPresetsMap } from '../utils/expandDevices';
 
@@ -117,6 +118,8 @@ export interface ConnectionGateProps {
   onOpenAnnouncements?: () => void;
   onDevAddAllModels?: () => Promise<void>;
   onDevResetCollection?: () => Promise<void>;
+  onlineCount?: number | null;
+  offlineCount?: number | null;
 }
 
 interface SpecsModalTarget {
@@ -331,6 +334,8 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   onOpenAnnouncements,
   onDevAddAllModels,
   onDevResetCollection,
+  onlineCount = null,
+  offlineCount = null,
 }) => {
   const { t } = useI18n();
   const isDevBuild = mouseApi.isDevBuild();
@@ -1335,15 +1340,19 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
 
         <div
           data-testid="collection-version-footer"
-          className="mt-auto pt-4 flex justify-end select-none"
+          className={`mt-auto pt-4 flex items-center justify-end gap-4 select-none ${
+            galleryMode
+              ? 'opacity-0 hover:opacity-100 has-[:focus-visible]:opacity-100 transition-opacity duration-200'
+              : ''
+          }`}
         >
-          <span
-            className={`tabular-nums text-[11px] font-medium text-[#71717A] ${
-              galleryMode
-                ? 'px-3 py-2 -mr-3 -mb-2 opacity-0 hover:opacity-100 has-[:focus-visible]:opacity-100 transition-opacity duration-200'
-                : ''
-            }`}
-          >
+          <PresenceIndicator
+            onlineCount={onlineCount}
+            offlineCount={offlineCount}
+            align="right"
+            testId="collection-presence-indicator"
+          />
+          <span className="tabular-nums text-[11px] font-medium text-[#71717A]">
             MOUSE DECK v{APP_VERSION.replace(/^v/i, '')}
           </span>
         </div>

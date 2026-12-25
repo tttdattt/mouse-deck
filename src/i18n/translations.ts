@@ -2664,7 +2664,7 @@ export const translations: Record<Language, Translations> = {
         langSwitchAria: 'ガイドの表示言語',
         unconnectedTitle: 'マイマウスコレクション（自動判別）',
         unconnectedBody:
-          'LAMZU・WLMOUSE・Attack Shark などの対応マウスをコレクションで一括管理し、複数台の接続状態やバッテリー残量をひと目で確認しながらワンクリックで切り替えられます。',
+          '26 メーカー・675 機種の対応マウスをコレクションで一括管理し、複数台の接続状態やバッテリー残量をひと目で確認しながらワンクリックで切り替えられます。',
         connectedTitle: (deviceName) => `接続中：${deviceName}`,
         connectedBody: ({ deviceName, specSummary, bmsTier }) =>
           `${deviceName}（${specSummary}）を検出しました。${bmsTier} による Virtual BMS と機種仕様に合わせた設定項目を利用できます。`,
@@ -2690,11 +2690,11 @@ export const translations: Record<Language, Translations> = {
         overviewNav: 'アプリ概要',
         overviewTitle: 'アプリ概要・基本操作',
         overviewLead: (deviceName) =>
-          `MOUSE DECK は、接続中の ${deviceName} をはじめ複数の対応マウスを一括管理できる軽量デスクトップハブです。`,
-        overviewAutoDetectHeading: 'マイマウスコレクション ＆ スペック駆動 UI',
-        overviewAutoDetectTag: 'LAMZU · WLMOUSE · Attack Shark',
+          `MOUSE DECK は、接続中の ${deviceName} をはじめ 26 メーカー・675 機種の対応マウスを一括管理できる軽量デスクトップハブです。`,
+        overviewAutoDetectHeading: 'マイマウスコレクション・MOUSE FINDER・実寸比較',
+        overviewAutoDetectTag: '26 メーカー · 675 機種対応',
         overviewAutoDetectBody:
-          '「+ デバイスを追加」の 2 ステップウィザード（USB 有線・2.4GHz レシーバー・Bluetooth での検出 → エディション／カラー選択）で簡単にコレクションへ登録でき、複数台の接続状態やバッテリー残量を一覧で確認できます。詳細スペック閲覧やエディション名での検索にも対応し、ヘッダー左上のアイコンからいつでもコレクションへ戻れます。',
+          '「+ デバイスを追加」の 2 ステップウィザード（USB 有線・2.4GHz レシーバー・Bluetooth での検出 → エディション／カラー選択）で簡単にコレクションへ登録でき、複数台の接続状態やバッテリー残量を一覧で確認できます。対応デバイス一覧から手のサイズや持ち方に合う候補を探す MOUSE FINDER や、最大 6 台のエディション／カラー実像を 1:1 実寸キャリブレーション付きで重ねられる独立した実寸比較ページも利用できます。',
         overviewTabsHeading: '5 タブ構成と統合ホーム画面',
         overviewTabsTag: 'ホーム | ボタン | マクロ | バッテリー | 設定',
         overviewTabsBody:
@@ -3387,7 +3387,7 @@ export const translations: Record<Language, Translations> = {
         '専門知識のない個人が、趣味で AI を使いながら開発しています。プロの開発ではないので至らない点もありますが、自分が普段使いする道具として気になるところをコツコツ直しながら作っています。',
       backgroundHeading: '作った経緯',
       backgroundBody:
-        'もともとは自分が使っていた LAMZU MAYA 専用（旧名：MAYA DECK）として作り始めました。公式ソフトが重かったり、メーカーごとに別々のアプリを入れるのが面倒だったり、バッテリー残量が大雑把で「あとどれくらい使えるか」分かりにくいのが気になっていたのがきっかけです。実機での計測をもとにバッテリーの残り時間を推定する仕組みを作り、そのあと「他のマウスもまとめて 1 つで管理できたほうが楽だな」と思って名前を MOUSE DECK に変え、今の複数メーカー対応の形になりました。',
+        'もともとは自分が使っていた LAMZU MAYA 専用（旧名：MAYA DECK）として作り始めました。公式ソフトが重かったり、メーカーごとに別々のアプリを入れるのが面倒だったり、バッテリー残量が大雑把で「あとどれくらい使えるか」分かりにくいのが気になっていたのがきっかけです。実機での計測をもとにバッテリーの残り時間を推定する仕組みを作り、そのあと「他のマウスもまとめて 1 つで管理できたほうが楽だな」と思って名前を MOUSE DECK に変更。現在は 26 メーカー・675 機種に対応し、Web・アプリの両方でマウス診断（MOUSE FINDER）や最大 6 台の 1:1 実寸比較も行える形に広がっています。',
       valuesHeading: '意識していること',
       values: [
         {
@@ -3403,12 +3403,12 @@ export const translations: Record<Language, Translations> = {
         {
           id: 'accurate',
           title: 'できるだけ正確に',
-          body: '対応機種のスペックや名称、写真などは公式情報をもとに揃え、アプリと Web で同じ体験にすること。',
+          body: '26 メーカー・675 機種のスペック・寸法・エディション写真などを公式情報をもとに揃え、実寸比較や診断でもアプリと Web で同じ体験にすること。',
         },
         {
           id: 'transparent',
           title: 'オープンで透明に',
-          body: 'コードは GitHub で公開しており、匿名バッテリー計測も個人情報は含めず、設定からいつでもオフにできます。',
+          body: 'コードは GitHub で公開しており、匿名バッテリー計測も個人情報は含めず設定からいつでもオフにできます。実寸キャリブレーション等の設定も端末内のみに保存されます。',
         },
       ],
       linksHeading: 'リンク',
@@ -3420,7 +3420,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）のご利用条件、免責事項、および禁止事項について定めています。',
       lastUpdatedLabel: '最終更新日',
-      lastUpdatedDate: '2026年12月8日',
+      lastUpdatedDate: '2026年12月24日',
       backToHome: 'トップへ戻る',
       navAria: 'ページ内ナビゲーション',
       section1Nav: '位置づけ・商標',
@@ -3430,13 +3430,13 @@ export const translations: Record<Language, Translations> = {
       section1Heading: '本アプリの位置づけ・商標について',
       section1Paragraphs: [
         'MOUSE DECK（以下「本ソフトウェア」）は、個人が無償で開発・公開している非公式のオープンソースソフトウェアです。',
-        '本ソフトウェアおよび公式サイトは、LAMZU・WLMOUSE・Attack Shark その他掲載されているいかなるハードウェアメーカー・ブランドとも提携、公認、または後援関係にありません。',
+        '本ソフトウェアおよび公式サイトは、対応一覧に掲載されている 26 メーカー・675 機種その他いかなるハードウェアメーカー・ブランドとも提携、公認、または後援関係にありません。',
         '本ソフトウェアおよび公式サイト上に記載されている各メーカー名、製品名、ロゴマーク等の商標権・知的財産権は、すべて各権利者に帰属します。',
       ],
       section2Heading: '免責事項',
       section2Paragraphs: [
         '本ソフトウェアは無償かつ「現状有姿（AS-IS）」で提供されます。開発者は、本ソフトウェアの特定目的への適合性、完全性、正確性、有用性、および継続的な提供・動作について、明示黙示を問わず一切の保証を行いません。',
-        'USB HID 通信によるハードウェア設定の書き換え、仮想 BMS によるバッテリー残量・残り使用時間の推定表示、バッテリー寿命・劣化への影響、およびアプリ内自動アップデート機能の利用は、すべて利用者自身の責任において行うものとします。',
+        'USB HID 通信によるハードウェア設定の書き換え、仮想 BMS によるバッテリー残量・残り使用時間の推定表示、バッテリー寿命・劣化への影響、MOUSE FINDER の診断結果・実寸比較（1:1 スケール較正を含む）の参考表示、およびアプリ内自動アップデート機能の利用は、すべて利用者自身の責任において行うものとします。',
         '本ソフトウェアの利用または利用不能によって生じたデバイスの不具合、設定の初期化、データの消失、業務やプレイの中断その他一切の直接的・間接的損害について、開発者に故意または重大な過失がある場合を除き、開発者は一切の責任を負いません。',
       ],
       section2AntiCheatTitle: 'ゲームおよびアンチチート規約上の注意',
@@ -3467,7 +3467,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）における情報の取り扱い、オプトアウト手順、および外部通信先について定めています。',
       lastUpdatedLabel: '最終更新日',
-      lastUpdatedDate: '2026年12月8日',
+      lastUpdatedDate: '2026年12月24日',
       backToHome: 'トップへ戻る',
       navAria: 'ページ内ナビゲーション',
       section1Nav: '取得する情報と利用目的',
@@ -3480,22 +3480,22 @@ export const translations: Record<Language, Translations> = {
       section1TelemetryTitle: 'デスクトップアプリの匿名利用状況テレメトリ',
       section1TelemetryBadge: '設定からいつでもオフ可能',
       section1TelemetryBody:
-        '対応ハードウェアのプロファイル改善および仮想 BMS のバッテリー予測精度向上を目的として、Windows アプリから以下の匿名統計データを Cloudflare Workers へ送信します。',
+        '対応ハードウェアのプロファイル改善、仮想 BMS のバッテリー予測精度向上、および匿名の全体オンライン／オフライン集計を目的として、Windows アプリから以下の匿名統計データを Cloudflare Workers へ送信します。',
       section1TelemetryItems: [
         'ランダムに生成された匿名識別 ID（端末や個人を特定しないランダム値）',
         '接続デバイスの種別、ポーリングレート、接続モード（有線 / 2.4GHz 無線 / Bluetooth 等）',
         'バッテリー学習メトリクス（推定容量、消費電流、残り使用時間予測、BMS 信頼度等）',
         'ファームウェアバージョン、アプリバージョン、OS 大区分（Windows 10 / 11 等）',
-        '起動・終了時のハートビートおよび HID 通信エラー回数',
+        '起動・終了時の匿名ハートビート（オンライン／オフライン総数の集計に使用）および HID 通信エラー回数',
       ],
-      section1WebsiteTitle: '公式サイトのダウンロード計測',
+      section1WebsiteTitle: '公式サイトのダウンロード計測・ブラウザ内ローカル保存',
       section1WebsiteBody:
-        '公式サイトから Windows 版バイナリをダウンロードする際、配布状況の把握を目的として、バージョン、ファイル名、表示言語、国・地域の区分、参照元ドメイン、およびブラウザ・OS 種別を集計記録しています。IP アドレスや個人を特定できる情報は記録・保存しません。',
+        '公式サイトから Windows 版バイナリをダウンロードする際、配布状況の把握を目的として、バージョン、ファイル名、表示言語、国・地域の区分、参照元ドメイン、およびブラウザ・OS 種別を集計記録しています。また、実寸比較ページの 1:1 モニター較正設定（画面インチ・解像度・手動補正値）、表示言語、お問い合わせフォームの下書きは利用者のブラウザ内（localStorage / sessionStorage）にのみ保存され、サーバーへ送信されません。IP アドレスや個人を特定できる情報は記録・保存しません。',
       section1NeverTitle: '一切収集・送信しない情報',
       section1NeverBody:
         '個人情報や入力操作に関するデータは、本ソフトウェアのどの機能においても収集・外部送信・サーバー保存を行いません。',
       section1NeverItems: [
-        'PC 名、OS ユーザー名、メールアドレス等の個人を特定できる情報',
+        'PC 名、OS ユーザー名、メールアドレス等の個人を特定できる情報（お問い合わせフォームで自ら送信した場合を除く）',
         'IP アドレス（サーバー側にも一切保存しません）',
         'デバイスのハードウェアシリアル番号',
         'キー入力履歴、ボタン割り当て・マクロの具体的な内容',
@@ -3509,11 +3509,11 @@ export const translations: Record<Language, Translations> = {
         'MOUSE DECK アプリを開き、上部タブから「設定（Settings）」を選択する',
         '「プライバシー / 匿名テレメトリ」項目のトグルスイッチを OFF に切り替える',
       ],
-      section2LocalTitle: 'ローカル設定データの保存場所と削除方法',
+      section2LocalTitle: 'ローカル設定データ（アプリ・Web）の保存場所と削除方法',
       section2LocalBody:
-        'プロファイル設定、マイマウスコレクション、カスタム画像、およびバッテリー使用履歴ログは、すべて利用者の PC 内のローカルデータフォルダ（例：%APPDATA%\\MOUSE DECK\\ または実行ファイルと同一フォルダ内の設定ファイル）にのみ保存されます。クラウドへ自動アップロードされることはありません。',
+        'デスクトップアプリのプロファイル設定、マイマウスコレクション、カスタム画像、およびバッテリー使用履歴ログは、利用者の PC 内のローカルデータフォルダ（例：%APPDATA%\\MOUSE DECK\\ または実行ファイルと同一フォルダ内の設定ファイル）にのみ保存されます。また、Web サイトの実寸比較 1:1 較正値や言語設定はブラウザの localStorage にのみ保存され、クラウドへ自動アップロードされることはありません。',
       section2LocalDeleteNote:
-        'データを完全に削除したい場合は、アプリを終了したうえで上記ローカルデータフォルダまたはアプリ本体の実行ファイルを削除してください。',
+        'データを完全に削除したい場合は、アプリを終了したうえで上記ローカルデータフォルダまたはアプリ本体の実行ファイルを削除してください。Web 側の保存設定はブラウザのサイトデータ削除または実寸比較ページの較正リセットからいつでも消去できます。',
       section3Heading: '外部サービスとの通信先',
       section3Lead:
         '本ソフトウェアおよび公式サイトが行う外部ネットワーク通信は、以下のサービスのみに限定されています。',
@@ -3575,7 +3575,7 @@ export const translations: Record<Language, Translations> = {
       fieldMessageRequired: '必須',
       fieldMessagePlaceholder:
         'ご利用中のマウス機種名や発生状況、ご要望の内容などを簡潔にご記入ください。',
-      fieldMessageHint: '5〜300 文字で入力してください',
+      fieldMessageHint: '5〜2,000 文字で入力してください',
       fieldDiagnosticsLabel: '診断情報',
       fieldDiagnosticsOptional: '任意',
       fieldDiagnosticsWebPlaceholder:
@@ -3602,7 +3602,7 @@ export const translations: Record<Language, Translations> = {
         subject_required: '件名を入力してください。',
         subject_too_long: '件名は 300 文字以内で入力してください。',
         message_too_short: 'お問い合わせ内容は 5 文字以上で入力してください。',
-        message_too_long: 'お問い合わせ内容は 300 文字以内で入力してください。',
+        message_too_long: 'お問い合わせ内容は 2,000 文字以内で入力してください。',
         diagnostics_too_long: '診断情報は 4,000 文字以内で入力してください。',
         rate_limited: '短時間に送信が集中しています。しばらく時間をおいてから再度お試しください。',
         delivery_failed: 'メールの送信処理に失敗しました。しばらくしてから再度お試しください。',
@@ -4638,7 +4638,7 @@ export const translations: Record<Language, Translations> = {
         langSwitchAria: 'Guide display language',
         unconnectedTitle: 'My Mouse Collection (Auto-Detect)',
         unconnectedBody:
-          'Manage LAMZU, WLMOUSE, Attack Shark, and other supported mice together in one collection—monitor battery levels side by side and switch with a single click.',
+          'Manage 26 brands and 675 supported mice together in one collection—monitor battery levels side by side and switch with a single click.',
         connectedTitle: (deviceName) => `Connected: ${deviceName}`,
         connectedBody: ({ deviceName, specSummary, bmsTier }) =>
           `Detected ${deviceName} (${specSummary}). Controls and Virtual BMS (${bmsTier}) are automatically tailored to your mouse.`,
@@ -4664,11 +4664,11 @@ export const translations: Record<Language, Translations> = {
         overviewNav: 'App Overview',
         overviewTitle: 'App Overview & Setup',
         overviewLead: (deviceName) =>
-          `MOUSE DECK is a lightweight desktop hub for managing your ${deviceName} and all your supported mice in one place.`,
-        overviewAutoDetectHeading: 'My Mouse Collection & Spec-Driven UI',
-        overviewAutoDetectTag: 'LAMZU · WLMOUSE · Attack Shark',
+          `MOUSE DECK is a lightweight desktop hub for managing your ${deviceName} and 675 supported mice across 26 brands in one place.`,
+        overviewAutoDetectHeading: 'My Mouse Collection, MOUSE FINDER & True-Scale Compare',
+        overviewAutoDetectTag: '26 Brands · 675 Models',
         overviewAutoDetectBody:
-          'Register new mice in two steps via "+ Add Device" (detect over USB Wired, 2.4GHz Receiver, or Bluetooth, then choose your edition or color) and monitor online status and battery levels side by side. Inspect full hardware specs, search supported mice by edition name, and return to your collection anytime from the top-left header icon.',
+          'Register new mice in two steps via "+ Add Device" (detect over USB Wired, 2.4GHz Receiver, or Bluetooth, then choose your edition or color) and monitor online status and battery levels side by side. From the Supported Devices view you can also launch MOUSE FINDER to narrow down candidates by hand size and grip, or open the standalone True-Scale Compare page to overlay up to 6 models with edition/color photos and 1:1 physical screen calibration.',
         overviewTabsHeading: '5-Tab Layout & Unified Home',
         overviewTabsTag: 'Home | Buttons | Macros | Battery | Settings',
         overviewTabsBody:
@@ -5361,7 +5361,7 @@ export const translations: Record<Language, Translations> = {
         'Built as a hobby by an independent developer without a formal programming background, working alongside AI. It may have rough edges here and there, so I keep refining the little details that matter to me as an everyday tool.',
       backgroundHeading: 'Background',
       backgroundBody:
-        'MOUSE DECK originally started as "MAYA DECK", a small personal tool built just for my own LAMZU MAYA. Official drivers felt heavy, juggling separate apps per brand was tedious, and rough battery percentages never really told me how many hours were left. After building a hardware-calibrated battery estimator to solve that, I wanted to manage my other mice in the same lightweight app — so it became MOUSE DECK, supporting multiple brands in one place.',
+        'MOUSE DECK originally started as "MAYA DECK", a small personal tool built just for my own LAMZU MAYA. Official drivers felt heavy, juggling separate apps per brand was tedious, and rough battery percentages never really told me how many hours were left. After building a hardware-calibrated battery estimator to solve that, I wanted to manage my other mice in the same lightweight app — so it became MOUSE DECK. Today it supports 675 models across 26 brands, along with MOUSE FINDER recommendations and a standalone 1:1 true-scale comparison studio for up to 6 mice on both desktop and web.',
       valuesHeading: 'What I Care About',
       values: [
         {
@@ -5377,12 +5377,12 @@ export const translations: Record<Language, Translations> = {
         {
           id: 'accurate',
           title: 'Accurate & consistent',
-          body: 'Hardware specs, model names, and photos are aligned with official data for a unified experience across the desktop app and web.',
+          body: 'Specs, dimensions, editions, and photos across 26 brands and 675 models are aligned with official data for consistent comparison and diagnostics across app and web.',
         },
         {
           id: 'transparent',
           title: 'Open & transparent',
-          body: 'Source code is open on GitHub, and anonymous battery telemetry never includes personal data and can be turned off anytime in Settings.',
+          body: 'Source code is open on GitHub, anonymous telemetry never includes personal data and can be turned off anytime in Settings, and web calibration stays local in your browser.',
         },
       ],
       linksHeading: 'Links',
@@ -5394,7 +5394,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'Governs the terms of use, disclaimers, license scope, and prohibited acts for the MOUSE DECK Windows desktop application and official website.',
       lastUpdatedLabel: 'Last updated',
-      lastUpdatedDate: 'December 8, 2026',
+      lastUpdatedDate: 'December 24, 2026',
       backToHome: 'Back to Home',
       navAria: 'On-page navigation',
       section1Nav: 'Positioning & Trademarks',
@@ -5404,13 +5404,13 @@ export const translations: Record<Language, Translations> = {
       section1Heading: 'Positioning & Trademarks',
       section1Paragraphs: [
         'MOUSE DECK ("the Software") is free, unofficial, open-source software developed and published independently by an individual developer.',
-        'Neither the Software nor this website is affiliated with, endorsed by, or sponsored by LAMZU, WLMOUSE, Attack Shark, or any other hardware brand or manufacturer listed.',
+        'Neither the Software nor this website is affiliated with, endorsed by, or sponsored by any of the 26 hardware brands (675 models) or any other manufacturer listed.',
         'All brand names, product names, and logos appearing in the Software or on this website are trademarks or registered trademarks of their respective owners.',
       ],
       section2Heading: 'Disclaimer',
       section2Paragraphs: [
         'The Software is provided free of charge on an "AS-IS" and "AS-AVAILABLE" basis. The developer makes no express or implied warranties regarding fitness for a particular purpose, completeness, accuracy, reliability, or continued availability.',
-        'Writing hardware settings over USB HID, relying on Virtual BMS battery and runtime estimates, any impact on battery longevity, and applying in-app automatic updates are performed solely at the user\'s own risk.',
+        'Writing hardware settings over USB HID, relying on Virtual BMS battery and runtime estimates, any impact on battery longevity, using MOUSE FINDER recommendations or 1:1 true-scale comparison measurements as reference guides, and applying in-app automatic updates are performed solely at the user\'s own risk.',
         'Except in cases of willful misconduct or gross negligence by the developer, the developer assumes no liability for any direct, indirect, incidental, or consequential damages arising from the use or inability to use the Software—including device malfunction, unexpected settings resets, data loss, or interruption of use.',
       ],
       section2AntiCheatTitle: 'Notice on Games & Anti-Cheat Policies',
@@ -5441,7 +5441,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'Explains what data MOUSE DECK (Windows desktop application and official website) collects, how to opt out or delete local data, and which external services are contacted.',
       lastUpdatedLabel: 'Last updated',
-      lastUpdatedDate: 'December 8, 2026',
+      lastUpdatedDate: 'December 24, 2026',
       backToHome: 'Back to Home',
       navAria: 'On-page navigation',
       section1Nav: 'Data Collected & Purpose',
@@ -5454,22 +5454,22 @@ export const translations: Record<Language, Translations> = {
       section1TelemetryTitle: 'Anonymous Desktop App Telemetry',
       section1TelemetryBadge: 'Opt-out anytime in Settings',
       section1TelemetryBody:
-        'To improve supported hardware profiles and Virtual BMS battery prediction accuracy, the Windows desktop app sends anonymous technical telemetry to our Cloudflare Workers endpoint.',
+        'To improve supported hardware profiles, Virtual BMS battery prediction accuracy, and aggregate anonymous online/offline presence counts, the Windows desktop app sends anonymous technical telemetry to our Cloudflare Workers endpoint.',
       section1TelemetryItems: [
         'A randomly generated anonymous identifier (non-personal, non-device-identifying)',
         'Device kind, polling rate, and connection mode (wired / 2.4GHz wireless / Bluetooth, etc.)',
         'Battery learning metrics (estimated capacity, current draw, remaining runtime estimate, BMS confidence)',
         'Firmware version, app version, and major OS category (e.g., Windows 10 / 11)',
-        'Launch and exit heartbeats and HID communication error counts',
+        'Anonymous launch and exit heartbeats (used for aggregate online/offline counts) and HID communication error counts',
       ],
-      section1WebsiteTitle: 'Official Website Download Statistics',
+      section1WebsiteTitle: 'Official Website Download Stats & Local Browser Storage',
       section1WebsiteBody:
-        'When downloading release binaries from the official website, aggregate metrics—version, filename, display language, country/region bucket, referrer domain, and browser/OS type—are recorded solely to understand release adoption. IP addresses and personally identifiable information are never stored.',
+        'When downloading release binaries from the official website, aggregate metrics—version, filename, display language, country/region bucket, referrer domain, and browser/OS type—are recorded solely to understand release adoption. In addition, 1:1 true-scale display calibration values (screen inches, resolution, manual scale factor), display language, and contact form drafts are stored strictly locally in your browser (localStorage / sessionStorage) and are never uploaded to a server. IP addresses and personally identifiable information are never stored.',
       section1NeverTitle: 'Information Never Collected or Transmitted',
       section1NeverBody:
         'Personal data and user input contents are strictly never collected, transmitted, or stored by the Software or its backend:',
       section1NeverItems: [
-        'PC name, OS username, email address, or any personally identifiable information (PII)',
+        'PC name, OS username, email address, or any personally identifiable information (except when voluntarily submitted via the Contact form)',
         'IP addresses (never persisted on the server)',
         'Hardware serial numbers',
         'Keystroke history, button bindings, or macro definitions',
@@ -5483,11 +5483,11 @@ export const translations: Record<Language, Translations> = {
         'Open MOUSE DECK and navigate to the "Settings" tab in the top bar',
         'Toggle off the "Privacy / Anonymous Telemetry" option',
       ],
-      section2LocalTitle: 'Local Storage Location & Deletion',
+      section2LocalTitle: 'Local Storage Location & Deletion (App & Web)',
       section2LocalBody:
-        'Your device profiles, My Mouse Collection entries, custom images, and battery usage logs are stored exclusively in your local PC data folder (e.g., %APPDATA%\\MOUSE DECK\\ or alongside the standalone executable). None of this data is automatically uploaded to the cloud.',
+        'Your desktop app profiles, My Mouse Collection entries, custom images, and battery usage logs are stored exclusively in your local PC data folder (e.g., %APPDATA%\\MOUSE DECK\\ or alongside the standalone executable). On the website, 1:1 scale calibration values and UI preferences are stored solely in your browser localStorage and are never uploaded to the cloud.',
       section2LocalDeleteNote:
-        'To permanently remove all local data, close the application and delete the local data folder and standalone executable.',
+        'To permanently remove desktop data, close the application and delete the local data folder and standalone executable. Website calibration and preference data can be cleared anytime via browser site-data settings or the Reset Calibration button on the Compare page.',
       section3Heading: 'External Services & Endpoints',
       section3Lead:
         'All external network communication made by the desktop app and official website is strictly limited to the following services:',
@@ -5550,7 +5550,7 @@ export const translations: Record<Language, Translations> = {
       fieldMessageRequired: 'Required',
       fieldMessagePlaceholder:
         'Briefly describe your mouse model, steps to reproduce, or details about your request.',
-      fieldMessageHint: '5 to 300 characters',
+      fieldMessageHint: '5 to 2,000 characters',
       fieldDiagnosticsLabel: 'Diagnostics',
       fieldDiagnosticsOptional: 'Optional',
       fieldDiagnosticsWebPlaceholder:
@@ -5577,7 +5577,7 @@ export const translations: Record<Language, Translations> = {
         subject_required: 'Please enter a subject.',
         subject_too_long: 'Please keep the subject within 300 characters.',
         message_too_short: 'Please enter at least 5 characters in your message.',
-        message_too_long: 'Please keep your message within 300 characters.',
+        message_too_long: 'Please keep your message within 2,000 characters.',
         diagnostics_too_long: 'Please keep diagnostics within 4,000 characters.',
         rate_limited: 'Too many requests in a short period. Please wait a moment and try again.',
         delivery_failed: 'Failed to deliver your message. Please try again shortly.',

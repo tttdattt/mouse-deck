@@ -1,16 +1,10 @@
 import React, { useCallback } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { DISCORD_INVITE_URL } from '../constants/links';
-import { BrandLockup } from './BrandLockup';
+import { WebSiteHeader } from './WebSiteHeader';
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
-const LANG_OPTIONS: Array<{ value: Language; label: string }> = [
-  { value: 'ja', label: '日本語' },
-  { value: 'en', label: 'EN' },
-];
 
 export interface WebLegalAnchorItem {
   id: string;
@@ -25,14 +19,21 @@ export interface WebLegalLayoutProps {
   subtitle: string;
   lastUpdatedLabel?: string;
   lastUpdatedDate?: string;
-  backToHomeLabel: string;
+  backToHomeLabel?: string;
   navAriaLabel?: string;
   anchors?: WebLegalAnchorItem[];
   onBackToHome: () => void;
+  onOpenDevices?: () => void;
+  onOpenFinder?: () => void;
+  onOpenCompare?: () => void;
+  onEnterDemo?: () => void;
+  onOpenAbout?: () => void;
   onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
   onSelectLang?: (nextLang: Language) => void;
+  onlineCount?: number | null;
+  offlineCount?: number | null;
   headerMaxWidthClass?: string;
   headerBottomPaddingClass?: string;
   children: React.ReactNode;
@@ -40,48 +41,32 @@ export interface WebLegalLayoutProps {
 
 export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
   pageId,
-  kicker,
   title,
   subtitle,
   lastUpdatedLabel,
   lastUpdatedDate,
-  backToHomeLabel,
   navAriaLabel,
   anchors,
   onBackToHome,
+  onOpenDevices,
+  onOpenFinder,
+  onOpenCompare,
+  onEnterDemo,
+  onOpenAbout,
   onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
   onSelectLang,
+  onlineCount = null,
+  offlineCount = null,
   headerMaxWidthClass = 'max-w-[920px]',
   headerBottomPaddingClass = 'pb-10',
   children,
 }) => {
-  const { lang, setLang, t } = useI18n();
-  const homeHref = lang === 'ja' ? '/jp' : '/en';
+  const { lang, t } = useI18n();
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
   const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
-
-  const handleChangeLang = useCallback(
-    (nextLang: Language) => {
-      if (onSelectLang) {
-        onSelectLang(nextLang);
-      } else {
-        setLang(nextLang);
-      }
-    },
-    [onSelectLang, setLang]
-  );
-
-  const handleHomeLinkClick = useCallback(
-    (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      e.preventDefault();
-      onBackToHome();
-    },
-    [onBackToHome]
-  );
 
   const handleContactLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -129,62 +114,18 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
       data-testid={`web-${pageId}-page`}
       className="min-h-screen w-full bg-[#111113] text-[#F4F4F6] flex flex-col selection:bg-[#FF5500]/30 selection:text-white"
     >
-      {/* Sticky Top Bar */}
-      <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm">
-        <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
-          <a
-            href={homeHref}
-            data-testid={`${pageId}-brand-home-link`}
-            onClick={handleHomeLinkClick}
-            className="inline-flex items-center select-none whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
-          >
-            <BrandLockup size="md" />
-          </a>
-
-          <div className="flex items-center gap-4 sm:gap-5 shrink-0">
-            <a
-              href={homeHref}
-              data-testid={`${pageId}-back-home-link`}
-              onClick={handleHomeLinkClick}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
-            >
-              <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-              <span>{backToHomeLabel}</span>
-            </a>
-
-            <div
-              role="group"
-              aria-label={t.webLanding.langSwitchAria}
-              className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide shrink-0"
-            >
-              {LANG_OPTIONS.map((opt, idx) => {
-                const active = lang === opt.value;
-                return (
-                  <React.Fragment key={opt.value}>
-                    {idx > 0 && (
-                      <span className="text-white/25 select-none" aria-hidden="true">
-                        /
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => handleChangeLang(opt.value)}
-                      className={`px-0.5 py-0.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
-                        active
-                          ? 'text-[#F4F4F6] font-semibold'
-                          : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  </React.Fragment>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </header>
+      <WebSiteHeader
+        activePage={pageId}
+        onBackToHome={onBackToHome}
+        onOpenDevices={onOpenDevices}
+        onOpenFinder={onOpenFinder}
+        onOpenCompare={onOpenCompare}
+        onEnterDemo={onEnterDemo}
+        onOpenAbout={onOpenAbout}
+        onSelectLang={onSelectLang}
+        onlineCount={onlineCount}
+        offlineCount={offlineCount}
+      />
 
       <main className="flex-1 w-full">
         {/* Page Header + Optional In-Page Anchor Navigation */}

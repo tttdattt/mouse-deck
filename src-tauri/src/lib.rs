@@ -454,7 +454,7 @@ pub fn run() {
                         };
 
                         if let Some(updated) = updated_opt {
-                            let tel_opt = if state.is_in_collection_view() {
+                            let tel_opt = if !state.has_active_monitor_target() {
                                 None
                             } else {
                                 state.last_telemetry.lock().ok().and_then(|t| t.clone())
@@ -503,8 +503,8 @@ pub fn run() {
             });
             taskbar_widget::start_taskbar_widget_thread();
 
-            // Initialize Desktop Overlay window if enabled in persisted settings and not in Collection standby
-            if !app.state::<AppState>().is_in_collection_view() {
+            // Initialize Desktop Overlay window if enabled in persisted settings and we have an active target
+            if app.state::<AppState>().has_active_monitor_target() {
                 if let Some(ov) = initial_settings.overlay.as_ref() {
                     if ov.enabled {
                         overlay_window::sync_overlay_window(app.handle(), ov);
@@ -598,12 +598,37 @@ pub fn run() {
                         continue;
                     }
 
-                    // Collection Standby Mode: silence overlay/taskbar/notifications and run Stage 2 background monitoring.
+                    // Collection background monitoring:
+                    // If an active mouse is already set, keep HID + Virtual BMS + tray/overlay alive
+                    // even while on Collection view until another mouse is opened.
+                    // If no active mouse is set yet (e.g. Windows auto-start in Collection view),
+                    // auto-select a connected registered mouse so measurement starts immediately.
                     if app_handle.state::<AppState>().is_in_collection_view() {
                         if tick % 50 == 1 {
                             commands::poll_collection_stage2(&app_handle);
                         }
-                        continue;
+                        let st = app_handle.state::<AppState>();
+                        if st.active_device_kind().is_none() {
+                            let connected = crate::collection::enumerate_all_connected_devices();
+                            if let Ok(mut col) = st.collection.lock() {
+                                if let Some(found) = connected.iter().find(|d| {
+                                    col.persisted
+                                        .devices
+                                        .iter()
+                                        .any(|entry| entry.device_kind == d.device_kind)
+                                }) {
+                                    col.persisted.active_device_kind =
+                                        Some(found.device_kind.to_string());
+                                    crate::collection::save_collection_to_disk(
+                                        &st.app_data_dir,
+                                        &col.persisted,
+                                    );
+                                }
+                            }
+                            if st.active_device_kind().is_none() {
+                                continue;
+                            }
+                        }
                     } else if tick % 100 == 0 {
                         // Stage 2: also keep non-active connected mice updated periodically in background.
                         commands::poll_collection_stage2(&app_handle);
