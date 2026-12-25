@@ -1175,31 +1175,11 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               <span>{t.webLanding.metaOs}</span>
             </div>
 
-            {/* Quiet Text-Only Sub-Navigation for Browser Tools */}
+            {/* Quiet Text-Only Sub-Navigation */}
             <div
               data-testid="landing-sub-links"
               className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#8E8E96]"
             >
-              {onOpenFinder && (
-                <button
-                  type="button"
-                  data-testid="landing-entry-finder-btn"
-                  onClick={() => onOpenFinder()}
-                  className="text-[#D4D4D8] hover:text-[#FF5500] underline decoration-white/25 hover:decoration-[#FF5500] underline-offset-4 transition-colors cursor-pointer"
-                >
-                  {lang === 'ja' ? 'マウスファインダーで探す' : 'Find a mouse (MOUSE FINDER)'}
-                </button>
-              )}
-              {onOpenCompare && (
-                <button
-                  type="button"
-                  data-testid="landing-entry-compare-btn"
-                  onClick={() => onOpenCompare()}
-                  className="text-[#D4D4D8] hover:text-[#FF5500] underline decoration-white/25 hover:decoration-[#FF5500] underline-offset-4 transition-colors cursor-pointer"
-                >
-                  {lang === 'ja' ? 'マウス比較で比べる' : 'Compare mice (Mouse Compare)'}
-                </button>
-              )}
               <a
                 href={devicesHref}
                 data-testid="landing-entry-devices-link"

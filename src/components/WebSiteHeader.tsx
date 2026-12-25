@@ -146,7 +146,7 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
     },
     {
       id: 'finder',
-      label: t.webLanding.navFinder,
+      label: lang === 'ja' ? 'マウスを探す' : 'Find a Mouse',
       href: finderHref,
       active: activePage === 'finder',
       onClick: interceptClick(onOpenFinder),
@@ -154,7 +154,7 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
     },
     {
       id: 'compare',
-      label: lang === 'ja' ? 'マウス比較' : 'Mouse Compare',
+      label: lang === 'ja' ? 'マウスを比較する' : 'Compare Mice',
       href: compareHref,
       active: activePage === 'compare',
       onClick: interceptClick(onOpenCompare),
@@ -242,13 +242,23 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
                             data-testid={item.testId}
                             aria-current={item.active ? 'page' : undefined}
                             onClick={item.onClick}
-                            className={`block px-4 py-2 text-xs sm:text-[13px] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:bg-white/[0.06] ${
+                            className={`group/item block px-4 py-2 text-xs sm:text-[13px] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none ${
                               item.active
-                                ? 'text-[#FF5500] font-semibold bg-white/[0.03]'
-                                : 'text-[#D4D4D8] hover:text-white hover:bg-white/[0.05] font-medium'
+                                ? 'text-[#FF5500] font-semibold'
+                                : 'text-[#D4D4D8] hover:text-[#F4F4F6] focus-visible:text-[#F4F4F6] font-medium'
                             }`}
                           >
-                            {item.label}
+                            <span className="relative inline-block pb-0.5">
+                              {item.label}
+                              <span
+                                aria-hidden="true"
+                                className={`pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left transition-transform duration-200 ease-out ${
+                                  item.active
+                                    ? 'bg-[#FF5500] scale-x-100'
+                                    : 'bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100'
+                                }`}
+                              />
+                            </span>
                           </a>
                         ))}
                       </div>

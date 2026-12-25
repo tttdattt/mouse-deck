@@ -880,20 +880,10 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             </button>
           )}
 
-          <button
-            type="button"
-            data-testid="collection-add-device-btn"
-            onClick={openAddWizard}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/[0.14] hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#E4E4E7] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
-          >
-            <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-            <span className="hidden sm:inline">{t.collection.addDeviceBtn}</span>
-          </button>
-
-          {/* Unified Hover + Click Tool Dropdown Menu (Export / Devices / MOUSE FINDER / Compare) */}
+          {/* Unified Hover + Click Tool Dropdown Menu (Export / Devices / Find a Mouse / Compare Mice) */}
           <div
             ref={toolsMenuRef}
-            className="relative"
+            className="relative mr-1"
             onMouseEnter={handleOpenToolsMenu}
             onMouseLeave={handleScheduleCloseToolsMenu}
           >
@@ -906,16 +896,16 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                 clearToolsCloseTimer();
                 setToolsMenuOpen((prev) => !prev);
               }}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-xs font-medium transition-[border-color,color] duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:border-[#FF5500] ${
+              className={`inline-flex items-center gap-1 py-1 text-xs sm:text-[13px] font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500] ${
                 toolsMenuOpen
-                  ? 'border-[#FF5500] text-[#F4F4F6]'
-                  : 'border-white/[0.14] text-[#E4E4E7] hover:border-[#FF5500] hover:text-[#F4F4F6]'
+                  ? 'text-[#F4F4F6]'
+                  : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
               }`}
             >
               <span>{lang === 'ja' ? 'メニュー' : 'Menu'}</span>
               <ChevronDown
                 className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                  toolsMenuOpen ? 'rotate-180 text-[#FF5500]' : 'text-[#A1A1AA]'
+                  toolsMenuOpen ? 'rotate-180 text-[#FF5500]' : 'text-[#71717A]'
                 }`}
                 strokeWidth={1.75}
                 aria-hidden="true"
@@ -947,9 +937,17 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                         setToolsMenuOpen(false);
                         setShowExportModal(true);
                       }}
-                      className="w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-white hover:bg-white/[0.05] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:bg-white/[0.06]"
+                      className="group/item w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] enabled:hover:text-[#F4F4F6] enabled:focus-visible:text-[#F4F4F6] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"
                     >
-                      {t.collection.exportBtn}
+                      <span className="relative inline-block pb-0.5">
+                        {t.collection.exportBtn}
+                        {allDevices.length > 0 && (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out"
+                          />
+                        )}
+                      </span>
                     </button>
 
                     {onOpenSupportedDevices && (
@@ -961,9 +959,15 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                           setToolsMenuOpen(false);
                           onOpenSupportedDevices();
                         }}
-                        className="w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-white hover:bg-white/[0.05] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:bg-white/[0.06]"
+                        className="group/item w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-[#F4F4F6] focus-visible:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"
                       >
-                        {t.webLanding.navDevices}
+                        <span className="relative inline-block pb-0.5">
+                          {t.webLanding.navDevices}
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out"
+                          />
+                        </span>
                       </button>
                     )}
 
@@ -976,9 +980,15 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                           setToolsMenuOpen(false);
                           onOpenFinder();
                         }}
-                        className="w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-white hover:bg-white/[0.05] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:bg-white/[0.06]"
+                        className="group/item w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-[#F4F4F6] focus-visible:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"
                       >
-                        {t.webLanding.navFinder}
+                        <span className="relative inline-block pb-0.5">
+                          {lang === 'ja' ? 'マウスを探す' : 'Find a Mouse'}
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out"
+                          />
+                        </span>
                       </button>
                     )}
 
@@ -991,9 +1001,15 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                           setToolsMenuOpen(false);
                           onOpenCompare();
                         }}
-                        className="w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-white hover:bg-white/[0.05] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:bg-white/[0.06]"
+                        className="group/item w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-[#F4F4F6] focus-visible:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"
                       >
-                        {lang === 'ja' ? 'マウス比較' : 'Mouse Compare'}
+                        <span className="relative inline-block pb-0.5">
+                          {lang === 'ja' ? 'マウスを比較する' : 'Compare Mice'}
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out"
+                          />
+                        </span>
                       </button>
                     )}
                   </div>
@@ -1001,6 +1017,16 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               )}
             </AnimatePresence>
           </div>
+
+          <button
+            type="button"
+            data-testid="collection-add-device-btn"
+            onClick={openAddWizard}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/[0.14] hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#E4E4E7] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+          >
+            <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+            <span className="hidden sm:inline">{t.collection.addDeviceBtn}</span>
+          </button>
 
           {onOpenAnnouncements && (
             <button
