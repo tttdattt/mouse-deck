@@ -10,7 +10,8 @@ const SYMBOL_SRC = '/brand/mouse-deck-symbol.svg';
 
 /**
  * Unified MOUSE DECK brand lockup:
- * Official custom "MOUSE DECK" transparent wordmark on the left + transparent 2-wing symbol on the right.
+ * Official wordmark image on the left (with Plus Jakarta Sans + Noto Sans JP fallback)
+ * + 2-wing brand symbol on the right.
  */
 export const BrandLockup: React.FC<BrandLockupProps> = ({ size = 'md', className = '' }) => {
   const [wordmarkFailed, setWordmarkFailed] = useState(false);
@@ -20,22 +21,22 @@ export const BrandLockup: React.FC<BrandLockupProps> = ({ size = 'md', className
     size === 'hero'
       ? {
           gap: 'gap-3.5 sm:gap-5',
-          wordmarkH: 'h-7 sm:h-11',
-          symbolH: 'h-10 sm:h-[60px]',
-          fallbackTextClass: 'text-4xl sm:text-[54px] tracking-[-0.025em]',
+          wordmarkHeight: 'h-7 sm:h-11',
+          symbolHeight: 'h-10 sm:h-[60px]',
+          textClass: 'text-4xl sm:text-[54px] tracking-[-0.025em]',
         }
       : size === 'sm'
         ? {
             gap: 'gap-2',
-            wordmarkH: 'h-[12px]',
-            symbolH: 'h-[17px]',
-            fallbackTextClass: 'text-[13px] tracking-[0.04em]',
+            wordmarkHeight: 'h-[12px]',
+            symbolHeight: 'h-[17px]',
+            textClass: 'text-[13px] tracking-[0.04em]',
           }
         : {
             gap: 'gap-2.5',
-            wordmarkH: 'h-[15px] sm:h-[17px]',
-            symbolH: 'h-[21px] sm:h-[24px]',
-            fallbackTextClass: 'text-[16px] sm:text-[18px] tracking-[0.035em]',
+            wordmarkHeight: 'h-[15px] sm:h-[17px]',
+            symbolHeight: 'h-[21px] sm:h-[24px]',
+            textClass: 'text-[16px] sm:text-[18px] tracking-[0.035em]',
           };
 
   return (
@@ -46,11 +47,11 @@ export const BrandLockup: React.FC<BrandLockupProps> = ({ size = 'md', className
           alt="MOUSE DECK"
           draggable={false}
           onError={() => setWordmarkFailed(true)}
-          className={`${sizeConfig.wordmarkH} w-auto object-contain shrink-0 block`}
+          className={`${sizeConfig.wordmarkHeight} w-auto object-contain shrink-0 block`}
         />
       ) : (
         <span
-          className={`font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] font-extrabold text-[#F4F4F6] uppercase leading-none whitespace-nowrap ${sizeConfig.fallbackTextClass}`}
+          className={`font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] font-extrabold text-[#F4F4F6] uppercase leading-none whitespace-nowrap ${sizeConfig.textClass}`}
         >
           MOUSE DECK
         </span>
@@ -63,7 +64,7 @@ export const BrandLockup: React.FC<BrandLockupProps> = ({ size = 'md', className
           aria-hidden="true"
           draggable={false}
           onError={() => setSymbolFailed(true)}
-          className={`${sizeConfig.symbolH} w-auto object-contain shrink-0 block`}
+          className={`${sizeConfig.symbolHeight} w-auto object-contain shrink-0 block`}
         />
       )}
     </span>

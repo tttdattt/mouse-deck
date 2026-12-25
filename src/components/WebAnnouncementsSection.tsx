@@ -28,20 +28,19 @@ const FILTER_OPTIONS: AnnouncementFilter[] = [
 
 export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = ({ items }) => {
   const { lang, t } = useI18n();
+  const [viewMode, setViewMode] = useState<'featured' | 'changelog'>('featured');
   const [activeCategory, setActiveCategory] = useState<AnnouncementFilter>('all');
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<'featured' | 'changelog'>('featured');
   const [showAllModal, setShowAllModal] = useState<boolean>(false);
 
   const sortedItems = useMemo(() => sortAnnouncements(items), [items]);
-  const latestChangelogId = useMemo(
-    () => sortedItems.find((item) => item.category === 'changelog')?.id ?? null,
-    [sortedItems]
-  );
-
   const changelogItems = useMemo(
     () => sortedItems.filter((item) => item.category === 'changelog'),
     [sortedItems]
+  );
+  const latestChangelogId = useMemo(
+    () => changelogItems[0]?.id ?? null,
+    [changelogItems]
   );
 
   const filteredItems = useMemo(() => {
@@ -90,7 +89,7 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
       className="w-full border-t border-white/[0.08] scroll-mt-20"
     >
       <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-14 lg:py-20">
-        {/* Geometric NEWS Header + Calm View Toggle (Featured / Changelog History) */}
+        {/* Geometric NEWS Header */}
         <div className="pb-5 mb-7 border-b border-white/[0.1] flex flex-wrap items-end justify-between gap-4 sm:gap-6">
           <div className="flex items-baseline gap-3 sm:gap-4 shrink-0">
             <h2 className="font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] text-3xl sm:text-4xl font-extrabold tracking-[0.14em] text-[#FF5500] leading-none">
@@ -128,29 +127,37 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
               <rect x="65.5" y="1.5" width="4" height="4" fill="#FF5500" fillOpacity="0.85" />
             </svg>
           </div>
-          {/* Quiet View Mode Toggle: Overview vs Changelog List */}
+
           {changelogItems.length > 0 && (
-            <div className="inline-flex items-center gap-1 bg-[#16161A] p-0.5 border border-white/[0.08] shrink-0">
+            <div
+              role="tablist"
+              aria-label={lang === 'ja' ? '表示切り替え' : 'View mode'}
+              className="inline-flex items-center gap-4 shrink-0"
+            >
               <button
                 type="button"
+                role="tab"
+                aria-selected={viewMode === 'featured'}
                 data-testid="web-news-view-featured"
                 onClick={() => setViewMode('featured')}
-                className={`px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                className={`text-xs font-medium transition-colors cursor-pointer whitespace-nowrap pb-0.5 border-b ${
                   viewMode === 'featured'
-                    ? 'bg-white/[0.12] text-[#F4F4F6]'
-                    : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                    ? 'text-[#F4F4F6] border-[#FF5500]'
+                    : 'text-[#71717A] hover:text-[#D4D4D8] border-transparent'
                 }`}
               >
                 {lang === 'ja' ? 'お知らせ' : 'Overview'}
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={viewMode === 'changelog'}
                 data-testid="web-news-view-changelog"
                 onClick={() => setViewMode('changelog')}
-                className={`px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                className={`text-xs font-medium transition-colors cursor-pointer whitespace-nowrap pb-0.5 border-b ${
                   viewMode === 'changelog'
-                    ? 'bg-white/[0.12] text-[#F4F4F6]'
-                    : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                    ? 'text-[#F4F4F6] border-[#FF5500]'
+                    : 'text-[#71717A] hover:text-[#D4D4D8] border-transparent'
                 }`}
               >
                 {lang === 'ja' ? '更新履歴一覧' : 'Changelog'}
@@ -159,62 +166,101 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
           )}
         </div>
 
-        {viewMode === 'changelog' && changelogItems.length > 0 ? (
-          /* Structured Scannable Changelog History List */
-          <div
-            data-testid="web-news-changelog-list"
-            className="divide-y divide-white/[0.08] border-t border-b border-white/[0.08]"
-          >
-            {changelogItems.slice(0, 8).map((item) => {
-              const title = lang === 'ja' ? item.titleJa : item.titleEn;
-              const body = lang === 'ja' ? item.bodyJa : item.bodyEn;
-              const dateLabel = formatAnnouncementDate(item.publishedAt);
-              const hasLink = isSafeHttpUrl(item.linkUrl);
-              return (
-                <article
-                  key={item.id}
-                  className="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8"
+        <AnimatePresence mode="wait" initial={false}>
+          {viewMode === 'changelog' && changelogItems.length > 0 ? (
+            <motion.div
+              key="web-news-changelog-view"
+              data-testid="web-news-changelog-list"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+              className="w-full"
+            >
+              <div className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
+                {changelogItems.slice(0, 8).map((item) => {
+                  const title = lang === 'ja' ? item.titleJa : item.titleEn;
+                  const body = lang === 'ja' ? item.bodyJa : item.bodyEn;
+                  const dateLabel = formatAnnouncementDate(item.publishedAt);
+                  const isLatest = item.id === latestChangelogId;
+                  const hasLink = isSafeHttpUrl(item.linkUrl);
+
+                  return (
+                    <article
+                      key={item.id}
+                      data-testid={`web-news-changelog-row-${item.id}`}
+                      className="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-start"
+                    >
+                      <div className="md:col-span-3 flex items-center gap-2.5 shrink-0">
+                        {dateLabel && (
+                          <time className="tabular-nums text-xs font-medium text-[#A1A1AA] whitespace-nowrap">
+                            {dateLabel}
+                          </time>
+                        )}
+                        {isLatest && (
+                          <span className="text-[11px] font-semibold text-[#FF5500] whitespace-nowrap">
+                            {lang === 'ja' ? '最新' : 'Latest'}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="md:col-span-9 min-w-0 space-y-2">
+                        <h3 className="text-sm sm:text-[15px] font-semibold tracking-[-0.015em] text-[#F4F4F6] leading-snug">
+                          {title}
+                        </h3>
+                        {body && (
+                          <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed whitespace-pre-line">
+                            {body}
+                          </p>
+                        )}
+                        {hasLink && (
+                          <div className="pt-1">
+                            <a
+                              href={item.linkUrl!}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[#FF5500] hover:text-[#ff7029] hover:underline underline-offset-4 whitespace-nowrap transition-colors"
+                            >
+                              <span>{t.announcements.openLink}</span>
+                              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              <div className="mt-5 flex justify-end">
+                <button
+                  type="button"
+                  data-testid="web-news-changelog-more-btn"
+                  onClick={() => setShowAllModal(true)}
+                  className="group inline-flex items-center gap-1.5 py-1 text-xs font-semibold tracking-[0.1em] uppercase text-[#A1A1AA] hover:text-[#FF5500] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                 >
-                  <div className="md:col-span-3 flex items-baseline gap-2.5">
-                    {dateLabel && (
-                      <time className="text-xs font-semibold tabular-nums text-[#FF5500] whitespace-nowrap">
-                        {dateLabel}
-                      </time>
-                    )}
-                    {item.id === latestChangelogId && (
-                      <span className="text-[11px] font-medium text-[#A1A1AA]">
-                        {lang === 'ja' ? '最新' : 'Latest'}
-                      </span>
-                    )}
-                  </div>
-                  <div className="md:col-span-9 space-y-2">
-                    <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6] leading-snug">
-                      {title}
-                    </h3>
-                    <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed whitespace-pre-line">
-                      {body}
-                    </p>
-                    {hasLink && (
-                      <a
-                        href={item.linkUrl!}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 pt-0.5 text-xs font-medium text-[#FF5500] hover:underline underline-offset-4"
-                      >
-                        <span>{t.announcements.openLink}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.85} />
-                      </a>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-        /* 2-Column Editorial Split (Left 7 cols: Tabs + 5-item List + MORE / Right 5 cols: Featured Preview Panel) */
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch">
-          {/* Left Column */}
-          <div className="lg:col-span-7 flex flex-col min-w-0">
+                  <span className="group-hover:underline underline-offset-4">
+                    {t.announcements.moreBtn}
+                  </span>
+                  <ArrowRight
+                    className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-150 shrink-0"
+                    strokeWidth={1.85}
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="web-news-featured-view"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch"
+            >
+              {/* Left Column */}
+              <div className="lg:col-span-7 flex flex-col min-w-0">
             {/* Underline Category Tabs */}
             <div
               role="tablist"
@@ -451,15 +497,16 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
               )}
             </div>
           </div>
-        </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Full Announcements Modal triggered by MORE button */}
       <AnnouncementsModal
         open={showAllModal}
         items={sortedItems}
-        initialCategory={activeCategory}
+        initialCategory={viewMode === 'changelog' ? 'changelog' : activeCategory}
         onClose={() => setShowAllModal(false)}
       />
     </section>

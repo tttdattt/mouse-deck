@@ -23,6 +23,7 @@ import {
   resolveDeviceKind,
   resolveDeviceSpec,
 } from './services/mouseApi';
+import { usePresenceCounts } from './services/presenceApi';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
 import { BatteryView } from './components/BatteryView';
@@ -47,12 +48,11 @@ import { WebLandingPage } from './components/WebLandingPage';
 import { WebDevicesPage } from './components/WebDevicesPage';
 import { MouseFinderPage } from './components/MouseFinderPage';
 import { WebComparePage } from './components/WebComparePage';
-import { DemoGuidedTour } from './components/DemoGuidedTour';
 import { WebAboutPage } from './components/WebAboutPage';
 import { WebTermsPage } from './components/WebTermsPage';
 import { WebPrivacyPage } from './components/WebPrivacyPage';
 import { WebContactPage } from './components/WebContactPage';
-import { usePresenceCounts } from './services/presenceApi';
+import { DemoGuidedTour } from './components/DemoGuidedTour';
 import { Language, useI18n } from './i18n';
 import { buildAppDiagnostics } from './utils/diagnostics';
 import { toBrandSlug } from './utils/brandLogos';
@@ -298,6 +298,7 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
 export default function App() {
   const { lang, setLang, t } = useI18n();
   const isTauri = isTauriRuntime();
+  const { onlineCount, offlineCount } = usePresenceCounts();
   const [webRoute, setWebRoute] = useState<WebRoute>(() =>
     isTauri ? 'demo' : parseWebPathname(window.location.pathname).route
   );
@@ -324,7 +325,6 @@ export default function App() {
     };
   }, []);
 
-  const { onlineCount, offlineCount } = usePresenceCounts();
   const [activeTab, setActiveTab] = useState<TabId>('Home');
   const [collectionSnapshot, setCollectionSnapshot] = useState<CollectionSnapshot | null>(null);
   const [collectionLoaded, setCollectionLoaded] = useState<boolean>(false);
@@ -1806,23 +1806,6 @@ export default function App() {
     setCollectionSnapshot(nextSnap);
   }, []);
 
-  const handleDemoTourSelectTab = useCallback(
-    (tab: TabId) => {
-      if (collectionSnapshot?.inCollectionView) {
-        const firstDev =
-          collectionSnapshot.devices.find((d) => d.online) ?? collectionSnapshot.devices[0];
-        if (firstDev) {
-          void handleSelectCollectionDevice(firstDev.deviceKind).then(() => {
-            if (mountedRef.current) setActiveTab(tab);
-          });
-          return;
-        }
-      }
-      setActiveTab(tab);
-    },
-    [collectionSnapshot, handleSelectCollectionDevice]
-  );
-
   const isWebLanding = !isTauri && webRoute === 'landing';
   const isWebDevices = !isTauri && webRoute === 'devices';
   const isWebFinder = !isTauri && webRoute === 'finder';
@@ -1851,6 +1834,22 @@ export default function App() {
     !isWebPrivacy &&
     !showInitialHydrationLoading &&
     Boolean(collectionSnapshot?.inCollectionView);
+
+  const handleDemoTourSelectTab = useCallback(
+    async (tab: TabId) => {
+      if (showConnectionGate && collectionSnapshot) {
+        const firstConnected =
+          collectionSnapshot.devices.find((d) => d.online) ??
+          collectionSnapshot.devices[0];
+        if (firstConnected) {
+          await handleSelectCollectionDevice(firstConnected.deviceKind);
+          if (!mountedRef.current) return;
+        }
+      }
+      setActiveTab(tab);
+    },
+    [showConnectionGate, collectionSnapshot, handleSelectCollectionDevice]
+  );
 
   useEffect(() => {
     if (
@@ -2205,8 +2204,6 @@ export default function App() {
               snapshot={collectionSnapshot}
               settings={hubState.settings}
               isWebDemo={isWebDemo}
-              onlineCount={onlineCount}
-              offlineCount={offlineCount}
               hasUpdateAvailable={hasUpdateAvailable}
               onOpenUpdateModal={handleOpenUpdateModal}
               onOpenSupportedDevices={() => setShowAppDevicesScreen(true)}
@@ -2235,6 +2232,8 @@ export default function App() {
               onOpenAnnouncements={() => setShowAnnouncementsModal(true)}
               onDevAddAllModels={handleDevAddAllModels}
               onDevResetCollection={handleDevResetCollection}
+              onlineCount={onlineCount}
+              offlineCount={offlineCount}
             />
           </motion.div>
         ) : !effectiveDemoMode && isCompletelyDisconnected ? (
@@ -2400,6 +2399,18 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      {isWebDemo &&
+        !showInitialHydrationLoading &&
+        !showAppDevicesScreen &&
+        !showAppFinderScreen &&
+        !showAppCompareScreen &&
+        !showAppContactScreen && (
+          <DemoGuidedTour
+            onSelectTab={handleDemoTourSelectTab}
+            onExitDemo={navigateToWebLanding}
+          />
+        )}
+
       <LanguageWelcomeModal
         open={
           showLanguageWelcomeModal &&
@@ -2527,19 +2538,6 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Lightweight Guided Tour in Web Demo Mode */}
-      {isWebDemo &&
-        !showInitialHydrationLoading &&
-        !showAppDevicesScreen &&
-        !showAppFinderScreen &&
-        !showAppCompareScreen &&
-        !showAppContactScreen && (
-          <DemoGuidedTour
-            onSelectTab={handleDemoTourSelectTab}
-            onExitDemo={navigateToWebLanding}
-          />
-        )}
     </div>
   );
 }
