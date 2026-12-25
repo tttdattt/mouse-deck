@@ -1277,7 +1277,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
       >
         {/* App-Mode Simple Sticky Top Bar (Back to Settings only) */}
         <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm">
-          <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 h-16 flex items-center justify-between gap-4">
             <button
               type="button"
               data-testid="app-contact-back-btn"
@@ -1291,7 +1291,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
         </header>
 
         <main className="flex-1 w-full">
-          <section className="w-full max-w-[780px] mx-auto px-6 lg:px-10 pt-8 lg:pt-10 pb-14 space-y-6">
+          <section className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 pt-8 lg:pt-10 pb-14 space-y-6">
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1395,7 +1395,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
       title={contact.title}
       subtitle={contact.subtitle}
       backToHomeLabel={contact.backToHome}
-      headerMaxWidthClass="max-w-[780px]"
+      headerMaxWidthClass=""
       headerBottomPaddingClass="pb-7"
       onBackToHome={onBackToHome ?? (() => onBack?.())}
       onOpenDevices={onOpenDevices}
@@ -1410,14 +1410,14 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
       onlineCount={onlineCount}
       offlineCount={offlineCount}
     >
-      {/* Unified Single-Column Discord Community + Centered Email Form */}
-      <section id="form" className="w-full max-w-[780px] mx-auto px-6 lg:px-10 pb-12 space-y-6">
+      {/* Unified Discord Community + Email Form */}
+      <section id="form" className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 pb-12 space-y-6">
         {discordCommunityCard}
         {formContent}
       </section>
 
-      {/* Direct Channels (Web Mode Only: X / Discord / Email, same max-w-[780px] column) */}
-      <section id="direct" className="w-full max-w-[780px] mx-auto px-6 lg:px-10 pb-16">
+      {/* Direct Channels (Web Mode Only: X / Discord / Email) */}
+      <section id="direct" className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 pb-16">
         <div className="border-t border-white/[0.08] pt-10 space-y-5">
           <div className="space-y-1.5">
             <h2 className="text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">

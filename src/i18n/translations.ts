@@ -2835,8 +2835,7 @@ export const translations: Record<Language, Translations> = {
       langSwitchAria: '表示言語の切替',
       heroKicker: 'WINDOWS DESKTOP HUB · DIRECT USB HID',
       heroTitle: 'MOUSE DECK',
-      heroSub:
-        'ゲーミングマウスの設定とバッテリー管理を、これひとつで。\nDPI やボタン割り当て、あと何時間使えるかまで一目でわかります。',
+      heroSub: 'ゲーミングマウスの設定とバッテリー管理を、このアプリ 1 つで。',
       downloadPrimary: 'Windows 版をダウンロード',
       tryDemoSecondary: 'デモを試す',
       metaOs: 'Windows 10/11 (x64)',
@@ -2994,7 +2993,7 @@ export const translations: Record<Language, Translations> = {
       sortWeightDesc: '重い順',
       sortNameAsc: '名前順 (A–Z)',
       shuffleRecommendedAria: 'おすすめをシャッフルし直す',
-      finderLink: '自分に合ったモデルを探す',
+      finderLink: 'ファインダーで自分に合ったモデルを探す',
       footerRequestHint: 'お探しのマウスがない場合は →',
     },
     mouseFinder: {
@@ -4810,8 +4809,7 @@ export const translations: Record<Language, Translations> = {
       langSwitchAria: 'Switch display language',
       heroKicker: 'WINDOWS DESKTOP HUB · DIRECT USB HID',
       heroTitle: 'MOUSE DECK',
-      heroSub:
-        'Configure your gaming mice and track battery life in one place.\nDPI, button bindings, and exact remaining hours at a glance.',
+      heroSub: 'Gaming mouse settings and battery management in one app.',
       downloadPrimary: 'Download for Windows',
       tryDemoSecondary: 'Try Demo',
       metaOs: 'Windows 10/11 (x64)',
@@ -4968,7 +4966,7 @@ export const translations: Record<Language, Translations> = {
       sortWeightDesc: 'Heaviest first',
       sortNameAsc: 'Name (A–Z)',
       shuffleRecommendedAria: 'Reshuffle recommendations',
-      finderLink: 'Find the right mouse for you',
+      finderLink: 'Find the right mouse with MOUSE FINDER',
       footerRequestHint: 'Missing a mouse? →',
     },
     mouseFinder: {

@@ -59,7 +59,7 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
   onSelectLang,
   onlineCount = null,
   offlineCount = null,
-  headerMaxWidthClass = 'max-w-[920px]',
+  headerMaxWidthClass = '',
   headerBottomPaddingClass = 'pb-10',
   children,
 }) => {
@@ -130,7 +130,7 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
       <main className="flex-1 w-full">
         {/* Page Header + Optional In-Page Anchor Navigation */}
         <section
-          className={`w-full ${headerMaxWidthClass} mx-auto px-6 lg:px-10 pt-14 lg:pt-20 ${headerBottomPaddingClass}`}
+          className={`w-full ${headerMaxWidthClass} px-5 sm:px-8 lg:px-10 xl:px-12 pt-14 lg:pt-20 ${headerBottomPaddingClass}`}
         >
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -185,7 +185,7 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
 
       {/* Unified Quiet Footer */}
       <footer className="w-full border-t border-white/[0.08] bg-[#0D0D0F]">
-        <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-8 flex flex-col sm:flex-row sm:items-center justify-end gap-4">
+        <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-8 flex flex-col sm:flex-row sm:items-center justify-end gap-4">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
             <a
               href={contactHref}

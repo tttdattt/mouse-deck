@@ -335,7 +335,8 @@ export default function App() {
   const [showAppFinderScreen, setShowAppFinderScreen] = useState<boolean>(false);
   const [showAppCompareScreen, setShowAppCompareScreen] = useState<boolean>(false);
   const [appCompareInitialIds, setAppCompareInitialIds] = useState<string[] | undefined>(undefined);
-  const [appCompareReturnTo, setAppCompareReturnTo] = useState<'devices' | 'finder'>('devices');
+  const [appFinderReturnTo, setAppFinderReturnTo] = useState<'collection' | 'devices'>('devices');
+  const [appCompareReturnTo, setAppCompareReturnTo] = useState<'collection' | 'devices' | 'finder'>('devices');
   const [webCompareInitialIds, setWebCompareInitialIds] = useState<string[] | undefined>(undefined);
   const [showAppContactScreen, setShowAppContactScreen] = useState<boolean>(false);
 
@@ -2136,7 +2137,7 @@ export default function App() {
                 setShowAppCompareScreen(false);
                 if (appCompareReturnTo === 'finder') {
                   setShowAppFinderScreen(true);
-                } else {
+                } else if (appCompareReturnTo === 'devices') {
                   setShowAppDevicesScreen(true);
                 }
               }}
@@ -2156,7 +2157,9 @@ export default function App() {
               appCatalogItems={collectionSnapshot.catalog ?? []}
               onBack={() => {
                 setShowAppFinderScreen(false);
-                setShowAppDevicesScreen(true);
+                if (appFinderReturnTo === 'devices') {
+                  setShowAppDevicesScreen(true);
+                }
               }}
               onOpenCompare={(ids) => {
                 setAppCompareReturnTo('finder');
@@ -2178,7 +2181,10 @@ export default function App() {
               mode="app"
               appCatalogItems={collectionSnapshot.catalog ?? []}
               onBack={() => setShowAppDevicesScreen(false)}
-              onOpenFinder={() => setShowAppFinderScreen(true)}
+              onOpenFinder={() => {
+                setAppFinderReturnTo('devices');
+                setShowAppFinderScreen(true);
+              }}
               onOpenCompare={(ids) => {
                 setAppCompareReturnTo('devices');
                 setAppCompareInitialIds(ids);
@@ -2204,6 +2210,15 @@ export default function App() {
               hasUpdateAvailable={hasUpdateAvailable}
               onOpenUpdateModal={handleOpenUpdateModal}
               onOpenSupportedDevices={() => setShowAppDevicesScreen(true)}
+              onOpenFinder={() => {
+                setAppFinderReturnTo('collection');
+                setShowAppFinderScreen(true);
+              }}
+              onOpenCompare={() => {
+                setAppCompareReturnTo('collection');
+                setAppCompareInitialIds(undefined);
+                setShowAppCompareScreen(true);
+              }}
               onNavigateLanding={isWebDemo ? navigateToWebLanding : undefined}
               onUpdateSettings={handleUpdateSettings}
               onSelectDevice={handleSelectCollectionDevice}

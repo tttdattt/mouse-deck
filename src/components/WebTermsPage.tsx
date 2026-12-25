@@ -79,7 +79,7 @@ export const WebTermsPage: React.FC<WebTermsPageProps> = ({
     >
       {/* 01. Positioning & Trademarks */}
       <section id="positioning" className="w-full border-t border-white/[0.08] scroll-mt-20">
-        <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
+        <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
           <div className="md:col-span-4">
             <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
               01
@@ -98,7 +98,7 @@ export const WebTermsPage: React.FC<WebTermsPageProps> = ({
 
       {/* 02. Disclaimer (AS-IS & Anti-Cheat Notice) */}
       <section id="disclaimer" className="w-full border-t border-white/[0.08] scroll-mt-20">
-        <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
+        <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
           <div className="md:col-span-4">
             <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
               02
@@ -133,7 +133,7 @@ export const WebTermsPage: React.FC<WebTermsPageProps> = ({
 
       {/* 03. License & Prohibited Acts */}
       <section id="license" className="w-full border-t border-white/[0.08] scroll-mt-20">
-        <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
+        <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
           <div className="md:col-span-4">
             <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
               03
@@ -172,7 +172,7 @@ export const WebTermsPage: React.FC<WebTermsPageProps> = ({
 
       {/* 04. Amendments & Contact */}
       <section id="contact" className="w-full border-t border-white/[0.08] scroll-mt-20">
-        <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-12 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
+        <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-12 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
           <div className="md:col-span-4">
             <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
               04

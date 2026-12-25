@@ -2,14 +2,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, Reorder, motion } from 'motion/react';
 import {
   ArrowLeft,
-  Check,
-  Copy,
   Eye,
   EyeOff,
   GripVertical,
-  Layers,
   Plus,
-  Ruler,
   Search,
   Shuffle,
   SlidersHorizontal,
@@ -57,7 +53,6 @@ export interface WebComparePageProps {
 }
 
 type AlignMode = 'center' | 'rear' | 'front';
-type ScaleDisplayMode = 'fit' | 'true1to1';
 
 interface CompareSlot {
   uid: string;
@@ -101,11 +96,11 @@ const SLOT_TINT_PRESETS: Array<{ hex: string; nameJa: string; nameEn: string }> 
 ];
 
 const RESOLUTION_PRESETS: Array<{ label: string; w: number; h: number }> = [
-  { label: '1920 × 1080 (FHD)', w: 1920, h: 1080 },
-  { label: '2560 × 1440 (WQHD)', w: 2560, h: 1440 },
-  { label: '3840 × 2160 (4K)', w: 3840, h: 2160 },
-  { label: '2560 × 1600 (WQXGA)', w: 2560, h: 1600 },
-  { label: '3440 × 1440 (UWQHD)', w: 3440, h: 1440 },
+  { label: 'FHD (1920 × 1080)', w: 1920, h: 1080 },
+  { label: 'WQHD (2560 × 1440)', w: 2560, h: 1440 },
+  { label: '4K (3840 × 2160)', w: 3840, h: 2160 },
+  { label: 'WQXGA (2560 × 1600)', w: 2560, h: 1600 },
+  { label: 'UWQHD (3440 × 1440)', w: 3440, h: 1440 },
 ];
 
 const INCH_PRESETS: number[] = [13.3, 14, 15.6, 16, 24, 24.5, 27, 32, 34];
@@ -351,9 +346,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
   // Compare Stage State
   const [slots, setSlots] = useState<CompareSlot[]>([]);
   const [alignMode, setAlignMode] = useState<AlignMode>('center');
-  const [scaleMode, setScaleMode] = useState<ScaleDisplayMode>('fit');
   const [quickSeed, setQuickSeed] = useState<number>(0);
-  const [copiedUrl, setCopiedUrl] = useState<boolean>(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const initializedFromParamsRef = useRef<boolean>(false);
 
@@ -591,30 +584,6 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
     setSlots((prev) => prev.map((s) => (s.uid === uid ? { ...s, ...patch } : s)));
   }, []);
 
-  const handleCopyShareUrl = useCallback(async () => {
-    if (typeof window === 'undefined') return;
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopiedUrl(true);
-      window.setTimeout(() => setCopiedUrl(false), 2000);
-    } catch {
-      // ignore clipboard error
-    }
-  }, []);
-
-  // Open 1:1 toggle: if calibrated, toggle directly; else open calibration wizard
-  const handleToggleScaleMode = useCallback(
-    (nextMode: ScaleDisplayMode) => {
-      if (nextMode === 'true1to1' && !calibration) {
-        setCalTab('auto');
-        setIsCalModalOpen(true);
-        return;
-      }
-      setScaleMode(nextMode);
-    },
-    [calibration]
-  );
-
   const autoComputedPxPerMm = useMemo(
     () => computeCssPxPerMm(draftResW, draftResH, draftInches, detectedDpr),
     [draftResW, draftResH, draftInches, detectedDpr]
@@ -634,7 +603,6 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
     setCalibration(next);
     setDraftManualPxPerMm(next.cssPxPerMm);
     saveCalibration(next);
-    setScaleMode('true1to1');
     setIsCalModalOpen(false);
   }, [autoComputedPxPerMm, draftResW, draftResH, draftInches, detectedDpr]);
 
@@ -655,7 +623,6 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
     };
     setCalibration(next);
     saveCalibration(next);
-    setScaleMode('true1to1');
     setIsCalModalOpen(false);
   }, [
     manualSubMode,
@@ -758,7 +725,10 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
   }, [resolvedSlots]);
 
   const baselineDevice = resolvedSlots[0]?.device ?? null;
-  const trueScaleCanvasPx = calibration ? Math.round(CANVAS_MM * calibration.cssPxPerMm) : 512;
+  const effectiveCssPxPerMm =
+    calibration?.cssPxPerMm ??
+    computeCssPxPerMm(detectedResW, detectedResH, draftInches, detectedDpr);
+  const trueScaleCanvasPx = Math.round(CANVAS_MM * effectiveCssPxPerMm);
 
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
@@ -773,7 +743,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
       {/* Top Bar */}
       {isAppMode ? (
         <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm">
-          <div className="w-full px-5 sm:px-6 lg:px-8 xl:px-10 h-14 flex items-center justify-between gap-4">
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 h-14 flex items-center justify-between gap-4">
             <button
               type="button"
               onClick={() => onBack?.()}
@@ -782,27 +752,6 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
               <span>{lang === 'ja' ? '戻る' : 'Back'}</span>
             </button>
-
-            <div className="flex items-center gap-4">
-              {onOpenDevices && (
-                <button
-                  type="button"
-                  onClick={() => onOpenDevices()}
-                  className="text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  {t.webLanding.navDevices}
-                </button>
-              )}
-              {onOpenFinder && (
-                <button
-                  type="button"
-                  onClick={() => onOpenFinder()}
-                  className="text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  MOUSE FINDER
-                </button>
-              )}
-            </div>
           </div>
         </header>
       ) : (
@@ -820,17 +769,17 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
         />
       )}
 
-      <main className="flex-1 w-full px-5 sm:px-6 lg:px-8 xl:px-10 py-8 lg:py-10 space-y-8">
+      <main className="flex-1 w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-8 lg:py-10 space-y-8">
         {/* Page Heading + Action Strip */}
         <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/[0.08] pb-6">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#F4F4F6]">
-              {lang === 'ja' ? '実寸比較スタジオ' : 'True-Scale Compare Studio'}
+              {lang === 'ja' ? '実寸比較' : 'True-Scale Compare'}
             </h1>
             <p className="mt-2 text-xs sm:text-sm text-[#A1A1AA] max-w-2xl leading-relaxed">
               {lang === 'ja'
-                ? '最大 6 台のマウスを同一縮尺（1 mm = 3.2 px）で重ね合わせ、実像カラー切替や 1:1 実寸較正でサイズ差を正確に確認できます。'
-                : 'Overlay up to 6 mice at identical scale (1 mm = 3.2 px), switch official editions & colors, and calibrate your monitor for 1:1 true-size comparison.'}
+                ? '最大 6 台のマウスを重ねて、実寸サイズと形状の違いを比較できます。'
+                : 'Overlay up to 6 mice at true scale to compare shape and dimensions.'}
             </p>
           </div>
 
@@ -844,41 +793,9 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
               }}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-white/[0.12] hover:border-[#FF5500] text-xs font-medium text-[#E4E4E7] hover:text-[#FF5500] transition-colors whitespace-nowrap cursor-pointer"
             >
-              <Ruler className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-              <span>
-                {calibration
-                  ? lang === 'ja'
-                    ? `1:1 較正済 (${calibration.referenceLabel ?? '設定変更'})`
-                    : `1:1 Calibrated (${calibration.referenceLabel ?? 'Edit'})`
-                  : lang === 'ja'
-                    ? '1:1 実寸較正'
-                    : 'Calibrate 1:1 Size'}
-              </span>
+              <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+              <span>{lang === 'ja' ? '画面設定' : 'Display Settings'}</span>
             </button>
-
-            {!isAppMode && slots.length > 0 && (
-              <button
-                type="button"
-                data-testid="compare-copy-url-btn"
-                onClick={handleCopyShareUrl}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-white/[0.12] hover:border-white/35 text-xs font-medium text-[#E4E4E7] transition-colors whitespace-nowrap cursor-pointer"
-              >
-                {copiedUrl ? (
-                  <Check className="w-3.5 h-3.5 text-[#22C55E] shrink-0" strokeWidth={2} />
-                ) : (
-                  <Copy className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                )}
-                <span>
-                  {copiedUrl
-                    ? lang === 'ja'
-                      ? 'URL をコピーしました'
-                      : 'Link copied'
-                    : lang === 'ja'
-                      ? '比較 URL をコピー'
-                      : 'Copy share link'}
-                </span>
-              </button>
-            )}
 
             <button
               type="button"
@@ -905,63 +822,32 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
         <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           {/* Canvas Column */}
           <div className="xl:col-span-8 flex flex-col gap-3">
-            {/* Toolbar: Alignment + Fit/1:1 Scale */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              {/* Alignment Controls */}
-              <div className="inline-flex items-center gap-1 bg-[#161619] p-1 border border-white/[0.08]">
-                {(
-                  [
-                    { id: 'center', ja: '中心揃え', en: 'Center' },
-                    { id: 'rear', ja: '後端揃え', en: 'Rear' },
-                    { id: 'front', ja: '前端揃え', en: 'Front' },
-                  ] as const
-                ).map((item) => {
-                  const active = alignMode === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      data-testid={`compare-align-${item.id}`}
-                      onClick={() => setAlignMode(item.id)}
-                      className={`px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                        active
-                          ? 'bg-[#FF5500] text-white'
-                          : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
-                      }`}
-                    >
-                      {lang === 'ja' ? item.ja : item.en}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Scale Toggle: Fit vs 1:1 True Size */}
-              <div className="inline-flex items-center gap-1 bg-[#161619] p-1 border border-white/[0.08]">
-                <button
-                  type="button"
-                  data-testid="compare-scale-fit"
-                  onClick={() => handleToggleScaleMode('fit')}
-                  className={`px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                    scaleMode === 'fit'
-                      ? 'bg-white/[0.14] text-[#F4F4F6]'
-                      : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
-                  }`}
-                >
-                  {lang === 'ja' ? '画面に合わせる' : 'Fit View'}
-                </button>
-                <button
-                  type="button"
-                  data-testid="compare-scale-true"
-                  onClick={() => handleToggleScaleMode('true1to1')}
-                  className={`px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                    scaleMode === 'true1to1'
-                      ? 'bg-[#FF5500] text-white'
-                      : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
-                  }`}
-                >
-                  {lang === 'ja' ? '1:1 実寸表示' : '1:1 True Size'}
-                </button>
-              </div>
+            {/* Alignment Controls */}
+            <div className="flex flex-wrap items-center gap-4">
+              {(
+                [
+                  { id: 'center', ja: '中心揃え', en: 'Center' },
+                  { id: 'rear', ja: '後端揃え', en: 'Rear' },
+                  { id: 'front', ja: '前端揃え', en: 'Front' },
+                ] as const
+              ).map((item) => {
+                const active = alignMode === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-testid={`compare-align-${item.id}`}
+                    onClick={() => setAlignMode(item.id)}
+                    className={`pb-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap border-b-2 ${
+                      active
+                        ? 'border-[#FF5500] text-[#F4F4F6]'
+                        : 'border-transparent text-[#A1A1AA] hover:text-[#F4F4F6]'
+                    }`}
+                  >
+                    {lang === 'ja' ? item.ja : item.en}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Real-Scale Overlay Stage */}
@@ -972,16 +858,15 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                   data-testid="compare-empty-stage"
                   className="w-full max-w-2xl py-8 px-4 flex flex-col items-center text-center"
                 >
-                  <Layers className="w-8 h-8 text-[#52525B]" strokeWidth={1.5} />
-                  <h2 className="mt-4 text-lg font-semibold text-[#F4F4F6]">
+                  <h2 className="text-lg font-semibold text-[#F4F4F6]">
                     {lang === 'ja'
                       ? '比較するマウスを選んでスタート'
                       : 'Select mice to compare at true scale'}
                   </h2>
                   <p className="mt-1.5 text-xs sm:text-sm text-[#8E8E96] max-w-md leading-relaxed">
                     {lang === 'ja'
-                      ? '下の人気モデルからワンクリックで追加するか、全機種検索から最大 6 台まで重ねられます。'
-                      : 'Add popular models with one click below, or search the full catalog to overlay up to 6 mice.'}
+                      ? '下の人気モデルからワンクリックで追加するか、右上の「モデルを追加」から最大 6 台まで重ねられます。'
+                      : 'Add popular models with one click below, or use Add Model above to overlay up to 6 mice.'}
                   </p>
 
                   {status === 'ready' && quickCandidates.length > 0 && (
@@ -1042,31 +927,16 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                       </div>
                     </div>
                   )}
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPickerQuery('');
-                      setPickerBrand('ALL');
-                      setIsPickerOpen(true);
-                    }}
-                    className="mt-6 inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs font-semibold transition-colors cursor-pointer"
-                  >
-                    <Search className="w-3.5 h-3.5" strokeWidth={2} />
-                    <span>
-                      {lang === 'ja' ? '全 675 機種から検索して追加' : 'Search all 675 models'}
-                    </span>
-                  </button>
                 </div>
               ) : (
-                /* Active Real-Scale Overlay Canvas */
+                /* Active Real-Scale Overlay Canvas (auto-detected / saved true-size scale) */
                 <div className="flex flex-col items-center justify-center">
                   <div
                     data-testid="compare-overlay-canvas"
                     className="relative shrink-0 select-none overflow-hidden"
                     style={{
-                      width: scaleMode === 'true1to1' ? `${trueScaleCanvasPx}px` : 'min(78vw, 512px)',
-                      height: scaleMode === 'true1to1' ? `${trueScaleCanvasPx}px` : 'min(78vw, 512px)',
+                      width: `${trueScaleCanvasPx}px`,
+                      height: `${trueScaleCanvasPx}px`,
                       backgroundImage:
                         'linear-gradient(to right, rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.045) 1px, transparent 1px)',
                       backgroundSize: '6.25% 6.25%', // 10mm grid (10 / 160 = 6.25%)
@@ -1138,46 +1008,12 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
 
                     {/* Subtle scale indicator bottom-left */}
                     <div className="pointer-events-none absolute bottom-2 left-2.5 text-[11px] text-[#71717A] tabular-nums">
-                      {scaleMode === 'true1to1' && calibration
-                        ? lang === 'ja'
-                          ? `1:1 実寸表示 · 1 マス = 10 mm`
-                          : `1:1 True Size · 1 cell = 10 mm`
-                        : lang === 'ja'
-                          ? '同一縮尺 (1 マス = 10 mm)'
-                          : 'Equal scale (1 cell = 10 mm)'}
+                      {lang === 'ja' ? '1 マス = 10 mm' : '1 cell = 10 mm'}
                     </div>
                   </div>
                 </div>
               )}
             </div>
-
-            {/* Quick-Add Strip beneath canvas when 1..5 models are already added */}
-            {resolvedSlots.length > 0 && resolvedSlots.length < MAX_COMPARE_SLOTS && quickCandidates.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="text-[11px] text-[#71717A] whitespace-nowrap">
-                  {lang === 'ja' ? 'すぐ追加:' : 'Quick add:'}
-                </span>
-                {quickCandidates.slice(0, 4).map((dev) => (
-                  <button
-                    key={dev.id}
-                    type="button"
-                    onClick={() => handleAddDevice(dev.id)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#161619] hover:bg-[#202026] border border-white/[0.08] hover:border-[#FF5500]/60 text-[11px] text-[#D4D4D8] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <Plus className="w-3 h-3 text-[#FF5500]" strokeWidth={2} />
-                    <span>{dev.displayName}</span>
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setQuickSeed((s) => s + 1)}
-                  className="inline-flex items-center gap-1 px-2 py-1 text-[11px] text-[#8E8E96] hover:text-[#F4F4F6] cursor-pointer"
-                  aria-label={lang === 'ja' ? '候補を入れ替え' : 'Shuffle quick picks'}
-                >
-                  <Shuffle className="w-3 h-3" strokeWidth={1.75} />
-                </button>
-              </div>
-            )}
           </div>
 
           {/* Right Column: Drag-to-Reorder Layer Stack (up to 6 models) */}
@@ -1847,12 +1683,12 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
               <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base font-semibold text-[#F4F4F6]">
-                    {lang === 'ja' ? '1:1 実寸較正ウィザード' : '1:1 True-Size Calibration'}
+                    {lang === 'ja' ? '画面設定' : 'Display Settings'}
                   </h2>
                   <p className="mt-0.5 text-xs text-[#8E8E96]">
                     {lang === 'ja'
-                      ? 'モニター解像度とインチ数から自動計算し、ブラウザに保存します。'
-                      : 'Automatically calculates screen scale from resolution, diagonal inches, and devicePixelRatio.'}
+                      ? 'モニター解像度とインチ数から実寸倍率を計算して保存します。'
+                      : 'Calculates and saves display scale from your resolution, diagonal inches, and OS scaling.'}
                   </p>
                 </div>
                 <button
@@ -1990,27 +1826,6 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                         <span className="text-xs text-[#8E8E96]">
                           {lang === 'ja' ? 'インチ' : 'inches'}
                         </span>
-                      </div>
-                    </div>
-
-                    {/* Live 50mm Reference Ruler Preview */}
-                    <div className="pt-3 border-t border-white/[0.08] space-y-2">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-[#A1A1AA]">
-                          {lang === 'ja' ? '計算結果プレビュー（実寸 50 mm バー）' : 'Preview (50 mm bar)'}
-                        </span>
-                        <span className="tabular-nums text-[#F4F4F6] font-medium">
-                          {autoComputedPxPerMm.toFixed(2)} px/mm
-                        </span>
-                      </div>
-                      <div className="py-4 px-3 bg-[#0B0B0D] border border-white/[0.06] overflow-x-auto">
-                        <div
-                          className="h-3 border-x-2 border-b border-[#FF5500] flex items-end justify-between text-[10px] text-[#A1A1AA] tabular-nums"
-                          style={{ width: `${Math.round(50 * autoComputedPxPerMm)}px` }}
-                        >
-                          <span className="pl-1">0</span>
-                          <span className="pr-1">50 mm</span>
-                        </div>
                       </div>
                     </div>
                   </>
@@ -2187,7 +2002,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                   }
                   className="px-5 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
-                  {lang === 'ja' ? '保存して 1:1 表示を適用' : 'Save & Apply 1:1 View'}
+                  {lang === 'ja' ? '保存' : 'Save'}
                 </button>
               </div>
             </motion.div>

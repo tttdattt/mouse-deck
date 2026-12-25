@@ -1,4 +1,6 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ChevronDown } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { BrandLockup } from './BrandLockup';
 import { PresenceIndicator } from './PresenceIndicator';
@@ -29,6 +31,8 @@ export interface WebSiteHeaderProps {
   offlineCount?: number | null;
 }
 
+const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 const LANG_OPTIONS: Array<{ value: Language; label: string }> = [
   { value: 'ja', label: '日本語' },
   { value: 'en', label: 'EN' },
@@ -36,29 +40,71 @@ const LANG_OPTIONS: Array<{ value: Language; label: string }> = [
 
 export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
   activePage,
-  fullWidth = false,
   showBrand = true,
   onBackToHome,
   onOpenDevices,
   onOpenFinder,
   onOpenCompare,
-  onEnterDemo,
-  onOpenNews,
-  onOpenAbout,
   onSelectLang,
   onlineCount = null,
   offlineCount = null,
 }) => {
   const { lang, setLang, t } = useI18n();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuWrapperRef = useRef<HTMLDivElement | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
 
   const prefix = lang === 'ja' ? '/jp' : '/en';
   const homeHref = prefix;
   const devicesHref = `${prefix}/devices`;
   const finderHref = `${prefix}/finder`;
   const compareHref = `${prefix}/compare`;
-  const demoHref = `${prefix}/demo`;
-  const newsHref = `${prefix}#news`;
-  const aboutHref = `${prefix}/about`;
+
+  const clearCloseTimer = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const handleOpenMenu = useCallback(() => {
+    clearCloseTimer();
+    setMenuOpen(true);
+  }, [clearCloseTimer]);
+
+  const handleScheduleCloseMenu = useCallback(() => {
+    clearCloseTimer();
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      setMenuOpen(false);
+    }, 120);
+  }, [clearCloseTimer]);
+
+  useEffect(() => {
+    return () => {
+      clearCloseTimer();
+    };
+  }, [clearCloseTimer]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (menuWrapperRef.current && !menuWrapperRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
 
   const handleChangeLang = useCallback(
     (nextLang: Language) => {
@@ -73,6 +119,7 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
 
   const interceptClick = useCallback(
     (handler?: () => void) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+      setMenuOpen(false);
       if (!handler) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
@@ -81,33 +128,8 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
     []
   );
 
-  const handleNewsClick = useCallback(
-    (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      if (activePage === 'landing') {
-        e.preventDefault();
-        const target = document.getElementById('news');
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-        return;
-      }
-      if (onOpenNews) {
-        e.preventDefault();
-        onOpenNews();
-      } else if (onBackToHome) {
-        e.preventDefault();
-        onBackToHome();
-        window.setTimeout(() => {
-          document.getElementById('news')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 120);
-      }
-    },
-    [activePage, onOpenNews, onBackToHome]
-  );
-
-  const navItems: Array<{
-    id: string;
+  const menuItems: Array<{
+    id: 'devices' | 'finder' | 'compare';
     label: string;
     href: string;
     active: boolean;
@@ -138,41 +160,16 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
       onClick: interceptClick(onOpenCompare),
       testId: 'web-header-nav-compare',
     },
-    {
-      id: 'demo',
-      label: lang === 'ja' ? 'デモ' : 'Demo',
-      href: demoHref,
-      active: false,
-      onClick: interceptClick(onEnterDemo),
-      testId: 'web-header-nav-demo',
-    },
-    {
-      id: 'news',
-      label: 'NEWS',
-      href: newsHref,
-      active: false,
-      onClick: handleNewsClick,
-      testId: 'web-header-nav-news',
-    },
-    {
-      id: 'about',
-      label: 'About',
-      href: aboutHref,
-      active: activePage === 'about',
-      onClick: interceptClick(onOpenAbout),
-      testId: 'web-header-nav-about',
-    },
   ];
 
-  const containerClass = fullWidth
-    ? 'w-full px-5 sm:px-6 lg:px-8 xl:px-10'
-    : 'w-full max-w-[1360px] mx-auto px-6 lg:px-10';
+  const isMenuPageActive =
+    activePage === 'devices' || activePage === 'finder' || activePage === 'compare';
 
   return (
     <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm">
-      <div className={`${containerClass} py-3 flex flex-col gap-2`}>
+      <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-3">
         <div className="flex items-center justify-between gap-4 min-h-[36px]">
-          {/* Left: Brand Lockup (or spacer on landing if hidden) */}
+          {/* Left: Brand Lockup */}
           {showBrand ? (
             <a
               href={homeHref}
@@ -186,32 +183,81 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
             <div className="shrink-0" />
           )}
 
-          {/* Right: Navigation Links + Language Switch + Presence Indicator Underneath */}
-          <div className="flex flex-col items-end gap-1 min-w-0">
-            <div className="flex items-center justify-end gap-4 sm:gap-6 min-w-0 max-w-full">
-              <nav
-                aria-label={lang === 'ja' ? '主要ナビゲーション' : 'Primary navigation'}
-                className="flex items-center gap-3.5 sm:gap-5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-0.5"
+          {/* Right: Single Hover Menu Button + Language Switch + Quiet Presence Underneath */}
+          <div className="flex flex-col items-end gap-1 shrink-0">
+            <div className="flex items-center justify-end gap-4 sm:gap-5">
+              {/* Hover + Click Feature Dropdown Menu */}
+              <div
+                ref={menuWrapperRef}
+                className="relative"
+                onMouseEnter={handleOpenMenu}
+                onMouseLeave={handleScheduleCloseMenu}
               >
-                {navItems.map((item) => (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    data-testid={item.testId}
-                    aria-current={item.active ? 'page' : undefined}
-                    onClick={item.onClick}
-                    className={`text-xs sm:text-[13px] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500] ${
-                      item.active
-                        ? 'text-[#FF5500] font-semibold'
-                        : 'text-[#A1A1AA] hover:text-[#F4F4F6] font-medium'
+                <button
+                  type="button"
+                  data-testid="web-header-menu-trigger"
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  onClick={() => {
+                    clearCloseTimer();
+                    setMenuOpen((prev) => !prev);
+                  }}
+                  className={`inline-flex items-center gap-1 py-1 text-xs sm:text-[13px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
+                    menuOpen || isMenuPageActive
+                      ? 'text-[#F4F4F6]'
+                      : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
+                  }`}
+                >
+                  <span>{lang === 'ja' ? 'メニュー' : 'Menu'}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                      menuOpen ? 'rotate-180 text-[#FF5500]' : 'text-[#71717A]'
                     }`}
-                  >
-                    {item.label}
-                  </a>
-                ))}
-              </nav>
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </button>
 
-              <span className="hidden sm:block h-3.5 w-px bg-white/[0.12] shrink-0" aria-hidden="true" />
+                <AnimatePresence>
+                  {menuOpen && (
+                    <motion.div
+                      key="web-header-menu-dropdown"
+                      role="menu"
+                      data-testid="web-header-menu-dropdown"
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                      style={{ transformOrigin: 'top right' }}
+                      onMouseEnter={handleOpenMenu}
+                      onMouseLeave={handleScheduleCloseMenu}
+                      className="absolute right-0 top-full pt-2 z-40"
+                    >
+                      <div className="min-w-[184px] bg-[#16161A] border border-white/[0.1] py-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.5)]">
+                        {menuItems.map((item) => (
+                          <a
+                            key={item.id}
+                            href={item.href}
+                            role="menuitem"
+                            data-testid={item.testId}
+                            aria-current={item.active ? 'page' : undefined}
+                            onClick={item.onClick}
+                            className={`block px-4 py-2 text-xs sm:text-[13px] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:bg-white/[0.06] ${
+                              item.active
+                                ? 'text-[#FF5500] font-semibold bg-white/[0.03]'
+                                : 'text-[#D4D4D8] hover:text-white hover:bg-white/[0.05] font-medium'
+                            }`}
+                          >
+                            {item.label}
+                          </a>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <span className="h-3.5 w-px bg-white/[0.12] shrink-0" aria-hidden="true" />
 
               <div
                 role="group"

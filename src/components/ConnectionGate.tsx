@@ -4,8 +4,8 @@ import {
   ArrowLeft,
   Bell,
   Check,
+  ChevronDown,
   ChevronRight,
-  Download,
   Eye,
   EyeOff,
   Image as ImageIcon,
@@ -92,6 +92,8 @@ export interface ConnectionGateProps {
   hasUpdateAvailable?: boolean;
   onOpenUpdateModal?: () => void;
   onOpenSupportedDevices?: () => void;
+  onOpenFinder?: () => void;
+  onOpenCompare?: () => void;
   onNavigateLanding?: () => void;
   onUpdateSettings?: (patch: Partial<DeviceSettings>) => void;
   onSelectDevice: (deviceKind: string) => Promise<void>;
@@ -320,6 +322,8 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   hasUpdateAvailable = false,
   onOpenUpdateModal,
   onOpenSupportedDevices,
+  onOpenFinder,
+  onOpenCompare,
   onNavigateLanding,
   onUpdateSettings,
   onSelectDevice,
@@ -337,12 +341,15 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   onlineCount = null,
   offlineCount = null,
 }) => {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const isDevBuild = mouseApi.isDevBuild();
 
   const [isSelecting, setIsSelecting] = useState(false);
   const [isDevBusy, setIsDevBusy] = useState(false);
   const [openMenuKey, setOpenMenuKey] = useState<string | null>(null);
+  const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
+  const toolsMenuRef = useRef<HTMLDivElement | null>(null);
+  const toolsCloseTimerRef = useRef<number | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [failedBrandLogos, setFailedBrandLogos] = useState<Record<string, boolean>>({});
   const [failedPresetThumbs, setFailedPresetThumbs] = useState<Record<string, boolean>>({});
@@ -472,6 +479,50 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [openMenuKey]);
+
+  const clearToolsCloseTimer = () => {
+    if (toolsCloseTimerRef.current !== null) {
+      window.clearTimeout(toolsCloseTimerRef.current);
+      toolsCloseTimerRef.current = null;
+    }
+  };
+
+  const handleOpenToolsMenu = () => {
+    clearToolsCloseTimer();
+    setToolsMenuOpen(true);
+  };
+
+  const handleScheduleCloseToolsMenu = () => {
+    clearToolsCloseTimer();
+    toolsCloseTimerRef.current = window.setTimeout(() => {
+      toolsCloseTimerRef.current = null;
+      setToolsMenuOpen(false);
+    }, 120);
+  };
+
+  useEffect(() => {
+    return () => {
+      clearToolsCloseTimer();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!toolsMenuOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (toolsMenuRef.current && !toolsMenuRef.current.contains(e.target as Node)) {
+        setToolsMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setToolsMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [toolsMenuOpen]);
 
   // Escape closes topmost active modal (specsModalTarget handles its own Escape first)
   useEffect(() => {
@@ -829,18 +880,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             </button>
           )}
 
-          {galleryMode && allDevices.length > 0 && (
-            <button
-              type="button"
-              data-testid="collection-export-btn"
-              onClick={() => setShowExportModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/[0.14] hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#E4E4E7] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
-            >
-              <Download className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-              <span className="hidden sm:inline">{t.collection.exportBtn}</span>
-            </button>
-          )}
-
           <button
             type="button"
             data-testid="collection-add-device-btn"
@@ -850,6 +889,118 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
             <span className="hidden sm:inline">{t.collection.addDeviceBtn}</span>
           </button>
+
+          {/* Unified Hover + Click Tool Dropdown Menu (Export / Devices / MOUSE FINDER / Compare) */}
+          <div
+            ref={toolsMenuRef}
+            className="relative"
+            onMouseEnter={handleOpenToolsMenu}
+            onMouseLeave={handleScheduleCloseToolsMenu}
+          >
+            <button
+              type="button"
+              data-testid="collection-tools-menu-trigger"
+              aria-haspopup="menu"
+              aria-expanded={toolsMenuOpen}
+              onClick={() => {
+                clearToolsCloseTimer();
+                setToolsMenuOpen((prev) => !prev);
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-xs font-medium transition-[border-color,color] duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:border-[#FF5500] ${
+                toolsMenuOpen
+                  ? 'border-[#FF5500] text-[#F4F4F6]'
+                  : 'border-white/[0.14] text-[#E4E4E7] hover:border-[#FF5500] hover:text-[#F4F4F6]'
+              }`}
+            >
+              <span>{lang === 'ja' ? 'メニュー' : 'Menu'}</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                  toolsMenuOpen ? 'rotate-180 text-[#FF5500]' : 'text-[#A1A1AA]'
+                }`}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </button>
+
+            <AnimatePresence>
+              {toolsMenuOpen && (
+                <motion.div
+                  key="collection-tools-menu-dropdown"
+                  role="menu"
+                  data-testid="collection-tools-menu-dropdown"
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                  style={{ transformOrigin: 'top right' }}
+                  onMouseEnter={handleOpenToolsMenu}
+                  onMouseLeave={handleScheduleCloseToolsMenu}
+                  className="absolute right-0 top-full pt-2 z-40"
+                >
+                  <div className="min-w-[192px] bg-[#16161A] border border-white/[0.1] py-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.5)]">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-testid="collection-export-btn"
+                      disabled={allDevices.length === 0}
+                      onClick={() => {
+                        setToolsMenuOpen(false);
+                        setShowExportModal(true);
+                      }}
+                      className="w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-white hover:bg-white/[0.05] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:bg-white/[0.06]"
+                    >
+                      {t.collection.exportBtn}
+                    </button>
+
+                    {onOpenSupportedDevices && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        data-testid="collection-menu-devices"
+                        onClick={() => {
+                          setToolsMenuOpen(false);
+                          onOpenSupportedDevices();
+                        }}
+                        className="w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-white hover:bg-white/[0.05] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:bg-white/[0.06]"
+                      >
+                        {t.webLanding.navDevices}
+                      </button>
+                    )}
+
+                    {onOpenFinder && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        data-testid="collection-menu-finder"
+                        onClick={() => {
+                          setToolsMenuOpen(false);
+                          onOpenFinder();
+                        }}
+                        className="w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-white hover:bg-white/[0.05] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:bg-white/[0.06]"
+                      >
+                        MOUSE FINDER
+                      </button>
+                    )}
+
+                    {onOpenCompare && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        data-testid="collection-menu-compare"
+                        onClick={() => {
+                          setToolsMenuOpen(false);
+                          onOpenCompare();
+                        }}
+                        className="w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-white hover:bg-white/[0.05] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:bg-white/[0.06]"
+                      >
+                        {lang === 'ja' ? '実寸比較' : 'Compare'}
+                      </button>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
 
           {onOpenAnnouncements && (
             <button

@@ -89,7 +89,7 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
       data-testid="web-announcements-section"
       className="w-full border-t border-white/[0.08] scroll-mt-20"
     >
-      <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-14 lg:py-20">
+      <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-14 lg:py-20">
         {/* Geometric NEWS Header + Calm View Toggle (Featured / Changelog History) */}
         <div className="pb-5 mb-7 border-b border-white/[0.1] flex flex-wrap items-end justify-between gap-4 sm:gap-6">
           <div className="flex items-baseline gap-3 sm:gap-4 shrink-0">

@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
-  Copy,
   Eye,
   EyeOff,
   GripVertical,
@@ -702,9 +701,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   const [clawSubtype, setClawSubtype] = useState<ClawSubtypePref>('none');
   const [sideButtonChoice, setSideButtonChoice] = useState<ExtendedSideButtonPref>('any');
   const [releasePrefChoice, setReleasePrefChoice] = useState<ExtendedReleasePref>('any');
-  const [copiedShareUrl, setCopiedShareUrl] = useState<boolean>(false);
 
-  // Sync diagnosis result state to URL query in Web mode for 1-click sharing
+  // Sync diagnosis result state to URL query in Web mode
   useEffect(() => {
     if (isAppMode || typeof window === 'undefined') return;
     const url = new URL(window.location.href);
@@ -727,17 +725,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       window.history.replaceState(null, '', nextUrl);
     }
   }, [isAppMode, phase, finderMode, answers]);
-
-  const handleCopyResultShareUrl = useCallback(async () => {
-    if (typeof window === 'undefined') return;
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopiedShareUrl(true);
-      window.setTimeout(() => setCopiedShareUrl(false), 2200);
-    } catch {
-      // ignore clipboard errors
-    }
-  }, []);
 
   const activeQuestions = useMemo(
     () => getExtendedActiveQuestions(finderMode, answers),
@@ -1751,7 +1738,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       {/* Unified Sticky Top Bar (App & Web consistent) */}
       {isAppMode ? (
         <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#0B0B0D]/95 backdrop-blur-sm">
-          <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 h-14 flex items-center justify-between gap-4">
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 h-14 flex items-center justify-between gap-4">
             <button
               type="button"
               data-testid="app-finder-back-btn"
@@ -1761,17 +1748,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
               <span>{mf.backToDevices}</span>
             </button>
-
-            {onOpenCompare && (
-              <button
-                type="button"
-                onClick={() => onOpenCompare()}
-                className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Layers className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                <span>{lang === 'ja' ? '実寸比較' : 'Compare'}</span>
-              </button>
-            )}
           </div>
         </header>
       ) : (
@@ -1791,7 +1767,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       <main className="flex-1 w-full">
         {/* Page Hero Header (Unified across Web & App; no orange kicker, no boxed count) */}
         <section
-          className={`w-full max-w-[1360px] mx-auto px-6 lg:px-10 ${
+          className={`w-full px-5 sm:px-8 lg:px-10 xl:px-12 ${
             isAppMode ? 'pt-7 lg:pt-9 pb-6' : 'pt-10 lg:pt-14 pb-7'
           }`}
         >
@@ -1814,7 +1790,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         </section>
 
         {/* Main Workspace */}
-        <section className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 pb-16">
+        <section className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 pb-16">
           <AnimatePresence mode="wait" initial={false}>
             {status === 'loading' ? (
               <motion.div
@@ -3591,34 +3567,11 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       </button>
                     </div>
 
-                    {/* Page Indicator & Borderless Actions + Result URL Share */}
+                    {/* Page Indicator & Borderless Actions */}
                     <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pb-1">
                       <span className="text-[13px] font-medium tabular-nums text-[#8E8E96]">
                         {mf.results.pageIndicator(safePage + 1, totalPages)}
                       </span>
-                      {!isAppMode && (
-                        <button
-                          type="button"
-                          data-testid="finder-action-share-url"
-                          onClick={handleCopyResultShareUrl}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 bg-white/[0.06] hover:bg-white/[0.11] text-[13px] font-medium text-[#E4E4E7] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-                        >
-                          {copiedShareUrl ? (
-                            <Check className="w-3.5 h-3.5 text-[#22C55E]" strokeWidth={2.2} />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
-                          )}
-                          <span>
-                            {copiedShareUrl
-                              ? lang === 'ja'
-                                ? '結果 URL をコピーしました'
-                                : 'Result link copied'
-                              : lang === 'ja'
-                                ? '結果 URL をコピー'
-                                : 'Copy result link'}
-                          </span>
-                        </button>
-                      )}
                       <button
                         type="button"
                         data-testid="finder-action-more"
@@ -4302,30 +4255,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           <Layers className="w-3.5 h-3.5" strokeWidth={1.75} />
                           <span>{mf.results.modeCompare}</span>
                         </button>
-                        {onOpenCompare && (
-                          <button
-                            type="button"
-                            data-testid="finder-best-open-full-compare"
-                            onClick={() => {
-                              const ids = Array.from(
-                                new Set([
-                                  primaryCandidate.device.id,
-                                  ...(referenceMouseDevice ? [referenceMouseDevice.id] : []),
-                                  ...pageGroups.slice(0, 3).map((g) => g.primary.device.id),
-                                ])
-                              ).slice(0, 6);
-                              onOpenCompare(ids);
-                            }}
-                            className="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer"
-                          >
-                            <span>
-                              {lang === 'ja'
-                                ? '実寸比較スタジオで開く (最大6台)'
-                                : 'Open in Compare Studio (up to 6)'}
-                            </span>
-                            <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
-                          </button>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -5343,7 +5272,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       {/* Web-Only Footer */}
       {!isAppMode && (
         <footer className="w-full border-t border-white/[0.08] bg-[#0B0B0D] mt-auto">
-          <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#A1A1AA]">
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#A1A1AA]">
             <div className="font-medium tabular-nums">© {new Date().getFullYear()} MOUSE DECK</div>
             <div className="flex flex-wrap items-center gap-5">
               <a

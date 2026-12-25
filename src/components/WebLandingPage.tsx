@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, ExternalLink, Layers, Pause, Play, ShieldCheck, Target } from 'lucide-react';
+import { ArrowRight, Pause, Play, ShieldCheck } from 'lucide-react';
 import { APP_VERSION } from '../services/mouseApi';
 import { Language, useI18n } from '../i18n';
 import { DISCORD_INVITE_URL } from '../constants/links';
@@ -31,7 +31,6 @@ interface ReleaseMeta {
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const DOWNLOAD_LATEST_URL = '/api/download/latest';
 const LATEST_RELEASE_API = '/api/latest-release';
-const GITHUB_RELEASES_URL = 'https://github.com/tttdattt/mouse-deck/releases';
 
 type LandingSlide =
   | { id: 'preview'; type: 'video'; labelKey: 'preview' }
@@ -1072,179 +1071,102 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
 
       <main className="flex-1 w-full">
         {/* Hero Section */}
-        <section className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 pt-10 sm:pt-12 lg:pt-14 pb-16 lg:pb-20">
+        <section className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 pt-10 sm:pt-12 lg:pt-14 pb-16 lg:pb-20">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
           >
-            <div className="max-w-[960px]">
-              <h1>
-                <BrandLockup size="hero" />
-              </h1>
+            <h1>
+              <BrandLockup size="hero" />
+            </h1>
 
-              <p className="mt-4 text-sm sm:text-base text-[#A1A1AA] leading-relaxed whitespace-pre-line">
-                {t.webLanding.heroSub}
-              </p>
+            <p className="mt-4 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
+              {t.webLanding.heroSub}
+            </p>
+
+            {/* Primary & Secondary CTAs */}
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a
+                href={DOWNLOAD_LATEST_URL}
+                data-testid="landing-download-cta"
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-3 bg-[#FF5500] hover:bg-[#ff661a] text-white text-sm font-semibold tracking-tight transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60"
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <path
+                    d="M8 2.2V10.5M8 10.5L4.8 7.3M8 10.5L11.2 7.3M2.5 13.3H13.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="square"
+                  />
+                </svg>
+                <span>{t.webLanding.downloadPrimary}</span>
+              </a>
+
+              <button
+                type="button"
+                data-testid="landing-demo-cta"
+                onClick={onEnterDemo}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-white/[0.16] hover:border-white/35 hover:bg-white/[0.04] text-[#F4F4F6] text-sm font-medium transition-[border-color,background-color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none"
+              >
+                <span>{t.webLanding.tryDemoSecondary}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#A1A1AA]" strokeWidth={1.75} />
+              </button>
             </div>
 
-            {/* Split 2-Path Hero Entry: Mouse Owners vs Mouse Seekers */}
+            {/* Quiet Release Metadata */}
             <div
-              data-testid="landing-split-entry"
-              className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-px bg-white/[0.08] border border-white/[0.08]"
+              data-testid="landing-release-meta"
+              className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#8E8E96] tabular-nums"
             >
-              {/* Path 1: Already have a mouse -> Download / Demo / Supported Devices */}
-              <div className="lg:col-span-7 bg-[#141418] p-6 sm:p-7 flex flex-col justify-between gap-5">
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6]">
-                      {lang === 'ja' ? 'マウスを持っている人へ' : 'Already own a gaming mouse?'}
-                    </h2>
-                    <span className="text-xs font-medium tabular-nums text-[#A1A1AA]">
-                      {releaseMeta.version}
-                      {releaseMeta.sizeText ? ` · ${releaseMeta.sizeText}` : ''}
-                    </span>
-                  </div>
+              <span className="text-[#D4D4D8] font-medium">{releaseMeta.version}</span>
+              {releaseMeta.sizeText && (
+                <>
+                  <span className="text-white/25" aria-hidden="true">·</span>
+                  <span>{releaseMeta.sizeText}</span>
+                </>
+              )}
+              <span className="text-white/25" aria-hidden="true">·</span>
+              <span>{t.webLanding.metaOs}</span>
+              <span className="text-white/25" aria-hidden="true">·</span>
+              <span>{t.webLanding.metaPortable}</span>
+            </div>
 
-                  {/* Primary & Secondary CTAs */}
-                  <div className="flex flex-wrap items-center gap-3">
-                    <a
-                      href={DOWNLOAD_LATEST_URL}
-                      data-testid="landing-download-cta"
-                      className="inline-flex items-center justify-center gap-2.5 px-6 py-3 bg-[#FF5500] hover:bg-[#ff661a] text-white text-sm font-semibold tracking-tight transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60"
-                    >
-                      <svg
-                        width="15"
-                        height="15"
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        aria-hidden="true"
-                        className="shrink-0"
-                      >
-                        <path
-                          d="M8 2.2V10.5M8 10.5L4.8 7.3M8 10.5L11.2 7.3M2.5 13.3H13.5"
-                          stroke="currentColor"
-                          strokeWidth="1.6"
-                          strokeLinecap="square"
-                        />
-                      </svg>
-                      <span>{t.webLanding.downloadPrimary}</span>
-                    </a>
-
-                    <button
-                      type="button"
-                      data-testid="landing-demo-cta"
-                      onClick={onEnterDemo}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-white/[0.16] hover:border-white/35 hover:bg-white/[0.04] text-[#F4F4F6] text-sm font-medium transition-[border-color,background-color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none"
-                    >
-                      <span>{t.webLanding.tryDemoSecondary}</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#A1A1AA]" strokeWidth={1.75} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Consolidated Download Trust Block */}
-                <div
-                  data-testid="landing-download-trust-block"
-                  className="pt-4 border-t border-white/[0.08] space-y-2.5 text-xs"
+            {/* Quiet Text-Only Sub-Navigation for Browser Tools */}
+            <div
+              data-testid="landing-sub-links"
+              className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#8E8E96]"
+            >
+              <span>
+                {lang === 'ja' ? 'ブラウザだけで使う：' : 'Browser tools:'}
+              </span>
+              {onOpenFinder && (
+                <button
+                  type="button"
+                  data-testid="landing-entry-finder-btn"
+                  onClick={() => onOpenFinder()}
+                  className="text-[#D4D4D8] hover:text-[#FF5500] underline decoration-white/25 hover:decoration-[#FF5500] underline-offset-4 transition-colors cursor-pointer"
                 >
-                  <div
-                    data-testid="landing-release-meta"
-                    className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[#D4D4D8] font-medium"
-                  >
-                    <span>{lang === 'ja' ? '無料' : 'Free'}</span>
-                    <span className="text-white/25" aria-hidden="true">·</span>
-                    <span>{t.webLanding.metaOs}</span>
-                    <span className="text-white/25" aria-hidden="true">·</span>
-                    <span>{lang === 'ja' ? 'インストール不要' : 'Portable / No install'}</span>
-                    <span className="text-white/25" aria-hidden="true">·</span>
-                    <span>{lang === 'ja' ? '非公式・オープンソース' : 'Unofficial · Open Source'}</span>
-                    <span className="text-white/25" aria-hidden="true">·</span>
-                    <button
-                      type="button"
-                      onClick={onOpenDevices}
-                      className="text-[#FF5500] hover:underline underline-offset-4 cursor-pointer"
-                    >
-                      {lang === 'ja' ? '26 メーカー・675 機種対応' : '26 brands · 675 models'}
-                    </button>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-[#8E8E96] leading-relaxed">
-                    <span className="inline-flex items-start gap-1.5">
-                      <ShieldCheck
-                        className="w-3.5 h-3.5 mt-0.5 text-[#A1A1AA] shrink-0"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                      <span>
-                        {lang === 'ja'
-                          ? '初回起動で SmartScreen 警告が出た場合は「詳細情報」→「実行」で起動できます（SHA-256 ハッシュ検証対応）。'
-                          : 'If Windows SmartScreen appears on first launch, click "More info" → "Run anyway" (SHA-256 checksums published).'}
-                      </span>
-                    </span>
-                    <a
-                      href={GITHUB_RELEASES_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-testid="landing-github-releases-link"
-                      className="inline-flex items-center gap-1 text-[#D4D4D8] hover:text-[#FF5500] transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <span>GitHub Releases</span>
-                      <ExternalLink className="w-3 h-3 shrink-0" strokeWidth={1.75} />
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {/* Path 2: Looking for a mouse -> MOUSE FINDER & Standalone True-Scale Compare */}
-              <div className="lg:col-span-5 bg-[#121216] p-6 sm:p-7 flex flex-col justify-between gap-5">
-                <div className="space-y-3">
-                  <h2 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6]">
-                    {lang === 'ja' ? 'これからマウスを探す人へ' : 'Looking for your next mouse?'}
-                  </h2>
-                  <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
-                    {lang === 'ja'
-                      ? 'アプリを入れなくてもブラウザだけで、675 機種からの条件診断と実寸シルエット重ね合わせが使えます。'
-                      : 'Use our browser tools with zero install — match across 675 models or compare shapes at 1:1 true scale.'}
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    data-testid="landing-entry-finder-btn"
-                    onClick={() => onOpenFinder?.()}
-                    className="group p-3.5 bg-[#18181E] hover:bg-[#1E1E26] border border-white/[0.08] hover:border-[#FF5500]/70 text-left transition-colors cursor-pointer space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <Target className="w-4 h-4 text-[#FF5500]" strokeWidth={1.8} />
-                      <ArrowRight className="w-3.5 h-3.5 text-[#71717A] group-hover:text-[#FF5500] group-hover:translate-x-0.5 transition-[color,transform]" />
-                    </div>
-                    <div className="text-xs font-semibold text-[#F4F4F6]">MOUSE FINDER</div>
-                    <div className="text-[11px] text-[#8E8E96] leading-snug">
-                      {lang === 'ja' ? '持ち方・手のサイズから候補診断' : 'Find best fit by grip & specs'}
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    data-testid="landing-entry-compare-btn"
-                    onClick={() => onOpenCompare?.()}
-                    className="group p-3.5 bg-[#18181E] hover:bg-[#1E1E26] border border-white/[0.08] hover:border-[#FF5500]/70 text-left transition-colors cursor-pointer space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <Layers className="w-4 h-4 text-[#FF5500]" strokeWidth={1.8} />
-                      <ArrowRight className="w-3.5 h-3.5 text-[#71717A] group-hover:text-[#FF5500] group-hover:translate-x-0.5 transition-[color,transform]" />
-                    </div>
-                    <div className="text-xs font-semibold text-[#F4F4F6]">
-                      {lang === 'ja' ? '実寸比較スタジオ' : 'True-Scale Compare'}
-                    </div>
-                    <div className="text-[11px] text-[#8E8E96] leading-snug">
-                      {lang === 'ja' ? '最大 6 台を 1:1 実寸で重ね比較' : 'Overlay up to 6 mice at 1:1 scale'}
-                    </div>
-                  </button>
-                </div>
-              </div>
+                  {lang === 'ja' ? 'MOUSE FINDER で探す' : 'Find a mouse (MOUSE FINDER)'}
+                </button>
+              )}
+              {onOpenCompare && (
+                <button
+                  type="button"
+                  data-testid="landing-entry-compare-btn"
+                  onClick={() => onOpenCompare()}
+                  className="text-[#D4D4D8] hover:text-[#FF5500] underline decoration-white/25 hover:decoration-[#FF5500] underline-offset-4 transition-colors cursor-pointer"
+                >
+                  {lang === 'ja' ? '実寸比較でサイズを比べる' : 'Compare sizes at true scale'}
+                </button>
+              )}
             </div>
           </motion.div>
 
@@ -1537,7 +1459,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
 
         {/* Core Features Matrix (Balanced 2x2 Hairline Grid, Zero Nested Cards) */}
         <section className="w-full border-t border-white/[0.08]">
-          <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-16 lg:py-20">
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-16 lg:py-20">
             <div className="mb-10">
               <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#F4F4F6]">
                 {t.webLanding.featuresSectionTitle}
@@ -1603,7 +1525,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
 
         {/* Quiet First-Launch & Checksum Note (Consolidated) */}
         <section className="w-full">
-          <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 pb-10">
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 pb-10">
             <p
               data-testid="landing-smartscreen-note"
               className="flex items-start sm:items-center gap-2 text-xs text-[#71717A] leading-relaxed"
@@ -1621,7 +1543,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
 
       {/* Quiet Footer */}
       <footer className="w-full border-t border-white/[0.08] bg-[#0D0D0F]">
-        <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <p className="text-xs text-[#8E8E96] max-w-xl leading-relaxed [word-break:auto-phrase]">
             {t.webLanding.footerAbout}
           </p>

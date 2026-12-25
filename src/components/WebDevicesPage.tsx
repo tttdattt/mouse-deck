@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowUpDown, Check, ChevronDown, Layers, Plus, Shuffle, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, ChevronDown, Shuffle, SlidersHorizontal, X } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { DISCORD_INVITE_URL } from '../constants/links';
 import { WebSiteHeader } from './WebSiteHeader';
@@ -130,26 +130,6 @@ function wrapMarqueePosition(pos: number, cycleWidth: number): number {
   let wrapped = pos % cycleWidth;
   if (wrapped < 0) wrapped += cycleWidth;
   return wrapped;
-}
-
-const MAX_COMPARE_TRAY_ITEMS = 4;
-
-function getSupportedFeatureLabels(
-  dev: SupportedDeviceItem,
-  lang: Language
-): string[] {
-  const modes = extractConnectivityModes(dev);
-  const hasWireless =
-    modes.some((m) => m === 'wireless' || m === 'bluetooth') ||
-    (typeof dev.maxPollingHzWireless === 'number' && dev.maxPollingHzWireless > 0);
-  if (lang === 'ja') {
-    return hasWireless
-      ? ['DPI', 'ボタン', 'マクロ', 'バッテリー推定']
-      : ['DPI', 'ボタン', 'マクロ'];
-  }
-  return hasWireless
-    ? ['DPI', 'Buttons', 'Macro', 'Battery Est.']
-    : ['DPI', 'Buttons', 'Macro'];
 }
 
 function formatHzCompact(hz: number | null | undefined): string {
@@ -1286,9 +1266,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   });
   const suppressBrandClickRef = useRef<boolean>(false);
 
-  const [compareIds, setCompareIds] = useState<string[]>([]);
-  const [isSpecCompareModalOpen, setIsSpecCompareModalOpen] = useState<boolean>(false);
-
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
@@ -1800,40 +1777,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     };
   }, [isFilterDrawerOpen]);
 
-  const compareDevices = useMemo(() => {
-    if (compareIds.length === 0) return [];
-    const byId = new Map<string, SupportedDeviceItem>();
-    for (const d of devices) {
-      byId.set(d.id, d);
-    }
-    return compareIds
-      .map((id) => byId.get(id))
-      .filter((d): d is SupportedDeviceItem => Boolean(d));
-  }, [compareIds, devices]);
-
-  const handleToggleCompareId = useCallback((deviceId: string) => {
-    setCompareIds((prev) => {
-      if (prev.includes(deviceId)) {
-        return prev.filter((id) => id !== deviceId);
-      }
-      if (prev.length >= MAX_COMPARE_TRAY_ITEMS) {
-        return prev;
-      }
-      return [...prev, deviceId];
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!isSpecCompareModalOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsSpecCompareModalOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isSpecCompareModalOpen]);
-
   const handleAboutLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
       if (!onOpenAbout) return;
@@ -2250,28 +2193,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
               <span>{t.webDevices.backToCollection}</span>
             </button>
-
-            <div className="flex items-center gap-4">
-              {onOpenCompare && (
-                <button
-                  type="button"
-                  onClick={() => onOpenCompare(compareIds.length > 0 ? compareIds : undefined)}
-                  className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <Layers className="w-3.5 h-3.5" strokeWidth={1.75} />
-                  <span>{lang === 'ja' ? '実寸比較' : 'Compare'}</span>
-                </button>
-              )}
-              {onOpenFinder && (
-                <button
-                  type="button"
-                  onClick={() => onOpenFinder()}
-                  className="text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  MOUSE FINDER
-                </button>
-              )}
-            </div>
           </div>
         </header>
       ) : (
@@ -2280,7 +2201,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
           fullWidth
           onBackToHome={onBackToHome}
           onOpenFinder={onOpenFinder}
-          onOpenCompare={() => onOpenCompare?.(compareIds.length > 0 ? compareIds : undefined)}
+          onOpenCompare={() => onOpenCompare?.()}
           onEnterDemo={onEnterDemo}
           onOpenAbout={onOpenAbout}
           onSelectLang={onSelectLang}
@@ -2289,10 +2210,10 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
         />
       )}
 
-      <main className={`flex-1 w-full ${compareDevices.length > 0 ? 'pb-24' : ''}`}>
+      <main className="flex-1 w-full">
         {/* Page Title & Summary */}
         <section
-          className={`w-full px-5 sm:px-6 lg:px-8 xl:px-10 ${
+          className={`w-full px-5 sm:px-8 lg:px-10 xl:px-12 ${
             isAppMode ? 'pt-7 lg:pt-9 pb-5' : 'pt-10 lg:pt-14 pb-7'
           }`}
         >
@@ -2300,40 +2221,22 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-            className="w-full flex flex-col lg:flex-row lg:items-end justify-between gap-4"
+            className="w-full"
           >
-            <div>
-              <h1 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.12] text-[#F4F4F6]">
-                {t.webDevices.title}
-              </h1>
-              <p className="mt-3 text-[13px] sm:text-sm text-[#A1A1AA] leading-relaxed">
-                {t.webDevices.subtitle}{' '}
-                <button
-                  type="button"
-                  data-testid="devices-finder-link"
-                  onClick={() => onOpenFinder?.()}
-                  className="inline font-medium text-[#F4F4F6] hover:text-[#FF5500] underline decoration-[#FF5500] decoration-[1.5px] underline-offset-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
-                >
-                  {t.webDevices.finderLink}
-                </button>
-              </p>
-            </div>
-
-            {onOpenCompare && (
-              <div className="flex items-center gap-3 shrink-0">
-                <button
-                  type="button"
-                  data-testid="devices-open-compare-shortcut"
-                  onClick={() => onOpenCompare(compareIds.length > 0 ? compareIds : undefined)}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 border border-white/[0.12] hover:border-[#FF5500] text-xs font-medium text-[#E4E4E7] hover:text-[#FF5500] transition-[border-color,color] duration-150 whitespace-nowrap cursor-pointer"
-                >
-                  <Layers className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                  <span>
-                    {lang === 'ja' ? '実寸比較ページを開く' : 'Open True-Scale Compare'}
-                  </span>
-                </button>
-              </div>
-            )}
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-[1.12] text-[#F4F4F6]">
+              {t.webDevices.title}
+            </h1>
+            <p className="mt-3 text-[13px] sm:text-sm text-[#A1A1AA] leading-relaxed">
+              {t.webDevices.subtitle}{' '}
+              <button
+                type="button"
+                data-testid="devices-finder-link"
+                onClick={() => onOpenFinder?.()}
+                className="inline font-medium text-[#F4F4F6] hover:text-[#FF5500] underline decoration-[#FF5500] decoration-[1.5px] underline-offset-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                {t.webDevices.finderLink}
+              </button>
+            </p>
           </motion.div>
         </section>
 
@@ -2935,22 +2838,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     formatShapeSize(dev.shape, dev.sizeClass, lang, dev.dimensionsMm) ?? '—';
                   const imageKey = `${dev.id}:${dev.imageUrl ?? ''}`;
                   const showImage = Boolean(dev.imageUrl) && !failedImages[imageKey];
-                  const isInCompare = compareIds.includes(dev.id);
-                  const compareLimitReached =
-                    !isInCompare && compareIds.length >= MAX_COMPARE_TRAY_ITEMS;
-                  const isWeightSort = sortBy === 'weight_asc' || sortBy === 'weight_desc';
-                  const isReleaseSort = sortBy === 'release_desc' || sortBy === 'release_asc';
-                  const weightLabel =
-                    typeof dev.weightGrams === 'number' && Number.isFinite(dev.weightGrams)
-                      ? `${Math.round(dev.weightGrams)}g`
-                      : null;
-                  const releaseYearLabel =
-                    typeof dev.releaseYear === 'number' && Number.isFinite(dev.releaseYear)
-                      ? lang === 'ja'
-                        ? `${dev.releaseYear}年`
-                        : `${dev.releaseYear}`
-                      : null;
-                  const supportedFeatures = getSupportedFeatureLabels(dev, lang);
 
                   return (
                     <motion.article
@@ -2972,64 +2859,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                         delay: Math.min(index * 0.015, 0.2),
                         ease: EASE_OUT_EXPO,
                       }}
-                      className={`group relative min-h-[404px] sm:min-h-[418px] bg-[#0D0D10] border transition-[border-color,transform] duration-150 active:scale-[0.995] flex flex-col justify-end overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
-                        isInCompare
-                          ? 'border-[#FF5500]/75'
-                          : 'border-white/[0.08] hover:border-[#FF5500]/65'
-                      }`}
+                      className="group relative min-h-[404px] sm:min-h-[418px] bg-[#0D0D10] border border-white/[0.08] hover:border-[#FF5500]/65 transition-[border-color,transform] duration-150 active:scale-[0.995] flex flex-col justify-end overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
                     >
-                      {/* Top Overlay Row: Sort-Axis Spec Emphasis (Left) & Compare Toggle (Right) */}
-                      <div className="absolute top-3 inset-x-3.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
-                        <div className="min-w-0">
-                          {isWeightSort && weightLabel ? (
-                            <span className="text-xs font-semibold tabular-nums text-[#FF5500] [text-shadow:0_1px_6px_rgba(13,13,16,0.95)]">
-                              {weightLabel}
-                            </span>
-                          ) : isReleaseSort && releaseYearLabel ? (
-                            <span className="text-xs font-semibold tabular-nums text-[#FF5500] [text-shadow:0_1px_6px_rgba(13,13,16,0.95)]">
-                              {releaseYearLabel}
-                            </span>
-                          ) : weightLabel ? (
-                            <span className="text-[11px] font-medium tabular-nums text-[#8E8E96] [text-shadow:0_1px_6px_rgba(13,13,16,0.95)]">
-                              {weightLabel}
-                            </span>
-                          ) : null}
-                        </div>
-
-                        <button
-                          type="button"
-                          data-testid={`device-compare-toggle-${dev.id}`}
-                          aria-pressed={isInCompare}
-                          disabled={compareLimitReached}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleToggleCompareId(dev.id);
-                          }}
-                          className={`pointer-events-auto inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none ${
-                            isInCompare
-                              ? 'bg-[#FF5500] text-white'
-                              : compareLimitReached
-                                ? 'bg-[#141417]/80 text-[#52525B] cursor-not-allowed'
-                                : 'bg-[#141417]/80 text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-[#1E1E24]'
-                          }`}
-                        >
-                          {isInCompare ? (
-                            <Check className="w-3 h-3 shrink-0" strokeWidth={2.2} />
-                          ) : (
-                            <Plus className="w-3 h-3 shrink-0" strokeWidth={2} />
-                          )}
-                          <span>
-                            {isInCompare
-                              ? lang === 'ja'
-                                ? '比較中'
-                                : 'Added'
-                              : lang === 'ja'
-                                ? '比較'
-                                : 'Compare'}
-                          </span>
-                        </button>
-                      </div>
-
                       {/* Fixed-Scale Mouse Photo Stage (identical dimensions across all tiles for 1cm = 32px visual comparison) */}
                       <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
                         <div className="w-[236px] h-[236px] sm:w-[248px] sm:h-[248px] flex items-center justify-center shrink-0">
@@ -3053,7 +2884,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                         </div>
                       </div>
 
-                      {/* Transparent Foreground Overlay (Model Name + 4 Specs + Supported Features + Variations) */}
+                      {/* Transparent Foreground Overlay (Model Name + 4 Specs + Variations) */}
                       <div className="relative z-10 mt-auto pt-[196px] sm:pt-[206px]">
                         <div className="bg-gradient-to-t from-[#0D0D10] via-[#0D0D10]/82 via-74% to-transparent px-4 sm:px-5 pt-7 pb-4 space-y-2.5">
                           <h2
@@ -3066,35 +2897,13 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                           <dl className="grid grid-cols-2 gap-x-3.5 gap-y-2 [text-shadow:0_1px_8px_rgba(13,13,16,0.9)]">
                             <div className="min-w-0">
                               <dt className="text-[11px] font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
-                                {isWeightSort
-                                  ? lang === 'ja'
-                                    ? '重量'
-                                    : 'Weight'
-                                  : isReleaseSort
-                                    ? lang === 'ja'
-                                      ? '発売年'
-                                      : 'Release'
-                                    : t.webDevices.specBrand}
+                                {t.webDevices.specBrand}
                               </dt>
                               <dd
-                                title={
-                                  isWeightSort
-                                    ? weightLabel ?? '—'
-                                    : isReleaseSort
-                                      ? releaseYearLabel ?? '—'
-                                      : dev.brand
-                                }
-                                className={`mt-0.5 text-xs font-semibold truncate tabular-nums ${
-                                  isWeightSort || isReleaseSort
-                                    ? 'text-[#FF5500]'
-                                    : 'text-[#F4F4F6]'
-                                }`}
+                                title={dev.brand}
+                                className="mt-0.5 text-xs font-semibold text-[#F4F4F6] truncate"
                               >
-                                {isWeightSort
-                                  ? weightLabel ?? '—'
-                                  : isReleaseSort
-                                    ? releaseYearLabel ?? '—'
-                                    : dev.brand || '—'}
+                                {dev.brand || '—'}
                               </dd>
                             </div>
 
@@ -3131,14 +2940,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                               </dd>
                             </div>
                           </dl>
-
-                          {/* Supported Feature Matrix (Quiet, Borderless, Zero Pills) */}
-                          <p
-                            className="pt-0.5 text-[11px] text-[#71717A] leading-snug truncate"
-                            title={supportedFeatures.join(' · ')}
-                          >
-                            {supportedFeatures.join(' · ')}
-                          </p>
 
                           {(() => {
                             const editions = dev.editions ?? [];
@@ -3862,317 +3663,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 </button>
               </div>
             </motion.aside>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Sticky 2-4 Model Comparison Tray */}
-      <AnimatePresence>
-        {compareDevices.length > 0 && (
-          <motion.div
-            key="devices-compare-tray"
-            data-testid="devices-compare-tray"
-            initial={{ y: 72, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 72, opacity: 0 }}
-            transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-            className="fixed bottom-0 inset-x-0 z-30 border-t border-white/[0.12] bg-[#141417]/95 backdrop-blur-md"
-          >
-            <div className="w-full px-5 sm:px-6 lg:px-8 xl:px-10 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-w-0">
-                <span className="text-xs font-semibold tabular-nums text-[#A1A1AA] whitespace-nowrap shrink-0">
-                  {lang === 'ja'
-                    ? `比較トレイ (${compareDevices.length}/${MAX_COMPARE_TRAY_ITEMS})`
-                    : `Compare (${compareDevices.length}/${MAX_COMPARE_TRAY_ITEMS})`}
-                </span>
-
-                <div className="flex items-center gap-2 min-w-0">
-                  {compareDevices.map((dev) => (
-                    <div
-                      key={dev.id}
-                      className="inline-flex items-center gap-2 pl-2 pr-1.5 py-1 bg-[#1D1D22] border border-white/[0.1] shrink-0"
-                    >
-                      {dev.imageUrl && !failedImages[`${dev.id}:${dev.imageUrl}`] && (
-                        <img
-                          src={dev.imageUrl}
-                          alt=""
-                          className="w-5 h-5 object-contain shrink-0"
-                          referrerPolicy="no-referrer"
-                          draggable={false}
-                        />
-                      )}
-                      <span className="text-xs font-medium text-[#F4F4F6] max-w-[140px] truncate">
-                        {dev.displayName}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label={lang === 'ja' ? `${dev.displayName} を比較から外す` : `Remove ${dev.displayName}`}
-                        onClick={() => handleToggleCompareId(dev.id)}
-                        className="p-0.5 text-[#71717A] hover:text-[#F4F4F6] cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setCompareIds([])}
-                  className="px-2.5 py-1.5 text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  {lang === 'ja' ? 'クリア' : 'Clear'}
-                </button>
-
-                <button
-                  type="button"
-                  data-testid="devices-open-spec-diff-btn"
-                  disabled={compareDevices.length < 2}
-                  onClick={() => setIsSpecCompareModalOpen(true)}
-                  className="px-3.5 py-2 border border-white/[0.14] hover:border-white/35 text-xs font-medium text-[#F4F4F6] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  {lang === 'ja' ? 'スペック比較表' : 'Spec Table'}
-                </button>
-
-                {onOpenCompare && (
-                  <button
-                    type="button"
-                    data-testid="devices-jump-compare-btn"
-                    onClick={() => onOpenCompare(compareIds)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <Layers className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} />
-                    <span>{lang === 'ja' ? '実寸比較で重ねる' : 'Open in Compare'}</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Inline Side-by-Side Spec Comparison Modal (2-4 models) */}
-      <AnimatePresence>
-        {isSpecCompareModalOpen && compareDevices.length >= 2 && (
-          <motion.div
-            key="devices-spec-compare-modal"
-            data-testid="devices-spec-compare-modal"
-            role="dialog"
-            aria-modal="true"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-            onClick={() => setIsSpecCompareModalOpen(false)}
-            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 12, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.98 }}
-              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-5xl max-h-[88vh] bg-[#141417] border border-white/[0.12] flex flex-col overflow-hidden"
-            >
-              <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4 shrink-0">
-                <div>
-                  <h2 className="text-base font-semibold text-[#F4F4F6]">
-                    {lang === 'ja' ? 'スペック比較' : 'Specification Comparison'}
-                  </h2>
-                  <p className="mt-0.5 text-xs text-[#8E8E96]">
-                    {lang === 'ja'
-                      ? '選択したモデルの主要スペックを並べて確認できます。'
-                      : 'Compare key hardware specs side by side.'}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  {onOpenCompare && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsSpecCompareModalOpen(false);
-                        onOpenCompare(compareIds);
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <Layers className="w-3.5 h-3.5" strokeWidth={1.9} />
-                      <span>{lang === 'ja' ? '実寸比較で重ねる' : 'Open in Compare'}</span>
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    aria-label={lang === 'ja' ? '閉じる' : 'Close'}
-                    onClick={() => setIsSpecCompareModalOpen(false)}
-                    className="p-1.5 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex-1 overflow-auto p-6">
-                {(() => {
-                  const minWeight = Math.min(
-                    ...compareDevices
-                      .map((d) => d.weightGrams)
-                      .filter((w): w is number => typeof w === 'number' && Number.isFinite(w))
-                  );
-                  const maxWirelessHz = Math.max(
-                    ...compareDevices.map((d) => d.maxPollingHzWireless || 0)
-                  );
-                  return (
-                    <table className="w-full border-collapse text-left">
-                      <thead>
-                        <tr className="border-b border-white/[0.08]">
-                          <th className="py-3 pr-4 text-xs font-medium text-[#71717A] w-32 sm:w-40 align-bottom">
-                            {lang === 'ja' ? '項目' : 'Spec'}
-                          </th>
-                          {compareDevices.map((dev) => (
-                            <th key={dev.id} className="py-3 px-3 align-bottom min-w-[160px]">
-                              <div className="flex flex-col items-center text-center gap-2">
-                                <div className="w-24 h-24 flex items-center justify-center">
-                                  {dev.imageUrl && !failedImages[`${dev.id}:${dev.imageUrl}`] ? (
-                                    <img
-                                      src={dev.imageUrl}
-                                      alt={dev.displayName}
-                                      className="w-full h-full object-contain"
-                                      referrerPolicy="no-referrer"
-                                      draggable={false}
-                                    />
-                                  ) : (
-                                    <TopDownMouseSilhouette online={true} size="normal" />
-                                  )}
-                                </div>
-                                <div className="text-xs font-semibold text-[#F4F4F6] leading-snug">
-                                  {dev.displayName}
-                                </div>
-                              </div>
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/[0.06] text-xs">
-                        <tr>
-                          <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                            {t.webDevices.specBrand}
-                          </th>
-                          {compareDevices.map((dev) => (
-                            <td key={dev.id} className="py-2.5 px-3 text-center text-[#E4E4E7]">
-                              {dev.brand || '—'}
-                            </td>
-                          ))}
-                        </tr>
-                        <tr>
-                          <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                            {lang === 'ja' ? '重量' : 'Weight'}
-                          </th>
-                          {compareDevices.map((dev) => {
-                            const isLightest =
-                              typeof dev.weightGrams === 'number' &&
-                              Number.isFinite(minWeight) &&
-                              dev.weightGrams === minWeight;
-                            return (
-                              <td
-                                key={dev.id}
-                                className={`py-2.5 px-3 text-center tabular-nums font-semibold ${
-                                  isLightest ? 'text-[#FF5500]' : 'text-[#E4E4E7]'
-                                }`}
-                              >
-                                {typeof dev.weightGrams === 'number'
-                                  ? `${Math.round(dev.weightGrams)}g`
-                                  : '—'}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                        <tr>
-                          <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                            {lang === 'ja' ? 'サイズ (L×W×H)' : 'Dimensions'}
-                          </th>
-                          {compareDevices.map((dev) => (
-                            <td key={dev.id} className="py-2.5 px-3 text-center tabular-nums text-[#E4E4E7]">
-                              {dev.dimensionsMm
-                                ? `${dev.dimensionsMm.length} × ${dev.dimensionsMm.width} × ${dev.dimensionsMm.height} mm`
-                                : '—'}
-                            </td>
-                          ))}
-                        </tr>
-                        <tr>
-                          <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                            {t.webDevices.specShapeSize}
-                          </th>
-                          {compareDevices.map((dev) => (
-                            <td key={dev.id} className="py-2.5 px-3 text-center text-[#E4E4E7]">
-                              {formatShapeSize(dev.shape, dev.sizeClass, lang, dev.dimensionsMm) ?? '—'}
-                            </td>
-                          ))}
-                        </tr>
-                        <tr>
-                          <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                            {t.webDevices.specPolling}
-                          </th>
-                          {compareDevices.map((dev) => (
-                            <td
-                              key={dev.id}
-                              className={`py-2.5 px-3 text-center tabular-nums font-medium ${
-                                dev.maxPollingHzWireless === maxWirelessHz && maxWirelessHz > 0
-                                  ? 'text-[#FF5500]'
-                                  : 'text-[#E4E4E7]'
-                              }`}
-                            >
-                              {formatPollingPair(dev.maxPollingHzWireless, dev.maxPollingHzWired)}
-                            </td>
-                          ))}
-                        </tr>
-                        <tr>
-                          <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                            {t.webDevices.specSensor}
-                          </th>
-                          {compareDevices.map((dev) => (
-                            <td key={dev.id} className="py-2.5 px-3 text-center text-[#E4E4E7]">
-                              {dev.sensor ?? '—'}
-                            </td>
-                          ))}
-                        </tr>
-                        <tr>
-                          <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                            {lang === 'ja' ? 'メインスイッチ' : 'Main Switch'}
-                          </th>
-                          {compareDevices.map((dev) => (
-                            <td key={dev.id} className="py-2.5 px-3 text-center text-[#E4E4E7]">
-                              {dev.mainSwitch ?? '—'}
-                            </td>
-                          ))}
-                        </tr>
-                        <tr>
-                          <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                            {lang === 'ja' ? '対応機能' : 'Supported Features'}
-                          </th>
-                          {compareDevices.map((dev) => (
-                            <td key={dev.id} className="py-2.5 px-3 text-center text-[#A1A1AA]">
-                              {getSupportedFeatureLabels(dev, lang).join(' · ')}
-                            </td>
-                          ))}
-                        </tr>
-                        <tr>
-                          <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                            {lang === 'ja' ? '発売年' : 'Release Year'}
-                          </th>
-                          {compareDevices.map((dev) => (
-                            <td key={dev.id} className="py-2.5 px-3 text-center tabular-nums text-[#E4E4E7]">
-                              {dev.releaseYear ?? '—'}
-                            </td>
-                          ))}
-                        </tr>
-                      </tbody>
-                    </table>
-                  );
-                })()}
-              </div>
-            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

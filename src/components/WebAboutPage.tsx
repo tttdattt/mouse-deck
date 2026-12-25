@@ -161,7 +161,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
 
       <main className="flex-1 w-full">
         {/* Page Header */}
-        <section className="w-full max-w-[920px] mx-auto px-6 lg:px-10 pt-14 lg:pt-20 pb-10">
+        <section className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 pt-14 lg:pt-20 pb-10">
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -175,7 +175,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
 
         {/* 1. 開発者について / About */}
         <section className="w-full border-t border-white/[0.08]">
-          <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
             <div className="md:col-span-4">
               <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
                 01
@@ -194,7 +194,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
 
         {/* 2. 作った経緯 / Background */}
         <section className="w-full border-t border-white/[0.08]">
-          <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-11 lg:py-13 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
             <div className="md:col-span-4">
               <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
                 02
@@ -213,7 +213,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
 
         {/* 3. 意識していること / What I Care About */}
         <section className="w-full border-t border-white/[0.08]">
-          <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-12 lg:py-14 space-y-7">
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-12 lg:py-14 space-y-7">
             <div>
               <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
                 03
@@ -247,7 +247,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
 
         {/* 4. リンク / Links */}
         <section className="w-full border-t border-white/[0.08]">
-          <div className="w-full max-w-[920px] mx-auto px-6 lg:px-10 py-12 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-12 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
             <div className="md:col-span-4">
               <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
                 04
@@ -355,7 +355,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
 
       {/* Quiet Footer */}
       <footer className="w-full border-t border-white/[0.08] bg-[#0D0D0F]">
-        <div className="w-full max-w-[1360px] mx-auto px-6 lg:px-10 py-8 flex flex-col sm:flex-row sm:items-center justify-end gap-4">
+        <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-8 flex flex-col sm:flex-row sm:items-center justify-end gap-4">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
             <span
               aria-current="page"
