@@ -7,6 +7,7 @@ export interface PresenceIndicatorProps {
   /** Number of offline/idle users (wired later by backend telemetry). */
   offlineCount?: number | null;
   align?: 'left' | 'right';
+  placement?: 'bottom' | 'top';
   className?: string;
   testId?: string;
 }
@@ -19,6 +20,7 @@ export const PresenceIndicator: React.FC<PresenceIndicatorProps> = ({
   onlineCount = null,
   offlineCount = null,
   align = 'right',
+  placement = 'bottom',
   className = '',
   testId = 'presence-indicator',
 }) => {
@@ -68,9 +70,11 @@ export const PresenceIndicator: React.FC<PresenceIndicatorProps> = ({
       <div
         role="tooltip"
         data-testid={`${testId}-tooltip`}
-        className={`pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-[opacity,transform] duration-150 absolute top-full mt-2 z-50 w-64 px-3.5 py-2.5 bg-[#16161A] border border-white/[0.12] shadow-[0_12px_32px_rgba(0,0,0,0.65)] text-left whitespace-normal ${
-          align === 'right' ? 'right-0' : 'left-0'
-        }`}
+        className={`pointer-events-none opacity-0 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-[opacity,transform] duration-150 absolute z-50 w-64 px-3.5 py-2.5 bg-[#16161A] border border-white/[0.12] shadow-[0_12px_32px_rgba(0,0,0,0.65)] text-left whitespace-normal ${
+          placement === 'top'
+            ? 'bottom-full mb-2 -translate-y-1'
+            : 'top-full mt-2 translate-y-1'
+        } ${align === 'right' ? 'right-0' : 'left-0'}`}
       >
         <dl className="space-y-2 text-[11px] leading-relaxed">
           <div className="flex items-start gap-2">

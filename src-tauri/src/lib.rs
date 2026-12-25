@@ -282,7 +282,7 @@ pub fn run() {
             bms::init_bms(&app_data_dir);
             app.manage(state);
 
-            // Immediately record anonymous online check-in on launch and refresh every 30 minutes.
+            // Immediately record anonymous online check-in on launch and refresh every 4 minutes.
             {
                 let hb_handle = app.handle().clone();
                 std::thread::spawn(move || {
@@ -316,7 +316,7 @@ pub fn run() {
                                 );
                             }
                         }
-                        std::thread::sleep(std::time::Duration::from_secs(30 * 60));
+                        std::thread::sleep(std::time::Duration::from_secs(4 * 60));
                     }
                 });
             }

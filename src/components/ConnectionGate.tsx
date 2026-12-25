@@ -1527,6 +1527,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             onlineCount={onlineCount}
             offlineCount={offlineCount}
             align="right"
+            placement="top"
             testId="collection-presence-indicator"
           />
           <span className="tabular-nums text-[11px] font-medium text-[#71717A]">
