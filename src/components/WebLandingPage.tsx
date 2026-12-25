@@ -4,7 +4,6 @@ import { ArrowRight, Pause, Play, ShieldCheck } from 'lucide-react';
 import { APP_VERSION } from '../services/mouseApi';
 import { Language, useI18n } from '../i18n';
 import { BrandLockup } from './BrandLockup';
-import { CommunityFooterLink } from './CommunityFooterLink';
 import { WebSiteHeader } from './WebSiteHeader';
 import { useAnnouncements } from './AnnouncementsModal';
 import { WebAnnouncementsSection } from './WebAnnouncementsSection';
@@ -15,6 +14,7 @@ export interface WebLandingPageProps {
   onOpenFinder?: () => void;
   onOpenCompare?: () => void;
   onOpenAbout?: () => void;
+  onOpenCommunity?: () => void;
   onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
@@ -227,6 +227,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   onOpenFinder,
   onOpenCompare,
   onOpenAbout,
+  onOpenCommunity,
   onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
@@ -237,6 +238,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   const { lang, t } = useI18n();
   const devicesHref = lang === 'ja' ? '/jp/devices' : '/en/devices';
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
+  const communityHref = lang === 'ja' ? '/jp/community' : '/en/community';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
   const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
@@ -249,6 +251,15 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
       onOpenAbout();
     },
     [onOpenAbout]
+  );
+  const handleCommunityLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenCommunity) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenCommunity();
+    },
+    [onOpenCommunity]
   );
   const handleContactLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -1671,7 +1682,14 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               {t.webLanding.footerContact}
             </a>
 
-            <CommunityFooterLink testId="landing-footer-discord-link" />
+            <a
+              href={communityHref}
+              data-testid="landing-footer-discord-link"
+              onClick={handleCommunityLinkClick}
+              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+            >
+              {t.webLanding.footerDiscord}
+            </a>
 
             <a
               href={termsHref}

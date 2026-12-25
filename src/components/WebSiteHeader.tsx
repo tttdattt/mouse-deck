@@ -11,6 +11,7 @@ export type WebHeaderActivePage =
   | 'finder'
   | 'compare'
   | 'about'
+  | 'community'
   | 'contact'
   | 'terms'
   | 'privacy';

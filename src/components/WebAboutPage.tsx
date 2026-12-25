@@ -1,8 +1,7 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Code2, Crosshair, Feather, LayoutGrid } from 'lucide-react';
+import { Check, Code2, Copy, Crosshair, ExternalLink, Feather, LayoutGrid } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
-import { CommunityFooterLink } from './CommunityFooterLink';
 import { WebSiteHeader } from './WebSiteHeader';
 
 export interface WebAboutPageProps {
@@ -11,6 +10,7 @@ export interface WebAboutPageProps {
   onOpenFinder?: () => void;
   onOpenCompare?: () => void;
   onEnterDemo?: () => void;
+  onOpenCommunity?: () => void;
   onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
@@ -21,6 +21,33 @@ export interface WebAboutPageProps {
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const GITHUB_REPO_URL = 'https://github.com/tttdattt/mouse-deck';
+
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall back below
+  }
+
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    textarea.style.pointerEvents = 'none';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 function renderValueIcon(id: string) {
   switch (id) {
@@ -43,6 +70,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
   onOpenFinder,
   onOpenCompare,
   onEnterDemo,
+  onOpenCommunity,
   onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
@@ -51,10 +79,47 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
   offlineCount = null,
 }) => {
   const { lang, t } = useI18n();
+  const [copiedGithubUrl, setCopiedGithubUrl] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
 
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyGithubUrl = useCallback(async () => {
+    const ok = await copyTextToClipboard(GITHUB_REPO_URL);
+    if (!ok || !mountedRef.current) return;
+    setCopiedGithubUrl(true);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      copyTimerRef.current = null;
+      if (mountedRef.current) setCopiedGithubUrl(false);
+    }, 2200);
+  }, []);
+
+  const communityHref = lang === 'ja' ? '/jp/community' : '/en/community';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
   const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
+
+  const handleCommunityLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenCommunity) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenCommunity();
+    },
+    [onOpenCommunity]
+  );
 
   const handleContactLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -191,48 +256,70 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
 
         {/* 4. GitHub */}
         <section className="w-full border-t border-white/[0.08]">
-          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-12 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 md:items-start">
-            <div className="md:col-span-5 space-y-3">
-              <div>
-                <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
-                  04
-                </div>
-                <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
-                  {t.webAbout.linksHeading}
-                </h2>
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-12 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
+            <div className="md:col-span-4">
+              <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
+                04
               </div>
-              <p className="text-sm sm:text-[15px] text-[#D4D4D8] leading-[1.85] [word-break:auto-phrase]">
-                {t.webAbout.linksBody}
-              </p>
+              <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
+                {t.webAbout.linksHeading}
+              </h2>
             </div>
 
-            <div className="md:col-span-7 md:pt-7 flex items-center">
-              <a
-                href={GITHUB_REPO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-testid="about-link-github"
-                className="inline-flex items-center gap-2.5 w-fit text-sm font-semibold text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 group focus-visible:outline-none focus-visible:text-[#FF5500]"
-              >
-                <span className="border-b border-white/25 group-hover:border-[#FF5500] pb-0.5 transition-colors">
-                  tttdattt/mouse-deck
-                </span>
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  aria-hidden="true"
-                  className="shrink-0 text-[#8E8E96] group-hover:text-[#FF5500] transition-colors"
+            <div className="md:col-span-8 space-y-5">
+              <p className="text-sm sm:text-[15px] text-[#D4D4D8] leading-[1.85] [word-break:auto-phrase]">
+                {lang === 'ja' ? (
+                  <>
+                    MOUSE DECK のソースコードは GitHub で公開しています。
+                    <br className="hidden sm:inline" />
+                    オープンソースとして、誰でもコードの閲覧や確認ができます。
+                  </>
+                ) : (
+                  t.webAbout.linksBody
+                )}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-6 w-fit">
+                <a
+                  href={GITHUB_REPO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="about-link-github"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 group focus-visible:outline-none focus-visible:text-[#FF5500]"
                 >
-                  <path
-                    d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                    strokeLinecap="square"
+                  <span className="border-b border-white/25 group-hover:border-[#FF5500] pb-0.5 transition-colors">
+                    GitHub
+                  </span>
+                  <ExternalLink
+                    className="w-3.5 h-3.5 shrink-0 text-[#8E8E96] group-hover:text-[#FF5500] transition-colors"
+                    strokeWidth={1.85}
+                    aria-hidden="true"
                   />
-                </svg>
-              </a>
+                </a>
+
+                <button
+                  type="button"
+                  data-testid="about-copy-github-url-btn"
+                  aria-label={lang === 'ja' ? 'GitHub URL をコピー' : 'Copy GitHub URL'}
+                  onClick={() => void handleCopyGithubUrl()}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                >
+                  {copiedGithubUrl ? (
+                    <Check
+                      className="w-3.5 h-3.5 text-[#22C55E] shrink-0"
+                      strokeWidth={2.25}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Copy
+                      className="w-3.5 h-3.5 shrink-0"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{lang === 'ja' ? 'URL をコピー' : 'Copy URL'}</span>
+                </button>
+              </div>
             </div>
           </div>
         </section>
@@ -258,7 +345,14 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
               {t.webLanding.footerContact}
             </a>
 
-            <CommunityFooterLink testId="about-footer-discord-link" />
+            <a
+              href={communityHref}
+              data-testid="about-footer-discord-link"
+              onClick={handleCommunityLinkClick}
+              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+            >
+              {t.webLanding.footerDiscord}
+            </a>
 
             <a
               href={termsHref}

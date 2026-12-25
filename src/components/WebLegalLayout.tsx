@@ -1,7 +1,6 @@
 import React, { useCallback } from 'react';
 import { motion } from 'motion/react';
 import { Language, useI18n } from '../i18n';
-import { CommunityFooterLink } from './CommunityFooterLink';
 import { WebSiteHeader } from './WebSiteHeader';
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -29,6 +28,7 @@ export interface WebLegalLayoutProps {
   onOpenCompare?: () => void;
   onEnterDemo?: () => void;
   onOpenAbout?: () => void;
+  onOpenCommunity?: () => void;
   onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
@@ -55,6 +55,7 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
   onOpenCompare,
   onEnterDemo,
   onOpenAbout,
+  onOpenCommunity,
   onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
@@ -66,9 +67,20 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
   children,
 }) => {
   const { lang, t } = useI18n();
+  const communityHref = lang === 'ja' ? '/jp/community' : '/en/community';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
   const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
+
+  const handleCommunityLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenCommunity) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenCommunity();
+    },
+    [onOpenCommunity]
+  );
 
   const handleContactLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -203,7 +215,14 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
               {t.webLanding.footerContact}
             </a>
 
-            <CommunityFooterLink testId={`${pageId}-footer-discord-link`} />
+            <a
+              href={communityHref}
+              data-testid={`${pageId}-footer-discord-link`}
+              onClick={handleCommunityLinkClick}
+              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+            >
+              {t.webLanding.footerDiscord}
+            </a>
 
             <a
               href={termsHref}

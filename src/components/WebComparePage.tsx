@@ -12,7 +12,6 @@ import {
   X,
 } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
-import { CommunityFooterLink } from './CommunityFooterLink';
 import { WebSiteHeader } from './WebSiteHeader';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
 import { formatShapeSize } from './HardwareSpecsView';
@@ -40,6 +39,7 @@ export interface WebComparePageProps {
   onOpenFinder?: () => void;
   onEnterDemo?: () => void;
   onOpenAbout?: () => void;
+  onOpenCommunity?: () => void;
   onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
@@ -97,11 +97,11 @@ const SLOT_TINT_PRESETS: Array<{ hex: string; nameJa: string; nameEn: string }> 
 ];
 
 const RESOLUTION_PRESETS: Array<{ label: string; w: number; h: number }> = [
-  { label: '1920×1080', w: 1920, h: 1080 },
-  { label: '2560×1440', w: 2560, h: 1440 },
-  { label: '3840×2160', w: 3840, h: 2160 },
-  { label: '2560×1600', w: 2560, h: 1600 },
-  { label: '3440×1440', w: 3440, h: 1440 },
+  { label: 'HD', w: 1280, h: 720 },
+  { label: 'FHD', w: 1920, h: 1080 },
+  { label: 'WQHD', w: 2560, h: 1440 },
+  { label: '4K', w: 3840, h: 2160 },
+  { label: 'UWQHD', w: 3440, h: 1440 },
 ];
 
 const INCH_PRESETS: number[] = [13.3, 14, 15.6, 16, 24, 24.5, 27, 32, 34];
@@ -412,6 +412,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
   onOpenFinder,
   onEnterDemo,
   onOpenAbout,
+  onOpenCommunity,
   onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
@@ -1100,6 +1101,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
   }, [lang, t.hardwareSpecs, baselineDevice]);
 
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
+  const communityHref = lang === 'ja' ? '/jp/community' : '/en/community';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
   const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
@@ -1918,7 +1920,18 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
             >
               {t.webLanding.footerContact}
             </a>
-            <CommunityFooterLink testId="compare-footer-discord-link" />
+            <a
+              href={communityHref}
+              data-testid="compare-footer-discord-link"
+              onClick={(e) => {
+                if (!onOpenCommunity || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onOpenCommunity();
+              }}
+              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+            >
+              {t.webLanding.footerDiscord}
+            </a>
             <a
               href={termsHref}
               onClick={(e) => {
@@ -2167,6 +2180,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                         <button
                           key={res.label}
                           type="button"
+                          title={`${res.w} × ${res.h}`}
                           onClick={() => {
                             const nextW = String(res.w);
                             const nextH = String(res.h);
@@ -2174,7 +2188,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                             setDraftResHInput(nextH);
                             commitDisplaySettings(nextW, nextH, draftInchesInput);
                           }}
-                          className={`text-[11px] tabular-nums transition-colors cursor-pointer ${
+                          className={`text-[11px] font-medium tracking-wide transition-colors cursor-pointer ${
                             active
                               ? 'text-[#FF5500] font-semibold'
                               : 'text-[#71717A] hover:text-[#E4E4E7]'

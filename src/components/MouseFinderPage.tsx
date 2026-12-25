@@ -17,7 +17,6 @@ import {
   X,
 } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
-import { CommunityFooterLink } from './CommunityFooterLink';
 import { WebSiteHeader } from './WebSiteHeader';
 import { GripGuideDiagram, HandMeasureDiagram, HandWidthDiagram } from './FinderGuideDiagrams';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
@@ -96,6 +95,7 @@ export interface MouseFinderPageProps {
   onOpenCompare?: (deviceIds?: string[]) => void;
   onEnterDemo?: () => void;
   onOpenAbout?: () => void;
+  onOpenCommunity?: () => void;
   onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
@@ -714,6 +714,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   onOpenCompare,
   onEnterDemo,
   onOpenAbout,
+  onOpenCommunity,
   onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
@@ -1266,6 +1267,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   }, [devices, refMouseQuery]);
 
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
+  const communityHref = lang === 'ja' ? '/jp/community' : '/en/community';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
   const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
@@ -4701,10 +4703,14 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
               >
                 {t.webLanding.footerContact}
               </a>
-              <CommunityFooterLink
-                testId="finder-footer-discord-link"
+              <a
+                href={communityHref}
+                data-testid="finder-footer-discord-link"
+                onClick={(e) => handleLinkNav(e, onOpenCommunity)}
                 className="hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
-              />
+              >
+                {t.webLanding.footerDiscord}
+              </a>
               <a
                 href={termsHref}
                 onClick={(e) => handleLinkNav(e, onOpenTerms)}

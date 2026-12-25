@@ -10,6 +10,7 @@ export interface WebTermsPageProps {
   onOpenCompare?: () => void;
   onEnterDemo?: () => void;
   onOpenAbout?: () => void;
+  onOpenCommunity?: () => void;
   onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
@@ -25,6 +26,7 @@ export const WebTermsPage: React.FC<WebTermsPageProps> = ({
   onOpenCompare,
   onEnterDemo,
   onOpenAbout,
+  onOpenCommunity,
   onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
@@ -70,6 +72,7 @@ export const WebTermsPage: React.FC<WebTermsPageProps> = ({
       onOpenCompare={onOpenCompare}
       onEnterDemo={onEnterDemo}
       onOpenAbout={onOpenAbout}
+      onOpenCommunity={onOpenCommunity}
       onOpenContact={onOpenContact}
       onOpenTerms={onOpenTerms}
       onOpenPrivacy={onOpenPrivacy}

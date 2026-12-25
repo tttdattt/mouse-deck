@@ -1856,7 +1856,7 @@ export const translations: Record<Language, Translations> = {
       returnConfirmDialog: {
         kicker: 'コレクションへ戻る',
         title: 'コレクションに戻りますか？',
-        body: '現在接続中のマウス監視はそのまま維持されます。別のマウスを切り替えるか、デバイスを追加できます。',
+        body: 'バッテリーの学習は継続されます。',
         cancel: 'キャンセル',
         confirm: '戻る',
       },
@@ -2755,7 +2755,7 @@ export const translations: Record<Language, Translations> = {
         controlsTrayHeading: 'トレイ常駐 ＆ タスクバー表示（クリック透過対応）',
         controlsTrayTag: '設定 → 一般 / 表示',
         controlsTrayBody:
-          '「設定 → 一般」のトレイ常駐でウィンドウを閉じても裏で監視を継続でき、「設定 → 表示」のタスクバー表示（マスター ON/OFF ＋ 詳細アコーディオン）からトレイ残量アイコン・バッテリー残量・DPI・ポーリングレートの表示をまとめて管理できます。さらに「クリック操作を無効化（裏へ貫通）」をオンにするとウィジェットが完全固定され、クリックやホバーが裏のタスクバーへそのまま反応します。',
+          '「設定 → 一般」のトレイ常駐でウィンドウを閉じても裏でバッテリー学習を継続でき、「設定 → 表示」のタスクバー表示（マスター ON/OFF ＋ 詳細アコーディオン）からトレイ残量アイコン・バッテリー残量・DPI・ポーリングレートの表示をまとめて管理できます。さらに「クリック操作を無効化（裏へ貫通）」をオンにするとウィジェットが完全固定され、クリックやホバーが裏のタスクバーへそのまま反応します。',
         controlsOverlayHeading: 'デスクトップオーバーレイ HUD',
         controlsOverlayTag: '設定 → 表示',
         controlsOverlayBody:
@@ -3832,7 +3832,7 @@ export const translations: Record<Language, Translations> = {
       returnConfirmDialog: {
         kicker: 'Return to Collection',
         title: 'Return to Collection?',
-        body: 'Monitoring for the active mouse will stay running. You can switch to another mouse or add a new device.',
+        body: 'Battery learning will continue.',
         cancel: 'Cancel',
         confirm: 'Return',
       },
@@ -4515,7 +4515,7 @@ export const translations: Record<Language, Translations> = {
       },
       help: {
         trayResident:
-          'Keeps monitoring battery telemetry in the system tray instead of exiting when you close the window.',
+          'Keeps battery learning active in the system tray instead of exiting when you close the window.',
         trayBatteryIcon:
           'Replaces the system tray icon with a live battery percentage indicator.',
         taskbarSettings:

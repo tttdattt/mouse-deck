@@ -49,6 +49,7 @@ import { WebDevicesPage } from './components/WebDevicesPage';
 import { MouseFinderPage } from './components/MouseFinderPage';
 import { WebComparePage } from './components/WebComparePage';
 import { WebAboutPage } from './components/WebAboutPage';
+import { WebCommunityPage } from './components/WebCommunityPage';
 import { WebTermsPage } from './components/WebTermsPage';
 import { WebPrivacyPage } from './components/WebPrivacyPage';
 import { WebContactPage } from './components/WebContactPage';
@@ -129,6 +130,7 @@ type WebRoute =
   | 'finder'
   | 'compare'
   | 'about'
+  | 'community'
   | 'contact'
   | 'terms'
   | 'privacy'
@@ -159,6 +161,7 @@ function buildWebPath(language: Language, route: WebRoute, brandSlug?: string | 
     return normalizedSlug ? `/${seg}/devices/${normalizedSlug}` : `/${seg}/devices`;
   }
   if (route === 'about') return `/${seg}/about`;
+  if (route === 'community') return `/${seg}/community`;
   if (route === 'contact') return `/${seg}/contact`;
   if (route === 'terms') return `/${seg}/terms`;
   if (route === 'privacy') return `/${seg}/privacy`;
@@ -234,6 +237,9 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
     if (second === 'about') {
       return { route: 'about', lang: urlLang, canonicalNeeded: false };
     }
+    if (second === 'community') {
+      return { route: 'community', lang: urlLang, canonicalNeeded: false };
+    }
     if (second === 'contact') {
       return { route: 'contact', lang: urlLang, canonicalNeeded: false };
     }
@@ -270,6 +276,10 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
 
   if (first === 'about') {
     return { route: 'about', lang: null, canonicalNeeded: true };
+  }
+
+  if (first === 'community') {
+    return { route: 'community', lang: null, canonicalNeeded: true };
   }
 
   if (first === 'contact') {
@@ -526,6 +536,17 @@ export default function App() {
     }
     setWebDevicesBrandSlug(null);
     setWebRoute('about');
+    window.scrollTo(0, 0);
+  }, [isTauri, lang]);
+
+  const navigateToWebCommunity = useCallback(() => {
+    if (isTauri) return;
+    const targetPath = buildWebPath(lang, 'community');
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setWebDevicesBrandSlug(null);
+    setWebRoute('community');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
 
@@ -1811,6 +1832,7 @@ export default function App() {
   const isWebFinder = !isTauri && webRoute === 'finder';
   const isWebCompare = !isTauri && webRoute === 'compare';
   const isWebAbout = !isTauri && webRoute === 'about';
+  const isWebCommunity = !isTauri && webRoute === 'community';
   const isWebContact = !isTauri && webRoute === 'contact';
   const isWebTerms = !isTauri && webRoute === 'terms';
   const isWebPrivacy = !isTauri && webRoute === 'privacy';
@@ -1829,6 +1851,7 @@ export default function App() {
     !isWebFinder &&
     !isWebCompare &&
     !isWebAbout &&
+    !isWebCommunity &&
     !isWebContact &&
     !isWebTerms &&
     !isWebPrivacy &&
@@ -1870,6 +1893,7 @@ export default function App() {
         isWebFinder ||
         isWebCompare ||
         isWebAbout ||
+        isWebCommunity ||
         isWebContact ||
         isWebTerms ||
         isWebPrivacy) &&
@@ -1884,6 +1908,7 @@ export default function App() {
     isWebFinder,
     isWebCompare,
     isWebAbout,
+    isWebCommunity,
     isWebContact,
     isWebTerms,
     isWebPrivacy,
@@ -1923,6 +1948,7 @@ export default function App() {
               onOpenFinder={navigateToWebFinder}
               onOpenCompare={() => navigateToWebCompare()}
               onOpenAbout={navigateToWebAbout}
+              onOpenCommunity={navigateToWebCommunity}
               onOpenContact={navigateToWebContact}
               onOpenTerms={navigateToWebTerms}
               onOpenPrivacy={navigateToWebPrivacy}
@@ -1949,6 +1975,7 @@ export default function App() {
               onOpenCompare={navigateToWebCompare}
               onEnterDemo={navigateToWebDemo}
               onOpenAbout={navigateToWebAbout}
+              onOpenCommunity={navigateToWebCommunity}
               onOpenContact={navigateToWebContact}
               onOpenTerms={navigateToWebTerms}
               onOpenPrivacy={navigateToWebPrivacy}
@@ -1974,6 +2001,7 @@ export default function App() {
               onOpenCompare={navigateToWebCompare}
               onEnterDemo={navigateToWebDemo}
               onOpenAbout={navigateToWebAbout}
+              onOpenCommunity={navigateToWebCommunity}
               onOpenContact={navigateToWebContact}
               onOpenTerms={navigateToWebTerms}
               onOpenPrivacy={navigateToWebPrivacy}
@@ -1999,6 +2027,7 @@ export default function App() {
               onOpenFinder={navigateToWebFinder}
               onEnterDemo={navigateToWebDemo}
               onOpenAbout={navigateToWebAbout}
+              onOpenCommunity={navigateToWebCommunity}
               onOpenContact={navigateToWebContact}
               onOpenTerms={navigateToWebTerms}
               onOpenPrivacy={navigateToWebPrivacy}
@@ -2022,6 +2051,31 @@ export default function App() {
               onOpenFinder={navigateToWebFinder}
               onOpenCompare={() => navigateToWebCompare()}
               onEnterDemo={navigateToWebDemo}
+              onOpenCommunity={navigateToWebCommunity}
+              onOpenContact={navigateToWebContact}
+              onOpenTerms={navigateToWebTerms}
+              onOpenPrivacy={navigateToWebPrivacy}
+              onSelectLang={handleSelectWebLang}
+              onlineCount={onlineCount}
+              offlineCount={offlineCount}
+            />
+          </motion.div>
+        ) : isWebCommunity ? (
+          <motion.div
+            key="web-community-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebCommunityPage
+              onBackToHome={navigateToWebLanding}
+              onOpenDevices={navigateToWebDevices}
+              onOpenFinder={navigateToWebFinder}
+              onOpenCompare={() => navigateToWebCompare()}
+              onEnterDemo={navigateToWebDemo}
+              onOpenAbout={navigateToWebAbout}
               onOpenContact={navigateToWebContact}
               onOpenTerms={navigateToWebTerms}
               onOpenPrivacy={navigateToWebPrivacy}
@@ -2047,6 +2101,7 @@ export default function App() {
               onOpenCompare={() => navigateToWebCompare()}
               onEnterDemo={navigateToWebDemo}
               onOpenAbout={navigateToWebAbout}
+              onOpenCommunity={navigateToWebCommunity}
               onOpenContact={navigateToWebContact}
               onOpenTerms={navigateToWebTerms}
               onOpenPrivacy={navigateToWebPrivacy}
@@ -2071,6 +2126,7 @@ export default function App() {
               onOpenCompare={() => navigateToWebCompare()}
               onEnterDemo={navigateToWebDemo}
               onOpenAbout={navigateToWebAbout}
+              onOpenCommunity={navigateToWebCommunity}
               onOpenContact={navigateToWebContact}
               onOpenTerms={navigateToWebTerms}
               onOpenPrivacy={navigateToWebPrivacy}
@@ -2095,6 +2151,7 @@ export default function App() {
               onOpenCompare={() => navigateToWebCompare()}
               onEnterDemo={navigateToWebDemo}
               onOpenAbout={navigateToWebAbout}
+              onOpenCommunity={navigateToWebCommunity}
               onOpenContact={navigateToWebContact}
               onOpenTerms={navigateToWebTerms}
               onOpenPrivacy={navigateToWebPrivacy}

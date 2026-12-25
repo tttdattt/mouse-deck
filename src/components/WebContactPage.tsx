@@ -26,6 +26,7 @@ export interface WebContactPageProps {
   onOpenCompare?: () => void;
   onEnterDemo?: () => void;
   onOpenAbout?: () => void;
+  onOpenCommunity?: () => void;
   onOpenContact?: () => void;
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
@@ -253,6 +254,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
   onOpenCompare,
   onEnterDemo,
   onOpenAbout,
+  onOpenCommunity,
   onOpenContact,
   onOpenTerms,
   onOpenPrivacy,
@@ -1406,6 +1408,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
       onOpenCompare={onOpenCompare}
       onEnterDemo={onEnterDemo}
       onOpenAbout={onOpenAbout}
+      onOpenCommunity={onOpenCommunity}
       onOpenContact={onOpenContact}
       onOpenTerms={onOpenTerms}
       onOpenPrivacy={onOpenPrivacy}
