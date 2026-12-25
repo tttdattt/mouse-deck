@@ -256,17 +256,16 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
 
         {/* 4. GitHub */}
         <section className="w-full border-t border-white/[0.08]">
-          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-12 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
-            <div className="md:col-span-4">
-              <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
-                04
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-12 lg:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div className="min-w-0 max-w-2xl space-y-2.5">
+              <div>
+                <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
+                  04
+                </div>
+                <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
+                  {t.webAbout.linksHeading}
+                </h2>
               </div>
-              <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
-                {t.webAbout.linksHeading}
-              </h2>
-            </div>
-
-            <div className="md:col-span-8 space-y-5">
               <p className="text-sm sm:text-[15px] text-[#D4D4D8] leading-[1.85] [word-break:auto-phrase]">
                 {lang === 'ja' ? (
                   <>
@@ -278,48 +277,48 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
                   t.webAbout.linksBody
                 )}
               </p>
+            </div>
 
-              <div className="flex flex-wrap items-center gap-6 w-fit">
-                <a
-                  href={GITHUB_REPO_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-testid="about-link-github"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 group focus-visible:outline-none focus-visible:text-[#FF5500]"
-                >
-                  <span className="border-b border-white/25 group-hover:border-[#FF5500] pb-0.5 transition-colors">
-                    GitHub
-                  </span>
-                  <ExternalLink
-                    className="w-3.5 h-3.5 shrink-0 text-[#8E8E96] group-hover:text-[#FF5500] transition-colors"
-                    strokeWidth={1.85}
+            <div className="flex flex-wrap items-center gap-6 shrink-0">
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="about-link-github"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 group focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                <span className="border-b border-white/25 group-hover:border-[#FF5500] pb-0.5 transition-colors">
+                  GitHub
+                </span>
+                <ExternalLink
+                  className="w-3.5 h-3.5 shrink-0 text-[#8E8E96] group-hover:text-[#FF5500] transition-colors"
+                  strokeWidth={1.85}
+                  aria-hidden="true"
+                />
+              </a>
+
+              <button
+                type="button"
+                data-testid="about-copy-github-url-btn"
+                aria-label={lang === 'ja' ? 'GitHub URL をコピー' : 'Copy GitHub URL'}
+                onClick={() => void handleCopyGithubUrl()}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                {copiedGithubUrl ? (
+                  <Check
+                    className="w-3.5 h-3.5 text-[#22C55E] shrink-0"
+                    strokeWidth={2.25}
                     aria-hidden="true"
                   />
-                </a>
-
-                <button
-                  type="button"
-                  data-testid="about-copy-github-url-btn"
-                  aria-label={lang === 'ja' ? 'GitHub URL をコピー' : 'Copy GitHub URL'}
-                  onClick={() => void handleCopyGithubUrl()}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
-                >
-                  {copiedGithubUrl ? (
-                    <Check
-                      className="w-3.5 h-3.5 text-[#22C55E] shrink-0"
-                      strokeWidth={2.25}
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <Copy
-                      className="w-3.5 h-3.5 shrink-0"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>{lang === 'ja' ? 'URL をコピー' : 'Copy URL'}</span>
-                </button>
-              </div>
+                ) : (
+                  <Copy
+                    className="w-3.5 h-3.5 shrink-0"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                )}
+                <span>{lang === 'ja' ? 'URL をコピー' : 'Copy URL'}</span>
+              </button>
             </div>
           </div>
         </section>

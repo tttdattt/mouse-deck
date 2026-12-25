@@ -449,7 +449,7 @@ export default {
         if (env.DB) {
           const row = await env.DB.prepare(
             `SELECT COUNT(*) AS total,
-                    SUM(CASE WHEN is_online = 1 AND last_seen_at >= datetime('now', '-10 minutes') THEN 1 ELSE 0 END) AS online
+                    SUM(CASE WHEN is_online = 1 AND datetime(last_seen_at) >= datetime('now', '-10 minutes') THEN 1 ELSE 0 END) AS online
              FROM users`
           ).first<{ total: number | null; online: number | null }>();
           const total = typeof row?.total === 'number' ? Math.max(0, row.total) : 0;
@@ -466,7 +466,7 @@ export default {
           status: 200,
           headers: {
             'Content-Type': 'application/json; charset=utf-8',
-            'Cache-Control': 'public, max-age=60',
+            'Cache-Control': 'no-store',
             'Access-Control-Allow-Origin': '*',
           },
         })

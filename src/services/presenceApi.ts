@@ -6,7 +6,7 @@ export interface PresenceCounts {
   offlineCount: number | null;
 }
 
-const PRESENCE_POLL_INTERVAL_MS = 90_000;
+const PRESENCE_POLL_INTERVAL_MS = 15_000;
 const REMOTE_PRESENCE_URL = 'https://mouse-deck.dr3ko.workers.dev/api/presence';
 
 async function fetchPresenceCounts(): Promise<PresenceCounts> {
@@ -52,9 +52,16 @@ export function usePresenceCounts(): PresenceCounts {
     const timer = window.setInterval(() => {
       void load();
     }, PRESENCE_POLL_INTERVAL_MS);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void load();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       active = false;
       window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);
 

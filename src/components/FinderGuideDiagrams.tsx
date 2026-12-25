@@ -1,4 +1,5 @@
 import React from 'react';
+import { Check } from 'lucide-react';
 import { GripStyle } from '../utils/mouseFinderEngine';
 
 interface GripGuideDiagramProps {
@@ -12,7 +13,7 @@ interface GripGuideDiagramProps {
 }
 
 /**
- * Clean, geometric side-profile line-art diagrams for Palm / Claw / Fingertip grip styles.
+ * Clean, geometric side-profile line-art option cards for Palm / Claw / Fingertip grip styles.
  * Zero overlapping text, minimal strokes, orange highlights strictly at hand-to-mouse contact points.
  */
 export const GripGuideDiagram: React.FC<GripGuideDiagramProps> = ({
@@ -29,26 +30,41 @@ export const GripGuideDiagram: React.FC<GripGuideDiagramProps> = ({
   return (
     <div
       data-testid="finder-grip-guide-diagram"
-      className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1"
+      className="grid grid-cols-3 gap-2.5 sm:gap-3"
     >
       {items.map((item) => {
         const active = selectedGrip === item.id;
-        const mouseStroke = active ? 'rgba(244,244,246,0.78)' : 'rgba(161,161,170,0.52)';
-        const handStroke = active ? '#E4E4E7' : '#A1A1AA';
+        const mouseStroke = active ? 'rgba(244,244,246,0.82)' : 'rgba(161,161,170,0.58)';
+        const handStroke = active ? '#F4F4F6' : '#B4B4BC';
 
         return (
           <button
             key={item.id}
             type="button"
+            data-testid={`finder-opt-grip-${item.id}`}
+            aria-pressed={active}
             onClick={() => onSelect?.(item.id)}
-            className={`group flex flex-col items-center gap-2 px-2.5 py-3 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-              active ? 'bg-[#FF5500]/[0.09]' : 'bg-[#0E0E11] hover:bg-white/[0.04]'
+            className={`group relative flex flex-col items-center justify-between gap-3 px-3 sm:px-4 py-4 sm:py-5 transition-[background-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+              active
+                ? 'bg-[#FF5500]/[0.14]'
+                : 'bg-[#0E0E11] hover:bg-[#1A1A1F]'
             }`}
           >
+            <span
+              aria-hidden="true"
+              className={`absolute top-2.5 right-2.5 sm:top-3 sm:right-3 w-4 h-4 flex items-center justify-center transition-colors ${
+                active
+                  ? 'bg-[#FF5500] text-[#0B0B0D]'
+                  : 'bg-white/[0.06] group-hover:bg-white/[0.12]'
+              }`}
+            >
+              {active && <Check className="w-3 h-3" strokeWidth={2.5} />}
+            </span>
+
             <svg
               viewBox="0 0 132 68"
               fill="none"
-              className="w-full max-w-[128px] h-[62px]"
+              className="w-full max-w-[152px] h-[68px] sm:h-[78px] mt-1"
               aria-hidden="true"
             >
               {/* Desk surface */}
@@ -187,8 +203,10 @@ export const GripGuideDiagram: React.FC<GripGuideDiagramProps> = ({
             </svg>
 
             <span
-              className={`text-[11px] sm:text-xs font-medium whitespace-nowrap transition-colors ${
-                active ? 'text-[#FF5500] font-semibold' : 'text-[#A1A1AA] group-hover:text-[#F4F4F6]'
+              className={`text-xs sm:text-sm font-medium text-center leading-snug sm:whitespace-nowrap transition-colors ${
+                active
+                  ? 'text-[#FF5500] font-semibold'
+                  : 'text-[#F4F4F6] group-hover:text-white'
               }`}
             >
               {item.label}

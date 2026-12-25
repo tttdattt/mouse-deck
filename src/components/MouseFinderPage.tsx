@@ -2183,18 +2183,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                               )}
                             </div>
 
-                            {currentSingleQuestion.id === 'grip' && (
-                              <GripGuideDiagram
-                                selectedGrip={answers.grip}
-                                labels={{
-                                  palm: mf.questions.grip.palmShort,
-                                  claw: mf.questions.grip.clawShort,
-                                  fingertip: mf.questions.grip.fingertipShort,
-                                }}
-                                onSelect={(g) => currentSingleQuestion.onSelect(g)}
-                              />
-                            )}
-
                             {currentSingleQuestion.id === 'handSize' ? (
                               <HandMeasureDiagram
                                 tipLabel={mf.questions.handSize.tipLabel}
@@ -2216,44 +2204,56 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                             )}
                           </div>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            {currentSingleQuestion.options.map((opt) => {
-                              const selected = currentSingleQuestion.value === opt.value;
-                              return (
-                                <button
-                                  key={opt.value}
-                                  type="button"
-                                  data-testid={`finder-opt-${currentSingleQuestion.id}-${opt.value}`}
-                                  aria-pressed={selected}
-                                  onClick={() => currentSingleQuestion.onSelect(opt.value)}
-                                  className={`group text-left px-4 py-3.5 flex items-center justify-between gap-3 transition-[background-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                                    selected
-                                      ? 'bg-[#FF5500]/[0.14]'
-                                      : 'bg-[#0E0E11] hover:bg-[#1A1A1F]'
-                                  }`}
-                                >
-                                  <span
-                                    className={`text-sm font-medium leading-snug [word-break:auto-phrase] ${
+                          {currentSingleQuestion.id === 'grip' ? (
+                            <GripGuideDiagram
+                              selectedGrip={answers.grip}
+                              labels={{
+                                palm: mf.questions.grip.palmShort,
+                                claw: mf.questions.grip.clawShort,
+                                fingertip: mf.questions.grip.fingertipShort,
+                              }}
+                              onSelect={(g) => currentSingleQuestion.onSelect(g)}
+                            />
+                          ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              {currentSingleQuestion.options.map((opt) => {
+                                const selected = currentSingleQuestion.value === opt.value;
+                                return (
+                                  <button
+                                    key={opt.value}
+                                    type="button"
+                                    data-testid={`finder-opt-${currentSingleQuestion.id}-${opt.value}`}
+                                    aria-pressed={selected}
+                                    onClick={() => currentSingleQuestion.onSelect(opt.value)}
+                                    className={`group text-left px-4 py-3.5 flex items-center justify-between gap-3 transition-[background-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                                       selected
-                                        ? 'text-[#FF5500] font-semibold'
-                                        : 'text-[#F4F4F6] group-hover:text-white'
+                                        ? 'bg-[#FF5500]/[0.14]'
+                                        : 'bg-[#0E0E11] hover:bg-[#1A1A1F]'
                                     }`}
                                   >
-                                    {opt.label}
-                                  </span>
-                                  <span
-                                    className={`w-4 h-4 flex items-center justify-center shrink-0 transition-colors ${
-                                      selected
-                                        ? 'bg-[#FF5500] text-[#0B0B0D]'
-                                        : 'bg-white/[0.06] group-hover:bg-white/[0.12]'
-                                    }`}
-                                  >
-                                    {selected && <Check className="w-3 h-3" strokeWidth={2.5} />}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
+                                    <span
+                                      className={`text-sm font-medium leading-snug [word-break:auto-phrase] ${
+                                        selected
+                                          ? 'text-[#FF5500] font-semibold'
+                                          : 'text-[#F4F4F6] group-hover:text-white'
+                                      }`}
+                                    >
+                                      {opt.label}
+                                    </span>
+                                    <span
+                                      className={`w-4 h-4 flex items-center justify-center shrink-0 transition-colors ${
+                                        selected
+                                          ? 'bg-[#FF5500] text-[#0B0B0D]'
+                                          : 'bg-white/[0.06] group-hover:bg-white/[0.12]'
+                                      }`}
+                                    >
+                                      {selected && <Check className="w-3 h-3" strokeWidth={2.5} />}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
 
                           <AnimatePresence initial={false}>
                             {currentSingleQuestion.id === 'grip' && answers.grip === 'claw' && (
