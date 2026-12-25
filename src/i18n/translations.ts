@@ -2691,10 +2691,10 @@ export const translations: Record<Language, Translations> = {
         overviewTitle: 'アプリ概要・基本操作',
         overviewLead: (deviceName) =>
           `MOUSE DECK は、接続中の ${deviceName} をはじめ 26 メーカー・675 機種の対応マウスを一括管理できる軽量デスクトップハブです。`,
-        overviewAutoDetectHeading: 'マイマウスコレクション・MOUSE FINDER・実寸比較',
+        overviewAutoDetectHeading: 'マイマウスコレクション・マウスファインダー・マウス比較',
         overviewAutoDetectTag: '26 メーカー · 675 機種対応',
         overviewAutoDetectBody:
-          '「+ デバイスを追加」の 2 ステップウィザード（USB 有線・2.4GHz レシーバー・Bluetooth での検出 → エディション／カラー選択）で簡単にコレクションへ登録でき、複数台の接続状態やバッテリー残量を一覧で確認できます。対応デバイス一覧から手のサイズや持ち方に合う候補を探す MOUSE FINDER や、最大 6 台のエディション／カラー実像を 1:1 実寸キャリブレーション付きで重ねられる独立した実寸比較ページも利用できます。',
+          '「+ デバイスを追加」の 2 ステップウィザード（USB 有線・2.4GHz レシーバー・Bluetooth での検出 → エディション／カラー選択）で簡単にコレクションへ登録でき、複数台の接続状態やバッテリー残量を一覧で確認できます。対応デバイス一覧から手のサイズや持ち方に合う候補を探すマウスファインダーや、最大 6 台のエディション／カラー実像を 1:1 実寸キャリブレーション付きで重ねられる独立したマウス比較ページも利用できます。',
         overviewTabsHeading: '5 タブ構成と統合ホーム画面',
         overviewTabsTag: 'ホーム | ボタン | マクロ | バッテリー | 設定',
         overviewTabsBody:
@@ -2830,8 +2830,8 @@ export const translations: Record<Language, Translations> = {
     },
     webLanding: {
       navTryDemo: 'ブラウザで試す',
-      navDevices: '対応デバイス',
-      navFinder: 'MOUSE FINDER',
+      navDevices: '対応デバイス一覧',
+      navFinder: 'マウスファインダー',
       langSwitchAria: '表示言語の切替',
       heroKicker: 'WINDOWS DESKTOP HUB · DIRECT USB HID',
       heroTitle: 'MOUSE DECK',
@@ -2869,25 +2869,25 @@ export const translations: Record<Language, Translations> = {
           id: 'bms',
           tag: 'BATTERY',
           title: 'あと何時間使えるかを高精度に予測',
-          body: '普段の使い方をもとに、残り使用時間・充電完了までの目安・バッテリーの劣化具合までリアルタイムに表示。試合の途中で電池切れになる不安をなくします。',
+          body: '普段の使い方をもとに、残り使用時間・充電完了までの目安・今日の使用量をリアルタイムに表示。\n試合の途中で電池切れになる不安をなくします。',
         },
         {
           id: 'overlay',
           tag: 'OVERLAY & TASKBAR',
           title: 'ゲーム中も作業中も、画面やタスクバーで一目で確認',
-          body: '画面の好きな位置に置けるオーバーレイ（クリック透過ロック対応）と、Windows タスクバー＆トレイ常駐の両方に対応。アプリを開かずに残量・DPI・Hz をいつでも確認できます。',
+          body: '画面の好きな位置に置けるオーバーレイと、Windows タスクバー＆トレイ常駐の両方に対応。\nアプリを開かずに、バッテリー残量・DPI・Hz をいつでも確認できます。',
         },
         {
           id: 'multi-mouse',
           tag: 'ALL-IN-ONE',
           title: 'DPI・Hz・ボタン設定を、1 つのアプリでまとめて管理',
-          body: 'DPI・最大 8000Hz ポーリングレート・LOD・ボタン割り当てまで細かく調整可能。複数メーカーの対応マウスを、重い公式ソフトを入れずにこれ 1 つでまとめて管理できます。',
+          body: 'DPI・最大 8K ポーリングレート・LOD・ボタン割り当てまで細かく調整可能。\n複数メーカーの対応マウスを、メーカーごとの専用ソフトを入れずにまとめて管理できます。',
         },
         {
           id: 'oss',
-          tag: 'PORTABLE & LIGHT',
-          title: 'インストーラー不要・超軽量設計',
-          body: '単体の実行ファイル（.exe）ですぐ起動でき、常駐時もメモリ消費を最小限に抑えます。アプリ内からの自動アップデートに対応し、ソースコードも GitHub で公開しています。',
+          tag: 'LIGHTWEIGHT & OPEN',
+          title: '軽快に動く、超軽量設計',
+          body: 'ダウンロードした実行ファイルからすぐ起動でき、常駐時のメモリ消費も最小限に抑えます。\nアプリ内からの自動アップデートに対応し、ソースコードも GitHub で公開しています。',
         },
       ],
       smartScreenTitle: '初回起動時のご案内（Windows Defender SmartScreen）',
@@ -2997,8 +2997,8 @@ export const translations: Record<Language, Translations> = {
       footerRequestHint: 'お探しのマウスがない場合は →',
     },
     mouseFinder: {
-      kicker: 'MOUSE FINDER',
-      title: 'MOUSE FINDER',
+      kicker: 'マウスファインダー',
+      title: 'マウスファインダー',
       subtitle:
         '持ち方や手の大きさから候補を絞り込み、実寸サイズで重ねて比較できます。',
       backToDevices: '対応デバイス一覧へ戻る',
@@ -3025,7 +3025,7 @@ export const translations: Record<Language, Translations> = {
         modesHeading: '診断モードを選択',
         visualCaption: '最大 3 台を同じ縮尺で重ね、長さや横幅・くびれの違いを見比べられます。',
         visualScaleText: '実寸比（1 マス = 10 mm）',
-        openCompareDirectly: '診断せず実寸比較だけ使う',
+        openCompareDirectly: '診断せずマウス比較だけ使う',
         modes: {
           quick: {
             title: '最速',
@@ -3263,7 +3263,7 @@ export const translations: Record<Language, Translations> = {
       },
       results: {
         modeBestMatch: 'ベストマッチ',
-        modeCompare: '複数候補・実寸比較',
+        modeCompare: '複数候補・マウス比較',
         matchScoreLabel: 'マッチ度',
         matchScoreInsufficientHint: '条件を増やすとマッチ度を表示',
         topPickBadge: 'ベストマッチ',
@@ -3386,7 +3386,7 @@ export const translations: Record<Language, Translations> = {
         '専門知識のない個人が、趣味で AI を使いながら開発しています。プロの開発ではないので至らない点もありますが、自分が普段使いする道具として気になるところをコツコツ直しながら作っています。',
       backgroundHeading: '作った経緯',
       backgroundBody:
-        'もともとは自分が使っていた LAMZU MAYA 専用（旧名：MAYA DECK）として作り始めました。公式ソフトが重かったり、メーカーごとに別々のアプリを入れるのが面倒だったり、バッテリー残量が大雑把で「あとどれくらい使えるか」分かりにくいのが気になっていたのがきっかけです。実機での計測をもとにバッテリーの残り時間を推定する仕組みを作り、そのあと「他のマウスもまとめて 1 つで管理できたほうが楽だな」と思って名前を MOUSE DECK に変更。現在は 26 メーカー・675 機種に対応し、Web・アプリの両方でマウス診断（MOUSE FINDER）や最大 6 台の 1:1 実寸比較も行える形に広がっています。',
+        'もともとは自分が使っていた LAMZU MAYA 専用（旧名：MAYA DECK）として作り始めました。公式ソフトが重かったり、メーカーごとに別々のアプリを入れるのが面倒だったり、バッテリー残量が大雑把で「あとどれくらい使えるか」分かりにくいのが気になっていたのがきっかけです。実機での計測をもとにバッテリーの残り時間を推定する仕組みを作り、そのあと「他のマウスもまとめて 1 つで管理できたほうが楽だな」と思って名前を MOUSE DECK に変更。現在は 26 メーカー・675 機種に対応し、Web・アプリの両方でマウスファインダーや最大 6 台のマウス比較も行える形に広がっています。',
       valuesHeading: '意識していること',
       values: [
         {
@@ -3402,7 +3402,7 @@ export const translations: Record<Language, Translations> = {
         {
           id: 'accurate',
           title: 'できるだけ正確に',
-          body: '26 メーカー・675 機種のスペック・寸法・エディション写真などを公式情報をもとに揃え、実寸比較や診断でもアプリと Web で同じ体験にすること。',
+          body: '26 メーカー・675 機種のスペック・寸法・エディション写真などを公式情報をもとに揃え、マウス比較や診断でもアプリと Web で同じ体験にすること。',
         },
         {
           id: 'transparent',
@@ -3419,7 +3419,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）のご利用条件、免責事項、および禁止事項について定めています。',
       lastUpdatedLabel: '最終更新日',
-      lastUpdatedDate: '2026年12月24日',
+      lastUpdatedDate: '2026年12月25日',
       backToHome: 'トップへ戻る',
       navAria: 'ページ内ナビゲーション',
       section1Nav: '位置づけ・商標',
@@ -3435,7 +3435,7 @@ export const translations: Record<Language, Translations> = {
       section2Heading: '免責事項',
       section2Paragraphs: [
         '本ソフトウェアは無償かつ「現状有姿（AS-IS）」で提供されます。開発者は、本ソフトウェアの特定目的への適合性、完全性、正確性、有用性、および継続的な提供・動作について、明示黙示を問わず一切の保証を行いません。',
-        'USB HID 通信によるハードウェア設定の書き換え、仮想 BMS によるバッテリー残量・残り使用時間の推定表示、バッテリー寿命・劣化への影響、MOUSE FINDER の診断結果・実寸比較（1:1 スケール較正を含む）の参考表示、およびアプリ内自動アップデート機能の利用は、すべて利用者自身の責任において行うものとします。',
+        'USB HID 通信によるハードウェア設定の書き換え、仮想 BMS によるバッテリー残量・残り使用時間の推定表示、バッテリー寿命・劣化への影響、マウスファインダーの診断結果・マウス比較（画面設定による実寸較正を含む）の参考表示、およびアプリ内自動アップデート機能の利用は、すべて利用者自身の責任において行うものとします。',
         '本ソフトウェアの利用または利用不能によって生じたデバイスの不具合、設定の初期化、データの消失、業務やプレイの中断その他一切の直接的・間接的損害について、開発者に故意または重大な過失がある場合を除き、開発者は一切の責任を負いません。',
       ],
       section2AntiCheatTitle: 'ゲームおよびアンチチート規約上の注意',
@@ -3466,7 +3466,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）における情報の取り扱い、オプトアウト手順、および外部通信先について定めています。',
       lastUpdatedLabel: '最終更新日',
-      lastUpdatedDate: '2026年12月24日',
+      lastUpdatedDate: '2026年12月25日',
       backToHome: 'トップへ戻る',
       navAria: 'ページ内ナビゲーション',
       section1Nav: '取得する情報と利用目的',
@@ -3489,7 +3489,7 @@ export const translations: Record<Language, Translations> = {
       ],
       section1WebsiteTitle: '公式サイトのダウンロード計測・ブラウザ内ローカル保存',
       section1WebsiteBody:
-        '公式サイトから Windows 版バイナリをダウンロードする際、配布状況の把握を目的として、バージョン、ファイル名、表示言語、国・地域の区分、参照元ドメイン、およびブラウザ・OS 種別を集計記録しています。また、実寸比較ページの 1:1 モニター較正設定（画面インチ・解像度・手動補正値）、表示言語、お問い合わせフォームの下書きは利用者のブラウザ内（localStorage / sessionStorage）にのみ保存され、サーバーへ送信されません。IP アドレスや個人を特定できる情報は記録・保存しません。',
+        '公式サイトから Windows 版バイナリをダウンロードする際、配布状況の把握を目的として、バージョン、ファイル名、表示言語、国・地域の区分、参照元ドメイン、およびブラウザ・OS 種別を集計記録しています。また、マウス比較の画面設定（モニター解像度・インチ・微調整値）、表示言語、お問い合わせフォームの下書きは利用者のブラウザ内（localStorage / sessionStorage）にのみ保存され、サーバーへ送信されません。IP アドレスや個人を特定できる情報は記録・保存しません。',
       section1NeverTitle: '一切収集・送信しない情報',
       section1NeverBody:
         '個人情報や入力操作に関するデータは、本ソフトウェアのどの機能においても収集・外部送信・サーバー保存を行いません。',
@@ -3510,9 +3510,9 @@ export const translations: Record<Language, Translations> = {
       ],
       section2LocalTitle: 'ローカル設定データ（アプリ・Web）の保存場所と削除方法',
       section2LocalBody:
-        'デスクトップアプリのプロファイル設定、マイマウスコレクション、カスタム画像、およびバッテリー使用履歴ログは、利用者の PC 内のローカルデータフォルダ（例：%APPDATA%\\MOUSE DECK\\ または実行ファイルと同一フォルダ内の設定ファイル）にのみ保存されます。また、Web サイトの実寸比較 1:1 較正値や言語設定はブラウザの localStorage にのみ保存され、クラウドへ自動アップロードされることはありません。',
+        'デスクトップアプリのプロファイル設定、マイマウスコレクション、カスタム画像、およびバッテリー使用履歴ログは、利用者の PC 内のローカルデータフォルダ（例：%APPDATA%\\MOUSE DECK\\ または実行ファイルと同一フォルダ内の設定ファイル）にのみ保存されます。また、Web サイトのマウス比較の画面設定（モニター解像度・インチ・微調整値）や言語設定はブラウザの localStorage にのみ保存され、クラウドへ自動アップロードされることはありません。',
       section2LocalDeleteNote:
-        'データを完全に削除したい場合は、アプリを終了したうえで上記ローカルデータフォルダまたはアプリ本体の実行ファイルを削除してください。Web 側の保存設定はブラウザのサイトデータ削除または実寸比較ページの較正リセットからいつでも消去できます。',
+        'データを完全に削除したい場合は、アプリを終了したうえで上記ローカルデータフォルダまたはアプリ本体の実行ファイルを削除してください。Web 側の保存設定はブラウザのサイトデータ削除からいつでも消去できます。',
       section3Heading: '外部サービスとの通信先',
       section3Lead:
         '本ソフトウェアおよび公式サイトが行う外部ネットワーク通信は、以下のサービスのみに限定されています。',
@@ -3529,7 +3529,8 @@ export const translations: Record<Language, Translations> = {
         },
         {
           service: 'Cloudflare Workers',
-          purpose: '公式サイトの配信、ダウンロード統計集計、およびオプトアウト可能な匿名テレメトリの受信',
+          purpose:
+            '公式サイトの配信、お知らせの配信・オンライン人数表示、ダウンロード統計集計、およびオプトアウト可能な匿名テレメトリの受信',
         },
       ],
       section4Heading: 'ポリシーの変更・お問い合わせ',
@@ -3665,7 +3666,7 @@ export const translations: Record<Language, Translations> = {
     webDemoLock: {
       badgeLabel: 'Windows',
       modalKicker: 'Windows アプリ版限定機能',
-      modalDescription: 'この機能は Windows アプリ版（無料・インストール不要）で利用できます。',
+      modalDescription: 'この機能は Windows アプリ版（無料）で利用できます。',
       downloadLatestBtn: '今すぐダウンロード（最新）',
       viewDownloadPageBtn: 'ダウンロードページで詳しく見る',
       lockedFeatureHint: 'Windows アプリ版で利用可能',
@@ -4664,10 +4665,10 @@ export const translations: Record<Language, Translations> = {
         overviewTitle: 'App Overview & Setup',
         overviewLead: (deviceName) =>
           `MOUSE DECK is a lightweight desktop hub for managing your ${deviceName} and 675 supported mice across 26 brands in one place.`,
-        overviewAutoDetectHeading: 'My Mouse Collection, MOUSE FINDER & True-Scale Compare',
+        overviewAutoDetectHeading: 'My Mouse Collection, MOUSE FINDER & Mouse Compare',
         overviewAutoDetectTag: '26 Brands · 675 Models',
         overviewAutoDetectBody:
-          'Register new mice in two steps via "+ Add Device" (detect over USB Wired, 2.4GHz Receiver, or Bluetooth, then choose your edition or color) and monitor online status and battery levels side by side. From the Supported Devices view you can also launch MOUSE FINDER to narrow down candidates by hand size and grip, or open the standalone True-Scale Compare page to overlay up to 6 models with edition/color photos and 1:1 physical screen calibration.',
+          'Register new mice in two steps via "+ Add Device" (detect over USB Wired, 2.4GHz Receiver, or Bluetooth, then choose your edition or color) and monitor online status and battery levels side by side. From the Supported Devices view you can also launch MOUSE FINDER to narrow down candidates by hand size and grip, or open the standalone Mouse Compare page to overlay up to 6 models with edition/color photos and 1:1 physical screen calibration.',
         overviewTabsHeading: '5-Tab Layout & Unified Home',
         overviewTabsTag: 'Home | Buttons | Macros | Battery | Settings',
         overviewTabsBody:
@@ -4843,25 +4844,25 @@ export const translations: Record<Language, Translations> = {
           id: 'bms',
           tag: 'BATTERY',
           title: 'Accurate Remaining Battery Time',
-          body: 'Learns from your actual usage to estimate remaining hours, time until full charge, and long-term battery health in real time—no more mid-match battery surprises.',
+          body: 'Learns from your actual usage to display remaining hours, time until full charge, and daily usage in real time.\nNo more mid-match battery surprises.',
         },
         {
           id: 'overlay',
           tag: 'OVERLAY & TASKBAR',
           title: 'Check Status Anywhere on Screen or Taskbar',
-          body: 'Includes both a free-layout on-screen overlay (with click-through lock for gaming) and a compact Windows taskbar & tray widget so you can see battery, DPI, and Hz without opening the app.',
+          body: 'Supports both a free-layout on-screen overlay and a Windows taskbar & tray widget.\nCheck battery level, DPI, and Hz anytime without opening the app.',
         },
         {
           id: 'multi-mouse',
           tag: 'ALL-IN-ONE',
           title: 'DPI, Polling Rate & Buttons in One Clean App',
-          body: 'Fine-tune DPI stages, up to 8000Hz polling rate, LOD, and button bindings across multiple mouse brands—without installing heavy vendor software for each mouse.',
+          body: 'Fine-tune DPI stages, up to 8K polling rate, LOD, and button bindings in detail.\nManage supported mice from multiple brands in one app without brand-specific software.',
         },
         {
           id: 'oss',
-          tag: 'PORTABLE & LIGHT',
-          title: 'No Installer, Minimal Footprint',
-          body: 'Runs directly from a single standalone .exe with minimal background memory usage while you game. Supports one-click in-app updates with full source code published on GitHub.',
+          tag: 'LIGHTWEIGHT & OPEN',
+          title: 'Ultra-Lightweight & Fast',
+          body: 'Launch straight from the downloaded executable with minimal background memory usage.\nSupports in-app auto-updates, with full source code published on GitHub.',
         },
       ],
       smartScreenTitle: 'First Launch Note (Windows Defender SmartScreen)',
@@ -4998,7 +4999,7 @@ export const translations: Record<Language, Translations> = {
         modesHeading: 'Choose a Mode',
         visualCaption: 'Overlay up to 3 mice at the same scale to compare length, width, and waist contours.',
         visualScaleText: 'True Scale (1 grid = 10 mm)',
-        openCompareDirectly: 'Open Real-Scale Compare Directly',
+        openCompareDirectly: 'Open Mouse Compare Directly',
         modes: {
           quick: {
             title: 'Quick',
@@ -5359,7 +5360,7 @@ export const translations: Record<Language, Translations> = {
         'Built as a hobby by an independent developer without a formal programming background, working alongside AI. It may have rough edges here and there, so I keep refining the little details that matter to me as an everyday tool.',
       backgroundHeading: 'Background',
       backgroundBody:
-        'MOUSE DECK originally started as "MAYA DECK", a small personal tool built just for my own LAMZU MAYA. Official drivers felt heavy, juggling separate apps per brand was tedious, and rough battery percentages never really told me how many hours were left. After building a hardware-calibrated battery estimator to solve that, I wanted to manage my other mice in the same lightweight app — so it became MOUSE DECK. Today it supports 675 models across 26 brands, along with MOUSE FINDER recommendations and a standalone 1:1 true-scale comparison studio for up to 6 mice on both desktop and web.',
+        'MOUSE DECK originally started as "MAYA DECK", a small personal tool built just for my own LAMZU MAYA. Official drivers felt heavy, juggling separate apps per brand was tedious, and rough battery percentages never really told me how many hours were left. After building a hardware-calibrated battery estimator to solve that, I wanted to manage my other mice in the same lightweight app — so it became MOUSE DECK. Today it supports 675 models across 26 brands, along with MOUSE FINDER recommendations and Mouse Compare for up to 6 mice on both desktop and web.',
       valuesHeading: 'What I Care About',
       values: [
         {
@@ -5392,7 +5393,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'Governs the terms of use, disclaimers, license scope, and prohibited acts for the MOUSE DECK Windows desktop application and official website.',
       lastUpdatedLabel: 'Last updated',
-      lastUpdatedDate: 'December 24, 2026',
+      lastUpdatedDate: 'December 25, 2026',
       backToHome: 'Back to Home',
       navAria: 'On-page navigation',
       section1Nav: 'Positioning & Trademarks',
@@ -5408,7 +5409,7 @@ export const translations: Record<Language, Translations> = {
       section2Heading: 'Disclaimer',
       section2Paragraphs: [
         'The Software is provided free of charge on an "AS-IS" and "AS-AVAILABLE" basis. The developer makes no express or implied warranties regarding fitness for a particular purpose, completeness, accuracy, reliability, or continued availability.',
-        'Writing hardware settings over USB HID, relying on Virtual BMS battery and runtime estimates, any impact on battery longevity, using MOUSE FINDER recommendations or 1:1 true-scale comparison measurements as reference guides, and applying in-app automatic updates are performed solely at the user\'s own risk.',
+        'Writing hardware settings over USB HID, relying on Virtual BMS battery and runtime estimates, any impact on battery longevity, using MOUSE FINDER recommendations or Mouse Compare measurements (including Display Settings calibration) as reference guides, and applying in-app automatic updates are performed solely at the user\'s own risk.',
         'Except in cases of willful misconduct or gross negligence by the developer, the developer assumes no liability for any direct, indirect, incidental, or consequential damages arising from the use or inability to use the Software—including device malfunction, unexpected settings resets, data loss, or interruption of use.',
       ],
       section2AntiCheatTitle: 'Notice on Games & Anti-Cheat Policies',
@@ -5439,7 +5440,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'Explains what data MOUSE DECK (Windows desktop application and official website) collects, how to opt out or delete local data, and which external services are contacted.',
       lastUpdatedLabel: 'Last updated',
-      lastUpdatedDate: 'December 24, 2026',
+      lastUpdatedDate: 'December 25, 2026',
       backToHome: 'Back to Home',
       navAria: 'On-page navigation',
       section1Nav: 'Data Collected & Purpose',
@@ -5462,7 +5463,7 @@ export const translations: Record<Language, Translations> = {
       ],
       section1WebsiteTitle: 'Official Website Download Stats & Local Browser Storage',
       section1WebsiteBody:
-        'When downloading release binaries from the official website, aggregate metrics—version, filename, display language, country/region bucket, referrer domain, and browser/OS type—are recorded solely to understand release adoption. In addition, 1:1 true-scale display calibration values (screen inches, resolution, manual scale factor), display language, and contact form drafts are stored strictly locally in your browser (localStorage / sessionStorage) and are never uploaded to a server. IP addresses and personally identifiable information are never stored.',
+        'When downloading release binaries from the official website, aggregate metrics—version, filename, display language, country/region bucket, referrer domain, and browser/OS type—are recorded solely to understand release adoption. In addition, Mouse Compare Display Settings (monitor resolution, diagonal inches, fine-tune scale), display language, and contact form drafts are stored strictly locally in your browser (localStorage / sessionStorage) and are never uploaded to a server. IP addresses and personally identifiable information are never stored.',
       section1NeverTitle: 'Information Never Collected or Transmitted',
       section1NeverBody:
         'Personal data and user input contents are strictly never collected, transmitted, or stored by the Software or its backend:',
@@ -5483,9 +5484,9 @@ export const translations: Record<Language, Translations> = {
       ],
       section2LocalTitle: 'Local Storage Location & Deletion (App & Web)',
       section2LocalBody:
-        'Your desktop app profiles, My Mouse Collection entries, custom images, and battery usage logs are stored exclusively in your local PC data folder (e.g., %APPDATA%\\MOUSE DECK\\ or alongside the standalone executable). On the website, 1:1 scale calibration values and UI preferences are stored solely in your browser localStorage and are never uploaded to the cloud.',
+        'Your desktop app profiles, My Mouse Collection entries, custom images, and battery usage logs are stored exclusively in your local PC data folder (e.g., %APPDATA%\\MOUSE DECK\\ or alongside the standalone executable). On the website, Mouse Compare Display Settings (monitor resolution, diagonal inches, fine-tune scale) and UI preferences are stored solely in your browser localStorage and are never uploaded to the cloud.',
       section2LocalDeleteNote:
-        'To permanently remove desktop data, close the application and delete the local data folder and standalone executable. Website calibration and preference data can be cleared anytime via browser site-data settings or the Reset Calibration button on the Compare page.',
+        'To permanently remove desktop data, close the application and delete the local data folder and standalone executable. Website Display Settings and preference data can be cleared anytime via your browser site-data settings.',
       section3Heading: 'External Services & Endpoints',
       section3Lead:
         'All external network communication made by the desktop app and official website is strictly limited to the following services:',
@@ -5502,7 +5503,8 @@ export const translations: Record<Language, Translations> = {
         },
         {
           service: 'Cloudflare Workers',
-          purpose: 'Hosting the official website, aggregate download stats, and opt-out anonymous telemetry ingestion',
+          purpose:
+            'Hosting the official website, announcements, live online user counts, aggregate download stats, and opt-out anonymous telemetry ingestion',
         },
       ],
       section4Heading: 'Policy Changes & Contact',
@@ -5639,8 +5641,7 @@ export const translations: Record<Language, Translations> = {
     webDemoLock: {
       badgeLabel: 'Windows',
       modalKicker: 'Windows Desktop App Feature',
-      modalDescription:
-        'This feature is available in the free, zero-install Windows desktop app.',
+      modalDescription: 'This feature is available in the free Windows desktop app.',
       downloadLatestBtn: 'Download Latest',
       viewDownloadPageBtn: 'View Download Page',
       lockedFeatureHint: 'Available in Windows App',

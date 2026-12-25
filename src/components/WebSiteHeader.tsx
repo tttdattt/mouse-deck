@@ -146,7 +146,7 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
     },
     {
       id: 'finder',
-      label: 'MOUSE FINDER',
+      label: t.webLanding.navFinder,
       href: finderHref,
       active: activePage === 'finder',
       onClick: interceptClick(onOpenFinder),
@@ -154,7 +154,7 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
     },
     {
       id: 'compare',
-      label: lang === 'ja' ? '実寸比較' : 'Compare',
+      label: lang === 'ja' ? 'マウス比較' : 'Mouse Compare',
       href: compareHref,
       active: activePage === 'compare',
       onClick: interceptClick(onOpenCompare),

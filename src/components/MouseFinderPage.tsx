@@ -5533,7 +5533,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         variations={selectedSpecsDevice?.variations}
         shareUrl={
           !isAppMode && selectedSpecsDevice && typeof window !== 'undefined'
-            ? `${window.location.origin}/${lang === 'ja' ? 'jp' : 'en'}/devices?model=${encodeURIComponent(
+            ? `${window.location.origin}/${lang === 'ja' ? 'jp' : 'en'}/compare?models=${encodeURIComponent(
                 selectedSpecsDevice.id
               )}`
             : null

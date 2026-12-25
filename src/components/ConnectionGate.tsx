@@ -978,7 +978,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                         }}
                         className="w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-white hover:bg-white/[0.05] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:bg-white/[0.06]"
                       >
-                        MOUSE FINDER
+                        {t.webLanding.navFinder}
                       </button>
                     )}
 
@@ -993,7 +993,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                         }}
                         className="w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-white hover:bg-white/[0.05] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:bg-white/[0.06]"
                       >
-                        {lang === 'ja' ? '実寸比較' : 'Compare'}
+                        {lang === 'ja' ? 'マウス比較' : 'Mouse Compare'}
                       </button>
                     )}
                   </div>

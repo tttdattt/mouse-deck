@@ -1135,8 +1135,6 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               )}
               <span className="text-white/25" aria-hidden="true">·</span>
               <span>{t.webLanding.metaOs}</span>
-              <span className="text-white/25" aria-hidden="true">·</span>
-              <span>{t.webLanding.metaPortable}</span>
             </div>
 
             {/* Quiet Text-Only Sub-Navigation for Browser Tools */}
@@ -1144,9 +1142,6 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               data-testid="landing-sub-links"
               className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#8E8E96]"
             >
-              <span>
-                {lang === 'ja' ? 'ブラウザだけで使う：' : 'Browser tools:'}
-              </span>
               {onOpenFinder && (
                 <button
                   type="button"
@@ -1154,7 +1149,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                   onClick={() => onOpenFinder()}
                   className="text-[#D4D4D8] hover:text-[#FF5500] underline decoration-white/25 hover:decoration-[#FF5500] underline-offset-4 transition-colors cursor-pointer"
                 >
-                  {lang === 'ja' ? 'MOUSE FINDER で探す' : 'Find a mouse (MOUSE FINDER)'}
+                  {lang === 'ja' ? 'マウスファインダーで探す' : 'Find a mouse (MOUSE FINDER)'}
                 </button>
               )}
               {onOpenCompare && (
@@ -1164,7 +1159,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                   onClick={() => onOpenCompare()}
                   className="text-[#D4D4D8] hover:text-[#FF5500] underline decoration-white/25 hover:decoration-[#FF5500] underline-offset-4 transition-colors cursor-pointer"
                 >
-                  {lang === 'ja' ? '実寸比較でサイズを比べる' : 'Compare sizes at true scale'}
+                  {lang === 'ja' ? 'マウス比較で比べる' : 'Compare mice (Mouse Compare)'}
                 </button>
               )}
             </div>
@@ -1482,11 +1477,17 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                       </span>
                     </div>
 
-                    <h3 className="text-base font-semibold tracking-[-0.01em] text-[#F4F4F6]">
+                    <h3 className="text-base font-semibold tracking-[-0.01em] text-[#F4F4F6] [word-break:auto-phrase]">
                       {feat.title}
                     </h3>
-                    <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
-                      {feat.body}
+                    <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed [word-break:auto-phrase]">
+                      {feat.body.split('\n').map((line, lineIdx) => (
+                        <React.Fragment key={lineIdx}>
+                          {lineIdx > 0 && <br className="hidden sm:inline" />}
+                          {lineIdx > 0 && lang === 'en' && <span className="sm:hidden"> </span>}
+                          {line}
+                        </React.Fragment>
+                      ))}
                     </p>
                   </div>
 

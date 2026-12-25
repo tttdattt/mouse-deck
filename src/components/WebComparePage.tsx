@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, Reorder, motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   Eye,
@@ -83,6 +83,8 @@ const TRUE_SCALE_STORAGE_KEY = 'mouse_deck_true_scale_calibration_v1';
 
 // Every MOUSE DECK top-down transparent PNG is rendered at exact 1 mm = 3.2 px on 512x512 (= 160mm x 160mm).
 const CANVAS_MM = 160;
+const STAGE_WIDTH_MM = 108;
+const STAGE_HEIGHT_MM = 152;
 const PCT_PER_MM = (3.2 / 512) * 100; // 0.625% per mm
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -314,6 +316,65 @@ function formatDeltaG(val: number | null | undefined, base: number | null | unde
   return diff > 0 ? `+${diff}g` : `${diff}g`;
 }
 
+function resolveSlotEditionColorLabel(dev: SupportedDeviceItem, slot: CompareSlot): string {
+  const editions = dev.editions ?? [];
+  if (editions.length > 0) {
+    const activeEd = editions.find((ed) => ed.id === slot.editionId) ?? editions[0];
+    const activeCol =
+      activeEd.colors.find((c) => c.id === slot.colorId) ?? activeEd.colors[0] ?? null;
+    if (activeEd.isCollab) {
+      if (activeEd.colors.length >= 2 && activeCol) {
+        return `${activeEd.label} / ${activeCol.label}`;
+      }
+      return activeEd.label;
+    }
+    if (activeCol) {
+      if (editions.length >= 2) {
+        return `${activeEd.label} / ${activeCol.label}`;
+      }
+      return activeCol.label;
+    }
+    return activeEd.label;
+  }
+  const variations = dev.variations ?? [];
+  if (variations.length > 0) {
+    const activeVar = variations.find((v) => v.id === slot.colorId) ?? variations[0];
+    if (activeVar?.label) return activeVar.label;
+  }
+  return '—';
+}
+
+function formatCompareConnectivity(dev: SupportedDeviceItem, lang: Language): string {
+  const modes = extractConnectivityModes(dev);
+  const btVer = dev.bluetoothVersion?.trim();
+  const labels = modes.map((m) =>
+    m === 'wireless'
+      ? lang === 'ja'
+        ? '2.4GHz 無線'
+        : '2.4GHz Wireless'
+      : m === 'bluetooth'
+        ? btVer
+          ? `Bluetooth ${btVer}`
+          : 'Bluetooth'
+        : lang === 'ja'
+          ? '有線'
+          : 'Wired'
+  );
+  return labels.length > 0 ? labels.join(' / ') : '—';
+}
+
+function formatCompareDimensionsDelta(
+  dev: SupportedDeviceItem,
+  base: SupportedDeviceItem | null
+): string | null {
+  if (!dev.dimensionsMm || !base?.dimensionsMm) return null;
+  const dL = formatDeltaMm(dev.dimensionsMm.length, base.dimensionsMm.length);
+  const dW = formatDeltaMm(dev.dimensionsMm.width, base.dimensionsMm.width);
+  const dH = formatDeltaMm(dev.dimensionsMm.height, base.dimensionsMm.height);
+  if (!dL || !dW || !dH) return null;
+  return `${dL} / ${dW} / ${dH} mm`;
+}
+
 export const WebComparePage: React.FC<WebComparePageProps> = ({
   mode = 'web',
   initialModelIds,
@@ -348,6 +409,9 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
   const [alignMode, setAlignMode] = useState<AlignMode>('center');
   const [quickSeed, setQuickSeed] = useState<number>(0);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [draggingUid, setDraggingUid] = useState<string | null>(null);
+  const [dragOverUid, setDragOverUid] = useState<string | null>(null);
+  const [sliderActiveUid, setSliderActiveUid] = useState<string | null>(null);
   const initializedFromParamsRef = useRef<boolean>(false);
 
   // Add Model Search Modal
@@ -584,6 +648,19 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
     setSlots((prev) => prev.map((s) => (s.uid === uid ? { ...s, ...patch } : s)));
   }, []);
 
+  const handleReorderSlot = useCallback((fromUid: string, toUid: string) => {
+    if (fromUid === toUid) return;
+    setSlots((prev) => {
+      const fromIdx = prev.findIndex((s) => s.uid === fromUid);
+      const toIdx = prev.findIndex((s) => s.uid === toUid);
+      if (fromIdx === -1 || toIdx === -1) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      return next;
+    });
+  }, []);
+
   const autoComputedPxPerMm = useMemo(
     () => computeCssPxPerMm(draftResW, draftResH, draftInches, detectedDpr),
     [draftResW, draftResH, draftInches, detectedDpr]
@@ -729,6 +806,172 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
     calibration?.cssPxPerMm ??
     computeCssPxPerMm(detectedResW, detectedResH, draftInches, detectedDpr);
   const trueScaleCanvasPx = Math.round(CANVAS_MM * effectiveCssPxPerMm);
+  const stageWidthPx = Math.round(STAGE_WIDTH_MM * effectiveCssPxPerMm);
+  const stageHeightPx = Math.round(STAGE_HEIGHT_MM * effectiveCssPxPerMm);
+  const gridStepPx = 10 * effectiveCssPxPerMm;
+
+  const specRows = useMemo(() => {
+    const hs = t.hardwareSpecs;
+    return [
+      {
+        key: 'brand',
+        label: hs.brand,
+        mono: false,
+        getValue: (dev: SupportedDeviceItem) => dev.brand || '—',
+        getDelta: () => null as string | null,
+      },
+      {
+        key: 'editionColor',
+        label: lang === 'ja' ? 'エディション・カラー' : 'Edition / Color',
+        mono: false,
+        getValue: (dev: SupportedDeviceItem, slot: CompareSlot) =>
+          resolveSlotEditionColorLabel(dev, slot),
+        getDelta: () => null as string | null,
+      },
+      {
+        key: 'shapeSize',
+        label: hs.shapeSize,
+        mono: false,
+        getValue: (dev: SupportedDeviceItem) =>
+          formatShapeSize(dev.shape, dev.sizeClass, lang, dev.dimensionsMm) ?? '—',
+        getDelta: () => null as string | null,
+      },
+      {
+        key: 'weight',
+        label: hs.weight,
+        mono: true,
+        getValue: (dev: SupportedDeviceItem) =>
+          dev.weightLabel?.trim() ||
+          (typeof dev.weightGrams === 'number' && dev.weightGrams > 0
+            ? `${Math.round(dev.weightGrams)} g`
+            : '—'),
+        getDelta: (dev: SupportedDeviceItem, idx: number) =>
+          idx > 0 ? formatDeltaG(dev.weightGrams, baselineDevice?.weightGrams) : null,
+      },
+      {
+        key: 'dimensions',
+        label: hs.dimensions,
+        mono: true,
+        getValue: (dev: SupportedDeviceItem) =>
+          dev.dimensionsMm
+            ? `${dev.dimensionsMm.length} × ${dev.dimensionsMm.width} × ${dev.dimensionsMm.height} mm`
+            : '—',
+        getDelta: (dev: SupportedDeviceItem, idx: number) =>
+          idx > 0 ? formatCompareDimensionsDelta(dev, baselineDevice) : null,
+      },
+      {
+        key: 'sensor',
+        label: hs.sensor,
+        mono: true,
+        getValue: (dev: SupportedDeviceItem) => dev.sensor?.trim() || '—',
+        getDelta: () => null as string | null,
+      },
+      {
+        key: 'mainSwitchButtons',
+        label: lang === 'ja' ? 'メインスイッチ・ボタン数' : 'Main Switch / Buttons',
+        mono: false,
+        getValue: (dev: SupportedDeviceItem) => {
+          const parts: string[] = [];
+          if (dev.mainSwitch?.trim()) parts.push(dev.mainSwitch.trim());
+          if (typeof dev.buttonCount === 'number' && dev.buttonCount > 0) {
+            parts.push(hs.buttonCountValue(dev.buttonCount));
+          }
+          return parts.length > 0 ? parts.join(' / ') : '—';
+        },
+        getDelta: () => null as string | null,
+      },
+      {
+        key: 'connectivity',
+        label: hs.connectivity,
+        mono: false,
+        getValue: (dev: SupportedDeviceItem) => formatCompareConnectivity(dev, lang),
+        getDelta: () => null as string | null,
+      },
+      {
+        key: 'maxPolling',
+        label: hs.maxPolling,
+        mono: true,
+        getValue: (dev: SupportedDeviceItem) => {
+          const parts: string[] = [];
+          if (typeof dev.maxPollingHzWireless === 'number' && dev.maxPollingHzWireless > 0) {
+            parts.push(`${hs.wirelessShort} ${formatHzCompact(dev.maxPollingHzWireless)}`);
+          }
+          if (typeof dev.maxPollingHzWired === 'number' && dev.maxPollingHzWired > 0) {
+            parts.push(`${hs.wiredShort} ${formatHzCompact(dev.maxPollingHzWired)}`);
+          }
+          return parts.length > 0 ? parts.join(' / ') : '—';
+        },
+        getDelta: () => null as string | null,
+      },
+      {
+        key: 'dpiRange',
+        label: hs.dpiRange,
+        mono: true,
+        getValue: (dev: SupportedDeviceItem) => {
+          if (typeof dev.maxDpi !== 'number' || dev.maxDpi <= 0) return '—';
+          const minDpi =
+            typeof dev.minDpi === 'number' && dev.minDpi > 0 ? dev.minDpi : 50;
+          const rangeStr = `${minDpi.toLocaleString('en-US')}–${dev.maxDpi.toLocaleString('en-US')} DPI`;
+          if (typeof dev.dpiStep === 'number' && dev.dpiStep > 0) {
+            return `${rangeStr} (${hs.dpiStepSuffix(dev.dpiStep)})`;
+          }
+          return rangeStr;
+        },
+        getDelta: () => null as string | null,
+      },
+      {
+        key: 'shellMaterial',
+        label: hs.shellMaterial,
+        mono: false,
+        getValue: (dev: SupportedDeviceItem) => dev.shellMaterial?.trim() || '—',
+        getDelta: () => null as string | null,
+      },
+      {
+        key: 'feet',
+        label: hs.feet,
+        mono: false,
+        getValue: (dev: SupportedDeviceItem) => dev.feet?.trim() || '—',
+        getDelta: () => null as string | null,
+      },
+      {
+        key: 'batteryCapacity',
+        label: hs.batteryCapacity,
+        mono: true,
+        getValue: (dev: SupportedDeviceItem) =>
+          typeof dev.batteryCapacityMah === 'number' && dev.batteryCapacityMah > 0
+            ? `${dev.batteryCapacityMah.toLocaleString('en-US')} mAh`
+            : '—',
+        getDelta: () => null as string | null,
+      },
+      {
+        key: 'officialRuntime',
+        label: hs.officialRuntime,
+        mono: true,
+        getValue: (dev: SupportedDeviceItem) =>
+          typeof dev.officialMaxHours1000Hz === 'number' && dev.officialMaxHours1000Hz > 0
+            ? hs.officialHoursValue(dev.officialMaxHours1000Hz)
+            : '—',
+        getDelta: () => null as string | null,
+      },
+      {
+        key: 'includedDongle',
+        label: hs.includedDongle,
+        mono: false,
+        getValue: (dev: SupportedDeviceItem) => dev.includedDongle?.trim() || '—',
+        getDelta: () => null as string | null,
+      },
+      {
+        key: 'releaseYear',
+        label: hs.releaseYear,
+        mono: true,
+        getValue: (dev: SupportedDeviceItem) =>
+          typeof dev.releaseYear === 'number' && dev.releaseYear > 0
+            ? String(Math.round(dev.releaseYear))
+            : '—',
+        getDelta: () => null as string | null,
+      },
+    ];
+  }, [lang, t.hardwareSpecs, baselineDevice]);
 
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
@@ -774,16 +1017,51 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
         <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/[0.08] pb-6">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#F4F4F6]">
-              {lang === 'ja' ? '実寸比較' : 'True-Scale Compare'}
+              {lang === 'ja' ? 'マウス比較' : 'Mouse Compare'}
             </h1>
             <p className="mt-2 text-xs sm:text-sm text-[#A1A1AA] max-w-2xl leading-relaxed">
               {lang === 'ja'
-                ? '最大 6 台のマウスを重ねて、実寸サイズと形状の違いを比較できます。'
-                : 'Overlay up to 6 mice at true scale to compare shape and dimensions.'}
+                ? '最大 6 台のマウスを並べて、実寸サイズ・形状・スペックを比較できます。'
+                : 'Compare up to 6 mice side by side — true-scale size, shape, and full specs.'}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 shrink-0">
+            {/* Alignment Controls (plain text toggle directly left of Display Settings) */}
+            <div
+              className="inline-flex items-center gap-3.5"
+              role="group"
+              aria-label={lang === 'ja' ? '揃え位置' : 'Alignment'}
+            >
+              {(
+                [
+                  { id: 'center', ja: '中心揃え', en: 'Center' },
+                  { id: 'rear', ja: '後端揃え', en: 'Rear' },
+                  { id: 'front', ja: '前端揃え', en: 'Front' },
+                ] as const
+              ).map((item) => {
+                const active = alignMode === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-testid={`compare-align-${item.id}`}
+                    onClick={() => setAlignMode(item.id)}
+                    className={`pb-0.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap border-b ${
+                      active
+                        ? 'border-[#FF5500] text-[#F4F4F6]'
+                        : 'border-transparent text-[#8E8E96] hover:text-[#F4F4F6]'
+                    }`}
+                  >
+                    {lang === 'ja' ? item.ja : item.en}
+                  </button>
+                );
+              })}
+            </div>
+
+            <span aria-hidden="true" className="hidden sm:inline-block h-3.5 w-px bg-white/[0.12]" />
+
+            {/* Borderless Display Settings Text Button */}
             <button
               type="button"
               data-testid="compare-open-calibration-btn"
@@ -791,7 +1069,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                 setCalTab('auto');
                 setIsCalModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-white/[0.12] hover:border-[#FF5500] text-xs font-medium text-[#E4E4E7] hover:text-[#FF5500] transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors whitespace-nowrap cursor-pointer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
               <span>{lang === 'ja' ? '画面設定' : 'Display Settings'}</span>
@@ -818,55 +1096,32 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
           </div>
         </section>
 
-        {/* Main Studio Workspace: Left Canvas + Right Layer Stack */}
-        <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-          {/* Canvas Column */}
-          <div className="xl:col-span-8 flex flex-col gap-3">
-            {/* Alignment Controls */}
-            <div className="flex flex-wrap items-center gap-4">
-              {(
-                [
-                  { id: 'center', ja: '中心揃え', en: 'Center' },
-                  { id: 'rear', ja: '後端揃え', en: 'Rear' },
-                  { id: 'front', ja: '前端揃え', en: 'Front' },
-                ] as const
-              ).map((item) => {
-                const active = alignMode === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    data-testid={`compare-align-${item.id}`}
-                    onClick={() => setAlignMode(item.id)}
-                    className={`pb-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap border-b-2 ${
-                      active
-                        ? 'border-[#FF5500] text-[#F4F4F6]'
-                        : 'border-transparent text-[#A1A1AA] hover:text-[#F4F4F6]'
-                    }`}
-                  >
-                    {lang === 'ja' ? item.ja : item.en}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Real-Scale Overlay Stage */}
-            <div className="relative w-full min-h-[460px] sm:min-h-[540px] bg-[#0B0B0D] border border-white/[0.08] overflow-auto flex items-center justify-center p-4 sm:p-6">
+        {/* Main Upper Workspace: Top-Left Slimmed Image Canvas + Top-Right Full Spec Comparison */}
+        <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* Top-Left: Slimmed True-Scale Image Canvas (~42% width on desktop) */}
+          <div className="xl:col-span-5">
+            <div className="relative w-full min-h-[420px] sm:min-h-[480px] bg-[#0B0B0D] border border-white/[0.08] overflow-auto flex items-center justify-center px-3 py-5 sm:px-4 sm:py-6">
               {resolvedSlots.length === 0 ? (
                 /* Empty Start State with Recognizable Quick-Add Flagships */
                 <div
                   data-testid="compare-empty-stage"
-                  className="w-full max-w-2xl py-8 px-4 flex flex-col items-center text-center"
+                  className="w-full py-6 px-2 sm:px-3 flex flex-col items-center text-center"
                 >
-                  <h2 className="text-lg font-semibold text-[#F4F4F6]">
+                  <h2 className="text-base sm:text-lg font-semibold text-[#F4F4F6]">
                     {lang === 'ja'
                       ? '比較するマウスを選んでスタート'
-                      : 'Select mice to compare at true scale'}
+                      : 'Select mice to compare'}
                   </h2>
-                  <p className="mt-1.5 text-xs sm:text-sm text-[#8E8E96] max-w-md leading-relaxed">
-                    {lang === 'ja'
-                      ? '下の人気モデルからワンクリックで追加するか、右上の「モデルを追加」から最大 6 台まで重ねられます。'
-                      : 'Add popular models with one click below, or use Add Model above to overlay up to 6 mice.'}
+                  <p className="mt-1.5 text-xs text-[#8E8E96] max-w-md leading-relaxed [word-break:auto-phrase]">
+                    {lang === 'ja' ? (
+                      <>
+                        下の人気モデルからワンクリックで追加するか、
+                        <br className="hidden sm:inline" />
+                        右上の<span className="whitespace-nowrap">「モデルを追加」</span>から最大 6 台まで並べられます。
+                      </>
+                    ) : (
+                      'Add popular models below with one click, or use Add Model above to compare up to 6 mice.'
+                    )}
                   </p>
 
                   {status === 'ready' && quickCandidates.length > 0 && (
@@ -886,16 +1141,16 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-left">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
                         {quickCandidates.map((dev) => (
                           <button
                             key={dev.id}
                             type="button"
                             data-testid={`compare-quick-add-${dev.id}`}
                             onClick={() => handleAddDevice(dev.id)}
-                            className="group p-3 bg-[#141417] hover:bg-[#1B1B20] border border-white/[0.08] hover:border-[#FF5500]/70 transition-colors flex items-center gap-2.5 cursor-pointer text-left"
+                            className="group p-2.5 bg-[#141417] hover:bg-[#1B1B20] border border-white/[0.08] hover:border-[#FF5500]/70 transition-colors flex items-center gap-2.5 cursor-pointer text-left"
                           >
-                            <div className="w-10 h-10 shrink-0 flex items-center justify-center">
+                            <div className="w-9 h-9 shrink-0 flex items-center justify-center">
                               {dev.imageUrl && !failedImages[dev.id] ? (
                                 <img
                                   src={dev.imageUrl}
@@ -929,17 +1184,18 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                   )}
                 </div>
               ) : (
-                /* Active Real-Scale Overlay Canvas (auto-detected / saved true-size scale) */
+                /* Active Slimmed True-Scale Overlay Canvas (auto-detected / saved true-size scale) */
                 <div className="flex flex-col items-center justify-center">
                   <div
                     data-testid="compare-overlay-canvas"
                     className="relative shrink-0 select-none overflow-hidden"
                     style={{
-                      width: `${trueScaleCanvasPx}px`,
-                      height: `${trueScaleCanvasPx}px`,
+                      width: `${stageWidthPx}px`,
+                      height: `${stageHeightPx}px`,
                       backgroundImage:
                         'linear-gradient(to right, rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.045) 1px, transparent 1px)',
-                      backgroundSize: '6.25% 6.25%', // 10mm grid (10 / 160 = 6.25%)
+                      backgroundSize: `${gridStepPx}px ${gridStepPx}px`,
+                      backgroundPosition: 'center center',
                     }}
                   >
                     {/* Center crosshair */}
@@ -952,63 +1208,67 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                       className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-white/[0.12]"
                     />
 
-                    {/* Render from bottom layer to top layer so slot index 0 is ALWAYS frontmost */}
-                    {[...resolvedSlots].reverse().map(({ slot, device }) => {
-                      if (!slot.visible) return null;
-                      const imgUrl = resolveSlotImageUrl(device, slot);
-                      const devLen = device.dimensionsMm?.length ?? refLengthMm;
-                      let translateYPct = 0;
-                      if (alignMode === 'rear') {
-                        translateYPct = ((refLengthMm - devLen) / 2) * PCT_PER_MM;
-                      } else if (alignMode === 'front') {
-                        translateYPct = -((refLengthMm - devLen) / 2) * PCT_PER_MM;
-                      }
+                    {/* Centered 160mm x 160mm 1:1 coordinate frame */}
+                    <div
+                      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                      style={{
+                        width: `${trueScaleCanvasPx}px`,
+                        height: `${trueScaleCanvasPx}px`,
+                      }}
+                    >
+                      {/* Render from bottom layer to top layer so slot index 0 is ALWAYS frontmost */}
+                      {[...resolvedSlots].reverse().map(({ slot, device }) => {
+                        if (!slot.visible) return null;
+                        const imgUrl = resolveSlotImageUrl(device, slot);
+                        const devLen = device.dimensionsMm?.length ?? refLengthMm;
+                        let translateYPct = 0;
+                        if (alignMode === 'rear') {
+                          translateYPct = ((refLengthMm - devLen) / 2) * PCT_PER_MM;
+                        } else if (alignMode === 'front') {
+                          translateYPct = -((refLengthMm - devLen) / 2) * PCT_PER_MM;
+                        }
 
-                      return (
-                        <div
-                          key={slot.uid}
-                          className="pointer-events-none absolute inset-0 flex items-center justify-center transition-transform duration-200 ease-out"
-                          style={{
-                            transform: `translateY(${translateYPct}%)`,
-                            opacity: slot.opacity,
-                          }}
-                        >
-                          {imgUrl ? (
-                            slot.renderMode === 'tint' ? (
-                              <div
-                                aria-label={device.displayName}
-                                className="w-full h-full"
-                                style={{
-                                  backgroundColor: slot.tintColor,
-                                  WebkitMaskImage: `url(${imgUrl})`,
-                                  maskImage: `url(${imgUrl})`,
-                                  WebkitMaskSize: 'contain',
-                                  maskSize: 'contain',
-                                  WebkitMaskRepeat: 'no-repeat',
-                                  maskRepeat: 'no-repeat',
-                                  WebkitMaskPosition: 'center',
-                                  maskPosition: 'center',
-                                }}
-                              />
+                        return (
+                          <div
+                            key={slot.uid}
+                            className="pointer-events-none absolute inset-0 flex items-center justify-center transition-transform duration-200 ease-out"
+                            style={{
+                              transform: `translateY(${translateYPct}%)`,
+                              opacity: slot.opacity,
+                            }}
+                          >
+                            {imgUrl ? (
+                              slot.renderMode === 'tint' ? (
+                                <div
+                                  aria-label={device.displayName}
+                                  className="w-full h-full"
+                                  style={{
+                                    backgroundColor: slot.tintColor,
+                                    WebkitMaskImage: `url(${imgUrl})`,
+                                    maskImage: `url(${imgUrl})`,
+                                    WebkitMaskSize: 'contain',
+                                    maskSize: 'contain',
+                                    WebkitMaskRepeat: 'no-repeat',
+                                    maskRepeat: 'no-repeat',
+                                    WebkitMaskPosition: 'center',
+                                    maskPosition: 'center',
+                                  }}
+                                />
+                              ) : (
+                                <img
+                                  src={imgUrl}
+                                  alt={device.displayName}
+                                  referrerPolicy="no-referrer"
+                                  draggable={false}
+                                  className="w-full h-full object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.55)]"
+                                />
+                              )
                             ) : (
-                              <img
-                                src={imgUrl}
-                                alt={device.displayName}
-                                referrerPolicy="no-referrer"
-                                draggable={false}
-                                className="w-full h-full object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.55)]"
-                              />
-                            )
-                          ) : (
-                            <TopDownMouseSilhouette online={true} size="normal" />
-                          )}
-                        </div>
-                      );
-                    })}
-
-                    {/* Subtle scale indicator bottom-left */}
-                    <div className="pointer-events-none absolute bottom-2 left-2.5 text-[11px] text-[#71717A] tabular-nums">
-                      {lang === 'ja' ? '1 マス = 10 mm' : '1 cell = 10 mm'}
+                              <TopDownMouseSilhouette online={true} size="normal" />
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -1016,448 +1276,432 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Drag-to-Reorder Layer Stack (up to 6 models) */}
-          <div className="xl:col-span-4 space-y-3">
-            <div className="flex items-center justify-between">
+          {/* Top-Right: Full Spec Comparison Area (~58% width on desktop) */}
+          <div data-testid="compare-specs-panel" className="xl:col-span-7 min-w-0">
+            {resolvedSlots.length === 0 ? (
+              <div className="pt-2 space-y-2 text-xs text-[#8E8E96] leading-relaxed">
+                <h2 className="text-sm font-semibold text-[#A1A1AA]">
+                  {lang === 'ja' ? '詳細スペック比較' : 'Specification Comparison'}
+                </h2>
+                <p className="max-w-lg [word-break:auto-phrase]">
+                  {lang === 'ja'
+                    ? 'マウスを 1 台選ぶと詳細スペックを確認でき、2 台以上追加すると重量・寸法の差分を含めて横並びで比較できます。'
+                    : 'Select 1 mouse to view full specifications, or add 2 to 6 mice to compare specs, weights, and dimensions side by side.'}
+                </p>
+              </div>
+            ) : resolvedSlots.length === 1 ? (
+              /* Single-Model Full Spec Sheet (no unnecessary Baseline label or deltas) */
+              (() => {
+                const { slot, device } = resolvedSlots[0];
+                return (
+                  <div className="space-y-4">
+                    <div className="space-y-0.5">
+                      <div className="text-xs font-medium text-[#8E8E96]">{device.brand}</div>
+                      <h2 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-[#F4F4F6] leading-snug">
+                        {device.displayName}
+                      </h2>
+                    </div>
+
+                    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 border-t border-white/[0.08]">
+                      {specRows.map((row) => {
+                        const value = row.getValue(device, slot);
+                        return (
+                          <div
+                            key={row.key}
+                            className="flex items-baseline justify-between gap-4 py-2.5 border-b border-white/[0.06]"
+                          >
+                            <dt className="text-xs font-medium text-[#8E8E96] whitespace-nowrap shrink-0">
+                              {row.label}
+                            </dt>
+                            <dd
+                              title={value}
+                              className={`text-right text-xs text-[#F4F4F6] min-w-0 break-words ${
+                                row.mono ? 'font-semibold tabular-nums' : 'font-medium'
+                              }`}
+                            >
+                              {value}
+                            </dd>
+                          </div>
+                        );
+                      })}
+                    </dl>
+                  </div>
+                );
+              })()
+            ) : (
+              /* Multi-Model Side-by-Side Full Spec Comparison Table (2–6 mice) */
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-3">
+                  <h2 className="text-sm font-semibold text-[#F4F4F6]">
+                    {lang === 'ja' ? 'スペック比較' : 'Specifications'}
+                  </h2>
+                  <p className="text-xs text-[#71717A]">
+                    {lang === 'ja'
+                      ? '括弧内は 1 との差分'
+                      : 'Deltas relative to #1'}
+                  </p>
+                </div>
+
+                <div className="overflow-x-auto subtle-scrollbar">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-white/[0.1]">
+                        <th className="sticky left-0 z-10 bg-[#111113] py-2.5 pr-4 font-medium text-[#71717A] whitespace-nowrap w-32 sm:w-40">
+                          {lang === 'ja' ? '項目' : 'Spec'}
+                        </th>
+                        {resolvedSlots.map(({ slot, device }, idx) => (
+                          <th
+                            key={slot.uid}
+                            className="py-2.5 px-3 font-semibold text-[#F4F4F6] min-w-[148px] align-bottom"
+                          >
+                            <div className="flex items-baseline gap-2 min-w-0">
+                              <span className="text-sm font-bold tabular-nums text-[#71717A] shrink-0">
+                                {idx + 1}
+                              </span>
+                              <span className="truncate" title={device.displayName}>
+                                {device.displayName}
+                              </span>
+                            </div>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.06]">
+                      {specRows.map((row) => (
+                        <tr key={row.key}>
+                          <th className="sticky left-0 z-10 bg-[#111113] py-2.5 pr-4 font-medium text-[#8E8E96] whitespace-nowrap align-top">
+                            {row.label}
+                          </th>
+                          {resolvedSlots.map(({ slot, device }, idx) => {
+                            const value = row.getValue(device, slot);
+                            const delta = row.getDelta(device, idx);
+                            return (
+                              <td
+                                key={slot.uid}
+                                className={`py-2.5 px-3 text-[#E4E4E7] align-top ${
+                                  row.mono ? 'tabular-nums' : ''
+                                }`}
+                              >
+                                <div className="leading-snug">{value}</div>
+                                {delta && (
+                                  <div className="mt-0.5 text-[11px] tabular-nums text-[#8E8E96]">
+                                    ({delta})
+                                  </div>
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Bottom Full-Width Comparison Layers Grid (3 cols x 2 rows, up to 6 models) */}
+        <section className="pt-6 border-t border-white/[0.08] space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <h2 className="text-xs font-semibold text-[#A1A1AA] tracking-wide">
                 {lang === 'ja'
                   ? `比較レイヤー (${resolvedSlots.length}/${MAX_COMPARE_SLOTS})`
                   : `Layers (${resolvedSlots.length}/${MAX_COMPARE_SLOTS})`}
               </h2>
-              {resolvedSlots.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setSlots([])}
-                  className="text-xs text-[#71717A] hover:text-[#F4F4F6] transition-colors cursor-pointer"
-                >
-                  {lang === 'ja' ? 'すべてクリア' : 'Clear all'}
-                </button>
+              {resolvedSlots.length >= 2 && (
+                <span className="text-xs text-[#71717A]">
+                  {lang === 'ja'
+                    ? 'ドラッグで重なり順を変更（1 が最前面）'
+                    : 'Drag to reorder stacking (1 is frontmost)'}
+                </span>
               )}
             </div>
 
-            {resolvedSlots.length === 0 ? (
-              <div className="p-5 bg-[#151518] border border-white/[0.08] text-xs text-[#8E8E96] leading-relaxed">
-                {lang === 'ja'
-                  ? 'モデルを追加すると、ドラッグで重なり順（最前面＝基準）を変更したり、実像エディション／カラー切替やシルエット透過率を調整できます。'
-                  : 'Add models to reorder z-index by dragging (top layer = baseline), switch editions & colors, or adjust tint and opacity.'}
-              </div>
-            ) : (
-              <Reorder.Group
-                axis="y"
-                values={slots}
-                onReorder={setSlots}
-                className="space-y-2.5"
+            {resolvedSlots.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSlots([])}
+                className="text-xs text-[#71717A] hover:text-[#F4F4F6] transition-colors cursor-pointer"
               >
-                {slots.map((slot, idx) => {
-                  const dev = devicesById.get(slot.deviceId);
-                  if (!dev) return null;
-                  const editions = dev.editions ?? [];
-                  const activeEdition =
-                    editions.find((ed) => ed.id === slot.editionId) ?? editions[0] ?? null;
-                  const activeColors = activeEdition?.colors ?? dev.variations ?? [];
-                  const hasEditions = editions.length >= 2;
-                  const hasColors = activeColors.length >= 2;
-                  const isBaseline = idx === 0;
-
-                  return (
-                    <Reorder.Item
-                      key={slot.uid}
-                      value={slot}
-                      data-testid={`compare-layer-${dev.id}`}
-                      className="p-3.5 bg-[#16161A] border border-white/[0.08] space-y-3 select-none"
-                    >
-                      {/* Row 1: Drag handle + Name + Visibility + Remove */}
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2 min-w-0">
-                          <span
-                            className="mt-0.5 text-[#52525B] hover:text-[#A1A1AA] cursor-grab active:cursor-grabbing shrink-0"
-                            title={lang === 'ja' ? 'ドラッグで重なり順を変更' : 'Drag to reorder'}
-                          >
-                            <GripVertical className="w-4 h-4" />
-                          </span>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span
-                                className="w-2 h-2 rounded-full shrink-0"
-                                style={{ backgroundColor: slot.tintColor }}
-                              />
-                              <span className="text-xs font-semibold text-[#F4F4F6] truncate">
-                                {dev.displayName}
-                              </span>
-                            </div>
-                            <div className="mt-0.5 text-[11px] text-[#8E8E96] tabular-nums flex items-center gap-1.5">
-                              {isBaseline && (
-                                <span className="text-[#FF5500] font-medium">
-                                  {lang === 'ja' ? '最前面・基準' : 'Front · Baseline'}
-                                </span>
-                              )}
-                              {isBaseline && dev.dimensionsMm && <span aria-hidden="true">·</span>}
-                              {dev.dimensionsMm && (
-                                <span>
-                                  {dev.dimensionsMm.length} × {dev.dimensionsMm.width} ×{' '}
-                                  {dev.dimensionsMm.height} mm
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            aria-label={slot.visible ? 'Hide layer' : 'Show layer'}
-                            onClick={() => handleUpdateSlot(slot.uid, { visible: !slot.visible })}
-                            className="p-1 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"
-                          >
-                            {slot.visible ? (
-                              <Eye className="w-3.5 h-3.5" />
-                            ) : (
-                              <EyeOff className="w-3.5 h-3.5 text-[#52525B]" />
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={lang === 'ja' ? '削除' : 'Remove'}
-                            onClick={() => handleRemoveSlot(slot.uid)}
-                            className="p-1 text-[#71717A] hover:text-[#F4F4F6] cursor-pointer"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Row 2: Original vs Tint + Opacity Slider */}
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="inline-flex items-center bg-[#101012] p-0.5 border border-white/[0.06] shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateSlot(slot.uid, { renderMode: 'original' })}
-                            className={`px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                              slot.renderMode === 'original'
-                                ? 'bg-white/[0.12] text-[#F4F4F6]'
-                                : 'text-[#8E8E96] hover:text-[#F4F4F6]'
-                            }`}
-                          >
-                            {lang === 'ja' ? '実像' : 'Photo'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateSlot(slot.uid, { renderMode: 'tint' })}
-                            className={`px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                              slot.renderMode === 'tint'
-                                ? 'bg-white/[0.12] text-[#F4F4F6]'
-                                : 'text-[#8E8E96] hover:text-[#F4F4F6]'
-                            }`}
-                          >
-                            {lang === 'ja' ? 'シルエット' : 'Tint'}
-                          </button>
-                        </div>
-
-                        <div className="flex items-center gap-2 flex-1 min-w-0">
-                          <input
-                            type="range"
-                            min={15}
-                            max={100}
-                            step={5}
-                            value={Math.round(slot.opacity * 100)}
-                            aria-label={lang === 'ja' ? '不透明度' : 'Opacity'}
-                            onChange={(e) =>
-                              handleUpdateSlot(slot.uid, {
-                                opacity: Number(e.target.value) / 100,
-                              })
-                            }
-                            className="w-full accent-[#FF5500] cursor-pointer h-1"
-                          />
-                          <span className="text-[11px] tabular-nums text-[#8E8E96] w-8 text-right shrink-0">
-                            {Math.round(slot.opacity * 100)}%
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Row 3a: Real-Photo Edition & Color Switcher (when in Original mode) */}
-                      {slot.renderMode === 'original' && (hasEditions || hasColors) && (
-                        <div className="pt-2 border-t border-white/[0.06] space-y-2">
-                          {hasEditions && (
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              {editions.map((ed) => {
-                                const active = (activeEdition?.id ?? '') === ed.id;
-                                return (
-                                  <button
-                                    key={ed.id}
-                                    type="button"
-                                    onClick={() =>
-                                      handleUpdateSlot(slot.uid, {
-                                        editionId: ed.id,
-                                        colorId: ed.colors[0]?.id ?? null,
-                                      })
-                                    }
-                                    className={`px-2 py-0.5 text-[11px] transition-colors cursor-pointer border ${
-                                      active
-                                        ? 'border-[#FF5500] text-[#FF5500] bg-[#FF5500]/10 font-medium'
-                                        : 'border-white/[0.08] text-[#A1A1AA] hover:text-[#F4F4F6]'
-                                    }`}
-                                  >
-                                    {ed.label}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          )}
-
-                          {hasColors && (
-                            <div className="flex flex-wrap items-center gap-2">
-                              {activeColors.map((col) => {
-                                const active =
-                                  (slot.colorId ?? activeColors[0]?.id) === col.id;
-                                return (
-                                  <button
-                                    key={col.id}
-                                    type="button"
-                                    title={col.label}
-                                    aria-label={col.label}
-                                    onClick={() =>
-                                      handleUpdateSlot(slot.uid, { colorId: col.id })
-                                    }
-                                    className={`inline-flex items-center gap-1.5 px-1.5 py-0.5 text-[11px] transition-colors cursor-pointer ${
-                                      active
-                                        ? 'text-[#F4F4F6] font-medium'
-                                        : 'text-[#71717A] hover:text-[#D4D4D8]'
-                                    }`}
-                                  >
-                                    <span
-                                      className={`w-3 h-3 rounded-full shrink-0 border border-[#0B0B0D] ${
-                                        active
-                                          ? 'ring-2 ring-[#FF5500]'
-                                          : 'ring-1 ring-white/25'
-                                      }`}
-                                      style={{ backgroundColor: col.colorHex || '#52525B' }}
-                                    />
-                                    <span className="max-w-[96px] truncate">{col.label}</span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Row 3b: Tint Color Picker (when in Tint mode) */}
-                      {slot.renderMode === 'tint' && (
-                        <div className="pt-2 border-t border-white/[0.06] flex items-center gap-2">
-                          <span className="text-[11px] text-[#71717A]">
-                            {lang === 'ja' ? '色:' : 'Color:'}
-                          </span>
-                          {SLOT_TINT_PRESETS.map((preset) => {
-                            const active = slot.tintColor === preset.hex;
-                            return (
-                              <button
-                                key={preset.hex}
-                                type="button"
-                                title={lang === 'ja' ? preset.nameJa : preset.nameEn}
-                                onClick={() =>
-                                  handleUpdateSlot(slot.uid, { tintColor: preset.hex })
-                                }
-                                className={`w-4 h-4 rounded-full cursor-pointer transition-transform ${
-                                  active
-                                    ? 'ring-2 ring-white scale-110'
-                                    : 'opacity-70 hover:opacity-100'
-                                }`}
-                                style={{ backgroundColor: preset.hex }}
-                              />
-                            );
-                          })}
-                        </div>
-                      )}
-                    </Reorder.Item>
-                  );
-                })}
-              </Reorder.Group>
+                {lang === 'ja' ? 'すべてクリア' : 'Clear all'}
+              </button>
             )}
           </div>
-        </section>
 
-        {/* Side-by-Side Specification Delta Table */}
-        {resolvedSlots.length > 0 && (
-          <section className="pt-4 border-t border-white/[0.08] space-y-4">
-            <div className="flex items-baseline justify-between gap-4">
-              <h2 className="text-base font-semibold text-[#F4F4F6]">
-                {lang === 'ja' ? 'スペック差分表' : 'Specification Delta Table'}
-              </h2>
-              {baselineDevice && resolvedSlots.length >= 2 && (
-                <p className="text-xs text-[#8E8E96]">
-                  {lang === 'ja'
-                    ? `括弧内は基準（${baselineDevice.displayName}）との差分`
-                    : `Deltas relative to baseline (${baselineDevice.displayName})`}
-                </p>
-              )}
-            </div>
+          {resolvedSlots.length === 0 ? (
+            <p className="text-xs text-[#71717A] leading-relaxed">
+              {lang === 'ja'
+                ? 'モデルを追加すると、ドラッグでの重なり順変更・実像／シルエット切替・不透明度・エディション／カラー選択ができます。'
+                : 'Add models to drag-reorder stacking, switch photo/tint mode, adjust opacity, and pick editions or colors.'}
+            </p>
+          ) : (
+            <div
+              data-testid="compare-layers-grid"
+              className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-7 gap-y-6"
+            >
+              {slots.map((slot, idx) => {
+                const dev = devicesById.get(slot.deviceId);
+                if (!dev) return null;
+                const editions = dev.editions ?? [];
+                const activeEdition =
+                  editions.find((ed) => ed.id === slot.editionId) ?? editions[0] ?? null;
+                const activeColors = activeEdition?.colors ?? dev.variations ?? [];
+                const hasEditions = editions.length >= 2;
+                const hasColors = activeColors.length >= 2;
+                const isDragging = draggingUid === slot.uid;
+                const isDragOver = dragOverUid === slot.uid && draggingUid !== slot.uid;
 
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-xs">
-                <thead>
-                  <tr className="border-b border-white/[0.08]">
-                    <th className="py-2.5 pr-4 font-medium text-[#71717A] w-32 sm:w-40">
-                      {lang === 'ja' ? '項目' : 'Metric'}
-                    </th>
-                    {resolvedSlots.map(({ slot, device }, idx) => (
-                      <th key={slot.uid} className="py-2.5 px-3 font-semibold text-[#F4F4F6] min-w-[140px]">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className="w-2 h-2 rounded-full shrink-0"
-                            style={{ backgroundColor: slot.tintColor }}
-                          />
-                          <span className="truncate">{device.displayName}</span>
-                        </div>
-                        {idx === 0 && (
-                          <span className="mt-0.5 block text-[10px] font-medium text-[#FF5500]">
-                            {lang === 'ja' ? '基準' : 'Baseline'}
+                return (
+                  <div
+                    key={slot.uid}
+                    data-testid={`compare-layer-${dev.id}`}
+                    draggable={sliderActiveUid !== slot.uid}
+                    onDragStart={(e) => {
+                      setDraggingUid(slot.uid);
+                      e.dataTransfer.effectAllowed = 'move';
+                      e.dataTransfer.setData('text/plain', slot.uid);
+                    }}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = 'move';
+                      if (dragOverUid !== slot.uid) {
+                        setDragOverUid(slot.uid);
+                      }
+                    }}
+                    onDragLeave={() => {
+                      if (dragOverUid === slot.uid) {
+                        setDragOverUid(null);
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const fromUid = draggingUid || e.dataTransfer.getData('text/plain');
+                      if (fromUid) {
+                        handleReorderSlot(fromUid, slot.uid);
+                      }
+                      setDraggingUid(null);
+                      setDragOverUid(null);
+                    }}
+                    onDragEnd={() => {
+                      setDraggingUid(null);
+                      setDragOverUid(null);
+                    }}
+                    className={`border-t pt-3.5 pb-1 space-y-3 select-none transition-[opacity,border-color] duration-150 ${
+                      isDragOver
+                        ? 'border-[#FF5500]'
+                        : 'border-white/[0.1]'
+                    } ${isDragging ? 'opacity-45' : 'opacity-100'}`}
+                  >
+                    {/* Row 1: Drag handle + Large Index Number + Model Name + Visibility + Remove */}
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <div
+                          className="flex items-center gap-1 pt-0.5 text-[#52525B] hover:text-[#A1A1AA] cursor-grab active:cursor-grabbing shrink-0"
+                          title={lang === 'ja' ? 'ドラッグで重なり順を変更' : 'Drag to reorder'}
+                        >
+                          <GripVertical className="w-4 h-4 shrink-0" />
+                          <span className="text-xl sm:text-2xl font-bold tabular-nums leading-none text-[#71717A] w-5 text-center">
+                            {idx + 1}
                           </span>
+                        </div>
+
+                        <div className="min-w-0">
+                          <div
+                            className="text-base sm:text-lg font-bold tracking-[-0.015em] text-[#F4F4F6] leading-snug truncate"
+                            title={dev.displayName}
+                          >
+                            {dev.displayName}
+                          </div>
+                          <div className="mt-0.5 text-xs text-[#8E8E96] tabular-nums truncate">
+                            {dev.brand}
+                            {dev.dimensionsMm
+                              ? ` · ${dev.dimensionsMm.length} × ${dev.dimensionsMm.width} × ${dev.dimensionsMm.height} mm`
+                              : ''}
+                            {typeof dev.weightGrams === 'number' && dev.weightGrams > 0
+                              ? ` · ${Math.round(dev.weightGrams)}g`
+                              : ''}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0 pt-0.5">
+                        <button
+                          type="button"
+                          aria-label={slot.visible ? 'Hide layer' : 'Show layer'}
+                          onClick={() => handleUpdateSlot(slot.uid, { visible: !slot.visible })}
+                          className="p-1 text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                        >
+                          {slot.visible ? (
+                            <Eye className="w-3.5 h-3.5" />
+                          ) : (
+                            <EyeOff className="w-3.5 h-3.5 text-[#52525B]" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={lang === 'ja' ? '削除' : 'Remove'}
+                          onClick={() => handleRemoveSlot(slot.uid)}
+                          className="p-1 text-[#71717A] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Row 2: Borderless Photo/Tint Toggle + Slim Opacity Slider */}
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="inline-flex items-center gap-3 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateSlot(slot.uid, { renderMode: 'original' })}
+                          className={`pb-0.5 text-xs transition-colors cursor-pointer border-b ${
+                            slot.renderMode === 'original'
+                              ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                              : 'border-transparent text-[#71717A] hover:text-[#D4D4D8] font-medium'
+                          }`}
+                        >
+                          {lang === 'ja' ? '実像' : 'Photo'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateSlot(slot.uid, { renderMode: 'tint' })}
+                          className={`pb-0.5 text-xs transition-colors cursor-pointer border-b ${
+                            slot.renderMode === 'tint'
+                              ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                              : 'border-transparent text-[#71717A] hover:text-[#D4D4D8] font-medium'
+                          }`}
+                        >
+                          {lang === 'ja' ? 'シルエット' : 'Tint'}
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                        <input
+                          type="range"
+                          min={15}
+                          max={100}
+                          step={5}
+                          value={Math.round(slot.opacity * 100)}
+                          aria-label={lang === 'ja' ? '不透明度' : 'Opacity'}
+                          onPointerDown={() => setSliderActiveUid(slot.uid)}
+                          onPointerUp={() => setSliderActiveUid(null)}
+                          onPointerCancel={() => setSliderActiveUid(null)}
+                          onBlur={() => setSliderActiveUid(null)}
+                          onChange={(e) =>
+                            handleUpdateSlot(slot.uid, {
+                              opacity: Number(e.target.value) / 100,
+                            })
+                          }
+                          className="w-full accent-[#FF5500] cursor-pointer h-1"
+                        />
+                        <span className="text-xs tabular-nums text-[#8E8E96] w-9 text-right shrink-0">
+                          {Math.round(slot.opacity * 100)}%
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Row 3a: Minimal Borderless Edition & Color Switcher (Original mode) */}
+                    {slot.renderMode === 'original' && (hasEditions || hasColors) && (
+                      <div className="pt-1.5 space-y-2">
+                        {hasEditions && (
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            {editions.map((ed) => {
+                              const active = (activeEdition?.id ?? '') === ed.id;
+                              return (
+                                <button
+                                  key={ed.id}
+                                  type="button"
+                                  onClick={() =>
+                                    handleUpdateSlot(slot.uid, {
+                                      editionId: ed.id,
+                                      colorId: ed.colors[0]?.id ?? null,
+                                    })
+                                  }
+                                  className={`text-xs transition-colors cursor-pointer ${
+                                    active
+                                      ? 'text-[#FF5500] font-semibold'
+                                      : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                                  }`}
+                                >
+                                  {ed.label}
+                                </button>
+                              );
+                            })}
+                          </div>
                         )}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/[0.06]">
-                  <tr>
-                    <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                      {lang === 'ja' ? '全長 (mm)' : 'Length (mm)'}
-                    </th>
-                    {resolvedSlots.map(({ slot, device }, idx) => {
-                      const val = device.dimensionsMm?.length;
-                      const delta =
-                        idx > 0 ? formatDeltaMm(val, baselineDevice?.dimensionsMm?.length) : null;
-                      return (
-                        <td key={slot.uid} className="py-2.5 px-3 tabular-nums text-[#E4E4E7]">
-                          {typeof val === 'number' ? `${val} mm` : '—'}
-                          {delta && (
-                            <span className="ml-1.5 text-[11px] text-[#8E8E96]">({delta})</span>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                  <tr>
-                    <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                      {lang === 'ja' ? '横幅 (mm)' : 'Width (mm)'}
-                    </th>
-                    {resolvedSlots.map(({ slot, device }, idx) => {
-                      const val = device.dimensionsMm?.width;
-                      const delta =
-                        idx > 0 ? formatDeltaMm(val, baselineDevice?.dimensionsMm?.width) : null;
-                      return (
-                        <td key={slot.uid} className="py-2.5 px-3 tabular-nums text-[#E4E4E7]">
-                          {typeof val === 'number' ? `${val} mm` : '—'}
-                          {delta && (
-                            <span className="ml-1.5 text-[11px] text-[#8E8E96]">({delta})</span>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                  <tr>
-                    <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                      {lang === 'ja' ? '高さ (mm)' : 'Height (mm)'}
-                    </th>
-                    {resolvedSlots.map(({ slot, device }, idx) => {
-                      const val = device.dimensionsMm?.height;
-                      const delta =
-                        idx > 0 ? formatDeltaMm(val, baselineDevice?.dimensionsMm?.height) : null;
-                      return (
-                        <td key={slot.uid} className="py-2.5 px-3 tabular-nums text-[#E4E4E7]">
-                          {typeof val === 'number' ? `${val} mm` : '—'}
-                          {delta && (
-                            <span className="ml-1.5 text-[11px] text-[#8E8E96]">({delta})</span>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                  <tr>
-                    <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                      {lang === 'ja' ? '重量' : 'Weight'}
-                    </th>
-                    {resolvedSlots.map(({ slot, device }, idx) => {
-                      const val = device.weightGrams;
-                      const delta =
-                        idx > 0 ? formatDeltaG(val, baselineDevice?.weightGrams) : null;
-                      return (
-                        <td key={slot.uid} className="py-2.5 px-3 tabular-nums text-[#E4E4E7]">
-                          {typeof val === 'number' ? `${Math.round(val)}g` : '—'}
-                          {delta && (
-                            <span className="ml-1.5 text-[11px] text-[#8E8E96]">({delta})</span>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                  <tr>
-                    <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                      {lang === 'ja' ? '形状・サイズ' : 'Shape & Size'}
-                    </th>
-                    {resolvedSlots.map(({ slot, device }) => (
-                      <td key={slot.uid} className="py-2.5 px-3 text-[#E4E4E7]">
-                        {formatShapeSize(device.shape, device.sizeClass, lang, device.dimensionsMm) ?? '—'}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                      {lang === 'ja' ? '最大ポーリング (無線/有線)' : 'Polling (Wireless/Wired)'}
-                    </th>
-                    {resolvedSlots.map(({ slot, device }) => (
-                      <td key={slot.uid} className="py-2.5 px-3 tabular-nums text-[#E4E4E7]">
-                        {formatHzCompact(device.maxPollingHzWireless)} /{' '}
-                        {formatHzCompact(device.maxPollingHzWired)}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                      {lang === 'ja' ? 'センサー' : 'Sensor'}
-                    </th>
-                    {resolvedSlots.map(({ slot, device }) => (
-                      <td key={slot.uid} className="py-2.5 px-3 text-[#E4E4E7]">
-                        {device.sensor ?? '—'}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                      {lang === 'ja' ? 'メインスイッチ' : 'Main Switch'}
-                    </th>
-                    {resolvedSlots.map(({ slot, device }) => (
-                      <td key={slot.uid} className="py-2.5 px-3 text-[#E4E4E7]">
-                        {device.mainSwitch ?? '—'}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <th className="py-2.5 pr-4 font-medium text-[#8E8E96]">
-                      {lang === 'ja' ? '接続方式' : 'Connectivity'}
-                    </th>
-                    {resolvedSlots.map(({ slot, device }) => {
-                      const modes = extractConnectivityModes(device);
-                      const labels = modes.map((m) =>
-                        m === 'wireless'
-                          ? '2.4GHz'
-                          : m === 'bluetooth'
-                            ? 'Bluetooth'
-                            : lang === 'ja'
-                              ? 'USB有線'
-                              : 'Wired'
-                      );
-                      return (
-                        <td key={slot.uid} className="py-2.5 px-3 text-[#A1A1AA]">
-                          {labels.length > 0 ? labels.join(' / ') : '—'}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                </tbody>
-              </table>
+
+                        {hasColors && (
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                            {activeColors.map((col) => {
+                              const active =
+                                (slot.colorId ?? activeColors[0]?.id) === col.id;
+                              return (
+                                <button
+                                  key={col.id}
+                                  type="button"
+                                  title={col.label}
+                                  aria-label={col.label}
+                                  onClick={() =>
+                                    handleUpdateSlot(slot.uid, { colorId: col.id })
+                                  }
+                                  className={`inline-flex items-center gap-1.5 text-xs transition-colors cursor-pointer ${
+                                    active
+                                      ? 'text-[#F4F4F6] font-medium'
+                                      : 'text-[#71717A] hover:text-[#D4D4D8]'
+                                  }`}
+                                >
+                                  <span
+                                    className={`w-2.5 h-2.5 rounded-full shrink-0 border border-[#0B0B0D] ${
+                                      active
+                                        ? 'ring-2 ring-[#FF5500]'
+                                        : 'ring-1 ring-white/25'
+                                    }`}
+                                    style={{ backgroundColor: col.colorHex || '#52525B' }}
+                                  />
+                                  <span className="max-w-[110px] truncate">{col.label}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Row 3b: Minimal Tint Color Picker (Tint mode) */}
+                    {slot.renderMode === 'tint' && (
+                      <div className="pt-1.5 flex items-center gap-2.5">
+                        <span className="text-xs text-[#71717A]">
+                          {lang === 'ja' ? '色:' : 'Color:'}
+                        </span>
+                        {SLOT_TINT_PRESETS.map((preset) => {
+                          const active = slot.tintColor === preset.hex;
+                          return (
+                            <button
+                              key={preset.hex}
+                              type="button"
+                              title={lang === 'ja' ? preset.nameJa : preset.nameEn}
+                              onClick={() =>
+                                handleUpdateSlot(slot.uid, { tintColor: preset.hex })
+                              }
+                              className={`w-3.5 h-3.5 rounded-full cursor-pointer transition-transform ${
+                                active
+                                  ? 'ring-2 ring-white scale-110'
+                                  : 'opacity-70 hover:opacity-100'
+                              }`}
+                              style={{ backgroundColor: preset.hex }}
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          </section>
-        )}
+          )}
+        </section>
       </main>
 
       {/* Quiet Web Footer */}

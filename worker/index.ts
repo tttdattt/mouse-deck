@@ -751,15 +751,15 @@ async function rewriteHtmlOgp(
     const snapshot = await fetchSupportedDevicesSnapshot(env, ctx);
     const total = snapshot?.summary.total ?? 0;
     title = isJa
-      ? '実寸サイズ比較 — MOUSE DECK'
-      : 'Real-Size Shape Compare — MOUSE DECK';
+      ? 'マウス比較 — MOUSE DECK'
+      : 'Mouse Compare — MOUSE DECK';
     description = isJa
       ? total > 0
-        ? `全${total}機種から最大6台のゲーミングマウスを重ね合わせて、全長・幅・高さ・くびれを実寸（較正対応）で比較できます。`
-        : '最大6台のゲーミングマウスを重ね合わせて、全長・幅・高さ・くびれを実寸（較正対応）で比較できます。'
+        ? `全${total}機種から最大6台のゲーミングマウスを並べて、実寸サイズ・形状・スペックを比較できます。`
+        : '最大6台のゲーミングマウスを並べて、実寸サイズ・形状・スペックを比較できます。'
       : total > 0
-        ? `Overlay and compare up to 6 gaming mice out of ${total} models at calibrated real-world scale.`
-        : 'Overlay and compare up to 6 gaming mice at calibrated real-world scale.';
+        ? `Compare up to 6 gaming mice out of ${total} models — true-scale size, shape, and full hardware specs.`
+        : 'Compare up to 6 gaming mice — true-scale size, shape, and full hardware specs.';
   } else if (brandMatch) {
     const slug = toBrandSlugWorker(brandMatch[1]);
     const snapshot = await fetchSupportedDevicesSnapshot(env, ctx);

@@ -3680,7 +3680,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
         initialVariationId={selectedSpecsModal?.initialVariationId}
         shareUrl={
           !isAppMode && selectedSpecsModal && typeof window !== 'undefined'
-            ? `${window.location.origin}/${lang === 'ja' ? 'jp' : 'en'}/devices?model=${encodeURIComponent(
+            ? `${window.location.origin}/${lang === 'ja' ? 'jp' : 'en'}/compare?models=${encodeURIComponent(
                 selectedSpecsModal.device.id
               )}`
             : null
