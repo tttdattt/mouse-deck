@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "g-wolves-lycan-8k",
+  "brand": "G-Wolves",
+  "displayName": "LYCAN 8K Wireless Gaming Mouse",
+  "shortDisplayName": "LYCAN 8K",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/g-wolves-lycan-8k-black.webp",
+  "vendorId": "0x33E4",
+  "sensor": "PixArt PAW3955",
+  "mcu": "Nordic nRF54L15 + CompX CX364T",
+  "maxIps": 750,
+  "maxAccelG": 60,
+  "mainSwitch": "Huano Transparent Orange (SPDT)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 28.8,
+  "weightLabel": "28.8g",
+  "dimensionsMm": {
+    "length": 119,
+    "width": 63,
+    "height": 37
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium-Large",
+  "humpPosition": "center",
+  "shellMaterial": "Lightweight Polymer",
+  "coating": "Matte",
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K",
+  "cable": "Paracord USB",
+  "releaseYear": 2026,
+  "wirelessOnly": false,
+  "hotSwapBattery": false,
+  "batteryCapacityMah": 200,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 0,
+  "communityMaxHours1000Hz": 0,
+  "maxHoursAt100Pct": 0,
+  "hoursByHz": {},
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 100,
+  "maxDpi": 40000,
+  "dpiStep": 50,
+  "maxDpiStages": 7,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "0.9mm",
+    "1.2mm",
+    "1.4mm",
+    "1.6mm"
+  ],
+  "supportsPreciseLod": true,
+  "preciseLodOptions": [
+    "0.7mm",
+    "0.9mm",
+    "1.2mm",
+    "1.4mm",
+    "1.6mm"
+  ],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 30,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "30s",
+    "1min",
+    "2min",
+    "5min",
+    "10min"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 1,
+  "profileCount": 1,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "Stage 1+2 Primary Source (mouse.xyz env-models.json, shop.g-wolves.com, official Windows drivers)",
+  "notes": null,
+  "supportLevel": "full_hid",
+  "protocol": "compx",
+  "usbPids": {
+    "wired": [
+      "0x4718",
+      "0x4719"
+    ],
+    "wireless": [
+      "0x3854"
+    ]
+  },
+  "usbProductNameHints": [
+    "LYCAN 8K",
+    "LYCAN 8K Wireless Gaming Mouse"
+  ]
+}

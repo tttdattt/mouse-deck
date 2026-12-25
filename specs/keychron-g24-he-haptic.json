@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "keychron-g24-he-haptic",
+  "brand": "Keychron",
+  "displayName": "Keychron G24 HE Haptic 8K Wireless Mouse",
+  "shortDisplayName": "Keychron G24 HE Haptic",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/keychron-g24-he-haptic-white.webp",
+  "vendorId": "0x3434",
+  "supportLevel": "full_hid",
+  "protocol": "keychron",
+  "usbPids": {
+    "wired": [
+      "0xD07D"
+    ],
+    "wireless": [
+      "0xD05B",
+      "0xD028"
+    ]
+  },
+  "usbProductNameHints": [
+    "Keychron G24 HE Haptic",
+    "Keychron G24 HE Haptic 8K Wireless Mouse"
+  ],
+  "sensor": "PixArt PAW3955",
+  "mcu": "Nordic nRF54LM20A",
+  "maxIps": 750,
+  "maxAccelG": 60,
+  "mainSwitch": "Magnetic + Linear Haptic Motor (100M+)",
+  "sideSwitch": null,
+  "encoder": "24-step Optical Encoder",
+  "weightGrams": 62,
+  "weightLabel": "62g",
+  "dimensionsMm": {
+    "length": 126.0,
+    "width": 63.0,
+    "height": 38.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Large",
+  "shellMaterial": "ABS Plastic",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "8K Receiver",
+  "cable": "USB-C Cable",
+  "releaseYear": 2026,
+  "editions": {
+    "1": "Black",
+    "2": "White",
+    "3": "Purple"
+  },
+  "batteryCapacityMah": 350,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 70,
+  "communityMaxHours1000Hz": 70,
+  "maxHoursAt100Pct": 77.0,
+  "hoursByHz": {
+    "125": 84.0,
+    "500": 73.5,
+    "1000": 70,
+    "2000": 42.0,
+    "4000": 24.5,
+    "8000": 17.5
+  },
+  "typicalFullChargeMinutes": 120,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 40000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "0.8mm",
+    "0.9mm",
+    "1mm",
+    "1.1mm",
+    "1.2mm",
+    "1.3mm",
+    "1.4mm",
+    "1.5mm",
+    "1.6mm",
+    "1.7mm"
+  ],
+  "supportsPreciseLod": true,
+  "preciseLodOptions": [
+    "0.7mm",
+    "0.8mm",
+    "0.9mm",
+    "1mm",
+    "1.1mm",
+    "1.2mm",
+    "1.3mm",
+    "1.4mm",
+    "1.5mm",
+    "1.6mm",
+    "1.7mm"
+  ],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 20,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [
+    "DPILoop"
+  ],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "ShortCut",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (Keychron Official / Launcher v3.json)",
+  "notes": "Keychron G24 HE Haptic 8K Wireless Mouse (keychron_8k)."
+}

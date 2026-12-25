@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "rawm-er21",
+  "brand": "RAWM",
+  "displayName": "RAWM ER21",
+  "shortDisplayName": "ER21",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/rawm-er21-black.webp",
+  "vendorId": "0x1915",
+  "usbPids": {
+    "wired": [
+      "0x233F"
+    ],
+    "wireless": [
+      "0x232A",
+      "0x232B",
+      "0x2335",
+      "0x2336",
+      "0x233B",
+      "0x233C",
+      "0x2346",
+      "0x234B"
+    ]
+  },
+  "protocol": "rawm_hub2",
+  "supportLevel": "full_hid",
+  "sensor": "PixArt PAW3395",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": null,
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": null,
+  "weightLabel": null,
+  "dimensionsMm": {
+    "length": 123.66,
+    "width": 66.85,
+    "height": 42.49
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Medium-Large",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Matte Coating",
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "RAWM ER21",
+    "ER21"
+  ],
+  "includedDongle": "8K Dongle",
+  "cable": "Braided USB-C to USB-A",
+  "releaseYear": 2025,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": null,
+  "communityMaxHours1000Hz": null,
+  "maxHoursAt100Pct": null,
+  "hoursByHz": {},
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 8,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 1,
+  "debounceMaxMs": 10,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "10s",
+    "1min",
+    "5min",
+    "10min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (RAWM Official rawmtech.com / rawmshop.com)",
+  "notes": "RAWM ER21 (0x1915, protocol=rawm_hub2)."
+}

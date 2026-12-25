@@ -89,6 +89,10 @@ const ALLOWED_PROTOCOLS = new Set([
   'pwnage',
   'mchose',
   'asus_rog',
+  'darmoshark',
+  'gwolves',
+  'keychron',
+  'rawm_hub2',
   'driverless',
 ]);
 const ALLOWED_SHAPES = new Set([
@@ -116,6 +120,10 @@ const KNOWN_CROSS_PROTOCOL_VID_PIDS = new Set([
   '0x3710:0x5403',
   '0xa8a4:0x2255',
   '0xa8a5:0x2255',
+  '0x258a:0x0027',
+  '0x04d9:0xa09f',
+  '0x33e4:0x3854',
+  '0x33e4:0x3850',
 ]);
 const vidPidProtocols = new Map();
 let fullHidCount = 0;
@@ -130,7 +138,7 @@ for (const file of specFiles) {
   const len = sp?.dimensionsMm?.length;
   const wid = sp?.dimensionsMm?.width;
   const hgt = sp?.dimensionsMm?.height;
-  if (typeof len !== 'number' || len < 70 || len > 160) {
+  if (typeof len !== 'number' || len < 55 || len > 160) {
     errors.push(`[dimensionsMm] ${file}: missing or out-of-range dimensionsMm.length (${len})`);
   }
   if (typeof wid !== 'number' || wid < 35 || wid > 110) {

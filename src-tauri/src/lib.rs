@@ -16,10 +16,11 @@ pub mod tray_ui;
 pub mod updater;
 
 pub use protocols::{
-    ajazz_protocol, compx_protocol, egg_protocol, finalmouse_protocol, hid_protocol,
-    hitscan_protocol, inzone_protocol, logitech_protocol, ninjutso_protocol, pulsar_protocol,
-    razer_protocol, royuan_protocol, scyrox_protocol, steelseries_protocol, waizowl_protocol,
-    wallhack_protocol, x11_protocol,
+    ajazz_protocol, compx_protocol, darmoshark_protocol, egg_protocol, finalmouse_protocol,
+    gwolves_protocol, hid_protocol, hitscan_protocol, inzone_protocol, keychron_protocol,
+    logitech_protocol, ninjutso_protocol, pulsar_protocol, rawm_protocol, razer_protocol,
+    royuan_protocol, scyrox_protocol, steelseries_protocol, waizowl_protocol, wallhack_protocol,
+    x11_protocol,
 };
 
 use std::thread;

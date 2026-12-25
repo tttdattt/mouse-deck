@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "darmoshark-m3s-max",
+  "brand": "Darmoshark",
+  "displayName": "Darmoshark M3S Max",
+  "shortDisplayName": "M3S Max",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/darmoshark-m3s-max.webp",
+  "vendorId": "0x1915",
+  "sensor": "PixArt PAW3950",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "TTC / Huano Micro Switch",
+  "sideSwitch": "Micro Switch",
+  "encoder": "TTC Gold",
+  "weightGrams": 52,
+  "weightLabel": "52g",
+  "dimensionsMm": {
+    "length": 122.7,
+    "width": 62.5,
+    "height": 37.8
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Matte Coating",
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.0",
+  "bluetoothDeviceNames": [
+    "Darmoshark M3S Max",
+    "BT5.0 Mouse"
+  ],
+  "includedDongle": "8K Dongle",
+  "cable": "Braided USB-C to USB-A",
+  "releaseYear": 2024,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 84,
+  "communityMaxHours1000Hz": 84,
+  "maxHoursAt100Pct": 84,
+  "hoursByHz": {
+    "125": 97,
+    "250": 92,
+    "500": 88,
+    "1000": 84,
+    "2000": 46,
+    "4000": 25,
+    "8000": 13
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 30000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 30,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "cycle",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (darmoshark.cc WebHID)",
+  "notes": "Darmoshark M3S Max (nordic_moji_0x1915, VID 0x1915, Wired [0x0740], Wireless [0x0723, 0x0725, 0x0734]).",
+  "supportLevel": "full_hid",
+  "protocol": "darmoshark",
+  "usbPids": {
+    "wired": [
+      "0x0740"
+    ],
+    "wireless": [
+      "0x0723",
+      "0x0725",
+      "0x0734"
+    ]
+  },
+  "usbProductNameHints": [
+    "Darmoshark M3S Max",
+    "M3S Max"
+  ]
+}

@@ -331,6 +331,10 @@ fn is_direct_spec_protocol(proto: &str) -> bool {
             | "pwnage"
             | "mchose"
             | "asus_rog"
+            | "darmoshark"
+            | "gwolves"
+            | "keychron"
+            | "rawm_hub2"
             | "driverless"
     )
 }
@@ -441,6 +445,38 @@ pub fn detect_connected_vid_pid(
                             fallback.get_or_insert((vid, pid));
                         }
                     }
+                }
+            } else if spec.protocol == "darmoshark" {
+                if let Some(dinfo) =
+                    crate::protocols::darmoshark_protocol::DarmosharkHidClient::detect_devices(&api)
+                        .into_iter()
+                        .find(|d| d.device_kind == kind)
+                {
+                    let is_wired = dinfo.connection_mode == ConnectionMode::Wired;
+                    if is_wired == prefer_wired {
+                        return (Some(dinfo.vid), Some(dinfo.pid));
+                    }
+                    fallback.get_or_insert((dinfo.vid, dinfo.pid));
+                }
+            } else if spec.protocol == "keychron" {
+                if let Some((kvid, kpid, _)) =
+                    crate::protocols::keychron_protocol::probe_connected_keychron_devices(&api)
+                        .into_iter()
+                        .find(|(_, _, dk)| dk == kind)
+                {
+                    let is_wired = !crate::protocols::keychron_protocol::is_keychron_shared_receiver(kvid, kpid);
+                    if is_wired == prefer_wired {
+                        return (Some(kvid), Some(kpid));
+                    }
+                    fallback.get_or_insert((kvid, kpid));
+                }
+            } else if spec.protocol == "rawm_hub2" {
+                if let Ok(client) = crate::rawm_protocol::RawmHidClient::open_for_kind(
+                    &api,
+                    kind,
+                    Some(connection_mode),
+                ) {
+                    return (Some(client.info.vid), Some(client.info.pid));
                 }
             } else if spec.vendor_id_u16() == Some(vid) {
                 let is_wired = spec.wired_pids_u16().contains(&pid);
@@ -1850,6 +1886,100 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
                     (false, if spec.is_wired_only() { 0 } else { 80 }, false)
                 }
             }
+            "rawm_hub2" => {
+                if let Ok(client) = crate::rawm_protocol::RawmHidClient::connect_for_kind(k, Some(mode)) {
+                    if let Ok(id) = client.query_identity() {
+                        for (i, &dpi) in id.dpi_levels.iter().enumerate() {
+                            if let Some(st) = p1.stages.get_mut(i) {
+                                if dpi >= 50 {
+                                    st.x = dpi;
+                                    st.y = dpi;
+                                }
+                            }
+                        }
+                        if id.polling_hz > 0 {
+                            if mode == ConnectionMode::Wired {
+                                p1.performance.polling_rate_wired = id.polling_hz;
+                            } else {
+                                p1.performance.polling_rate_wireless = id.polling_hz;
+                            }
+                        }
+                        p1.performance.motion_sync = id.motion_sync;
+                        p1.performance.angle_snap = id.angle_snap;
+                        p1.performance.ripple_control = id.ripple_control;
+                        p1.performance.angle_tune_deg = id.angle_tune;
+                        if spec.is_wired_only() {
+                            (false, 0, true)
+                        } else {
+                            (id.is_charging, id.battery_percent, true)
+                        }
+                    } else {
+                        (false, if spec.is_wired_only() { 0 } else { 80 }, true)
+                    }
+                } else {
+                    (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                }
+            }
+            "darmoshark" => {
+                if let Ok(api) = hidapi::HidApi::new() {
+                    if let Some(info) =
+                        crate::protocols::darmoshark_protocol::DarmosharkHidClient::detect_devices(&api)
+                            .into_iter()
+                            .find(|d| d.device_kind == k)
+                    {
+                        if let Ok(client) =
+                            crate::protocols::darmoshark_protocol::DarmosharkHidClient::open(&api, info)
+                        {
+                            if let Ok(st) = client.get_status() {
+                                if let Some(hz) = st.polling_hz {
+                                    if mode == ConnectionMode::Wired {
+                                        p1.performance.polling_rate_wired = hz;
+                                    } else {
+                                        p1.performance.polling_rate_wireless = hz;
+                                    }
+                                }
+                                if spec.is_wired_only() {
+                                    (false, 0, true)
+                                } else {
+                                    (st.is_charging, st.battery_percent.unwrap_or(80), true)
+                                }
+                            } else {
+                                (false, if spec.is_wired_only() { 0 } else { 80 }, true)
+                            }
+                        } else {
+                            (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                        }
+                    } else {
+                        (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                    }
+                } else {
+                    (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                }
+            }
+            "gwolves" => {
+                if let Ok(api) = hidapi::HidApi::new() {
+                    if crate::protocols::gwolves_protocol::GwolvesHidClient::open_for_device(&api, k)
+                        .is_ok()
+                    {
+                        (false, if spec.is_wired_only() { 0 } else { 80 }, true)
+                    } else {
+                        (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                    }
+                } else {
+                    (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                }
+            }
+            "keychron" => {
+                if let Ok(api) = hidapi::HidApi::new() {
+                    let found =
+                        crate::protocols::keychron_protocol::probe_connected_keychron_devices(&api)
+                            .into_iter()
+                            .any(|(_, _, dk)| dk == k);
+                    (false, if spec.is_wired_only() { 0 } else { 80 }, found)
+                } else {
+                    (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                }
+            }
             "endgame_gear" => {
                 if let Ok(client) = crate::egg_protocol::EggHidClient::open_for_device_kind(k, Some(mode)) {
                     if let Some(dpi) = client.get_dpi() {
@@ -2368,6 +2498,33 @@ pub async fn get_telemetry(
                             crate::protocols::asus_rog_protocol::AsusRogHidConnection::probe_battery_for_kind(k)
                                 .map(|(c, p, _, _)| (c, p, true))
                                 .unwrap_or((false, 80, false))
+                        }
+                    }
+                    "rawm_hub2" => {
+                        if spec.is_wired_only() {
+                            (false, 0, true)
+                        } else {
+                            crate::rawm_protocol::RawmHidClient::probe_battery_for_kind(k)
+                                .map(|(c, p, _, _)| (c, p, true))
+                                .unwrap_or((false, 80, false))
+                        }
+                    }
+                    "darmoshark" => {
+                        if spec.is_wired_only() {
+                            (false, 0, true)
+                        } else if let Ok(api) = hidapi::HidApi::new() {
+                            crate::protocols::darmoshark_protocol::DarmosharkHidClient::detect_devices(&api)
+                                .into_iter()
+                                .find(|d| d.device_kind == k)
+                                .and_then(|info| {
+                                    crate::protocols::darmoshark_protocol::DarmosharkHidClient::open(&api, info)
+                                        .ok()
+                                })
+                                .and_then(|c| c.get_status().ok())
+                                .and_then(|st| st.battery_percent.map(|p| (st.is_charging, p, true)))
+                                .unwrap_or((false, 80, false))
+                        } else {
+                            (false, 80, false)
                         }
                     }
                     _ => (false, 0, false),
@@ -2910,6 +3067,25 @@ pub async fn sync_profile_to_device(
                     firmware_version: None,
                 };
                 let _ = client.write_settings(&snap);
+            }
+            "rawm_hub2" => {
+                let client = crate::rawm_protocol::RawmHidClient::connect_for_kind(device_kind, None)?;
+                let _ = client.set_sleep_seconds(sleep_secs.clamp(30, 3600) as u16);
+            }
+            "darmoshark" => {
+                if let Ok(api) = hidapi::HidApi::new() {
+                    if let Some(info) =
+                        crate::protocols::darmoshark_protocol::DarmosharkHidClient::detect_devices(&api)
+                            .into_iter()
+                            .find(|d| d.device_kind == device_kind)
+                    {
+                        if let Ok(client) =
+                            crate::protocols::darmoshark_protocol::DarmosharkHidClient::open(&api, info)
+                        {
+                            let _ = client.set_polling_rate(hz);
+                        }
+                    }
+                }
             }
             _ => {}
         }

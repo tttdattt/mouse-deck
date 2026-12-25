@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "lemokey-g2",
+  "brand": "Lemokey",
+  "displayName": "Lemokey G2 Wireless Mouse",
+  "shortDisplayName": "Lemokey G2",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/lemokey-g2-black.webp",
+  "vendorId": "0x362D",
+  "supportLevel": "full_hid",
+  "protocol": "keychron",
+  "usbPids": {
+    "wired": [
+      "0xD034",
+      "0xD035"
+    ],
+    "wireless": [
+      "0xD028",
+      "0xD030"
+    ]
+  },
+  "usbProductNameHints": [
+    "Lemokey G2",
+    "Lemokey G2 Wireless Mouse"
+  ],
+  "sensor": "PixArt PAW3950 / PAW3395",
+  "mcu": null,
+  "maxIps": null,
+  "maxAccelG": null,
+  "mainSwitch": "Huano Micro Switch (80M)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 52,
+  "weightLabel": "52g",
+  "dimensionsMm": {
+    "length": 118.0,
+    "width": 62.6,
+    "height": 38.2
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "Lemokey G2"
+  ],
+  "includedDongle": "8K Receiver",
+  "cable": "USB-C Cable",
+  "releaseYear": 2024,
+  "editions": {
+    "1": "Black",
+    "2": "White"
+  },
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 60,
+  "communityMaxHours1000Hz": 60,
+  "maxHoursAt100Pct": 66.0,
+  "hoursByHz": {
+    "125": 72.0,
+    "500": 63.0,
+    "1000": 60,
+    "2000": 36.0,
+    "4000": 21.0,
+    "8000": 15.0
+  },
+  "typicalFullChargeMinutes": 120,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 30000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 20,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [
+    "DPILoop"
+  ],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "ShortCut",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (Keychron Official / Launcher v3.json)",
+  "notes": "Lemokey G2 Wireless Mouse (keychron_8k)."
+}

@@ -172,6 +172,18 @@ pub fn enumerate_connected_spec_usb_devices() -> Vec<ConnectedDevicePresence> {
         {
             continue;
         }
+        // Keychron/Lemokey shared receivers & excluded keyboards/bootloaders are probed below.
+        if crate::protocols::keychron_protocol::is_keychron_shared_receiver(vid, pid)
+            || crate::protocols::keychron_protocol::is_excluded_keyboard_or_bootloader(vid, pid)
+        {
+            continue;
+        }
+        // RAWM HUB 2.0 excluded PIDs
+        if vid == crate::protocols::rawm_protocol::RAWM_HUB2_VID
+            && crate::protocols::rawm_protocol::is_excluded_rawm_pid(pid)
+        {
+            continue;
+        }
         let pname = d.product_string();
         let Some((kind, is_wired)) =
             crate::mouse_specs::find_spec_for_usb_device(vid, pid, pname)
@@ -212,6 +224,53 @@ pub fn enumerate_connected_spec_usb_devices() -> Vec<ConnectedDevicePresence> {
             entry.pid = rog.pid;
         } else {
             entry.dongle_connected = true;
+        }
+    }
+    // Dynamic Keychron / Lemokey wired & 2-stage shared receiver probing
+    for (kvid, kpid, kkind) in crate::protocols::keychron_protocol::probe_connected_keychron_devices(&api) {
+        if let Some(&static_kind) = crate::mouse_specs::ALL_SUPPORTED_DEVICE_KINDS
+            .iter()
+            .find(|&&s| s == kkind)
+        {
+            let is_dongle = crate::protocols::keychron_protocol::is_keychron_shared_receiver(kvid, kpid);
+            let entry = by_kind.entry(static_kind).or_insert(ConnectedDevicePresence {
+                device_kind: static_kind,
+                dongle_connected: false,
+                wired_connected: false,
+                bluetooth_connected: false,
+                vid: kvid,
+                pid: kpid,
+            });
+            if is_dongle {
+                entry.dongle_connected = true;
+            } else {
+                entry.wired_connected = true;
+                entry.vid = kvid;
+                entry.pid = kpid;
+            }
+        }
+    }
+    // Dynamic Darmoshark HID enumeration (Telink / Nordic MOJI / dms_v2 / Realtek / XVI / SinoWealth / Holtek)
+    for dinfo in crate::protocols::darmoshark_protocol::DarmosharkHidClient::detect_devices(&api) {
+        if let Some(&static_kind) = crate::mouse_specs::ALL_SUPPORTED_DEVICE_KINDS
+            .iter()
+            .find(|&&s| s == dinfo.device_kind)
+        {
+            let entry = by_kind.entry(static_kind).or_insert(ConnectedDevicePresence {
+                device_kind: static_kind,
+                dongle_connected: false,
+                wired_connected: false,
+                bluetooth_connected: false,
+                vid: dinfo.vid,
+                pid: dinfo.pid,
+            });
+            if dinfo.connection_mode == ConnectionMode::Wired {
+                entry.wired_connected = true;
+                entry.vid = dinfo.vid;
+                entry.pid = dinfo.pid;
+            } else {
+                entry.dongle_connected = true;
+            }
         }
     }
     let mut list: Vec<ConnectedDevicePresence> = by_kind.into_values().collect();
@@ -810,6 +869,20 @@ pub fn probe_background_battery(device_kind: &str) -> Option<(bool, u8, Connecti
             crate::protocols::asus_rog_protocol::AsusRogHidConnection::probe_battery_for_kind(
                 device_kind,
             )
+        }
+        "rawm_hub2" => {
+            crate::rawm_protocol::RawmHidClient::probe_battery_for_kind(device_kind)
+        }
+        "darmoshark" => {
+            let api = hidapi::HidApi::new().ok()?;
+            let info = crate::protocols::darmoshark_protocol::DarmosharkHidClient::detect_devices(&api)
+                .into_iter()
+                .find(|d| d.device_kind == device_kind)?;
+            let mode = info.connection_mode;
+            let client = crate::protocols::darmoshark_protocol::DarmosharkHidClient::open(&api, info).ok()?;
+            let st = client.get_status().ok()?;
+            let pct = st.battery_percent?;
+            Some((st.is_charging, pct, mode, None))
         }
         "ajazz" => crate::ajazz_protocol::AjazzHidClient::connect_for_kind(device_kind, None)
             .ok()

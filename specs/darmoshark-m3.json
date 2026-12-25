@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "darmoshark-m3",
+  "brand": "Darmoshark",
+  "displayName": "Darmoshark M3",
+  "shortDisplayName": "M3",
+  "wirelessReceiverLabel": "1K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/darmoshark-m3.webp",
+  "vendorId": "0x248A",
+  "sensor": "PixArt PAW3395",
+  "mcu": "Telink TLSR8273",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "TTC / Huano Micro Switch",
+  "sideSwitch": "Micro Switch",
+  "encoder": "TTC Gold",
+  "weightGrams": 58,
+  "weightLabel": "58g",
+  "dimensionsMm": {
+    "length": 129.5,
+    "width": 66.2,
+    "height": 39.6
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Large",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Matte Coating",
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.0",
+  "bluetoothDeviceNames": [
+    "Darmoshark M3",
+    "BT5.0 Mouse"
+  ],
+  "includedDongle": "1K Dongle",
+  "cable": "Braided USB-C to USB-A",
+  "releaseYear": 2023,
+  "batteryCapacityMah": 500,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 83,
+  "communityMaxHours1000Hz": 83,
+  "maxHoursAt100Pct": 83,
+  "hoursByHz": {
+    "125": 95,
+    "250": 91,
+    "500": 87,
+    "1000": 83,
+    "2000": 46,
+    "4000": 25,
+    "8000": 13
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": true,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 30,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "cycle",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (darmoshark.cc WebHID + SwarlexBattery + HaloBattery)",
+  "notes": "Darmoshark M3 (telink_0x248a, VID 0x248A, Wired [0xFF12], Wireless [0xFF30]).",
+  "supportLevel": "full_hid",
+  "protocol": "darmoshark",
+  "usbPids": {
+    "wired": [
+      "0xFF12"
+    ],
+    "wireless": [
+      "0xFF30"
+    ]
+  },
+  "usbProductNameHints": [
+    "Darmoshark M3",
+    "M3"
+  ]
+}

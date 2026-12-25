@@ -50,6 +50,11 @@ BRANDS = [
     ('pwnage', 'pwnage.svg'),
     ('mchose', 'mchose.webp'),
     ('asusrog', 'asus-rog.svg'),
+    ('darmoshark', 'darmoshark.webp'),
+    ('gwolves', 'g-wolves.webp'),
+    ('keychron', 'keychron.svg'),
+    ('lemokey', 'lemokey.svg'),
+    ('rawm', 'rawm.webp'),
 ]
 
 

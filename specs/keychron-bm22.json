@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "keychron-bm22",
+  "brand": "Keychron",
+  "displayName": "Keychron BM22 Wireless Mouse",
+  "shortDisplayName": "Keychron BM22",
+  "wirelessReceiverLabel": "1K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/keychron-bm22-white.webp",
+  "vendorId": "0x3434",
+  "supportLevel": "full_hid",
+  "protocol": "keychron",
+  "usbPids": {
+    "wired": [
+      "0xD058"
+    ],
+    "wireless": [
+      "0xD030",
+      "0xD031"
+    ]
+  },
+  "usbProductNameHints": [
+    "Keychron BM22",
+    "Keychron BM22 Wireless Mouse"
+  ],
+  "sensor": "PixArt PAW3212",
+  "mcu": null,
+  "maxIps": null,
+  "maxAccelG": null,
+  "mainSwitch": "Huano Micro Switch",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 76,
+  "weightLabel": "76g",
+  "dimensionsMm": {
+    "length": 111.0,
+    "width": 62.0,
+    "height": 39.0
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Mini",
+  "shellMaterial": "ABS Plastic",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.2",
+  "bluetoothDeviceNames": [
+    "Keychron BM22"
+  ],
+  "includedDongle": "2.4GHz Receiver",
+  "cable": "USB-C Cable",
+  "releaseYear": 2025,
+  "editions": {
+    "1": "Black"
+  },
+  "batteryCapacityMah": 450,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 70,
+  "communityMaxHours1000Hz": 70,
+  "maxHoursAt100Pct": 77.0,
+  "hoursByHz": {
+    "125": 84.0,
+    "500": 73.5,
+    "1000": 70
+  },
+  "typicalFullChargeMinutes": 120,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000
+  ],
+  "minDpi": 100,
+  "maxDpi": 2400,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": false,
+  "lodOptions": [],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 20,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": false,
+  "supportsMotionSync": false,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [
+    "DPILoop"
+  ],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "ShortCut",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (Keychron Official / Launcher v3.json)",
+  "notes": "Keychron BM22 Wireless Mouse (keychron_1k)."
+}

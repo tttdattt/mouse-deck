@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "g-wolves-hsk-plus-4k",
+  "brand": "G-Wolves",
+  "displayName": "HSK Plus 4K Wireless Gaming Mouse",
+  "shortDisplayName": "HSK Plus 4K",
+  "wirelessReceiverLabel": "4K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/g-wolves-hsk-plus-4k-limited-edition-color.webp",
+  "vendorId": "0x33E4",
+  "sensor": "PixArt PAW3395",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": null,
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 41,
+  "weightLabel": "41g",
+  "dimensionsMm": {
+    "length": 89,
+    "width": 58,
+    "height": 38
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Mini",
+  "humpPosition": "center",
+  "shellMaterial": "Lightweight Polymer",
+  "coating": "Matte",
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "4K",
+  "cable": "Paracord USB",
+  "releaseYear": 2023,
+  "wirelessOnly": false,
+  "hotSwapBattery": false,
+  "batteryCapacityMah": null,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 0,
+  "communityMaxHours1000Hz": 0,
+  "maxHoursAt100Pct": 0,
+  "hoursByHz": {},
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 4000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 100,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 7,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 30,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "30s",
+    "1min",
+    "2min",
+    "5min",
+    "10min"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 1,
+  "profileCount": 1,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "Stage 1+2 Primary Source (mouse.xyz env-models.json, shop.g-wolves.com, official Windows drivers)",
+  "notes": null,
+  "supportLevel": "full_hid",
+  "protocol": "gwolves",
+  "usbPids": {
+    "wired": [
+      "0x5908"
+    ],
+    "wireless": [
+      "0x5907",
+      "0x5917"
+    ]
+  },
+  "usbProductNameHints": [
+    "HSK Plus 4K",
+    "HSK Plus 4K Wireless Gaming Mouse"
+  ]
+}

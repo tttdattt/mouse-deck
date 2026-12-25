@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "darmoshark-gn1",
+  "brand": "Darmoshark",
+  "displayName": "Darmoshark GN1",
+  "shortDisplayName": "GN1",
+  "wirelessReceiverLabel": "1K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/darmoshark-gn1.webp",
+  "vendorId": "0x258A",
+  "sensor": "PixArt PAW3335",
+  "mcu": "SinoWealth",
+  "maxIps": 400,
+  "maxAccelG": 40,
+  "mainSwitch": "TTC / Huano Micro Switch",
+  "sideSwitch": "Micro Switch",
+  "encoder": "TTC Gold",
+  "weightGrams": 79,
+  "weightLabel": "79g",
+  "dimensionsMm": {
+    "length": 128.7,
+    "width": 66.4,
+    "height": 39.7
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Large",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Matte Coating",
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g"
+  ],
+  "supportsBluetooth": false,
+  "bluetoothVersion": null,
+  "bluetoothDeviceNames": [],
+  "includedDongle": "1K Dongle",
+  "cable": "Braided USB-C to USB-A",
+  "releaseYear": null,
+  "batteryCapacityMah": null,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": null,
+  "communityMaxHours1000Hz": null,
+  "maxHoursAt100Pct": null,
+  "hoursByHz": {
+    "125": 0,
+    "250": 0,
+    "500": 0,
+    "1000": 0,
+    "2000": 0,
+    "4000": 0,
+    "8000": 0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 16000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 20,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "cycle",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (Stage 2 unpacked GN1.zip + darmoshark.cn)",
+  "notes": "Darmoshark GN1 (sinowealth_0x258a, VID 0x258A, Wired [0x002E], Wireless [0x002F]).",
+  "supportLevel": "full_hid",
+  "protocol": "darmoshark",
+  "usbPids": {
+    "wired": [
+      "0x002E"
+    ],
+    "wireless": [
+      "0x002F"
+    ]
+  },
+  "usbProductNameHints": [
+    "Darmoshark GN1",
+    "GN1"
+  ]
+}

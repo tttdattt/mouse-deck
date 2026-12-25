@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "darmoshark-m3s-pro",
+  "brand": "Darmoshark",
+  "displayName": "Darmoshark M3S Pro",
+  "shortDisplayName": "M3S Pro",
+  "wirelessReceiverLabel": "4K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/darmoshark-m3s-pro.webp",
+  "vendorId": "0x1915",
+  "sensor": "PixArt PAW3395",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "TTC / Huano Micro Switch",
+  "sideSwitch": "Micro Switch",
+  "encoder": "TTC Gold",
+  "weightGrams": 54,
+  "weightLabel": "54g",
+  "dimensionsMm": {
+    "length": 122.7,
+    "width": 62.5,
+    "height": 37.8
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Matte Coating",
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.0",
+  "bluetoothDeviceNames": [
+    "Darmoshark M3S Pro",
+    "BT5.0 Mouse"
+  ],
+  "includedDongle": "4K Dongle",
+  "cable": "Braided USB-C to USB-A",
+  "releaseYear": 2024,
+  "batteryCapacityMah": 500,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 140,
+  "communityMaxHours1000Hz": 140,
+  "maxHoursAt100Pct": 140,
+  "hoursByHz": {
+    "125": 161,
+    "250": 154,
+    "500": 147,
+    "1000": 140,
+    "2000": 77,
+    "4000": 42,
+    "8000": 22
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 4000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 30,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "cycle",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (darmoshark.cc WebHID)",
+  "notes": "Darmoshark M3S Pro (nordic_moji_0x1915, VID 0x1915, Wired [0x0722], Wireless [0x0723, 0x0725, 0x0734]).",
+  "supportLevel": "full_hid",
+  "protocol": "darmoshark",
+  "usbPids": {
+    "wired": [
+      "0x0722"
+    ],
+    "wireless": [
+      "0x0723",
+      "0x0725",
+      "0x0734"
+    ]
+  },
+  "usbProductNameHints": [
+    "Darmoshark M3S Pro",
+    "M3S Pro"
+  ]
+}

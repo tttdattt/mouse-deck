@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "keychron-bm27",
+  "brand": "Keychron",
+  "displayName": "Keychron BM27 Wireless Ergonomic Mouse",
+  "shortDisplayName": "Keychron BM27",
+  "wirelessReceiverLabel": "1K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/keychron-bm27-space-gray.webp",
+  "vendorId": "0x3434",
+  "supportLevel": "full_hid",
+  "protocol": "keychron",
+  "usbPids": {
+    "wired": [
+      "0xD070"
+    ],
+    "wireless": [
+      "0xD030",
+      "0xD031"
+    ]
+  },
+  "usbProductNameHints": [
+    "Keychron BM27",
+    "Keychron BM27 Wireless Ergonomic Mouse"
+  ],
+  "sensor": "PixArt PAW3212",
+  "mcu": null,
+  "maxIps": 30,
+  "maxAccelG": null,
+  "mainSwitch": "Kailh Silent Micro Switch (10M)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 99,
+  "weightLabel": "99g",
+  "dimensionsMm": {
+    "length": 111.16,
+    "width": 83.91,
+    "height": 66.57
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.2",
+  "bluetoothDeviceNames": [
+    "Keychron BM27"
+  ],
+  "includedDongle": "2.4GHz Receiver",
+  "cable": "USB-C Cable",
+  "releaseYear": 2025,
+  "editions": {
+    "1": "Space Gray"
+  },
+  "batteryCapacityMah": 500,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 100,
+  "communityMaxHours1000Hz": 100,
+  "maxHoursAt100Pct": 110.0,
+  "hoursByHz": {
+    "125": 120.0,
+    "500": 105.0,
+    "1000": 100
+  },
+  "typicalFullChargeMinutes": 120,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000
+  ],
+  "minDpi": 100,
+  "maxDpi": 2400,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": false,
+  "lodOptions": [],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 20,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": false,
+  "supportsMotionSync": false,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [
+    "DPILoop"
+  ],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "ShortCut",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (Keychron Official / Launcher v3.json)",
+  "notes": "Keychron BM27 Wireless Ergonomic Mouse (keychron_1k)."
+}

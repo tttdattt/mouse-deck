@@ -113,6 +113,18 @@ pub fn collect_compx_candidates(preferred: Option<ConnectionMode>) -> Vec<(u16, 
             target.push((vid, pid, is_w));
         }
     }
+    // G-Wolves CompX / JM03 shared dongles & wired PIDs
+    for &(vid, pid, is_w) in &[
+        (0x33E4, 0x3854, false), // G-Wolves Receiver RS 8K dongle
+        (0x33E4, 0x3850, false), // G-Wolves nRF52840 CompX dongle
+        (0x33E4, 0x001A, false), // G-Wolves JM03 3370 dongle
+        (0x33E4, 0x00AA, true),  // G-Wolves JM03 3370 wired
+    ] {
+        let target = if is_w { &mut wired } else { &mut wireless };
+        if !target.contains(&(vid, pid, is_w)) {
+            target.push((vid, pid, is_w));
+        }
+    }
     match preferred {
         Some(ConnectionMode::Wired) => wired,
         Some(ConnectionMode::Wireless24G) => wireless,
@@ -136,6 +148,15 @@ pub fn resolve_compx_device_kind(
         && matches!(pid, PWNAGE_SYMM3_WIRED_PID | PWNAGE_SYMM3_WIRELESS_PID)
     {
         return "pwnage-ultra-custom-pro-symm-3";
+    }
+    if vid == crate::protocols::gwolves_protocol::GWOLVES_VID {
+        if let Some((_, mid)) = cid_mid {
+            if let Some(kind) =
+                crate::protocols::gwolves_protocol::resolve_gwolves_compx_kind(vid, pid, mid)
+            {
+                return kind;
+            }
+        }
     }
     if let Some((cid, mid)) = cid_mid {
         if let Some(kind) = crate::mouse_specs::find_spec_for_compx_cid_mid(vid, cid, mid) {

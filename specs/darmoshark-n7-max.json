@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "darmoshark-n7-max",
+  "brand": "Darmoshark",
+  "displayName": "Darmoshark N7 Max",
+  "shortDisplayName": "N7 Max",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/darmoshark-n7-max.webp",
+  "vendorId": "0x1915",
+  "sensor": "PixArt PAW3950",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "TTC / Huano Micro Switch",
+  "sideSwitch": "Micro Switch",
+  "encoder": "TTC Gold",
+  "weightGrams": 49,
+  "weightLabel": "49g",
+  "dimensionsMm": {
+    "length": 122,
+    "width": 65,
+    "height": 42
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Matte Coating",
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.0",
+  "bluetoothDeviceNames": [
+    "Darmoshark N7 MAX",
+    "Darmoshark N7 Max",
+    "BT5.0 Mouse"
+  ],
+  "includedDongle": "8K Dongle",
+  "cable": "Braided USB-C to USB-A",
+  "releaseYear": 2025,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 84,
+  "communityMaxHours1000Hz": 84,
+  "maxHoursAt100Pct": 84,
+  "hoursByHz": {
+    "125": 97,
+    "250": 92,
+    "500": 88,
+    "1000": 84,
+    "2000": 46,
+    "4000": 25,
+    "8000": 13
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 30000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 30,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "cycle",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (darmoshark.cc WebHID)",
+  "notes": "Darmoshark N7 Max (nordic_moji_0x1915, VID 0x1915, Wired [0x0745], Wireless [0x0725, 0x0734]).",
+  "supportLevel": "full_hid",
+  "protocol": "darmoshark",
+  "usbPids": {
+    "wired": [
+      "0x0745"
+    ],
+    "wireless": [
+      "0x0725",
+      "0x0734"
+    ]
+  },
+  "usbProductNameHints": [
+    "Darmoshark N7 Max",
+    "N7 Max"
+  ]
+}

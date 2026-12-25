@@ -649,6 +649,11 @@ const KNOWN_OG_BRAND_SLUGS = new Set([
   'pwnage',
   'mchose',
   'asusrog',
+  'darmoshark',
+  'gwolves',
+  'keychron',
+  'lemokey',
+  'rawm',
 ]);
 
 const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
@@ -678,6 +683,11 @@ const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
   pwnage: 'Pwnage',
   mchose: 'MCHOSE',
   asusrog: 'ASUS ROG',
+  darmoshark: 'Darmoshark',
+  gwolves: 'G-Wolves',
+  keychron: 'Keychron',
+  lemokey: 'Lemokey',
+  rawm: 'RAWM',
 };
 
 function toBrandSlugWorker(brand: string | null | undefined): string {

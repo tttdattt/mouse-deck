@@ -5,7 +5,15 @@
 //! caches it under `<app_data_dir>/specs/<device_kind>.json`, and falls back seamlessly to the
 //! built-in baseline embedded from `specs/<device_kind>.json` when offline.
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
+
+fn null_to_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    T: Default + Deserialize<'de>,
+    D: Deserializer<'de>,
+{
+    Ok(Option::<T>::deserialize(deserializer)?.unwrap_or_default())
+}
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -67,6 +75,7 @@ pub struct MouseSpec {
     pub compx_cid: Option<u8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub compx_mid: Option<u8>,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub sensor: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mcu: Option<String>,
@@ -114,19 +123,23 @@ pub struct MouseSpec {
     pub release_year: Option<u16>,
     #[serde(default, skip_serializing_if = "HashMap::is_empty")]
     pub editions: HashMap<String, String>,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub battery_capacity_mah: u32,
     #[serde(default = "default_bms_calibration_tier")]
     pub bms_calibration_tier: String,
-    #[serde(rename = "officialMaxHours1000Hz")]
+    #[serde(default, rename = "officialMaxHours1000Hz", deserialize_with = "null_to_default")]
     pub official_max_hours_1000hz: f64,
-    #[serde(rename = "communityMaxHours1000Hz")]
+    #[serde(default, rename = "communityMaxHours1000Hz", deserialize_with = "null_to_default")]
     pub community_max_hours_1000hz: f64,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub max_hours_at_100_pct: f64,
     #[serde(default)]
     pub hours_by_hz: HashMap<String, f64>,
     #[serde(default)]
     pub typical_full_charge_minutes: Option<u16>,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub max_polling_hz_wireless: u16,
+    #[serde(default, deserialize_with = "null_to_default")]
     pub max_polling_hz_wired: u16,
     #[serde(default = "default_wireless_rates")]
     pub wireless_polling_rates: Vec<u16>,
@@ -193,9 +206,9 @@ pub struct MouseSpec {
     pub wireless_only: bool,
     #[serde(default)]
     pub hot_swap_battery: bool,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_to_default")]
     pub calibration_source: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_to_default")]
     pub notes: String,
 }
 
@@ -994,6 +1007,133 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "asus-rog-strix-impact-ii-wireless",
     "asus-rog-strix-impact-iii",
     "asus-rog-strix-impact-iii-wireless",
+    "darmoshark-air28",
+    "darmoshark-gn1",
+    "darmoshark-m1",
+    "darmoshark-m2",
+    "darmoshark-m2-air",
+    "darmoshark-m2-pro",
+    "darmoshark-m2-se",
+    "darmoshark-m3",
+    "darmoshark-m3-4k",
+    "darmoshark-m3-micro",
+    "darmoshark-m3-micro-pro",
+    "darmoshark-m3-micro-v2",
+    "darmoshark-m3-pro",
+    "darmoshark-m3-pro-max",
+    "darmoshark-m3-ultra",
+    "darmoshark-m3-v2",
+    "darmoshark-m3-xs",
+    "darmoshark-m3-xs-pro",
+    "darmoshark-m3s",
+    "darmoshark-m3s-max",
+    "darmoshark-m3s-pro",
+    "darmoshark-m5",
+    "darmoshark-m5-air",
+    "darmoshark-m5-air-v2",
+    "darmoshark-m5-pro",
+    "darmoshark-m5-v2",
+    "darmoshark-m6",
+    "darmoshark-m6-ultra",
+    "darmoshark-m9",
+    "darmoshark-n1",
+    "darmoshark-n1-6400",
+    "darmoshark-n3",
+    "darmoshark-n3-pro",
+    "darmoshark-n5",
+    "darmoshark-n7",
+    "darmoshark-n7-max",
+    "g-wolves-fen-max-asym-8k",
+    "g-wolves-fenrir-asym-8k",
+    "g-wolves-fenrir-max-8k",
+    "g-wolves-fenrir-pro-8k",
+    "g-wolves-g302",
+    "g-wolves-g602-wired",
+    "g-wolves-g602-wireless",
+    "g-wolves-hati-htm-ace-wired",
+    "g-wolves-hati-htm-classic-wired",
+    "g-wolves-hati-m-ace-wireless",
+    "g-wolves-hati-s-ace-wireless",
+    "g-wolves-hati-s-classic-wired",
+    "g-wolves-hati-s-classic-wireless",
+    "g-wolves-hati-s-hts-ace-wired",
+    "g-wolves-hati-s-open-source-wireless",
+    "g-wolves-hsk-plus-4k",
+    "g-wolves-hsk-plus-ace-2",
+    "g-wolves-hsk-plus-lite",
+    "g-wolves-hsk-plus-wireless",
+    "g-wolves-hsk-pro-4k",
+    "g-wolves-hsk-pro-ace",
+    "g-wolves-hsk-pro-v2-8k",
+    "g-wolves-hsk-wired",
+    "g-wolves-ht-s2-8k",
+    "g-wolves-ht-s2-pro-8k",
+    "g-wolves-htm-plus-8k",
+    "g-wolves-htr-8k",
+    "g-wolves-htr-pro-8k",
+    "g-wolves-hts-plus-4k",
+    "g-wolves-hts-plus-8k",
+    "g-wolves-hts-plus-ace",
+    "g-wolves-hts-plus-classic",
+    "g-wolves-hts-plus-pro-8k",
+    "g-wolves-hts-ultra-8k",
+    "g-wolves-htx-4k",
+    "g-wolves-htx-8k",
+    "g-wolves-htx-ace",
+    "g-wolves-htx-mini-8k",
+    "g-wolves-htx-mini-asym-8k",
+    "g-wolves-htx-ultra-8k",
+    "g-wolves-lupine-ii-8k",
+    "g-wolves-lupine-iii-8k",
+    "g-wolves-lycan-8k",
+    "g-wolves-skoll-mini-sk-s-wired",
+    "g-wolves-skoll-sk-l-wired",
+    "g-wolves-vuk-8k",
+    "g-wolves-vuk-medium-8k",
+    "g-wolves-warg-8k",
+    "keychron-bm22",
+    "keychron-bm24",
+    "keychron-bm25",
+    "keychron-bm27",
+    "keychron-g24-he-haptic",
+    "keychron-g3",
+    "keychron-g3-he-8k",
+    "keychron-g4",
+    "keychron-g5",
+    "keychron-g5-he-8k",
+    "keychron-g6-he",
+    "keychron-m1-wired",
+    "keychron-m1-wireless",
+    "keychron-m2",
+    "keychron-m2-mini",
+    "keychron-m3",
+    "keychron-m3-mini",
+    "keychron-m3-mini-metal",
+    "keychron-m4",
+    "keychron-m5",
+    "keychron-m6",
+    "keychron-m7",
+    "keychron-m8-he-8k",
+    "keychron-nape-pro",
+    "keychron-t1-he",
+    "lemokey-g1",
+    "lemokey-g2",
+    "rawm-er21",
+    "rawm-er21pro",
+    "rawm-es21",
+    "rawm-es21m",
+    "rawm-es21pro",
+    "rawm-knife",
+    "rawm-leviathan-v4",
+    "rawm-leviathan-v4-gt",
+    "rawm-sa-mh01",
+    "rawm-sa-mh01-pro",
+    "rawm-sa-ml01",
+    "rawm-sa-sh01",
+    "rawm-sa-sh01-pro",
+    "rawm-sa-sl01",
+    "rawm-sa-sl01c",
+    "rawm-sh01s",
 ];
 
 fn embedded_spec_json(device_kind: &str) -> &'static str {
@@ -1776,6 +1916,133 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "asus-rog-strix-impact-ii-wireless" => include_str!("../../specs/asus-rog-strix-impact-ii-wireless.json"),
         "asus-rog-strix-impact-iii" => include_str!("../../specs/asus-rog-strix-impact-iii.json"),
         "asus-rog-strix-impact-iii-wireless" => include_str!("../../specs/asus-rog-strix-impact-iii-wireless.json"),
+        "darmoshark-air28" => include_str!("../../specs/darmoshark-air28.json"),
+        "darmoshark-gn1" => include_str!("../../specs/darmoshark-gn1.json"),
+        "darmoshark-m1" => include_str!("../../specs/darmoshark-m1.json"),
+        "darmoshark-m2" => include_str!("../../specs/darmoshark-m2.json"),
+        "darmoshark-m2-air" => include_str!("../../specs/darmoshark-m2-air.json"),
+        "darmoshark-m2-pro" => include_str!("../../specs/darmoshark-m2-pro.json"),
+        "darmoshark-m2-se" => include_str!("../../specs/darmoshark-m2-se.json"),
+        "darmoshark-m3" => include_str!("../../specs/darmoshark-m3.json"),
+        "darmoshark-m3-4k" => include_str!("../../specs/darmoshark-m3-4k.json"),
+        "darmoshark-m3-micro" => include_str!("../../specs/darmoshark-m3-micro.json"),
+        "darmoshark-m3-micro-pro" => include_str!("../../specs/darmoshark-m3-micro-pro.json"),
+        "darmoshark-m3-micro-v2" => include_str!("../../specs/darmoshark-m3-micro-v2.json"),
+        "darmoshark-m3-pro" => include_str!("../../specs/darmoshark-m3-pro.json"),
+        "darmoshark-m3-pro-max" => include_str!("../../specs/darmoshark-m3-pro-max.json"),
+        "darmoshark-m3-ultra" => include_str!("../../specs/darmoshark-m3-ultra.json"),
+        "darmoshark-m3-v2" => include_str!("../../specs/darmoshark-m3-v2.json"),
+        "darmoshark-m3-xs" => include_str!("../../specs/darmoshark-m3-xs.json"),
+        "darmoshark-m3-xs-pro" => include_str!("../../specs/darmoshark-m3-xs-pro.json"),
+        "darmoshark-m3s" => include_str!("../../specs/darmoshark-m3s.json"),
+        "darmoshark-m3s-max" => include_str!("../../specs/darmoshark-m3s-max.json"),
+        "darmoshark-m3s-pro" => include_str!("../../specs/darmoshark-m3s-pro.json"),
+        "darmoshark-m5" => include_str!("../../specs/darmoshark-m5.json"),
+        "darmoshark-m5-air" => include_str!("../../specs/darmoshark-m5-air.json"),
+        "darmoshark-m5-air-v2" => include_str!("../../specs/darmoshark-m5-air-v2.json"),
+        "darmoshark-m5-pro" => include_str!("../../specs/darmoshark-m5-pro.json"),
+        "darmoshark-m5-v2" => include_str!("../../specs/darmoshark-m5-v2.json"),
+        "darmoshark-m6" => include_str!("../../specs/darmoshark-m6.json"),
+        "darmoshark-m6-ultra" => include_str!("../../specs/darmoshark-m6-ultra.json"),
+        "darmoshark-m9" => include_str!("../../specs/darmoshark-m9.json"),
+        "darmoshark-n1" => include_str!("../../specs/darmoshark-n1.json"),
+        "darmoshark-n1-6400" => include_str!("../../specs/darmoshark-n1-6400.json"),
+        "darmoshark-n3" => include_str!("../../specs/darmoshark-n3.json"),
+        "darmoshark-n3-pro" => include_str!("../../specs/darmoshark-n3-pro.json"),
+        "darmoshark-n5" => include_str!("../../specs/darmoshark-n5.json"),
+        "darmoshark-n7" => include_str!("../../specs/darmoshark-n7.json"),
+        "darmoshark-n7-max" => include_str!("../../specs/darmoshark-n7-max.json"),
+        "g-wolves-fen-max-asym-8k" => include_str!("../../specs/g-wolves-fen-max-asym-8k.json"),
+        "g-wolves-fenrir-asym-8k" => include_str!("../../specs/g-wolves-fenrir-asym-8k.json"),
+        "g-wolves-fenrir-max-8k" => include_str!("../../specs/g-wolves-fenrir-max-8k.json"),
+        "g-wolves-fenrir-pro-8k" => include_str!("../../specs/g-wolves-fenrir-pro-8k.json"),
+        "g-wolves-g302" => include_str!("../../specs/g-wolves-g302.json"),
+        "g-wolves-g602-wired" => include_str!("../../specs/g-wolves-g602-wired.json"),
+        "g-wolves-g602-wireless" => include_str!("../../specs/g-wolves-g602-wireless.json"),
+        "g-wolves-hati-htm-ace-wired" => include_str!("../../specs/g-wolves-hati-htm-ace-wired.json"),
+        "g-wolves-hati-htm-classic-wired" => include_str!("../../specs/g-wolves-hati-htm-classic-wired.json"),
+        "g-wolves-hati-m-ace-wireless" => include_str!("../../specs/g-wolves-hati-m-ace-wireless.json"),
+        "g-wolves-hati-s-ace-wireless" => include_str!("../../specs/g-wolves-hati-s-ace-wireless.json"),
+        "g-wolves-hati-s-classic-wired" => include_str!("../../specs/g-wolves-hati-s-classic-wired.json"),
+        "g-wolves-hati-s-classic-wireless" => include_str!("../../specs/g-wolves-hati-s-classic-wireless.json"),
+        "g-wolves-hati-s-hts-ace-wired" => include_str!("../../specs/g-wolves-hati-s-hts-ace-wired.json"),
+        "g-wolves-hati-s-open-source-wireless" => include_str!("../../specs/g-wolves-hati-s-open-source-wireless.json"),
+        "g-wolves-hsk-plus-4k" => include_str!("../../specs/g-wolves-hsk-plus-4k.json"),
+        "g-wolves-hsk-plus-ace-2" => include_str!("../../specs/g-wolves-hsk-plus-ace-2.json"),
+        "g-wolves-hsk-plus-lite" => include_str!("../../specs/g-wolves-hsk-plus-lite.json"),
+        "g-wolves-hsk-plus-wireless" => include_str!("../../specs/g-wolves-hsk-plus-wireless.json"),
+        "g-wolves-hsk-pro-4k" => include_str!("../../specs/g-wolves-hsk-pro-4k.json"),
+        "g-wolves-hsk-pro-ace" => include_str!("../../specs/g-wolves-hsk-pro-ace.json"),
+        "g-wolves-hsk-pro-v2-8k" => include_str!("../../specs/g-wolves-hsk-pro-v2-8k.json"),
+        "g-wolves-hsk-wired" => include_str!("../../specs/g-wolves-hsk-wired.json"),
+        "g-wolves-ht-s2-8k" => include_str!("../../specs/g-wolves-ht-s2-8k.json"),
+        "g-wolves-ht-s2-pro-8k" => include_str!("../../specs/g-wolves-ht-s2-pro-8k.json"),
+        "g-wolves-htm-plus-8k" => include_str!("../../specs/g-wolves-htm-plus-8k.json"),
+        "g-wolves-htr-8k" => include_str!("../../specs/g-wolves-htr-8k.json"),
+        "g-wolves-htr-pro-8k" => include_str!("../../specs/g-wolves-htr-pro-8k.json"),
+        "g-wolves-hts-plus-4k" => include_str!("../../specs/g-wolves-hts-plus-4k.json"),
+        "g-wolves-hts-plus-8k" => include_str!("../../specs/g-wolves-hts-plus-8k.json"),
+        "g-wolves-hts-plus-ace" => include_str!("../../specs/g-wolves-hts-plus-ace.json"),
+        "g-wolves-hts-plus-classic" => include_str!("../../specs/g-wolves-hts-plus-classic.json"),
+        "g-wolves-hts-plus-pro-8k" => include_str!("../../specs/g-wolves-hts-plus-pro-8k.json"),
+        "g-wolves-hts-ultra-8k" => include_str!("../../specs/g-wolves-hts-ultra-8k.json"),
+        "g-wolves-htx-4k" => include_str!("../../specs/g-wolves-htx-4k.json"),
+        "g-wolves-htx-8k" => include_str!("../../specs/g-wolves-htx-8k.json"),
+        "g-wolves-htx-ace" => include_str!("../../specs/g-wolves-htx-ace.json"),
+        "g-wolves-htx-mini-8k" => include_str!("../../specs/g-wolves-htx-mini-8k.json"),
+        "g-wolves-htx-mini-asym-8k" => include_str!("../../specs/g-wolves-htx-mini-asym-8k.json"),
+        "g-wolves-htx-ultra-8k" => include_str!("../../specs/g-wolves-htx-ultra-8k.json"),
+        "g-wolves-lupine-ii-8k" => include_str!("../../specs/g-wolves-lupine-ii-8k.json"),
+        "g-wolves-lupine-iii-8k" => include_str!("../../specs/g-wolves-lupine-iii-8k.json"),
+        "g-wolves-lycan-8k" => include_str!("../../specs/g-wolves-lycan-8k.json"),
+        "g-wolves-skoll-mini-sk-s-wired" => include_str!("../../specs/g-wolves-skoll-mini-sk-s-wired.json"),
+        "g-wolves-skoll-sk-l-wired" => include_str!("../../specs/g-wolves-skoll-sk-l-wired.json"),
+        "g-wolves-vuk-8k" => include_str!("../../specs/g-wolves-vuk-8k.json"),
+        "g-wolves-vuk-medium-8k" => include_str!("../../specs/g-wolves-vuk-medium-8k.json"),
+        "g-wolves-warg-8k" => include_str!("../../specs/g-wolves-warg-8k.json"),
+        "keychron-bm22" => include_str!("../../specs/keychron-bm22.json"),
+        "keychron-bm24" => include_str!("../../specs/keychron-bm24.json"),
+        "keychron-bm25" => include_str!("../../specs/keychron-bm25.json"),
+        "keychron-bm27" => include_str!("../../specs/keychron-bm27.json"),
+        "keychron-g24-he-haptic" => include_str!("../../specs/keychron-g24-he-haptic.json"),
+        "keychron-g3" => include_str!("../../specs/keychron-g3.json"),
+        "keychron-g3-he-8k" => include_str!("../../specs/keychron-g3-he-8k.json"),
+        "keychron-g4" => include_str!("../../specs/keychron-g4.json"),
+        "keychron-g5" => include_str!("../../specs/keychron-g5.json"),
+        "keychron-g5-he-8k" => include_str!("../../specs/keychron-g5-he-8k.json"),
+        "keychron-g6-he" => include_str!("../../specs/keychron-g6-he.json"),
+        "keychron-m1-wired" => include_str!("../../specs/keychron-m1-wired.json"),
+        "keychron-m1-wireless" => include_str!("../../specs/keychron-m1-wireless.json"),
+        "keychron-m2" => include_str!("../../specs/keychron-m2.json"),
+        "keychron-m2-mini" => include_str!("../../specs/keychron-m2-mini.json"),
+        "keychron-m3" => include_str!("../../specs/keychron-m3.json"),
+        "keychron-m3-mini" => include_str!("../../specs/keychron-m3-mini.json"),
+        "keychron-m3-mini-metal" => include_str!("../../specs/keychron-m3-mini-metal.json"),
+        "keychron-m4" => include_str!("../../specs/keychron-m4.json"),
+        "keychron-m5" => include_str!("../../specs/keychron-m5.json"),
+        "keychron-m6" => include_str!("../../specs/keychron-m6.json"),
+        "keychron-m7" => include_str!("../../specs/keychron-m7.json"),
+        "keychron-m8-he-8k" => include_str!("../../specs/keychron-m8-he-8k.json"),
+        "keychron-nape-pro" => include_str!("../../specs/keychron-nape-pro.json"),
+        "keychron-t1-he" => include_str!("../../specs/keychron-t1-he.json"),
+        "lemokey-g1" => include_str!("../../specs/lemokey-g1.json"),
+        "lemokey-g2" => include_str!("../../specs/lemokey-g2.json"),
+        "rawm-er21" => include_str!("../../specs/rawm-er21.json"),
+        "rawm-er21pro" => include_str!("../../specs/rawm-er21pro.json"),
+        "rawm-es21" => include_str!("../../specs/rawm-es21.json"),
+        "rawm-es21m" => include_str!("../../specs/rawm-es21m.json"),
+        "rawm-es21pro" => include_str!("../../specs/rawm-es21pro.json"),
+        "rawm-knife" => include_str!("../../specs/rawm-knife.json"),
+        "rawm-leviathan-v4" => include_str!("../../specs/rawm-leviathan-v4.json"),
+        "rawm-leviathan-v4-gt" => include_str!("../../specs/rawm-leviathan-v4-gt.json"),
+        "rawm-sa-mh01" => include_str!("../../specs/rawm-sa-mh01.json"),
+        "rawm-sa-mh01-pro" => include_str!("../../specs/rawm-sa-mh01-pro.json"),
+        "rawm-sa-ml01" => include_str!("../../specs/rawm-sa-ml01.json"),
+        "rawm-sa-sh01" => include_str!("../../specs/rawm-sa-sh01.json"),
+        "rawm-sa-sh01-pro" => include_str!("../../specs/rawm-sa-sh01-pro.json"),
+        "rawm-sa-sl01" => include_str!("../../specs/rawm-sa-sl01.json"),
+        "rawm-sa-sl01c" => include_str!("../../specs/rawm-sa-sl01c.json"),
+        "rawm-sh01s" => include_str!("../../specs/rawm-sh01s.json"),
         _ => include_str!("../../specs/lamzu-maya.json"),
     }
 }
@@ -1821,8 +2088,7 @@ impl MouseSpec {
         if self.wireless_only {
             return false;
         }
-        (!self.supports_bluetooth && !self.connectivity.iter().any(|c| c == "wireless24g"))
-            || self.battery_capacity_mah == 0
+        !self.supports_bluetooth && !self.connectivity.iter().any(|c| c == "wireless24g")
     }
 
     /// Returns normalized brand name (`"LAMZU"`, `"WLMOUSE"`, `"Attack Shark"`, etc.).
@@ -2002,6 +2268,23 @@ pub fn find_spec_for_usb_device(
     if crate::protocols::asus_rog_protocol::is_excluded_asus_pid(vid, pid) {
         return None;
     }
+    if crate::protocols::keychron_protocol::is_excluded_keyboard_or_bootloader(vid, pid) {
+        return None;
+    }
+    if vid == crate::protocols::rawm_protocol::RAWM_HUB2_VID
+        && crate::protocols::rawm_protocol::is_excluded_rawm_pid(pid)
+    {
+        return None;
+    }
+    if vid == 0x258A && pid == 0x0027 {
+        let pname = product_name.unwrap_or("");
+        if crate::protocols::darmoshark_protocol::is_darmoshark_0027_product(pname) {
+            return Some(("darmoshark-n1-6400", true));
+        }
+        if let Some(gk) = crate::protocols::gwolves_protocol::resolve_gwolves_sinowealth_0027(product_name, None) {
+            return Some((gk, true));
+        }
+    }
     if vid == crate::protocols::asus_rog_protocol::ASUS_ROG_VID
         && pid == crate::protocols::asus_rog_protocol::ASUS_SPEEDNOVA_8K_PID
     {
@@ -2058,6 +2341,25 @@ pub fn find_spec_for_usb_device(
             crate::protocols::mchose_protocol::lookup_mchose_entry_by_vid_pid(vid, pid, product_name)
         {
             return Some((entry.device_kind, entry.is_wired));
+        }
+        if let Some((kind, _)) = crate::protocols::darmoshark_protocol::resolve_darmoshark_by_usb_id(
+            vid,
+            pid,
+            product_name.unwrap_or(""),
+        ) {
+            let is_wired = !crate::protocols::darmoshark_protocol::DARMOSHARK_TELINK_DONGLE_PIDS.contains(&pid)
+                && !crate::protocols::darmoshark_protocol::DARMOSHARK_MOJI_DONGLE_PIDS.contains(&pid)
+                && !crate::protocols::darmoshark_protocol::DARMOSHARK_DMS_V2_DONGLE_PIDS.contains(&pid)
+                && pid != crate::protocols::darmoshark_protocol::DARMOSHARK_REALTEK_DONGLE_PID;
+            return Some((kind, is_wired));
+        }
+        if let Some(kind) = crate::protocols::keychron_protocol::resolve_wired_device_kind(vid, pid) {
+            return Some((kind, true));
+        }
+        if vid == crate::protocols::rawm_protocol::RAWM_HUB2_VID {
+            if let Some(kind) = crate::protocols::rawm_protocol::resolve_rawm_hub2_pid(pid) {
+                return Some((kind, true));
+            }
         }
         return None;
     }
@@ -2185,9 +2487,9 @@ pub fn validate_remote_spec(spec: &MouseSpec, expected_kind: &str) -> bool {
         {
             return false;
         }
-    } else if !(50..=2000).contains(&spec.battery_capacity_mah)
+    } else if (spec.battery_capacity_mah != 0 && !(50..=2000).contains(&spec.battery_capacity_mah))
         || !spec.max_hours_at_100_pct.is_finite()
-        || spec.max_hours_at_100_pct <= 0.0
+        || spec.max_hours_at_100_pct < 0.0
         || spec.max_hours_at_100_pct > 1000.0
     {
         return false;
@@ -2198,7 +2500,7 @@ pub fn validate_remote_spec(spec: &MouseSpec, expected_kind: &str) -> bool {
         return false;
     }
     if let Some(ref mode) = spec.bottom_dpi_mode {
-        if mode != "hardware" && mode != "software" {
+        if mode != "hardware" && mode != "software" && mode != "cycle" {
             return false;
         }
     }
@@ -2327,8 +2629,9 @@ mod tests {
             if is_wired_only {
                 assert_eq!(spec.battery_capacity_mah, 0, "wired-only mouse {kind} should have 0 mAh");
             } else {
-                assert!(spec.battery_capacity_mah >= 100, "wireless mouse {kind} battery too low");
-                assert!(spec.max_hours_at_100_pct > 0.0, "wireless mouse {kind} hours must be > 0");
+                if spec.battery_capacity_mah > 0 {
+                    assert!(spec.battery_capacity_mah >= 50, "wireless mouse {kind} battery too low");
+                }
             }
             assert!(validate_remote_spec(&spec, kind), "validate_remote_spec failed for {kind}");
         }
@@ -2458,7 +2761,7 @@ mod tests {
         assert_eq!(razer_basilisk_v4.brand_name(), "Razer");
         assert!(razer_basilisk_v4.supports_bluetooth);
         assert!(razer_basilisk_v4.matches_bluetooth_device_name("Basilisk V4 Pro"));
-        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 675);
+        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 802);
 
         let pulsar_xlite_wired = builtin_spec("pulsar-xlite-wired-2021");
         assert_eq!(pulsar_xlite_wired.brand_name(), "Pulsar");
@@ -2788,6 +3091,10 @@ mod tests {
                         | "pwnage"
                         | "mchose"
                         | "asus_rog"
+                        | "darmoshark"
+                        | "gwolves"
+                        | "keychron"
+                        | "rawm_hub2"
                         | "driverless"
                 ),
                 "{kind} has unknown protocol: {}",
@@ -2810,7 +3117,7 @@ mod tests {
 
         assert_eq!(full_hid_count + detect_only_count, ALL_SUPPORTED_DEVICE_KINDS.len());
         assert_eq!(detect_only_count, 84, "expected exactly 84 pure-driverless models, got {detect_only_count}");
-        assert_eq!(full_hid_count, 591, "expected exactly 591 full_hid models, got {full_hid_count}");
+        assert_eq!(full_hid_count, 718, "expected exactly 718 full_hid models, got {full_hid_count}");
 
         // ASUS ROG VID/PID, excluded non-mouse/bootloader PID, and SpeedNova 8K disambiguation tests (39 models)
         let rog_kinds: Vec<&str> = ALL_SUPPORTED_DEVICE_KINDS

@@ -119,6 +119,9 @@ const AURORA_PID_TABLE: &[AuroraPidEntry] = &[
     AuroraPidEntry { vid: 0x36A7, pid: 0xA863, is_wired: false, is_shared_dongle: true,  device_kind: "wlmouse-huan" },
     // WLMOUSE Shared 1K Dongle (disambiguated via GetDevicePID 0x8B)
     AuroraPidEntry { vid: 0x36A7, pid: 0xA882, is_wired: false, is_shared_dongle: true,  device_kind: "wlmouse-beast-x-pro" },
+    // RAWM Leviathan V4 GT (Aurora / DriverCore HID)
+    AuroraPidEntry { vid: 0x373E, pid: 0x0098, is_wired: true,  is_shared_dongle: false, device_kind: "rawm-leviathan-v4-gt" },
+    AuroraPidEntry { vid: 0x373E, pid: 0x0099, is_wired: false, is_shared_dongle: false, device_kind: "rawm-leviathan-v4-gt" },
 ];
 
 static LAST_RESOLVED_AURORA_KIND: OnceLock<Mutex<HashMap<(u16, u16), &'static str>>> =

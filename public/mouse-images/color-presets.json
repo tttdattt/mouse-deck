@@ -25539,5 +25539,3300 @@
         ]
       }
     ]
+  },
+  "darmoshark-m3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m3.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m3s": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m3s.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-n3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-n3.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m3s-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m3s-pro.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m3-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m3-pro.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m2.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m2-air": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m2-air.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-n5": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-n5.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m3-xs": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m3-xs.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m5": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m5.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m3-micro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m3-micro.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m3-pro-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m3-pro-max.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m3-xs-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m3-xs-pro.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m5-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m5-pro.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m3-micro-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m3-micro-pro.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m2-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m2-pro.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m3s-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m3s-max.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-n7": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-n7.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-n7-max": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-n7-max.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m5-air": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m5-air.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m5-air-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m5-air-v2.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m9": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m9.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m2-se": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m2-se.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m3-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m3-ultra.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m5-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m5-v2.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m3-micro-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m3-micro-v2.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m6": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m6.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m6-ultra": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m6-ultra.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-air28": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-air28.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m3-v2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m3-v2.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-n3-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-n3-pro.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m3-4k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m3-4k.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-gn1": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-gn1.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-n1-6400": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-n1-6400.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-m1": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-m1.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "darmoshark-n1": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "default",
+            "label": "Default",
+            "colorHex": "#d4d4d8",
+            "imageUrl": "/mouse-images/darmoshark-n1.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-warg-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-warg-8k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-warg-8k-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-warg-8k-pink.webp"
+          },
+          {
+            "id": "clearsky",
+            "label": "ClearSky",
+            "imageUrl": "/mouse-images/g-wolves-warg-8k-clearsky.webp"
+          },
+          {
+            "id": "violet",
+            "label": "Violet",
+            "imageUrl": "/mouse-images/g-wolves-warg-8k-violet.webp"
+          },
+          {
+            "id": "silver-gray",
+            "label": "Silver Gray",
+            "imageUrl": "/mouse-images/g-wolves-warg-8k-silver-gray.webp"
+          },
+          {
+            "id": "crystal",
+            "label": "Crystal",
+            "imageUrl": "/mouse-images/g-wolves-warg-8k-crystal.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hts-plus-pro-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-pro-8k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-pro-8k-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-pro-8k-pink.webp"
+          },
+          {
+            "id": "silver-gray",
+            "label": "Silver Gray",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-pro-8k-silver-gray.webp"
+          },
+          {
+            "id": "clearsky",
+            "label": "ClearSky",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-pro-8k-clearsky.webp"
+          },
+          {
+            "id": "violet",
+            "label": "Violet",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-pro-8k-violet.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hts-plus-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-pink.webp"
+          },
+          {
+            "id": "grey",
+            "label": "Grey",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-grey.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-red.webp"
+          },
+          {
+            "id": "violet",
+            "label": "Violet",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-violet.webp"
+          },
+          {
+            "id": "sapphire",
+            "label": "Sapphire",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-sapphire.webp"
+          },
+          {
+            "id": "transparent-black",
+            "label": "Transparent Black",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-transparent-black.webp"
+          },
+          {
+            "id": "silverglide",
+            "label": "SilverGlide",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-silverglide.webp"
+          },
+          {
+            "id": "bluewave",
+            "label": "BlueWave",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-bluewave.webp"
+          },
+          {
+            "id": "crystal",
+            "label": "Crystal",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-crystal.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hts-plus-4k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-4k-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-4k-pink.webp"
+          },
+          {
+            "id": "grey",
+            "label": "Grey",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-4k-grey.webp"
+          },
+          {
+            "id": "transparent-black",
+            "label": "Transparent black",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-4k-transparent-black.webp"
+          },
+          {
+            "id": "violet",
+            "label": "Violet",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-4k-violet.webp"
+          },
+          {
+            "id": "sapphire",
+            "label": "Sapphire",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-4k-sapphire.webp"
+          },
+          {
+            "id": "ruby",
+            "label": "Ruby",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-4k-ruby.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hts-plus-ace": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white-blue",
+            "label": "White-Blue",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-ace-white-blue.webp"
+          },
+          {
+            "id": "white-all",
+            "label": "White-All",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-ace-white-all.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hts-plus-classic": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-classic-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hts-ultra-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "standard-edition-black-32-9g",
+            "label": "Standard Edition-Black-32.9g",
+            "imageUrl": "/mouse-images/g-wolves-hts-ultra-8k-standard-edition-black-32-9g.webp"
+          },
+          {
+            "id": "deluxe-edition-black-green-29-5g",
+            "label": "Deluxe Edition-Black-Green-29.5g",
+            "imageUrl": "/mouse-images/g-wolves-hts-ultra-8k-deluxe-edition-black-green-29-5g.webp"
+          },
+          {
+            "id": "deluxe-edition-black-red-29-5g",
+            "label": "Deluxe Edition-Black-Red-29.5g",
+            "imageUrl": "/mouse-images/g-wolves-hts-ultra-8k-deluxe-edition-black-red-29-5g.webp"
+          },
+          {
+            "id": "deluxe-edition-white-30-5g",
+            "label": "Deluxe Edition-White-30.5g",
+            "imageUrl": "/mouse-images/g-wolves-hts-ultra-8k-deluxe-edition-white-30-5g.webp"
+          },
+          {
+            "id": "deluxe-edition-ruby-30-5g",
+            "label": "Deluxe Edition-Ruby-30.5g",
+            "imageUrl": "/mouse-images/g-wolves-hts-ultra-8k-deluxe-edition-ruby-30-5g.webp"
+          },
+          {
+            "id": "deluxe-edition-violet-30-5g",
+            "label": "Deluxe Edition-Violet-30.5g",
+            "imageUrl": "/mouse-images/g-wolves-hts-ultra-8k-deluxe-edition-violet-30-5g.webp"
+          },
+          {
+            "id": "deluxe-edition-pink-30-5g",
+            "label": "Deluxe Edition-Pink-30.5g",
+            "imageUrl": "/mouse-images/g-wolves-hts-ultra-8k-deluxe-edition-pink-30-5g.webp"
+          },
+          {
+            "id": "deluxe-edition-clearblue-30-5g",
+            "label": "Deluxe Edition-ClearBlue-30.5g",
+            "imageUrl": "/mouse-images/g-wolves-hts-ultra-8k-deluxe-edition-clearblue-30-5g.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-ht-s2-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-ht-s2-8k-white.webp"
+          },
+          {
+            "id": "green",
+            "label": "Green",
+            "imageUrl": "/mouse-images/g-wolves-ht-s2-8k-green.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "imageUrl": "/mouse-images/g-wolves-ht-s2-8k-red.webp"
+          },
+          {
+            "id": "violet",
+            "label": "violet",
+            "imageUrl": "/mouse-images/g-wolves-ht-s2-8k-violet.webp"
+          },
+          {
+            "id": "grey",
+            "label": "Grey",
+            "imageUrl": "/mouse-images/g-wolves-ht-s2-8k-grey.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-ht-s2-pro-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "magala-purple",
+            "label": "Magala Purple",
+            "imageUrl": "/mouse-images/g-wolves-ht-s2-pro-8k-magala-purple.webp"
+          },
+          {
+            "id": "all-black",
+            "label": "All Black",
+            "imageUrl": "/mouse-images/g-wolves-ht-s2-pro-8k-all-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-ht-s2-pro-8k-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-htr-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white-honeycomb",
+            "label": "White / Honeycomb",
+            "imageUrl": "/mouse-images/g-wolves-htr-8k-white-honeycomb.webp"
+          },
+          {
+            "id": "black-honeycomb",
+            "label": "Black / Honeycomb",
+            "imageUrl": "/mouse-images/g-wolves-htr-8k-black-honeycomb.webp"
+          },
+          {
+            "id": "red-honeycomb",
+            "label": "Red / Honeycomb",
+            "imageUrl": "/mouse-images/g-wolves-htr-8k-red-honeycomb.webp"
+          },
+          {
+            "id": "green-honeycomb",
+            "label": "Green / Honeycomb",
+            "imageUrl": "/mouse-images/g-wolves-htr-8k-green-honeycomb.webp"
+          },
+          {
+            "id": "white-no-honeycomb",
+            "label": "White / No-Honeycomb",
+            "imageUrl": "/mouse-images/g-wolves-htr-8k-white-no-honeycomb.webp"
+          },
+          {
+            "id": "black-no-honeycomb",
+            "label": "Black / No-Honeycomb",
+            "imageUrl": "/mouse-images/g-wolves-htr-8k-black-no-honeycomb.webp"
+          },
+          {
+            "id": "red-no-honeycomb",
+            "label": "Red / No-Honeycomb",
+            "imageUrl": "/mouse-images/g-wolves-htr-8k-red-no-honeycomb.webp"
+          },
+          {
+            "id": "green-no-honeycomb",
+            "label": "Green / No-Honeycomb",
+            "imageUrl": "/mouse-images/g-wolves-htr-8k-green-no-honeycomb.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-htr-pro-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "strawberry",
+            "label": "Strawberry",
+            "imageUrl": "/mouse-images/g-wolves-htr-pro-8k-strawberry.webp"
+          },
+          {
+            "id": "blackberry",
+            "label": "Blackberry",
+            "imageUrl": "/mouse-images/g-wolves-htr-pro-8k-blackberry.webp"
+          },
+          {
+            "id": "daikon",
+            "label": "Daikon",
+            "imageUrl": "/mouse-images/g-wolves-htr-pro-8k-daikon.webp"
+          },
+          {
+            "id": "quartz",
+            "label": "Quartz",
+            "imageUrl": "/mouse-images/g-wolves-htr-pro-8k-quartz.webp"
+          },
+          {
+            "id": "skyblue",
+            "label": "SkyBlue",
+            "imageUrl": "/mouse-images/g-wolves-htr-pro-8k-skyblue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-htx-ace": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-no-honeycomb-39g",
+            "label": "Black-No-Honeycomb(~39g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-ace-black-no-honeycomb-39g.webp"
+          },
+          {
+            "id": "black-honeycomb-37g",
+            "label": "Black-Honeycomb(~37g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-ace-black-honeycomb-37g.webp"
+          },
+          {
+            "id": "white-no-honeycomb-39g",
+            "label": "White-No-Honeycomb(~39g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-ace-white-no-honeycomb-39g.webp"
+          },
+          {
+            "id": "white-honeycomb-37g",
+            "label": "White-Honeycomb(~37g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-ace-white-honeycomb-37g.webp"
+          },
+          {
+            "id": "red-no-honeycomb-39g",
+            "label": "Red-No-Honeycomb(~39g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-ace-red-no-honeycomb-39g.webp"
+          },
+          {
+            "id": "red-honeycomb-37g",
+            "label": "Red-Honeycomb(~37g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-ace-red-honeycomb-37g.webp"
+          },
+          {
+            "id": "blue-no-honeycomb-39g",
+            "label": "Blue-No-Honeycomb(~39g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-ace-blue-no-honeycomb-39g.webp"
+          },
+          {
+            "id": "blue-honeycomb-37g",
+            "label": "Blue-Honeycomb(~37g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-ace-blue-honeycomb-37g.webp"
+          },
+          {
+            "id": "ruby-no-honeycomb-39g",
+            "label": "Ruby-No-Honeycomb(~39g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-ace-ruby-no-honeycomb-39g.webp"
+          },
+          {
+            "id": "ruby-honeycomb-37g",
+            "label": "Ruby-Honeycomb(~37g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-ace-ruby-honeycomb-37g.webp"
+          },
+          {
+            "id": "ruby-no-honeycomb-2-39g",
+            "label": "Ruby-No-Honeycomb-2(~39g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-ace-ruby-no-honeycomb-2-39g.webp"
+          },
+          {
+            "id": "ruby-honeycomb-2-37g",
+            "label": "Ruby-Honeycomb-2(~37g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-ace-ruby-honeycomb-2-37g.webp"
+          },
+          {
+            "id": "silver-gray-honeycomb-39g",
+            "label": "Silver-Gray-Honeycomb(~39g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-ace-silver-gray-honeycomb-39g.webp"
+          },
+          {
+            "id": "silver-gray-no-honeycomb-41g",
+            "label": "Silver-Gray-No-Honeycomb(~41g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-ace-silver-gray-no-honeycomb-41g.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-htx-4k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black-nohoneycomb-43g",
+            "label": "Black-NoHoneycomb ( ~43g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-4k-black-nohoneycomb-43g.webp"
+          },
+          {
+            "id": "black-honeycomb-39g",
+            "label": "Black-Honeycomb ( ~39g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-4k-black-honeycomb-39g.webp"
+          },
+          {
+            "id": "red-nohoneycomb-43g",
+            "label": "Red-NoHoneycomb ( ~43g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-4k-red-nohoneycomb-43g.webp"
+          },
+          {
+            "id": "red-honeycomb-39g",
+            "label": "Red-Honeycomb ( ~39g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-4k-red-honeycomb-39g.webp"
+          },
+          {
+            "id": "white-nohoneycomb-43g",
+            "label": "White-NoHoneycomb ( ~43g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-4k-white-nohoneycomb-43g.webp"
+          },
+          {
+            "id": "white-honeycomb-39g",
+            "label": "White-Honeycomb ( ~39g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-4k-white-honeycomb-39g.webp"
+          },
+          {
+            "id": "ruby-nohoneycomb-43g",
+            "label": "Ruby-NoHoneycomb ( ~43g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-4k-ruby-nohoneycomb-43g.webp"
+          },
+          {
+            "id": "ruby-honeycomb-39g",
+            "label": "Ruby-Honeycomb ( ~39g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-4k-ruby-honeycomb-39g.webp"
+          },
+          {
+            "id": "pink-nohoneycomb-43g",
+            "label": "Pink-NoHoneycomb ( ~43g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-4k-pink-nohoneycomb-43g.webp"
+          },
+          {
+            "id": "pink-honeycomb-39g",
+            "label": "Pink-Honeycomb ( ~39g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-4k-pink-honeycomb-39g.webp"
+          },
+          {
+            "id": "blue-nohoneycomb-43g",
+            "label": "Blue-NoHoneycomb ( ~43g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-4k-blue-nohoneycomb-43g.webp"
+          },
+          {
+            "id": "blue-honeycomb-39g",
+            "label": "Blue-Honeycomb ( ~39g)",
+            "imageUrl": "/mouse-images/g-wolves-htx-4k-blue-honeycomb-39g.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-htx-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-htx-8k-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-htx-mini-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-htx-mini-8k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-htx-mini-8k-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "imageUrl": "/mouse-images/g-wolves-htx-mini-8k-red.webp"
+          },
+          {
+            "id": "all-black",
+            "label": "All-Black",
+            "imageUrl": "/mouse-images/g-wolves-htx-mini-8k-all-black.webp"
+          },
+          {
+            "id": "ruby",
+            "label": "Ruby",
+            "imageUrl": "/mouse-images/g-wolves-htx-mini-8k-ruby.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "imageUrl": "/mouse-images/g-wolves-htx-mini-8k-blue.webp"
+          },
+          {
+            "id": "violet",
+            "label": "Violet",
+            "imageUrl": "/mouse-images/g-wolves-htx-mini-8k-violet.webp"
+          },
+          {
+            "id": "grey",
+            "label": "Grey",
+            "imageUrl": "/mouse-images/g-wolves-htx-mini-8k-grey.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-htx-mini-asym-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-htx-mini-asym-8k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-htx-mini-asym-8k-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-htx-mini-asym-8k-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-htx-ultra-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-htx-ultra-8k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-htx-ultra-8k-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-htx-ultra-8k-pink.webp"
+          },
+          {
+            "id": "emerald-green",
+            "label": "Emerald Green",
+            "imageUrl": "/mouse-images/g-wolves-htx-ultra-8k-emerald-green.webp"
+          },
+          {
+            "id": "clear-sky",
+            "label": "Clear Sky",
+            "imageUrl": "/mouse-images/g-wolves-htx-ultra-8k-clear-sky.webp"
+          },
+          {
+            "id": "rose-tint",
+            "label": "Rose Tint",
+            "imageUrl": "/mouse-images/g-wolves-htx-ultra-8k-rose-tint.webp"
+          },
+          {
+            "id": "violet",
+            "label": "Violet",
+            "imageUrl": "/mouse-images/g-wolves-htx-ultra-8k-violet.webp"
+          },
+          {
+            "id": "ruby",
+            "label": "Ruby",
+            "imageUrl": "/mouse-images/g-wolves-htx-ultra-8k-ruby.webp"
+          },
+          {
+            "id": "silver-gray",
+            "label": "Silver Gray",
+            "imageUrl": "/mouse-images/g-wolves-htx-ultra-8k-silver-gray.webp"
+          },
+          {
+            "id": "crystal",
+            "label": "Crystal",
+            "imageUrl": "/mouse-images/g-wolves-htx-ultra-8k-crystal.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-htm-plus-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-htm-plus-8k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-htm-plus-8k-white.webp"
+          },
+          {
+            "id": "frost-blue",
+            "label": "Frost Blue",
+            "imageUrl": "/mouse-images/g-wolves-htm-plus-8k-frost-blue.webp"
+          },
+          {
+            "id": "amethyst",
+            "label": "Amethyst",
+            "imageUrl": "/mouse-images/g-wolves-htm-plus-8k-amethyst.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hsk-pro-v2-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "grey-red",
+            "label": "Grey+Red",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-v2-8k-grey-red.webp"
+          },
+          {
+            "id": "grey-green",
+            "label": "Grey+Green",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-v2-8k-grey-green.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-v2-8k-pink.webp"
+          },
+          {
+            "id": "black-pearl",
+            "label": "Black Pearl",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-v2-8k-black-pearl.webp"
+          },
+          {
+            "id": "ruby-red",
+            "label": "Ruby red",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-v2-8k-ruby-red.webp"
+          },
+          {
+            "id": "sapphire-blue",
+            "label": "Sapphire Blue",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-v2-8k-sapphire-blue.webp"
+          },
+          {
+            "id": "turquoise",
+            "label": "Turquoise",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-v2-8k-turquoise.webp"
+          },
+          {
+            "id": "sapphire-blue-02",
+            "label": "Sapphire Blue-02",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-v2-8k-sapphire-blue-02.webp"
+          },
+          {
+            "id": "turquoise-02",
+            "label": "Turquoise-02",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-v2-8k-turquoise-02.webp"
+          },
+          {
+            "id": "bluewave",
+            "label": "BlueWave",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-v2-8k-bluewave.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hsk-pro-ace": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-ace-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-ace-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-ace-red.webp"
+          },
+          {
+            "id": "back-r",
+            "label": "Back R",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-ace-back-r.webp"
+          },
+          {
+            "id": "tyrian-purple-transparent",
+            "label": "Tyrian purple(Transparent)",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-ace-tyrian-purple-transparent.webp"
+          },
+          {
+            "id": "fast-silver-transparent",
+            "label": "Fast silver(Transparent)",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-ace-fast-silver-transparent.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hsk-plus-lite": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-lite-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-lite-pink.webp"
+          },
+          {
+            "id": "bluewave",
+            "label": "BlueWave",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-lite-bluewave.webp"
+          },
+          {
+            "id": "violet",
+            "label": "Violet",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-lite-violet.webp"
+          },
+          {
+            "id": "grey",
+            "label": "Grey",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-lite-grey.webp"
+          },
+          {
+            "id": "rose",
+            "label": "Rose",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-lite-rose.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-fenrir-max-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-max-8k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-max-8k-white.webp"
+          },
+          {
+            "id": "violet",
+            "label": "Violet",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-max-8k-violet.webp"
+          },
+          {
+            "id": "fast-silver-grey",
+            "label": "Fast Silver Grey",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-max-8k-fast-silver-grey.webp"
+          },
+          {
+            "id": "sky-blue",
+            "label": "Sky Blue",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-max-8k-sky-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-fenrir-asym-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-asym-8k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-asym-8k-white.webp"
+          },
+          {
+            "id": "violet",
+            "label": "Violet",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-asym-8k-violet.webp"
+          },
+          {
+            "id": "emerald-green",
+            "label": "Emerald Green",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-asym-8k-emerald-green.webp"
+          },
+          {
+            "id": "silver-shadow",
+            "label": "Silver Shadow",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-asym-8k-silver-shadow.webp"
+          },
+          {
+            "id": "sapphire-blue",
+            "label": "Sapphire Blue",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-asym-8k-sapphire-blue.webp"
+          },
+          {
+            "id": "clear-sky",
+            "label": "Clear Sky",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-asym-8k-clear-sky.webp"
+          },
+          {
+            "id": "rose-tint",
+            "label": "Rose Tint",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-asym-8k-rose-tint.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-fenrir-pro-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-pro-8k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-pro-8k-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-pro-8k-pink.webp"
+          },
+          {
+            "id": "violet",
+            "label": "Violet",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-pro-8k-violet.webp"
+          },
+          {
+            "id": "rosewater",
+            "label": "Rosewater",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-pro-8k-rosewater.webp"
+          },
+          {
+            "id": "clearsky",
+            "label": "Clearsky",
+            "imageUrl": "/mouse-images/g-wolves-fenrir-pro-8k-clearsky.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-fen-max-asym-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-fen-max-asym-8k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-fen-max-asym-8k-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-fen-max-asym-8k-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-vuk-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-vuk-8k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-vuk-8k-white.webp"
+          },
+          {
+            "id": "frost-blue",
+            "label": "Frost Blue",
+            "imageUrl": "/mouse-images/g-wolves-vuk-8k-frost-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-vuk-medium-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-vuk-medium-8k-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-lycan-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-lycan-8k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-lycan-8k-white.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-lycan-8k-pink.webp"
+          },
+          {
+            "id": "grey",
+            "label": "Grey",
+            "imageUrl": "/mouse-images/g-wolves-lycan-8k-grey.webp"
+          },
+          {
+            "id": "clear-sky",
+            "label": "Clear Sky",
+            "imageUrl": "/mouse-images/g-wolves-lycan-8k-clear-sky.webp"
+          },
+          {
+            "id": "rose-tint",
+            "label": "Rose Tint",
+            "imageUrl": "/mouse-images/g-wolves-lycan-8k-rose-tint.webp"
+          },
+          {
+            "id": "violet",
+            "label": "Violet",
+            "imageUrl": "/mouse-images/g-wolves-lycan-8k-violet.webp"
+          },
+          {
+            "id": "silver-gray",
+            "label": "Silver Gray",
+            "imageUrl": "/mouse-images/g-wolves-lycan-8k-silver-gray.webp"
+          },
+          {
+            "id": "snowy",
+            "label": "Snowy",
+            "imageUrl": "/mouse-images/g-wolves-lycan-8k-snowy.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-lupine-ii-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-lupine-ii-8k-black.webp"
+          },
+          {
+            "id": "grey",
+            "label": "Grey",
+            "imageUrl": "/mouse-images/g-wolves-lupine-ii-8k-grey.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-lupine-iii-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-lupine-iii-8k-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-skoll-mini-sk-s-wired": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "sks-small-black",
+            "label": "SKS - Small / Black",
+            "imageUrl": "/mouse-images/g-wolves-skoll-mini-sk-s-wired-sks-small-black.webp"
+          },
+          {
+            "id": "sks-small-white",
+            "label": "SKS - Small / White",
+            "imageUrl": "/mouse-images/g-wolves-skoll-mini-sk-s-wired-sks-small-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hati-htm-classic-wired": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "classic",
+            "label": "Classic",
+            "imageUrl": "/mouse-images/g-wolves-hati-htm-classic-wired-classic.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hati-htm-ace-wired": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "htm-medium-stardust-blue",
+            "label": "HTM - Medium / Stardust Blue",
+            "imageUrl": "/mouse-images/g-wolves-hati-htm-ace-wired-htm-medium-stardust-blue.webp"
+          },
+          {
+            "id": "htm-medium-stardust-purple",
+            "label": "HTM - Medium / Stardust Purple",
+            "imageUrl": "/mouse-images/g-wolves-hati-htm-ace-wired-htm-medium-stardust-purple.webp"
+          },
+          {
+            "id": "htm-medium-cerulean",
+            "label": "HTM - Medium / Cerulean",
+            "imageUrl": "/mouse-images/g-wolves-hati-htm-ace-wired-htm-medium-cerulean.webp"
+          },
+          {
+            "id": "htm-medium-emerald-green",
+            "label": "HTM - Medium / Emerald Green",
+            "imageUrl": "/mouse-images/g-wolves-hati-htm-ace-wired-htm-medium-emerald-green.webp"
+          },
+          {
+            "id": "htm-medium-ruby",
+            "label": "HTM - Medium / Ruby",
+            "imageUrl": "/mouse-images/g-wolves-hati-htm-ace-wired-htm-medium-ruby.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hati-s-hts-ace-wired": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "hts-small-stardust-black",
+            "label": "HTS - Small / Stardust black",
+            "imageUrl": "/mouse-images/g-wolves-hati-s-hts-ace-wired-hts-small-stardust-black.webp"
+          },
+          {
+            "id": "hts-small-golden-dot",
+            "label": "HTS - Small / Golden Dot",
+            "imageUrl": "/mouse-images/g-wolves-hati-s-hts-ace-wired-hts-small-golden-dot.webp"
+          },
+          {
+            "id": "hts-small-transparent-blue",
+            "label": "HTS - Small / Transparent Blue",
+            "imageUrl": "/mouse-images/g-wolves-hati-s-hts-ace-wired-hts-small-transparent-blue.webp"
+          },
+          {
+            "id": "hts-small-pink",
+            "label": "HTS - Small / Pink",
+            "imageUrl": "/mouse-images/g-wolves-hati-s-hts-ace-wired-hts-small-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-g302": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "pink-limited-edition",
+            "label": "Pink Limited Edition",
+            "imageUrl": "/mouse-images/g-wolves-g302-pink-limited-edition.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-g602-wired": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-g602-wired-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-g602-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-g602-wireless-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-skoll-sk-l-wired": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black-driver-asset",
+            "label": "Black (Driver Asset)",
+            "imageUrl": "/mouse-images/g-wolves-skoll-sk-l-wired-black-driver-asset.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hati-s-classic-wired": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "hts-small-stardust-black",
+            "label": "HTS - Small / Stardust black",
+            "imageUrl": "/mouse-images/g-wolves-hati-s-classic-wired-hts-small-stardust-black.webp"
+          },
+          {
+            "id": "hts-small-golden-dot",
+            "label": "HTS - Small / Golden Dot",
+            "imageUrl": "/mouse-images/g-wolves-hati-s-classic-wired-hts-small-golden-dot.webp"
+          },
+          {
+            "id": "hts-small-transparent-blue",
+            "label": "HTS - Small / Transparent Blue",
+            "imageUrl": "/mouse-images/g-wolves-hati-s-classic-wired-hts-small-transparent-blue.webp"
+          },
+          {
+            "id": "hts-small-pink",
+            "label": "HTS - Small / Pink",
+            "imageUrl": "/mouse-images/g-wolves-hati-s-classic-wired-hts-small-pink.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hsk-wired": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "red",
+            "label": "Red",
+            "imageUrl": "/mouse-images/g-wolves-hsk-wired-red.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-hsk-wired-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hati-s-classic-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "white-stardust",
+            "label": "White Stardust",
+            "imageUrl": "/mouse-images/g-wolves-hati-s-classic-wireless-white-stardust.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hati-s-ace-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-hati-s-ace-wireless-white.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "imageUrl": "/mouse-images/g-wolves-hati-s-ace-wireless-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hati-s-open-source-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "white-stardust",
+            "label": "White Stardust",
+            "imageUrl": "/mouse-images/g-wolves-hati-s-open-source-wireless-white-stardust.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hati-m-ace-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "length-126mm-transparency-blue",
+            "label": "length=126mm / Transparency Blue",
+            "imageUrl": "/mouse-images/g-wolves-hati-m-ace-wireless-length-126mm-transparency-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hsk-plus-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-wireless-pink.webp"
+          },
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-wireless-black.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-wireless-red.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-wireless-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hsk-plus-ace-2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-ace-2-pink.webp"
+          },
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-ace-2-black.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-ace-2-red.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-ace-2-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hsk-plus-4k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "limited-edition-color",
+            "label": "Limited edition color",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-4k-limited-edition-color.webp"
+          },
+          {
+            "id": "purple",
+            "label": "Purple",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-4k-purple.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-4k-pink.webp"
+          },
+          {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-4k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-4k-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "g-wolves-hsk-pro-4k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "grey-red",
+            "label": "Grey+Red",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-4k-grey-red.webp"
+          },
+          {
+            "id": "grey-green",
+            "label": "Grey+Green",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-4k-grey-green.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-4k-pink.webp"
+          },
+          {
+            "id": "black-pearl",
+            "label": "Black Pearl",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-4k-black-pearl.webp"
+          },
+          {
+            "id": "ruby-red",
+            "label": "Ruby red",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-4k-ruby-red.webp"
+          },
+          {
+            "id": "sapphire-blue",
+            "label": "Sapphire Blue",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-4k-sapphire-blue.webp"
+          },
+          {
+            "id": "turquoise",
+            "label": "Turquoise",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-4k-turquoise.webp"
+          },
+          {
+            "id": "sapphire-blue-02",
+            "label": "Sapphire Blue-02",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-4k-sapphire-blue-02.webp"
+          },
+          {
+            "id": "turquoise-02",
+            "label": "Turquoise-02",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-4k-turquoise-02.webp"
+          },
+          {
+            "id": "bluewave",
+            "label": "BlueWave",
+            "imageUrl": "/mouse-images/g-wolves-hsk-pro-4k-bluewave.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-m1-wired": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-m1-wired-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/keychron-m1-wired-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-m1-wireless": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-m1-wireless-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/keychron-m1-wireless-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-m2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-m2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/keychron-m2-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-m2-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-m2-mini-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/keychron-m2-mini-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-m3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-m3-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/keychron-m3-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-m3-mini": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-m3-mini-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/keychron-m3-mini-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-m3-mini-metal": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-m3-mini-metal-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-m4": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-m4-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/keychron-m4-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-m5": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "m5-se",
+            "label": "M5 SE",
+            "colorHex": "#27272a",
+            "imageUrl": "/mouse-images/keychron-m5-m5-se.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-m6": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-m6-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/keychron-m6-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-m7": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-m7-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/keychron-m7-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-m8-he-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-m8-he-8k-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-g3": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-g3-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-g4": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/keychron-g4-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-g5": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "carbon-fiber",
+            "label": "Carbon Fiber",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/keychron-g5-carbon-fiber.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-g3-he-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-g3-he-8k-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-g5-he-8k": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "carbon-fiber",
+            "label": "Carbon Fiber",
+            "colorHex": "#18181b",
+            "imageUrl": "/mouse-images/keychron-g5-he-8k-carbon-fiber.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-g6-he": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-g6-he-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-g24-he-haptic": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/keychron-g24-he-haptic-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-bm22": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/keychron-bm22-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-bm24": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "metal-gray---black",
+            "label": "Metal Gray / Black",
+            "colorHex": "#3f3f46",
+            "imageUrl": "/mouse-images/keychron-bm24-metal-gray---black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-bm25": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "space-gray",
+            "label": "Space Gray",
+            "colorHex": "#52525b",
+            "imageUrl": "/mouse-images/keychron-bm25-space-gray.webp"
+          },
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-bm25-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-bm27": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "space-gray",
+            "label": "Space Gray",
+            "colorHex": "#52525b",
+            "imageUrl": "/mouse-images/keychron-bm27-space-gray.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-nape-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-nape-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/keychron-nape-pro-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "keychron-t1-he": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/keychron-t1-he-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "lemokey-g1": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/lemokey-g1-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/lemokey-g1-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "lemokey-g2": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/lemokey-g2-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/lemokey-g2-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-leviathan-v4-gt": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "matte-black",
+            "label": "Matte Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/rawm-leviathan-v4-gt-matte-black.webp"
+          },
+          {
+            "id": "gunmetal-black",
+            "label": "Gunmetal & Black",
+            "colorHex": "#3f3f46",
+            "imageUrl": "/mouse-images/rawm-leviathan-v4-gt-gunmetal-black.webp"
+          },
+          {
+            "id": "abyss-blue",
+            "label": "Abyss Blue",
+            "colorHex": "#1d4ed8",
+            "imageUrl": "/mouse-images/rawm-leviathan-v4-gt-abyss-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-leviathan-v4": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/rawm-leviathan-v4-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/rawm-leviathan-v4-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/rawm-leviathan-v4-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-er21pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/rawm-er21pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/rawm-er21pro-white.webp"
+          },
+          {
+            "id": "blue",
+            "label": "Blue",
+            "colorHex": "#2563eb",
+            "imageUrl": "/mouse-images/rawm-er21pro-blue.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-es21pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/rawm-es21pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/rawm-es21pro-white.webp"
+          },
+          {
+            "id": "green",
+            "label": "Green",
+            "colorHex": "#16a34a",
+            "imageUrl": "/mouse-images/rawm-es21pro-green.webp"
+          },
+          {
+            "id": "orange",
+            "label": "Orange",
+            "colorHex": "#ea580c",
+            "imageUrl": "/mouse-images/rawm-es21pro-orange.webp"
+          }
+        ]
+      },
+      {
+        "id": "akami-karubi",
+        "label": "赤見かるびコラボ",
+        "isCollab": true,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "akami-karubi-red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/rawm-es21pro-akami-karubi-red.webp",
+            "officialName": "赤見かるび × ふもコレ ゲーミングマウス（RAWM）"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-es21m": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/rawm-es21m-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-sh01s": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/rawm-sh01s-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-sa-sh01-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/rawm-sa-sh01-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/rawm-sa-sh01-pro-white.webp"
+          },
+          {
+            "id": "purple",
+            "label": "Purple",
+            "colorHex": "#7c3aed",
+            "imageUrl": "/mouse-images/rawm-sa-sh01-pro-purple.webp"
+          },
+          {
+            "id": "red",
+            "label": "Red",
+            "colorHex": "#dc2626",
+            "imageUrl": "/mouse-images/rawm-sa-sh01-pro-red.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-sa-mh01-pro": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/rawm-sa-mh01-pro-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/rawm-sa-mh01-pro-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-er21": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/rawm-er21-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-es21": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/rawm-es21-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-sa-sh01": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/rawm-sa-sh01-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-sa-mh01": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/rawm-sa-mh01-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-sa-sl01": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/rawm-sa-sl01-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-sa-sl01c": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": true,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/rawm-sa-sl01c-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White",
+            "colorHex": "#f4f4f5",
+            "imageUrl": "/mouse-images/rawm-sa-sl01c-white.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-sa-ml01": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/rawm-sa-ml01-black.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "rawm-knife": {
+    "editions": [
+      {
+        "id": "standard",
+        "label": "Standard",
+        "isCollab": false,
+        "hasColorVariants": false,
+        "colors": [
+          {
+            "id": "black",
+            "label": "Black",
+            "colorHex": "#171717",
+            "imageUrl": "/mouse-images/rawm-knife-black.webp"
+          }
+        ]
+      }
+    ]
   }
 }

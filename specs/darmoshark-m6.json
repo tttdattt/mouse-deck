@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "darmoshark-m6",
+  "brand": "Darmoshark",
+  "displayName": "Darmoshark M6",
+  "shortDisplayName": "M6",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/darmoshark-m6.webp",
+  "vendorId": "0x1915",
+  "sensor": "PixArt PAW3950",
+  "mcu": "Nordic nRF54L15",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "TTC / Huano Micro Switch",
+  "sideSwitch": "Micro Switch",
+  "encoder": "TTC Gold",
+  "weightGrams": 39,
+  "weightLabel": "39g",
+  "dimensionsMm": {
+    "length": 121.5,
+    "width": 62.5,
+    "height": 38.4
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "Carbon Fiber Composite",
+  "coating": "Matte Coating",
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.4",
+  "bluetoothDeviceNames": [
+    "Darmoshark M6",
+    "BT5.4 Mouse"
+  ],
+  "includedDongle": "8K Dongle",
+  "cable": "Braided USB-C to USB-A",
+  "releaseYear": 2026,
+  "batteryCapacityMah": 200,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": null,
+  "communityMaxHours1000Hz": null,
+  "maxHoursAt100Pct": null,
+  "hoursByHz": {
+    "125": 61,
+    "250": 58,
+    "500": 56,
+    "1000": 53,
+    "2000": 29,
+    "4000": 16,
+    "8000": 8
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 30000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": true,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 30,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "cycle",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (darmoshark.cc WebHID + OpenMouse dms_v2)",
+  "notes": "Darmoshark M6 (nordic_dms_v2_0x1915, VID 0x1915, Wired [0x080A], Wireless [0x0801, 0x0805]).",
+  "supportLevel": "full_hid",
+  "protocol": "darmoshark",
+  "usbPids": {
+    "wired": [
+      "0x080A"
+    ],
+    "wireless": [
+      "0x0801",
+      "0x0805"
+    ]
+  },
+  "usbProductNameHints": [
+    "Darmoshark M6",
+    "M6"
+  ]
+}

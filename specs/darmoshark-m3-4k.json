@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "darmoshark-m3-4k",
+  "brand": "Darmoshark",
+  "displayName": "Darmoshark M3 4K",
+  "shortDisplayName": "M3 4K",
+  "wirelessReceiverLabel": "4K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/darmoshark-m3-4k.webp",
+  "vendorId": "0x2023",
+  "sensor": "PixArt PAW3395",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": "TTC / Huano Micro Switch",
+  "sideSwitch": "Micro Switch",
+  "encoder": "TTC Gold",
+  "weightGrams": 65,
+  "weightLabel": "65g",
+  "dimensionsMm": {
+    "length": 129.5,
+    "width": 66.2,
+    "height": 39.6
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Large",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Matte Coating",
+  "feet": "PTFE",
+  "buttonCount": 5,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.0",
+  "bluetoothDeviceNames": [
+    "Darmoshark M3 4K",
+    "BT5.0 Mouse"
+  ],
+  "includedDongle": "4K Dongle",
+  "cable": "Braided USB-C to USB-A",
+  "releaseYear": 2023,
+  "batteryCapacityMah": 800,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": null,
+  "communityMaxHours1000Hz": null,
+  "maxHoursAt100Pct": null,
+  "hoursByHz": {
+    "125": 245,
+    "250": 234,
+    "500": 224,
+    "1000": 213,
+    "2000": 117,
+    "4000": 64,
+    "8000": 34
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 4000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 20,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "3min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "cycle",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (Stage 2 unpacked Darmoshark_M3 4K.zip + darmoshark.cn)",
+  "notes": "Darmoshark M3 4K (xvi_0x2023, VID 0x2023, Wired [0xF008], Wireless [0xF006, 0xF00A]).",
+  "supportLevel": "full_hid",
+  "protocol": "darmoshark",
+  "usbPids": {
+    "wired": [
+      "0xF008"
+    ],
+    "wireless": [
+      "0xF006",
+      "0xF00A"
+    ]
+  },
+  "usbProductNameHints": [
+    "Darmoshark M3 4K",
+    "M3 4K"
+  ]
+}

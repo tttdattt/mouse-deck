@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "keychron-nape-pro",
+  "brand": "Keychron",
+  "displayName": "Keychron Nape Pro Wireless Trackball Mouse",
+  "shortDisplayName": "Keychron Nape Pro",
+  "wirelessReceiverLabel": "1K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/keychron-nape-pro-black.webp",
+  "vendorId": "0x3434",
+  "supportLevel": "full_hid",
+  "protocol": "keychron",
+  "usbPids": {
+    "wired": [
+      "0x0440"
+    ],
+    "wireless": [
+      "0xD026",
+      "0xD029"
+    ]
+  },
+  "usbProductNameHints": [
+    "Keychron Nape Pro",
+    "Keychron Nape Pro Wireless Trackball Mouse"
+  ],
+  "sensor": "PixArt PAW3222",
+  "mcu": "Realtek 8762GKU",
+  "maxIps": null,
+  "maxAccelG": null,
+  "mainSwitch": "Huano Silent Micro Switch (20M)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 80,
+  "weightLabel": "80g",
+  "dimensionsMm": {
+    "length": 135.0,
+    "width": 35.4,
+    "height": 36.73
+  },
+  "shape": "Ergonomic",
+  "sizeClass": "Mini",
+  "shellMaterial": "ABS Plastic",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "Keychron Nape Pro"
+  ],
+  "includedDongle": "2.4GHz Receiver",
+  "cable": "USB-C Cable",
+  "releaseYear": 2026,
+  "editions": {
+    "1": "Black",
+    "2": "White"
+  },
+  "batteryCapacityMah": 200,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 60,
+  "communityMaxHours1000Hz": 60,
+  "maxHoursAt100Pct": 66.0,
+  "hoursByHz": {
+    "125": 72.0,
+    "500": 63.0,
+    "1000": 60
+  },
+  "typicalFullChargeMinutes": 120,
+  "maxPollingHzWireless": 1000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    500,
+    1000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000
+  ],
+  "minDpi": 100,
+  "maxDpi": 4000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": false,
+  "lodOptions": [],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 20,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": false,
+  "supportsAngleSnap": false,
+  "supportsMotionSync": false,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [
+    "DPILoop"
+  ],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "ShortCut",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (Keychron Official / Launcher v3.json)",
+  "notes": "Exempt 0x3434:0x0440 from keyboard PID exclusion range 0x0100-0x12FF."
+}

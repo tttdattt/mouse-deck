@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "rawm-sa-sl01",
+  "brand": "RAWM",
+  "displayName": "RAWM SA-SL01",
+  "shortDisplayName": "SA-SL01",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/rawm-sa-sl01-black.webp",
+  "vendorId": "0x1915",
+  "usbPids": {
+    "wired": [
+      "0x232D"
+    ],
+    "wireless": [
+      "0x232A",
+      "0x232B",
+      "0x2335",
+      "0x2336",
+      "0x233B",
+      "0x233C",
+      "0x2346",
+      "0x234B"
+    ]
+  },
+  "protocol": "rawm_hub2",
+  "supportLevel": "full_hid",
+  "sensor": "PixArt PAW3395",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 650,
+  "maxAccelG": 50,
+  "mainSwitch": null,
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 60,
+  "weightLabel": "60g",
+  "dimensionsMm": {
+    "length": 118.0,
+    "width": 61.32,
+    "height": 38.4
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Small",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Matte Coating",
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "SA-SL01",
+    "RAWM SA-SL01"
+  ],
+  "includedDongle": "8K Dongle",
+  "cable": "Braided USB-C to USB-A",
+  "releaseYear": 2024,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 80.0,
+  "communityMaxHours1000Hz": 80.0,
+  "maxHoursAt100Pct": 80.0,
+  "hoursByHz": {
+    "125": 92.0,
+    "250": 88.0,
+    "500": 84.0,
+    "1000": 80.0,
+    "2000": 46.0,
+    "4000": 25.0,
+    "8000": 20.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 26000,
+  "dpiStep": 50,
+  "maxDpiStages": 8,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 1,
+  "debounceMaxMs": 10,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "10s",
+    "1min",
+    "5min",
+    "10min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": false,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (RAWM Official rawmtech.com / rawmshop.com)",
+  "notes": "RAWM SA-SL01 (0x1915, protocol=rawm_hub2)."
+}

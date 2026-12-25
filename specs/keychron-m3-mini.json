@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "keychron-m3-mini",
+  "brand": "Keychron",
+  "displayName": "Keychron M3 Mini Wireless Mouse",
+  "shortDisplayName": "Keychron M3 Mini",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/keychron-m3-mini-black.webp",
+  "vendorId": "0x3434",
+  "supportLevel": "full_hid",
+  "protocol": "keychron",
+  "usbPids": {
+    "wired": [
+      "0xD036",
+      "0xD037",
+      "0xD04F",
+      "0xD051"
+    ],
+    "wireless": [
+      "0xD030",
+      "0xD031",
+      "0xD038",
+      "0xD028"
+    ]
+  },
+  "usbProductNameHints": [
+    "Keychron M3 Mini",
+    "Keychron M3 Mini Wireless Mouse"
+  ],
+  "sensor": "PixArt PAW3950 / PAW3395",
+  "mcu": null,
+  "maxIps": 650,
+  "maxAccelG": null,
+  "mainSwitch": "Huano 80M Micro Switch",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 55,
+  "weightLabel": "55g",
+  "dimensionsMm": {
+    "length": 119.9,
+    "width": 65.3,
+    "height": 38.9
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Medium",
+  "shellMaterial": "ABS Plastic",
+  "coating": null,
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "Keychron M3 mini",
+    "Keychron M3 mini 4K"
+  ],
+  "includedDongle": "8K Receiver",
+  "cable": "USB-C Cable",
+  "releaseYear": 2023,
+  "editions": {
+    "1": "Black",
+    "2": "White"
+  },
+  "batteryCapacityMah": 600,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 100,
+  "communityMaxHours1000Hz": 100,
+  "maxHoursAt100Pct": 110.0,
+  "hoursByHz": {
+    "125": 120.0,
+    "500": 105.0,
+    "1000": 100,
+    "2000": 60.0,
+    "4000": 35.0,
+    "8000": 25.0
+  },
+  "typicalFullChargeMinutes": 120,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 8000,
+  "wirelessPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "minDpi": 50,
+  "maxDpi": 30000,
+  "dpiStep": 50,
+  "maxDpiStages": 5,
+  "supportsXyIndependent": false,
+  "supportsHyperMode": false,
+  "supports20kFps": true,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 0,
+  "debounceMaxMs": 20,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "1min",
+    "5min",
+    "10min",
+    "15min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [
+    "DPILoop"
+  ],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "Media",
+    "ShortCut",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 5,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (Keychron Official / Launcher v3.json)",
+  "notes": "Keychron M3 Mini Wireless Mouse (keychron_8k)."
+}

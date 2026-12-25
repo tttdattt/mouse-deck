@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 4,
+  "deviceKind": "rawm-sa-sh01-pro",
+  "brand": "RAWM",
+  "displayName": "RAWM SA-SH01 PRO",
+  "shortDisplayName": "SA-SH01 PRO",
+  "wirelessReceiverLabel": "8K RECEIVER",
+  "wiredLabel": "WIRED",
+  "imageUrl": "/mouse-images/rawm-sa-sh01-pro-black.webp",
+  "vendorId": "0x1915",
+  "usbPids": {
+    "wired": [
+      "0x2330",
+      "0x2332"
+    ],
+    "wireless": [
+      "0x232A",
+      "0x232B",
+      "0x2335",
+      "0x2336",
+      "0x233B",
+      "0x233C",
+      "0x2346",
+      "0x234B"
+    ]
+  },
+  "protocol": "rawm_hub2",
+  "supportLevel": "full_hid",
+  "sensor": "PixArt PAW3950",
+  "mcu": "Nordic nRF52840",
+  "maxIps": 750,
+  "maxAccelG": 50,
+  "mainSwitch": "Huano Transparent Green Shell White Plunger (Hot-Swap)",
+  "sideSwitch": null,
+  "encoder": null,
+  "weightGrams": 55,
+  "weightLabel": "55g",
+  "dimensionsMm": {
+    "length": 117.7,
+    "width": 61.2,
+    "height": 38.1
+  },
+  "shape": "Symmetrical",
+  "sizeClass": "Small",
+  "shellMaterial": "ABS Plastic",
+  "coating": "Matte Coating",
+  "feet": "PTFE",
+  "buttonCount": 6,
+  "connectivity": [
+    "wired",
+    "wireless24g",
+    "bluetooth"
+  ],
+  "supportsBluetooth": true,
+  "bluetoothVersion": "5.3",
+  "bluetoothDeviceNames": [
+    "RAWM SA-SH01 PRO",
+    "SA-SH01 PRO",
+    "SA-SH01Pro"
+  ],
+  "includedDongle": "8K Dongle",
+  "cable": "Braided USB-C to USB-A",
+  "releaseYear": 2024,
+  "batteryCapacityMah": 300,
+  "bmsCalibrationTier": "spec_baseline",
+  "officialMaxHours1000Hz": 80.0,
+  "communityMaxHours1000Hz": 80.0,
+  "maxHoursAt100Pct": 80.0,
+  "hoursByHz": {
+    "125": 92.0,
+    "250": 88.0,
+    "500": 84.0,
+    "1000": 80.0,
+    "2000": 46.0,
+    "4000": 25.0,
+    "8000": 20.0
+  },
+  "typicalFullChargeMinutes": null,
+  "maxPollingHzWireless": 8000,
+  "maxPollingHzWired": 1000,
+  "wirelessPollingRates": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "wiredPollingRates": [
+    125,
+    250,
+    500,
+    1000
+  ],
+  "minDpi": 50,
+  "maxDpi": 30000,
+  "dpiStep": 50,
+  "maxDpiStages": 8,
+  "supportsXyIndependent": true,
+  "supportsHyperMode": false,
+  "supports20kFps": false,
+  "supportsLod": true,
+  "lodOptions": [
+    "0.7mm",
+    "1mm",
+    "2mm"
+  ],
+  "supportsPreciseLod": false,
+  "preciseLodOptions": [],
+  "supportsButtonCombinations": false,
+  "debounceMinMs": 1,
+  "debounceMaxMs": 10,
+  "debounceStepMs": 1,
+  "sleepTimeOptions": [
+    "10s",
+    "1min",
+    "5min",
+    "10min",
+    "30min"
+  ],
+  "supportsRippleControl": true,
+  "supportsAngleSnap": true,
+  "supportsMotionSync": true,
+  "supportsAngleTune": true,
+  "supportsBottomDpiSwitch": true,
+  "bottomDpiMode": "hardware",
+  "bottomDpiOptions": [],
+  "assignableCategories": [
+    "Mouse",
+    "Keyboard",
+    "DPI",
+    "Macro",
+    "Disable"
+  ],
+  "supportsOnboardMacros": true,
+  "onboardMacroSlots": 16,
+  "profileCount": 4,
+  "supportsSoh": false,
+  "hasChargingDock": false,
+  "calibrationSource": "SpecBaseline (RAWM Official rawmtech.com / rawmshop.com)",
+  "notes": "RAWM SA-SH01 PRO (0x1915, protocol=rawm_hub2)."
+}
