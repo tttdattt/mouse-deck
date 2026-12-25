@@ -251,7 +251,7 @@ function areNearIdenticalSiblings(a: FinderDeviceItem, b: FinderDeviceItem): boo
     const dl = Math.abs(dimA.length - dimB.length);
     const dw = Math.abs(dimA.width - dimB.width);
     const dh = Math.abs(dimA.height - dimB.height);
-    return dl <= 2.0 && dw <= 2.0 && dh <= 2.0;
+    return dl <= 1.5 && dw <= 1.5 && dh <= 1.5;
   }
 
   const baseA = normalizeBaseSeriesName(a.displayName);
@@ -358,7 +358,9 @@ export function buildGroupedResultCandidates(
 
   if (groups.length === 0) return groups;
 
-  const CLOSE_SCORE_DELTA = 3;
+  // Never promote a strictly lower displayed-% candidate ahead of a higher displayed-% one.
+  // Role tags only reorder exact displayed-% ties (delta === 0) or label natural order in-place.
+  const CLOSE_SCORE_DELTA = 0;
   const result = [...groups];
 
   // Slot #1 is always the highest-scoring representative

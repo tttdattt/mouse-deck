@@ -120,6 +120,7 @@ export interface ScoredCandidate {
   specRatio: number;
   sizeKey: ObjectiveSizeKey | null;
   sensorTier: SensorTier;
+  gatePenalty?: number;
 }
 
 export interface FinderEvaluationResult {
@@ -1160,7 +1161,7 @@ function scoreDevice(
     displayScore = Math.max(18, Math.min(effectiveCap, Math.round(baseScore)));
   }
 
-  const rawScore = combinedRatio * 100 + prefDelta - gatePenalty + tieBreakQuality * 0.5;
+  const rawScore = combinedRatio * 100 + cappedPrefDelta - gatePenalty + tieBreakQuality * 0.5;
 
   return {
     device: dev,
@@ -1170,6 +1171,7 @@ function scoreDevice(
     specRatio,
     sizeKey,
     sensorTier,
+    gatePenalty,
   };
 }
 
@@ -1210,15 +1212,29 @@ export function evaluateFinderMatches(
   const scored = candidatePool.map((dev) =>
     scoreDevice(dev, answers, referenceDevice, maxYear, answeredCount)
   );
-  scored.sort(
+  // True gate filtering: exclude candidates that failed explicit must-have gates
+  // (connectivity AND/OR, polling minimum, side buttons, left-handed) whenever at least
+  // one candidate passes all gates. Falls back to full pool only if 0 pass.
+  const hasExplicitGate =
+    answers.connectivityModes.length > 0 ||
+    answers.polling !== 'any' ||
+    answers.sideButtons !== 'any' ||
+    answers.leftHanded;
+  const gatePassing = hasExplicitGate
+    ? scored.filter((c) => (c.gatePenalty ?? 0) === 0)
+    : scored;
+  const activeScored = gatePassing.length > 0 ? gatePassing : scored;
+
+  activeScored.sort(
     (a, b) =>
       b.rawScore - a.rawScore ||
       (b.score ?? 0) - (a.score ?? 0) ||
-      a.device.displayName.localeCompare(b.device.displayName)
+      a.device.displayName.localeCompare(b.device.displayName) ||
+      a.device.id.localeCompare(b.device.id)
   );
 
   // Light brand diversity among closely scored top picks
-  const remaining = [...scored];
+  const remaining = [...activeScored];
   const diversified: ScoredCandidate[] = [];
   const recentBrands: string[] = [];
   const WINDOW = 8;
