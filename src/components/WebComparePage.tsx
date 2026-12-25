@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
-import { DISCORD_INVITE_URL } from '../constants/links';
+import { CommunityFooterLink } from './CommunityFooterLink';
 import { WebSiteHeader } from './WebSiteHeader';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
 import { formatShapeSize } from './HardwareSpecsView';
@@ -1401,493 +1401,494 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
             </div>
           </div>
 
-          {/* Top-Right: Full Spec Comparison Area (~58% width on desktop) */}
-          <div data-testid="compare-specs-panel" className="xl:col-span-7 min-w-0">
-            {resolvedSlots.length === 0 ? (
-              <div className="pt-2 space-y-2 text-xs text-[#8E8E96] leading-relaxed">
-                <h2 className="text-sm font-semibold text-[#A1A1AA]">
-                  {lang === 'ja' ? '詳細スペック比較' : 'Specification Comparison'}
+          {/* Top-Right: Comparison Layers Panel (~58% width on desktop, up to 6 models) */}
+          <div className="xl:col-span-7 min-w-0 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <h2 className="text-xs font-semibold text-[#A1A1AA] tracking-wide">
+                  {lang === 'ja'
+                    ? `比較レイヤー (${resolvedSlots.length}/${MAX_COMPARE_SLOTS})`
+                    : `Layers (${resolvedSlots.length}/${MAX_COMPARE_SLOTS})`}
                 </h2>
-                <p className="max-w-lg [word-break:auto-phrase]">
-                  {lang === 'ja'
-                    ? 'マウスを 1 台選ぶと詳細スペックを確認でき、2 台以上追加すると重量・寸法の差分を含めて横並びで比較できます。'
-                    : 'Select 1 mouse to view full specifications, or add 2 to 6 mice to compare specs, weights, and dimensions side by side.'}
-                </p>
-              </div>
-            ) : resolvedSlots.length === 1 ? (
-              /* Single-Model Full Spec Sheet (no unnecessary Baseline label or deltas) */
-              (() => {
-                const { slot, device } = resolvedSlots[0];
-                return (
-                  <div className="space-y-4">
-                    <div className="space-y-0.5">
-                      {!hasLeadingBrand(device.brand, device.displayName) && (
-                        <div className="text-xs font-medium text-[#8E8E96]">{device.brand}</div>
-                      )}
-                      <h2 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-[#F4F4F6] leading-snug">
-                        {device.displayName}
-                      </h2>
-                    </div>
-
-                    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 border-t border-white/[0.08]">
-                      {specRows.map((row) => {
-                        const value = row.getValue(device, slot);
-                        return (
-                          <div
-                            key={row.key}
-                            className="flex items-baseline justify-between gap-4 py-2.5 border-b border-white/[0.06]"
-                          >
-                            <dt className="text-xs font-medium text-[#8E8E96] whitespace-nowrap shrink-0">
-                              {row.label}
-                            </dt>
-                            <dd
-                              title={value}
-                              className={`text-right text-xs text-[#F4F4F6] min-w-0 break-words ${
-                                row.mono ? 'font-semibold tabular-nums' : 'font-medium'
-                              }`}
-                            >
-                              {value}
-                            </dd>
-                          </div>
-                        );
-                      })}
-                    </dl>
-                  </div>
-                );
-              })()
-            ) : (
-              /* Multi-Model Side-by-Side Full Spec Comparison Table (2–6 mice) */
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-3">
-                  <h2 className="text-sm font-semibold text-[#F4F4F6]">
-                    {lang === 'ja' ? 'スペック比較' : 'Specifications'}
-                  </h2>
-                  <p className="text-xs text-[#71717A]">
+                {resolvedSlots.length >= 2 && (
+                  <span className="text-xs text-[#71717A]">
                     {lang === 'ja'
-                      ? '括弧内は 1 との差分'
-                      : 'Deltas relative to #1'}
-                  </p>
-                </div>
-
-                <div className="overflow-x-auto subtle-scrollbar">
-                  <table className="w-full border-collapse text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-white/[0.1]">
-                        <th className="sticky left-0 z-10 bg-[#111113] py-2.5 pr-4 font-medium text-[#71717A] whitespace-nowrap w-32 sm:w-40">
-                          {lang === 'ja' ? '項目' : 'Spec'}
-                        </th>
-                        {resolvedSlots.map(({ slot, device }, idx) => (
-                          <th
-                            key={slot.uid}
-                            className="py-2.5 px-3 font-semibold text-[#F4F4F6] min-w-[148px] align-bottom"
-                          >
-                            <div className="flex items-baseline gap-2 min-w-0">
-                              <span className="text-sm font-bold tabular-nums text-[#71717A] shrink-0">
-                                {idx + 1}
-                              </span>
-                              <span className="truncate" title={device.displayName}>
-                                {device.displayName}
-                              </span>
-                            </div>
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/[0.06]">
-                      {specRows.map((row) => (
-                        <tr key={row.key}>
-                          <th className="sticky left-0 z-10 bg-[#111113] py-2.5 pr-4 font-medium text-[#8E8E96] whitespace-nowrap align-top">
-                            {row.label}
-                          </th>
-                          {resolvedSlots.map(({ slot, device }, idx) => {
-                            const value = row.getValue(device, slot);
-                            const delta = row.getDelta(device, idx);
-                            return (
-                              <td
-                                key={slot.uid}
-                                className={`py-2.5 px-3 text-[#E4E4E7] align-top ${
-                                  row.mono ? 'tabular-nums' : ''
-                                }`}
-                              >
-                                <div className="leading-snug">{value}</div>
-                                {delta && (
-                                  <div className="mt-0.5 text-[11px] tabular-nums text-[#8E8E96]">
-                                    ({delta})
-                                  </div>
-                                )}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      ? 'ドラッグで重なり順を変更（1 が最前面）'
+                      : 'Drag to reorder stacking (1 is frontmost)'}
+                  </span>
+                )}
               </div>
-            )}
-          </div>
-        </section>
 
-        {/* Bottom Full-Width Comparison Layers Grid (3 cols x 2 rows, up to 6 models) */}
-        <section className="pt-6 border-t border-white/[0.08] space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <h2 className="text-xs font-semibold text-[#A1A1AA] tracking-wide">
-                {lang === 'ja'
-                  ? `比較レイヤー (${resolvedSlots.length}/${MAX_COMPARE_SLOTS})`
-                  : `Layers (${resolvedSlots.length}/${MAX_COMPARE_SLOTS})`}
-              </h2>
-              {resolvedSlots.length >= 2 && (
-                <span className="text-xs text-[#71717A]">
-                  {lang === 'ja'
-                    ? 'ドラッグで重なり順を変更（1 が最前面）'
-                    : 'Drag to reorder stacking (1 is frontmost)'}
-                </span>
+              {resolvedSlots.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSlots([])}
+                  className="text-xs text-[#71717A] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                >
+                  {lang === 'ja' ? 'すべてクリア' : 'Clear all'}
+                </button>
               )}
             </div>
 
-            {resolvedSlots.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setSlots([])}
-                className="text-xs text-[#71717A] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+            {resolvedSlots.length === 0 ? (
+              <p className="text-xs text-[#71717A] leading-relaxed [word-break:auto-phrase]">
+                {lang === 'ja'
+                  ? 'モデルを追加すると、ドラッグでの重なり順変更・実像／シルエット切替・濃さ・エディション／カラー選択ができます。'
+                  : 'Add models to drag-reorder stacking, switch photo/tint mode, adjust strength, and pick editions or colors.'}
+              </p>
+            ) : (
+              <div
+                data-testid="compare-layers-grid"
+                className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5"
               >
-                {lang === 'ja' ? 'すべてクリア' : 'Clear all'}
-              </button>
-            )}
-          </div>
+                {slots.map((slot, idx) => {
+                  const dev = devicesById.get(slot.deviceId);
+                  if (!dev) return null;
+                  const editions = dev.editions ?? [];
+                  const activeEdition =
+                    editions.find((ed) => ed.id === slot.editionId) ?? editions[0] ?? null;
+                  const activeColors = activeEdition?.colors ?? dev.variations ?? [];
+                  const hasEditions = editions.length >= 2;
+                  const hasColors = activeColors.length >= 2;
+                  const isBeingDragged = activeLayerDrag?.uid === slot.uid;
+                  const subtitleText = [
+                    !hasLeadingBrand(dev.brand, dev.displayName) ? dev.brand : null,
+                    dev.dimensionsMm
+                      ? `${dev.dimensionsMm.length} × ${dev.dimensionsMm.width} × ${dev.dimensionsMm.height} mm`
+                      : null,
+                    typeof dev.weightGrams === 'number' && dev.weightGrams > 0
+                      ? `${Math.round(dev.weightGrams)}g`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ');
 
-          {resolvedSlots.length === 0 ? (
-            <p className="text-xs text-[#71717A] leading-relaxed">
-              {lang === 'ja'
-                ? 'モデルを追加すると、ドラッグでの重なり順変更・実像／シルエット切替・濃さ・エディション／カラー選択ができます。'
-                : 'Add models to drag-reorder stacking, switch photo/tint mode, adjust strength, and pick editions or colors.'}
-            </p>
-          ) : (
-            <div
-              data-testid="compare-layers-grid"
-              className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-7 gap-y-6"
-            >
-              {slots.map((slot, idx) => {
-                const dev = devicesById.get(slot.deviceId);
-                if (!dev) return null;
-                const editions = dev.editions ?? [];
-                const activeEdition =
-                  editions.find((ed) => ed.id === slot.editionId) ?? editions[0] ?? null;
-                const activeColors = activeEdition?.colors ?? dev.variations ?? [];
-                const hasEditions = editions.length >= 2;
-                const hasColors = activeColors.length >= 2;
-                const isBeingDragged = activeLayerDrag?.uid === slot.uid;
-                const subtitleText = [
-                  !hasLeadingBrand(dev.brand, dev.displayName) ? dev.brand : null,
-                  dev.dimensionsMm
-                    ? `${dev.dimensionsMm.length} × ${dev.dimensionsMm.width} × ${dev.dimensionsMm.height} mm`
-                    : null,
-                  typeof dev.weightGrams === 'number' && dev.weightGrams > 0
-                    ? `${Math.round(dev.weightGrams)}g`
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ');
+                  return (
+                    <motion.div
+                      key={slot.uid}
+                      layout
+                      transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                      ref={(el) => {
+                        if (el) {
+                          layerCardRefs.current.set(slot.uid, el);
+                        } else {
+                          layerCardRefs.current.delete(slot.uid);
+                        }
+                      }}
+                      data-testid={`compare-layer-${dev.id}`}
+                      onPointerDown={(e) => handleLayerPointerDown(e, slot.uid)}
+                      className={`relative select-none touch-none ${
+                        slots.length >= 2 ? 'cursor-grab active:cursor-grabbing' : ''
+                      }`}
+                    >
+                      {isBeingDragged ? (
+                        /* Quiet Live Destination Slot Placeholder (matches grabbed card height) */
+                        <div
+                          style={{
+                            minHeight: `${Math.max(96, Math.round(activeLayerDrag.height))}px`,
+                          }}
+                          className="w-full h-full border border-dashed border-[#FF5500]/45 bg-[#FF5500]/[0.03] px-3.5 py-3 flex items-start justify-between"
+                        >
+                          <span className="text-xl sm:text-2xl font-bold tabular-nums leading-none text-[#FF5500]/55">
+                            {idx + 1}
+                          </span>
+                          <span className="text-[11px] font-medium text-[#71717A] truncate max-w-[70%]">
+                            {dev.displayName}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="border-t border-white/[0.1] pt-3.5 pb-1 space-y-3">
+                          {/* Row 1: Drag handle + Large Index Number + Model Name + Visibility + Remove */}
+                          <div className="flex items-start justify-between gap-2.5">
+                            <div className="flex items-start gap-2.5 min-w-0">
+                              <div
+                                className="flex items-center gap-1 pt-0.5 text-[#52525B] hover:text-[#A1A1AA] shrink-0"
+                                title={lang === 'ja' ? 'ドラッグで重なり順を変更' : 'Drag to reorder'}
+                              >
+                                <GripVertical className="w-4 h-4 shrink-0" />
+                                <span className="text-xl sm:text-2xl font-bold tabular-nums leading-none text-[#71717A] w-5 text-center">
+                                  {idx + 1}
+                                </span>
+                              </div>
 
-                return (
-                  <motion.div
-                    key={slot.uid}
-                    layout
-                    transition={{ type: 'spring', stiffness: 440, damping: 34 }}
-                    ref={(el) => {
-                      if (el) {
-                        layerCardRefs.current.set(slot.uid, el);
-                      } else {
-                        layerCardRefs.current.delete(slot.uid);
-                      }
-                    }}
-                    data-testid={`compare-layer-${dev.id}`}
-                    onPointerDown={(e) => handleLayerPointerDown(e, slot.uid)}
-                    className={`relative select-none touch-none ${
-                      slots.length >= 2 ? 'cursor-grab active:cursor-grabbing' : ''
-                    }`}
-                  >
-                    {isBeingDragged ? (
-                      /* Quiet Live Destination Slot Placeholder (matches grabbed card height) */
-                      <div
-                        style={{
-                          minHeight: `${Math.max(96, Math.round(activeLayerDrag.height))}px`,
-                        }}
-                        className="w-full h-full border border-dashed border-[#FF5500]/45 bg-[#FF5500]/[0.03] px-3.5 py-3 flex items-start justify-between"
-                      >
-                        <span className="text-xl sm:text-2xl font-bold tabular-nums leading-none text-[#FF5500]/55">
-                          {idx + 1}
-                        </span>
-                        <span className="text-[11px] font-medium text-[#71717A] truncate max-w-[70%]">
-                          {dev.displayName}
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="border-t border-white/[0.1] pt-3.5 pb-1 space-y-3">
-                        {/* Row 1: Drag handle + Large Index Number + Model Name + Visibility + Remove */}
-                        <div className="flex items-start justify-between gap-2.5">
-                          <div className="flex items-start gap-2.5 min-w-0">
-                            <div
-                              className="flex items-center gap-1 pt-0.5 text-[#52525B] hover:text-[#A1A1AA] shrink-0"
-                              title={lang === 'ja' ? 'ドラッグで重なり順を変更' : 'Drag to reorder'}
-                            >
-                              <GripVertical className="w-4 h-4 shrink-0" />
-                              <span className="text-xl sm:text-2xl font-bold tabular-nums leading-none text-[#71717A] w-5 text-center">
-                                {idx + 1}
-                              </span>
+                              <div className="min-w-0">
+                                <div
+                                  className="text-base sm:text-lg font-bold tracking-[-0.015em] text-[#F4F4F6] leading-snug truncate"
+                                  title={dev.displayName}
+                                >
+                                  {dev.displayName}
+                                </div>
+                                {subtitleText && (
+                                  <div className="mt-0.5 text-xs text-[#8E8E96] tabular-nums truncate">
+                                    {subtitleText}
+                                  </div>
+                                )}
+                              </div>
                             </div>
 
-                            <div className="min-w-0">
-                              <div
-                                className="text-base sm:text-lg font-bold tracking-[-0.015em] text-[#F4F4F6] leading-snug truncate"
-                                title={dev.displayName}
+                            <div className="flex items-center gap-1 shrink-0 pt-0.5">
+                              <button
+                                type="button"
+                                aria-label={slot.visible ? 'Hide layer' : 'Show layer'}
+                                onClick={() => handleUpdateSlot(slot.uid, { visible: !slot.visible })}
+                                className="p-1 text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                               >
-                                {dev.displayName}
-                              </div>
-                              {subtitleText && (
-                                <div className="mt-0.5 text-xs text-[#8E8E96] tabular-nums truncate">
-                                  {subtitleText}
+                                {slot.visible ? (
+                                  <Eye className="w-3.5 h-3.5" />
+                                ) : (
+                                  <EyeOff className="w-3.5 h-3.5 text-[#52525B]" />
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                aria-label={lang === 'ja' ? '削除' : 'Remove'}
+                                onClick={() => handleRemoveSlot(slot.uid)}
+                                className="p-1 text-[#71717A] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Row 2: Borderless Photo/Tint Toggle + Slim Strength Slider */}
+                          <div className="flex items-center justify-between gap-4">
+                            <div className="inline-flex items-center gap-3 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateSlot(slot.uid, { renderMode: 'original' })}
+                                className={`pb-0.5 text-xs transition-colors cursor-pointer border-b ${
+                                  slot.renderMode === 'original'
+                                    ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                                    : 'border-transparent text-[#71717A] hover:text-[#D4D4D8] font-medium'
+                                }`}
+                              >
+                                {lang === 'ja' ? '実像' : 'Photo'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateSlot(slot.uid, { renderMode: 'tint' })}
+                                className={`pb-0.5 text-xs transition-colors cursor-pointer border-b ${
+                                  slot.renderMode === 'tint'
+                                    ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                                    : 'border-transparent text-[#71717A] hover:text-[#D4D4D8] font-medium'
+                                }`}
+                              >
+                                {lang === 'ja' ? 'シルエット' : 'Tint'}
+                              </button>
+                            </div>
+
+                            <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                              <input
+                                type="range"
+                                min={15}
+                                max={100}
+                                step={5}
+                                value={Math.round(slot.opacity * 100)}
+                                aria-label={lang === 'ja' ? '濃さ' : 'Strength'}
+                                onChange={(e) =>
+                                  handleUpdateSlot(slot.uid, {
+                                    opacity: Number(e.target.value) / 100,
+                                  })
+                                }
+                                className="w-full accent-[#FF5500] cursor-pointer h-1"
+                              />
+                              <span className="text-xs tabular-nums text-[#8E8E96] w-9 text-right shrink-0">
+                                {Math.round(slot.opacity * 100)}%
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Row 3a: Minimal Borderless Edition & Color Switcher (Original mode) */}
+                          {slot.renderMode === 'original' && (hasEditions || hasColors) && (
+                            <div className="pt-1.5 space-y-2">
+                              {hasEditions && (
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                  {editions.map((ed) => {
+                                    const active = (activeEdition?.id ?? '') === ed.id;
+                                    return (
+                                      <button
+                                        key={ed.id}
+                                        type="button"
+                                        onClick={() =>
+                                          handleUpdateSlot(slot.uid, {
+                                            editionId: ed.id,
+                                            colorId: ed.colors[0]?.id ?? null,
+                                          })
+                                        }
+                                        className={`text-xs transition-colors cursor-pointer ${
+                                          active
+                                            ? 'text-[#FF5500] font-semibold'
+                                            : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                                        }`}
+                                      >
+                                        {ed.label}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
+
+                              {hasColors && (
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                                  {activeColors.map((col) => {
+                                    const active =
+                                      (slot.colorId ?? activeColors[0]?.id) === col.id;
+                                    return (
+                                      <button
+                                        key={col.id}
+                                        type="button"
+                                        title={col.label}
+                                        aria-label={col.label}
+                                        onClick={() =>
+                                          handleUpdateSlot(slot.uid, { colorId: col.id })
+                                        }
+                                        className={`inline-flex items-center gap-1.5 text-xs transition-colors cursor-pointer ${
+                                          active
+                                            ? 'text-[#F4F4F6] font-medium'
+                                            : 'text-[#71717A] hover:text-[#D4D4D8]'
+                                        }`}
+                                      >
+                                        <span
+                                          className={`w-2.5 h-2.5 rounded-full shrink-0 border border-[#0B0B0D] ${
+                                            active
+                                              ? 'ring-2 ring-[#FF5500]'
+                                              : 'ring-1 ring-white/25'
+                                          }`}
+                                          style={{ backgroundColor: col.colorHex || '#52525B' }}
+                                        />
+                                        <span className="max-w-[110px] truncate">{col.label}</span>
+                                      </button>
+                                    );
+                                  })}
                                 </div>
                               )}
                             </div>
-                          </div>
+                          )}
 
-                          <div className="flex items-center gap-1 shrink-0 pt-0.5">
-                            <button
-                              type="button"
-                              aria-label={slot.visible ? 'Hide layer' : 'Show layer'}
-                              onClick={() => handleUpdateSlot(slot.uid, { visible: !slot.visible })}
-                              className="p-1 text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
-                            >
-                              {slot.visible ? (
-                                <Eye className="w-3.5 h-3.5" />
-                              ) : (
-                                <EyeOff className="w-3.5 h-3.5 text-[#52525B]" />
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              aria-label={lang === 'ja' ? '削除' : 'Remove'}
-                              onClick={() => handleRemoveSlot(slot.uid)}
-                              className="p-1 text-[#71717A] hover:text-[#F4F4F6] transition-colors cursor-pointer"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
+                          {/* Row 3b: Minimal Tint Color Picker (Tint mode) */}
+                          {slot.renderMode === 'tint' && (
+                            <div className="pt-1.5 flex items-center gap-2.5">
+                              <span className="text-xs text-[#71717A]">
+                                {lang === 'ja' ? '色:' : 'Color:'}
+                              </span>
+                              {SLOT_TINT_PRESETS.map((preset) => {
+                                const active = slot.tintColor === preset.hex;
+                                return (
+                                  <button
+                                    key={preset.hex}
+                                    type="button"
+                                    title={lang === 'ja' ? preset.nameJa : preset.nameEn}
+                                    onClick={() =>
+                                      handleUpdateSlot(slot.uid, { tintColor: preset.hex })
+                                    }
+                                    className={`w-3.5 h-3.5 rounded-full cursor-pointer transition-transform ${
+                                      active
+                                        ? 'ring-2 ring-white scale-110'
+                                        : 'opacity-70 hover:opacity-100'
+                                    }`}
+                                    style={{ backgroundColor: preset.hex }}
+                                  />
+                                );
+                              })}
+                            </div>
+                          )}
                         </div>
+                      )}
+                    </motion.div>
+                  );
+                })}
+              </div>
+            )}
 
-                        {/* Row 2: Borderless Photo/Tint Toggle + Slim Strength Slider */}
-                        <div className="flex items-center justify-between gap-4">
-                          <div className="inline-flex items-center gap-3 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => handleUpdateSlot(slot.uid, { renderMode: 'original' })}
-                              className={`pb-0.5 text-xs transition-colors cursor-pointer border-b ${
-                                slot.renderMode === 'original'
-                                  ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
-                                  : 'border-transparent text-[#71717A] hover:text-[#D4D4D8] font-medium'
-                              }`}
-                            >
-                              {lang === 'ja' ? '実像' : 'Photo'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleUpdateSlot(slot.uid, { renderMode: 'tint' })}
-                              className={`pb-0.5 text-xs transition-colors cursor-pointer border-b ${
-                                slot.renderMode === 'tint'
-                                  ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
-                                  : 'border-transparent text-[#71717A] hover:text-[#D4D4D8] font-medium'
-                              }`}
-                            >
-                              {lang === 'ja' ? 'シルエット' : 'Tint'}
-                            </button>
-                          </div>
+            {/* Smooth Floating Dragged Layer Preview Overlay */}
+            {activeLayerDrag && (() => {
+              const dragIdx = slots.findIndex((s) => s.uid === activeLayerDrag.uid);
+              const dragSlot = dragIdx >= 0 ? slots[dragIdx] : null;
+              const dragDev = dragSlot ? devicesById.get(dragSlot.deviceId) : null;
+              if (!dragSlot || !dragDev) return null;
+              const dragSubtitle = [
+                !hasLeadingBrand(dragDev.brand, dragDev.displayName) ? dragDev.brand : null,
+                dragDev.dimensionsMm
+                  ? `${dragDev.dimensionsMm.length} × ${dragDev.dimensionsMm.width} × ${dragDev.dimensionsMm.height} mm`
+                  : null,
+                typeof dragDev.weightGrams === 'number' && dragDev.weightGrams > 0
+                  ? `${Math.round(dragDev.weightGrams)}g`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(' · ');
 
-                          <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                            <input
-                              type="range"
-                              min={15}
-                              max={100}
-                              step={5}
-                              value={Math.round(slot.opacity * 100)}
-                              aria-label={lang === 'ja' ? '濃さ' : 'Strength'}
-                              onChange={(e) =>
-                                handleUpdateSlot(slot.uid, {
-                                  opacity: Number(e.target.value) / 100,
-                                })
-                              }
-                              className="w-full accent-[#FF5500] cursor-pointer h-1"
-                            />
-                            <span className="text-xs tabular-nums text-[#8E8E96] w-9 text-right shrink-0">
-                              {Math.round(slot.opacity * 100)}%
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Row 3a: Minimal Borderless Edition & Color Switcher (Original mode) */}
-                        {slot.renderMode === 'original' && (hasEditions || hasColors) && (
-                          <div className="pt-1.5 space-y-2">
-                            {hasEditions && (
-                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                {editions.map((ed) => {
-                                  const active = (activeEdition?.id ?? '') === ed.id;
-                                  return (
-                                    <button
-                                      key={ed.id}
-                                      type="button"
-                                      onClick={() =>
-                                        handleUpdateSlot(slot.uid, {
-                                          editionId: ed.id,
-                                          colorId: ed.colors[0]?.id ?? null,
-                                        })
-                                      }
-                                      className={`text-xs transition-colors cursor-pointer ${
-                                        active
-                                          ? 'text-[#FF5500] font-semibold'
-                                          : 'text-[#8E8E96] hover:text-[#F4F4F6]'
-                                      }`}
-                                    >
-                                      {ed.label}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            )}
-
-                            {hasColors && (
-                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                                {activeColors.map((col) => {
-                                  const active =
-                                    (slot.colorId ?? activeColors[0]?.id) === col.id;
-                                  return (
-                                    <button
-                                      key={col.id}
-                                      type="button"
-                                      title={col.label}
-                                      aria-label={col.label}
-                                      onClick={() =>
-                                        handleUpdateSlot(slot.uid, { colorId: col.id })
-                                      }
-                                      className={`inline-flex items-center gap-1.5 text-xs transition-colors cursor-pointer ${
-                                        active
-                                          ? 'text-[#F4F4F6] font-medium'
-                                          : 'text-[#71717A] hover:text-[#D4D4D8]'
-                                      }`}
-                                    >
-                                      <span
-                                        className={`w-2.5 h-2.5 rounded-full shrink-0 border border-[#0B0B0D] ${
-                                          active
-                                            ? 'ring-2 ring-[#FF5500]'
-                                            : 'ring-1 ring-white/25'
-                                        }`}
-                                        style={{ backgroundColor: col.colorHex || '#52525B' }}
-                                      />
-                                      <span className="max-w-[110px] truncate">{col.label}</span>
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Row 3b: Minimal Tint Color Picker (Tint mode) */}
-                        {slot.renderMode === 'tint' && (
-                          <div className="pt-1.5 flex items-center gap-2.5">
-                            <span className="text-xs text-[#71717A]">
-                              {lang === 'ja' ? '色:' : 'Color:'}
-                            </span>
-                            {SLOT_TINT_PRESETS.map((preset) => {
-                              const active = slot.tintColor === preset.hex;
-                              return (
-                                <button
-                                  key={preset.hex}
-                                  type="button"
-                                  title={lang === 'ja' ? preset.nameJa : preset.nameEn}
-                                  onClick={() =>
-                                    handleUpdateSlot(slot.uid, { tintColor: preset.hex })
-                                  }
-                                  className={`w-3.5 h-3.5 rounded-full cursor-pointer transition-transform ${
-                                    active
-                                      ? 'ring-2 ring-white scale-110'
-                                      : 'opacity-70 hover:opacity-100'
-                                  }`}
-                                  style={{ backgroundColor: preset.hex }}
-                                />
-                              );
-                            })}
-                          </div>
-                        )}
+              return (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    left: `${activeLayerDrag.x}px`,
+                    top: `${activeLayerDrag.y}px`,
+                    width: `${activeLayerDrag.width}px`,
+                  }}
+                  className="fixed z-50 pointer-events-none select-none bg-[#18181C]/95 backdrop-blur-sm border border-[#FF5500]/65 px-3.5 py-3 shadow-[0_20px_48px_rgba(0,0,0,0.72)] scale-[1.02] space-y-2.5"
+                >
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <div className="flex items-center gap-1 pt-0.5 text-[#FF5500] shrink-0">
+                      <GripVertical className="w-4 h-4 shrink-0" />
+                      <span className="text-xl sm:text-2xl font-bold tabular-nums leading-none w-5 text-center">
+                        {dragIdx + 1}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-base sm:text-lg font-bold tracking-[-0.015em] text-[#F4F4F6] leading-snug truncate">
+                        {dragDev.displayName}
                       </div>
+                      {dragSubtitle && (
+                        <div className="mt-0.5 text-xs text-[#A1A1AA] tabular-nums truncate">
+                          {dragSubtitle}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 text-xs text-[#A1A1AA]">
+                    <span>
+                      {dragSlot.renderMode === 'original'
+                        ? lang === 'ja'
+                          ? '実像'
+                          : 'Photo'
+                        : lang === 'ja'
+                          ? 'シルエット'
+                          : 'Tint'}
+                    </span>
+                    <span className="tabular-nums">{Math.round(dragSlot.opacity * 100)}%</span>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </section>
+
+        {/* Bottom Full-Width Full Spec Comparison Table (up to 6 models side by side) */}
+        <section
+          data-testid="compare-specs-panel"
+          className="pt-6 border-t border-white/[0.08] min-w-0"
+        >
+          {resolvedSlots.length === 0 ? (
+            <div className="space-y-1.5 text-xs text-[#8E8E96] leading-relaxed">
+              <h2 className="text-sm font-semibold text-[#A1A1AA]">
+                {lang === 'ja' ? 'スペック比較' : 'Specifications'}
+              </h2>
+              <p className="max-w-2xl [word-break:auto-phrase]">
+                {lang === 'ja'
+                  ? 'マウスを 1 台選ぶと詳細スペックを確認でき、2 台以上追加すると重量・寸法の差分を含めて横並びで比較できます。'
+                  : 'Select 1 mouse to view full specifications, or add 2 to 6 mice to compare specs, weights, and dimensions side by side.'}
+              </p>
+            </div>
+          ) : resolvedSlots.length === 1 ? (
+            /* Single-Model Full Spec Sheet */
+            (() => {
+              const { slot, device } = resolvedSlots[0];
+              return (
+                <div className="space-y-4">
+                  <div className="space-y-0.5">
+                    {!hasLeadingBrand(device.brand, device.displayName) && (
+                      <div className="text-xs font-medium text-[#8E8E96]">{device.brand}</div>
                     )}
-                  </motion.div>
-                );
-              })}
+                    <h2 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-[#F4F4F6] leading-snug">
+                      {device.displayName}
+                    </h2>
+                  </div>
+
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 border-t border-white/[0.08]">
+                    {specRows.map((row) => {
+                      const value = row.getValue(device, slot);
+                      return (
+                        <div
+                          key={row.key}
+                          className="flex items-baseline justify-between gap-4 py-2.5 border-b border-white/[0.06]"
+                        >
+                          <dt className="text-xs font-medium text-[#8E8E96] whitespace-nowrap shrink-0">
+                            {row.label}
+                          </dt>
+                          <dd
+                            title={value}
+                            className={`text-right text-xs text-[#F4F4F6] min-w-0 break-words ${
+                              row.mono ? 'font-semibold tabular-nums' : 'font-medium'
+                            }`}
+                          >
+                            {value}
+                          </dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </div>
+              );
+            })()
+          ) : (
+            /* Full-Width Multi-Model Side-by-Side Spec Comparison Table (2–6 mice) */
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
+                <h2 className="text-sm font-semibold text-[#F4F4F6]">
+                  {lang === 'ja' ? 'スペック比較' : 'Specifications'}
+                </h2>
+                <p className="text-xs text-[#71717A]">
+                  {lang === 'ja' ? '括弧内は 1 との差分' : 'Deltas relative to #1'}
+                </p>
+              </div>
+
+              <div className="overflow-x-auto subtle-scrollbar">
+                <table className="w-full border-collapse text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-white/[0.1]">
+                      <th className="sticky left-0 z-10 bg-[#111113] py-2.5 pr-4 font-medium text-[#71717A] whitespace-nowrap w-36 sm:w-44">
+                        {lang === 'ja' ? '項目' : 'Spec'}
+                      </th>
+                      {resolvedSlots.map(({ slot, device }, idx) => (
+                        <th
+                          key={slot.uid}
+                          className="py-2.5 px-3 font-semibold text-[#F4F4F6] min-w-[160px] align-bottom"
+                        >
+                          <div className="flex items-baseline gap-2 min-w-0">
+                            <span className="text-sm font-bold tabular-nums text-[#71717A] shrink-0">
+                              {idx + 1}
+                            </span>
+                            <span className="truncate" title={device.displayName}>
+                              {device.displayName}
+                            </span>
+                          </div>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.06]">
+                    {specRows.map((row) => (
+                      <tr key={row.key}>
+                        <th className="sticky left-0 z-10 bg-[#111113] py-2.5 pr-4 font-medium text-[#8E8E96] whitespace-nowrap align-top">
+                          {row.label}
+                        </th>
+                        {resolvedSlots.map(({ slot, device }, idx) => {
+                          const value = row.getValue(device, slot);
+                          const delta = row.getDelta(device, idx);
+                          return (
+                            <td
+                              key={slot.uid}
+                              className={`py-2.5 px-3 text-[#E4E4E7] align-top ${
+                                row.mono ? 'tabular-nums' : ''
+                              }`}
+                            >
+                              <div className="leading-snug">{value}</div>
+                              {delta && (
+                                <div className="mt-0.5 text-[11px] tabular-nums text-[#8E8E96]">
+                                  ({delta})
+                                </div>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
-
-          {/* Smooth Floating Dragged Layer Preview Overlay */}
-          {activeLayerDrag && (() => {
-            const dragIdx = slots.findIndex((s) => s.uid === activeLayerDrag.uid);
-            const dragSlot = dragIdx >= 0 ? slots[dragIdx] : null;
-            const dragDev = dragSlot ? devicesById.get(dragSlot.deviceId) : null;
-            if (!dragSlot || !dragDev) return null;
-            const dragSubtitle = [
-              !hasLeadingBrand(dragDev.brand, dragDev.displayName) ? dragDev.brand : null,
-              dragDev.dimensionsMm
-                ? `${dragDev.dimensionsMm.length} × ${dragDev.dimensionsMm.width} × ${dragDev.dimensionsMm.height} mm`
-                : null,
-              typeof dragDev.weightGrams === 'number' && dragDev.weightGrams > 0
-                ? `${Math.round(dragDev.weightGrams)}g`
-                : null,
-            ]
-              .filter(Boolean)
-              .join(' · ');
-
-            return (
-              <div
-                aria-hidden="true"
-                style={{
-                  left: `${activeLayerDrag.x}px`,
-                  top: `${activeLayerDrag.y}px`,
-                  width: `${activeLayerDrag.width}px`,
-                }}
-                className="fixed z-50 pointer-events-none select-none bg-[#18181C]/95 backdrop-blur-sm border border-[#FF5500]/65 px-3.5 py-3 shadow-[0_20px_48px_rgba(0,0,0,0.72)] scale-[1.02] space-y-2.5"
-              >
-                <div className="flex items-start gap-2.5 min-w-0">
-                  <div className="flex items-center gap-1 pt-0.5 text-[#FF5500] shrink-0">
-                    <GripVertical className="w-4 h-4 shrink-0" />
-                    <span className="text-xl sm:text-2xl font-bold tabular-nums leading-none w-5 text-center">
-                      {dragIdx + 1}
-                    </span>
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-base sm:text-lg font-bold tracking-[-0.015em] text-[#F4F4F6] leading-snug truncate">
-                      {dragDev.displayName}
-                    </div>
-                    {dragSubtitle && (
-                      <div className="mt-0.5 text-xs text-[#A1A1AA] tabular-nums truncate">
-                        {dragSubtitle}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="flex items-center justify-between gap-3 text-xs text-[#A1A1AA]">
-                  <span>
-                    {dragSlot.renderMode === 'original'
-                      ? lang === 'ja'
-                        ? '実像'
-                        : 'Photo'
-                      : lang === 'ja'
-                        ? 'シルエット'
-                        : 'Tint'}
-                  </span>
-                  <span className="tabular-nums">{Math.round(dragSlot.opacity * 100)}%</span>
-                </div>
-              </div>
-            );
-          })()}
         </section>
       </main>
 
@@ -1917,14 +1918,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
             >
               {t.webLanding.footerContact}
             </a>
-            <a
-              href={DISCORD_INVITE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
-            >
-              {t.webLanding.footerDiscord}
-            </a>
+            <CommunityFooterLink testId="compare-footer-discord-link" />
             <a
               href={termsHref}
               onClick={(e) => {

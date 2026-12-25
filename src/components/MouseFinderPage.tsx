@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
-import { DISCORD_INVITE_URL } from '../constants/links';
+import { CommunityFooterLink } from './CommunityFooterLink';
 import { WebSiteHeader } from './WebSiteHeader';
 import { GripGuideDiagram, HandMeasureDiagram, HandWidthDiagram } from './FinderGuideDiagrams';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
@@ -4701,15 +4701,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
               >
                 {t.webLanding.footerContact}
               </a>
-              <a
-                href={DISCORD_INVITE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-testid="finder-footer-discord-link"
+              <CommunityFooterLink
+                testId="finder-footer-discord-link"
                 className="hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
-              >
-                {t.webLanding.footerDiscord}
-              </a>
+              />
               <a
                 href={termsHref}
                 onClick={(e) => handleLinkNav(e, onOpenTerms)}

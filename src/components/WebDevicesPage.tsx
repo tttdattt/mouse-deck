@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowUpDown, ChevronDown, Shuffle, SlidersHorizontal, X } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
-import { DISCORD_INVITE_URL } from '../constants/links';
+import { CommunityFooterLink } from './CommunityFooterLink';
 import { WebSiteHeader } from './WebSiteHeader';
 import {
   ColorPresetItem,
@@ -3055,15 +3055,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 {t.webLanding.footerAboutLinkLabel}
               </a>
 
-              <a
-                href={DISCORD_INVITE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-testid="devices-footer-discord-link"
-                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
-              >
-                {t.webLanding.footerDiscord}
-              </a>
+              <CommunityFooterLink testId="devices-footer-discord-link" />
 
               <a
                 href={termsHref}

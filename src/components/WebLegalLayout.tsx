@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { motion } from 'motion/react';
 import { Language, useI18n } from '../i18n';
-import { DISCORD_INVITE_URL } from '../constants/links';
+import { CommunityFooterLink } from './CommunityFooterLink';
 import { WebSiteHeader } from './WebSiteHeader';
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -16,7 +16,8 @@ export interface WebLegalLayoutProps {
   pageId: 'terms' | 'privacy' | 'contact';
   kicker: string;
   title: string;
-  subtitle: string;
+  subtitle: React.ReactNode;
+  subtitleClassName?: string;
   lastUpdatedLabel?: string;
   lastUpdatedDate?: string;
   backToHomeLabel?: string;
@@ -43,6 +44,7 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
   pageId,
   title,
   subtitle,
+  subtitleClassName = 'max-w-[70ch] [word-break:auto-phrase]',
   lastUpdatedLabel,
   lastUpdatedDate,
   navAriaLabel,
@@ -151,7 +153,7 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
               )}
             </div>
 
-            <p className="mt-4 text-sm sm:text-[15px] text-[#A1A1AA] leading-relaxed max-w-[70ch]">
+            <p className={`mt-4 text-sm sm:text-[15px] text-[#A1A1AA] leading-relaxed ${subtitleClassName}`}>
               {subtitle}
             </p>
 
@@ -201,15 +203,7 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
               {t.webLanding.footerContact}
             </a>
 
-            <a
-              href={DISCORD_INVITE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid={`${pageId}-footer-discord-link`}
-              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
-            >
-              {t.webLanding.footerDiscord}
-            </a>
+            <CommunityFooterLink testId={`${pageId}-footer-discord-link`} />
 
             <a
               href={termsHref}

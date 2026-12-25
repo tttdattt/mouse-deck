@@ -1,7 +1,7 @@
 import type React from 'react';
 import { mouseApi } from '../services/mouseApi';
 
-export const DISCORD_INVITE_URL = 'https://discord.com/invite/A6dXuFXMvm';
+export const DISCORD_INVITE_URL = 'https://discord.gg/y68wABvS7J';
 
 type MouseApiWithExternalUrl = typeof mouseApi & {
   openExternalUrl?: (url: string) => Promise<void> | void;

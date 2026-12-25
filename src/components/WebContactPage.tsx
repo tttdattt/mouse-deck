@@ -66,6 +66,7 @@ const WEB_CONTACT_API_URL = '/api/contact';
 const APP_CONTACT_API_URL = 'https://mouse-deck.dr3ko.workers.dev/api/contact';
 const DEVELOPER_X_URL = 'https://x.com/3koN0u9a';
 const DEVELOPER_X_HANDLE = '@3koN0u9a';
+const DEVELOPER_DISCORD_HANDLE = 'dr.3ko_';
 const CONTACT_EMAIL = 'mousedeck.app@gmail.com';
 const CONTACT_EMAIL_MAILTO = `mailto:${CONTACT_EMAIL}`;
 
@@ -289,8 +290,10 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
 
   const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
   const [showLeaveModal, setShowLeaveModal] = useState<boolean>(false);
+  const [copiedDiscord, setCopiedDiscord] = useState<boolean>(false);
   const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
 
+  const discordTimerRef = useRef<number | null>(null);
   const emailTimerRef = useRef<number | null>(null);
   const mountedRef = useRef<boolean>(true);
 
@@ -298,6 +301,9 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      if (discordTimerRef.current !== null) {
+        window.clearTimeout(discordTimerRef.current);
+      }
       if (emailTimerRef.current !== null) {
         window.clearTimeout(emailTimerRef.current);
       }
@@ -475,6 +481,19 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
       setSubmitState({ kind: 'idle' });
     }
   }, [hasAppDiagnosticsAttached, appDiagnosticsText, submitState.kind]);
+
+  const handleCopyDiscord = useCallback(async () => {
+    const ok = await copyTextToClipboard(DEVELOPER_DISCORD_HANDLE);
+    if (!ok || !mountedRef.current) return;
+    setCopiedDiscord(true);
+    if (discordTimerRef.current !== null) {
+      window.clearTimeout(discordTimerRef.current);
+    }
+    discordTimerRef.current = window.setTimeout(() => {
+      discordTimerRef.current = null;
+      if (mountedRef.current) setCopiedDiscord(false);
+    }, 2200);
+  }, []);
 
   const handleCopyEmail = useCallback(async () => {
     const ok = await copyTextToClipboard(CONTACT_EMAIL);
@@ -1267,8 +1286,16 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
               <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] leading-[1.15] text-[#F4F4F6]">
                 {contact.title}
               </h1>
-              <p className="mt-2.5 text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
-                {contact.subtitle}
+              <p className="mt-2.5 text-xs sm:text-sm text-[#A1A1AA] leading-relaxed [word-break:auto-phrase]">
+                {lang === 'ja' ? (
+                  <>
+                    不具合の報告、対応デバイスの追加要望、機能要望、規約やプライバシーに関するご質問はこちらからお送りください。
+                    <br className="hidden sm:inline" />
+                    （通常48時間以内に、内容を確認のうえ順次ご返信いたします）
+                  </>
+                ) : (
+                  contact.subtitle
+                )}
               </p>
             </motion.div>
 
@@ -1358,7 +1385,18 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
       pageId="contact"
       kicker={contact.kicker}
       title={contact.title}
-      subtitle={contact.subtitle}
+      subtitle={
+        lang === 'ja' ? (
+          <>
+            不具合の報告、対応デバイスの追加要望、機能要望、規約やプライバシーに関するご質問はこちらからお送りください。
+            <br className="hidden sm:inline" />
+            （通常48時間以内に、内容を確認のうえ順次ご返信いたします）
+          </>
+        ) : (
+          contact.subtitle
+        )
+      }
+      subtitleClassName="max-w-none [word-break:auto-phrase]"
       backToHomeLabel={contact.backToHome}
       headerMaxWidthClass=""
       headerBottomPaddingClass="pb-7"
@@ -1426,6 +1464,34 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
                 />
               </svg>
             </a>
+
+            {/* Developer Personal Discord (dr.3ko_ + icon-only copy button) */}
+            <div
+              data-testid="contact-direct-discord"
+              className="px-5 py-4 flex items-center justify-between gap-4"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="font-medium text-[#A1A1AA] w-24 shrink-0">
+                  {contact.directDiscordLabel}
+                </span>
+                <span className="font-semibold text-[#F4F4F6] truncate">
+                  {DEVELOPER_DISCORD_HANDLE}
+                </span>
+              </div>
+              <button
+                type="button"
+                data-testid="contact-copy-discord-btn"
+                aria-label={lang === 'ja' ? 'Discord ID をコピー' : 'Copy Discord username'}
+                onClick={() => void handleCopyDiscord()}
+                className="inline-flex items-center justify-center p-1.5 text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 active:scale-[0.94] cursor-pointer shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                {copiedDiscord ? (
+                  <Check className="w-3.5 h-3.5 text-[#22C55E]" strokeWidth={2.25} aria-hidden="true" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                )}
+              </button>
+            </div>
 
             {/* Email (mailto link + icon copy button) */}
             <div

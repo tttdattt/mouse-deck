@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { motion } from 'motion/react';
 import { Code2, Crosshair, Feather, LayoutGrid } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
-import { DISCORD_INVITE_URL } from '../constants/links';
+import { CommunityFooterLink } from './CommunityFooterLink';
 import { WebSiteHeader } from './WebSiteHeader';
 
 export interface WebAboutPageProps {
@@ -191,54 +191,48 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
 
         {/* 4. GitHub */}
         <section className="w-full border-t border-white/[0.08]">
-          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-12 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-10">
-            <div className="md:col-span-4">
-              <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
-                04
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-12 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 md:items-start">
+            <div className="md:col-span-5 space-y-3">
+              <div>
+                <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
+                  04
+                </div>
+                <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
+                  {t.webAbout.linksHeading}
+                </h2>
               </div>
-              <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
-                {t.webAbout.linksHeading}
-              </h2>
-            </div>
-
-            <div className="md:col-span-8 space-y-5">
-              <p className="text-sm sm:text-[15px] text-[#D4D4D8] leading-[1.85]">
+              <p className="text-sm sm:text-[15px] text-[#D4D4D8] leading-[1.85] [word-break:auto-phrase]">
                 {t.webAbout.linksBody}
               </p>
+            </div>
 
-              <div className="border border-white/[0.08] bg-[#18181B]/60 text-xs">
-                <a
-                  href={GITHUB_REPO_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-testid="about-link-github"
-                  className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-white/[0.03] transition-colors duration-150 group"
+            <div className="md:col-span-7 md:pt-7 flex items-center">
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="about-link-github"
+                className="inline-flex items-center gap-2.5 w-fit text-sm font-semibold text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 group focus-visible:outline-none focus-visible:text-[#FF5500]"
+              >
+                <span className="border-b border-white/25 group-hover:border-[#FF5500] pb-0.5 transition-colors">
+                  tttdattt/mouse-deck
+                </span>
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  aria-hidden="true"
+                  className="shrink-0 text-[#8E8E96] group-hover:text-[#FF5500] transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="font-medium text-[#A1A1AA] w-24 shrink-0">
-                      {t.webLanding.footerGithub}
-                    </span>
-                    <span className="font-semibold text-[#F4F4F6] group-hover:text-[#FF5500] transition-colors truncate">
-                      tttdattt/mouse-deck
-                    </span>
-                  </div>
-                  <svg
-                    width="11"
-                    height="11"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                    aria-hidden="true"
-                    className="shrink-0 text-[#71717A] group-hover:text-[#FF5500] transition-colors"
-                  >
-                    <path
-                      d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
-                      stroke="currentColor"
-                      strokeWidth="1.3"
-                      strokeLinecap="square"
-                    />
-                  </svg>
-                </a>
-              </div>
+                  <path
+                    d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
+                    stroke="currentColor"
+                    strokeWidth="1.3"
+                    strokeLinecap="square"
+                  />
+                </svg>
+              </a>
             </div>
           </div>
         </section>
@@ -264,15 +258,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
               {t.webLanding.footerContact}
             </a>
 
-            <a
-              href={DISCORD_INVITE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid="about-footer-discord-link"
-              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
-            >
-              {t.webLanding.footerDiscord}
-            </a>
+            <CommunityFooterLink testId="about-footer-discord-link" />
 
             <a
               href={termsHref}
