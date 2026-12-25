@@ -48,6 +48,7 @@ import {
   ChargingPref,
   ConnectivityOption,
   DEFAULT_REFERENCE_ADJUSTMENTS,
+  FinderAnswers,
   FinderDeviceItem,
   FinderMode,
   GripStyle,
@@ -390,13 +391,32 @@ function formatHzCompact(hz: number | null | undefined): string {
   return `${Math.round(hz)}Hz`;
 }
 
-function formatPollingSummary(dev: FinderDeviceItem): string {
+function formatPollingSummary(dev: FinderDeviceItem, lang: Language): string {
   const w = dev.maxPollingHzWireless;
   const c = dev.maxPollingHzWired;
-  if (w > 0 && c && c > 0) return `${formatHzCompact(w)} / ${formatHzCompact(c)}`;
-  if (w > 0) return formatHzCompact(w);
-  if (c && c > 0) return formatHzCompact(c);
-  return '—';
+  const wirelessLabel = lang === 'ja' ? '無線' : 'Wireless';
+  const wiredLabel = lang === 'ja' ? '有線' : 'Wired';
+  const parts: string[] = [];
+  if (typeof w === 'number' && Number.isFinite(w) && w > 0) {
+    parts.push(`${wirelessLabel} ${formatHzCompact(w)}`);
+  }
+  if (typeof c === 'number' && Number.isFinite(c) && c > 0) {
+    parts.push(`${wiredLabel} ${formatHzCompact(c)}`);
+  }
+  return parts.length > 0 ? parts.join(' / ') : '—';
+}
+
+function hasLeadingBrand(brand: string | null | undefined, displayName: string): boolean {
+  const b = brand?.trim().toLowerCase() ?? '';
+  const n = displayName.trim().toLowerCase();
+  if (!b || !n) return false;
+  return n === b || n.startsWith(`${b} `) || n.startsWith(`${b}-`) || n.startsWith(`${b}/`);
+}
+
+function formatBrandAndModel(brand: string | null | undefined, displayName: string): string {
+  const b = brand?.trim() ?? '';
+  if (!b || hasLeadingBrand(b, displayName)) return displayName;
+  return `${b} ${displayName}`;
 }
 
 function formatDimensionsWithClass(dev: FinderDeviceItem, lang: Language): string {
@@ -430,7 +450,11 @@ function formatConnectivitySummary(dev: FinderDeviceItem, lang: Language): strin
     .join(' / ');
 }
 
-function formatDeltaMm(val: number | null | undefined, base: number | null | undefined): string {
+function formatDeltaMm(
+  val: number | null | undefined,
+  base: number | null | undefined,
+  lang: Language
+): string {
   if (
     typeof val !== 'number' ||
     !Number.isFinite(val) ||
@@ -440,11 +464,15 @@ function formatDeltaMm(val: number | null | undefined, base: number | null | und
     return '—';
   }
   const diff = Number((val - base).toFixed(1));
-  if (Math.abs(diff) < 0.05) return '±0 mm';
+  if (Math.abs(diff) < 0.05) return lang === 'ja' ? '同じ' : 'Same';
   return `${diff > 0 ? '+' : ''}${diff} mm`;
 }
 
-function formatDeltaGrams(val: number | null | undefined, base: number | null | undefined): string {
+function formatDeltaGrams(
+  val: number | null | undefined,
+  base: number | null | undefined,
+  lang: Language
+): string {
   if (
     typeof val !== 'number' ||
     !Number.isFinite(val) ||
@@ -454,8 +482,173 @@ function formatDeltaGrams(val: number | null | undefined, base: number | null | 
     return '—';
   }
   const diff = Number((val - base).toFixed(1));
-  if (Math.abs(diff) < 0.05) return '±0 g';
+  if (Math.abs(diff) < 0.05) return lang === 'ja' ? '同じ' : 'Same';
   return `${diff > 0 ? '+' : ''}${diff} g`;
+}
+
+function buildRecommendationBullets(
+  candidate: ScoredCandidate,
+  answers: FinderAnswers,
+  referenceDevice: FinderDeviceItem | null,
+  lang: Language,
+  fallbackPositive: string
+): string[] {
+  const dev = candidate.device;
+  const bullets: string[] = [];
+  const dims = dev.dimensionsMm;
+  const weight = typeof dev.weightGrams === 'number' && Number.isFinite(dev.weightGrams) && dev.weightGrams > 0
+    ? Math.round(dev.weightGrams)
+    : null;
+  const sizeLabel = formatObjectiveSizeClass(dims, dev.sizeClass, lang, { shortEn: true });
+  const shapeSize = formatShapeSize(dev.shape, dev.sizeClass, lang, dims);
+  const modes = extractConnectivityModes(dev);
+
+  // 1. Reference mouse delta (if reference mouse selected)
+  if (referenceDevice && referenceDevice.id !== dev.id) {
+    const refWeight =
+      typeof referenceDevice.weightGrams === 'number' && referenceDevice.weightGrams > 0
+        ? Math.round(referenceDevice.weightGrams)
+        : null;
+    if (weight !== null && refWeight !== null) {
+      const diffW = weight - refWeight;
+      if (diffW <= -2) {
+        bullets.push(
+          lang === 'ja'
+            ? `今のマウスより ${Math.abs(diffW)}g 軽量（${weight}g）`
+            : `${Math.abs(diffW)}g lighter than your current mouse (${weight}g)`
+        );
+      } else if (diffW >= 2 && answers.referenceAdjust.weight === 'heavier') {
+        bullets.push(
+          lang === 'ja'
+            ? `今のマウスより ${diffW}g 重めで安定感あり（${weight}g）`
+            : `${diffW}g heavier for added stability (${weight}g)`
+        );
+      } else if (Math.abs(diffW) <= 3) {
+        bullets.push(
+          lang === 'ja'
+            ? `今のマウスとほぼ同じ重量感（${weight}g）`
+            : `Similar weight to your current mouse (${weight}g)`
+        );
+      }
+    }
+
+    if (dims && referenceDevice.dimensionsMm) {
+      const dLen = Number((dims.length - referenceDevice.dimensionsMm.length).toFixed(1));
+      if (answers.referenceAdjust.length === 'shorter' && dLen <= -1.2) {
+        bullets.push(
+          lang === 'ja'
+            ? `全長が約 ${Math.abs(dLen)}mm 短く取り回しやすい`
+            : `About ${Math.abs(dLen)} mm shorter for easier handling`
+        );
+      } else if (answers.referenceAdjust.length === 'longer' && dLen >= 1.2) {
+        bullets.push(
+          lang === 'ja'
+            ? `全長が約 ${dLen}mm 長くゆとりのある握り心地`
+            : `About ${dLen} mm longer for fuller support`
+        );
+      } else if (Math.abs(dLen) <= 2.5) {
+        bullets.push(
+          lang === 'ja'
+            ? `今のマウスに近い全長 ${dims.length}mm で乗り換えやすい`
+            : `Close to your current length (${dims.length} mm) for an easy switch`
+        );
+      }
+    }
+  }
+
+  // 2. Grip / shape / size fit
+  const gripText =
+    answers.grip === 'palm'
+      ? lang === 'ja'
+        ? 'かぶせ持ち'
+        : 'palm grip'
+      : answers.grip === 'claw'
+        ? lang === 'ja'
+          ? 'つかみ持ち'
+          : 'claw grip'
+        : answers.grip === 'fingertip'
+          ? lang === 'ja'
+            ? 'つまみ持ち'
+            : 'fingertip grip'
+          : null;
+
+  if (gripText && shapeSize) {
+    bullets.push(
+      lang === 'ja'
+        ? `${gripText}に合う${shapeSize}シェイプ`
+        : `${shapeSize} shape suited for ${gripText}`
+    );
+  } else if (shapeSize) {
+    bullets.push(
+      lang === 'ja'
+        ? `${shapeSize}の扱いやすい形状`
+        : `Balanced ${shapeSize} shape`
+    );
+  } else if (sizeLabel && dims) {
+    bullets.push(
+      lang === 'ja'
+        ? `${sizeLabel}サイズ（全長 ${dims.length}mm）`
+        : `${sizeLabel} size (${dims.length} mm length)`
+    );
+  }
+
+  // 3. Polling rate / weight / connectivity highlight
+  const maxWireless = dev.maxPollingHzWireless ?? 0;
+  const maxWired = dev.maxPollingHzWired ?? 0;
+  if (
+    (answers.polling === '8000' || answers.polling === '4000') &&
+    (maxWireless >= 4000 || maxWired >= 4000)
+  ) {
+    const pollingLabel = formatPollingSummary(dev, lang);
+    bullets.push(
+      lang === 'ja'
+        ? `希望の高速ポーリング対応（${pollingLabel}）`
+        : `Meets your polling target (${pollingLabel})`
+    );
+  } else if (maxWireless >= 8000 || maxWired >= 8000) {
+    const pollingLabel = formatPollingSummary(dev, lang);
+    bullets.push(
+      lang === 'ja' ? `高ポーリング対応（${pollingLabel}）` : `High polling support (${pollingLabel})`
+    );
+  } else if (answers.connectivityModes.includes('bluetooth') && modes.includes('bluetooth')) {
+    bullets.push(
+      modes.includes('wireless')
+        ? lang === 'ja'
+          ? 'Bluetooth と 2.4GHz 無線の両対応'
+          : 'Supports both Bluetooth and 2.4GHz wireless'
+        : lang === 'ja'
+          ? 'Bluetooth 接続に対応'
+          : 'Supports Bluetooth connectivity'
+    );
+  } else if (weight !== null && bullets.length < 3) {
+    if (weight <= 55) {
+      bullets.push(
+        lang === 'ja'
+          ? `${weight}g の軽量ボディで素早く動かせる`
+          : `Lightweight ${weight}g build for quick flicks`
+      );
+    } else if (weight <= 68) {
+      bullets.push(
+        lang === 'ja'
+          ? `${weight}g で軽さと安定感のバランスが良好`
+          : `Balanced ${weight}g weight for speed and control`
+      );
+    } else {
+      bullets.push(
+        lang === 'ja'
+          ? `${weight}g の安定した操作感`
+          : `Stable ${weight}g feel`
+      );
+    }
+  }
+
+  if (bullets.length < 2 && modes.length > 0) {
+    const connText = formatConnectivitySummary(dev, lang);
+    bullets.push(lang === 'ja' ? `${connText}に対応` : `${connText} connectivity`);
+  }
+
+  const deduped = Array.from(new Set(bullets.filter((b) => b.trim().length > 0))).slice(0, 3);
+  return deduped.length > 0 ? deduped : [fallbackPositive];
 }
 
 function getTintPreset(id: TintId) {
@@ -2355,13 +2548,22 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                       {referenceMouseDevice.displayName}
                                     </div>
                                     <div className="mt-0.5 text-xs text-[#A1A1AA] tabular-nums truncate">
-                                      {referenceMouseDevice.brand}
-                                      {referenceMouseDevice.dimensionsMm
-                                        ? ` · ${referenceMouseDevice.dimensionsMm.length}×${referenceMouseDevice.dimensionsMm.width}×${referenceMouseDevice.dimensionsMm.height} mm`
-                                        : ''}
-                                      {referenceMouseDevice.weightGrams
-                                        ? ` · ${referenceMouseDevice.weightGrams} g`
-                                        : ''}
+                                      {[
+                                        !hasLeadingBrand(
+                                          referenceMouseDevice.brand,
+                                          referenceMouseDevice.displayName
+                                        )
+                                          ? referenceMouseDevice.brand
+                                          : null,
+                                        referenceMouseDevice.dimensionsMm
+                                          ? `${referenceMouseDevice.dimensionsMm.length}×${referenceMouseDevice.dimensionsMm.width}×${referenceMouseDevice.dimensionsMm.height} mm`
+                                          : null,
+                                        referenceMouseDevice.weightGrams
+                                          ? `${referenceMouseDevice.weightGrams} g`
+                                          : null,
+                                      ]
+                                        .filter(Boolean)
+                                        .join(' · ')}
                                     </div>
                                   </div>
                                 </div>
@@ -2453,11 +2655,17 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                               {dev.displayName}
                                             </div>
                                             <div className="text-[11px] text-[#8E8E96] tabular-nums truncate">
-                                              {dev.brand}
-                                              {dev.dimensionsMm
-                                                ? ` · ${dev.dimensionsMm.length}×${dev.dimensionsMm.width} mm`
-                                                : ''}
-                                              {dev.weightGrams ? ` · ${dev.weightGrams} g` : ''}
+                                              {[
+                                                !hasLeadingBrand(dev.brand, dev.displayName)
+                                                  ? dev.brand
+                                                  : null,
+                                                dev.dimensionsMm
+                                                  ? `${dev.dimensionsMm.length}×${dev.dimensionsMm.width} mm`
+                                                  : null,
+                                                dev.weightGrams ? `${dev.weightGrams} g` : null,
+                                              ]
+                                                .filter(Boolean)
+                                                .join(' · ')}
                                             </div>
                                           </div>
                                         </div>
@@ -2543,7 +2751,10 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                 </p>
                                 {referenceMouseDevice && (
                                   <p className="text-xs font-medium text-[#D4D4D8] tabular-nums pt-1">
-                                    {referenceMouseDevice.brand} {referenceMouseDevice.displayName}
+                                    {formatBrandAndModel(
+                                      referenceMouseDevice.brand,
+                                      referenceMouseDevice.displayName
+                                    )}
                                     {referenceMouseDevice.dimensionsMm
                                       ? ` (${referenceMouseDevice.dimensionsMm.length} × ${referenceMouseDevice.dimensionsMm.width} × ${referenceMouseDevice.dimensionsMm.height} mm`
                                       : ''}
@@ -3988,15 +4199,20 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                     <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
                       <div className="space-y-5">
                         <div>
-                          <div className="text-xs font-semibold text-[#A1A1AA]">
-                            {primaryCandidate.device.brand}
-                          </div>
+                          {!hasLeadingBrand(
+                            primaryCandidate.device.brand,
+                            primaryCandidate.device.displayName
+                          ) && (
+                            <div className="text-xs font-semibold text-[#A1A1AA]">
+                              {primaryCandidate.device.brand}
+                            </div>
+                          )}
                           <h2 className="mt-1 text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F4F4F6] leading-tight">
                             {primaryCandidate.device.displayName}
                           </h2>
                         </div>
 
-                        {/* Structured Match Reason & Unmet/Caveat Trade-Off Note */}
+                        {/* Structured Match Reason Bullets & Unmet/Caveat Trade-Off Note */}
                         {(() => {
                           const copy = buildRecommendationCopy(
                             primaryCandidate,
@@ -4004,22 +4220,34 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                             referenceMouseDevice,
                             lang
                           );
+                          const bullets = buildRecommendationBullets(
+                            primaryCandidate,
+                            engineAnswers,
+                            referenceMouseDevice,
+                            lang,
+                            copy.positive
+                          );
                           return (
                             <div data-testid="finder-best-match-reason" className="space-y-2.5">
-                              <div className="flex items-start gap-2">
-                                <Check
-                                  className="w-3.5 h-3.5 text-[#22C55E] mt-0.5 shrink-0"
-                                  strokeWidth={2.2}
-                                  aria-hidden="true"
-                                />
-                                <div className="min-w-0 space-y-0.5">
-                                  <div className="text-[11px] font-semibold text-[#8E8E96]">
-                                    {lang === 'ja' ? '一致ポイント' : 'Why it fits'}
-                                  </div>
-                                  <p className="text-xs sm:text-[13px] text-[#E4E4E7] leading-relaxed [word-break:auto-phrase]">
-                                    {copy.positive}
-                                  </p>
+                              <div className="space-y-1.5">
+                                <div className="text-[11px] font-semibold text-[#8E8E96]">
+                                  {lang === 'ja' ? 'おすすめ理由' : 'Why it fits'}
                                 </div>
+                                <ul className="space-y-1.5">
+                                  {bullets.map((bullet, idx) => (
+                                    <li
+                                      key={idx}
+                                      className="flex items-start gap-2 text-xs sm:text-[13px] text-[#E4E4E7] leading-relaxed [word-break:auto-phrase]"
+                                    >
+                                      <Check
+                                        className="w-3.5 h-3.5 text-[#22C55E] mt-0.5 shrink-0"
+                                        strokeWidth={2.2}
+                                        aria-hidden="true"
+                                      />
+                                      <span>{bullet}</span>
+                                    </li>
+                                  ))}
+                                </ul>
                               </div>
                               {copy.caveat && (
                                 <div
@@ -4086,7 +4314,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                               {mf.results.specPolling}
                             </dt>
                             <dd className="mt-0.5 text-sm font-semibold tabular-nums text-[#F4F4F6]">
-                              {formatPollingSummary(primaryCandidate.device)}
+                              {formatPollingSummary(primaryCandidate.device, lang)}
                             </dd>
                           </div>
 
@@ -4523,14 +4751,18 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                                 {idx + 1}
                                               </span>
                                               <div className="min-w-0">
-                                                <div className="flex items-center gap-2 text-[11px] font-medium text-[#8E8E96]">
-                                                  <span className="truncate">{dev.brand}</span>
-                                                  {isBase && (
-                                                    <span className="text-[#FF5500] font-semibold whitespace-nowrap">
-                                                      {mf.results.baselineTag}
-                                                    </span>
-                                                  )}
-                                                </div>
+                                                {(!hasLeadingBrand(dev.brand, dev.displayName) || isBase) && (
+                                                  <div className="flex items-center gap-2 text-[11px] font-medium text-[#8E8E96]">
+                                                    {!hasLeadingBrand(dev.brand, dev.displayName) && (
+                                                      <span className="truncate">{dev.brand}</span>
+                                                    )}
+                                                    {isBase && (
+                                                      <span className="text-[#FF5500] font-semibold whitespace-nowrap">
+                                                        {mf.results.baselineTag}
+                                                      </span>
+                                                    )}
+                                                  </div>
+                                                )}
                                                 <button
                                                   type="button"
                                                   onPointerDown={(e) => e.stopPropagation()}
@@ -4746,7 +4978,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                                       <span className="whitespace-nowrap">
                                                         {formatDeltaMm(
                                                           dev.dimensionsMm?.length,
-                                                          referenceDevice.dimensionsMm?.length
+                                                          referenceDevice.dimensionsMm?.length,
+                                                          lang
                                                         )}
                                                       </span>
                                                       {dev.dimensionsMm && (
@@ -4780,7 +5013,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                                       <span className="whitespace-nowrap">
                                                         {formatDeltaMm(
                                                           dev.dimensionsMm?.width,
-                                                          referenceDevice.dimensionsMm?.width
+                                                          referenceDevice.dimensionsMm?.width,
+                                                          lang
                                                         )}
                                                       </span>
                                                       {dev.dimensionsMm && (
@@ -4814,7 +5048,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                                       <span className="whitespace-nowrap">
                                                         {formatDeltaMm(
                                                           dev.dimensionsMm?.height,
-                                                          referenceDevice.dimensionsMm?.height
+                                                          referenceDevice.dimensionsMm?.height,
+                                                          lang
                                                         )}
                                                       </span>
                                                       {dev.dimensionsMm && (
@@ -4848,7 +5083,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                                       <span className="whitespace-nowrap">
                                                         {formatDeltaGrams(
                                                           dev.weightGrams,
-                                                          referenceDevice.weightGrams
+                                                          referenceDevice.weightGrams,
+                                                          lang
                                                         )}
                                                       </span>
                                                       {dev.weightGrams && (
@@ -4956,9 +5192,14 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
 
                                   <div className="px-4 pb-4 space-y-3">
                                     <div>
-                                      <div className="text-[11px] font-medium text-[#8E8E96]">
-                                        {cand.device.brand}
-                                      </div>
+                                      {!hasLeadingBrand(
+                                        cand.device.brand,
+                                        cand.device.displayName
+                                      ) && (
+                                        <div className="text-[11px] font-medium text-[#8E8E96]">
+                                          {cand.device.brand}
+                                        </div>
+                                      )}
                                       <h3
                                         title={cand.device.displayName}
                                         className="mt-0.5 text-[15px] sm:text-base font-bold tracking-[-0.015em] leading-snug text-[#F4F4F6] line-clamp-2"
@@ -5006,12 +5247,12 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                           {mf.results.specPolling}
                                         </dt>
                                         <dd className="font-semibold tabular-nums text-[#F4F4F6]">
-                                          {formatPollingSummary(cand.device)}
+                                          {formatPollingSummary(cand.device, lang)}
                                         </dd>
                                       </div>
                                     </dl>
 
-                                    {/* Concise Per-Candidate Match Reason & Trade-off */}
+                                    {/* Concise Per-Candidate Reason Bullets & Trade-off */}
                                     {(() => {
                                       const candCopy = buildRecommendationCopy(
                                         cand,
@@ -5019,11 +5260,29 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                         referenceMouseDevice,
                                         lang
                                       );
+                                      const candBullets = buildRecommendationBullets(
+                                        cand,
+                                        engineAnswers,
+                                        referenceMouseDevice,
+                                        lang,
+                                        candCopy.positive
+                                      );
                                       return (
                                         <div className="pt-2 border-t border-white/[0.06] space-y-1.5 text-[11px] leading-relaxed">
-                                          <p className="text-[#D4D4D8] line-clamp-2 [word-break:auto-phrase]">
-                                            {candCopy.positive}
-                                          </p>
+                                          <ul className="space-y-1">
+                                            {candBullets.map((b, bIdx) => (
+                                              <li
+                                                key={bIdx}
+                                                className="flex items-start gap-1.5 text-[#D4D4D8] [word-break:auto-phrase]"
+                                              >
+                                                <span
+                                                  aria-hidden="true"
+                                                  className="mt-1.5 w-1 h-1 rounded-full bg-[#22C55E] shrink-0"
+                                                />
+                                                <span>{b}</span>
+                                              </li>
+                                            ))}
+                                          </ul>
                                           {candCopy.caveat && (
                                             <p className="text-[#F59E0B]/85 line-clamp-2 [word-break:auto-phrase]">
                                               {candCopy.caveat}
@@ -5231,14 +5490,20 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                               {sub.device.displayName}
                             </button>
                             <div className="text-xs font-medium text-[#A1A1AA] tabular-nums truncate">
-                              {sub.device.brand} ·{' '}
-                              {sub.device.weightGrams ? `${sub.device.weightGrams} g` : '—'} ·{' '}
-                              {formatObjectiveSizeClass(
-                                sub.device.dimensionsMm,
-                                sub.device.sizeClass,
-                                lang,
-                                { shortEn: true }
-                              ) ?? '—'}
+                              {[
+                                !hasLeadingBrand(sub.device.brand, sub.device.displayName)
+                                  ? sub.device.brand
+                                  : null,
+                                sub.device.weightGrams ? `${sub.device.weightGrams} g` : '—',
+                                formatObjectiveSizeClass(
+                                  sub.device.dimensionsMm,
+                                  sub.device.sizeClass,
+                                  lang,
+                                  { shortEn: true }
+                                ) ?? '—',
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')}
                             </div>
                             <div className="pt-1 flex items-center gap-2">
                               <button
@@ -5409,8 +5674,13 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                               {dev.displayName}
                             </div>
                             <div className="text-[11px] font-medium text-[#A1A1AA] tabular-nums truncate">
-                              {dev.brand} · {formatDimensionsWithClass(dev, lang)} ·{' '}
-                              {dev.weightGrams ? `${dev.weightGrams} g` : '—'}
+                              {[
+                                !hasLeadingBrand(dev.brand, dev.displayName) ? dev.brand : null,
+                                formatDimensionsWithClass(dev, lang),
+                                dev.weightGrams ? `${dev.weightGrams} g` : '—',
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')}
                             </div>
                           </div>
                         </div>

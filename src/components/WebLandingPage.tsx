@@ -41,8 +41,13 @@ type LandingSlide =
       tabKey: 'Home' | 'Buttons' | 'Macro' | 'Battery' | 'Settings';
     };
 
-const SCREENSHOT_SLIDES: readonly LandingSlide[] = [
-  { id: 'preview', type: 'video', labelKey: 'preview' },
+const VIDEO_SLIDE: Extract<LandingSlide, { type: 'video' }> = {
+  id: 'preview',
+  type: 'video',
+  labelKey: 'preview',
+};
+
+const IMAGE_SLIDES: readonly Exclude<LandingSlide, { type: 'video' }>[] = [
   { id: 'collection', type: 'image', labelKey: 'collection' },
   { id: 'home', type: 'image', tabKey: 'Home' },
   { id: 'buttons', type: 'image', tabKey: 'Buttons' },
@@ -287,6 +292,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   const [videoPosterSrc, setVideoPosterSrc] = useState<string>(
     () => `/screenshots/${lang}/collection.png`
   );
+  const [previewMediaMode, setPreviewMediaMode] = useState<'images' | 'video'>('images');
   const [activeSlide, setActiveSlide] = useState<number>(0);
   const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(true);
   const [failedSlides, setFailedSlides] = useState<Record<string, boolean>>({});
@@ -360,7 +366,8 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     lastEventAt: 0,
   });
 
-  const slideCount = SCREENSHOT_SLIDES.length;
+  const isVideoMode = previewMediaMode === 'video';
+  const slideCount = IMAGE_SLIDES.length;
 
   const resetLightboxTransform = useCallback(() => {
     setLightboxZoom(1);
@@ -369,6 +376,25 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     setIsLightboxDragging(false);
     setLightboxDragOffsetPx(0);
   }, []);
+
+  const handleSelectPreviewMode = useCallback(
+    (nextMode: 'images' | 'video') => {
+      if (nextMode === previewMediaMode) return;
+      if (nextMode === 'images') {
+        inlineVideoRef.current?.pause();
+        lightboxVideoRef.current?.pause();
+        setIsDragging(false);
+        setDragOffsetPx(0);
+      } else {
+        setIsDragging(false);
+        setDragOffsetPx(0);
+        setIsVideoPlaying(true);
+      }
+      resetLightboxTransform();
+      setPreviewMediaMode(nextMode);
+    },
+    [previewMediaMode, resetLightboxTransform]
+  );
 
   const goToSlide = useCallback(
     (index: number) => {
@@ -403,8 +429,9 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     };
   }, []);
 
-  // Horizontal wheel / trackpad swipe support (never blocks normal vertical scrolling)
+  // Horizontal wheel / trackpad swipe support (never blocks normal vertical scrolling; Images mode only)
   useEffect(() => {
+    if (isVideoMode) return;
     const el = carouselViewportRef.current;
     if (!el) return;
 
@@ -449,22 +476,26 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
 
     el.addEventListener('wheel', handleWheel, { passive: false });
     return () => el.removeEventListener('wheel', handleWheel);
-  }, [goNextSlide, goPrevSlide]);
+  }, [isVideoMode, goNextSlide, goPrevSlide]);
 
-  const handleCarouselPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if ((e.target as HTMLElement | null)?.closest('button')) return;
+  const handleCarouselPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (isVideoMode) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if ((e.target as HTMLElement | null)?.closest('button')) return;
 
-    dragStateRef.current = {
-      active: true,
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      startTime: performance.now(),
-      lastDx: 0,
-      axisLocked: 'none',
-    };
-  }, []);
+      dragStateRef.current = {
+        active: true,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        startTime: performance.now(),
+        lastDx: 0,
+        axisLocked: 'none',
+      };
+    },
+    [isVideoMode]
+  );
 
   const handleCarouselPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragStateRef.current;
@@ -544,6 +575,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
 
   const handleCarouselKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (isVideoMode) return;
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         goPrevSlide();
@@ -558,7 +590,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
         goToSlide(slideCount - 1);
       }
     },
-    [goNextSlide, goPrevSlide, goToSlide, slideCount]
+    [isVideoMode, goNextSlide, goPrevSlide, goToSlide, slideCount]
   );
 
   const applyLightboxZoom = useCallback(
@@ -655,17 +687,13 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     setIsVideoPlaying((prev) => !prev);
   }, []);
 
-  // Reset zoom and pan whenever active slide changes; auto-resume video when returning to video slide
+  // Reset zoom and pan whenever active slide changes
   useEffect(() => {
     resetLightboxTransform();
-    if (SCREENSHOT_SLIDES[activeSlide].type === 'video') {
-      setIsVideoPlaying(true);
-    }
-  }, [activeSlide, resetLightboxTransform]);
+  }, [activeSlide, previewMediaMode, resetLightboxTransform]);
 
-  // Synchronize inline & lightbox preview video playback with active slide, play state, and language
+  // Synchronize inline & lightbox preview video playback with Video mode, play state, and language
   useEffect(() => {
-    const isVideoActive = SCREENSHOT_SLIDES[activeSlide].type === 'video';
     const inlineEl = inlineVideoRef.current;
     const lightboxEl = lightboxVideoRef.current;
 
@@ -683,13 +711,13 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
       }
     };
 
-    syncElement(inlineEl, isVideoActive && !isLightboxOpen && isVideoPlaying);
-    syncElement(lightboxEl, isVideoActive && isLightboxOpen && isVideoPlaying);
-  }, [activeSlide, isLightboxOpen, isVideoPlaying, lang]);
+    syncElement(inlineEl, isVideoMode && !isLightboxOpen && isVideoPlaying);
+    syncElement(lightboxEl, isVideoMode && isLightboxOpen && isVideoPlaying);
+  }, [isVideoMode, isLightboxOpen, isVideoPlaying, lang]);
 
-  // Spacebar play/pause toggle whenever the preview video slide is active (inline or lightbox)
+  // Spacebar play/pause toggle whenever Video mode is active (inline or lightbox)
   useEffect(() => {
-    if (SCREENSHOT_SLIDES[activeSlide].type !== 'video') return;
+    if (!isVideoMode) return;
 
     const handleSpaceKeyDown = (e: KeyboardEvent) => {
       if (e.code !== 'Space' && e.key !== ' ') return;
@@ -712,7 +740,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
 
     window.addEventListener('keydown', handleSpaceKeyDown);
     return () => window.removeEventListener('keydown', handleSpaceKeyDown);
-  }, [activeSlide]);
+  }, [isVideoMode]);
 
   // Close lightbox automatically if user exits native browser fullscreen via Escape
   useEffect(() => {
@@ -743,16 +771,16 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
       if (e.key === 'Escape') {
         e.preventDefault();
         closeLightbox();
-      } else if (e.key === 'ArrowLeft') {
+      } else if (!isVideoMode && e.key === 'ArrowLeft') {
         e.preventDefault();
         goPrevSlide();
-      } else if (e.key === 'ArrowRight') {
+      } else if (!isVideoMode && e.key === 'ArrowRight') {
         e.preventDefault();
         goNextSlide();
-      } else if (e.key === 'Home') {
+      } else if (!isVideoMode && e.key === 'Home') {
         e.preventDefault();
         goToSlide(0);
-      } else if (e.key === 'End') {
+      } else if (!isVideoMode && e.key === 'End') {
         e.preventDefault();
         goToSlide(slideCount - 1);
       } else if (e.key === '+' || e.key === '=') {
@@ -774,6 +802,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     };
   }, [
     isLightboxOpen,
+    isVideoMode,
     closeLightbox,
     goNextSlide,
     goPrevSlide,
@@ -783,7 +812,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     resetLightboxTransform,
   ]);
 
-  // Mouse wheel zoom (vertical) & horizontal swipe slide change (when zoom === 1) inside fullscreen lightbox
+  // Mouse wheel zoom (vertical) & horizontal swipe slide change (when zoom === 1, Images mode only) inside fullscreen lightbox
   useEffect(() => {
     if (!isLightboxOpen) return;
     const el = lightboxViewportRef.current;
@@ -807,6 +836,8 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
           );
           return;
         }
+
+        if (isVideoMode) return;
 
         const now = performance.now();
         const wheelState = wheelStateRef.current;
@@ -847,35 +878,40 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
 
     el.addEventListener('wheel', handleLightboxWheel, { passive: false });
     return () => el.removeEventListener('wheel', handleLightboxWheel);
-  }, [isLightboxOpen, goNextSlide, goPrevSlide, applyLightboxZoom]);
+  }, [isLightboxOpen, isVideoMode, goNextSlide, goPrevSlide, applyLightboxZoom]);
 
-  const handleLightboxPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if ((e.target as HTMLElement | null)?.closest('button')) return;
+  const handleLightboxPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if ((e.target as HTMLElement | null)?.closest('button')) return;
 
-    const isZoomed = lightboxZoomRef.current > 1;
-    lightboxDragRef.current = {
-      active: true,
-      mode: isZoomed ? 'pan' : 'swipe',
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      startPanX: lightboxPanRef.current.x,
-      startPanY: lightboxPanRef.current.y,
-      startTime: performance.now(),
-      lastDx: 0,
-      axisLocked: 'none',
-    };
+      const isZoomed = lightboxZoomRef.current > 1;
+      if (!isZoomed && isVideoMode) return;
 
-    if (isZoomed) {
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {
-        // Ignore capture errors
+      lightboxDragRef.current = {
+        active: true,
+        mode: isZoomed ? 'pan' : 'swipe',
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        startPanX: lightboxPanRef.current.x,
+        startPanY: lightboxPanRef.current.y,
+        startTime: performance.now(),
+        lastDx: 0,
+        axisLocked: 'none',
+      };
+
+      if (isZoomed) {
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore capture errors
+        }
+        setIsLightboxPanning(true);
       }
-      setIsLightboxPanning(true);
-    }
-  }, []);
+    },
+    [isVideoMode]
+  );
 
   const handleLightboxPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     const drag = lightboxDragRef.current;
@@ -1047,9 +1083,11 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     [t]
   );
 
-  const currentSlide = SCREENSHOT_SLIDES[activeSlide];
+  const currentSlide: LandingSlide = isVideoMode
+    ? VIDEO_SLIDE
+    : IMAGE_SLIDES[activeSlide] ?? IMAGE_SLIDES[0];
   const currentSlideLabel = getSlideLabel(currentSlide);
-  const isVideoSlideActive = currentSlide.type === 'video';
+  const isVideoSlideActive = isVideoMode;
 
   return (
     <div
@@ -1162,10 +1200,18 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                   {lang === 'ja' ? 'マウス比較で比べる' : 'Compare mice (Mouse Compare)'}
                 </button>
               )}
+              <a
+                href={devicesHref}
+                data-testid="landing-entry-devices-link"
+                onClick={handleDevicesClick}
+                className="text-[#D4D4D8] hover:text-[#FF5500] underline decoration-white/25 hover:decoration-[#FF5500] underline-offset-4 transition-colors cursor-pointer"
+              >
+                {lang === 'ja' ? '対応デバイスを見る' : 'Browse supported devices'}
+              </a>
             </div>
           </motion.div>
 
-          {/* Language-Synced 7-Slide App Preview Carousel */}
+          {/* Language-Synced App Preview (Images / Video separated) */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -1178,7 +1224,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                 <span className="w-1.5 h-1.5 bg-[#FF5500] shrink-0" aria-hidden="true" />
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
-                    key={`${lang}-${currentSlide.id}`}
+                    key={`${lang}-${previewMediaMode}-${currentSlide.id}`}
                     data-testid="landing-carousel-slide-label"
                     initial={{ opacity: 0, y: 2 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -1192,7 +1238,45 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               </div>
 
               <div className="flex items-center gap-3 shrink-0">
-                {isVideoSlideActive && (
+                {/* Quiet Borderless Images / Video Switcher */}
+                <div
+                  role="tablist"
+                  aria-label={lang === 'ja' ? 'プレビュー切替' : 'Preview media type'}
+                  className="inline-flex items-center gap-3 text-xs shrink-0"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    data-testid="landing-preview-tab-images"
+                    aria-selected={!isVideoMode}
+                    onClick={() => handleSelectPreviewMode('images')}
+                    className={`pb-0.5 border-b transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none ${
+                      !isVideoMode
+                        ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                        : 'border-transparent text-[#8E8E96] hover:text-[#D4D4D8] font-medium'
+                    }`}
+                  >
+                    {lang === 'ja' ? '画像' : 'Images'}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    data-testid="landing-preview-tab-video"
+                    aria-selected={isVideoMode}
+                    onClick={() => handleSelectPreviewMode('video')}
+                    className={`pb-0.5 border-b transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none ${
+                      isVideoMode
+                        ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                        : 'border-transparent text-[#8E8E96] hover:text-[#D4D4D8] font-medium'
+                    }`}
+                  >
+                    {lang === 'ja' ? '動画' : 'Video'}
+                  </button>
+                </div>
+
+                <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
+
+                {isVideoSlideActive ? (
                   <>
                     <button
                       type="button"
@@ -1228,17 +1312,19 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
 
                     <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
                   </>
+                ) : (
+                  <>
+                    <div
+                      data-testid="landing-carousel-counter"
+                      className="text-xs font-semibold tabular-nums text-[#A1A1AA] whitespace-nowrap shrink-0"
+                    >
+                      <span className="text-[#F4F4F6]">{activeSlide + 1}</span>
+                      <span> / {slideCount}</span>
+                    </div>
+
+                    <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
+                  </>
                 )}
-
-                <div
-                  data-testid="landing-carousel-counter"
-                  className="text-xs font-semibold tabular-nums text-[#A1A1AA] whitespace-nowrap shrink-0"
-                >
-                  <span className="text-[#F4F4F6]">{activeSlide + 1}</span>
-                  <span> / {slideCount}</span>
-                </div>
-
-                <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
 
                 <button
                   type="button"
@@ -1267,190 +1353,223 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               </div>
             </div>
 
-            {/* Carousel Frame */}
+            {/* Preview Frame */}
             <div
               role="region"
-              aria-roledescription="carousel"
+              aria-roledescription={isVideoMode ? undefined : 'carousel'}
               aria-label={t.webLanding.carouselAria}
               tabIndex={0}
               data-testid="landing-screenshot-carousel"
               onKeyDown={handleCarouselKeyDown}
               className="border border-white/[0.1] bg-[#18181B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
             >
-              {/* Interactive Slide Viewport (Mouse Drag / Touch Swipe / Horizontal Wheel / Edge Arrows) */}
-              <div
-                ref={carouselViewportRef}
-                data-testid="landing-carousel-viewport"
-                onPointerDown={handleCarouselPointerDown}
-                onPointerMove={handleCarouselPointerMove}
-                onPointerUp={finishCarouselDrag}
-                onPointerCancel={finishCarouselDrag}
-                className="relative w-full bg-[#111113] overflow-hidden touch-pan-y select-none cursor-grab active:cursor-grabbing"
-              >
+              {isVideoMode ? (
+                /* Dedicated Video View (no slide arrows, no dots, no horizontal swipe) */
                 <div
-                  style={{
-                    transform: `translate3d(${dragOffsetPx}px, 0, 0)`,
-                    transition: isDragging
-                      ? 'none'
-                      : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-                  }}
-                  className="w-full will-change-transform"
+                  data-testid="landing-carousel-viewport"
+                  className="relative w-full bg-[#111113] overflow-hidden select-none"
                 >
-                  <motion.div
-                    className="flex w-full will-change-transform"
-                    animate={{ x: `${-activeSlide * 100}%` }}
-                    transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                  {(() => {
+                    const slideKey = `${lang}:${VIDEO_SLIDE.id}`;
+                    const slideLabel = getSlideLabel(VIDEO_SLIDE);
+                    const slideSrc = getSlideSrc(lang, VIDEO_SLIDE);
+                    const isFailed = Boolean(failedSlides[slideKey]);
+                    return (
+                      <div
+                        data-testid={`landing-carousel-slide-${VIDEO_SLIDE.id}`}
+                        className="w-full bg-[#111113]"
+                      >
+                        {!isFailed ? (
+                          <video
+                            key={slideSrc}
+                            ref={inlineVideoRef}
+                            src={slideSrc}
+                            poster={videoPosterSrc}
+                            muted
+                            loop
+                            playsInline
+                            autoPlay={!isLightboxOpen && isVideoPlaying}
+                            preload="auto"
+                            aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                            onError={() =>
+                              setFailedSlides((prev) =>
+                                prev[slideKey] ? prev : { ...prev, [slideKey]: true }
+                              )
+                            }
+                            className="w-full h-auto block object-cover pointer-events-none select-none"
+                          />
+                        ) : (
+                          <div
+                            data-testid={`landing-screenshot-fallback-${VIDEO_SLIDE.id}`}
+                            aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                            className="w-full aspect-[16/10] bg-[#111113] flex flex-col items-center justify-center gap-2 px-6 text-center select-none"
+                          >
+                            <span className="text-xs font-semibold tracking-[0.14em] text-[#A1A1AA] uppercase tabular-nums">
+                              MOUSE DECK · {releaseMeta.version}
+                            </span>
+                            <span className="text-sm font-medium text-[#D4D4D8]">
+                              {slideLabel}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </div>
+              ) : (
+                <>
+                  {/* Interactive 6-Image Slide Viewport (Mouse Drag / Touch Swipe / Horizontal Wheel / Edge Arrows) */}
+                  <div
+                    ref={carouselViewportRef}
+                    data-testid="landing-carousel-viewport"
+                    onPointerDown={handleCarouselPointerDown}
+                    onPointerMove={handleCarouselPointerMove}
+                    onPointerUp={finishCarouselDrag}
+                    onPointerCancel={finishCarouselDrag}
+                    className="relative w-full bg-[#111113] overflow-hidden touch-pan-y select-none cursor-grab active:cursor-grabbing"
                   >
-                    {SCREENSHOT_SLIDES.map((slide) => {
-                      const slideKey = `${lang}:${slide.id}`;
-                      const slideLabel = getSlideLabel(slide);
-                      const slideSrc = getSlideSrc(lang, slide);
-                      const isFailed = Boolean(failedSlides[slideKey]);
+                    <div
+                      style={{
+                        transform: `translate3d(${dragOffsetPx}px, 0, 0)`,
+                        transition: isDragging
+                          ? 'none'
+                          : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                      }}
+                      className="w-full will-change-transform"
+                    >
+                      <motion.div
+                        className="flex w-full will-change-transform"
+                        animate={{ x: `${-activeSlide * 100}%` }}
+                        transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                      >
+                        {IMAGE_SLIDES.map((slide) => {
+                          const slideKey = `${lang}:${slide.id}`;
+                          const slideLabel = getSlideLabel(slide);
+                          const slideSrc = getSlideSrc(lang, slide);
+                          const isFailed = Boolean(failedSlides[slideKey]);
 
-                      return (
-                        <div
-                          key={slide.id}
-                          data-testid={`landing-carousel-slide-${slide.id}`}
-                          aria-hidden={SCREENSHOT_SLIDES[activeSlide].id !== slide.id}
-                          className="w-full shrink-0 bg-[#111113]"
-                        >
-                          {!isFailed ? (
-                            slide.type === 'video' ? (
-                              <video
-                                key={slideSrc}
-                                ref={inlineVideoRef}
-                                src={slideSrc}
-                                poster={videoPosterSrc}
-                                muted
-                                loop
-                                playsInline
-                                autoPlay={isVideoSlideActive && !isLightboxOpen && isVideoPlaying}
-                                preload="auto"
-                                aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
-                                onError={() =>
-                                  setFailedSlides((prev) =>
-                                    prev[slideKey] ? prev : { ...prev, [slideKey]: true }
-                                  )
-                                }
-                                className="w-full h-auto block object-cover pointer-events-none select-none"
-                              />
-                            ) : (
-                              <img
-                                key={slideSrc}
-                                src={slideSrc}
-                                alt={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
-                                draggable={false}
-                                onError={() =>
-                                  setFailedSlides((prev) =>
-                                    prev[slideKey] ? prev : { ...prev, [slideKey]: true }
-                                  )
-                                }
-                                className="w-full h-auto block object-cover pointer-events-none select-none"
-                              />
-                            )
-                          ) : (
+                          return (
                             <div
-                              data-testid={`landing-screenshot-fallback-${slide.id}`}
-                              aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
-                              className="w-full aspect-[16/10] bg-[#111113] flex flex-col items-center justify-center gap-2 px-6 text-center select-none"
+                              key={slide.id}
+                              data-testid={`landing-carousel-slide-${slide.id}`}
+                              aria-hidden={IMAGE_SLIDES[activeSlide]?.id !== slide.id}
+                              className="w-full shrink-0 bg-[#111113]"
                             >
-                              <span className="text-xs font-semibold tracking-[0.14em] text-[#A1A1AA] uppercase tabular-nums">
-                                MOUSE DECK · {releaseMeta.version}
-                              </span>
-                              <span className="text-sm font-medium text-[#D4D4D8]">
-                                {slideLabel}
-                              </span>
+                              {!isFailed ? (
+                                <img
+                                  key={slideSrc}
+                                  src={slideSrc}
+                                  alt={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                                  draggable={false}
+                                  onError={() =>
+                                    setFailedSlides((prev) =>
+                                      prev[slideKey] ? prev : { ...prev, [slideKey]: true }
+                                    )
+                                  }
+                                  className="w-full h-auto block object-cover pointer-events-none select-none"
+                                />
+                              ) : (
+                                <div
+                                  data-testid={`landing-screenshot-fallback-${slide.id}`}
+                                  aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                                  className="w-full aspect-[16/10] bg-[#111113] flex flex-col items-center justify-center gap-2 px-6 text-center select-none"
+                                >
+                                  <span className="text-xs font-semibold tracking-[0.14em] text-[#A1A1AA] uppercase tabular-nums">
+                                    MOUSE DECK · {releaseMeta.version}
+                                  </span>
+                                  <span className="text-sm font-medium text-[#D4D4D8]">
+                                    {slideLabel}
+                                  </span>
+                                </div>
+                              )}
                             </div>
-                          )}
-                        </div>
+                          );
+                        })}
+                      </motion.div>
+                    </div>
+
+                    {/* Left Edge Arrow */}
+                    <button
+                      type="button"
+                      data-testid="landing-carousel-prev"
+                      aria-label={t.webLanding.carouselPrevAria}
+                      onClick={goPrevSlide}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[#111113]/85 border border-white/[0.14] text-[#D4D4D8] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        aria-hidden="true"
+                        className="shrink-0"
+                      >
+                        <path
+                          d="M10 3.5L5.5 8L10 12.5"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="square"
+                        />
+                      </svg>
+                    </button>
+
+                    {/* Right Edge Arrow */}
+                    <button
+                      type="button"
+                      data-testid="landing-carousel-next"
+                      aria-label={t.webLanding.carouselNextAria}
+                      onClick={goNextSlide}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[#111113]/85 border border-white/[0.14] text-[#D4D4D8] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        aria-hidden="true"
+                        className="shrink-0"
+                      >
+                        <path
+                          d="M6 3.5L10.5 8L6 12.5"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="square"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+
+                  {/* Bottom Dot Indicators */}
+                  <div className="h-10 px-4 border-t border-white/[0.08] bg-[#141417] flex items-center justify-center gap-1.5">
+                    {IMAGE_SLIDES.map((slide, idx) => {
+                      const isActive = idx === activeSlide;
+                      const slideLabel = getSlideLabel(slide);
+                      return (
+                        <button
+                          key={slide.id}
+                          type="button"
+                          data-testid={`landing-carousel-dot-${idx}`}
+                          aria-label={t.webLanding.carouselDotAria(idx + 1, slideCount, slideLabel)}
+                          aria-current={isActive ? 'true' : undefined}
+                          onClick={() => goToSlide(idx)}
+                          className="group py-2 px-1 flex items-center justify-center cursor-pointer focus-visible:outline-none"
+                        >
+                          <span
+                            className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 ${
+                              isActive
+                                ? 'w-6 bg-[#FF5500]'
+                                : 'w-1.5 bg-white/25 group-hover:bg-white/50 group-focus-visible:bg-white/75'
+                            }`}
+                          />
+                        </button>
                       );
                     })}
-                  </motion.div>
-                </div>
-
-                {/* Left Edge Arrow */}
-                <button
-                  type="button"
-                  data-testid="landing-carousel-prev"
-                  aria-label={t.webLanding.carouselPrevAria}
-                  onClick={goPrevSlide}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[#111113]/85 border border-white/[0.14] text-[#D4D4D8] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    aria-hidden="true"
-                    className="shrink-0"
-                  >
-                    <path
-                      d="M10 3.5L5.5 8L10 12.5"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="square"
-                    />
-                  </svg>
-                </button>
-
-                {/* Right Edge Arrow */}
-                <button
-                  type="button"
-                  data-testid="landing-carousel-next"
-                  aria-label={t.webLanding.carouselNextAria}
-                  onClick={goNextSlide}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[#111113]/85 border border-white/[0.14] text-[#D4D4D8] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    aria-hidden="true"
-                    className="shrink-0"
-                  >
-                    <path
-                      d="M6 3.5L10.5 8L6 12.5"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="square"
-                    />
-                  </svg>
-                </button>
-              </div>
-
-              {/* Bottom Dot Indicators */}
-              <div className="h-10 px-4 border-t border-white/[0.08] bg-[#141417] flex items-center justify-center gap-1.5">
-                {SCREENSHOT_SLIDES.map((slide, idx) => {
-                  const isActive = idx === activeSlide;
-                  const slideLabel = getSlideLabel(slide);
-                  return (
-                    <button
-                      key={slide.id}
-                      type="button"
-                      data-testid={`landing-carousel-dot-${idx}`}
-                      aria-label={t.webLanding.carouselDotAria(idx + 1, slideCount, slideLabel)}
-                      aria-current={isActive ? 'true' : undefined}
-                      onClick={() => goToSlide(idx)}
-                      className="group py-2 px-1 flex items-center justify-center cursor-pointer focus-visible:outline-none"
-                    >
-                      <span
-                        className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 ${
-                          isActive
-                            ? 'w-6 bg-[#FF5500]'
-                            : 'w-1.5 bg-white/25 group-hover:bg-white/50 group-focus-visible:bg-white/75'
-                        }`}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
+                  </div>
+                </>
+              )}
             </div>
           </motion.div>
         </section>
-
-        {/* Announcements / News Section (auto-hides when 0 items) */}
-        <WebAnnouncementsSection items={announcements} />
 
         {/* Core Features Matrix (Balanced 2x2 Hairline Grid, Zero Nested Cards) */}
         <section className="w-full border-t border-white/[0.08]">
@@ -1523,6 +1642,9 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
             </div>
           </div>
         </section>
+
+        {/* Announcements / News Section (auto-hides when 0 items) */}
+        <WebAnnouncementsSection items={announcements} />
 
         {/* Quiet First-Launch & Checksum Note (Consolidated) */}
         <section className="w-full">
@@ -1628,79 +1750,112 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               onPointerUp={finishLightboxDrag}
               onPointerCancel={finishLightboxDrag}
               onDoubleClick={handleLightboxDoubleClick}
-              className="fixed inset-0 w-screen h-screen overflow-hidden touch-none cursor-grab active:cursor-grabbing"
+              className={`fixed inset-0 w-screen h-screen overflow-hidden touch-none ${
+                isVideoMode && lightboxZoom <= 1
+                  ? 'cursor-default'
+                  : 'cursor-grab active:cursor-grabbing'
+              }`}
             >
-              <div
-                style={{
-                  transform: `translate3d(${lightboxDragOffsetPx}px, 0, 0)`,
-                  transition: isLightboxDragging
-                    ? 'none'
-                    : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-                className="w-full h-full will-change-transform"
-              >
-                <motion.div
-                  className="flex w-full h-full will-change-transform"
-                  animate={{ x: `${-activeSlide * 100}%` }}
-                  transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-                >
-                  {SCREENSHOT_SLIDES.map((slide, idx) => {
-                    const slideKey = `${lang}:${slide.id}`;
-                    const slideLabel = getSlideLabel(slide);
-                    const slideSrc = getSlideSrc(lang, slide);
-                    const isFailed = Boolean(failedSlides[slideKey]);
-                    const isCurrent = idx === activeSlide;
-
-                    return (
-                      <div
-                        key={`lb-slide-${slide.id}`}
-                        className="w-screen h-screen shrink-0 flex items-center justify-center overflow-hidden"
-                      >
-                        <div
-                          style={
-                            isCurrent
-                              ? {
-                                  transform: `translate3d(${lightboxPan.x}px, ${lightboxPan.y}px, 0) scale(${lightboxZoom})`,
-                                  transition: isLightboxPanning
-                                    ? 'none'
-                                    : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
-                                }
-                              : undefined
+              {isVideoMode ? (
+                <div className="w-screen h-screen flex items-center justify-center overflow-hidden">
+                  <div
+                    style={{
+                      transform: `translate3d(${lightboxPan.x}px, ${lightboxPan.y}px, 0) scale(${lightboxZoom})`,
+                      transition: isLightboxPanning
+                        ? 'none'
+                        : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    }}
+                    className="w-full h-full flex items-center justify-center will-change-transform"
+                  >
+                    {(() => {
+                      const slideKey = `${lang}:${VIDEO_SLIDE.id}`;
+                      const slideLabel = getSlideLabel(VIDEO_SLIDE);
+                      const slideSrc = getSlideSrc(lang, VIDEO_SLIDE);
+                      const isFailed = Boolean(failedSlides[slideKey]);
+                      return !isFailed ? (
+                        <video
+                          key={`lb-video-${slideSrc}`}
+                          ref={lightboxVideoRef}
+                          src={slideSrc}
+                          poster={videoPosterSrc}
+                          muted
+                          loop
+                          playsInline
+                          autoPlay={isLightboxOpen && isVideoPlaying}
+                          preload="auto"
+                          aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                          onLoadedMetadata={(e) => {
+                            if (pendingLightboxVideoTimeRef.current !== null) {
+                              try {
+                                e.currentTarget.currentTime = pendingLightboxVideoTimeRef.current;
+                              } catch {
+                                // Ignore seek errors
+                              }
+                              pendingLightboxVideoTimeRef.current = null;
+                            }
+                          }}
+                          onError={() =>
+                            setFailedSlides((prev) =>
+                              prev[slideKey] ? prev : { ...prev, [slideKey]: true }
+                            )
                           }
-                          className="w-full h-full flex items-center justify-center will-change-transform"
+                          className="w-full h-full object-contain block pointer-events-none select-none"
+                        />
+                      ) : (
+                        <div
+                          data-testid={`landing-lightbox-fallback-${VIDEO_SLIDE.id}`}
+                          className="w-[88vw] max-w-[1120px] aspect-[16/10] max-h-[82vh] border border-white/[0.1] bg-[#111113] flex flex-col items-center justify-center gap-2.5 px-6 text-center select-none pointer-events-none"
                         >
-                          {!isFailed ? (
-                            slide.type === 'video' ? (
-                              <video
-                                key={`lb-video-${slideSrc}`}
-                                ref={lightboxVideoRef}
-                                src={slideSrc}
-                                poster={videoPosterSrc}
-                                muted
-                                loop
-                                playsInline
-                                autoPlay={isVideoSlideActive && isLightboxOpen && isVideoPlaying}
-                                preload="auto"
-                                aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
-                                onLoadedMetadata={(e) => {
-                                  if (pendingLightboxVideoTimeRef.current !== null) {
-                                    try {
-                                      e.currentTarget.currentTime =
-                                        pendingLightboxVideoTimeRef.current;
-                                    } catch {
-                                      // Ignore seek errors
-                                    }
-                                    pendingLightboxVideoTimeRef.current = null;
+                          <span className="text-xs font-semibold tracking-[0.14em] text-[#A1A1AA] uppercase tabular-nums">
+                            MOUSE DECK · {releaseMeta.version}
+                          </span>
+                          <span className="text-base font-medium text-[#D4D4D8]">{slideLabel}</span>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    transform: `translate3d(${lightboxDragOffsetPx}px, 0, 0)`,
+                    transition: isLightboxDragging
+                      ? 'none'
+                      : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  }}
+                  className="w-full h-full will-change-transform"
+                >
+                  <motion.div
+                    className="flex w-full h-full will-change-transform"
+                    animate={{ x: `${-activeSlide * 100}%` }}
+                    transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                  >
+                    {IMAGE_SLIDES.map((slide, idx) => {
+                      const slideKey = `${lang}:${slide.id}`;
+                      const slideLabel = getSlideLabel(slide);
+                      const slideSrc = getSlideSrc(lang, slide);
+                      const isFailed = Boolean(failedSlides[slideKey]);
+                      const isCurrent = idx === activeSlide;
+
+                      return (
+                        <div
+                          key={`lb-slide-${slide.id}`}
+                          className="w-screen h-screen shrink-0 flex items-center justify-center overflow-hidden"
+                        >
+                          <div
+                            style={
+                              isCurrent
+                                ? {
+                                    transform: `translate3d(${lightboxPan.x}px, ${lightboxPan.y}px, 0) scale(${lightboxZoom})`,
+                                    transition: isLightboxPanning
+                                      ? 'none'
+                                      : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
                                   }
-                                }}
-                                onError={() =>
-                                  setFailedSlides((prev) =>
-                                    prev[slideKey] ? prev : { ...prev, [slideKey]: true }
-                                  )
-                                }
-                                className="w-full h-full object-contain block pointer-events-none select-none"
-                              />
-                            ) : (
+                                : undefined
+                            }
+                            className="w-full h-full flex items-center justify-center will-change-transform"
+                          >
+                            {!isFailed ? (
                               <img
                                 key={`lb-img-${slideSrc}`}
                                 src={slideSrc}
@@ -1713,26 +1868,26 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                                 }
                                 className="w-full h-full object-contain block pointer-events-none select-none"
                               />
-                            )
-                          ) : (
-                            <div
-                              data-testid={`landing-lightbox-fallback-${slide.id}`}
-                              className="w-[88vw] max-w-[1120px] aspect-[16/10] max-h-[82vh] border border-white/[0.1] bg-[#111113] flex flex-col items-center justify-center gap-2.5 px-6 text-center select-none pointer-events-none"
-                            >
-                              <span className="text-xs font-semibold tracking-[0.14em] text-[#A1A1AA] uppercase tabular-nums">
-                                MOUSE DECK · {releaseMeta.version}
-                              </span>
-                              <span className="text-base font-medium text-[#D4D4D8]">
-                                {slideLabel}
-                              </span>
-                            </div>
-                          )}
+                            ) : (
+                              <div
+                                data-testid={`landing-lightbox-fallback-${slide.id}`}
+                                className="w-[88vw] max-w-[1120px] aspect-[16/10] max-h-[82vh] border border-white/[0.1] bg-[#111113] flex flex-col items-center justify-center gap-2.5 px-6 text-center select-none pointer-events-none"
+                              >
+                                <span className="text-xs font-semibold tracking-[0.14em] text-[#A1A1AA] uppercase tabular-nums">
+                                  MOUSE DECK · {releaseMeta.version}
+                                </span>
+                                <span className="text-base font-medium text-[#D4D4D8]">
+                                  {slideLabel}
+                                </span>
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </motion.div>
-              </div>
+                      );
+                    })}
+                  </motion.div>
+                </div>
+              )}
             </motion.div>
 
             {/* Floating Top-Left Brand & Screen Label */}
@@ -1742,7 +1897,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               <span className="text-white/20 shrink-0">/</span>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
-                  key={`lb-${lang}-${currentSlide.id}`}
+                  key={`lb-${lang}-${previewMediaMode}-${currentSlide.id}`}
                   data-testid="landing-lightbox-slide-label"
                   initial={{ opacity: 0, y: 2 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -1755,91 +1910,95 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               </AnimatePresence>
             </div>
 
-            {/* Floating Top-Right Slide Counter */}
-            <div
-              data-testid="landing-lightbox-counter"
-              className="fixed top-4 right-4 sm:top-5 sm:right-5 z-20 h-9 px-3.5 bg-[#111113]/85 backdrop-blur-sm border border-white/[0.12] flex items-center text-xs font-semibold tabular-nums text-[#A1A1AA] whitespace-nowrap pointer-events-none"
-            >
-              <span className="text-[#F4F4F6]">{activeSlide + 1}</span>
-              <span> / {slideCount}</span>
-            </div>
+            {/* Floating Top-Right Slide Counter, Edge Arrows & Bottom Dots (Images mode only) */}
+            {!isVideoMode && (
+              <>
+                <div
+                  data-testid="landing-lightbox-counter"
+                  className="fixed top-4 right-4 sm:top-5 sm:right-5 z-20 h-9 px-3.5 bg-[#111113]/85 backdrop-blur-sm border border-white/[0.12] flex items-center text-xs font-semibold tabular-nums text-[#A1A1AA] whitespace-nowrap pointer-events-none"
+                >
+                  <span className="text-[#F4F4F6]">{activeSlide + 1}</span>
+                  <span> / {slideCount}</span>
+                </div>
 
-            {/* Floating Left Edge Arrow */}
-            <button
-              type="button"
-              data-testid="landing-lightbox-prev"
-              aria-label={t.webLanding.carouselPrevAria}
-              onClick={goPrevSlide}
-              className="fixed left-4 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-[#111113]/85 backdrop-blur-sm border border-white/[0.14] text-[#E4E4E7] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0"
-              >
-                <path
-                  d="M10 3.5L5.5 8L10 12.5"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="square"
-                />
-              </svg>
-            </button>
-
-            {/* Floating Right Edge Arrow */}
-            <button
-              type="button"
-              data-testid="landing-lightbox-next"
-              aria-label={t.webLanding.carouselNextAria}
-              onClick={goNextSlide}
-              className="fixed right-4 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-[#111113]/85 backdrop-blur-sm border border-white/[0.14] text-[#E4E4E7] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0"
-              >
-                <path
-                  d="M6 3.5L10.5 8L6 12.5"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="square"
-                />
-              </svg>
-            </button>
-
-            {/* Floating Bottom Center Dot Indicators */}
-            <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 h-9 px-3 bg-[#111113]/85 backdrop-blur-sm border border-white/[0.12] flex items-center justify-center gap-1.5">
-              {SCREENSHOT_SLIDES.map((slide, idx) => {
-                const isActive = idx === activeSlide;
-                const slideLabel = getSlideLabel(slide);
-                return (
-                  <button
-                    key={`lb-dot-${slide.id}`}
-                    type="button"
-                    data-testid={`landing-lightbox-dot-${idx}`}
-                    aria-label={t.webLanding.carouselDotAria(idx + 1, slideCount, slideLabel)}
-                    aria-current={isActive ? 'true' : undefined}
-                    onClick={() => goToSlide(idx)}
-                    className="group py-2 px-1 flex items-center justify-center cursor-pointer focus-visible:outline-none"
+                {/* Floating Left Edge Arrow */}
+                <button
+                  type="button"
+                  data-testid="landing-lightbox-prev"
+                  aria-label={t.webLanding.carouselPrevAria}
+                  onClick={goPrevSlide}
+                  className="fixed left-4 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-[#111113]/85 backdrop-blur-sm border border-white/[0.14] text-[#E4E4E7] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                    className="shrink-0"
                   >
-                    <span
-                      className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 ${
-                        isActive
-                          ? 'w-6 bg-[#FF5500]'
-                          : 'w-1.5 bg-white/25 group-hover:bg-white/50 group-focus-visible:bg-white/75'
-                      }`}
+                    <path
+                      d="M10 3.5L5.5 8L10 12.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="square"
                     />
-                  </button>
-                );
-              })}
-            </div>
+                  </svg>
+                </button>
+
+                {/* Floating Right Edge Arrow */}
+                <button
+                  type="button"
+                  data-testid="landing-lightbox-next"
+                  aria-label={t.webLanding.carouselNextAria}
+                  onClick={goNextSlide}
+                  className="fixed right-4 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-[#111113]/85 backdrop-blur-sm border border-white/[0.14] text-[#E4E4E7] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                    className="shrink-0"
+                  >
+                    <path
+                      d="M6 3.5L10.5 8L6 12.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="square"
+                    />
+                  </svg>
+                </button>
+
+                {/* Floating Bottom Center Dot Indicators */}
+                <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 h-9 px-3 bg-[#111113]/85 backdrop-blur-sm border border-white/[0.12] flex items-center justify-center gap-1.5">
+                  {IMAGE_SLIDES.map((slide, idx) => {
+                    const isActive = idx === activeSlide;
+                    const slideLabel = getSlideLabel(slide);
+                    return (
+                      <button
+                        key={`lb-dot-${slide.id}`}
+                        type="button"
+                        data-testid={`landing-lightbox-dot-${idx}`}
+                        aria-label={t.webLanding.carouselDotAria(idx + 1, slideCount, slideLabel)}
+                        aria-current={isActive ? 'true' : undefined}
+                        onClick={() => goToSlide(idx)}
+                        className="group py-2 px-1 flex items-center justify-center cursor-pointer focus-visible:outline-none"
+                      >
+                        <span
+                          className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 ${
+                            isActive
+                              ? 'w-6 bg-[#FF5500]'
+                              : 'w-1.5 bg-white/25 group-hover:bg-white/50 group-focus-visible:bg-white/75'
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
 
             {/* Floating Bottom-Right Control Bar (Play/Pause for Video | Zoom Out / % Reset / Zoom In | Exit Fullscreen) */}
             <div

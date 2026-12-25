@@ -302,17 +302,28 @@ function formatHzCompact(hz: number | null | undefined): string {
   return `${Math.round(hz)}Hz`;
 }
 
-function formatDeltaMm(val: number | null | undefined, base: number | null | undefined): string | null {
+function hasLeadingBrand(brand: string | null | undefined, displayName: string): boolean {
+  const b = brand?.trim().toLowerCase() ?? '';
+  const n = displayName.trim().toLowerCase();
+  if (!b || !n) return false;
+  return n === b || n.startsWith(`${b} `) || n.startsWith(`${b}-`) || n.startsWith(`${b}/`);
+}
+
+function formatDeltaMmAxis(val: number | null | undefined, base: number | null | undefined): string | null {
   if (typeof val !== 'number' || typeof base !== 'number') return null;
   const diff = Number((val - base).toFixed(1));
-  if (Math.abs(diff) < 0.05) return '±0';
+  if (Math.abs(diff) < 0.05) return '0';
   return diff > 0 ? `+${diff}` : `${diff}`;
 }
 
-function formatDeltaG(val: number | null | undefined, base: number | null | undefined): string | null {
+function formatDeltaG(
+  val: number | null | undefined,
+  base: number | null | undefined,
+  lang: Language
+): string | null {
   if (typeof val !== 'number' || typeof base !== 'number') return null;
   const diff = Math.round(val - base);
-  if (diff === 0) return '±0g';
+  if (diff === 0) return lang === 'ja' ? '同じ' : 'Same';
   return diff > 0 ? `+${diff}g` : `${diff}g`;
 }
 
@@ -365,14 +376,29 @@ function formatCompareConnectivity(dev: SupportedDeviceItem, lang: Language): st
 
 function formatCompareDimensionsDelta(
   dev: SupportedDeviceItem,
-  base: SupportedDeviceItem | null
+  base: SupportedDeviceItem | null,
+  lang: Language
 ): string | null {
   if (!dev.dimensionsMm || !base?.dimensionsMm) return null;
-  const dL = formatDeltaMm(dev.dimensionsMm.length, base.dimensionsMm.length);
-  const dW = formatDeltaMm(dev.dimensionsMm.width, base.dimensionsMm.width);
-  const dH = formatDeltaMm(dev.dimensionsMm.height, base.dimensionsMm.height);
+  const dL = formatDeltaMmAxis(dev.dimensionsMm.length, base.dimensionsMm.length);
+  const dW = formatDeltaMmAxis(dev.dimensionsMm.width, base.dimensionsMm.width);
+  const dH = formatDeltaMmAxis(dev.dimensionsMm.height, base.dimensionsMm.height);
   if (!dL || !dW || !dH) return null;
+  if (dL === '0' && dW === '0' && dH === '0') {
+    return lang === 'ja' ? '同じ' : 'Same';
+  }
   return `${dL} / ${dW} / ${dH} mm`;
+}
+
+interface ActiveLayerDrag {
+  uid: string;
+  pointerId: number;
+  offsetX: number;
+  offsetY: number;
+  width: number;
+  height: number;
+  x: number;
+  y: number;
 }
 
 export const WebComparePage: React.FC<WebComparePageProps> = ({
@@ -409,9 +435,21 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
   const [alignMode, setAlignMode] = useState<AlignMode>('center');
   const [quickSeed, setQuickSeed] = useState<number>(0);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const [draggingUid, setDraggingUid] = useState<string | null>(null);
-  const [dragOverUid, setDragOverUid] = useState<string | null>(null);
-  const [sliderActiveUid, setSliderActiveUid] = useState<string | null>(null);
+  const [activeLayerDrag, setActiveLayerDrag] = useState<ActiveLayerDrag | null>(null);
+  const activeLayerDragRef = useRef<ActiveLayerDrag | null>(null);
+  activeLayerDragRef.current = activeLayerDrag;
+  const pendingLayerDragRef = useRef<{
+    uid: string;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    offsetX: number;
+    offsetY: number;
+    width: number;
+    height: number;
+  } | null>(null);
+  const layerCardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const lastLayerSwapAtRef = useRef<number>(0);
   const initializedFromParamsRef = useRef<boolean>(false);
 
   // Add Model Search Modal
@@ -661,6 +699,114 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
     });
   }, []);
 
+  const handleLayerPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>, uid: string) => {
+      if (slots.length < 2) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, button, select, textarea, a, label')) return;
+
+      const cardEl = layerCardRefs.current.get(uid);
+      if (!cardEl) return;
+      const rect = cardEl.getBoundingClientRect();
+
+      pendingLayerDragRef.current = {
+        uid,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        offsetX: e.clientX - rect.left,
+        offsetY: e.clientY - rect.top,
+        width: rect.width,
+        height: rect.height,
+      };
+    },
+    [slots.length]
+  );
+
+  // Smooth real-time pointer drag-and-drop across the 3x2 layers grid
+  useEffect(() => {
+    const handlePointerMove = (e: PointerEvent) => {
+      const active = activeLayerDragRef.current;
+      const pending = pendingLayerDragRef.current;
+
+      if (!active) {
+        if (!pending || pending.pointerId !== e.pointerId) return;
+        const dist = Math.hypot(e.clientX - pending.startX, e.clientY - pending.startY);
+        if (dist < 5) return;
+
+        const nextActive: ActiveLayerDrag = {
+          uid: pending.uid,
+          pointerId: pending.pointerId,
+          offsetX: pending.offsetX,
+          offsetY: pending.offsetY,
+          width: pending.width,
+          height: pending.height,
+          x: e.clientX - pending.offsetX,
+          y: e.clientY - pending.offsetY,
+        };
+        pendingLayerDragRef.current = null;
+        activeLayerDragRef.current = nextActive;
+        setActiveLayerDrag(nextActive);
+        document.body.style.userSelect = 'none';
+        document.body.style.cursor = 'grabbing';
+        return;
+      }
+
+      if (active.pointerId !== e.pointerId) return;
+
+      const nextX = e.clientX - active.offsetX;
+      const nextY = e.clientY - active.offsetY;
+      setActiveLayerDrag((prev) => (prev ? { ...prev, x: nextX, y: nextY } : null));
+
+      const now = performance.now();
+      if (now - lastLayerSwapAtRef.current < 110) return;
+
+      let hoveredUid: string | null = null;
+      for (const [candidateUid, el] of layerCardRefs.current.entries()) {
+        if (candidateUid === active.uid) continue;
+        const rect = el.getBoundingClientRect();
+        if (
+          e.clientX >= rect.left + 4 &&
+          e.clientX <= rect.right - 4 &&
+          e.clientY >= rect.top + 4 &&
+          e.clientY <= rect.bottom - 4
+        ) {
+          hoveredUid = candidateUid;
+          break;
+        }
+      }
+
+      if (hoveredUid) {
+        lastLayerSwapAtRef.current = now;
+        handleReorderSlot(active.uid, hoveredUid);
+      }
+    };
+
+    const finishDrag = (e: PointerEvent) => {
+      if (pendingLayerDragRef.current?.pointerId === e.pointerId) {
+        pendingLayerDragRef.current = null;
+      }
+      if (activeLayerDragRef.current?.pointerId === e.pointerId) {
+        activeLayerDragRef.current = null;
+        setActiveLayerDrag(null);
+        document.body.style.userSelect = '';
+        document.body.style.cursor = '';
+      }
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerup', finishDrag);
+    window.addEventListener('pointercancel', finishDrag);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', finishDrag);
+      window.removeEventListener('pointercancel', finishDrag);
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+    };
+  }, [handleReorderSlot]);
+
   const autoComputedPxPerMm = useMemo(
     () => computeCssPxPerMm(draftResW, draftResH, draftInches, detectedDpr),
     [draftResW, draftResH, draftInches, detectedDpr]
@@ -846,7 +992,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
             ? `${Math.round(dev.weightGrams)} g`
             : '—'),
         getDelta: (dev: SupportedDeviceItem, idx: number) =>
-          idx > 0 ? formatDeltaG(dev.weightGrams, baselineDevice?.weightGrams) : null,
+          idx > 0 ? formatDeltaG(dev.weightGrams, baselineDevice?.weightGrams, lang) : null,
       },
       {
         key: 'dimensions',
@@ -857,7 +1003,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
             ? `${dev.dimensionsMm.length} × ${dev.dimensionsMm.width} × ${dev.dimensionsMm.height} mm`
             : '—',
         getDelta: (dev: SupportedDeviceItem, idx: number) =>
-          idx > 0 ? formatCompareDimensionsDelta(dev, baselineDevice) : null,
+          idx > 0 ? formatCompareDimensionsDelta(dev, baselineDevice, lang) : null,
       },
       {
         key: 'sensor',
@@ -1171,10 +1317,12 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                                 {dev.displayName}
                               </div>
                               <div className="text-[11px] text-[#8E8E96] tabular-nums truncate">
-                                {dev.brand}
-                                {dev.dimensionsMm
-                                  ? ` · ${dev.dimensionsMm.length}mm`
-                                  : ''}
+                                {[
+                                  !hasLeadingBrand(dev.brand, dev.displayName) ? dev.brand : null,
+                                  dev.dimensionsMm ? `${dev.dimensionsMm.length}mm` : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
                               </div>
                             </div>
                           </button>
@@ -1296,7 +1444,9 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                 return (
                   <div className="space-y-4">
                     <div className="space-y-0.5">
-                      <div className="text-xs font-medium text-[#8E8E96]">{device.brand}</div>
+                      {!hasLeadingBrand(device.brand, device.displayName) && (
+                        <div className="text-xs font-medium text-[#8E8E96]">{device.brand}</div>
+                      )}
                       <h2 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-[#F4F4F6] leading-snug">
                         {device.displayName}
                       </h2>
@@ -1433,8 +1583,8 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
           {resolvedSlots.length === 0 ? (
             <p className="text-xs text-[#71717A] leading-relaxed">
               {lang === 'ja'
-                ? 'モデルを追加すると、ドラッグでの重なり順変更・実像／シルエット切替・不透明度・エディション／カラー選択ができます。'
-                : 'Add models to drag-reorder stacking, switch photo/tint mode, adjust opacity, and pick editions or colors.'}
+                ? 'モデルを追加すると、ドラッグでの重なり順変更・実像／シルエット切替・濃さ・エディション／カラー選択ができます。'
+                : 'Add models to drag-reorder stacking, switch photo/tint mode, adjust strength, and pick editions or colors.'}
             </p>
           ) : (
             <div
@@ -1450,257 +1600,317 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                 const activeColors = activeEdition?.colors ?? dev.variations ?? [];
                 const hasEditions = editions.length >= 2;
                 const hasColors = activeColors.length >= 2;
-                const isDragging = draggingUid === slot.uid;
-                const isDragOver = dragOverUid === slot.uid && draggingUid !== slot.uid;
+                const isBeingDragged = activeLayerDrag?.uid === slot.uid;
+                const subtitleText = [
+                  !hasLeadingBrand(dev.brand, dev.displayName) ? dev.brand : null,
+                  dev.dimensionsMm
+                    ? `${dev.dimensionsMm.length} × ${dev.dimensionsMm.width} × ${dev.dimensionsMm.height} mm`
+                    : null,
+                  typeof dev.weightGrams === 'number' && dev.weightGrams > 0
+                    ? `${Math.round(dev.weightGrams)}g`
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
 
                 return (
-                  <div
+                  <motion.div
                     key={slot.uid}
+                    layout
+                    transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                    ref={(el) => {
+                      if (el) {
+                        layerCardRefs.current.set(slot.uid, el);
+                      } else {
+                        layerCardRefs.current.delete(slot.uid);
+                      }
+                    }}
                     data-testid={`compare-layer-${dev.id}`}
-                    draggable={sliderActiveUid !== slot.uid}
-                    onDragStart={(e) => {
-                      setDraggingUid(slot.uid);
-                      e.dataTransfer.effectAllowed = 'move';
-                      e.dataTransfer.setData('text/plain', slot.uid);
-                    }}
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      e.dataTransfer.dropEffect = 'move';
-                      if (dragOverUid !== slot.uid) {
-                        setDragOverUid(slot.uid);
-                      }
-                    }}
-                    onDragLeave={() => {
-                      if (dragOverUid === slot.uid) {
-                        setDragOverUid(null);
-                      }
-                    }}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      const fromUid = draggingUid || e.dataTransfer.getData('text/plain');
-                      if (fromUid) {
-                        handleReorderSlot(fromUid, slot.uid);
-                      }
-                      setDraggingUid(null);
-                      setDragOverUid(null);
-                    }}
-                    onDragEnd={() => {
-                      setDraggingUid(null);
-                      setDragOverUid(null);
-                    }}
-                    className={`border-t pt-3.5 pb-1 space-y-3 select-none transition-[opacity,border-color] duration-150 ${
-                      isDragOver
-                        ? 'border-[#FF5500]'
-                        : 'border-white/[0.1]'
-                    } ${isDragging ? 'opacity-45' : 'opacity-100'}`}
+                    onPointerDown={(e) => handleLayerPointerDown(e, slot.uid)}
+                    className={`relative select-none touch-none ${
+                      slots.length >= 2 ? 'cursor-grab active:cursor-grabbing' : ''
+                    }`}
                   >
-                    {/* Row 1: Drag handle + Large Index Number + Model Name + Visibility + Remove */}
-                    <div className="flex items-start justify-between gap-2.5">
-                      <div className="flex items-start gap-2.5 min-w-0">
-                        <div
-                          className="flex items-center gap-1 pt-0.5 text-[#52525B] hover:text-[#A1A1AA] cursor-grab active:cursor-grabbing shrink-0"
-                          title={lang === 'ja' ? 'ドラッグで重なり順を変更' : 'Drag to reorder'}
-                        >
-                          <GripVertical className="w-4 h-4 shrink-0" />
-                          <span className="text-xl sm:text-2xl font-bold tabular-nums leading-none text-[#71717A] w-5 text-center">
-                            {idx + 1}
-                          </span>
-                        </div>
-
-                        <div className="min-w-0">
-                          <div
-                            className="text-base sm:text-lg font-bold tracking-[-0.015em] text-[#F4F4F6] leading-snug truncate"
-                            title={dev.displayName}
-                          >
-                            {dev.displayName}
-                          </div>
-                          <div className="mt-0.5 text-xs text-[#8E8E96] tabular-nums truncate">
-                            {dev.brand}
-                            {dev.dimensionsMm
-                              ? ` · ${dev.dimensionsMm.length} × ${dev.dimensionsMm.width} × ${dev.dimensionsMm.height} mm`
-                              : ''}
-                            {typeof dev.weightGrams === 'number' && dev.weightGrams > 0
-                              ? ` · ${Math.round(dev.weightGrams)}g`
-                              : ''}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1 shrink-0 pt-0.5">
-                        <button
-                          type="button"
-                          aria-label={slot.visible ? 'Hide layer' : 'Show layer'}
-                          onClick={() => handleUpdateSlot(slot.uid, { visible: !slot.visible })}
-                          className="p-1 text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
-                        >
-                          {slot.visible ? (
-                            <Eye className="w-3.5 h-3.5" />
-                          ) : (
-                            <EyeOff className="w-3.5 h-3.5 text-[#52525B]" />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={lang === 'ja' ? '削除' : 'Remove'}
-                          onClick={() => handleRemoveSlot(slot.uid)}
-                          className="p-1 text-[#71717A] hover:text-[#F4F4F6] transition-colors cursor-pointer"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Row 2: Borderless Photo/Tint Toggle + Slim Opacity Slider */}
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="inline-flex items-center gap-3 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleUpdateSlot(slot.uid, { renderMode: 'original' })}
-                          className={`pb-0.5 text-xs transition-colors cursor-pointer border-b ${
-                            slot.renderMode === 'original'
-                              ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
-                              : 'border-transparent text-[#71717A] hover:text-[#D4D4D8] font-medium'
-                          }`}
-                        >
-                          {lang === 'ja' ? '実像' : 'Photo'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleUpdateSlot(slot.uid, { renderMode: 'tint' })}
-                          className={`pb-0.5 text-xs transition-colors cursor-pointer border-b ${
-                            slot.renderMode === 'tint'
-                              ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
-                              : 'border-transparent text-[#71717A] hover:text-[#D4D4D8] font-medium'
-                          }`}
-                        >
-                          {lang === 'ja' ? 'シルエット' : 'Tint'}
-                        </button>
-                      </div>
-
-                      <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                        <input
-                          type="range"
-                          min={15}
-                          max={100}
-                          step={5}
-                          value={Math.round(slot.opacity * 100)}
-                          aria-label={lang === 'ja' ? '不透明度' : 'Opacity'}
-                          onPointerDown={() => setSliderActiveUid(slot.uid)}
-                          onPointerUp={() => setSliderActiveUid(null)}
-                          onPointerCancel={() => setSliderActiveUid(null)}
-                          onBlur={() => setSliderActiveUid(null)}
-                          onChange={(e) =>
-                            handleUpdateSlot(slot.uid, {
-                              opacity: Number(e.target.value) / 100,
-                            })
-                          }
-                          className="w-full accent-[#FF5500] cursor-pointer h-1"
-                        />
-                        <span className="text-xs tabular-nums text-[#8E8E96] w-9 text-right shrink-0">
-                          {Math.round(slot.opacity * 100)}%
+                    {isBeingDragged ? (
+                      /* Quiet Live Destination Slot Placeholder (matches grabbed card height) */
+                      <div
+                        style={{
+                          minHeight: `${Math.max(96, Math.round(activeLayerDrag.height))}px`,
+                        }}
+                        className="w-full h-full border border-dashed border-[#FF5500]/45 bg-[#FF5500]/[0.03] px-3.5 py-3 flex items-start justify-between"
+                      >
+                        <span className="text-xl sm:text-2xl font-bold tabular-nums leading-none text-[#FF5500]/55">
+                          {idx + 1}
+                        </span>
+                        <span className="text-[11px] font-medium text-[#71717A] truncate max-w-[70%]">
+                          {dev.displayName}
                         </span>
                       </div>
-                    </div>
+                    ) : (
+                      <div className="border-t border-white/[0.1] pt-3.5 pb-1 space-y-3">
+                        {/* Row 1: Drag handle + Large Index Number + Model Name + Visibility + Remove */}
+                        <div className="flex items-start justify-between gap-2.5">
+                          <div className="flex items-start gap-2.5 min-w-0">
+                            <div
+                              className="flex items-center gap-1 pt-0.5 text-[#52525B] hover:text-[#A1A1AA] shrink-0"
+                              title={lang === 'ja' ? 'ドラッグで重なり順を変更' : 'Drag to reorder'}
+                            >
+                              <GripVertical className="w-4 h-4 shrink-0" />
+                              <span className="text-xl sm:text-2xl font-bold tabular-nums leading-none text-[#71717A] w-5 text-center">
+                                {idx + 1}
+                              </span>
+                            </div>
 
-                    {/* Row 3a: Minimal Borderless Edition & Color Switcher (Original mode) */}
-                    {slot.renderMode === 'original' && (hasEditions || hasColors) && (
-                      <div className="pt-1.5 space-y-2">
-                        {hasEditions && (
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            {editions.map((ed) => {
-                              const active = (activeEdition?.id ?? '') === ed.id;
-                              return (
-                                <button
-                                  key={ed.id}
-                                  type="button"
-                                  onClick={() =>
-                                    handleUpdateSlot(slot.uid, {
-                                      editionId: ed.id,
-                                      colorId: ed.colors[0]?.id ?? null,
-                                    })
-                                  }
-                                  className={`text-xs transition-colors cursor-pointer ${
-                                    active
-                                      ? 'text-[#FF5500] font-semibold'
-                                      : 'text-[#8E8E96] hover:text-[#F4F4F6]'
-                                  }`}
-                                >
-                                  {ed.label}
-                                </button>
-                              );
-                            })}
+                            <div className="min-w-0">
+                              <div
+                                className="text-base sm:text-lg font-bold tracking-[-0.015em] text-[#F4F4F6] leading-snug truncate"
+                                title={dev.displayName}
+                              >
+                                {dev.displayName}
+                              </div>
+                              {subtitleText && (
+                                <div className="mt-0.5 text-xs text-[#8E8E96] tabular-nums truncate">
+                                  {subtitleText}
+                                </div>
+                              )}
+                            </div>
                           </div>
-                        )}
 
-                        {hasColors && (
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                            {activeColors.map((col) => {
-                              const active =
-                                (slot.colorId ?? activeColors[0]?.id) === col.id;
-                              return (
-                                <button
-                                  key={col.id}
-                                  type="button"
-                                  title={col.label}
-                                  aria-label={col.label}
-                                  onClick={() =>
-                                    handleUpdateSlot(slot.uid, { colorId: col.id })
-                                  }
-                                  className={`inline-flex items-center gap-1.5 text-xs transition-colors cursor-pointer ${
-                                    active
-                                      ? 'text-[#F4F4F6] font-medium'
-                                      : 'text-[#71717A] hover:text-[#D4D4D8]'
-                                  }`}
-                                >
-                                  <span
-                                    className={`w-2.5 h-2.5 rounded-full shrink-0 border border-[#0B0B0D] ${
-                                      active
-                                        ? 'ring-2 ring-[#FF5500]'
-                                        : 'ring-1 ring-white/25'
-                                    }`}
-                                    style={{ backgroundColor: col.colorHex || '#52525B' }}
-                                  />
-                                  <span className="max-w-[110px] truncate">{col.label}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Row 3b: Minimal Tint Color Picker (Tint mode) */}
-                    {slot.renderMode === 'tint' && (
-                      <div className="pt-1.5 flex items-center gap-2.5">
-                        <span className="text-xs text-[#71717A]">
-                          {lang === 'ja' ? '色:' : 'Color:'}
-                        </span>
-                        {SLOT_TINT_PRESETS.map((preset) => {
-                          const active = slot.tintColor === preset.hex;
-                          return (
+                          <div className="flex items-center gap-1 shrink-0 pt-0.5">
                             <button
-                              key={preset.hex}
                               type="button"
-                              title={lang === 'ja' ? preset.nameJa : preset.nameEn}
-                              onClick={() =>
-                                handleUpdateSlot(slot.uid, { tintColor: preset.hex })
-                              }
-                              className={`w-3.5 h-3.5 rounded-full cursor-pointer transition-transform ${
-                                active
-                                  ? 'ring-2 ring-white scale-110'
-                                  : 'opacity-70 hover:opacity-100'
+                              aria-label={slot.visible ? 'Hide layer' : 'Show layer'}
+                              onClick={() => handleUpdateSlot(slot.uid, { visible: !slot.visible })}
+                              className="p-1 text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                            >
+                              {slot.visible ? (
+                                <Eye className="w-3.5 h-3.5" />
+                              ) : (
+                                <EyeOff className="w-3.5 h-3.5 text-[#52525B]" />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={lang === 'ja' ? '削除' : 'Remove'}
+                              onClick={() => handleRemoveSlot(slot.uid)}
+                              className="p-1 text-[#71717A] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Row 2: Borderless Photo/Tint Toggle + Slim Strength Slider */}
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="inline-flex items-center gap-3 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateSlot(slot.uid, { renderMode: 'original' })}
+                              className={`pb-0.5 text-xs transition-colors cursor-pointer border-b ${
+                                slot.renderMode === 'original'
+                                  ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                                  : 'border-transparent text-[#71717A] hover:text-[#D4D4D8] font-medium'
                               }`}
-                              style={{ backgroundColor: preset.hex }}
+                            >
+                              {lang === 'ja' ? '実像' : 'Photo'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateSlot(slot.uid, { renderMode: 'tint' })}
+                              className={`pb-0.5 text-xs transition-colors cursor-pointer border-b ${
+                                slot.renderMode === 'tint'
+                                  ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                                  : 'border-transparent text-[#71717A] hover:text-[#D4D4D8] font-medium'
+                              }`}
+                            >
+                              {lang === 'ja' ? 'シルエット' : 'Tint'}
+                            </button>
+                          </div>
+
+                          <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                            <input
+                              type="range"
+                              min={15}
+                              max={100}
+                              step={5}
+                              value={Math.round(slot.opacity * 100)}
+                              aria-label={lang === 'ja' ? '濃さ' : 'Strength'}
+                              onChange={(e) =>
+                                handleUpdateSlot(slot.uid, {
+                                  opacity: Number(e.target.value) / 100,
+                                })
+                              }
+                              className="w-full accent-[#FF5500] cursor-pointer h-1"
                             />
-                          );
-                        })}
+                            <span className="text-xs tabular-nums text-[#8E8E96] w-9 text-right shrink-0">
+                              {Math.round(slot.opacity * 100)}%
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Row 3a: Minimal Borderless Edition & Color Switcher (Original mode) */}
+                        {slot.renderMode === 'original' && (hasEditions || hasColors) && (
+                          <div className="pt-1.5 space-y-2">
+                            {hasEditions && (
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                {editions.map((ed) => {
+                                  const active = (activeEdition?.id ?? '') === ed.id;
+                                  return (
+                                    <button
+                                      key={ed.id}
+                                      type="button"
+                                      onClick={() =>
+                                        handleUpdateSlot(slot.uid, {
+                                          editionId: ed.id,
+                                          colorId: ed.colors[0]?.id ?? null,
+                                        })
+                                      }
+                                      className={`text-xs transition-colors cursor-pointer ${
+                                        active
+                                          ? 'text-[#FF5500] font-semibold'
+                                          : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                                      }`}
+                                    >
+                                      {ed.label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+
+                            {hasColors && (
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                                {activeColors.map((col) => {
+                                  const active =
+                                    (slot.colorId ?? activeColors[0]?.id) === col.id;
+                                  return (
+                                    <button
+                                      key={col.id}
+                                      type="button"
+                                      title={col.label}
+                                      aria-label={col.label}
+                                      onClick={() =>
+                                        handleUpdateSlot(slot.uid, { colorId: col.id })
+                                      }
+                                      className={`inline-flex items-center gap-1.5 text-xs transition-colors cursor-pointer ${
+                                        active
+                                          ? 'text-[#F4F4F6] font-medium'
+                                          : 'text-[#71717A] hover:text-[#D4D4D8]'
+                                      }`}
+                                    >
+                                      <span
+                                        className={`w-2.5 h-2.5 rounded-full shrink-0 border border-[#0B0B0D] ${
+                                          active
+                                            ? 'ring-2 ring-[#FF5500]'
+                                            : 'ring-1 ring-white/25'
+                                        }`}
+                                        style={{ backgroundColor: col.colorHex || '#52525B' }}
+                                      />
+                                      <span className="max-w-[110px] truncate">{col.label}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Row 3b: Minimal Tint Color Picker (Tint mode) */}
+                        {slot.renderMode === 'tint' && (
+                          <div className="pt-1.5 flex items-center gap-2.5">
+                            <span className="text-xs text-[#71717A]">
+                              {lang === 'ja' ? '色:' : 'Color:'}
+                            </span>
+                            {SLOT_TINT_PRESETS.map((preset) => {
+                              const active = slot.tintColor === preset.hex;
+                              return (
+                                <button
+                                  key={preset.hex}
+                                  type="button"
+                                  title={lang === 'ja' ? preset.nameJa : preset.nameEn}
+                                  onClick={() =>
+                                    handleUpdateSlot(slot.uid, { tintColor: preset.hex })
+                                  }
+                                  className={`w-3.5 h-3.5 rounded-full cursor-pointer transition-transform ${
+                                    active
+                                      ? 'ring-2 ring-white scale-110'
+                                      : 'opacity-70 hover:opacity-100'
+                                  }`}
+                                  style={{ backgroundColor: preset.hex }}
+                                />
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
                     )}
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
           )}
+
+          {/* Smooth Floating Dragged Layer Preview Overlay */}
+          {activeLayerDrag && (() => {
+            const dragIdx = slots.findIndex((s) => s.uid === activeLayerDrag.uid);
+            const dragSlot = dragIdx >= 0 ? slots[dragIdx] : null;
+            const dragDev = dragSlot ? devicesById.get(dragSlot.deviceId) : null;
+            if (!dragSlot || !dragDev) return null;
+            const dragSubtitle = [
+              !hasLeadingBrand(dragDev.brand, dragDev.displayName) ? dragDev.brand : null,
+              dragDev.dimensionsMm
+                ? `${dragDev.dimensionsMm.length} × ${dragDev.dimensionsMm.width} × ${dragDev.dimensionsMm.height} mm`
+                : null,
+              typeof dragDev.weightGrams === 'number' && dragDev.weightGrams > 0
+                ? `${Math.round(dragDev.weightGrams)}g`
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' · ');
+
+            return (
+              <div
+                aria-hidden="true"
+                style={{
+                  left: `${activeLayerDrag.x}px`,
+                  top: `${activeLayerDrag.y}px`,
+                  width: `${activeLayerDrag.width}px`,
+                }}
+                className="fixed z-50 pointer-events-none select-none bg-[#18181C]/95 backdrop-blur-sm border border-[#FF5500]/65 px-3.5 py-3 shadow-[0_20px_48px_rgba(0,0,0,0.72)] scale-[1.02] space-y-2.5"
+              >
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <div className="flex items-center gap-1 pt-0.5 text-[#FF5500] shrink-0">
+                    <GripVertical className="w-4 h-4 shrink-0" />
+                    <span className="text-xl sm:text-2xl font-bold tabular-nums leading-none w-5 text-center">
+                      {dragIdx + 1}
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-base sm:text-lg font-bold tracking-[-0.015em] text-[#F4F4F6] leading-snug truncate">
+                      {dragDev.displayName}
+                    </div>
+                    {dragSubtitle && (
+                      <div className="mt-0.5 text-xs text-[#A1A1AA] tabular-nums truncate">
+                        {dragSubtitle}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-xs text-[#A1A1AA]">
+                  <span>
+                    {dragSlot.renderMode === 'original'
+                      ? lang === 'ja'
+                        ? '実像'
+                        : 'Photo'
+                      : lang === 'ja'
+                        ? 'シルエット'
+                        : 'Tint'}
+                  </span>
+                  <span className="tabular-nums">{Math.round(dragSlot.opacity * 100)}%</span>
+                </div>
+              </div>
+            );
+          })()}
         </section>
       </main>
 
@@ -1878,11 +2088,17 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                           {dev.displayName}
                         </div>
                         <div className="mt-0.5 text-[11px] text-[#8E8E96] tabular-nums truncate">
-                          {dev.brand}
-                          {dev.dimensionsMm
-                            ? ` · ${dev.dimensionsMm.length}×${dev.dimensionsMm.width}mm`
-                            : ''}
-                          {typeof dev.weightGrams === 'number' ? ` · ${Math.round(dev.weightGrams)}g` : ''}
+                          {[
+                            !hasLeadingBrand(dev.brand, dev.displayName) ? dev.brand : null,
+                            dev.dimensionsMm
+                              ? `${dev.dimensionsMm.length}×${dev.dimensionsMm.width}mm`
+                              : null,
+                            typeof dev.weightGrams === 'number'
+                              ? `${Math.round(dev.weightGrams)}g`
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
                         </div>
                       </div>
                       <div className="shrink-0 text-[11px] font-medium">

@@ -33,6 +33,9 @@ export const GripGuideDiagram: React.FC<GripGuideDiagramProps> = ({
     >
       {items.map((item) => {
         const active = selectedGrip === item.id;
+        const mouseStroke = active ? 'rgba(244,244,246,0.78)' : 'rgba(161,161,170,0.52)';
+        const handStroke = active ? '#E4E4E7' : '#A1A1AA';
+
         return (
           <button
             key={item.id}
@@ -43,74 +46,142 @@ export const GripGuideDiagram: React.FC<GripGuideDiagramProps> = ({
             }`}
           >
             <svg
-              viewBox="0 0 120 56"
+              viewBox="0 0 132 68"
               fill="none"
-              className="w-full max-w-[116px] h-[52px]"
+              className="w-full max-w-[128px] h-[62px]"
               aria-hidden="true"
             >
-              {/* Desk baseline */}
+              {/* Desk surface */}
               <line
-                x1="10"
-                y1="48"
-                x2="110"
-                y2="48"
+                x1="8"
+                y1="58"
+                x2="124"
+                y2="58"
                 stroke="rgba(255,255,255,0.14)"
                 strokeWidth="1"
               />
-              {/* Symmetrical side-profile mouse silhouette */}
+
+              {/* Mouse body silhouette (rear on left, click front on right) */}
               <path
-                d="M 24 48 L 96 48 C 96 36 82 26 60 26 C 40 26 26 35 24 48 Z"
-                stroke={active ? 'rgba(244,244,246,0.72)' : 'rgba(161,161,170,0.48)'}
-                strokeWidth="1.5"
+                d="M 32 58 L 106 58 C 106 47 98 39 87 36 C 77 33 67 32 57 33 C 42 35 33 44 32 58 Z"
+                fill="rgba(255,255,255,0.035)"
+                stroke={mouseStroke}
+                strokeWidth="1.4"
                 strokeLinejoin="round"
+              />
+              {/* Subtle scroll wheel notch */}
+              <path
+                d="M 85 35.8 C 87.5 34.4 90.5 35.2 91.5 37.2"
+                stroke={mouseStroke}
+                strokeWidth="1.2"
+                strokeLinecap="round"
               />
 
               {item.id === 'palm' && (
                 <>
+                  {/* Wide continuous orange contact zone from rear hump across top to front click */}
                   <path
-                    d="M 14 44 C 22 33 38 22 60 22 C 74 22 86 27 93 34"
-                    stroke={active ? '#FF5500' : '#D4D4D8'}
-                    strokeWidth="2"
+                    d="M 35 48 C 40 38 49 34 59 33 C 71 32 82 34 94 39"
+                    stroke="#FF5500"
+                    strokeOpacity="0.28"
+                    strokeWidth="6.5"
                     strokeLinecap="round"
                   />
-                  <circle cx="38" cy="30" r="2.2" fill="#FF5500" />
-                  <circle cx="60" cy="25" r="2.2" fill="#FF5500" />
-                  <circle cx="84" cy="32" r="2.2" fill="#FF5500" />
+                  <path
+                    d="M 35 48 C 40 38 49 34 59 33 C 71 32 82 34 94 39"
+                    stroke="#FF5500"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                  {/* Hand & finger resting flat along entire mouse top */}
+                  <path
+                    d="M 10 53 C 18 52 25 49 33 43 C 40 33 50 28 62 28 C 75 28 87 32 97 38"
+                    stroke={handStroke}
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                  />
+                  {/* Palm + mid + fingertip contact markers */}
+                  <circle cx="40" cy="42" r="2.6" fill="#FF5500" />
+                  <circle cx="64" cy="33" r="2.6" fill="#FF5500" />
+                  <circle cx="91" cy="38" r="2.6" fill="#FF5500" />
                 </>
               )}
 
               {item.id === 'claw' && (
                 <>
+                  {/* Contact zone 1: rear lower palm */}
                   <path
-                    d="M 14 44 C 22 35 30 28 38 26 C 48 15 66 13 76 19 C 82 23 86 28 89 34"
-                    stroke={active ? '#FF5500' : '#D4D4D8'}
-                    strokeWidth="2"
+                    d="M 33 52 C 35 45 39 40 45 37"
+                    stroke="#FF5500"
+                    strokeOpacity="0.3"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M 33 52 C 35 45 39 40 45 37"
+                    stroke="#FF5500"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                  {/* Contact zone 2: arched fingertip on click area */}
+                  <circle cx="94" cy="40" r="5.2" fill="#FF5500" fillOpacity="0.26" />
+                  <circle cx="94" cy="40" r="2.7" fill="#FF5500" />
+                  <circle cx="38" cy="44" r="2.6" fill="#FF5500" />
+
+                  {/* Hand silhouette: rear palm touches, knuckles arch high, finger drops steeply */}
+                  <path
+                    d="M 10 54 C 19 53 27 49 36 42 C 44 31 53 16 66 15 C 77 14 84 22 93 38"
+                    stroke={handStroke}
+                    strokeWidth="1.9"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
-                  <circle cx="36" cy="30" r="2.3" fill="#FF5500" />
-                  <circle cx="88" cy="35" r="2.3" fill="#FF5500" />
+                  {/* Clear hollow air-gap indicator under middle arch */}
+                  <line
+                    x1="64"
+                    y1="20"
+                    x2="64"
+                    y2="29"
+                    stroke="rgba(255,255,255,0.28)"
+                    strokeWidth="1.1"
+                    strokeDasharray="2 2"
+                  />
                 </>
               )}
 
               {item.id === 'fingertip' && (
                 <>
+                  {/* Hand silhouette: entire palm lifted clear away from rear & hump */}
                   <path
-                    d="M 14 34 C 28 24 46 15 66 16 C 76 17 84 25 89 34"
-                    stroke={active ? '#FF5500' : '#D4D4D8'}
-                    strokeWidth="2"
+                    d="M 10 38 C 24 33 38 22 56 18 C 70 15 80 21 94 38"
+                    stroke={handStroke}
+                    strokeWidth="1.9"
                     strokeLinecap="round"
                   />
+                  {/* Thumb / side finger reaching down to mouse flank */}
+                  <path
+                    d="M 48 25 C 55 32 61 40 67 47"
+                    stroke={handStroke}
+                    strokeOpacity="0.72"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                  {/* Clear air-gap markers between lifted palm and rear hump */}
                   <line
-                    x1="36"
-                    y1="25"
-                    x2="36"
-                    y2="31"
-                    stroke="rgba(255,255,255,0.22)"
-                    strokeWidth="1"
+                    x1="41"
+                    y1="28"
+                    x2="41"
+                    y2="37"
+                    stroke="rgba(255,255,255,0.28)"
+                    strokeWidth="1.1"
                     strokeDasharray="2 2"
                   />
-                  <circle cx="88" cy="35" r="2.4" fill="#FF5500" />
+                  {/* Contact zone 1: fingertips on front click */}
+                  <circle cx="95" cy="40" r="5.2" fill="#FF5500" fillOpacity="0.28" />
+                  <circle cx="95" cy="40" r="2.7" fill="#FF5500" />
+                  {/* Contact zone 2: side fingertip grip pad */}
+                  <ellipse cx="67" cy="48" rx="5.5" ry="3.2" fill="#FF5500" fillOpacity="0.26" />
+                  <circle cx="67" cy="48" r="2.4" fill="#FF5500" />
                 </>
               )}
             </svg>

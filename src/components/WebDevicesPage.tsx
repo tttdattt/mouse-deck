@@ -143,10 +143,21 @@ function formatHzCompact(hz: number | null | undefined): string {
   return `${Math.round(hz)}Hz`;
 }
 
-function formatPollingPair(wireless: number, wired?: number | null): string {
-  const wStr = formatHzCompact(wireless);
-  const cStr = formatHzCompact(wired);
-  return `${wStr} / ${cStr}`;
+function formatPollingPair(
+  wireless: number,
+  wired: number | null | undefined,
+  lang: Language
+): string {
+  const wirelessLabel = lang === 'ja' ? '無線' : 'Wireless';
+  const wiredLabel = lang === 'ja' ? '有線' : 'Wired';
+  const parts: string[] = [];
+  if (typeof wireless === 'number' && Number.isFinite(wireless) && wireless > 0) {
+    parts.push(`${wirelessLabel} ${formatHzCompact(wireless)}`);
+  }
+  if (typeof wired === 'number' && Number.isFinite(wired) && wired > 0) {
+    parts.push(`${wiredLabel} ${formatHzCompact(wired)}`);
+  }
+  return parts.length > 0 ? parts.join(' / ') : '—';
 }
 
 function asTrimmedString(val: unknown): string | null {
@@ -2832,7 +2843,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 {filteredDevices.map((dev, index) => {
                   const pollingPair = formatPollingPair(
                     dev.maxPollingHzWireless,
-                    dev.maxPollingHzWired
+                    dev.maxPollingHzWired,
+                    lang
                   );
                   const shapeSizeText =
                     formatShapeSize(dev.shape, dev.sizeClass, lang, dev.dimensionsMm) ?? '—';
@@ -2923,7 +2935,10 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                               <dt className="text-[11px] font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
                                 {t.webDevices.specPolling}
                               </dt>
-                              <dd className="mt-0.5 text-xs font-semibold tabular-nums text-[#F4F4F6] truncate">
+                              <dd
+                                title={pollingPair}
+                                className="mt-0.5 text-xs font-semibold tabular-nums text-[#F4F4F6] truncate"
+                              >
                                 {pollingPair}
                               </dd>
                             </div>

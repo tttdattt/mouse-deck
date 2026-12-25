@@ -912,133 +912,143 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
 
           {/* Primary Control 2: Hyper Mode & 20K FPS */}
-          {(spec.supportsHyperMode || spec.supports20kFps) && (
-            <div
-              className={`grid grid-cols-1 ${
-                spec.supportsHyperMode && spec.supports20kFps ? 'xl:grid-cols-2' : ''
-              } gap-4 xl:gap-5`}
-            >
-              {/* Hyper Mode Card */}
-              {spec.supportsHyperMode && (
-                <div className="bg-white/[0.02] border border-white/[0.08] px-5 py-4 xl:px-6 xl:py-5 flex flex-col justify-between gap-3.5">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-sm font-semibold text-[#F4F4F6] truncate">
-                      {t.performance.hyperMode}
-                    </span>
-                    <HelpTooltip
-                      text={t.performance.help.hyperMode}
-                      label={t.performance.hyperMode}
-                    />
-                  </div>
+          {(spec.supportsHyperMode || spec.supports20kFps) && (() => {
+            const isHyperModeOn = Boolean(perf.hyperMode);
+            const isFps20kOn = isHyperModeOn && Boolean(perf.fps20k);
 
-                  <div className="flex items-center justify-between gap-3">
-                    <span
-                      className={`text-xs font-medium truncate transition-opacity duration-150 text-[#FF5500] ${
-                        perf.hyperMode ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'
-                      }`}
-                    >
-                      {t.performance.hyperModeActive}
-                    </span>
-
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-label={t.performance.hyperMode}
-                      aria-checked={perf.hyperMode}
-                      onClick={handleToggleHyperMode}
-                      className="shrink-0 flex items-center gap-2.5 font-semibold text-xs cursor-pointer focus-visible:outline-none"
-                    >
-                      <span
-                        className={`inline-block w-8 text-right ${
-                          perf.hyperMode ? 'text-[#FF5500]' : 'text-[#A1A1AA]'
-                        }`}
-                      >
-                        {perf.hyperMode ? t.common.on : t.common.off}
+            return (
+              <div
+                className={`grid grid-cols-1 ${
+                  spec.supportsHyperMode && spec.supports20kFps ? 'xl:grid-cols-2' : ''
+                } gap-4 xl:gap-5`}
+              >
+                {/* Hyper Mode Card */}
+                {spec.supportsHyperMode && (
+                  <div className="bg-white/[0.02] border border-white/[0.08] px-5 py-4 xl:px-6 xl:py-5 flex flex-col justify-between gap-3.5">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-sm font-semibold text-[#F4F4F6] truncate">
+                        {t.performance.hyperMode}
                       </span>
-                      <span
-                        className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
-                          perf.hyperMode
-                            ? 'border-[#FF5500] bg-[#FF5500]/15'
-                            : 'border-white/25 bg-transparent'
+                      <HelpTooltip
+                        text={t.performance.help.hyperMode}
+                        label={t.performance.hyperMode}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 min-h-[20px]">
+                      {isHyperModeOn ? (
+                        <span
+                          data-testid="home-hypermode-active-label"
+                          className="text-xs font-medium truncate text-[#FF5500]"
+                        >
+                          {t.performance.hyperModeActive}
+                        </span>
+                      ) : (
+                        <span aria-hidden="true" />
+                      )}
+
+                      <button
+                        type="button"
+                        role="switch"
+                        data-testid="home-hypermode-switch"
+                        aria-label={t.performance.hyperMode}
+                        aria-checked={isHyperModeOn}
+                        onClick={handleToggleHyperMode}
+                        className="shrink-0 flex items-center gap-2.5 font-semibold text-xs cursor-pointer focus-visible:outline-none"
+                      >
+                        <span
+                          className={`inline-block w-8 text-right ${
+                            isHyperModeOn ? 'text-[#FF5500]' : 'text-[#8E8E96]'
+                          }`}
+                        >
+                          {isHyperModeOn ? t.common.on : t.common.off}
+                        </span>
+                        <span
+                          className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
+                            isHyperModeOn
+                              ? 'border-[#FF5500] bg-[#FF5500]'
+                              : 'border-white/25 bg-white/[0.04]'
+                          }`}
+                        >
+                          <span
+                            className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                              isHyperModeOn
+                                ? 'translate-x-[21px] bg-white'
+                                : 'translate-x-[2px] bg-[#71717A]'
+                            }`}
+                          />
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* 20K FPS Card (strictly interlocked with Hyper Mode) */}
+                {spec.supports20kFps && (
+                  <div
+                    className={`bg-white/[0.02] border border-white/[0.08] px-5 py-4 xl:px-6 xl:py-5 flex flex-col justify-between gap-3.5 transition-opacity duration-200 ${
+                      isHyperModeOn ? 'opacity-100' : 'opacity-50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-sm font-semibold text-[#F4F4F6] truncate">
+                        {t.performance.fps20k}
+                      </span>
+                      <HelpTooltip text={t.performance.help.fps20k} label={t.performance.fps20k} />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 min-h-[20px]">
+                      <span className="text-xs font-medium text-[#A1A1AA] truncate">
+                        {isHyperModeOn
+                          ? t.performance.fps20kAvailable
+                          : t.performance.fps20kRequiresHyper}
+                      </span>
+
+                      <button
+                        type="button"
+                        role="switch"
+                        data-testid="home-fps20k-switch"
+                        aria-label={t.performance.fps20k}
+                        aria-checked={isFps20kOn}
+                        disabled={!isHyperModeOn}
+                        onClick={() => {
+                          if (isHyperModeOn) {
+                            updatePerformance({ fps20k: !isFps20kOn });
+                          }
+                        }}
+                        className={`shrink-0 flex items-center gap-2.5 font-semibold text-xs focus-visible:outline-none ${
+                          isHyperModeOn ? 'cursor-pointer' : 'cursor-not-allowed'
                         }`}
                       >
                         <span
-                          className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                            perf.hyperMode
-                              ? 'translate-x-[20px] bg-[#FF5500]'
-                              : 'translate-x-[3px] bg-[#8E8E96]'
+                          className={`inline-block w-8 text-right ${
+                            isFps20kOn ? 'text-[#FF5500]' : 'text-[#8E8E96]'
                           }`}
-                        />
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* 20K FPS Card (strictly interlocked with Hyper Mode) */}
-              {spec.supports20kFps && (
-                <div
-                  className={`bg-white/[0.02] border border-white/[0.08] px-5 py-4 xl:px-6 xl:py-5 flex flex-col justify-between gap-3.5 transition-opacity duration-200 ${
-                    perf.hyperMode ? 'opacity-100' : 'opacity-50'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-sm font-semibold text-[#F4F4F6] truncate">
-                      {t.performance.fps20k}
-                    </span>
-                    <HelpTooltip text={t.performance.help.fps20k} label={t.performance.fps20k} />
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-xs font-medium text-[#A1A1AA] truncate">
-                      {perf.hyperMode
-                        ? t.performance.fps20kAvailable
-                        : t.performance.fps20kRequiresHyper}
-                    </span>
-
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-label={t.performance.fps20k}
-                      aria-checked={perf.fps20k}
-                      disabled={!perf.hyperMode}
-                      onClick={() => {
-                        if (perf.hyperMode) {
-                          updatePerformance({ fps20k: !perf.fps20k });
-                        }
-                      }}
-                      className={`shrink-0 flex items-center gap-2.5 font-semibold text-xs focus-visible:outline-none ${
-                        perf.hyperMode ? 'cursor-pointer' : 'cursor-not-allowed'
-                      }`}
-                    >
-                      <span
-                        className={`inline-block w-8 text-right ${
-                          perf.fps20k ? 'text-[#FF5500]' : 'text-[#A1A1AA]'
-                        }`}
-                      >
-                        {perf.fps20k ? t.common.on : t.common.off}
-                      </span>
-                      <span
-                        className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
-                          perf.fps20k
-                            ? 'border-[#FF5500] bg-[#FF5500]/15'
-                            : 'border-white/25 bg-transparent'
-                        }`}
-                      >
+                        >
+                          {isFps20kOn ? t.common.on : t.common.off}
+                        </span>
                         <span
-                          className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                            perf.fps20k
-                              ? 'translate-x-[20px] bg-[#FF5500]'
-                              : 'translate-x-[3px] bg-[#8E8E96]'
+                          className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
+                            isFps20kOn
+                              ? 'border-[#FF5500] bg-[#FF5500]'
+                              : 'border-white/25 bg-white/[0.04]'
                           }`}
-                        />
-                      </span>
-                    </button>
+                        >
+                          <span
+                            className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                              isFps20kOn
+                                ? 'translate-x-[21px] bg-white'
+                                : 'translate-x-[2px] bg-[#71717A]'
+                            }`}
+                          />
+                        </span>
+                      </button>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          )}
+                )}
+              </div>
+            );
+          })()}
 
           {/* Sensor & Switch Tuning (Spacious 2-column grid + comfortable toggle rows) */}
           <div className="space-y-6 xl:space-y-7 pt-1">
@@ -1421,7 +1431,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       >
                         <span
                           className={`inline-block w-8 text-right ${
-                            toggle.checked ? 'text-[#FF5500]' : 'text-[#A1A1AA]'
+                            toggle.checked ? 'text-[#FF5500]' : 'text-[#8E8E96]'
                           }`}
                         >
                           {toggle.checked ? t.common.on : t.common.off}
@@ -1429,15 +1439,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         <span
                           className={`block w-9 h-4 relative border transition-colors duration-200 shrink-0 ${
                             toggle.checked
-                              ? 'border-[#FF5500] bg-[#FF5500]/15'
-                              : 'border-white/25 bg-transparent'
+                              ? 'border-[#FF5500] bg-[#FF5500]'
+                              : 'border-white/25 bg-white/[0.04]'
                           }`}
                         >
                           <span
                             className={`block absolute left-0 top-[2px] w-2.5 h-2.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                               toggle.checked
-                                ? 'translate-x-[20px] bg-[#FF5500]'
-                                : 'translate-x-[3px] bg-[#8E8E96]'
+                                ? 'translate-x-[21px] bg-white'
+                                : 'translate-x-[2px] bg-[#71717A]'
                             }`}
                           />
                         </span>
