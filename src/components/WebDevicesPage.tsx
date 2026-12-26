@@ -57,6 +57,9 @@ export interface WebDevicesPageProps {
 }
 
 interface DrawerFilterState {
+  shapes: string[];
+  sizes: ObjectiveSizeKey[];
+  weightRange: [number, number] | null;
   wirelessPollingHz: number[];
   wiredPollingHz: number[];
   sensors: string[];
@@ -91,6 +94,9 @@ const RECOMMEND_SEED_SESSION_KEY = 'mousedeck.devices.recommendSeed.v1';
 const MAX_VIEW_PREF_ENTRIES = 24;
 
 const EMPTY_DRAWER_FILTERS: DrawerFilterState = {
+  shapes: [],
+  sizes: [],
+  weightRange: null,
   wirelessPollingHz: [],
   wiredPollingHz: [],
   sensors: [],
@@ -108,6 +114,9 @@ interface RangeBounds {
 }
 
 interface FilterMetadata {
+  shapeOptions: string[];
+  sizeOptions: ObjectiveSizeKey[];
+  weightBounds: RangeBounds | null;
   wirelessPollingOptions: number[];
   wiredPollingOptions: number[];
   sensorOptions: string[];
@@ -264,12 +273,16 @@ function parseDevicesPayload(raw: unknown): SupportedDeviceItem[] {
 }
 
 function computeFilterMetadata(devices: SupportedDeviceItem[]): FilterMetadata {
+  const shapeSet = new Set<string>();
+  const sizeSet = new Set<ObjectiveSizeKey>();
   const wirelessSet = new Set<number>();
   const wiredSet = new Set<number>();
   const sensorCounts = new Map<string, number>();
   const switchCounts = new Map<string, number>();
   const connectivitySet = new Set<ConnectivityFilterKey>();
 
+  let minWeight = Number.POSITIVE_INFINITY;
+  let maxWeight = Number.NEGATIVE_INFINITY;
   let minDpi = Number.POSITIVE_INFINITY;
   let maxDpi = Number.NEGATIVE_INFINITY;
   let minBattery = Number.POSITIVE_INFINITY;
@@ -278,6 +291,19 @@ function computeFilterMetadata(devices: SupportedDeviceItem[]): FilterMetadata {
   let maxYear = Number.NEGATIVE_INFINITY;
 
   for (const dev of devices) {
+    const shapeKey = normalizeShapePreferenceKey(dev.shape);
+    if (shapeKey) shapeSet.add(shapeKey);
+
+    const sizeKey = getObjectiveSizeKey(dev.dimensionsMm, dev.sizeClass);
+    if (sizeKey) sizeSet.add(sizeKey);
+
+    const wt = finiteWeightGrams(dev);
+    if (wt !== null) {
+      const rounded = Math.round(wt);
+      if (rounded < minWeight) minWeight = rounded;
+      if (rounded > maxWeight) maxWeight = rounded;
+    }
+
     if (
       typeof dev.maxPollingHzWireless === 'number' &&
       Number.isFinite(dev.maxPollingHzWireless) &&
@@ -325,7 +351,18 @@ function computeFilterMetadata(devices: SupportedDeviceItem[]): FilterMetadata {
     }
   }
 
-  const connectivityOrder: ConnectivityFilterKey[] = ['wired', 'wireless', 'bluetooth'];
+  const shapeOrder = ['symmetrical', 'ergonomic', 'fingertip'];
+  const shapeOptions = shapeOrder.filter((k) => shapeSet.has(k));
+
+  const sizeOrder: ObjectiveSizeKey[] = ['xs', 's', 'm', 'l'];
+  const sizeOptions = sizeOrder.filter((k) => sizeSet.has(k));
+
+  const weightBounds: RangeBounds | null =
+    Number.isFinite(minWeight) && Number.isFinite(maxWeight)
+      ? { min: minWeight, max: maxWeight, step: 1 }
+      : null;
+
+  const connectivityOrder: ConnectivityFilterKey[] = ['wireless', 'wired', 'bluetooth'];
   const connectivityOptions = connectivityOrder.filter((k) => connectivitySet.has(k));
 
   const dpiBounds: RangeBounds | null =
@@ -357,6 +394,9 @@ function computeFilterMetadata(devices: SupportedDeviceItem[]): FilterMetadata {
       .map(([name]) => name);
 
   return {
+    shapeOptions,
+    sizeOptions,
+    weightBounds,
     wirelessPollingOptions: Array.from(wirelessSet).sort((a, b) => a - b),
     wiredPollingOptions: Array.from(wiredSet).sort((a, b) => a - b),
     sensorOptions: sortByCountDescThenName(sensorCounts),
@@ -387,11 +427,24 @@ function normalizeRange(
 
 function countActiveDrawerFilters(filters: DrawerFilterState, meta: FilterMetadata): number {
   let count = 0;
+  count += filters.shapes.length;
+  count += filters.sizes.length;
+  if (isRangeActive(filters.weightRange, meta.weightBounds)) count += 1;
   count += filters.wirelessPollingHz.length;
   count += filters.wiredPollingHz.length;
   count += filters.sensors.length;
   count += filters.mainSwitches.length;
   count += filters.connectivity.length;
+  if (isRangeActive(filters.dpiRange, meta.dpiBounds)) count += 1;
+  if (isRangeActive(filters.batteryRange, meta.batteryBounds)) count += 1;
+  if (isRangeActive(filters.yearRange, meta.yearBounds)) count += 1;
+  return count;
+}
+
+function countAdvancedFilters(filters: DrawerFilterState, meta: FilterMetadata): number {
+  let count = 0;
+  count += filters.sensors.length;
+  count += filters.mainSwitches.length;
   if (isRangeActive(filters.dpiRange, meta.dpiBounds)) count += 1;
   if (isRangeActive(filters.batteryRange, meta.batteryBounds)) count += 1;
   if (isRangeActive(filters.yearRange, meta.yearBounds)) count += 1;
@@ -411,12 +464,34 @@ function filterDevicesList(
     .split(/\s+/)
     .filter(Boolean);
 
+  const weightActive = isRangeActive(drawerFilters.weightRange, meta.weightBounds);
   const dpiActive = isRangeActive(drawerFilters.dpiRange, meta.dpiBounds);
   const batteryActive = isRangeActive(drawerFilters.batteryRange, meta.batteryBounds);
   const yearActive = isRangeActive(drawerFilters.yearRange, meta.yearBounds);
 
   return devices.filter((dev) => {
     if (selectedBrand && dev.brand !== selectedBrand) return false;
+
+    if (drawerFilters.shapes.length > 0) {
+      const shapeKey = normalizeShapePreferenceKey(dev.shape);
+      if (!shapeKey || !drawerFilters.shapes.includes(shapeKey)) return false;
+    }
+
+    if (drawerFilters.sizes.length > 0) {
+      const sizeKey = getObjectiveSizeKey(dev.dimensionsMm, dev.sizeClass);
+      if (!sizeKey || !drawerFilters.sizes.includes(sizeKey)) return false;
+    }
+
+    if (weightActive && drawerFilters.weightRange) {
+      const wt = finiteWeightGrams(dev);
+      if (
+        wt === null ||
+        wt < drawerFilters.weightRange[0] ||
+        wt > drawerFilters.weightRange[1]
+      ) {
+        return false;
+      }
+    }
 
     if (
       drawerFilters.wirelessPollingHz.length > 0 &&
@@ -958,7 +1033,25 @@ function parseDevicesUrlSearch(search: string): {
   const rawModel = params.get('model')?.trim() ?? '';
   const modelId = rawModel.length > 0 ? rawModel : null;
 
+  const rawSizes = parseStringListParam(params, 'size').flatMap((s) => s.split(','));
+  const sizes: ObjectiveSizeKey[] = [];
+  for (const s of rawSizes) {
+    const k = s.trim().toLowerCase();
+    if ((k === 'xs' || k === 's' || k === 'm' || k === 'l') && !sizes.includes(k)) {
+      sizes.push(k);
+    }
+  }
+  const shapes = parseStringListParam(params, 'shape')
+    .flatMap((s) => s.split(','))
+    .map((s) => s.trim().toLowerCase())
+    .filter((s, i, arr) =>
+      (s === 'symmetrical' || s === 'ergonomic' || s === 'fingertip') && arr.indexOf(s) === i
+    );
+
   const filters: DrawerFilterState = {
+    shapes,
+    sizes,
+    weightRange: parseRangeParam(params, 'wt'),
     wirelessPollingHz: parseNumberListParam(params, 'w_hz'),
     wiredPollingHz: parseNumberListParam(params, 'c_hz'),
     sensors: parseStringListParam(params, 'sensor'),
@@ -984,6 +1077,15 @@ function serializeDevicesUrlSearch(
   const trimmedQ = searchQuery.trim();
   if (trimmedQ) {
     params.set('q', trimmedQ);
+  }
+  if (filters.shapes.length > 0) {
+    params.set('shape', filters.shapes.join(','));
+  }
+  if (filters.sizes.length > 0) {
+    params.set('size', filters.sizes.join(','));
+  }
+  if (isRangeActive(filters.weightRange, meta.weightBounds)) {
+    params.set('wt', `${filters.weightRange[0]}-${filters.weightRange[1]}`);
   }
   if (filters.wirelessPollingHz.length > 0) {
     params.set(
@@ -1217,6 +1319,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   const [appliedFilters, setAppliedFilters] = useState<DrawerFilterState>(initialUrlState.filters);
   const [draftFilters, setDraftFilters] = useState<DrawerFilterState>(initialUrlState.filters);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState<boolean>(false);
+  const [isAdvancedFiltersOpen, setIsAdvancedFiltersOpen] = useState<boolean>(false);
   const [isSensorsExpanded, setIsSensorsExpanded] = useState<boolean>(false);
   const [isSwitchesExpanded, setIsSwitchesExpanded] = useState<boolean>(false);
   const [pinnedSensors, setPinnedSensors] = useState<string[]>([]);
@@ -1846,12 +1949,13 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
   const handleOpenDrawer = useCallback(() => {
     setDraftFilters(appliedFilters);
+    setIsAdvancedFiltersOpen(countAdvancedFilters(appliedFilters, filterMeta) > 0);
     setIsSensorsExpanded(false);
     setIsSwitchesExpanded(false);
     setPinnedSensors(appliedFilters.sensors);
     setPinnedSwitches(appliedFilters.mainSwitches);
     setIsFilterDrawerOpen(true);
-  }, [appliedFilters]);
+  }, [appliedFilters, filterMeta]);
 
   const handleApplyDrawer = useCallback(() => {
     setAppliedFilters(draftFilters);
@@ -1947,8 +2051,10 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     ]
   );
 
-  // Per-option match counts inside filter drawer (for zero-result prevention UX)
+  // Per-option match availability inside filter drawer (for zero-result prevention UX)
   const draftFacetCounts = useMemo(() => {
+    const shapes = new Map<string, number>();
+    const sizes = new Map<ObjectiveSizeKey, number>();
     const wirelessPolling = new Map<number, number>();
     const wiredPolling = new Map<number, number>();
     const sensors = new Map<string, number>();
@@ -1956,7 +2062,31 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     const connectivity = new Map<ConnectivityFilterKey, number>();
 
     if (!isFilterDrawerOpen) {
-      return { wirelessPolling, wiredPolling, sensors, mainSwitches, connectivity };
+      return { shapes, sizes, wirelessPolling, wiredPolling, sensors, mainSwitches, connectivity };
+    }
+
+    const poolForShapes = filterDevicesList(
+      devices,
+      searchQuery,
+      selectedBrand,
+      { ...draftFilters, shapes: [] },
+      filterMeta
+    );
+    for (const dev of poolForShapes) {
+      const k = normalizeShapePreferenceKey(dev.shape);
+      if (k) shapes.set(k, (shapes.get(k) ?? 0) + 1);
+    }
+
+    const poolForSizes = filterDevicesList(
+      devices,
+      searchQuery,
+      selectedBrand,
+      { ...draftFilters, sizes: [] },
+      filterMeta
+    );
+    for (const dev of poolForSizes) {
+      const k = getObjectiveSizeKey(dev.dimensionsMm, dev.sizeClass);
+      if (k) sizes.set(k, (sizes.get(k) ?? 0) + 1);
     }
 
     const poolForWireless = filterDevicesList(
@@ -2040,8 +2170,31 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       }
     }
 
-    return { wirelessPolling, wiredPolling, sensors, mainSwitches, connectivity };
+    return { shapes, sizes, wirelessPolling, wiredPolling, sensors, mainSwitches, connectivity };
   }, [isFilterDrawerOpen, devices, searchQuery, selectedBrand, draftFilters, filterMeta]);
+
+  const shapeLabel = useCallback(
+    (key: string): string => {
+      if (key === 'symmetrical') return lang === 'ja' ? '左右対称' : 'Symmetrical';
+      if (key === 'ergonomic') return lang === 'ja' ? 'エルゴノミクス' : 'Ergonomic';
+      if (key === 'fingertip') return lang === 'ja' ? 'つまみ専用' : 'Fingertip';
+      return key;
+    },
+    [lang]
+  );
+
+  const sizeLabel = useCallback(
+    (key: ObjectiveSizeKey): string => {
+      if (lang === 'ja') {
+        if (key === 'xs') return 'XS（超小型）';
+        if (key === 's') return 'S（小型）';
+        if (key === 'm') return 'M（標準）';
+        return 'L（大型）';
+      }
+      return key.toUpperCase();
+    },
+    [lang]
+  );
 
   const connectivityLabel = useCallback(
     (key: ConnectivityFilterKey): string => {
@@ -2059,6 +2212,39 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   // Build removable active filter chips for display beneath the search bar
   const activeFilterChips = useMemo(() => {
     const chips: Array<{ key: string; label: string; onRemove: () => void }> = [];
+
+    for (const sh of appliedFilters.shapes) {
+      chips.push({
+        key: `shape-${sh}`,
+        label: shapeLabel(sh),
+        onRemove: () =>
+          setAppliedFilters((prev) => ({
+            ...prev,
+            shapes: prev.shapes.filter((v) => v !== sh),
+          })),
+      });
+    }
+
+    for (const sz of appliedFilters.sizes) {
+      chips.push({
+        key: `size-${sz}`,
+        label: sizeLabel(sz),
+        onRemove: () =>
+          setAppliedFilters((prev) => ({
+            ...prev,
+            sizes: prev.sizes.filter((v) => v !== sz),
+          })),
+      });
+    }
+
+    if (isRangeActive(appliedFilters.weightRange, filterMeta.weightBounds)) {
+      const [lo, hi] = appliedFilters.weightRange;
+      chips.push({
+        key: 'weight-range',
+        label: `${lo}–${hi}g`,
+        onRemove: () => setAppliedFilters((prev) => ({ ...prev, weightRange: null })),
+      });
+    }
 
     for (const hz of appliedFilters.wirelessPollingHz) {
       chips.push({
@@ -2151,6 +2337,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   }, [
     appliedFilters,
     filterMeta,
+    shapeLabel,
+    sizeLabel,
     connectivityLabel,
     t.webDevices.filterPollingWireless,
     t.webDevices.filterPollingWired,
@@ -2187,6 +2375,11 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   );
 
   const hasAnyDrawerFilterOptions =
+    filterMeta.shapeOptions.length > 0 ||
+    filterMeta.sizeOptions.length > 0 ||
+    Boolean(
+      filterMeta.weightBounds && filterMeta.weightBounds.max > filterMeta.weightBounds.min
+    ) ||
     filterMeta.wirelessPollingOptions.length > 0 ||
     filterMeta.wiredPollingOptions.length > 0 ||
     filterMeta.sensorOptions.length > 0 ||
@@ -2197,6 +2390,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       filterMeta.batteryBounds && filterMeta.batteryBounds.max > filterMeta.batteryBounds.min
     ) ||
     Boolean(filterMeta.yearBounds && filterMeta.yearBounds.max > filterMeta.yearBounds.min);
+
+  const draftAdvancedCount = countAdvancedFilters(draftFilters, filterMeta);
 
   return (
     <div
@@ -2211,7 +2406,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
               type="button"
               data-testid="app-devices-back-btn"
               onClick={() => onBack?.()}
-              className="inline-flex items-center gap-2 px-3 py-1.5 border border-white/[0.12] hover:border-[#FF5500] text-xs sm:text-[13px] font-medium text-[#E4E4E7] hover:text-[#FF5500] active:scale-[0.97] transition-[border-color,color,transform] duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+              className="inline-flex items-center gap-2 py-1.5 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
               <span>{t.webDevices.backToCollection}</span>
@@ -2327,7 +2522,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 </AnimatePresence>
               </div>
 
-              {/* Filter Drawer Trigger */}
+              {/* Filter Drawer Trigger (Borderless) */}
               {status === 'ready' && hasAnyDrawerFilterOptions && (
                 <button
                   type="button"
@@ -2335,10 +2530,10 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                   aria-expanded={isFilterDrawerOpen}
                   aria-controls="devices-filter-drawer"
                   onClick={handleOpenDrawer}
-                  className={`inline-flex items-center gap-2 h-10 px-3.5 sm:px-4 text-xs sm:text-[13px] font-medium border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                  className={`inline-flex items-center gap-1.5 h-10 px-2 text-xs sm:text-[13px] font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500] ${
                     activeDrawerFilterCount > 0
-                      ? 'border-[#FF5500]/75 bg-[#FF5500]/14 text-[#FF5500]'
-                      : 'border-white/[0.12] bg-[#111113] text-[#E4E4E7] hover:text-white hover:border-white/30'
+                      ? 'text-[#FF5500]'
+                      : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
                   }`}
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
@@ -2346,9 +2541,9 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                   {activeDrawerFilterCount > 0 && (
                     <span
                       data-testid="devices-filter-count-badge"
-                      className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 bg-[#FF5500] text-[#111113] tabular-nums text-[11px] font-bold"
+                      className="tabular-nums text-xs font-semibold text-[#FF5500]"
                     >
-                      {activeDrawerFilterCount}
+                      ({activeDrawerFilterCount})
                     </span>
                   )}
                 </button>
@@ -2371,7 +2566,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     <span
                       key={chip.key}
                       data-testid={`active-filter-chip-${chip.key}`}
-                      className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 border border-[#FF5500]/45 bg-[#FF5500]/10 text-xs font-medium tabular-nums text-[#F4F4F6]"
+                      className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 bg-[#FF5500]/12 text-xs font-medium tabular-nums text-[#F4F4F6]"
                     >
                       <span>{chip.label}</span>
                       <button
@@ -2389,7 +2584,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     type="button"
                     data-testid="devices-clear-all-chips-btn"
                     onClick={handleClearDrawerFilters}
-                    className="ml-1 text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] underline underline-offset-4 transition-colors duration-150 cursor-pointer focus-visible:outline-none"
+                    className="ml-1 text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer focus-visible:outline-none"
                   >
                     {t.webDevices.clearAllFilters}
                   </button>
@@ -2398,50 +2593,46 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
             </AnimatePresence>
             </div>
 
-            {/* Dynamic Brand Filter Row: Fixed All + Thin Divider + Drag-Scroll Wordmarks + Right-Edge Selected Full Logo */}
+            {/* Single Clean Brand Filter Row: All + Thin Divider + Drag-Scroll Wordmarks */}
             {status === 'ready' && brandStats.length > 0 && (
-              <div className="border-t border-white/[0.06] flex items-center gap-2.5 min-w-0 h-[56px] sm:h-[64px]">
-                {/* Fixed Left Controls: Label + All Button + Thin Vertical Divider */}
+              <div className="border-t border-white/[0.06] flex items-center gap-2.5 min-w-0 h-[52px] sm:h-[58px]">
+                {/* Fixed Left Controls: All Button + Thin Vertical Divider */}
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-xs font-medium text-[#A1A1AA] uppercase tracking-[0.06em] mr-0.5 select-none">
-                    {t.webDevices.brandFilterLabel}
-                  </span>
-
                   <button
                     type="button"
                     data-testid="devices-brand-filter-all"
                     aria-pressed={selectedBrand === null}
                     onClick={() => handleSelectBrand(null)}
-                    className={`inline-flex items-center justify-center h-[28px] px-2.5 text-[11px] leading-none border-b-2 transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                    className={`inline-flex items-center justify-center h-[28px] px-2 text-xs leading-none border-b-2 transition-[border-color,color] duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500] ${
                       selectedBrand === null
-                        ? 'border-[#FF5500] bg-white/[0.08] text-[#F4F4F6]'
-                        : 'border-transparent text-[#8E8E96] hover:text-[#F4F4F6] hover:bg-white/[0.05]'
+                        ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                        : 'border-transparent text-[#8E8E96] hover:text-[#F4F4F6] font-medium'
                     }`}
                   >
-                    <span className="font-sans font-medium">{t.webDevices.brandAll}</span>
+                    <span className="font-sans">{t.webDevices.brandAll}</span>
                   </button>
 
                   <span
-                    className="h-4 w-px bg-white/[0.10] shrink-0 ml-0.5"
+                    className="h-4 w-px bg-white/[0.10] shrink-0"
                     aria-hidden="true"
                   />
                 </div>
 
-                {/* Horizontally Scrollable Infinite Marquee Brand Wordmark Strip + Right-Edge Full Logo Overlay */}
+                {/* Horizontally Scrollable Infinite Marquee Brand Wordmark Strip */}
                 <div className="relative flex-1 min-w-0 h-full flex items-center">
                   {/* Subtle Left Fade Mask */}
                   {canScrollBrands && (
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-0 inset-y-0 w-6 z-[5] bg-gradient-to-r from-[#0B0B0D] to-transparent"
+                      className="pointer-events-none absolute left-0 inset-y-0 w-6 z-[5] bg-gradient-to-r from-[#111113] to-transparent"
                     />
                   )}
 
-                  {/* Subtle Right Fade Mask (when right-edge selected full logo overlay is not shown) */}
-                  {canScrollBrands && !selectedBrand && (
+                  {/* Subtle Right Fade Mask */}
+                  {canScrollBrands && (
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-0 inset-y-0 w-8 z-[5] bg-gradient-to-l from-[#0B0B0D] to-transparent"
+                      className="pointer-events-none absolute right-0 inset-y-0 w-8 z-[5] bg-gradient-to-l from-[#111113] to-transparent"
                     />
                   )}
 
@@ -2555,55 +2746,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                       );
                     })()}
                   </div>
-
-                  {/* Right-Edge Selected Brand Full Logo Overlay with Leftward Fade Gradient */}
-                  <AnimatePresence mode="wait" initial={false}>
-                    {selectedBrand && (() => {
-                      const fullLogoSrc = getBrandLogoPath(selectedBrand, 'full');
-                      const showFullLogo =
-                        Boolean(fullLogoSrc) && !failedBrandLogos[fullLogoSrc!];
-                      const fullScale = getBrandLogoScale(selectedBrand, 'full');
-                      const fullHeightPx = Math.min(54, Math.round(54 * fullScale));
-
-                      return (
-                        <motion.div
-                          key={selectedBrand}
-                          data-testid="devices-selected-brand-logo"
-                          initial={{ opacity: 0, x: 6 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: 6 }}
-                          transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                          className="pointer-events-none absolute right-0 inset-y-0 z-10 flex items-stretch select-none"
-                        >
-                          <div
-                            aria-hidden="true"
-                            className="w-8 sm:w-14 md:w-16 bg-gradient-to-l from-[#0B0B0D] via-[#0B0B0D]/80 to-transparent shrink-0"
-                          />
-                          <div className="h-full py-[3px] sm:py-1 pl-1.5 pr-1 sm:pl-2.5 sm:pr-1.5 bg-[#0B0B0D] flex items-center justify-end shrink-0">
-                            {showFullLogo && fullLogoSrc ? (
-                              <img
-                                src={fullLogoSrc}
-                                alt={selectedBrand}
-                                draggable={false}
-                                style={{ height: `${fullHeightPx}px` }}
-                                onError={() =>
-                                  setFailedBrandLogos((prev) => ({
-                                    ...prev,
-                                    [fullLogoSrc]: true,
-                                  }))
-                                }
-                                className="max-h-full w-auto max-w-[128px] sm:max-w-[220px] md:max-w-[240px] object-contain object-right opacity-95 select-none"
-                              />
-                            ) : (
-                              <span className="text-xs sm:text-[13px] font-semibold tracking-[0.12em] uppercase text-[#D4D4D8] whitespace-nowrap max-w-[128px] sm:max-w-[220px] truncate">
-                                {selectedBrand}
-                              </span>
-                            )}
-                          </div>
-                        </motion.div>
-                      );
-                    })()}
-                  </AnimatePresence>
                 </div>
               </div>
             )}
@@ -2639,11 +2781,11 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 </AnimatePresence>
               </div>
 
-              {/* Compact Sort Selector + Optional Recommended Reshuffle Button */}
-              <div className="inline-flex items-center gap-1.5 shrink-0">
-                <div className="relative inline-flex items-center bg-[#141417] border border-white/[0.12] hover:border-white/25 focus-within:border-[#FF5500] transition-colors duration-150 shrink-0">
+              {/* Borderless Sort Selector + Optional Recommended Reshuffle Icon */}
+              <div className="inline-flex items-center gap-1 shrink-0">
+                <div className="relative inline-flex items-center text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 shrink-0">
                   <ArrowUpDown
-                    className="w-3.5 h-3.5 text-[#8E8E96] absolute left-2.5 pointer-events-none shrink-0"
+                    className="w-3.5 h-3.5 text-[#8E8E96] absolute left-1.5 pointer-events-none shrink-0"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
@@ -2652,7 +2794,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     aria-label={t.webDevices.sortLabel}
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as DeviceSortOption)}
-                    className="appearance-none bg-transparent pl-8 pr-7 h-8 text-xs font-medium text-[#E4E4E7] focus:outline-none cursor-pointer"
+                    className="appearance-none bg-transparent pl-7 pr-6 h-8 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] focus:outline-none cursor-pointer"
                   >
                     <option value="recommended" className="bg-[#141417] text-[#F4F4F6]">
                       {t.webDevices.sortRecommended}
@@ -2674,7 +2816,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     </option>
                   </select>
                   <ChevronDown
-                    className="w-3.5 h-3.5 text-[#8E8E96] absolute right-2 pointer-events-none shrink-0"
+                    className="w-3.5 h-3.5 text-[#8E8E96] absolute right-1 pointer-events-none shrink-0"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
@@ -2693,7 +2835,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                       exit={{ opacity: 0, scale: 0.9 }}
                       transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
                       onClick={handleReshuffleRecommended}
-                      className="inline-flex items-center justify-center w-8 h-8 bg-[#141417] border border-white/[0.12] hover:border-[#FF5500]/75 text-[#8E8E96] hover:text-[#FF5500] active:scale-[0.95] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+                      className="inline-flex items-center justify-center w-7 h-7 text-[#8E8E96] hover:text-[#FF5500] active:scale-[0.95] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                     >
                       <motion.span
                         key={shuffleSpinCount}
@@ -2730,33 +2872,16 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                   {Array.from({ length: 10 }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="relative min-h-[396px] sm:min-h-[412px] bg-[#0D0D10] border border-white/[0.08] flex flex-col justify-end overflow-hidden animate-pulse"
+                      className="relative min-h-[328px] sm:min-h-[344px] bg-[#0D0D10] flex flex-col justify-end overflow-hidden animate-pulse"
                     >
                       <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
-                        <div className="w-[248px] h-[248px] sm:w-[264px] sm:h-[264px] flex items-center justify-center">
+                        <div className="w-[236px] h-[236px] sm:w-[248px] sm:h-[248px] flex items-center justify-center">
                           <div className="w-24 h-40 rounded-full bg-white/[0.035]" />
                         </div>
                       </div>
-                      <div className="relative z-10 px-5 pb-5 space-y-3.5">
-                        <div className="h-5 w-48 bg-white/[0.1]" />
-                        <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
-                          <div className="space-y-1.5">
-                            <div className="h-2.5 w-14 bg-white/[0.06]" />
-                            <div className="h-3.5 w-20 bg-white/[0.09]" />
-                          </div>
-                          <div className="space-y-1.5">
-                            <div className="h-2.5 w-16 bg-white/[0.06]" />
-                            <div className="h-3.5 w-24 bg-white/[0.09]" />
-                          </div>
-                          <div className="space-y-1.5">
-                            <div className="h-2.5 w-24 bg-white/[0.06]" />
-                            <div className="h-3.5 w-16 bg-white/[0.09]" />
-                          </div>
-                          <div className="space-y-1.5">
-                            <div className="h-2.5 w-14 bg-white/[0.06]" />
-                            <div className="h-3.5 w-20 bg-white/[0.09]" />
-                          </div>
-                        </div>
+                      <div className="relative z-10 px-4 pb-4 space-y-2">
+                        <div className="h-4 w-40 bg-white/[0.1]" />
+                        <div className="h-3 w-32 bg-white/[0.06]" />
                       </div>
                     </div>
                   ))}
@@ -2836,7 +2961,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     type="button"
                     data-testid="devices-reset-filters-empty"
                     onClick={handleResetAllFilters}
-                    className="mt-5 inline-flex items-center justify-center px-4 py-2 border border-white/[0.16] hover:border-white/35 hover:bg-white/[0.04] text-xs font-medium text-[#F4F4F6] transition-[border-color,background-color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none"
+                    className="mt-5 inline-flex items-center justify-center py-1.5 text-xs font-medium text-[#FF5500] hover:text-[#ff7029] transition-colors duration-150 cursor-pointer focus-visible:outline-none"
                   >
                     {t.webDevices.resetFilters}
                   </button>
@@ -2853,15 +2978,46 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3"
               >
                 {filteredDevices.map((dev, index) => {
-                  const pollingPair = formatPollingPair(
-                    dev.maxPollingHzWireless,
-                    dev.maxPollingHzWired,
-                    lang
-                  );
-                  const shapeSizeText =
-                    formatShapeSize(dev.shape, dev.sizeClass, lang, dev.dimensionsMm) ?? '—';
                   const imageKey = `${dev.id}:${dev.imageUrl ?? ''}`;
                   const showImage = Boolean(dev.imageUrl) && !failedImages[imageKey];
+
+                  // Build single compact gallery meta line without repeating brand if displayName already starts with it
+                  const brandPrefixAlreadyInName =
+                    Boolean(dev.brand) &&
+                    dev.displayName
+                      .trim()
+                      .toLowerCase()
+                      .startsWith(dev.brand.trim().toLowerCase());
+                  const wtVal = finiteWeightGrams(dev);
+                  const weightPart = wtVal !== null ? `${Number(wtVal.toFixed(1))}g` : null;
+                  const pollingPart =
+                    dev.maxPollingHzWireless > 0
+                      ? `${lang === 'ja' ? '無線' : 'Wireless'} ${formatHzCompact(dev.maxPollingHzWireless)}`
+                      : dev.maxPollingHzWired && dev.maxPollingHzWired > 0
+                        ? `${lang === 'ja' ? '有線' : 'Wired'} ${formatHzCompact(dev.maxPollingHzWired)}`
+                        : null;
+                  const metaLine = [
+                    !brandPrefixAlreadyInName && dev.brand ? dev.brand : null,
+                    weightPart,
+                    pollingPart,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ');
+
+                  const editions = dev.editions ?? [];
+                  const standardEdition =
+                    editions.find((ed) => !ed.isCollab) ?? editions[0];
+                  const standardColors = standardEdition?.colors ?? dev.variations ?? [];
+                  const hasMultipleColors = standardColors.length >= 2;
+                  const hasMultipleEditions = editions.length >= 2;
+                  const swatchColors = hasMultipleColors
+                    ? standardColors.slice(0, 5)
+                    : hasMultipleEditions
+                      ? editions
+                          .map((ed) => ed.colors[0])
+                          .filter((c): c is ColorPresetItem => Boolean(c))
+                          .slice(0, 5)
+                      : [];
 
                   return (
                     <motion.article
@@ -2883,11 +3039,11 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                         delay: Math.min(index * 0.015, 0.2),
                         ease: EASE_OUT_EXPO,
                       }}
-                      className="group relative min-h-[404px] sm:min-h-[418px] bg-[#0D0D10] border border-white/[0.08] hover:border-[#FF5500]/65 transition-[border-color,transform] duration-150 active:scale-[0.995] flex flex-col justify-end overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+                      className="group relative min-h-[328px] sm:min-h-[344px] bg-[#0D0D10] hover:bg-[#131317] transition-[background-color,transform] duration-150 active:scale-[0.995] flex flex-col justify-end overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
                     >
                       {/* Fixed-Scale Mouse Photo Stage (identical dimensions across all tiles for 1cm = 32px visual comparison) */}
                       <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
-                        <div className="w-[236px] h-[236px] sm:w-[248px] sm:h-[248px] flex items-center justify-center shrink-0">
+                        <div className="w-[232px] h-[232px] sm:w-[244px] sm:h-[244px] flex items-center justify-center shrink-0">
                           {showImage && dev.imageUrl ? (
                             <img
                               src={dev.imageUrl}
@@ -2908,122 +3064,41 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                         </div>
                       </div>
 
-                      {/* Transparent Foreground Overlay (Model Name + 4 Specs + Variations) */}
-                      <div className="relative z-10 mt-auto pt-[196px] sm:pt-[206px]">
-                        <div className="bg-gradient-to-t from-[#0D0D10] via-[#0D0D10]/82 via-74% to-transparent px-4 sm:px-5 pt-7 pb-4 space-y-2.5">
+                      {/* Gallery Footer: Model Name + Minimal Inline Meta + Subtle Color Dots */}
+                      <div className="relative z-10 mt-auto pt-[206px] sm:pt-[216px]">
+                        <div className="bg-gradient-to-t from-[#0D0D10] via-[#0D0D10]/85 via-72% to-transparent px-4 sm:px-5 pt-7 pb-4 space-y-1.5">
                           <h2
                             title={dev.displayName}
-                            className="text-[15px] font-semibold tracking-[-0.015em] text-[#F4F4F6] group-hover:text-white leading-snug break-words [text-wrap:balance] [text-shadow:0_1px_10px_rgba(13,13,16,0.9)] transition-colors duration-150"
+                            className="text-[14px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[#F4F4F6] group-hover:text-white leading-snug break-words [text-wrap:balance] [text-shadow:0_1px_10px_rgba(13,13,16,0.9)] transition-colors duration-150"
                           >
                             {dev.displayName}
                           </h2>
 
-                          <dl className="grid grid-cols-2 gap-x-3.5 gap-y-2 [text-shadow:0_1px_8px_rgba(13,13,16,0.9)]">
-                            <div className="min-w-0">
-                              <dt className="text-[11px] font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
-                                {t.webDevices.specBrand}
-                              </dt>
-                              <dd
-                                title={dev.brand}
-                                className="mt-0.5 text-xs font-semibold text-[#F4F4F6] truncate"
+                          <div className="flex items-center justify-between gap-2 min-w-0">
+                            {metaLine && (
+                              <p
+                                title={metaLine}
+                                className="text-xs font-medium tabular-nums text-[#8E8E96] truncate"
                               >
-                                {dev.brand || '—'}
-                              </dd>
-                            </div>
+                                {metaLine}
+                              </p>
+                            )}
 
-                            <div className="min-w-0">
-                              <dt className="text-[11px] font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
-                                {t.webDevices.specShapeSize}
-                              </dt>
-                              <dd
-                                title={shapeSizeText}
-                                className="mt-0.5 text-xs font-semibold text-[#F4F4F6] truncate"
+                            {swatchColors.length > 0 && (
+                              <div
+                                className="flex items-center -space-x-0.5 shrink-0"
+                                aria-hidden="true"
                               >
-                                {shapeSizeText}
-                              </dd>
-                            </div>
-
-                            <div className="min-w-0">
-                              <dt className="text-[11px] font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
-                                {t.webDevices.specPolling}
-                              </dt>
-                              <dd
-                                title={pollingPair}
-                                className="mt-0.5 text-xs font-semibold tabular-nums text-[#F4F4F6] truncate"
-                              >
-                                {pollingPair}
-                              </dd>
-                            </div>
-
-                            <div className="min-w-0">
-                              <dt className="text-[11px] font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
-                                {t.webDevices.specSensor}
-                              </dt>
-                              <dd
-                                title={dev.sensor ?? undefined}
-                                className="mt-0.5 text-xs font-semibold tabular-nums text-[#F4F4F6] truncate"
-                              >
-                                {dev.sensor ?? '—'}
-                              </dd>
-                            </div>
-                          </dl>
-
-                          {(() => {
-                            const editions = dev.editions ?? [];
-                            const standardEdition =
-                              editions.find((ed) => !ed.isCollab) ?? editions[0];
-                            const standardColors = standardEdition?.colors ?? dev.variations ?? [];
-                            const extraEditionCount = Math.max(0, editions.length - 1);
-                            const hasMultipleColors = standardColors.length >= 2;
-                            const hasMultipleEditions = editions.length >= 2;
-
-                            if (!hasMultipleColors && !hasMultipleEditions) return null;
-
-                            const swatchColors = hasMultipleColors
-                              ? standardColors.slice(0, 5)
-                              : editions
-                                  .map((ed) => ed.colors[0])
-                                  .filter((c): c is ColorPresetItem => Boolean(c))
-                                  .slice(0, 5);
-
-                            return (
-                              <div className="pt-0.5 flex items-center gap-2 min-w-0">
-                                {swatchColors.length > 0 && (
-                                  <div
-                                    className="flex items-center -space-x-0.5 shrink-0"
-                                    aria-hidden="true"
-                                  >
-                                    {swatchColors.map((v) => (
-                                      <span
-                                        key={v.id}
-                                        className="w-2.5 h-2.5 rounded-full border border-[#0D0D10] ring-1 ring-white/25"
-                                        style={{ backgroundColor: v.colorHex || '#52525B' }}
-                                      />
-                                    ))}
-                                  </div>
-                                )}
-                                <div className="flex items-center gap-1.5 min-w-0 font-medium tabular-nums text-[11px] truncate">
-                                  {hasMultipleColors && (
-                                    <span className="text-[#A1A1AA] shrink-0">
-                                      {t.webDevices.colorsCount(standardColors.length)}
-                                    </span>
-                                  )}
-                                  {hasMultipleColors && hasMultipleEditions && (
-                                    <span className="text-white/25 shrink-0" aria-hidden="true">
-                                      ·
-                                    </span>
-                                  )}
-                                  {hasMultipleEditions && (
-                                    <span className="text-[#D4D4D8] truncate">
-                                      {hasMultipleColors
-                                        ? t.webDevices.extraEditionsCount(extraEditionCount)
-                                        : t.webDevices.editionsCount(editions.length)}
-                                    </span>
-                                  )}
-                                </div>
+                                {swatchColors.map((v) => (
+                                  <span
+                                    key={v.id}
+                                    className="w-2.5 h-2.5 rounded-full border border-[#0D0D10] ring-1 ring-white/25"
+                                    style={{ backgroundColor: v.colorHex || '#52525B' }}
+                                  />
+                                ))}
                               </div>
-                            );
-                          })()}
+                            )}
+                          </div>
                         </div>
                       </div>
                     </motion.article>
@@ -3158,368 +3233,124 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 </button>
               </div>
 
-              {/* Scrollable Filter Sections */}
+              {/* Scrollable Filter Sections: Basic Filters First + Collapsible Advanced Filters */}
               <div className="flex-1 overflow-y-auto subtle-scrollbar divide-y divide-white/[0.08]">
-                {/* 1. Max Polling Rate (Wireless & Wired separate) */}
-                {(filterMeta.wirelessPollingOptions.length > 0 ||
-                  filterMeta.wiredPollingOptions.length > 0) && (
-                  <div className="px-6 py-5 space-y-4">
+                {/* Basic 1. Shape */}
+                {filterMeta.shapeOptions.length > 0 && (
+                  <div className="px-6 py-5 space-y-3">
                     <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
-                      {t.webDevices.filterPollingTitle}
+                      {lang === 'ja' ? '形状' : 'Shape'}
                     </h3>
-
-                    {filterMeta.wirelessPollingOptions.length > 0 && (
-                      <div className="space-y-2">
-                        <div className="text-xs font-medium text-[#A1A1AA]">
-                          {t.webDevices.filterPollingWireless}
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {filterMeta.wirelessPollingOptions.map((hz) => {
-                            const active = draftFilters.wirelessPollingHz.includes(hz);
-                            const count = draftFacetCounts.wirelessPolling.get(hz) ?? 0;
-                            const disabledZero = !active && count === 0;
-                            return (
-                              <button
-                                key={`w-${hz}`}
-                                type="button"
-                                data-testid={`filter-wireless-hz-${hz}`}
-                                aria-pressed={active}
-                                disabled={disabledZero}
-                                onClick={() =>
-                                  setDraftFilters((prev) => ({
-                                    ...prev,
-                                    wirelessPollingHz: toggleArrayValue(
-                                      prev.wirelessPollingHz,
-                                      hz
-                                    ),
-                                  }))
-                                }
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium tabular-nums border transition-[background-color,border-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                                  active
-                                    ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
-                                    : disabledZero
-                                      ? 'border-white/[0.05] bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
-                                      : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white active:scale-[0.97] cursor-pointer'
-                                }`}
-                              >
-                                <span>{formatHzCompact(hz)}</span>
-                                <span
-                                  className={`text-[11px] tabular-nums ${
-                                    active
-                                      ? 'text-[#FF5500]/85'
-                                      : disabledZero
-                                        ? 'text-[#52525B]'
-                                        : 'text-[#A1A1AA]'
-                                  }`}
-                                >
-                                  {count}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-
-                    {filterMeta.wiredPollingOptions.length > 0 && (
-                      <div className="space-y-2">
-                        <div className="text-xs font-medium text-[#A1A1AA]">
-                          {t.webDevices.filterPollingWired}
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {filterMeta.wiredPollingOptions.map((hz) => {
-                            const active = draftFilters.wiredPollingHz.includes(hz);
-                            const count = draftFacetCounts.wiredPolling.get(hz) ?? 0;
-                            const disabledZero = !active && count === 0;
-                            return (
-                              <button
-                                key={`c-${hz}`}
-                                type="button"
-                                data-testid={`filter-wired-hz-${hz}`}
-                                aria-pressed={active}
-                                disabled={disabledZero}
-                                onClick={() =>
-                                  setDraftFilters((prev) => ({
-                                    ...prev,
-                                    wiredPollingHz: toggleArrayValue(prev.wiredPollingHz, hz),
-                                  }))
-                                }
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium tabular-nums border transition-[background-color,border-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                                  active
-                                    ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
-                                    : disabledZero
-                                      ? 'border-white/[0.05] bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
-                                      : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white active:scale-[0.97] cursor-pointer'
-                                }`}
-                              >
-                                <span>{formatHzCompact(hz)}</span>
-                                <span
-                                  className={`text-[11px] tabular-nums ${
-                                    active
-                                      ? 'text-[#FF5500]/85'
-                                      : disabledZero
-                                        ? 'text-[#52525B]'
-                                        : 'text-[#A1A1AA]'
-                                  }`}
-                                >
-                                  {count}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
+                    <div className="flex flex-wrap gap-2">
+                      {filterMeta.shapeOptions.map((sh) => {
+                        const active = draftFilters.shapes.includes(sh);
+                        const count = draftFacetCounts.shapes.get(sh) ?? 0;
+                        const disabledZero = !active && count === 0;
+                        return (
+                          <button
+                            key={sh}
+                            type="button"
+                            data-testid={`filter-shape-${sh}`}
+                            aria-pressed={active}
+                            disabled={disabledZero}
+                            onClick={() =>
+                              setDraftFilters((prev) => ({
+                                ...prev,
+                                shapes: toggleArrayValue(prev.shapes, sh),
+                              }))
+                            }
+                            className={`px-3 py-1.5 text-xs font-medium transition-[background-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                              active
+                                ? 'bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
+                                : disabledZero
+                                  ? 'bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
+                                  : 'bg-[#111113] text-[#D4D4D8] hover:bg-[#1E1E24] hover:text-white active:scale-[0.97] cursor-pointer'
+                            }`}
+                          >
+                            {shapeLabel(sh)}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
 
-                {/* 2. Sensor */}
-                {filterMeta.sensorOptions.length > 0 &&
-                  (() => {
-                    const sortedSensors = [...filterMeta.sensorOptions].sort((a, b) => {
-                      const diff =
-                        (draftFacetCounts.sensors.get(b) ?? 0) -
-                        (draftFacetCounts.sensors.get(a) ?? 0);
-                      if (diff !== 0) return diff;
-                      return (
-                        filterMeta.sensorOptions.indexOf(a) -
-                        filterMeta.sensorOptions.indexOf(b)
-                      );
-                    });
-                    const topSensors = sortedSensors.slice(0, COLLAPSED_FACET_OPTION_LIMIT);
-                    const topSet = new Set(topSensors);
-                    const pinnedSet = new Set(pinnedSensors);
-                    const pinnedExtraSensors = sortedSensors.filter(
-                      (s) => !topSet.has(s) && pinnedSet.has(s)
-                    );
-                    const visibleSensors = [...topSensors, ...pinnedExtraSensors];
-                    const visibleSet = new Set(visibleSensors);
-                    const overflowSensors = sortedSensors.filter((s) => !visibleSet.has(s));
-
-                    const renderSensorOption = (sensor: string) => {
-                      const active = draftFilters.sensors.includes(sensor);
-                      const count = draftFacetCounts.sensors.get(sensor) ?? 0;
-                      const disabledZero = !active && count === 0;
-                      return (
-                        <button
-                          key={sensor}
-                          type="button"
-                          data-testid={`filter-sensor-${sensor}`}
-                          aria-pressed={active}
-                          disabled={disabledZero}
-                          onClick={() =>
-                            setDraftFilters((prev) => ({
-                              ...prev,
-                              sensors: toggleArrayValue(prev.sensors, sensor),
-                            }))
-                          }
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border transition-[background-color,border-color,color,opacity,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                            active
-                              ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
-                              : disabledZero
-                                ? 'border-white/[0.05] bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
-                                : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white active:scale-[0.97] cursor-pointer'
-                          }`}
-                        >
-                          <span>{sensor}</span>
-                          <span
-                            className={`text-[11px] tabular-nums ${
+                {/* Basic 2. Size */}
+                {filterMeta.sizeOptions.length > 0 && (
+                  <div className="px-6 py-5 space-y-3">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
+                      {lang === 'ja' ? 'サイズ' : 'Size'}
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {filterMeta.sizeOptions.map((sz) => {
+                        const active = draftFilters.sizes.includes(sz);
+                        const count = draftFacetCounts.sizes.get(sz) ?? 0;
+                        const disabledZero = !active && count === 0;
+                        return (
+                          <button
+                            key={sz}
+                            type="button"
+                            data-testid={`filter-size-${sz}`}
+                            aria-pressed={active}
+                            disabled={disabledZero}
+                            onClick={() =>
+                              setDraftFilters((prev) => ({
+                                ...prev,
+                                sizes: toggleArrayValue(prev.sizes, sz),
+                              }))
+                            }
+                            className={`px-3 py-1.5 text-xs font-medium transition-[background-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                               active
-                                ? 'text-[#FF5500]/85'
+                                ? 'bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
                                 : disabledZero
-                                  ? 'text-[#52525B]'
-                                  : 'text-[#A1A1AA]'
+                                  ? 'bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
+                                  : 'bg-[#111113] text-[#D4D4D8] hover:bg-[#1E1E24] hover:text-white active:scale-[0.97] cursor-pointer'
                             }`}
                           >
-                            {count}
-                          </span>
-                        </button>
-                      );
-                    };
+                            {sizeLabel(sz)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
-                    return (
-                      <div className="px-6 py-5 space-y-3">
-                        <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
-                          {t.webDevices.filterSensorTitle}
-                        </h3>
-                        <div className="flex flex-wrap gap-2">
-                          {visibleSensors.map(renderSensorOption)}
-                        </div>
-                        {overflowSensors.length > 0 && (
-                          <div>
-                            <AnimatePresence initial={false}>
-                              {isSensorsExpanded && (
-                                <motion.div
-                                  key="filter-sensors-overflow"
-                                  initial={{ height: 0, opacity: 0 }}
-                                  animate={{ height: 'auto', opacity: 1 }}
-                                  exit={{ height: 0, opacity: 0 }}
-                                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                                  className="overflow-hidden"
-                                >
-                                  <div className="pt-2 flex flex-wrap gap-2">
-                                    {overflowSensors.map(renderSensorOption)}
-                                  </div>
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
-                            <button
-                              type="button"
-                              data-testid="filter-sensors-toggle"
-                              aria-expanded={isSensorsExpanded}
-                              onClick={() => {
-                                if (isSensorsExpanded) {
-                                  setPinnedSensors(draftFilters.sensors);
-                                  setIsSensorsExpanded(false);
-                                } else {
-                                  setIsSensorsExpanded(true);
-                                }
-                              }}
-                              className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium tabular-nums text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
-                            >
-                              <span>
-                                {isSensorsExpanded
-                                  ? t.webDevices.filterShowLess
-                                  : t.webDevices.filterShowAll(overflowSensors.length)}
-                              </span>
-                              <ChevronDown
-                                className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                                  isSensorsExpanded ? 'rotate-180' : ''
-                                }`}
-                                strokeWidth={1.75}
-                                aria-hidden="true"
-                              />
-                            </button>
-                          </div>
+                {/* Basic 3. Weight (Dual Range Slider) */}
+                {filterMeta.weightBounds &&
+                  filterMeta.weightBounds.max > filterMeta.weightBounds.min && (
+                    <div className="px-6 py-5 space-y-3.5">
+                      <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
+                        {lang === 'ja' ? '重量' : 'Weight'}
+                      </h3>
+                      <DualRangeSlider
+                        min={filterMeta.weightBounds.min}
+                        max={filterMeta.weightBounds.max}
+                        step={filterMeta.weightBounds.step}
+                        value={
+                          draftFilters.weightRange ?? [
+                            filterMeta.weightBounds.min,
+                            filterMeta.weightBounds.max,
+                          ]
+                        }
+                        onChange={(next) =>
+                          setDraftFilters((prev) => ({
+                            ...prev,
+                            weightRange: normalizeRange(next, filterMeta.weightBounds),
+                          }))
+                        }
+                        formatValue={(v) => `${v}g`}
+                        minAriaLabel={t.webDevices.rangeMinAria(
+                          lang === 'ja' ? '重量' : 'Weight'
                         )}
-                      </div>
-                    );
-                  })()}
-
-                {/* 3. Main Switch */}
-                {filterMeta.mainSwitchOptions.length > 0 &&
-                  (() => {
-                    const sortedSwitches = [...filterMeta.mainSwitchOptions].sort((a, b) => {
-                      const diff =
-                        (draftFacetCounts.mainSwitches.get(b) ?? 0) -
-                        (draftFacetCounts.mainSwitches.get(a) ?? 0);
-                      if (diff !== 0) return diff;
-                      return (
-                        filterMeta.mainSwitchOptions.indexOf(a) -
-                        filterMeta.mainSwitchOptions.indexOf(b)
-                      );
-                    });
-                    const topSwitches = sortedSwitches.slice(0, COLLAPSED_FACET_OPTION_LIMIT);
-                    const topSet = new Set(topSwitches);
-                    const pinnedSet = new Set(pinnedSwitches);
-                    const pinnedExtraSwitches = sortedSwitches.filter(
-                      (sw) => !topSet.has(sw) && pinnedSet.has(sw)
-                    );
-                    const visibleSwitches = [...topSwitches, ...pinnedExtraSwitches];
-                    const visibleSet = new Set(visibleSwitches);
-                    const overflowSwitches = sortedSwitches.filter((sw) => !visibleSet.has(sw));
-
-                    const renderSwitchOption = (sw: string) => {
-                      const active = draftFilters.mainSwitches.includes(sw);
-                      const count = draftFacetCounts.mainSwitches.get(sw) ?? 0;
-                      const disabledZero = !active && count === 0;
-                      return (
-                        <button
-                          key={sw}
-                          type="button"
-                          data-testid={`filter-switch-${sw}`}
-                          aria-pressed={active}
-                          disabled={disabledZero}
-                          onClick={() =>
-                            setDraftFilters((prev) => ({
-                              ...prev,
-                              mainSwitches: toggleArrayValue(prev.mainSwitches, sw),
-                            }))
-                          }
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border transition-[background-color,border-color,color,opacity,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                            active
-                              ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
-                              : disabledZero
-                                ? 'border-white/[0.05] bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
-                                : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white active:scale-[0.97] cursor-pointer'
-                          }`}
-                        >
-                          <span>{sw}</span>
-                          <span
-                            className={`text-[11px] tabular-nums ${
-                              active
-                                ? 'text-[#FF5500]/85'
-                                : disabledZero
-                                  ? 'text-[#52525B]'
-                                  : 'text-[#A1A1AA]'
-                            }`}
-                          >
-                            {count}
-                          </span>
-                        </button>
-                      );
-                    };
-
-                    return (
-                      <div className="px-6 py-5 space-y-3">
-                        <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
-                          {t.webDevices.filterMainSwitchTitle}
-                        </h3>
-                        <div className="flex flex-wrap gap-2">
-                          {visibleSwitches.map(renderSwitchOption)}
-                        </div>
-                        {overflowSwitches.length > 0 && (
-                          <div>
-                            <AnimatePresence initial={false}>
-                              {isSwitchesExpanded && (
-                                <motion.div
-                                  key="filter-switches-overflow"
-                                  initial={{ height: 0, opacity: 0 }}
-                                  animate={{ height: 'auto', opacity: 1 }}
-                                  exit={{ height: 0, opacity: 0 }}
-                                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                                  className="overflow-hidden"
-                                >
-                                  <div className="pt-2 flex flex-wrap gap-2">
-                                    {overflowSwitches.map(renderSwitchOption)}
-                                  </div>
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
-                            <button
-                              type="button"
-                              data-testid="filter-switches-toggle"
-                              aria-expanded={isSwitchesExpanded}
-                              onClick={() => {
-                                if (isSwitchesExpanded) {
-                                  setPinnedSwitches(draftFilters.mainSwitches);
-                                  setIsSwitchesExpanded(false);
-                                } else {
-                                  setIsSwitchesExpanded(true);
-                                }
-                              }}
-                              className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium tabular-nums text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
-                            >
-                              <span>
-                                {isSwitchesExpanded
-                                  ? t.webDevices.filterShowLess
-                                  : t.webDevices.filterShowAll(overflowSwitches.length)}
-                              </span>
-                              <ChevronDown
-                                className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                                  isSwitchesExpanded ? 'rotate-180' : ''
-                                }`}
-                                strokeWidth={1.75}
-                                aria-hidden="true"
-                              />
-                            </button>
-                          </div>
+                        maxAriaLabel={t.webDevices.rangeMaxAria(
+                          lang === 'ja' ? '重量' : 'Weight'
                         )}
-                      </div>
-                    );
-                  })()}
+                        testIdPrefix="filter-weight"
+                      />
+                    </div>
+                  )}
 
-                {/* 4. Connectivity */}
+                {/* Basic 4. Connectivity */}
                 {filterMeta.connectivityOptions.length > 0 && (
                   <div className="px-6 py-5 space-y-3">
                     <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
@@ -3543,26 +3374,15 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                                 connectivity: toggleArrayValue(prev.connectivity, conn),
                               }))
                             }
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border transition-[background-color,border-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                            className={`px-3 py-1.5 text-xs font-medium transition-[background-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                               active
-                                ? 'border-[#FF5500] bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
+                                ? 'bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
                                 : disabledZero
-                                  ? 'border-white/[0.05] bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
-                                  : 'border-white/[0.1] bg-[#111113] text-[#D4D4D8] hover:border-white/25 hover:text-white active:scale-[0.97] cursor-pointer'
+                                  ? 'bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
+                                  : 'bg-[#111113] text-[#D4D4D8] hover:bg-[#1E1E24] hover:text-white active:scale-[0.97] cursor-pointer'
                             }`}
                           >
-                            <span>{connectivityLabel(conn)}</span>
-                            <span
-                              className={`text-[11px] tabular-nums ${
-                                active
-                                  ? 'text-[#FF5500]/85'
-                                  : disabledZero
-                                    ? 'text-[#52525B]'
-                                    : 'text-[#A1A1AA]'
-                              }`}
-                            >
-                              {count}
-                            </span>
+                            {connectivityLabel(conn)}
                           </button>
                         );
                       })}
@@ -3570,111 +3390,486 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                   </div>
                 )}
 
-                {/* 5. Max DPI (Dual Range Slider) */}
-                {filterMeta.dpiBounds && filterMeta.dpiBounds.max > filterMeta.dpiBounds.min && (
-                  <div className="px-6 py-5 space-y-3.5">
+                {/* Basic 5. Max Polling Rate (Wireless & Wired separate) */}
+                {(filterMeta.wirelessPollingOptions.length > 0 ||
+                  filterMeta.wiredPollingOptions.length > 0) && (
+                  <div className="px-6 py-5 space-y-4">
                     <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
-                      {t.webDevices.filterMaxDpiTitle}
+                      {t.webDevices.filterPollingTitle}
                     </h3>
-                    <DualRangeSlider
-                      min={filterMeta.dpiBounds.min}
-                      max={filterMeta.dpiBounds.max}
-                      step={filterMeta.dpiBounds.step}
-                      value={
-                        draftFilters.dpiRange ?? [
-                          filterMeta.dpiBounds.min,
-                          filterMeta.dpiBounds.max,
-                        ]
-                      }
-                      onChange={(next) =>
-                        setDraftFilters((prev) => ({
-                          ...prev,
-                          dpiRange: normalizeRange(next, filterMeta.dpiBounds),
-                        }))
-                      }
-                      formatValue={(v) => `${v.toLocaleString('en-US')} DPI`}
-                      minAriaLabel={t.webDevices.rangeMinAria(t.webDevices.filterMaxDpiTitle)}
-                      maxAriaLabel={t.webDevices.rangeMaxAria(t.webDevices.filterMaxDpiTitle)}
-                      testIdPrefix="filter-dpi"
-                    />
+
+                    {filterMeta.wirelessPollingOptions.length > 0 && (
+                      <div className="space-y-2">
+                        <div className="text-xs font-medium text-[#8E8E96]">
+                          {t.webDevices.filterPollingWireless}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {filterMeta.wirelessPollingOptions.map((hz) => {
+                            const active = draftFilters.wirelessPollingHz.includes(hz);
+                            const count = draftFacetCounts.wirelessPolling.get(hz) ?? 0;
+                            const disabledZero = !active && count === 0;
+                            return (
+                              <button
+                                key={`w-${hz}`}
+                                type="button"
+                                data-testid={`filter-wireless-hz-${hz}`}
+                                aria-pressed={active}
+                                disabled={disabledZero}
+                                onClick={() =>
+                                  setDraftFilters((prev) => ({
+                                    ...prev,
+                                    wirelessPollingHz: toggleArrayValue(
+                                      prev.wirelessPollingHz,
+                                      hz
+                                    ),
+                                  }))
+                                }
+                                className={`px-3 py-1.5 text-xs font-medium tabular-nums transition-[background-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                  active
+                                    ? 'bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
+                                    : disabledZero
+                                      ? 'bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
+                                      : 'bg-[#111113] text-[#D4D4D8] hover:bg-[#1E1E24] hover:text-white active:scale-[0.97] cursor-pointer'
+                                }`}
+                              >
+                                {formatHzCompact(hz)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {filterMeta.wiredPollingOptions.length > 0 && (
+                      <div className="space-y-2">
+                        <div className="text-xs font-medium text-[#8E8E96]">
+                          {t.webDevices.filterPollingWired}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {filterMeta.wiredPollingOptions.map((hz) => {
+                            const active = draftFilters.wiredPollingHz.includes(hz);
+                            const count = draftFacetCounts.wiredPolling.get(hz) ?? 0;
+                            const disabledZero = !active && count === 0;
+                            return (
+                              <button
+                                key={`c-${hz}`}
+                                type="button"
+                                data-testid={`filter-wired-hz-${hz}`}
+                                aria-pressed={active}
+                                disabled={disabledZero}
+                                onClick={() =>
+                                  setDraftFilters((prev) => ({
+                                    ...prev,
+                                    wiredPollingHz: toggleArrayValue(prev.wiredPollingHz, hz),
+                                  }))
+                                }
+                                className={`px-3 py-1.5 text-xs font-medium tabular-nums transition-[background-color,color,opacity,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                  active
+                                    ? 'bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
+                                    : disabledZero
+                                      ? 'bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
+                                      : 'bg-[#111113] text-[#D4D4D8] hover:bg-[#1E1E24] hover:text-white active:scale-[0.97] cursor-pointer'
+                                }`}
+                              >
+                                {formatHzCompact(hz)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
-                {/* 6. Battery Capacity (mAh) (Dual Range Slider) */}
-                {filterMeta.batteryBounds &&
-                  filterMeta.batteryBounds.max > filterMeta.batteryBounds.min && (
-                    <div className="px-6 py-5 space-y-3.5">
-                      <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
-                        {t.webDevices.filterBatteryTitle}
-                      </h3>
-                      <DualRangeSlider
-                        min={filterMeta.batteryBounds.min}
-                        max={filterMeta.batteryBounds.max}
-                        step={filterMeta.batteryBounds.step}
-                        value={
-                          draftFilters.batteryRange ?? [
-                            filterMeta.batteryBounds.min,
-                            filterMeta.batteryBounds.max,
-                          ]
-                        }
-                        onChange={(next) =>
-                          setDraftFilters((prev) => ({
-                            ...prev,
-                            batteryRange: normalizeRange(next, filterMeta.batteryBounds),
-                          }))
-                        }
-                        formatValue={(v) => `${v} mAh`}
-                        minAriaLabel={t.webDevices.rangeMinAria(t.webDevices.filterBatteryTitle)}
-                        maxAriaLabel={t.webDevices.rangeMaxAria(t.webDevices.filterBatteryTitle)}
-                        testIdPrefix="filter-battery"
+                {/* Collapsible Advanced Filters (Sensor / Main Switch / Max DPI / Battery / Release Year) */}
+                {(filterMeta.sensorOptions.length > 0 ||
+                  filterMeta.mainSwitchOptions.length > 0 ||
+                  Boolean(filterMeta.dpiBounds && filterMeta.dpiBounds.max > filterMeta.dpiBounds.min) ||
+                  Boolean(
+                    filterMeta.batteryBounds &&
+                      filterMeta.batteryBounds.max > filterMeta.batteryBounds.min
+                  ) ||
+                  Boolean(
+                    filterMeta.yearBounds && filterMeta.yearBounds.max > filterMeta.yearBounds.min
+                  )) && (
+                  <div>
+                    <button
+                      type="button"
+                      data-testid="devices-advanced-filters-toggle"
+                      aria-expanded={isAdvancedFiltersOpen}
+                      onClick={() => setIsAdvancedFiltersOpen((prev) => !prev)}
+                      className="w-full px-6 py-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition-colors cursor-pointer focus-visible:outline-none"
+                    >
+                      <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#D4D4D8]">
+                        <span>{lang === 'ja' ? '詳細フィルター' : 'Advanced filters'}</span>
+                        {draftAdvancedCount > 0 && (
+                          <span className="tabular-nums text-[#FF5500]">
+                            ({draftAdvancedCount})
+                          </span>
+                        )}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#8E8E96] transition-transform duration-200 ${
+                          isAdvancedFiltersOpen ? 'rotate-180' : ''
+                        }`}
+                        strokeWidth={1.75}
+                        aria-hidden="true"
                       />
-                    </div>
-                  )}
+                    </button>
 
-                {/* 7. Release Year (Dual Range Slider) */}
-                {filterMeta.yearBounds &&
-                  filterMeta.yearBounds.max > filterMeta.yearBounds.min && (
-                    <div className="px-6 py-5 space-y-3.5">
-                      <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
-                        {t.webDevices.filterReleaseYearTitle}
-                      </h3>
-                      <DualRangeSlider
-                        min={filterMeta.yearBounds.min}
-                        max={filterMeta.yearBounds.max}
-                        step={1}
-                        value={
-                          draftFilters.yearRange ?? [
-                            filterMeta.yearBounds.min,
-                            filterMeta.yearBounds.max,
-                          ]
-                        }
-                        onChange={(next) =>
-                          setDraftFilters((prev) => ({
-                            ...prev,
-                            yearRange: normalizeRange(next, filterMeta.yearBounds),
-                          }))
-                        }
-                        formatValue={(v) => String(v)}
-                        minAriaLabel={t.webDevices.rangeMinAria(
-                          t.webDevices.filterReleaseYearTitle
-                        )}
-                        maxAriaLabel={t.webDevices.rangeMaxAria(
-                          t.webDevices.filterReleaseYearTitle
-                        )}
-                        testIdPrefix="filter-year"
-                      />
-                    </div>
-                  )}
+                    <AnimatePresence initial={false}>
+                      {isAdvancedFiltersOpen && (
+                        <motion.div
+                          key="devices-advanced-filters-body"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                          className="overflow-hidden divide-y divide-white/[0.06] border-t border-white/[0.06]"
+                        >
+                          {/* Sensor */}
+                          {filterMeta.sensorOptions.length > 0 &&
+                            (() => {
+                              const sortedSensors = [...filterMeta.sensorOptions].sort((a, b) => {
+                                const diff =
+                                  (draftFacetCounts.sensors.get(b) ?? 0) -
+                                  (draftFacetCounts.sensors.get(a) ?? 0);
+                                if (diff !== 0) return diff;
+                                return (
+                                  filterMeta.sensorOptions.indexOf(a) -
+                                  filterMeta.sensorOptions.indexOf(b)
+                                );
+                              });
+                              const topSensors = sortedSensors.slice(0, COLLAPSED_FACET_OPTION_LIMIT);
+                              const topSet = new Set(topSensors);
+                              const pinnedSet = new Set(pinnedSensors);
+                              const pinnedExtraSensors = sortedSensors.filter(
+                                (s) => !topSet.has(s) && pinnedSet.has(s)
+                              );
+                              const visibleSensors = [...topSensors, ...pinnedExtraSensors];
+                              const visibleSet = new Set(visibleSensors);
+                              const overflowSensors = sortedSensors.filter((s) => !visibleSet.has(s));
+
+                              const renderSensorOption = (sensor: string) => {
+                                const active = draftFilters.sensors.includes(sensor);
+                                const count = draftFacetCounts.sensors.get(sensor) ?? 0;
+                                const disabledZero = !active && count === 0;
+                                return (
+                                  <button
+                                    key={sensor}
+                                    type="button"
+                                    data-testid={`filter-sensor-${sensor}`}
+                                    aria-pressed={active}
+                                    disabled={disabledZero}
+                                    onClick={() =>
+                                      setDraftFilters((prev) => ({
+                                        ...prev,
+                                        sensors: toggleArrayValue(prev.sensors, sensor),
+                                      }))
+                                    }
+                                    className={`px-3 py-1.5 text-xs font-medium transition-[background-color,color,opacity,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                      active
+                                        ? 'bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
+                                        : disabledZero
+                                          ? 'bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
+                                          : 'bg-[#111113] text-[#D4D4D8] hover:bg-[#1E1E24] hover:text-white active:scale-[0.97] cursor-pointer'
+                                    }`}
+                                  >
+                                    {sensor}
+                                  </button>
+                                );
+                              };
+
+                              return (
+                                <div className="px-6 py-5 space-y-3">
+                                  <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
+                                    {t.webDevices.filterSensorTitle}
+                                  </h3>
+                                  <div className="flex flex-wrap gap-2">
+                                    {visibleSensors.map(renderSensorOption)}
+                                  </div>
+                                  {overflowSensors.length > 0 && (
+                                    <div>
+                                      <AnimatePresence initial={false}>
+                                        {isSensorsExpanded && (
+                                          <motion.div
+                                            key="filter-sensors-overflow"
+                                            initial={{ height: 0, opacity: 0 }}
+                                            animate={{ height: 'auto', opacity: 1 }}
+                                            exit={{ height: 0, opacity: 0 }}
+                                            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                                            className="overflow-hidden"
+                                          >
+                                            <div className="pt-2 flex flex-wrap gap-2">
+                                              {overflowSensors.map(renderSensorOption)}
+                                            </div>
+                                          </motion.div>
+                                        )}
+                                      </AnimatePresence>
+                                      <button
+                                        type="button"
+                                        data-testid="filter-sensors-toggle"
+                                        aria-expanded={isSensorsExpanded}
+                                        onClick={() => {
+                                          if (isSensorsExpanded) {
+                                            setPinnedSensors(draftFilters.sensors);
+                                            setIsSensorsExpanded(false);
+                                          } else {
+                                            setIsSensorsExpanded(true);
+                                          }
+                                        }}
+                                        className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium tabular-nums text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                                      >
+                                        <span>
+                                          {isSensorsExpanded
+                                            ? t.webDevices.filterShowLess
+                                            : t.webDevices.filterShowAll(overflowSensors.length)}
+                                        </span>
+                                        <ChevronDown
+                                          className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                                            isSensorsExpanded ? 'rotate-180' : ''
+                                          }`}
+                                          strokeWidth={1.75}
+                                          aria-hidden="true"
+                                        />
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })()}
+
+                          {/* Main Switch */}
+                          {filterMeta.mainSwitchOptions.length > 0 &&
+                            (() => {
+                              const sortedSwitches = [...filterMeta.mainSwitchOptions].sort((a, b) => {
+                                const diff =
+                                  (draftFacetCounts.mainSwitches.get(b) ?? 0) -
+                                  (draftFacetCounts.mainSwitches.get(a) ?? 0);
+                                if (diff !== 0) return diff;
+                                return (
+                                  filterMeta.mainSwitchOptions.indexOf(a) -
+                                  filterMeta.mainSwitchOptions.indexOf(b)
+                                );
+                              });
+                              const topSwitches = sortedSwitches.slice(0, COLLAPSED_FACET_OPTION_LIMIT);
+                              const topSet = new Set(topSwitches);
+                              const pinnedSet = new Set(pinnedSwitches);
+                              const pinnedExtraSwitches = sortedSwitches.filter(
+                                (sw) => !topSet.has(sw) && pinnedSet.has(sw)
+                              );
+                              const visibleSwitches = [...topSwitches, ...pinnedExtraSwitches];
+                              const visibleSet = new Set(visibleSwitches);
+                              const overflowSwitches = sortedSwitches.filter((sw) => !visibleSet.has(sw));
+
+                              const renderSwitchOption = (sw: string) => {
+                                const active = draftFilters.mainSwitches.includes(sw);
+                                const count = draftFacetCounts.mainSwitches.get(sw) ?? 0;
+                                const disabledZero = !active && count === 0;
+                                return (
+                                  <button
+                                    key={sw}
+                                    type="button"
+                                    data-testid={`filter-switch-${sw}`}
+                                    aria-pressed={active}
+                                    disabled={disabledZero}
+                                    onClick={() =>
+                                      setDraftFilters((prev) => ({
+                                        ...prev,
+                                        mainSwitches: toggleArrayValue(prev.mainSwitches, sw),
+                                      }))
+                                    }
+                                    className={`px-3 py-1.5 text-xs font-medium transition-[background-color,color,opacity,transform] duration-150 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                                      active
+                                        ? 'bg-[#FF5500]/16 text-[#FF5500] font-semibold active:scale-[0.97] cursor-pointer'
+                                        : disabledZero
+                                          ? 'bg-[#0D0D10] text-[#52525B] opacity-40 cursor-not-allowed'
+                                          : 'bg-[#111113] text-[#D4D4D8] hover:bg-[#1E1E24] hover:text-white active:scale-[0.97] cursor-pointer'
+                                    }`}
+                                  >
+                                    {sw}
+                                  </button>
+                                );
+                              };
+
+                              return (
+                                <div className="px-6 py-5 space-y-3">
+                                  <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
+                                    {t.webDevices.filterMainSwitchTitle}
+                                  </h3>
+                                  <div className="flex flex-wrap gap-2">
+                                    {visibleSwitches.map(renderSwitchOption)}
+                                  </div>
+                                  {overflowSwitches.length > 0 && (
+                                    <div>
+                                      <AnimatePresence initial={false}>
+                                        {isSwitchesExpanded && (
+                                          <motion.div
+                                            key="filter-switches-overflow"
+                                            initial={{ height: 0, opacity: 0 }}
+                                            animate={{ height: 'auto', opacity: 1 }}
+                                            exit={{ height: 0, opacity: 0 }}
+                                            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                                            className="overflow-hidden"
+                                          >
+                                            <div className="pt-2 flex flex-wrap gap-2">
+                                              {overflowSwitches.map(renderSwitchOption)}
+                                            </div>
+                                          </motion.div>
+                                        )}
+                                      </AnimatePresence>
+                                      <button
+                                        type="button"
+                                        data-testid="filter-switches-toggle"
+                                        aria-expanded={isSwitchesExpanded}
+                                        onClick={() => {
+                                          if (isSwitchesExpanded) {
+                                            setPinnedSwitches(draftFilters.mainSwitches);
+                                            setIsSwitchesExpanded(false);
+                                          } else {
+                                            setIsSwitchesExpanded(true);
+                                          }
+                                        }}
+                                        className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium tabular-nums text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                                      >
+                                        <span>
+                                          {isSwitchesExpanded
+                                            ? t.webDevices.filterShowLess
+                                            : t.webDevices.filterShowAll(overflowSwitches.length)}
+                                        </span>
+                                        <ChevronDown
+                                          className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                                            isSwitchesExpanded ? 'rotate-180' : ''
+                                          }`}
+                                          strokeWidth={1.75}
+                                          aria-hidden="true"
+                                        />
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })()}
+
+                          {/* Max DPI */}
+                          {filterMeta.dpiBounds &&
+                            filterMeta.dpiBounds.max > filterMeta.dpiBounds.min && (
+                              <div className="px-6 py-5 space-y-3.5">
+                                <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
+                                  {t.webDevices.filterMaxDpiTitle}
+                                </h3>
+                                <DualRangeSlider
+                                  min={filterMeta.dpiBounds.min}
+                                  max={filterMeta.dpiBounds.max}
+                                  step={filterMeta.dpiBounds.step}
+                                  value={
+                                    draftFilters.dpiRange ?? [
+                                      filterMeta.dpiBounds.min,
+                                      filterMeta.dpiBounds.max,
+                                    ]
+                                  }
+                                  onChange={(next) =>
+                                    setDraftFilters((prev) => ({
+                                      ...prev,
+                                      dpiRange: normalizeRange(next, filterMeta.dpiBounds),
+                                    }))
+                                  }
+                                  formatValue={(v) => `${v.toLocaleString('en-US')} DPI`}
+                                  minAriaLabel={t.webDevices.rangeMinAria(
+                                    t.webDevices.filterMaxDpiTitle
+                                  )}
+                                  maxAriaLabel={t.webDevices.rangeMaxAria(
+                                    t.webDevices.filterMaxDpiTitle
+                                  )}
+                                  testIdPrefix="filter-dpi"
+                                />
+                              </div>
+                            )}
+
+                          {/* Battery Capacity */}
+                          {filterMeta.batteryBounds &&
+                            filterMeta.batteryBounds.max > filterMeta.batteryBounds.min && (
+                              <div className="px-6 py-5 space-y-3.5">
+                                <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
+                                  {t.webDevices.filterBatteryTitle}
+                                </h3>
+                                <DualRangeSlider
+                                  min={filterMeta.batteryBounds.min}
+                                  max={filterMeta.batteryBounds.max}
+                                  step={filterMeta.batteryBounds.step}
+                                  value={
+                                    draftFilters.batteryRange ?? [
+                                      filterMeta.batteryBounds.min,
+                                      filterMeta.batteryBounds.max,
+                                    ]
+                                  }
+                                  onChange={(next) =>
+                                    setDraftFilters((prev) => ({
+                                      ...prev,
+                                      batteryRange: normalizeRange(next, filterMeta.batteryBounds),
+                                    }))
+                                  }
+                                  formatValue={(v) => `${v} mAh`}
+                                  minAriaLabel={t.webDevices.rangeMinAria(
+                                    t.webDevices.filterBatteryTitle
+                                  )}
+                                  maxAriaLabel={t.webDevices.rangeMaxAria(
+                                    t.webDevices.filterBatteryTitle
+                                  )}
+                                  testIdPrefix="filter-battery"
+                                />
+                              </div>
+                            )}
+
+                          {/* Release Year */}
+                          {filterMeta.yearBounds &&
+                            filterMeta.yearBounds.max > filterMeta.yearBounds.min && (
+                              <div className="px-6 py-5 space-y-3.5">
+                                <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
+                                  {t.webDevices.filterReleaseYearTitle}
+                                </h3>
+                                <DualRangeSlider
+                                  min={filterMeta.yearBounds.min}
+                                  max={filterMeta.yearBounds.max}
+                                  step={1}
+                                  value={
+                                    draftFilters.yearRange ?? [
+                                      filterMeta.yearBounds.min,
+                                      filterMeta.yearBounds.max,
+                                    ]
+                                  }
+                                  onChange={(next) =>
+                                    setDraftFilters((prev) => ({
+                                      ...prev,
+                                      yearRange: normalizeRange(next, filterMeta.yearBounds),
+                                    }))
+                                  }
+                                  formatValue={(v) => String(v)}
+                                  minAriaLabel={t.webDevices.rangeMinAria(
+                                    t.webDevices.filterReleaseYearTitle
+                                  )}
+                                  maxAriaLabel={t.webDevices.rangeMaxAria(
+                                    t.webDevices.filterReleaseYearTitle
+                                  )}
+                                  testIdPrefix="filter-year"
+                                />
+                              </div>
+                            )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                )}
               </div>
 
               {/* Sticky Drawer Footer */}
-              <div className="px-6 py-4 border-t border-white/[0.08] bg-[#131316] flex items-center justify-between gap-3 shrink-0">
+              <div className="px-6 py-4 border-t border-white/[0.08] bg-[#131316] flex items-center justify-between gap-4 shrink-0">
                 <button
                   type="button"
                   data-testid="devices-filter-drawer-reset"
                   disabled={draftActiveCount === 0}
                   onClick={handleResetDraft}
-                  className="px-3.5 py-2.5 border border-white/[0.12] hover:border-white/30 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none"
+                  className="py-2 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] disabled:opacity-35 disabled:cursor-not-allowed transition-colors duration-150 cursor-pointer focus-visible:outline-none"
                 >
                   {t.webDevices.filterDrawerReset}
                 </button>

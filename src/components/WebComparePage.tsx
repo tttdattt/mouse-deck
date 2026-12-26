@@ -53,13 +53,17 @@ export interface WebComparePageProps {
 
 type AlignMode = 'center' | 'rear' | 'front';
 
+type SilhouetteStyle = 'outline' | 'tint' | 'fill';
+type RenderMode = 'original' | SilhouetteStyle;
+
 interface CompareSlot {
   uid: string;
   deviceId: string;
   editionId: string | null;
   colorId: string | null;
   visible: boolean;
-  renderMode: 'original' | 'tint';
+  renderMode: RenderMode;
+  lastSilhouetteMode: SilhouetteStyle;
   tintColor: string;
   opacity: number;
 }
@@ -438,6 +442,8 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
   const [alignMode, setAlignMode] = useState<AlignMode>('center');
   const [quickSeed, setQuickSeed] = useState<number>(0);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [hoveredSilhouetteUid, setHoveredSilhouetteUid] = useState<string | null>(null);
+  const [showDiffOnly, setShowDiffOnly] = useState<boolean>(false);
   const [activeLayerDrag, setActiveLayerDrag] = useState<ActiveLayerDrag | null>(null);
   const activeLayerDragRef = useRef<ActiveLayerDrag | null>(null);
   activeLayerDragRef.current = activeLayerDrag;
@@ -595,6 +601,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
         colorId: defaults.colorId,
         visible: true,
         renderMode: 'original',
+        lastSilhouetteMode: 'outline',
         tintColor: preset.hex,
         opacity: 0.9,
       };
@@ -1118,7 +1125,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
             <button
               type="button"
               onClick={() => onBack?.()}
-              className="inline-flex items-center gap-2 px-3 py-1.5 border border-white/[0.12] hover:border-[#FF5500] text-xs sm:text-[13px] font-medium text-[#E4E4E7] hover:text-[#FF5500] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 py-1.5 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
               <span>{lang === 'ja' ? '戻る' : 'Back'}</span>
@@ -1209,7 +1216,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                 setPickerBrand('ALL');
                 setIsPickerOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FF5500] hover:bg-[#ff661a] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-[#E4E4E7] hover:text-[#FF5500] disabled:opacity-35 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
               <span>
@@ -1225,7 +1232,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
         <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Top-Left: Slimmed True-Scale Image Canvas (~42% width on desktop) */}
           <div className="xl:col-span-5">
-            <div className="relative w-full min-h-[420px] sm:min-h-[480px] bg-[#0B0B0D] border border-white/[0.08] overflow-auto flex items-center justify-center px-3 py-5 sm:px-4 sm:py-6">
+            <div className="relative w-full min-h-[420px] sm:min-h-[480px] bg-[#0B0B0D] overflow-auto flex items-center justify-center px-3 py-5 sm:px-4 sm:py-6">
               {resolvedSlots.length === 0 ? (
                 /* Empty Start State with Recognizable Quick-Add Flagships */
                 <div
@@ -1237,23 +1244,12 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                       ? '比較するマウスを選んでスタート'
                       : 'Select mice to compare'}
                   </h2>
-                  <p className="mt-1.5 text-xs text-[#8E8E96] max-w-md leading-relaxed [word-break:auto-phrase]">
-                    {lang === 'ja' ? (
-                      <>
-                        下の人気モデルからワンクリックで追加するか、
-                        <br className="hidden sm:inline" />
-                        右上の<span className="whitespace-nowrap">「モデルを追加」</span>から最大 6 台まで並べられます。
-                      </>
-                    ) : (
-                      'Add popular models below with one click, or use Add Model above to compare up to 6 mice.'
-                    )}
-                  </p>
 
                   {status === 'ready' && quickCandidates.length > 0 && (
                     <div className="mt-6 w-full space-y-3">
                       <div className="flex items-center justify-between gap-2 text-xs text-[#8E8E96]">
                         <span>
-                          {lang === 'ja' ? 'クイック候補（クリックで追加）' : 'Quick picks (click to add)'}
+                          {lang === 'ja' ? 'クイック候補' : 'Quick picks'}
                         </span>
                         <button
                           type="button"
@@ -1262,7 +1258,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                           className="inline-flex items-center gap-1 text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer"
                         >
                           <Shuffle className="w-3.5 h-3.5" strokeWidth={1.75} />
-                          <span>{lang === 'ja' ? '候補を入れ替え' : 'Shuffle'}</span>
+                          <span>{lang === 'ja' ? '入れ替え' : 'Shuffle'}</span>
                         </button>
                       </div>
 
@@ -1273,7 +1269,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                             type="button"
                             data-testid={`compare-quick-add-${dev.id}`}
                             onClick={() => handleAddDevice(dev.id)}
-                            className="group p-2.5 bg-[#141417] hover:bg-[#1B1B20] border border-white/[0.08] hover:border-[#FF5500]/70 transition-colors flex items-center gap-2.5 cursor-pointer text-left"
+                            className="group p-2.5 bg-[#141417] hover:bg-[#1B1B20] transition-colors flex items-center gap-2.5 cursor-pointer text-left"
                           >
                             <div className="w-9 h-9 shrink-0 flex items-center justify-center">
                               {dev.imageUrl && !failedImages[dev.id] ? (
@@ -1313,6 +1309,56 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
               ) : (
                 /* Active Slimmed True-Scale Overlay Canvas (auto-detected / saved true-size scale) */
                 <div className="flex flex-col items-center justify-center">
+                  {/* SVG Filters for EloShapes-style Outer Contour Outline Mode */}
+                  <svg
+                    aria-hidden="true"
+                    width="0"
+                    height="0"
+                    className="absolute pointer-events-none overflow-hidden"
+                  >
+                    <defs>
+                      {resolvedSlots.map(({ slot }) => {
+                        const fid = `compare-outline-${slot.uid.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+                        return (
+                          <filter
+                            key={fid}
+                            id={fid}
+                            x="-6%"
+                            y="-6%"
+                            width="112%"
+                            height="112%"
+                            colorInterpolationFilters="sRGB"
+                          >
+                            <feMorphology
+                              in="SourceAlpha"
+                              operator="dilate"
+                              radius="0.7"
+                              result="outer"
+                            />
+                            <feMorphology
+                              in="SourceAlpha"
+                              operator="erode"
+                              radius="1.1"
+                              result="inner"
+                            />
+                            <feComposite
+                              in="outer"
+                              in2="inner"
+                              operator="out"
+                              result="contour"
+                            />
+                            <feFlood
+                              floodColor={slot.tintColor}
+                              floodOpacity="1"
+                              result="color"
+                            />
+                            <feComposite in="color" in2="contour" operator="in" />
+                          </filter>
+                        );
+                      })}
+                    </defs>
+                  </svg>
+
                   <div
                     data-testid="compare-overlay-canvas"
                     className="relative shrink-0 select-none overflow-hidden"
@@ -1354,6 +1400,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                         } else if (alignMode === 'front') {
                           translateYPct = -((refLengthMm - devLen) / 2) * PCT_PER_MM;
                         }
+                        const outlineFilterId = `compare-outline-${slot.uid.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
 
                         return (
                           <div
@@ -1365,7 +1412,66 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                             }}
                           >
                             {imgUrl ? (
-                              slot.renderMode === 'tint' ? (
+                              slot.renderMode === 'outline' ? (
+                                <img
+                                  src={imgUrl}
+                                  alt={device.displayName}
+                                  referrerPolicy="no-referrer"
+                                  draggable={false}
+                                  className="w-full h-full object-contain"
+                                  style={{ filter: `url(#${outlineFilterId})` }}
+                                />
+                              ) : slot.renderMode === 'tint' ? (
+                                <div
+                                  className="relative w-full h-full"
+                                  style={{ isolation: 'isolate' }}
+                                >
+                                  <img
+                                    src={imgUrl}
+                                    alt={device.displayName}
+                                    referrerPolicy="no-referrer"
+                                    draggable={false}
+                                    className="w-full h-full object-contain"
+                                    style={{
+                                      filter: 'grayscale(1) contrast(1.08) brightness(1.18)',
+                                    }}
+                                  />
+                                  <div
+                                    aria-hidden="true"
+                                    className="absolute inset-0 pointer-events-none"
+                                    style={{
+                                      backgroundColor: slot.tintColor,
+                                      mixBlendMode: 'multiply',
+                                      opacity: 0.78,
+                                      WebkitMaskImage: `url(${imgUrl})`,
+                                      maskImage: `url(${imgUrl})`,
+                                      WebkitMaskSize: 'contain',
+                                      maskSize: 'contain',
+                                      WebkitMaskRepeat: 'no-repeat',
+                                      maskRepeat: 'no-repeat',
+                                      WebkitMaskPosition: 'center',
+                                      maskPosition: 'center',
+                                    }}
+                                  />
+                                  <div
+                                    aria-hidden="true"
+                                    className="absolute inset-0 pointer-events-none"
+                                    style={{
+                                      backgroundColor: slot.tintColor,
+                                      mixBlendMode: 'screen',
+                                      opacity: 0.24,
+                                      WebkitMaskImage: `url(${imgUrl})`,
+                                      maskImage: `url(${imgUrl})`,
+                                      WebkitMaskSize: 'contain',
+                                      maskSize: 'contain',
+                                      WebkitMaskRepeat: 'no-repeat',
+                                      maskRepeat: 'no-repeat',
+                                      WebkitMaskPosition: 'center',
+                                      maskPosition: 'center',
+                                    }}
+                                  />
+                                </div>
+                              ) : slot.renderMode === 'fill' ? (
                                 <div
                                   aria-label={device.displayName}
                                   className="w-full h-full"
@@ -1432,13 +1538,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
               )}
             </div>
 
-            {resolvedSlots.length === 0 ? (
-              <p className="text-xs text-[#71717A] leading-relaxed [word-break:auto-phrase]">
-                {lang === 'ja'
-                  ? 'モデルを追加すると、ドラッグでの重なり順変更・実像／シルエット切替・濃さ・エディション／カラー選択ができます。'
-                  : 'Add models to drag-reorder stacking, switch photo/tint mode, adjust strength, and pick editions or colors.'}
-              </p>
-            ) : (
+            {resolvedSlots.length === 0 ? null : (
               <div
                 data-testid="compare-layers-grid"
                 className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5"
@@ -1552,12 +1652,14 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                             </div>
                           </div>
 
-                          {/* Row 2: Borderless Photo/Tint Toggle + Slim Strength Slider */}
+                          {/* Row 2: Borderless Photo/Silhouette Toggle (+ Quiet Hover Style Menu) + Muted Strength Slider */}
                           <div className="flex items-center justify-between gap-4">
                             <div className="inline-flex items-center gap-3 shrink-0">
                               <button
                                 type="button"
-                                onClick={() => handleUpdateSlot(slot.uid, { renderMode: 'original' })}
+                                onClick={() =>
+                                  handleUpdateSlot(slot.uid, { renderMode: 'original' })
+                                }
                                 className={`pb-0.5 text-xs transition-colors cursor-pointer border-b ${
                                   slot.renderMode === 'original'
                                     ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
@@ -1566,17 +1668,73 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                               >
                                 {lang === 'ja' ? '実像' : 'Photo'}
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => handleUpdateSlot(slot.uid, { renderMode: 'tint' })}
-                                className={`pb-0.5 text-xs transition-colors cursor-pointer border-b ${
-                                  slot.renderMode === 'tint'
-                                    ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
-                                    : 'border-transparent text-[#71717A] hover:text-[#D4D4D8] font-medium'
-                                }`}
+
+                              <div
+                                className="relative"
+                                onMouseEnter={() => setHoveredSilhouetteUid(slot.uid)}
+                                onMouseLeave={() =>
+                                  setHoveredSilhouetteUid((cur) =>
+                                    cur === slot.uid ? null : cur
+                                  )
+                                }
                               >
-                                {lang === 'ja' ? 'シルエット' : 'Tint'}
-                              </button>
+                                <button
+                                  type="button"
+                                  data-testid={`compare-mode-silhouette-${dev.id}`}
+                                  onClick={() =>
+                                    handleUpdateSlot(slot.uid, {
+                                      renderMode: slot.lastSilhouetteMode,
+                                    })
+                                  }
+                                  className={`pb-0.5 text-xs transition-colors cursor-pointer border-b ${
+                                    slot.renderMode !== 'original'
+                                      ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                                      : 'border-transparent text-[#71717A] hover:text-[#D4D4D8] font-medium'
+                                  }`}
+                                >
+                                  {lang === 'ja' ? 'シルエット' : 'Silhouette'}
+                                </button>
+
+                                {hoveredSilhouetteUid === slot.uid && (
+                                  <div
+                                    data-testid={`compare-silhouette-menu-${dev.id}`}
+                                    className="absolute left-0 top-full pt-1.5 z-30"
+                                  >
+                                    <div className="bg-[#16161A]/95 backdrop-blur-sm shadow-[0_12px_28px_rgba(0,0,0,0.65)] py-1.5 px-3 min-w-[92px] flex flex-col gap-1">
+                                      {(
+                                        [
+                                          { id: 'outline', ja: '輪郭', en: 'Outline' },
+                                          { id: 'tint', ja: 'ティント', en: 'Tint' },
+                                          { id: 'fill', ja: '塗りつぶし', en: 'Fill' },
+                                        ] as const
+                                      ).map((styleOpt) => {
+                                        const isActiveStyle =
+                                          slot.renderMode === styleOpt.id;
+                                        return (
+                                          <button
+                                            key={styleOpt.id}
+                                            type="button"
+                                            data-testid={`compare-silhouette-opt-${styleOpt.id}-${dev.id}`}
+                                            onClick={() =>
+                                              handleUpdateSlot(slot.uid, {
+                                                renderMode: styleOpt.id,
+                                                lastSilhouetteMode: styleOpt.id,
+                                              })
+                                            }
+                                            className={`py-0.5 text-left text-xs whitespace-nowrap transition-colors cursor-pointer ${
+                                              isActiveStyle
+                                                ? 'text-[#FF5500] font-semibold'
+                                                : 'text-[#A1A1AA] hover:text-[#F4F4F6] font-medium'
+                                            }`}
+                                          >
+                                            {lang === 'ja' ? styleOpt.ja : styleOpt.en}
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
                             </div>
 
                             <div className="flex items-center gap-2.5 flex-1 min-w-0">
@@ -1592,7 +1750,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                                     opacity: Number(e.target.value) / 100,
                                   })
                                 }
-                                className="w-full accent-[#FF5500] cursor-pointer h-1"
+                                className="w-full h-1 cursor-pointer accent-[#52525B] hover:accent-[#FF5500] focus:accent-[#FF5500] active:accent-[#FF5500] opacity-65 hover:opacity-100 focus:opacity-100 transition-opacity"
                               />
                               <span className="text-xs tabular-nums text-[#8E8E96] w-9 text-right shrink-0">
                                 {Math.round(slot.opacity * 100)}%
@@ -1667,12 +1825,9 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                             </div>
                           )}
 
-                          {/* Row 3b: Minimal Tint Color Picker (Tint mode) */}
-                          {slot.renderMode === 'tint' && (
+                          {/* Row 3b: Minimal Color Swatches (Silhouette modes only: outline / tint / fill) */}
+                          {slot.renderMode !== 'original' && (
                             <div className="pt-1.5 flex items-center gap-2.5">
-                              <span className="text-xs text-[#71717A]">
-                                {lang === 'ja' ? '色:' : 'Color:'}
-                              </span>
                               {SLOT_TINT_PRESETS.map((preset) => {
                                 const active = slot.tintColor === preset.hex;
                                 return (
@@ -1756,7 +1911,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                           : 'Photo'
                         : lang === 'ja'
                           ? 'シルエット'
-                          : 'Tint'}
+                          : 'Silhouette'}
                     </span>
                     <span className="tabular-nums">{Math.round(dragSlot.opacity * 100)}%</span>
                   </div>
@@ -1825,71 +1980,117 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
             })()
           ) : (
             /* Full-Width Multi-Model Side-by-Side Spec Comparison Table (2–6 mice) */
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <h2 className="text-sm font-semibold text-[#F4F4F6]">
-                  {lang === 'ja' ? 'スペック比較' : 'Specifications'}
-                </h2>
-                <p className="text-xs text-[#71717A]">
-                  {lang === 'ja' ? '括弧内は 1 との差分' : 'Deltas relative to #1'}
-                </p>
-              </div>
+            (() => {
+              const annotatedRows = specRows.map((row) => {
+                const values = resolvedSlots.map(({ slot, device }) =>
+                  row.getValue(device, slot)
+                );
+                const allSame = values.every((v) => v === values[0]);
+                return { row, values, allSame };
+              });
+              const visibleRows = showDiffOnly
+                ? annotatedRows.filter((item) => !item.allSame)
+                : annotatedRows;
 
-              <div className="overflow-x-auto subtle-scrollbar">
-                <table className="w-full border-collapse text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-white/[0.1]">
-                      <th className="sticky left-0 z-10 bg-[#111113] py-2.5 pr-4 font-medium text-[#71717A] whitespace-nowrap w-36 sm:w-44">
-                        {lang === 'ja' ? '項目' : 'Spec'}
-                      </th>
-                      {resolvedSlots.map(({ slot, device }, idx) => (
-                        <th
-                          key={slot.uid}
-                          className="py-2.5 px-3 font-semibold text-[#F4F4F6] min-w-[160px] align-bottom"
-                        >
-                          <div className="flex items-baseline gap-2 min-w-0">
-                            <span className="text-sm font-bold tabular-nums text-[#71717A] shrink-0">
-                              {idx + 1}
-                            </span>
-                            <span className="truncate" title={device.displayName}>
-                              {device.displayName}
-                            </span>
-                          </div>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/[0.06]">
-                    {specRows.map((row) => (
-                      <tr key={row.key}>
-                        <th className="sticky left-0 z-10 bg-[#111113] py-2.5 pr-4 font-medium text-[#8E8E96] whitespace-nowrap align-top">
-                          {row.label}
-                        </th>
-                        {resolvedSlots.map(({ slot, device }, idx) => {
-                          const value = row.getValue(device, slot);
-                          const delta = row.getDelta(device, idx);
-                          return (
-                            <td
+              return (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-3">
+                    <div className="flex flex-wrap items-baseline gap-4">
+                      <h2 className="text-sm font-semibold text-[#F4F4F6]">
+                        {lang === 'ja' ? 'スペック比較' : 'Specifications'}
+                      </h2>
+                      <button
+                        type="button"
+                        data-testid="compare-diff-only-toggle"
+                        aria-pressed={showDiffOnly}
+                        onClick={() => setShowDiffOnly((prev) => !prev)}
+                        className={`pb-0.5 text-xs font-medium transition-colors cursor-pointer border-b ${
+                          showDiffOnly
+                            ? 'border-[#FF5500] text-[#FF5500]'
+                            : 'border-transparent text-[#8E8E96] hover:text-[#F4F4F6]'
+                        }`}
+                      >
+                        {lang === 'ja' ? '差分のみ表示' : 'Differences only'}
+                      </button>
+                    </div>
+                    <p className="text-xs text-[#71717A]">
+                      {lang === 'ja' ? '括弧内は 1 との差分' : 'Deltas relative to #1'}
+                    </p>
+                  </div>
+
+                  <div className="overflow-x-auto subtle-scrollbar">
+                    <table className="w-full border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-white/[0.1]">
+                          <th className="sticky left-0 z-10 bg-[#111113] py-2.5 pr-4 font-medium text-[#71717A] whitespace-nowrap w-36 sm:w-44">
+                            {lang === 'ja' ? '項目' : 'Spec'}
+                          </th>
+                          {resolvedSlots.map(({ slot, device }, idx) => (
+                            <th
                               key={slot.uid}
-                              className={`py-2.5 px-3 text-[#E4E4E7] align-top ${
-                                row.mono ? 'tabular-nums' : ''
-                              }`}
+                              className="py-2.5 px-3 font-semibold text-[#F4F4F6] min-w-[160px] align-bottom"
                             >
-                              <div className="leading-snug">{value}</div>
-                              {delta && (
-                                <div className="mt-0.5 text-[11px] tabular-nums text-[#8E8E96]">
-                                  ({delta})
-                                </div>
-                              )}
+                              <div className="flex items-baseline gap-2 min-w-0">
+                                <span className="text-sm font-bold tabular-nums text-[#71717A] shrink-0">
+                                  {idx + 1}
+                                </span>
+                                <span className="truncate" title={device.displayName}>
+                                  {device.displayName}
+                                </span>
+                              </div>
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/[0.06]">
+                        {visibleRows.length === 0 ? (
+                          <tr>
+                            <td
+                              colSpan={resolvedSlots.length + 1}
+                              className="py-6 text-center text-xs text-[#71717A]"
+                            >
+                              {lang === 'ja'
+                                ? '比較中のモデルにスペックの差分はありません。'
+                                : 'No spec differences between selected models.'}
                             </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+                          </tr>
+                        ) : (
+                          visibleRows.map(({ row, values, allSame }) => (
+                            <tr
+                              key={row.key}
+                              className={allSame ? 'opacity-40' : undefined}
+                            >
+                              <th className="sticky left-0 z-10 bg-[#111113] py-2.5 pr-4 font-medium text-[#8E8E96] whitespace-nowrap align-top">
+                                {row.label}
+                              </th>
+                              {resolvedSlots.map(({ slot, device }, idx) => {
+                                const value = values[idx];
+                                const delta = row.getDelta(device, idx);
+                                return (
+                                  <td
+                                    key={slot.uid}
+                                    className={`py-2.5 px-3 text-[#E4E4E7] align-top ${
+                                      row.mono ? 'tabular-nums' : ''
+                                    }`}
+                                  >
+                                    <div className="leading-snug">{value}</div>
+                                    {delta && (
+                                      <div className="mt-0.5 text-[11px] tabular-nums text-[#8E8E96]">
+                                        ({delta})
+                                      </div>
+                                    )}
+                                  </td>
+                                );
+                              })}
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })()
           )}
         </section>
       </main>
@@ -2043,12 +2244,12 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                           setIsPickerOpen(false);
                         }
                       }}
-                      className={`p-2.5 border text-left flex items-center gap-3 transition-colors ${
+                      className={`p-2.5 text-left flex items-center gap-3 transition-colors ${
                         alreadyAdded
-                          ? 'border-[#FF5500]/45 bg-[#FF5500]/10 cursor-default'
+                          ? 'bg-[#FF5500]/12 cursor-default'
                           : isFull
-                            ? 'border-white/[0.06] opacity-40 cursor-not-allowed'
-                            : 'border-white/[0.08] bg-[#18181C] hover:border-[#FF5500] cursor-pointer'
+                            ? 'bg-[#18181C]/40 opacity-40 cursor-not-allowed'
+                            : 'bg-[#18181C]/70 hover:bg-[#222228] cursor-pointer'
                       }`}
                     >
                       <div className="w-11 h-11 shrink-0 flex items-center justify-center">
@@ -2254,7 +2455,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                 </div>
               </div>
 
-              <div className="px-6 py-4 border-t border-white/[0.08] bg-[#111113] flex items-center justify-between gap-3">
+              <div className="px-6 py-4 border-t border-white/[0.08] bg-[#111113] flex items-center justify-start gap-3">
                 <button
                   type="button"
                   data-testid="calibration-reset-btn"
@@ -2262,14 +2463,6 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                   className="text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                 >
                   {lang === 'ja' ? 'リセット' : 'Reset'}
-                </button>
-                <button
-                  type="button"
-                  data-testid="calibration-save-btn"
-                  onClick={() => setIsCalModalOpen(false)}
-                  className="px-5 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs font-semibold transition-colors cursor-pointer"
-                >
-                  {lang === 'ja' ? '閉じる' : 'Close'}
                 </button>
               </div>
             </motion.div>

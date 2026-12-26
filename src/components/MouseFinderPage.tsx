@@ -62,9 +62,6 @@ import {
   UseCasePref,
   WeightPref,
   buildRecommendationCopy,
-  buildSubRecommendations,
-  classifyShellKind,
-  classifySwitchType,
   evaluateFinderMatches,
   hasAnyReferenceAdjustment,
 } from '../utils/mouseFinderEngine';
@@ -76,7 +73,6 @@ import {
   ExtendedFinderAnswers,
   ExtendedFinderQuestionId,
   LiftFrequencyPref,
-  QUESTION_ROLE_MAP,
   ReferencePainPoint,
   ShellHolesPref,
   ShellMaterialPref,
@@ -109,9 +105,6 @@ export interface MouseFinderPageProps {
 
 type TintColorId = 'orange' | 'cyan' | 'lime' | 'rose' | 'violet';
 type TintId = 'natural' | TintColorId;
-type ResultEraFilter = 'all' | 'recent' | 'classic';
-type ResultShellFilter = 'all' | 'solid' | 'perforated' | 'magnesium';
-type ResultSwitchFilter = 'all' | 'optical' | 'mechanical';
 type ClawSubtypePref = 'rear' | 'middle' | 'fingertip_leaning' | 'none';
 type ExtendedSideButtonPref =
   | 'none'
@@ -915,14 +908,9 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   const safeStepIndex = Math.min(stepIndex, lastStepIndex);
   const currentQuestionId: ExtendedFinderQuestionId =
     activeQuestions[safeStepIndex] ?? 'referenceMouse';
-  const currentQuestionRole = QUESTION_ROLE_MAP[currentQuestionId];
 
-  // Result-screen optional filters (Brand / Era / Shell / Switch) & pagination
+  // Results pagination & collapsible criteria drawer
   const [candidatePage, setCandidatePage] = useState<number>(0);
-  const [resultBrandFilter, setResultBrandFilter] = useState<string>('all');
-  const [resultEraFilter, setResultEraFilter] = useState<ResultEraFilter>('all');
-  const [resultShellFilter, setResultShellFilter] = useState<ResultShellFilter>('all');
-  const [resultSwitchFilter, setResultSwitchFilter] = useState<ResultSwitchFilter>('all');
   const [isConditionsOpen, setIsConditionsOpen] = useState<boolean>(false);
   const [isQuestionPickerOpen, setIsQuestionPickerOpen] = useState<boolean>(false);
   const [expandedSiblingIds, setExpandedSiblingIds] = useState<Record<string, boolean>>({});
@@ -953,7 +941,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     [devices, engineAnswers]
   );
 
-  const candidatesBeforeBrandFilter = useMemo(() => {
+  const filteredCandidates = useMemo(() => {
     const useOrConnectivity =
       answers.connectivityMatchMode === 'any' && answers.connectivityModes.length >= 2;
 
@@ -977,21 +965,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
           return false;
         }
       }
-      if (resultEraFilter === 'recent') {
-        if ((c.device.releaseYear ?? 0) < 2025) return false;
-      } else if (resultEraFilter === 'classic') {
-        if (c.device.releaseYear && c.device.releaseYear >= 2025) return false;
-      }
-      if (resultShellFilter !== 'all') {
-        const shell = classifyShellKind(c.device);
-        if (resultShellFilter === 'solid' && !shell.isSolid) return false;
-        if (resultShellFilter === 'perforated' && !shell.isPerforated) return false;
-        if (resultShellFilter === 'magnesium' && !shell.isMagnesium) return false;
-      }
-      if (resultSwitchFilter !== 'all') {
-        const sw = classifySwitchType(c.device);
-        if (sw !== resultSwitchFilter) return false;
-      }
       return true;
     });
   }, [
@@ -999,68 +972,18 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     answers.connectivityMatchMode,
     answers.connectivityModes,
     sideButtonChoice,
-    resultEraFilter,
-    resultShellFilter,
-    resultSwitchFilter,
   ]);
-
-  const resultAvailableBrands = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const c of candidatesBeforeBrandFilter) {
-      const b = c.device.brand.trim();
-      if (!b) continue;
-      counts.set(b, (counts.get(b) ?? 0) + 1);
-    }
-    return Array.from(counts.entries())
-      .filter(([, count]) => count > 0)
-      .map(([brand, count]) => ({ brand, count }))
-      .sort((a, b) => b.count - a.count || a.brand.localeCompare(b.brand));
-  }, [candidatesBeforeBrandFilter]);
-
-  useEffect(() => {
-    if (resultBrandFilter === 'all') return;
-    const stillAvailable = resultAvailableBrands.some(
-      (b) => b.brand.toLowerCase() === resultBrandFilter.toLowerCase()
-    );
-    if (!stillAvailable) {
-      setResultBrandFilter('all');
-      setCandidatePage(0);
-    }
-  }, [resultBrandFilter, resultAvailableBrands]);
-
-  const filteredCandidates = useMemo(() => {
-    if (resultBrandFilter === 'all') return candidatesBeforeBrandFilter;
-    const target = resultBrandFilter.toLowerCase();
-    return candidatesBeforeBrandFilter.filter(
-      (c) => c.device.brand.trim().toLowerCase() === target
-    );
-  }, [candidatesBeforeBrandFilter, resultBrandFilter]);
 
   const groupedCandidates = useMemo<CandidateGroup[]>(
     () =>
       limitFoldedSiblingsForUi(
         buildGroupedResultCandidates(filteredCandidates, {
           lang,
-          allowBrandDiversity: resultBrandFilter === 'all',
+          allowBrandDiversity: true,
         })
       ),
-    [filteredCandidates, lang, resultBrandFilter]
+    [filteredCandidates, lang]
   );
-
-  const hasActiveResultFilters =
-    resultBrandFilter !== 'all' ||
-    resultEraFilter !== 'all' ||
-    resultShellFilter !== 'all' ||
-    resultSwitchFilter !== 'all';
-
-  const resetAllResultFilters = useCallback(() => {
-    setResultBrandFilter('all');
-    setResultEraFilter('all');
-    setResultShellFilter('all');
-    setResultSwitchFilter('all');
-    setCandidatePage(0);
-    setExpandedSiblingIds({});
-  }, []);
 
   const totalPages = Math.max(1, Math.ceil(groupedCandidates.length / CANDIDATES_PER_PAGE));
   const safePage = candidatePage % totalPages;
@@ -1070,24 +993,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     return groupedCandidates.slice(start, start + CANDIDATES_PER_PAGE);
   }, [groupedCandidates, safePage]);
 
-  const pageCandidates = useMemo<ScoredCandidate[]>(
-    () => pageGroups.map((g) => g.primary),
-    [pageGroups]
-  );
-
   const primaryGroup = pageGroups[0] ?? null;
   const primaryCandidate = primaryGroup?.primary ?? null;
-
-  const subRecommendations = useMemo(() => {
-    const excluded = new Set<string>();
-    for (const g of pageGroups) {
-      excluded.add(g.primary.device.id);
-      for (const s of g.siblings) {
-        excluded.add(s.candidate.device.id);
-      }
-    }
-    return buildSubRecommendations(devices, primaryCandidate, excluded, filteredCandidates);
-  }, [devices, primaryCandidate, pageGroups, filteredCandidates]);
 
   const handleSelectMode = useCallback((nextMode: FinderMode) => {
     setFinderMode(nextMode);
@@ -1103,10 +1010,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     setExpandedSiblingIds({});
     setCandidatePage(0);
     setRefMouseQuery('');
-    setResultBrandFilter('all');
-    setResultEraFilter('all');
-    setResultShellFilter('all');
-    setResultSwitchFilter('all');
     setPhase('questions');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -1117,10 +1020,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     setIsQuestionPickerOpen(false);
     setExpandedSiblingIds({});
     setCandidatePage(0);
-    setResultBrandFilter('all');
-    setResultEraFilter('all');
-    setResultShellFilter('all');
-    setResultSwitchFilter('all');
     setPhase('results');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -1192,10 +1091,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
     setExpandedSiblingIds({});
     setCandidatePage(0);
     setRefMouseQuery('');
-    setResultBrandFilter('all');
-    setResultEraFilter('all');
-    setResultShellFilter('all');
-    setResultSwitchFilter('all');
     setPhase('landing');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -2095,17 +1990,11 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       <span className="text-xs font-semibold tracking-[0.06em] text-[#FF5500] tabular-nums">
                         {mf.stepCounter(safeStepIndex + 1, totalSteps)}
                       </span>
-                      <span className="text-xs font-medium text-[#D4D4D8]">
-                        {mf.roles[currentQuestionRole]}
-                      </span>
-                      <span className="text-xs font-medium text-[#8E8E96]">
-                        {mf.landing.modes[finderMode].title}
-                      </span>
                       <button
                         type="button"
                         data-testid="finder-change-mode-btn"
                         onClick={() => setPhase('landing')}
-                        className="text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] underline decoration-white/25 hover:decoration-white/60 underline-offset-4 transition-colors cursor-pointer"
+                        className="text-xs font-medium text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                       >
                         {mf.changeMode}
                       </button>
@@ -2116,7 +2005,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         type="button"
                         data-testid="finder-skip-to-results"
                         onClick={() => handleEnterResults()}
-                        className="text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] underline decoration-[#FF5500]/65 underline-offset-4 transition-colors cursor-pointer"
+                        className="text-xs font-medium text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                       >
                         {mf.skipToResults}
                       </button>
@@ -2195,13 +2084,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                 hintText={mf.questions.handWidth.measureHint}
                                 subHintText={mf.questions.handWidth.measureSubHint}
                               />
-                            ) : (
-                              currentSingleQuestion.hint && (
-                                <p className="text-xs font-medium text-[#A1A1AA] leading-relaxed [word-break:auto-phrase]">
-                                  {currentSingleQuestion.hint}
-                                </p>
-                              )
-                            )}
+                            ) : null}
                           </div>
 
                           {currentSingleQuestion.id === 'grip' ? (
@@ -2419,9 +2302,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                   {mf.questions.referenceMouse.clearMouse}
                                 </button>
                               </div>
-                              <p className="text-xs text-[#A1A1AA] [word-break:auto-phrase]">
-                                {mf.questions.referenceMouse.selectedHint}
-                              </p>
                             </div>
                           ) : (
                             <div className="space-y-2">
@@ -2581,9 +2461,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                 <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
                                   {mf.questions.referenceAdjust.title}
                                 </h2>
-                                <p className="text-xs text-[#A1A1AA] [word-break:auto-phrase]">
-                                  {mf.questions.referenceAdjust.subtitle}
-                                </p>
                                 {referenceMouseDevice && (
                                   <p className="text-xs font-medium text-[#D4D4D8] tabular-nums pt-1">
                                     {formatBrandAndModel(
@@ -2980,14 +2857,9 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
                           className="space-y-5"
                         >
-                          <div className="space-y-1.5">
-                            <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
-                              {mf.questions.movementStyle.title}
-                            </h2>
-                            <p className="text-xs text-[#A1A1AA] [word-break:auto-phrase]">
-                              {mf.questions.movementStyle.hint}
-                            </p>
-                          </div>
+                          <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
+                            {mf.questions.movementStyle.title}
+                          </h2>
 
                           {/* Sub-section A: Aiming Motion */}
                           <div className="space-y-2.5">
@@ -3134,14 +3006,9 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
                           className="space-y-5"
                         >
-                          <div className="space-y-1.5">
-                            <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
-                              {mf.questions.connectivity.title}
-                            </h2>
-                            <p className="text-xs text-[#A1A1AA] [word-break:auto-phrase]">
-                              {mf.questions.connectivity.hint}
-                            </p>
-                          </div>
+                          <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
+                            {mf.questions.connectivity.title}
+                          </h2>
 
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                             {(
@@ -3306,14 +3173,9 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
                           className="space-y-5"
                         >
-                          <div className="space-y-1.5">
-                            <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
-                              {mf.questions.shellPreference.title}
-                            </h2>
-                            <p className="text-xs text-[#A1A1AA] [word-break:auto-phrase]">
-                              {mf.questions.shellPreference.hint}
-                            </p>
-                          </div>
+                          <h2 className="text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
+                            {mf.questions.shellPreference.title}
+                          </h2>
 
                           {/* Row A: Shell Holes (Appearance / Maintenance) */}
                           <div className="space-y-2.5">
@@ -3478,13 +3340,13 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       </button>
 
                       {isSingleEditMode ? (
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-4">
                           {safeStepIndex < lastStepIndex && (
                             <button
                               type="button"
                               data-testid="finder-next-step"
                               onClick={() => setStepIndex(safeStepIndex + 1)}
-                              className="inline-flex items-center gap-1.5 px-4 py-2 bg-white/[0.07] hover:bg-white/[0.13] text-[#F4F4F6] text-xs sm:text-[13px] font-medium active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 py-2 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                             >
                               <span>{mf.nextStep}</span>
                               <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -3517,21 +3379,34 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                             <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
                             <span>{mf.showResults}</span>
                           </button>
-                        ) : (
-                          <button
-                            type="button"
-                            data-testid="finder-next-step"
-                            onClick={() => setStepIndex(safeStepIndex + 1)}
-                            className="inline-flex items-center gap-2 px-5 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs sm:text-[13px] font-semibold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
-                          >
-                            <span>
-                              {currentQuestionId === 'referenceMouse' && !referenceMouseDevice
-                                ? mf.skipStep
-                                : mf.nextStep}
-                            </span>
-                            <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
-                          </button>
-                        ))
+                        ) : (() => {
+                          const isSkipAction =
+                            (currentQuestionId === 'referenceMouse' && !referenceMouseDevice) ||
+                            (currentQuestionId === 'movementStyle' &&
+                              answers.aimStyle === 'any' &&
+                              answers.liftFrequency === 'any') ||
+                            (currentQuestionId === 'connectivity' &&
+                              answers.connectivityModes.length === 0 &&
+                              !answers.leftHanded) ||
+                            (currentQuestionId === 'shellPreference' &&
+                              answers.shellHoles === 'any' &&
+                              answers.shellMaterial === 'any');
+                          return (
+                            <button
+                              type="button"
+                              data-testid="finder-next-step"
+                              onClick={() => setStepIndex(safeStepIndex + 1)}
+                              className={
+                                isSkipAction
+                                  ? 'inline-flex items-center gap-1.5 py-2 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer'
+                                  : 'inline-flex items-center gap-2 px-5 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs sm:text-[13px] font-semibold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer'
+                              }
+                            >
+                              <span>{isSkipAction ? mf.skipStep : mf.nextStep}</span>
+                              <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+                            </button>
+                          );
+                        })())
                       )}
                     </div>
                   </div>
@@ -3548,18 +3423,39 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
                 className="space-y-8"
               >
-                {/* Unboxed Top Controls Bar: Borderless Underline Tabs + Quick Criteria Summary */}
-                <div className="pb-5 border-b border-white/[0.08] space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                    <div className="inline-flex items-center gap-2 pb-1 self-start">
-                      <Target className="w-4 h-4 text-[#FF5500]" strokeWidth={1.85} />
-                      <h2 className="text-sm sm:text-base font-bold tracking-[-0.015em] text-[#F4F4F6]">
-                        {mf.results.modeBestMatch}
-                      </h2>
+                {/* Unboxed Top Controls Bar */}
+                <div className="pb-4 border-b border-white/[0.08] space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 self-start">
+                      <div className="inline-flex items-center gap-2">
+                        <Target className="w-4 h-4 text-[#FF5500]" strokeWidth={1.85} />
+                        <h2 className="text-sm sm:text-base font-bold tracking-[-0.015em] text-[#F4F4F6]">
+                          {mf.results.modeBestMatch}
+                        </h2>
+                      </div>
+                      <button
+                        type="button"
+                        data-testid="finder-toggle-conditions"
+                        aria-expanded={isConditionsOpen}
+                        onClick={() => setIsConditionsOpen((prev) => !prev)}
+                        className={`inline-flex items-center gap-1 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                          isConditionsOpen
+                            ? 'text-[#FF5500]'
+                            : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                        }`}
+                      >
+                        <span>{mf.results.quickSummaryLabel}</span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                            isConditionsOpen ? 'rotate-180' : ''
+                          }`}
+                          strokeWidth={1.75}
+                        />
+                      </button>
                     </div>
 
                     {/* Page Indicator & Borderless Actions */}
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pb-1">
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                       <span className="text-[13px] font-medium tabular-nums text-[#8E8E96]">
                         {mf.results.pageIndicator(safePage + 1, totalPages)}
                       </span>
@@ -3567,220 +3463,30 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                         type="button"
                         data-testid="finder-action-more"
                         onClick={handleMoreCandidates}
-                        className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#FF5500]/12 hover:bg-[#FF5500]/22 text-[#FF5500] text-[13px] font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 py-1.5 text-[13px] font-semibold text-[#FF5500] hover:text-[#ff7733] transition-colors cursor-pointer"
                       >
-                        <RefreshCw className="w-4 h-4" strokeWidth={1.75} />
+                        <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.75} />
                         <span>{mf.results.actionMoreCandidates}</span>
                       </button>
                       <button
                         type="button"
                         data-testid="finder-action-edit"
                         onClick={() => handleEditConditions()}
-                        className="inline-flex items-center gap-2 px-1 py-2 text-[13px] font-medium text-[#D4D4D8] hover:text-white transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 py-1.5 text-[13px] font-medium text-[#D4D4D8] hover:text-white transition-colors cursor-pointer"
                       >
-                        <SlidersHorizontal className="w-4 h-4" strokeWidth={1.75} />
+                        <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.75} />
                         <span>{mf.results.actionEditConditions}</span>
                       </button>
                       <button
                         type="button"
                         data-testid="finder-action-restart"
                         onClick={handleRestart}
-                        className="inline-flex items-center gap-2 px-1 py-2 text-[13px] font-medium text-[#8E8E96] hover:text-white transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 py-1.5 text-[13px] font-medium text-[#8E8E96] hover:text-white transition-colors cursor-pointer"
                       >
-                        <RotateCcw className="w-4 h-4" strokeWidth={1.75} />
+                        <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
                         <span>{mf.results.actionRestart}</span>
                       </button>
                     </div>
-                  </div>
-
-                  {/* Quiet Results-Screen Optional Filters: Brand, Release Era, Shell, Switch & Folded Current Criteria */}
-                  <div
-                    data-testid="finder-result-filters"
-                    className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-x-5 gap-y-2.5"
-                  >
-                    {/* 1. Brand */}
-                    <label className="inline-flex items-center gap-2 text-xs">
-                      <span className="font-medium text-[#8E8E96]">
-                        {mf.results.filters.brandLabel}:
-                      </span>
-                      <select
-                        data-testid="finder-result-brand-select"
-                        value={resultBrandFilter}
-                        onChange={(e) => {
-                          setResultBrandFilter(e.target.value);
-                          setCandidatePage(0);
-                        }}
-                        className="bg-[#141417] border-b border-white/[0.18] focus:border-[#FF5500] px-1.5 py-1 text-xs font-medium text-[#F4F4F6] focus:outline-none cursor-pointer"
-                      >
-                        <option value="all" className="bg-[#141417] text-[#F4F4F6]">
-                          {mf.results.filters.brandAll}
-                        </option>
-                        {resultAvailableBrands.map(({ brand, count }) => (
-                          <option
-                            key={brand}
-                            value={brand}
-                            className="bg-[#141417] text-[#F4F4F6]"
-                          >
-                            {brand} ({count})
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-
-                    {/* 2. Release Era */}
-                    <div className="inline-flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-medium text-[#8E8E96]">
-                        {mf.results.filters.eraLabel}:
-                      </span>
-                      <div className="inline-flex items-center gap-1">
-                        {(
-                          [
-                            { id: 'all' as ResultEraFilter, label: mf.results.filters.eraAll },
-                            {
-                              id: 'recent' as ResultEraFilter,
-                              label: mf.results.filters.eraRecent,
-                            },
-                            {
-                              id: 'classic' as ResultEraFilter,
-                              label: mf.results.filters.eraClassic,
-                            },
-                          ]
-                        ).map((eraOpt) => {
-                          const active = resultEraFilter === eraOpt.id;
-                          return (
-                            <button
-                              key={eraOpt.id}
-                              type="button"
-                              data-testid={`finder-result-era-${eraOpt.id}`}
-                              aria-pressed={active}
-                              onClick={() => {
-                                setResultEraFilter(eraOpt.id);
-                                setCandidatePage(0);
-                              }}
-                              className={`px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                                active
-                                  ? 'bg-[#FF5500]/16 text-[#FF5500] font-semibold'
-                                  : 'text-[#A1A1AA] hover:text-white hover:bg-white/[0.04]'
-                              }`}
-                            >
-                              {eraOpt.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* 3. Shell / Material */}
-                    <label className="inline-flex items-center gap-2 text-xs">
-                      <span className="font-medium text-[#8E8E96]">
-                        {mf.results.filters.shellLabel}:
-                      </span>
-                      <select
-                        data-testid="finder-result-shell-select"
-                        value={resultShellFilter}
-                        onChange={(e) => {
-                          setResultShellFilter(e.target.value as ResultShellFilter);
-                          setCandidatePage(0);
-                        }}
-                        className="bg-[#141417] border-b border-white/[0.18] focus:border-[#FF5500] px-1.5 py-1 text-xs font-medium text-[#F4F4F6] focus:outline-none cursor-pointer"
-                      >
-                        <option value="all" className="bg-[#141417] text-[#F4F4F6]">
-                          {mf.results.filters.shellAll}
-                        </option>
-                        <option value="solid" className="bg-[#141417] text-[#F4F4F6]">
-                          {mf.results.filters.shellSolid}
-                        </option>
-                        <option value="perforated" className="bg-[#141417] text-[#F4F4F6]">
-                          {mf.results.filters.shellPerforated}
-                        </option>
-                        <option value="magnesium" className="bg-[#141417] text-[#F4F4F6]">
-                          {mf.results.filters.shellMagnesium}
-                        </option>
-                      </select>
-                    </label>
-
-                    {/* 4. Switch Type */}
-                    <div className="inline-flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-medium text-[#8E8E96]">
-                        {mf.results.filters.switchLabel}:
-                      </span>
-                      <div className="inline-flex items-center gap-1">
-                        {(
-                          [
-                            {
-                              id: 'all' as ResultSwitchFilter,
-                              label: mf.results.filters.switchAll,
-                            },
-                            {
-                              id: 'optical' as ResultSwitchFilter,
-                              label: mf.results.filters.switchOptical,
-                            },
-                            {
-                              id: 'mechanical' as ResultSwitchFilter,
-                              label: mf.results.filters.switchMechanical,
-                            },
-                          ]
-                        ).map((swOpt) => {
-                          const active = resultSwitchFilter === swOpt.id;
-                          return (
-                            <button
-                              key={swOpt.id}
-                              type="button"
-                              data-testid={`finder-result-switch-${swOpt.id}`}
-                              aria-pressed={active}
-                              onClick={() => {
-                                setResultSwitchFilter(swOpt.id);
-                                setCandidatePage(0);
-                              }}
-                              className={`px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                                active
-                                  ? 'bg-[#FF5500]/16 text-[#FF5500] font-semibold'
-                                  : 'text-[#A1A1AA] hover:text-white hover:bg-white/[0.04]'
-                              }`}
-                            >
-                              {swOpt.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* 5. Folded Current Criteria Toggle (Collapsed by default) */}
-                    <button
-                      type="button"
-                      data-testid="finder-toggle-conditions"
-                      aria-expanded={isConditionsOpen}
-                      onClick={() => setIsConditionsOpen((prev) => !prev)}
-                      className={`inline-flex items-center gap-1 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                        isConditionsOpen
-                          ? 'text-[#FF5500]'
-                          : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
-                      }`}
-                    >
-                      <span>{mf.results.quickSummaryLabel}</span>
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                          isConditionsOpen ? 'rotate-180' : ''
-                        }`}
-                        strokeWidth={1.75}
-                      />
-                    </button>
-
-                    {hasActiveResultFilters && (
-                      <div className="inline-flex items-center gap-3 ml-auto">
-                        <span className="text-[11px] font-medium tabular-nums text-[#A1A1AA]">
-                          {mf.matchingCount(filteredCandidates.length)}
-                        </span>
-                        <button
-                          type="button"
-                          data-testid="finder-result-filters-clear"
-                          onClick={resetAllResultFilters}
-                          className="text-xs font-medium text-[#FF5500] hover:underline underline-offset-4 cursor-pointer"
-                        >
-                          {mf.results.filters.clearFilters}
-                        </button>
-                      </div>
-                    )}
                   </div>
 
                   {/* Smoothly Collapsible Current Criteria + Redo Specific Question Drawer */}
@@ -3867,30 +3573,9 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                   </AnimatePresence>
                 </div>
 
-                {/* Result Mode Switcher Transition (Best Match <-> Compare) */}
+                {/* Unified Diagnosis Results: Best Match + Top Candidates */}
                 <AnimatePresence mode="wait" initial={false}>
-                  {filteredCandidates.length === 0 ? (
-                    <motion.div
-                      key="finder-filtered-empty"
-                      data-testid="finder-filtered-empty"
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                      className="bg-[#141417] px-6 py-12 text-center space-y-4"
-                    >
-                      <p className="text-sm font-medium text-[#D4D4D8] [word-break:auto-phrase]">
-                        {mf.results.filters.filteredEmptyTitle}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={resetAllResultFilters}
-                        className="px-4 py-2 bg-[#FF5500] hover:bg-[#ff661a] text-white text-xs font-semibold transition-colors cursor-pointer"
-                      >
-                        {mf.results.filters.filteredEmptyAction}
-                      </button>
-                    </motion.div>
-                  ) : primaryCandidate ? (
+                  {primaryCandidate ? (
                     <motion.div
                       key={`results-page-${safePage}-${primaryCandidate.device.id}`}
                       initial={{ opacity: 0, y: 6 }}
@@ -4012,53 +3697,41 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           );
                           return (
                             <div data-testid="finder-best-match-reason" className="space-y-2.5">
-                              <div className="space-y-1.5">
-                                <div className="text-[11px] font-semibold text-[#8E8E96]">
-                                  {lang === 'ja' ? 'おすすめ理由' : 'Why it fits'}
-                                </div>
-                                <ul className="space-y-1.5">
-                                  {bullets.map((bullet, idx) => (
-                                    <li
-                                      key={idx}
-                                      className="flex items-start gap-2 text-xs sm:text-[13px] text-[#E4E4E7] leading-relaxed [word-break:auto-phrase]"
-                                    >
-                                      <Check
-                                        className="w-3.5 h-3.5 text-[#22C55E] mt-0.5 shrink-0"
-                                        strokeWidth={2.2}
-                                        aria-hidden="true"
-                                      />
-                                      <span>{bullet}</span>
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
+                              <ul className="space-y-1.5">
+                                {bullets.map((bullet, idx) => (
+                                  <li
+                                    key={idx}
+                                    className="flex items-start gap-2 text-xs sm:text-[13px] text-[#E4E4E7] leading-relaxed [word-break:auto-phrase]"
+                                  >
+                                    <Check
+                                      className="w-3.5 h-3.5 text-[#22C55E] mt-0.5 shrink-0"
+                                      strokeWidth={2.2}
+                                      aria-hidden="true"
+                                    />
+                                    <span>{bullet}</span>
+                                  </li>
+                                ))}
+                              </ul>
                               {copy.caveat && (
-                                <div
+                                <p
                                   data-testid="finder-best-match-caveat"
-                                  className="flex items-start gap-2 pt-1.5 border-t border-white/[0.06]"
+                                  className="flex items-start gap-2 pt-2 border-t border-white/[0.06] text-xs text-[#F59E0B]/85 leading-relaxed [word-break:auto-phrase]"
                                 >
                                   <span
                                     className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] mt-1.5 shrink-0"
                                     aria-hidden="true"
                                   />
-                                  <div className="min-w-0 space-y-0.5">
-                                    <div className="text-[11px] font-semibold text-[#F59E0B]/90">
-                                      {lang === 'ja' ? '条件との違い・注意点' : 'Trade-off / Note'}
-                                    </div>
-                                    <p className="text-xs text-[#A1A1AA] leading-relaxed [word-break:auto-phrase]">
-                                      {copy.caveat}
-                                    </p>
-                                  </div>
-                                </div>
+                                  <span>{copy.caveat}</span>
+                                </p>
                               )}
                             </div>
                           );
                         })()}
 
-                        {/* Structured Key Specs Grid */}
-                        <dl className="grid grid-cols-2 sm:grid-cols-2 gap-x-6 gap-y-3.5 pt-2 border-t border-white/[0.08]">
+                        {/* Concise Key Specs (Non-redundant with reason bullets) */}
+                        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-5 gap-y-3 pt-3 border-t border-white/[0.08]">
                           <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
+                            <dt className="text-[11px] font-medium text-[#8E8E96] whitespace-nowrap">
                               {mf.results.specWeight}
                             </dt>
                             <dd className="mt-0.5 text-sm font-semibold tabular-nums text-[#F4F4F6]">
@@ -4070,21 +3743,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
 
                           <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
-                              {mf.results.specShapeSize}
-                            </dt>
-                            <dd className="mt-0.5 text-sm font-semibold text-[#F4F4F6]">
-                              {formatShapeSize(
-                                primaryCandidate.device.shape,
-                                primaryCandidate.device.sizeClass,
-                                lang,
-                                primaryCandidate.device.dimensionsMm
-                              ) ?? '—'}
-                            </dd>
-                          </div>
-
-                          <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
+                            <dt className="text-[11px] font-medium text-[#8E8E96] whitespace-nowrap">
                               {mf.results.specDimensions}
                             </dt>
                             <dd className="mt-0.5 text-xs sm:text-sm font-semibold tabular-nums text-[#F4F4F6]">
@@ -4093,7 +3752,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
 
                           <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
+                            <dt className="text-[11px] font-medium text-[#8E8E96] whitespace-nowrap">
                               {mf.results.specPolling}
                             </dt>
                             <dd className="mt-0.5 text-sm font-semibold tabular-nums text-[#F4F4F6]">
@@ -4102,42 +3761,11 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           </div>
 
                           <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
+                            <dt className="text-[11px] font-medium text-[#8E8E96] whitespace-nowrap">
                               {mf.results.specSensor}
                             </dt>
                             <dd className="mt-0.5 text-xs sm:text-sm font-semibold tabular-nums text-[#F4F4F6] truncate">
                               {primaryCandidate.device.sensor ?? '—'}
-                            </dd>
-                          </div>
-
-                          <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
-                              {mf.results.specConnectivity}
-                            </dt>
-                            <dd className="mt-0.5 text-xs sm:text-sm font-semibold text-[#F4F4F6]">
-                              {formatConnectivitySummary(primaryCandidate.device, lang)}
-                            </dd>
-                          </div>
-
-                          <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
-                              {mf.results.specReleaseYear}
-                            </dt>
-                            <dd className="mt-0.5 text-sm font-semibold tabular-nums text-[#F4F4F6]">
-                              {primaryCandidate.device.releaseYear ?? '—'}
-                            </dd>
-                          </div>
-
-                          <div>
-                            <dt className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
-                              {mf.results.specBattery}
-                            </dt>
-                            <dd className="mt-0.5 text-xs sm:text-sm font-semibold tabular-nums text-[#F4F4F6]">
-                              {primaryCandidate.device.officialMaxHours1000Hz
-                                ? `${primaryCandidate.device.officialMaxHours1000Hz}h`
-                                : primaryCandidate.device.batteryCapacityMah
-                                  ? `${primaryCandidate.device.batteryCapacityMah} mAh`
-                                  : '—'}
                             </dd>
                           </div>
                         </dl>
@@ -4241,7 +3869,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       </div>
 
                       {/* Primary Card CTAs */}
-                      <div className="pt-4 border-t border-white/[0.06] flex flex-wrap items-center gap-3">
+                      <div className="pt-4 border-t border-white/[0.06] flex flex-wrap items-center gap-5">
                         <button
                           type="button"
                           data-testid="finder-best-view-specs"
@@ -4262,7 +3890,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                               }
                               handleOpenInCompare(ids);
                             }}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/[0.06] hover:bg-white/[0.11] text-xs sm:text-[13px] font-medium text-[#F4F4F6] hover:text-white transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-2 py-2 text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-[#FF5500] transition-colors cursor-pointer"
                           >
                             <Layers className="w-3.5 h-3.5" strokeWidth={1.75} />
                             <span>{lang === 'ja' ? 'マウス比較で比べる' : 'Compare Mice'}</span>
@@ -4280,10 +3908,17 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                       const cand = group.primary;
                       const rank = safePage * CANDIDATES_PER_PAGE + idx + 2;
                       const isSiblingsOpen = Boolean(expandedSiblingIds[cand.device.id]);
-                      const roleLabel =
-                        safePage === 0 && group.roleTag
-                          ? mf.results.roleLabels[group.roleTag]
-                          : null;
+                      const compactSpecs = [
+                        cand.device.weightGrams ? `${cand.device.weightGrams} g` : null,
+                        cand.device.dimensionsMm
+                          ? `${cand.device.dimensionsMm.length}×${cand.device.dimensionsMm.width}×${cand.device.dimensionsMm.height} mm`
+                          : null,
+                        formatPollingSummary(cand.device, lang) !== '—'
+                          ? formatPollingSummary(cand.device, lang)
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ');
 
                       return (
                         <article
@@ -4291,392 +3926,238 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                           data-testid={`finder-candidate-card-${cand.device.id}`}
                           className="flex flex-col justify-between transition-colors bg-[#141417] hover:bg-[#18181C]"
                         >
-                                <div>
-                                  <div className="px-4 pt-3.5 flex items-baseline justify-between gap-2">
-                                    <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                                      <span className="text-[11px] font-semibold text-[#A1A1AA] whitespace-nowrap">
-                                        {mf.results.candidateRank(rank)}
-                                      </span>
-                                      {roleLabel && (
-                                        <span className="text-[11px] font-medium text-[#8E8E96] truncate">
-                                          · {roleLabel}
-                                        </span>
-                                      )}
-                                    </div>
-                                    {cand.score !== null && (
-                                      <span className="text-xs font-bold tabular-nums text-[#FF5500] shrink-0">
-                                        {cand.score}%
-                                      </span>
-                                    )}
+                          <div>
+                            <div className="px-4 pt-3.5 flex items-baseline justify-between gap-2">
+                              <span className="text-[11px] font-semibold text-[#8E8E96] tabular-nums">
+                                {mf.results.candidateRank(rank)}
+                              </span>
+                              {cand.score !== null && (
+                                <span className="text-xs font-bold tabular-nums text-[#FF5500] shrink-0">
+                                  {cand.score}%
+                                </span>
+                              )}
+                            </div>
+
+                            <div
+                              role="button"
+                              tabIndex={0}
+                              onClick={() => setSelectedSpecsDevice(cand.device)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  setSelectedSpecsDevice(cand.device);
+                                }
+                              }}
+                              className="h-44 px-4 flex items-center justify-center cursor-pointer group"
+                            >
+                              {cand.device.imageUrl && !failedImages[cand.device.id] ? (
+                                <img
+                                  src={cand.device.imageUrl}
+                                  alt={cand.device.displayName}
+                                  referrerPolicy="no-referrer"
+                                  draggable={false}
+                                  onError={() =>
+                                    setFailedImages((prev) => ({
+                                      ...prev,
+                                      [cand.device.id]: true,
+                                    }))
+                                  }
+                                  className="relative z-10 w-36 h-36 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.65)] transition-transform duration-150 group-hover:-translate-y-1"
+                                />
+                              ) : (
+                                <TopDownMouseSilhouette online={true} size="compact" />
+                              )}
+                            </div>
+
+                            <div className="px-4 pb-4 space-y-2.5">
+                              <div>
+                                {!hasLeadingBrand(
+                                  cand.device.brand,
+                                  cand.device.displayName
+                                ) && (
+                                  <div className="text-[11px] font-medium text-[#8E8E96]">
+                                    {cand.device.brand}
                                   </div>
+                                )}
+                                <h3
+                                  title={cand.device.displayName}
+                                  className="mt-0.5 text-[15px] sm:text-base font-bold tracking-[-0.015em] leading-snug text-[#F4F4F6] line-clamp-2"
+                                >
+                                  {cand.device.displayName}
+                                </h3>
+                                {compactSpecs && (
+                                  <p className="mt-1 text-xs text-[#A1A1AA] tabular-nums truncate">
+                                    {compactSpecs}
+                                  </p>
+                                )}
+                              </div>
 
-                                  <div
-                                    role="button"
-                                    tabIndex={0}
-                                    onClick={() => setSelectedSpecsDevice(cand.device)}
-                                    onKeyDown={(e) => {
-                                      if (e.key === 'Enter' || e.key === ' ') {
-                                        e.preventDefault();
-                                        setSelectedSpecsDevice(cand.device);
-                                      }
-                                    }}
-                                    className="h-44 px-4 flex items-center justify-center cursor-pointer group"
-                                  >
-                                    {cand.device.imageUrl && !failedImages[cand.device.id] ? (
-                                      <img
-                                        src={cand.device.imageUrl}
-                                        alt={cand.device.displayName}
-                                        referrerPolicy="no-referrer"
-                                        draggable={false}
-                                        onError={() =>
-                                          setFailedImages((prev) => ({
-                                            ...prev,
-                                            [cand.device.id]: true,
-                                          }))
-                                        }
-                                        className="relative z-10 w-36 h-36 object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.65)] transition-transform duration-150 group-hover:-translate-y-1"
-                                      />
-                                    ) : (
-                                      <TopDownMouseSilhouette online={true} size="compact" />
-                                    )}
-                                  </div>
-
-                                  <div className="px-4 pb-4 space-y-3">
-                                    <div>
-                                      {!hasLeadingBrand(
-                                        cand.device.brand,
-                                        cand.device.displayName
-                                      ) && (
-                                        <div className="text-[11px] font-medium text-[#8E8E96]">
-                                          {cand.device.brand}
-                                        </div>
-                                      )}
-                                      <h3
-                                        title={cand.device.displayName}
-                                        className="mt-0.5 text-[15px] sm:text-base font-bold tracking-[-0.015em] leading-snug text-[#F4F4F6] line-clamp-2"
-                                      >
-                                        {cand.device.displayName}
-                                      </h3>
-                                    </div>
-
-                                    <dl className="space-y-1.5 text-xs border-t border-white/[0.06] pt-2.5">
-                                      <div className="flex items-baseline justify-between gap-2">
-                                        <dt className="font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
-                                          {mf.results.specWeight}
-                                        </dt>
-                                        <dd className="font-semibold tabular-nums text-[#F4F4F6]">
-                                          {cand.device.weightGrams
-                                            ? `${cand.device.weightGrams} g`
-                                            : '—'}
-                                        </dd>
-                                      </div>
-                                      <div className="flex items-baseline justify-between gap-2">
-                                        <dt className="font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
-                                          {mf.results.specDimensions}
-                                        </dt>
-                                        <dd className="font-semibold tabular-nums text-[#F4F4F6] truncate">
-                                          {cand.device.dimensionsMm
-                                            ? `${cand.device.dimensionsMm.length}×${cand.device.dimensionsMm.width}×${cand.device.dimensionsMm.height}`
-                                            : '—'}
-                                        </dd>
-                                      </div>
-                                      <div className="flex items-baseline justify-between gap-2">
-                                        <dt className="font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
-                                          {mf.results.specShapeSize}
-                                        </dt>
-                                        <dd className="font-semibold text-[#F4F4F6] truncate">
-                                          {formatShapeSize(
-                                            cand.device.shape,
-                                            cand.device.sizeClass,
-                                            lang,
-                                            cand.device.dimensionsMm
-                                          ) ?? '—'}
-                                        </dd>
-                                      </div>
-                                      <div className="flex items-baseline justify-between gap-2">
-                                        <dt className="font-medium text-[#A1A1AA] whitespace-nowrap shrink-0">
-                                          {mf.results.specPolling}
-                                        </dt>
-                                        <dd className="font-semibold tabular-nums text-[#F4F4F6]">
-                                          {formatPollingSummary(cand.device, lang)}
-                                        </dd>
-                                      </div>
-                                    </dl>
-
-                                    {/* Concise Per-Candidate Reason Bullets & Trade-off */}
-                                    {(() => {
-                                      const candCopy = buildRecommendationCopy(
-                                        cand,
-                                        engineAnswers,
-                                        referenceMouseDevice,
-                                        lang
-                                      );
-                                      const candBullets = buildRecommendationBullets(
-                                        cand,
-                                        engineAnswers,
-                                        referenceMouseDevice,
-                                        lang,
-                                        candCopy.positive
-                                      );
-                                      return (
-                                        <div className="pt-2 border-t border-white/[0.06] space-y-1.5 text-[11px] leading-relaxed">
-                                          <ul className="space-y-1">
-                                            {candBullets.map((b, bIdx) => (
-                                              <li
-                                                key={bIdx}
-                                                className="flex items-start gap-1.5 text-[#D4D4D8] [word-break:auto-phrase]"
-                                              >
-                                                <span
-                                                  aria-hidden="true"
-                                                  className="mt-1.5 w-1 h-1 rounded-full bg-[#22C55E] shrink-0"
-                                                />
-                                                <span>{b}</span>
-                                              </li>
-                                            ))}
-                                          </ul>
-                                          {candCopy.caveat && (
-                                            <p className="text-[#F59E0B]/85 line-clamp-2 [word-break:auto-phrase]">
-                                              {candCopy.caveat}
-                                            </p>
-                                          )}
-                                        </div>
-                                      );
-                                    })()}
-
-                                    {/* Collapsible Near-Duplicate / Sibling Variants */}
-                                    {group.siblings.length > 0 && (
-                                      <div className="pt-2 border-t border-white/[0.06] space-y-2">
-                                        <button
-                                          type="button"
-                                          data-testid={`finder-card-siblings-toggle-${cand.device.id}`}
-                                          aria-expanded={isSiblingsOpen}
-                                          onClick={() =>
-                                            setExpandedSiblingIds((prev) => ({
-                                              ...prev,
-                                              [cand.device.id]: !prev[cand.device.id],
-                                            }))
-                                          }
-                                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer"
+                              {/* Concise Per-Candidate Reason Bullets & Trade-off */}
+                              {(() => {
+                                const candCopy = buildRecommendationCopy(
+                                  cand,
+                                  engineAnswers,
+                                  referenceMouseDevice,
+                                  lang
+                                );
+                                const candBullets = buildRecommendationBullets(
+                                  cand,
+                                  engineAnswers,
+                                  referenceMouseDevice,
+                                  lang,
+                                  candCopy.positive
+                                ).slice(0, 2);
+                                return (
+                                  <div className="pt-2 border-t border-white/[0.06] space-y-1.5 text-[11px] leading-relaxed">
+                                    <ul className="space-y-1">
+                                      {candBullets.map((b, bIdx) => (
+                                        <li
+                                          key={bIdx}
+                                          className="flex items-start gap-1.5 text-[#D4D4D8] [word-break:auto-phrase]"
                                         >
-                                          <span>
-                                            {isSiblingsOpen
-                                              ? mf.results.siblingsToggleHide
-                                              : mf.results.siblingsToggleShow(
-                                                  group.siblings.length
-                                                )}
-                                          </span>
-                                          <ChevronDown
-                                            className={`w-3 h-3 transition-transform duration-200 ${
-                                              isSiblingsOpen ? 'rotate-180' : ''
-                                            }`}
-                                            strokeWidth={1.75}
+                                          <span
+                                            aria-hidden="true"
+                                            className="mt-1.5 w-1 h-1 rounded-full bg-[#22C55E] shrink-0"
                                           />
-                                        </button>
-
-                                        <AnimatePresence initial={false}>
-                                          {isSiblingsOpen && (
-                                            <motion.div
-                                              key={`siblings-${cand.device.id}`}
-                                              initial={{ opacity: 0, height: 0 }}
-                                              animate={{ opacity: 1, height: 'auto' }}
-                                              exit={{ opacity: 0, height: 0 }}
-                                              transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                                              className="overflow-hidden"
-                                            >
-                                              <div className="divide-y divide-white/[0.06] bg-[#0E0E11] px-2.5 py-1">
-                                                {group.siblings.map((sib) => (
-                                                  <div
-                                                    key={sib.candidate.device.id}
-                                                    className="py-1.5 space-y-1"
-                                                  >
-                                                    <button
-                                                      type="button"
-                                                      onClick={() =>
-                                                        setSelectedSpecsDevice(
-                                                          sib.candidate.device
-                                                        )
-                                                      }
-                                                      className="text-left text-[11px] font-semibold text-[#F4F4F6] hover:text-[#FF5500] truncate block w-full transition-colors cursor-pointer"
-                                                    >
-                                                      {sib.candidate.device.displayName}
-                                                    </button>
-                                                    <div className="flex items-center justify-between gap-2 text-[10px]">
-                                                      <span className="text-[#8E8E96] tabular-nums truncate">
-                                                        {sib.diffParts.length > 0
-                                                          ? sib.diffParts.join(' · ')
-                                                          : sib.candidate.device.weightGrams
-                                                            ? `${sib.candidate.device.weightGrams} g`
-                                                            : '—'}
-                                                      </span>
-                                                      {onOpenCompare && (
-                                                        <button
-                                                          type="button"
-                                                          onClick={() =>
-                                                            handleOpenInCompare([
-                                                              cand.device.id,
-                                                              sib.candidate.device.id,
-                                                            ])
-                                                          }
-                                                          className="text-[#D4D4D8] hover:text-[#FF5500] transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                                                        >
-                                                          {lang === 'ja' ? '比較' : 'Compare'}
-                                                        </button>
-                                                      )}
-                                                    </div>
-                                                  </div>
-                                                ))}
-                                              </div>
-                                            </motion.div>
-                                          )}
-                                        </AnimatePresence>
-                                      </div>
+                                          <span>{b}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                    {candCopy.caveat && (
+                                      <p className="text-[#F59E0B]/85 line-clamp-2 [word-break:auto-phrase]">
+                                        {candCopy.caveat}
+                                      </p>
                                     )}
                                   </div>
-                                </div>
+                                );
+                              })()}
 
-                                <div className="px-4 py-3 border-t border-white/[0.06] bg-[#101013] flex items-center gap-2">
-                                  {onOpenCompare && (
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        handleOpenInCompare([
-                                          primaryCandidate.device.id,
-                                          cand.device.id,
-                                        ])
-                                      }
-                                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer bg-white/[0.06] hover:bg-white/[0.11] text-[#E4E4E7] hover:text-white"
-                                    >
-                                      <Layers className="w-3 h-3" strokeWidth={1.75} />
-                                      <span>{lang === 'ja' ? 'マウス比較' : 'Compare'}</span>
-                                    </button>
-                                  )}
-
+                              {/* Collapsible Near-Duplicate / Sibling Variants */}
+                              {group.siblings.length > 0 && (
+                                <div className="pt-2 border-t border-white/[0.06] space-y-2">
                                   <button
                                     type="button"
-                                    onClick={() => setSelectedSpecsDevice(cand.device)}
-                                    className="px-2.5 py-1.5 text-[11px] font-medium text-[#A1A1AA] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                                    data-testid={`finder-card-siblings-toggle-${cand.device.id}`}
+                                    aria-expanded={isSiblingsOpen}
+                                    onClick={() =>
+                                      setExpandedSiblingIds((prev) => ({
+                                        ...prev,
+                                        [cand.device.id]: !prev[cand.device.id],
+                                      }))
+                                    }
+                                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer"
                                   >
-                                    {mf.results.specsShortBtn}
+                                    <span>
+                                      {isSiblingsOpen
+                                        ? mf.results.siblingsToggleHide
+                                        : mf.results.siblingsToggleShow(
+                                            group.siblings.length
+                                          )}
+                                    </span>
+                                    <ChevronDown
+                                      className={`w-3 h-3 transition-transform duration-200 ${
+                                        isSiblingsOpen ? 'rotate-180' : ''
+                                      }`}
+                                      strokeWidth={1.75}
+                                    />
                                   </button>
+
+                                  <AnimatePresence initial={false}>
+                                    {isSiblingsOpen && (
+                                      <motion.div
+                                        key={`siblings-${cand.device.id}`}
+                                        initial={{ opacity: 0, height: 0 }}
+                                        animate={{ opacity: 1, height: 'auto' }}
+                                        exit={{ opacity: 0, height: 0 }}
+                                        transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                                        className="overflow-hidden"
+                                      >
+                                        <div className="divide-y divide-white/[0.06] bg-[#0E0E11] px-2.5 py-1">
+                                          {group.siblings.map((sib) => (
+                                            <div
+                                              key={sib.candidate.device.id}
+                                              className="py-1.5 space-y-1"
+                                            >
+                                              <button
+                                                type="button"
+                                                onClick={() =>
+                                                  setSelectedSpecsDevice(
+                                                    sib.candidate.device
+                                                  )
+                                                }
+                                                className="text-left text-[11px] font-semibold text-[#F4F4F6] hover:text-[#FF5500] truncate block w-full transition-colors cursor-pointer"
+                                              >
+                                                {sib.candidate.device.displayName}
+                                              </button>
+                                              <div className="flex items-center justify-between gap-2 text-[10px]">
+                                                <span className="text-[#8E8E96] tabular-nums truncate">
+                                                  {sib.diffParts.length > 0
+                                                    ? sib.diffParts.join(' · ')
+                                                    : sib.candidate.device.weightGrams
+                                                      ? `${sib.candidate.device.weightGrams} g`
+                                                      : '—'}
+                                                </span>
+                                                {onOpenCompare && (
+                                                  <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                      handleOpenInCompare([
+                                                        cand.device.id,
+                                                        sib.candidate.device.id,
+                                                      ])
+                                                    }
+                                                    className="text-[#D4D4D8] hover:text-[#FF5500] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                                                  >
+                                                    {lang === 'ja' ? '比較' : 'Compare'}
+                                                  </button>
+                                                )}
+                                              </div>
+                                            </div>
+                                          ))}
+                                        </div>
+                                      </motion.div>
+                                    )}
+                                  </AnimatePresence>
                                 </div>
-                              </article>
-                            );
-                          })}
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="px-4 py-3 border-t border-white/[0.06] flex items-center justify-between gap-4">
+                            {onOpenCompare ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleOpenInCompare([
+                                    primaryCandidate.device.id,
+                                    cand.device.id,
+                                  ])
+                                }
+                                className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-[#D4D4D8] hover:text-[#FF5500] transition-colors cursor-pointer"
+                              >
+                                <Layers className="w-3.5 h-3.5" strokeWidth={1.75} />
+                                <span>{lang === 'ja' ? 'マウス比較' : 'Compare'}</span>
+                              </button>
+                            ) : (
+                              <span />
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() => setSelectedSpecsDevice(cand.device)}
+                              className="py-1 text-xs font-medium text-[#8E8E96] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                              {mf.results.specsShortBtn}
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
                 )}
                     </motion.div>
                   ) : null}
                 </AnimatePresence>
-
-                {/* ======================= SUB-RECOMMENDATIONS SECTION ======================= */}
-                {subRecommendations.length > 0 && (
-                  <div
-                    data-testid="finder-sub-recommendations"
-                    className="pt-4 border-t border-white/[0.06] space-y-4"
-                  >
-                    <h2 className="text-base sm:text-lg font-bold tracking-[-0.015em] text-[#F4F4F6]">
-                      {mf.results.subSectionTitle}
-                    </h2>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                      {subRecommendations.map((sub) => (
-                        <article
-                          key={sub.device.id}
-                          data-testid={`finder-sub-card-${sub.device.id}`}
-                          className="bg-[#141417] hover:bg-[#18181C] p-4 flex items-center gap-4 transition-colors"
-                        >
-                          <div
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => setSelectedSpecsDevice(sub.device)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                setSelectedSpecsDevice(sub.device);
-                              }
-                            }}
-                            className="w-20 h-20 bg-[#0D0D10] flex items-center justify-center shrink-0 cursor-pointer"
-                          >
-                            {sub.device.imageUrl && !failedImages[sub.device.id] ? (
-                              <img
-                                src={sub.device.imageUrl}
-                                alt={sub.device.displayName}
-                                referrerPolicy="no-referrer"
-                                draggable={false}
-                                onError={() =>
-                                  setFailedImages((prev) => ({
-                                    ...prev,
-                                    [sub.device.id]: true,
-                                  }))
-                                }
-                                className="relative z-10 w-16 h-16 object-contain"
-                              />
-                            ) : (
-                              <TopDownMouseSilhouette online={true} size="compact" />
-                            )}
-                          </div>
-
-                          <div className="min-w-0 flex-1 space-y-1.5">
-                            <span className="inline-block text-[11px] font-medium text-[#8E8E96]">
-                              {mf.results.subAngleLabels[sub.angle]}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setSelectedSpecsDevice(sub.device)}
-                              className="block text-left text-[15px] font-bold tracking-[-0.015em] leading-snug text-[#F4F4F6] hover:text-[#FF5500] truncate max-w-full transition-colors cursor-pointer"
-                              title={sub.device.displayName}
-                            >
-                              {sub.device.displayName}
-                            </button>
-                            <div className="text-xs font-medium text-[#A1A1AA] tabular-nums truncate">
-                              {[
-                                !hasLeadingBrand(sub.device.brand, sub.device.displayName)
-                                  ? sub.device.brand
-                                  : null,
-                                sub.device.weightGrams ? `${sub.device.weightGrams} g` : '—',
-                                formatObjectiveSizeClass(
-                                  sub.device.dimensionsMm,
-                                  sub.device.sizeClass,
-                                  lang,
-                                  { shortEn: true }
-                                ) ?? '—',
-                              ]
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </div>
-                            <div className="pt-1 flex items-center gap-2">
-                              {onOpenCompare && (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      handleOpenInCompare(
-                                        primaryCandidate
-                                          ? [primaryCandidate.device.id, sub.device.id]
-                                          : [sub.device.id]
-                                      )
-                                    }
-                                    className="text-[11px] font-medium text-[#D4D4D8] hover:text-[#FF5500] underline decoration-[#FF5500]/60 underline-offset-4 transition-colors cursor-pointer"
-                                  >
-                                    {lang === 'ja' ? 'マウス比較' : 'Compare'}
-                                  </button>
-                                  <span className="text-white/20 text-[10px]">/</span>
-                                </>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => setSelectedSpecsDevice(sub.device)}
-                                className="text-[11px] text-[#8E8E96] hover:text-white transition-colors cursor-pointer"
-                              >
-                                {mf.results.specsShortBtn}
-                              </button>
-                            </div>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -4809,16 +4290,6 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                   </dd>
                 </div>
               </dl>
-
-              <div className="px-5 py-3.5 border-t border-white/[0.08] flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => setIsPollingHelpOpen(false)}
-                  className="px-4 py-1.5 bg-white/[0.07] hover:bg-white/[0.13] text-xs font-semibold text-[#F4F4F6] transition-colors cursor-pointer"
-                >
-                  {t.common.close}
-                </button>
-              </div>
             </motion.div>
           </motion.div>
         )}

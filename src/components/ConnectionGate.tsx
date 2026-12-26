@@ -857,7 +857,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                 setIsDevBusy(true);
                 void onDevAddAllModels().finally(() => setIsDevBusy(false));
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-[#FF5500]/35 bg-[#FF5500]/[0.08] hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer disabled:opacity-50"
             >
               <span>{t.collection.devAddAllModelsBtn}</span>
             </button>
@@ -873,7 +873,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                 setIsDevBusy(true);
                 void onDevResetCollection().finally(() => setIsDevBusy(false));
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-white/[0.14] hover:border-white/35 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 cursor-pointer disabled:opacity-50"
             >
               <RotateCcw className="w-3 h-3 shrink-0" strokeWidth={1.75} />
               <span>{t.collection.devResetBtn}</span>
@@ -1022,9 +1022,9 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             type="button"
             data-testid="collection-add-device-btn"
             onClick={openAddWizard}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/[0.14] hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#E4E4E7] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+            className="inline-flex items-center gap-1.5 py-1 text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
           >
-            <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+            <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
             <span className="hidden sm:inline">{t.collection.addDeviceBtn}</span>
           </button>
 
@@ -1649,7 +1649,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   </div>
 
                   {/* Mouse Preview Stage */}
-                  <div className="h-44 sm:h-48 w-full bg-[#111113] border border-white/[0.06] flex items-center justify-center p-4">
+                  <div className="h-44 sm:h-48 w-full bg-[#111113] flex items-center justify-center p-4">
                     {showSwitchImg && switchImageSrc ? (
                       <img
                         src={switchImageSrc}
@@ -1735,10 +1735,10 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                     )}
                   </div>
 
-                  {/* Key Specs Summary */}
-                  <div className="grid grid-cols-3 gap-2 pt-1">
-                    <div className="bg-[#111113] border border-white/[0.06] px-3 py-2.5 space-y-1 min-w-0">
-                      <div className="text-[11px] font-medium tracking-[0.03em] text-[#A1A1AA] truncate">
+                  {/* Key Specs Summary (Flat Typographic Strip) */}
+                  <div className="grid grid-cols-3 gap-4 pt-3 border-t border-white/[0.06]">
+                    <div className="space-y-1 min-w-0">
+                      <div className="text-[11px] font-medium tracking-[0.03em] text-[#8E8E96] truncate">
                         {t.collection.switchDialog.specSensor}
                       </div>
                       <div
@@ -1748,16 +1748,16 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                         {switchSensor}
                       </div>
                     </div>
-                    <div className="bg-[#111113] border border-white/[0.06] px-3 py-2.5 space-y-1 min-w-0">
-                      <div className="text-[11px] font-medium tracking-[0.03em] text-[#A1A1AA] truncate">
+                    <div className="space-y-1 min-w-0">
+                      <div className="text-[11px] font-medium tracking-[0.03em] text-[#8E8E96] truncate">
                         {t.collection.switchDialog.specWeight}
                       </div>
                       <div className="tabular-nums text-xs font-semibold text-[#F4F4F6] truncate">
                         {switchWeight}
                       </div>
                     </div>
-                    <div className="bg-[#111113] border border-white/[0.06] px-3 py-2.5 space-y-1 min-w-0">
-                      <div className="text-[11px] font-medium tracking-[0.03em] text-[#A1A1AA] truncate">
+                    <div className="space-y-1 min-w-0">
+                      <div className="text-[11px] font-medium tracking-[0.03em] text-[#8E8E96] truncate">
                         {t.collection.switchDialog.specMaxPolling}
                       </div>
                       <div className="tabular-nums text-xs font-semibold text-[#F4F4F6] truncate">
@@ -1767,12 +1767,12 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   </div>
 
                   {/* Concise Action Buttons */}
-                  <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/[0.08]">
+                  <div className="flex items-center justify-end gap-4 pt-3 border-t border-white/[0.08]">
                     <button
                       type="button"
                       disabled={isSelecting}
                       onClick={() => setConfirmSwitchDevice(null)}
-                      className="px-4 py-2 border border-white/[0.12] hover:border-white/25 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
+                      className="py-2 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 cursor-pointer"
                     >
                       {t.collection.switchDialog.cancel}
                     </button>
@@ -1843,17 +1843,17 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                 </div>
 
                 {!offlineWaitDevice.online && (
-                  <div className="flex items-center gap-2.5 py-2.5 px-3 border border-white/[0.08] bg-[#111113] text-xs text-[#8E8E96]">
+                  <div className="flex items-center gap-2.5 py-2.5 px-3 bg-[#111113] text-xs text-[#8E8E96]">
                     <RefreshCw className="w-3.5 h-3.5 shrink-0 animate-spin text-[#FF5500]" strokeWidth={1.75} />
                     <span>{t.collection.offlineDialog.waitingHint}</span>
                   </div>
                 )}
 
-                <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/[0.08]">
+                <div className="flex items-center justify-end gap-4 pt-3 border-t border-white/[0.08]">
                   <button
                     type="button"
                     onClick={() => setOfflineWaitKey(null)}
-                    className="px-4 py-2 border border-white/[0.12] hover:border-white/25 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
+                    className="py-2 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 cursor-pointer"
                   >
                     {t.collection.offlineDialog.cancel}
                   </button>
@@ -1915,11 +1915,11 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   </p>
                 </div>
 
-                <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/[0.08]">
+                <div className="flex items-center justify-end gap-4 pt-3 border-t border-white/[0.08]">
                   <button
                     type="button"
                     onClick={() => setConfirmRemoveDevice(null)}
-                    className="px-4 py-2 border border-white/[0.12] hover:border-white/25 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
+                    className="py-2 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 cursor-pointer"
                   >
                     {t.collection.removeDialog.cancel}
                   </button>
@@ -2076,7 +2076,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                             {detectedCandidates.length === 0 ? (
                               <div
                                 data-testid="add-wizard-not-found"
-                                className="py-5 px-4 border border-white/[0.08] bg-[#111113] text-center space-y-1.5"
+                                className="py-5 px-4 bg-[#111113] text-center space-y-1.5"
                               >
                                 <p className="text-xs font-medium text-[#E4E4E7]">
                                   {t.collection.addWizard.notFoundTitle}
@@ -2118,9 +2118,9 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                         type="button"
                                         data-testid={`add-wizard-candidate-${cand.deviceKind}`}
                                         onClick={() => handleSelectDetectedCandidate(cand)}
-                                        className="group w-full flex items-center gap-4 p-3.5 bg-[#111113] hover:bg-[#151519] border border-white/[0.09] hover:border-[#FF5500] text-left active:scale-[0.99] transition-[border-color,background-color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+                                        className="group w-full flex items-center gap-4 p-3.5 bg-[#111113] hover:bg-[#1E1E24] text-left active:scale-[0.99] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
                                       >
-                                        <div className="w-16 h-16 shrink-0 bg-[#18181B] border border-white/[0.06] flex items-center justify-center p-2">
+                                        <div className="w-16 h-16 shrink-0 flex items-center justify-center p-1.5">
                                           {showCandImg && candImg ? (
                                             <img
                                               src={candImg}
@@ -2205,7 +2205,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                       <>
                         {/* Selected Candidate Summary Banner */}
                         <div className="px-6 py-4 border-b border-white/[0.08] bg-[#141417] flex items-center gap-4 shrink-0">
-                          <div className="w-16 h-16 shrink-0 bg-[#111113] border border-white/[0.08] flex items-center justify-center p-2">
+                          <div className="w-16 h-16 shrink-0 bg-[#111113] flex items-center justify-center p-2">
                             {wizardStep2PreviewImage &&
                             !failedImages[`step2:${selectedCandidate.deviceKind}:${wizardStep2PreviewImage}`] ? (
                               <img
@@ -2257,7 +2257,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                 )}
                               </span>
                               {wizardStep2AutoDetected && (
-                                <span className="px-1.5 py-0.5 border border-[#FF5500]/50 bg-[#FF5500]/10 font-semibold text-[#FF5500]">
+                                <span className="font-semibold text-[#FF5500]">
                                   {t.collection.addWizard.step2AutoDetectedBadge}
                                 </span>
                               )}
@@ -2287,7 +2287,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                         {/* Step 2 Body: Presets Grid or Auto-Detected / Standard Confirmation */}
                         <div className="flex-1 overflow-y-auto subtle-scrollbar p-6">
                           {wizardStep2AutoDetected ? (
-                            <div className="py-4 px-4 border border-white/[0.08] bg-[#111113] space-y-1.5">
+                            <div className="py-4 px-4 bg-[#111113] space-y-1.5">
                               <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#FF5500]">
                                 {t.collection.addWizard.step2AutoDetectedBadge}
                               </div>
@@ -2318,10 +2318,10 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                     disabled={isRegistering}
                                     data-testid={`wizard-preset-option-${preset.id}`}
                                     onClick={() => setSelectedWizardPreset(preset)}
-                                    className={`group relative flex flex-col text-left border transition-[border-color,background-color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
+                                    className={`group relative flex flex-col text-left transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                                       isSelected
-                                        ? 'border-[#FF5500] bg-[#FF5500]/[0.07]'
-                                        : 'border-white/[0.08] bg-[#141417] hover:border-white/25 hover:bg-[#1A1A1F]'
+                                        ? 'bg-[#FF5500]/[0.12]'
+                                        : 'bg-[#121215] hover:bg-[#1B1B20]'
                                     }`}
                                   >
                                     {isSelected && (
@@ -2333,7 +2333,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                       </span>
                                     )}
 
-                                    <div className="h-24 w-full flex items-center justify-center p-2.5 bg-[#111113]/65">
+                                    <div className="h-24 w-full flex items-center justify-center p-2.5">
                                       {showThumbImg ? (
                                         <img
                                           src={preset.imageUrl}
@@ -2357,7 +2357,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                       )}
                                     </div>
 
-                                    <div className="px-3 py-2 flex items-center gap-2 border-t border-white/[0.06]">
+                                    <div className="px-3 py-2 flex items-center gap-2">
                                       <span
                                         className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
                                         style={{ backgroundColor: preset.colorHex }}
@@ -2366,7 +2366,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                       <span
                                         title={preset.label}
                                         className={`text-xs font-medium truncate ${
-                                          isSelected ? 'text-[#F4F4F6]' : 'text-[#D4D4D8]'
+                                          isSelected ? 'text-[#FF5500] font-semibold' : 'text-[#D4D4D8]'
                                         }`}
                                       >
                                         {preset.label}
@@ -2385,7 +2385,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                             type="button"
                             disabled={isRegistering}
                             onClick={() => setWizardView('step1')}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-white/[0.12] hover:border-white/30 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 py-2 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 cursor-pointer disabled:opacity-50"
                           >
                             <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                             <span>{t.collection.addWizard.step2BackBtn}</span>
@@ -2515,10 +2515,10 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                               preset.officialName || preset.label
                             )
                           }
-                          className={`group relative flex flex-col text-left border transition-[border-color,background-color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
+                          className={`group relative flex flex-col text-left transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                             isSelected
-                              ? 'border-[#FF5500] bg-[#FF5500]/[0.07]'
-                              : 'border-white/[0.08] bg-[#141417] hover:border-white/25 hover:bg-[#1A1A1F]'
+                              ? 'bg-[#FF5500]/[0.12]'
+                              : 'bg-[#121215] hover:bg-[#1B1B20]'
                           }`}
                         >
                           {isSelected && (
@@ -2530,7 +2530,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                             </span>
                           )}
 
-                          <div className="h-28 w-full flex items-center justify-center p-3 bg-[#111113]/65">
+                          <div className="h-28 w-full flex items-center justify-center p-3">
                             {showThumbImg ? (
                               <img
                                 src={preset.imageUrl}
@@ -2554,7 +2554,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                             )}
                           </div>
 
-                          <div className="px-3 py-2.5 flex items-center gap-2 border-t border-white/[0.06]">
+                          <div className="px-3 py-2.5 flex items-center gap-2">
                             <span
                               className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
                               style={{ backgroundColor: preset.colorHex }}
@@ -2563,7 +2563,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                             <span
                               title={preset.label}
                               className={`text-xs font-medium truncate ${
-                                isSelected ? 'text-[#F4F4F6]' : 'text-[#D4D4D8]'
+                                isSelected ? 'text-[#FF5500] font-semibold' : 'text-[#D4D4D8]'
                               }`}
                             >
                               {preset.label}
@@ -2576,7 +2576,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                 )}
               </div>
 
-              <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-between gap-3 shrink-0">
+              <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-start gap-3 shrink-0">
                 <button
                   type="button"
                   data-testid="color-preset-reset-btn"
@@ -2596,19 +2596,10 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                       setPresetPickerDeviceKey(null);
                     });
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/[0.12] hover:border-white/30 text-xs text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-1.5 py-1.5 text-xs text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                 >
                   <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
                   <span>{t.collection.colorPresetDialog.resetToDefault}</span>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={isApplyingPreset}
-                  onClick={() => setPresetPickerDeviceKey(null)}
-                  className="px-4 py-1.5 border border-white/20 hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer"
-                >
-                  {t.collection.colorPresetDialog.close}
                 </button>
               </div>
             </motion.div>

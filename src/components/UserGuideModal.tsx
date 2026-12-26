@@ -638,8 +638,8 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
               </div>
             </div>
 
-            {/* Bottom Footer Bar: Section Prev/Next + Close */}
-            <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#111113]/70 flex items-center justify-between gap-4 shrink-0 text-xs">
+            {/* Bottom Footer Bar: Section Prev/Next */}
+            <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#111113]/70 flex items-center justify-start gap-4 shrink-0 text-xs">
               <div className="flex items-center gap-4">
                 <button
                   type="button"
@@ -659,14 +659,6 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                   {nextSection ? nextSection.navLabel : locale.nextButton} →
                 </button>
               </div>
-
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-1.5 border border-white/20 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-[#F4F4F6] font-medium transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
-              >
-                {locale.closeButton}
-              </button>
             </div>
           </motion.div>
         </motion.div>

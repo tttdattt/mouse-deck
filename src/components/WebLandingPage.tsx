@@ -1485,11 +1485,11 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                       data-testid="landing-carousel-prev"
                       aria-label={t.webLanding.carouselPrevAria}
                       onClick={goPrevSlide}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[#111113]/85 border border-white/[0.14] text-[#D4D4D8] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+                      className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center text-[#D4D4D8]/80 hover:text-[#FF5500] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] transition-[color,transform] duration-150 hover:scale-110 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                     >
                       <svg
-                        width="16"
-                        height="16"
+                        width="20"
+                        height="20"
                         viewBox="0 0 16 16"
                         fill="none"
                         aria-hidden="true"
@@ -1498,7 +1498,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                         <path
                           d="M10 3.5L5.5 8L10 12.5"
                           stroke="currentColor"
-                          strokeWidth="1.6"
+                          strokeWidth="1.75"
                           strokeLinecap="square"
                         />
                       </svg>
@@ -1510,11 +1510,11 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                       data-testid="landing-carousel-next"
                       aria-label={t.webLanding.carouselNextAria}
                       onClick={goNextSlide}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[#111113]/85 border border-white/[0.14] text-[#D4D4D8] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+                      className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center text-[#D4D4D8]/80 hover:text-[#FF5500] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] transition-[color,transform] duration-150 hover:scale-110 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                     >
                       <svg
-                        width="16"
-                        height="16"
+                        width="20"
+                        height="20"
                         viewBox="0 0 16 16"
                         fill="none"
                         aria-hidden="true"
@@ -1523,7 +1523,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                         <path
                           d="M6 3.5L10.5 8L6 12.5"
                           stroke="currentColor"
-                          strokeWidth="1.6"
+                          strokeWidth="1.75"
                           strokeLinecap="square"
                         />
                       </svg>
@@ -1562,34 +1562,31 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
           </motion.div>
         </section>
 
-        {/* Core Features Matrix (Balanced 2x2 Hairline Grid, Zero Nested Cards) */}
+        {/* Core Features (Open Borderless 2-Column Editorial Layout) */}
         <section className="w-full border-t border-white/[0.08]">
-          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-16 lg:py-20">
-            <div className="mb-10">
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-16 lg:py-22">
+            <div className="mb-12">
               <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#F4F4F6]">
                 {t.webLanding.featuresSectionTitle}
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-white/[0.08] border border-white/[0.08]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-10 lg:gap-y-12">
               {t.webLanding.features.map((feat) => (
                 <div
                   key={feat.id}
-                  className="bg-[#111113] p-6 lg:p-7 flex flex-col justify-between gap-5"
+                  className="flex flex-col justify-between gap-4"
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-3">
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
                       <span className="text-[#FF5500] shrink-0">
                         <FeatureIcon id={feat.id} />
                       </span>
-                      <span className="text-xs font-medium tracking-[0.08em] text-[#A1A1AA] uppercase">
-                        {feat.tag}
-                      </span>
+                      <h3 className="text-base sm:text-[17px] font-semibold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
+                        {feat.title}
+                      </h3>
                     </div>
 
-                    <h3 className="text-base font-semibold tracking-[-0.01em] text-[#F4F4F6] [word-break:auto-phrase]">
-                      {feat.title}
-                    </h3>
                     <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed [word-break:auto-phrase]">
                       {feat.body.split('\n').map((line, lineIdx) => (
                         <React.Fragment key={lineIdx}>
@@ -1602,7 +1599,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                   </div>
 
                   {feat.id === 'multi-mouse' && (
-                    <div className="pt-1">
+                    <div className="pt-0.5">
                       <a
                         href={devicesHref}
                         data-testid="landing-feature-devices-link"
@@ -1917,11 +1914,11 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                   data-testid="landing-lightbox-prev"
                   aria-label={t.webLanding.carouselPrevAria}
                   onClick={goPrevSlide}
-                  className="fixed left-4 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-[#111113]/85 backdrop-blur-sm border border-white/[0.14] text-[#E4E4E7] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+                  className="fixed left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 flex items-center justify-center text-[#E4E4E7]/85 hover:text-[#FF5500] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] transition-[color,transform] duration-150 hover:scale-110 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                 >
                   <svg
-                    width="18"
-                    height="18"
+                    width="22"
+                    height="22"
                     viewBox="0 0 16 16"
                     fill="none"
                     aria-hidden="true"
@@ -1930,7 +1927,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                     <path
                       d="M10 3.5L5.5 8L10 12.5"
                       stroke="currentColor"
-                      strokeWidth="1.6"
+                      strokeWidth="1.75"
                       strokeLinecap="square"
                     />
                   </svg>
@@ -1942,11 +1939,11 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                   data-testid="landing-lightbox-next"
                   aria-label={t.webLanding.carouselNextAria}
                   onClick={goNextSlide}
-                  className="fixed right-4 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center bg-[#111113]/85 backdrop-blur-sm border border-white/[0.14] text-[#E4E4E7] hover:border-[#FF5500] hover:text-[#FF5500] hover:bg-[#111113] transition-[border-color,color,background-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+                  className="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 flex items-center justify-center text-[#E4E4E7]/85 hover:text-[#FF5500] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] transition-[color,transform] duration-150 hover:scale-110 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                 >
                   <svg
-                    width="18"
-                    height="18"
+                    width="22"
+                    height="22"
                     viewBox="0 0 16 16"
                     fill="none"
                     aria-hidden="true"
@@ -1955,7 +1952,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                     <path
                       d="M6 3.5L10.5 8L6 12.5"
                       stroke="currentColor"
-                      strokeWidth="1.6"
+                      strokeWidth="1.75"
                       strokeLinecap="square"
                     />
                   </svg>

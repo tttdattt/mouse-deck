@@ -808,15 +808,18 @@ export interface HardwareSpecsListProps {
   spec: HardwareSpecData | null | undefined;
   editionLabel?: string | null;
   compact?: boolean;
+  hideBrand?: boolean;
 }
 
 export const HardwareSpecsList: React.FC<HardwareSpecsListProps> = ({
   spec,
   editionLabel,
   compact = false,
+  hideBrand = false,
 }) => {
   const { lang, t } = useI18n();
-  const rows = buildHardwareSpecRows(spec, editionLabel, lang, t.hardwareSpecs);
+  const allRows = buildHardwareSpecRows(spec, editionLabel, lang, t.hardwareSpecs);
+  const rows = hideBrand ? allRows.filter((r) => r.key !== 'brand') : allRows;
 
   if (rows.length === 0) {
     return (
@@ -1171,11 +1174,15 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
             {/* Modal Header */}
             <div className="px-6 pt-5 pb-4 border-b border-white/[0.08] flex items-start justify-between gap-4 shrink-0">
               <div className="min-w-0 space-y-1">
-                {effectiveBrand && (
-                  <div className="text-xs font-medium text-[#A1A1AA] truncate">
-                    {effectiveBrand}
-                  </div>
-                )}
+                {effectiveBrand &&
+                  !activeDisplayName
+                    .trim()
+                    .toLowerCase()
+                    .startsWith(effectiveBrand.trim().toLowerCase()) && (
+                    <div className="text-xs font-medium text-[#A1A1AA] truncate">
+                      {effectiveBrand}
+                    </div>
+                  )}
                 <h3
                   id="device-specs-modal-title"
                   title={activeDisplayName}
@@ -1216,7 +1223,7 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
             {/* Scrollable Body */}
             <div className="flex-1 overflow-y-auto subtle-scrollbar px-6 py-5 space-y-5">
               {/* Visual Preview Banner */}
-              <div className="relative w-full h-56 sm:h-72 bg-[#111113] border border-white/[0.06] flex items-center justify-center p-2.5 sm:p-3 overflow-hidden">
+              <div className="relative w-full h-56 sm:h-72 bg-[#111113] flex items-center justify-center p-2.5 sm:p-3 overflow-hidden">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={
@@ -1278,10 +1285,10 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                                 setSelectedEditionId(ed.id);
                                 setSelectedColorId(ed.colors[0]?.id ?? null);
                               }}
-                              className={`px-3 py-1.5 text-xs font-medium border transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
+                              className={`px-3 py-1.5 text-xs font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                                 isActive
-                                  ? 'border-[#FF5500] bg-[#FF5500]/[0.09] text-[#F4F4F6]'
-                                  : 'border-white/[0.08] bg-[#111113] text-[#A1A1AA] hover:border-white/25 hover:text-[#F4F4F6]'
+                                  ? 'bg-[#FF5500]/[0.14] text-[#FF5500] font-semibold'
+                                  : 'bg-[#111113] text-[#A1A1AA] hover:bg-[#1E1E24] hover:text-[#F4F4F6]'
                               }`}
                             >
                               {ed.label}
@@ -1321,10 +1328,10 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                                 aria-pressed={isActive}
                                 title={color.label}
                                 onClick={() => setSelectedColorId(color.id)}
-                                className={`flex items-center gap-2 px-2.5 py-2 text-left border transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500] ${
+                                className={`flex items-center gap-2 px-2.5 py-2 text-left transition-[background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
                                   isActive
-                                    ? 'border-[#FF5500] bg-[#FF5500]/[0.09] text-[#F4F4F6]'
-                                    : 'border-white/[0.08] bg-[#111113] text-[#A1A1AA] hover:border-white/25 hover:text-[#F4F4F6]'
+                                    ? 'bg-[#FF5500]/[0.14] text-[#FF5500] font-semibold'
+                                    : 'bg-[#111113] text-[#A1A1AA] hover:bg-[#1E1E24] hover:text-[#F4F4F6]'
                                 }`}
                               >
                                 <span
@@ -1349,12 +1356,13 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
               <HardwareSpecsList
                 spec={spec}
                 editionLabel={specRowEditionLabel}
+                hideBrand={Boolean(effectiveBrand)}
               />
             </div>
 
-            {/* Footer */}
-            <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-between gap-3 shrink-0">
-              {shareUrl ? (
+            {/* Footer (Only shown when share link action is available; top-right × handles closing) */}
+            {shareUrl && (
+              <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-start gap-3 shrink-0">
                 <button
                   type="button"
                   data-testid="device-specs-copy-link"
@@ -1368,18 +1376,8 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                   )}
                   <span>{t.hardwareSpecs.copyLink}</span>
                 </button>
-              ) : (
-                <span />
-              )}
-
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-1.5 border border-white/20 hover:border-[#FF5500] hover:text-[#FF5500] text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none"
-              >
-                {t.common.close}
-              </button>
-            </div>
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}

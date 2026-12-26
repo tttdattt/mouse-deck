@@ -486,16 +486,6 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
               )}
             </div>
 
-            {/* Footer */}
-            <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#111114] flex items-center justify-end shrink-0">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-1.5 border border-white/20 hover:border-[#FF5500] hover:text-[#FF5500] rounded-none rounded-tr-lg text-xs font-medium text-[#F4F4F6] active:scale-[0.97] transition-[border-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none"
-              >
-                {t.announcements.closeBtn}
-              </button>
-            </div>
           </motion.div>
         </motion.div>
       )}
