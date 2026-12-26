@@ -19,15 +19,15 @@ const npxCmd = isWin ? 'npx.cmd' : 'npx';
 
 const steps = [
   {
-    name: '1/5 Device Catalog & Strict HID Whitelist Gate',
+    name: '1/5 Device Integrity Engine (Catalog + Anti-Faking + HID Evidence)',
     cmd: process.execPath,
-    args: ['scripts/validate-devices.mjs', '--strict-hid'],
+    args: ['scripts/device-integrity-engine.mjs', '--check', '--strict-hid'],
     cwd: repoRoot,
   },
   {
-    name: '2/5 HID Evidence Table & Reachability Gate',
-    cmd: process.execPath,
-    args: ['scripts/audit-hid-evidence.mjs', '--check'],
+    name: '2/5 Image & Cutout Quality Gate',
+    cmd: 'python',
+    args: ['scripts/validate-images.py', '--all'],
     cwd: repoRoot,
   },
   {

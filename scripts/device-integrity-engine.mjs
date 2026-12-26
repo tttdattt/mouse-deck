@@ -1,0 +1,453 @@
+#!/usr/bin/env node
+/**
+ * Unified Device Integrity Engine for MOUSE DECK.
+ * Consolidates catalog/schema validation, 8 anti-faking hardware gates,
+ * Rust protocol wiring & reachability checks, and machine-generated HID evidence tables.
+ *
+ * Modes:
+ *   node scripts/device-integrity-engine.mjs --check [--strict-hid]
+ *   node scripts/device-integrity-engine.mjs --summary
+ *   node scripts/device-integrity-engine.mjs --brand "<Brand>"
+ *   node scripts/device-integrity-engine.mjs --diff [git_ref]
+ */
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(__dirname, '..');
+const specsDir = path.join(repoRoot, 'specs');
+const publicDir = path.join(repoRoot, 'public');
+const presetsPath = path.join(publicDir, 'mouse-images', 'color-presets.json');
+const mouseSpecsRsPath = path.join(repoRoot, 'src-tauri', 'src', 'mouse_specs.rs');
+const gwolvesRsPath = path.join(repoRoot, 'src-tauri', 'src', 'protocols', 'gwolves_protocol.rs');
+const commandsRsPath = path.join(repoRoot, 'src-tauri', 'src', 'commands.rs');
+const collectionRsPath = path.join(repoRoot, 'src-tauri', 'src', 'collection.rs');
+
+const args = process.argv.slice(2);
+const STRICT_HID = args.includes('--strict-hid');
+const IS_CHECK = args.includes('--check') || STRICT_HID;
+const IS_SUMMARY = args.includes('--summary');
+const diffIdx = args.indexOf('--diff');
+const IS_DIFF = diffIdx >= 0;
+const DIFF_REF = IS_DIFF && args[diffIdx + 1] && !args[diffIdx + 1].startsWith('--') ? args[diffIdx + 1] : null;
+const brandIdx = args.indexOf('--brand');
+const BRAND_FILTER = brandIdx >= 0 && args[brandIdx + 1] ? args[brandIdx + 1].toLowerCase() : null;
+
+const HEX_16_RE = /^0x[0-9A-Fa-f]{4}$/;
+const ANTI_FAKING_NOTES_RE = /\b(not yet|unverified|speculative|assumed|placeholder|tbd)\b|未確認|推測|暫定|仮配線/i;
+
+const PURE_DRIVERLESS_BRANDS = new Set(['ZOWIE', 'VAXEE']);
+const PURE_DRIVERLESS_DEVICE_KINDS = new Set([
+  'finalmouse-air58-ninja',
+  'finalmouse-scream-one',
+  'finalmouse-tournament-pro',
+  'finalmouse-ultralight-2-cape-town',
+  'finalmouse-ultralight-pro',
+  'finalmouse-starlight-12-small',
+  'finalmouse-starlight-12-medium',
+  'finalmouse-starlight-pro-small',
+  'finalmouse-starlight-pro-medium',
+  'pulsar-x2a-es',
+  'pulsar-x2h-es',
+  'pulsar-xlite-v3-es',
+  'pulsar-x2-v3-es-mini',
+  'pulsar-x2a-v3-es-mini',
+  'pulsar-x2h-v3-es',
+  'pulsar-x2h-v3-es-mini',
+  'pulsar-xlite-v4-es',
+  'pulsar-xlite-v4-es-mini',
+  'ninjutso-vaxee-sora-4k',
+  'ninjutso-origin-one-x',
+  'g-wolves-hati-s-open-source-wireless',
+]);
+
+const ALLOWED_SUPPORT_LEVELS = new Set(['full_hid', 'detect_only']);
+const ALLOWED_PROTOCOLS = new Set([
+  'aurora', 'compx', 'compx_bk', 'x11', 'razer', 'logitech_hidpp', 'pulsar',
+  'endgame_gear', 'finalmouse', 'ninjutso', 'hitscan', 'royuan', 'inzone',
+  'ajazz', 'scyrox_gen2', 'steelseries', 'waizowl', 'wallhack', 'vgn',
+  'pwnage', 'mchose', 'asus_rog', 'darmoshark', 'gwolves', 'keychron',
+  'rawm_hub2', 'driverless',
+]);
+const ALLOWED_SHAPES = new Set(['Symmetrical', 'Ergonomic', 'Ambidextrous', 'Symmetrical (Left-Handed)']);
+const ALLOWED_SIZE_CLASSES = new Set(['Mini', 'Small', 'Small-Medium', 'Medium', 'Medium-Large', 'Large', 'Extra Large']);
+const ALLOWED_HUMP_POSITIONS = new Set(['rear', 'center', 'flat']);
+
+const KNOWN_CROSS_PROTOCOL_VID_PIDS = new Set([
+  '0x25a7:0xfa7b', '0x25a7:0xfa7c', '0x3710:0x5401', '0x3710:0x5402',
+  '0x3710:0x5403', '0xa8a4:0x2255', '0xa8a5:0x2255', '0x258a:0x0027',
+  '0x04d9:0xa09f', '0x33e4:0x3854', '0x33e4:0x3850',
+]);
+
+const KNOWN_SHARED_WIRED_WIRELESS_PID_SPECS = new Set([
+  'ajazz-aj039-v2', 'ajazz-aj039-v3', 'ajazz-aj139-ai-se', 'ajazz-aj139-v2-mc',
+  'ajazz-aj139p-v3-max', 'ajazz-aj139p-v3-mc', 'ajazz-aj159-v2-se', 'ajazz-aj179p-v3-mc',
+  'ajazz-nj07-mc-pro', 'ajazz-nj07-mc', 'ajazz-nj07-v2', 'ajazz-nj07',
+  'ajazz-nj08-mc-pro', 'ajazz-nj08-mc', 'ajazz-nj08-v2', 'ajazz-nj08', 'ajazz-nj08p-se',
+  'atk-a9-pro-max', 'mchose-g3-ultra', 'mchose-k7-ultra', 'mchose-l7-pro',
+  'mchose-g7', 'waizowl-cloud-ultra',
+]);
+
+const VERIFIED_WIRELESS_ONLY_SHARED_RESOLVERS = new Set([
+  'asus-rog-strix-impact-iii-wireless',
+  'gravastar-mercury-x-pro',
+  'steelseries-rival-pro',
+  'steelseries-rival-pro-mini',
+  'steelseries-sensei-pro',
+  'steelseries-sensei-pro-mini',
+]);
+
+// Single-SKU-PID brands where >2 models sharing the exact same wired PID indicates a cloned PID bug
+const SINGLE_SKU_WIRED_PID_BRANDS = new Set([
+  'Razer', 'SteelSeries', 'Keychron', 'Lemokey', 'RAWM',
+  'HITSCAN', 'Waizowl', 'WALLHACK', 'SONY INZONE', 'Endgame Gear',
+]);
+
+const PROTOCOL_RUST_SYMBOLS = {
+  aurora: ['HidDeviceClient', '"aurora"'],
+  compx: ['CompxHidClient', '"compx"'],
+  compx_bk: ['CompxHidClient', '"compx_bk"'],
+  x11: ['X11HidClient', '"x11"'],
+  keychron: ['keychron_protocol', '"keychron"'],
+};
+
+function isPureDriverless(sp) {
+  return PURE_DRIVERLESS_BRANDS.has(sp.brand) || PURE_DRIVERLESS_DEVICE_KINDS.has(sp.deviceKind);
+}
+
+const specFiles = fs.readdirSync(specsDir).filter((f) => f.endsWith('.json')).sort();
+const allSpecs = specFiles.map((f) => ({
+  file: f,
+  sp: JSON.parse(fs.readFileSync(path.join(specsDir, f), 'utf-8')),
+}));
+const presets = JSON.parse(fs.readFileSync(presetsPath, 'utf-8'));
+const mouseSpecsRs = fs.readFileSync(mouseSpecsRsPath, 'utf-8');
+const gwolvesRs = fs.readFileSync(gwolvesRsPath, 'utf-8');
+const commandsRs = fs.readFileSync(commandsRsPath, 'utf-8');
+const collectionRs = fs.readFileSync(collectionRsPath, 'utf-8');
+
+const errors = [];
+const specsByKind = new Map();
+const vidPidProtocols = new Map();
+const vidPidOwners = new Map();
+const wiredPidOwnersByBrand = new Map();
+const compxCidMidOwners = new Map();
+const wirelessOnlySharedCandidates = [];
+const usedFullHidProtocols = new Set();
+const pendingHidByBrand = new Map();
+let fullHidCount = 0;
+let pureDriverlessCount = 0;
+
+// Layer 1 & Layer 2: Catalog, Schema, Anti-Faking
+for (const { file, sp } of allSpecs) {
+  const dk = sp.deviceKind;
+  specsByKind.set(dk, sp);
+
+  const len = sp?.dimensionsMm?.length;
+  const wid = sp?.dimensionsMm?.width;
+  const hgt = sp?.dimensionsMm?.height;
+  if (typeof len !== 'number' || len < 55 || len > 160) {
+    errors.push(`[dimensionsMm] ${file}: missing or out-of-range dimensionsMm.length (${len})`);
+  }
+  if (typeof wid !== 'number' || wid < 35 || wid > 110) {
+    errors.push(`[dimensionsMm] ${file}: missing or out-of-range dimensionsMm.width (${wid})`);
+  }
+  if (typeof hgt !== 'number' || hgt < 20 || hgt > 90) {
+    errors.push(`[dimensionsMm] ${file}: missing or out-of-range dimensionsMm.height (${hgt})`);
+  }
+  if (sp.weightGrams != null && (typeof sp.weightGrams !== 'number' || sp.weightGrams < 15 || sp.weightGrams > 260)) {
+    errors.push(`[weightGrams] ${file}: out-of-range weightGrams (${sp.weightGrams})`);
+  }
+  if (sp.shape != null && !ALLOWED_SHAPES.has(sp.shape)) {
+    errors.push(`[enum-shape] ${file}: disallowed shape "${sp.shape}"`);
+  }
+  if (sp.sizeClass != null && !ALLOWED_SIZE_CLASSES.has(sp.sizeClass)) {
+    errors.push(`[enum-sizeClass] ${file}: disallowed sizeClass "${sp.sizeClass}"`);
+  }
+  if (sp.humpPosition != null && !ALLOWED_HUMP_POSITIONS.has(sp.humpPosition)) {
+    errors.push(`[enum-humpPosition] ${file}: disallowed humpPosition "${sp.humpPosition}"`);
+  }
+  if (typeof sp.sensor === 'string' && /^PAW\d{4}/i.test(sp.sensor.trim())) {
+    errors.push(`[sensor-prefix] ${file}: sensor "${sp.sensor}" is missing "PixArt " prefix`);
+  }
+
+  const vid = sp.vendorId;
+  if (typeof vid !== 'string' || !HEX_16_RE.test(vid) || vid.toLowerCase() === '0x0000') {
+    errors.push(`[hardware-vid] ${file}: vendorId must be a non-zero 4-digit hex (got ${vid})`);
+  }
+
+  if (!ALLOWED_SUPPORT_LEVELS.has(sp.supportLevel)) {
+    errors.push(`[hardware-supportLevel] ${file}: invalid supportLevel "${sp.supportLevel}"`);
+  } else if (sp.supportLevel === 'full_hid') {
+    fullHidCount++;
+    usedFullHidProtocols.add(sp.protocol);
+  } else if (isPureDriverless(sp)) {
+    pureDriverlessCount++;
+  } else {
+    const list = pendingHidByBrand.get(sp.brand) || [];
+    list.push(dk);
+    pendingHidByBrand.set(sp.brand, list);
+    if (STRICT_HID) {
+      errors.push(`[hardware-strict-hid] ${file}: non-driverless model (${sp.brand}) is still supportLevel="detect_only"`);
+    }
+  }
+
+  if (!ALLOWED_PROTOCOLS.has(sp.protocol)) {
+    errors.push(`[hardware-protocol] ${file}: invalid protocol "${sp.protocol}"`);
+  }
+  if (sp.supportLevel === 'full_hid' && sp.protocol === 'driverless') {
+    errors.push(`[hardware-protocol] ${file}: supportLevel "full_hid" cannot use protocol "driverless"`);
+  }
+  if (sp.supportLevel === 'full_hid' && typeof sp.notes === 'string' && ANTI_FAKING_NOTES_RE.test(sp.notes)) {
+    errors.push(`[anti-faking-notes] ${file}: full_hid spec notes contain unverified/speculative wording`);
+  }
+
+  const wiredPids = Array.isArray(sp?.usbPids?.wired) ? sp.usbPids.wired : [];
+  const wirelessPids = Array.isArray(sp?.usbPids?.wireless) ? sp.usbPids.wireless : [];
+  const wiredPidSet = new Set(wiredPids.map((p) => String(p).toLowerCase()));
+  if (!KNOWN_SHARED_WIRED_WIRELESS_PID_SPECS.has(dk)) {
+    for (const p of wirelessPids) {
+      if (wiredPidSet.has(String(p).toLowerCase())) {
+        errors.push(`[anti-faking-pid-overlap] ${file}: PID "${p}" appears in both usbPids.wired and usbPids.wireless`);
+      }
+    }
+  }
+  const hasWiredConnectivity = Array.isArray(sp.connectivity) && sp.connectivity.includes('wired');
+  if ((sp.maxPollingHzWired === 0 || !hasWiredConnectivity) && wiredPids.length > 0) {
+    errors.push(`[anti-faking-wired-pid] ${file}: declares usbPids.wired despite wired connectivity=${hasWiredConnectivity} / maxPollingHzWired=${sp.maxPollingHzWired}`);
+  }
+  if (typeof vid === 'string' && HEX_16_RE.test(vid) && typeof sp.compxCid === 'number' && typeof sp.compxMid === 'number') {
+    const cidMidKey = `${vid.toLowerCase()}:${sp.compxCid}:${sp.compxMid}`;
+    if (!compxCidMidOwners.has(cidMidKey)) compxCidMidOwners.set(cidMidKey, []);
+    compxCidMidOwners.get(cidMidKey).push(dk);
+  }
+  for (const p of [...wiredPids, ...wirelessPids]) {
+    if (typeof p !== 'string' || !HEX_16_RE.test(p) || p.toLowerCase() === '0x0000') {
+      errors.push(`[hardware-pid] ${file}: invalid usbPid "${p}"`);
+    } else if (typeof vid === 'string' && HEX_16_RE.test(vid)) {
+      const pairKey = `${vid.toLowerCase()}:${p.toLowerCase()}`;
+      if (!vidPidProtocols.has(pairKey)) vidPidProtocols.set(pairKey, new Set());
+      vidPidProtocols.get(pairKey).add(sp.protocol);
+      if (!vidPidOwners.has(pairKey)) vidPidOwners.set(pairKey, new Set());
+      vidPidOwners.get(pairKey).add(dk);
+    }
+  }
+  if (sp.supportLevel === 'full_hid' && typeof vid === 'string' && HEX_16_RE.test(vid)) {
+    for (const p of wiredPids) {
+      const bKey = `${sp.brand}|${vid.toLowerCase()}:${String(p).toLowerCase()}`;
+      if (!wiredPidOwnersByBrand.has(bKey)) wiredPidOwnersByBrand.set(bKey, []);
+      wiredPidOwnersByBrand.get(bKey).push(dk);
+    }
+  }
+  if (sp.supportLevel === 'full_hid' && wiredPids.length === 0 && wirelessPids.length > 0 && typeof vid === 'string' && HEX_16_RE.test(vid)) {
+    wirelessOnlySharedCandidates.push({
+      file,
+      dk,
+      pairKeys: wirelessPids.map((p) => `${vid.toLowerCase()}:${String(p).toLowerCase()}`),
+    });
+  }
+  if (sp.protocol !== 'driverless' && wiredPids.length === 0 && wirelessPids.length === 0) {
+    errors.push(`[hardware-pid] ${file}: usbPids.wired and usbPids.wireless are both empty`);
+  }
+
+  const isWiredOnly = !sp.supportsBluetooth && !(Array.isArray(sp.connectivity) && sp.connectivity.includes('wireless24g'));
+  if (isWiredOnly && wirelessPids.length > 0) {
+    errors.push(`[hardware-wired-only] ${file}: wired-only model must not define wireless usbPids`);
+  }
+  if (isWiredOnly && typeof sp.batteryCapacityMah === 'number' && sp.batteryCapacityMah > 0) {
+    errors.push(`[hardware-wired-only] ${file}: wired-only model must have batteryCapacityMah === 0`);
+  }
+  if (!isWiredOnly && sp.batteryCapacityMah != null && sp.batteryCapacityMah !== 0 && (typeof sp.batteryCapacityMah !== 'number' || sp.batteryCapacityMah < 50 || sp.batteryCapacityMah > 3000)) {
+    errors.push(`[battery] ${file}: out-of-range batteryCapacityMah (${sp.batteryCapacityMah})`);
+  }
+  if (sp.supportsBluetooth && (!Array.isArray(sp.bluetoothDeviceNames) || sp.bluetoothDeviceNames.length === 0)) {
+    errors.push(`[hardware-bt] ${file}: supportsBluetooth=true requires non-empty bluetoothDeviceNames`);
+  }
+
+  const imgUrl = sp.imageUrl || `/mouse-images/${dk}.webp`;
+  if (imgUrl.startsWith('/mouse-images/') && !fs.existsSync(path.join(publicDir, imgUrl.slice(1)))) {
+    errors.push(`[missing-image] ${file}: referenced ${imgUrl} does not exist`);
+  }
+}
+
+// Color presets validation
+const collabKeywordsByFamily = new Map();
+const COLLAB_TAGS = ['tyloo', 'edg', 'aimlabs', 'reject', 'fnatic', 'doodle', 'cyber'];
+for (const [dk, entry] of Object.entries(presets)) {
+  if (!specsByKind.has(dk)) errors.push(`[unknown-device] color-presets.json has "${dk}" not in specs/*.json`);
+  if (!entry || typeof entry !== 'object' || !Array.isArray(entry.editions)) {
+    errors.push(`[preset-schema] ${dk}: expected 2-tier { editions: [...] }`);
+    continue;
+  }
+  const seenEditionIds = new Set();
+  const seenLabels = new Set();
+  for (const ed of entry.editions) {
+    if (!ed || typeof ed !== 'object' || !Array.isArray(ed.colors) || ed.colors.length === 0) {
+      errors.push(`[preset-edition] ${dk}: edition "${ed?.id}" must have non-empty colors array`);
+      continue;
+    }
+    if (seenEditionIds.has(ed.id)) errors.push(`[duplicate-edition] ${dk}: duplicate edition id "${ed.id}"`);
+    seenEditionIds.add(ed.id);
+    const expectedVariants = ed.colors.length > 1;
+    if (ed.hasColorVariants !== expectedVariants) {
+      errors.push(`[hasColorVariants] ${dk}/${ed.id}: expected ${expectedVariants}`);
+    }
+    for (const it of ed.colors) {
+      const labelKey = (it.label || '').trim().toLowerCase();
+      if (seenLabels.has(labelKey)) errors.push(`[duplicate-label] ${dk}: duplicate variation "${it.label}"`);
+      seenLabels.add(labelKey);
+      const hasOfficialName = typeof it.officialName === 'string' && it.officialName.trim().length > 0;
+      if (ed.isCollab && !hasOfficialName) errors.push(`[collab-mixing] ${dk}/${ed.id}: missing officialName`);
+      if (!ed.isCollab && hasOfficialName) errors.push(`[standard-mixing] ${dk}/${ed.id}: unexpected officialName`);
+      if (it.imageUrl && it.imageUrl.startsWith('/mouse-images/') && !fs.existsSync(path.join(publicDir, it.imageUrl.slice(1)))) {
+        errors.push(`[missing-preset-image] ${dk}/${it.id}: ${it.imageUrl} does not exist`);
+      }
+      if (hasOfficialName) {
+        const family = dk.replace(/-(v2|4k|crystal)$/, '');
+        const text = `${it.label} ${it.officialName}`.toLowerCase();
+        for (const tag of COLLAB_TAGS) {
+          if (text.includes(tag)) {
+            if (!collabKeywordsByFamily.has(family)) collabKeywordsByFamily.set(family, new Map());
+            const tagMap = collabKeywordsByFamily.get(family);
+            if (!tagMap.has(tag)) tagMap.set(tag, new Set());
+            tagMap.get(tag).add(dk);
+          }
+        }
+      }
+    }
+  }
+}
+for (const [family, tagMap] of collabKeywordsByFamily.entries()) {
+  for (const [tag, dks] of tagMap.entries()) {
+    if (dks.size > 1) errors.push(`[cross-gen-collab] "${tag}" appears across ${Array.from(dks).join(', ')} in "${family}"`);
+  }
+}
+
+// Cross-spec anti-faking gates
+for (const [pairKey, protos] of vidPidProtocols.entries()) {
+  if (protos.size > 1 && !KNOWN_CROSS_PROTOCOL_VID_PIDS.has(pairKey)) {
+    errors.push(`[hardware-vid-pid-collision] Unverified VID:PID collision ${pairKey} across [${Array.from(protos).join(', ')}]`);
+  }
+}
+for (const [cidMidKey, owners] of compxCidMidOwners.entries()) {
+  if (owners.length > 1) {
+    errors.push(`[anti-faking-compx-collision] Duplicate (vendorId, compxCid, compxMid) ${cidMidKey}: ${owners.join(', ')}`);
+  }
+}
+for (const cand of wirelessOnlySharedCandidates) {
+  if (cand.pairKeys.every((k) => (vidPidOwners.get(k)?.size || 0) > 1) && !VERIFIED_WIRELESS_ONLY_SHARED_RESOLVERS.has(cand.dk)) {
+    errors.push(`[anti-faking-wireless-only-shared] ${cand.file}: wireless-only full_hid (${cand.dk}) only lists shared wireless PID(s) [${cand.pairKeys.join(', ')}]`);
+  }
+}
+for (const [bKey, dks] of wiredPidOwnersByBrand.entries()) {
+  const [brand, vidPid] = bKey.split('|');
+  if (SINGLE_SKU_WIRED_PID_BRANDS.has(brand) && dks.length > 2) {
+    errors.push(`[anti-faking-wired-clone] ${brand} has ${dks.length} full_hid models cloning wired PID ${vidPid}: ${dks.join(', ')}`);
+  }
+}
+for (const proto of usedFullHidProtocols) {
+  const syms = PROTOCOL_RUST_SYMBOLS[proto] || [`"${proto}"`];
+  if (!syms.some((s) => commandsRs.includes(s))) {
+    errors.push(`[anti-faking-rust-wiring] Protocol "${proto}" is not wired in src-tauri/src/commands.rs`);
+  }
+  if (!syms.some((s) => collectionRs.includes(s))) {
+    errors.push(`[anti-faking-rust-wiring] Protocol "${proto}" is not wired in src-tauri/src/collection.rs`);
+  }
+}
+
+// Layer 3: Evidence Classification
+function classifyEvidence(sp) {
+  const dk = sp.deviceKind;
+  const primarySource = String(sp.calibrationSource || '').trim() || 'MISSING';
+  const wiredArr = Array.isArray(sp?.usbPids?.wired) ? sp.usbPids.wired : [];
+  const wirelessArr = Array.isArray(sp?.usbPids?.wireless) ? sp.usbPids.wireless : [];
+  const wiredPid = wiredArr.length > 0 ? wiredArr.join(',') : '-';
+  const wirelessPid = wirelessArr.length > 0 ? wirelessArr.join(',') : '-';
+  const vid = String(sp.vendorId || '').toLowerCase();
+  const inRustSpecs = mouseSpecsRs.includes(`"${dk}"`);
+  const hasUniquePid = [...wiredArr, ...wirelessArr].some((p) => (vidPidOwners.get(`${vid}:${String(p).toLowerCase()}`)?.size || 0) === 1);
+
+  let disambiguationKey = 'NONE';
+  if (sp.supportLevel === 'detect_only') disambiguationKey = 'DRIVERLESS';
+  else if (sp.compxCid != null && sp.compxMid != null) disambiguationKey = `CID:${sp.compxCid}/MID:${sp.compxMid}`;
+  else if (gwolvesRs.includes(`"${dk}"`)) disambiguationKey = 'GWOLVES_MID';
+  else if (sp.protocol === 'steelseries' && wirelessArr.some((p) => ['0x1880', '0x1882'].includes(String(p).toLowerCase()))) disambiguationKey = 'UWB_0xC4';
+  else if (sp.protocol === 'logitech_hidpp' && wirelessArr.some((p) => ['0xc53f', '0xc547', '0xc539'].includes(String(p).toLowerCase()))) disambiguationKey = 'HIDPP_0x0005';
+  else if (hasUniquePid) disambiguationKey = 'UNIQUE_PID';
+  else if (Array.isArray(sp.usbProductNameHints) && sp.usbProductNameHints.length > 0) disambiguationKey = `NAME_HINTS(${sp.usbProductNameHints[0]})`;
+
+  const rustReachability = inRustSpecs
+    ? (sp.supportLevel === 'detect_only' ? 'DRIVERLESS' : (disambiguationKey !== 'NONE' ? 'REACHABLE' : 'UNREACHABLE'))
+    : 'UNREACHABLE';
+
+  return { dk, brand: sp.brand, supportLevel: sp.supportLevel, protocol: sp.protocol, primarySource, wiredPid, wirelessPid, disambiguationKey, rustReachability };
+}
+
+const evidenceRows = allSpecs.map(({ sp }) => classifyEvidence(sp));
+
+if (IS_CHECK) {
+  for (const r of evidenceRows) {
+    if (r.rustReachability === 'UNREACHABLE') errors.push(`[audit-hid-evidence] UNREACHABLE: ${r.dk} (${r.brand})`);
+    if (r.primarySource === 'MISSING') errors.push(`[audit-hid-evidence] MISSING_SOURCE: ${r.dk} (${r.brand})`);
+  }
+  const pendingHidTotal = Array.from(pendingHidByBrand.values()).reduce((sum, arr) => sum + arr.length, 0);
+  if (errors.length > 0) {
+    console.error(`\n❌ device-integrity-engine FAILED (${errors.length} issue(s)):`);
+    for (const err of errors.slice(0, 25)) console.error('  -', err);
+    if (errors.length > 25) console.error(`  ... and ${errors.length - 25} more`);
+    process.exit(1);
+  }
+  console.log(
+    `✅ device-integrity-engine OK (${allSpecs.length} specs, ${Object.keys(presets).length} presets | full_hid=${fullHidCount}, pure_driverless=${pureDriverlessCount}, pending_hid=${pendingHidTotal}, 0 UNREACHABLE, 0 MISSING_SOURCE)`
+  );
+  process.exit(0);
+}
+
+let outputRows = evidenceRows;
+if (BRAND_FILTER) {
+  outputRows = outputRows.filter((r) => String(r.brand || '').toLowerCase() === BRAND_FILTER);
+}
+if (IS_DIFF) {
+  let ref = DIFF_REF;
+  if (!ref) {
+    try {
+      ref = execSync('git describe --tags --abbrev=0', { cwd: repoRoot, encoding: 'utf-8' }).trim();
+    } catch {
+      ref = 'HEAD~1';
+    }
+  }
+  const changed = execSync(`git diff --name-only ${ref}`, { cwd: repoRoot, encoding: 'utf-8' })
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.startsWith('specs/') && l.endsWith('.json'))
+    .map((l) => path.basename(l, '.json'));
+  const changedSet = new Set(changed);
+  outputRows = outputRows.filter((r) => changedSet.has(r.dk));
+}
+
+if (IS_SUMMARY) {
+  const byBrand = new Map();
+  let tFull = 0;
+  let tDet = 0;
+  for (const r of outputRows) {
+    if (!byBrand.has(r.brand)) byBrand.set(r.brand, { total: 0, fullHid: 0, detectOnly: 0, protocols: new Set() });
+    const e = byBrand.get(r.brand);
+    e.total++;
+    if (r.supportLevel === 'full_hid') { e.fullHid++; tFull++; } else { e.detectOnly++; tDet++; }
+    e.protocols.add(r.protocol);
+  }
+  console.log('brand | total | full_hid | detect_only | protocols');
+  console.log('--- | ---: | ---: | ---: | ---');
+  for (const [brand, e] of Array.from(byBrand.entries()).sort((a, b) => a[0].localeCompare(b[0]))) {
+    console.log(`${brand} | ${e.total} | ${e.fullHid} | ${e.detectOnly} | ${Array.from(e.protocols).sort().join(', ')}`);
+  }
+  console.log(`TOTAL | ${outputRows.length} | ${tFull} | ${tDet} | ${byBrand.size} brands`);
+} else {
+  console.log('deviceKind | primarySource | wiredPid | wirelessPid | disambiguationKey | rustReachability');
+  console.log('--- | --- | --- | --- | --- | ---');
+  for (const r of outputRows) {
+    console.log(`${r.dk} | ${r.primarySource} | ${r.wiredPid} | ${r.wirelessPid} | ${r.disambiguationKey} | ${r.rustReachability}`);
+  }
+}
