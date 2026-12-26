@@ -353,6 +353,61 @@ impl RoyuanHidClient {
         let req = build_royuan_sleep_payload(secs);
         self.write_feature(&req, false)
     }
+
+    /// Enumerates connected Royuan (`VID 0x3151`) mice/receivers, probing `GET_USB_VERSION` (`0x8F`)
+    /// -> [`resolve_ajazz_royuan_device_id`] and falling back to unique `product_string` matching.
+    pub fn detect_connected_royuan_devices(api: &HidApi) -> Vec<(u16, u16, &'static str, bool)> {
+        let mut out = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        for dev_info in api.device_list() {
+            let vid = dev_info.vendor_id();
+            let pid = dev_info.product_id();
+            if vid != ROYUAN_VID
+                || dev_info.usage_page() != ROYUAN_USAGE_PAGE
+                || dev_info.usage() != ROYUAN_USAGE
+            {
+                continue;
+            }
+            if !seen.insert(pid) {
+                continue;
+            }
+            let mut resolved: Option<(&'static str, bool)> = None;
+            if let Ok(device) = dev_info.open_device(api) {
+                let client = Self {
+                    device,
+                    info: RoyuanDeviceInfo {
+                        vid,
+                        pid,
+                        connection_mode: ConnectionMode::Wireless24G,
+                        device_kind: String::new(),
+                        product_name: dev_info.product_string().unwrap_or("").to_string(),
+                    },
+                };
+                let mut req = [0u8; 64];
+                req[0] = 0x8F;
+                if let Ok(resp) = client.query_feature(&req, true) {
+                    let dev_id = u16::from_le_bytes([resp[1], resp[2]]);
+                    if let Some(kind) = resolve_ajazz_royuan_device_id(dev_id) {
+                        let is_wired = crate::mouse_specs::get_spec_for_device(kind)
+                            .wired_pids_u16()
+                            .contains(&pid);
+                        resolved = Some((kind, is_wired));
+                    }
+                }
+            }
+            if resolved.is_none() {
+                resolved = crate::mouse_specs::find_spec_for_usb_device(
+                    vid,
+                    pid,
+                    dev_info.product_string(),
+                );
+            }
+            if let Some((kind, is_wired)) = resolved {
+                out.push((vid, pid, kind, is_wired));
+            }
+        }
+        out
+    }
 }
 
 /// Disambiguates AJAZZ Royuan / GearHub-V5 shared PIDs (`0x3151:0x4026/0x402D/0x5007/0x5008`)
@@ -364,6 +419,7 @@ pub fn resolve_ajazz_royuan_device_id(device_id: u16) -> Option<&'static str> {
         1851 => Some("ajazz-aj179-pro"),
         1852 | 2360 | 2725 => Some("ajazz-aj179-apex"),
         2070 => Some("ajazz-aj139-v2-max"),
+        1660 => Some("attack-shark-x3-pro"),
         _ => None,
     }
 }
@@ -442,6 +498,8 @@ mod tests {
         assert_eq!(resolve_ajazz_royuan_device_id(1851), Some("ajazz-aj179-pro"));
         assert_eq!(resolve_ajazz_royuan_device_id(1852), Some("ajazz-aj179-apex"));
         assert_eq!(resolve_ajazz_royuan_device_id(2070), Some("ajazz-aj139-v2-max"));
+        assert_eq!(resolve_ajazz_royuan_device_id(1660), Some("attack-shark-x3-pro"));
+        assert_eq!(resolve_ajazz_royuan_device_id(65535), None);
         assert_eq!(
             parse_ajazz_f7_battery(&[0x05, 0x00, 0x00, 0x64, 0x01, 0x01, 0x01, 0x02]),
             Some((false, 100))

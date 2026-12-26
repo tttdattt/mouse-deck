@@ -36,6 +36,12 @@ pub const SCYROX_COMPX_CID: u8 = 62;
 // VGN CompX (cid = 2 for Dragonfly F1 series; cid = 118 / 0x76 for F1 SE / F2 / Y2 / Dragonfly 3 Master)
 pub const VGN_F1_COMPX_CID: u8 = 2;
 pub const VGN_COMPX_CID: u8 = 118;
+// AIM1 CompX (cid = 100 for AIM1 VELA: mid 3=Black, 4=White)
+pub const AIM1_COMPX_CID: u8 = 100;
+// ATK / VXE CompX v2 (cid = 1 on VID 0x373B)
+pub const ATK_V2_COMPX_CID: u8 = 1;
+// GravaStar Mercury CompX (cid = 18 on VID 0x3554, verified from GravaStar_v1.2.1.0_2025.12.09_setup.exe Config.ini + Online0..4.png)
+pub const GRAVASTAR_COMPX_CID: u8 = 18;
 pub const COMPX_AS_WIRED_PIDS: &[u16] = &[0xF5F6, 0xF515, 0xF50E, 0xF516];
 pub const COMPX_AS_WIRELESS_PIDS: &[u16] = &[0xFB43, 0xFB44];
 
@@ -137,45 +143,62 @@ pub fn collect_compx_candidates(preferred: Option<ConnectionMode>) -> Vec<(u16, 
 }
 
 /// Resolves a CompX `(vid, pid, cid, mid, product_name)` to the exact `device_kind` without
-/// misidentifying non-LAMZU CompX mice (e.g. VXE R1, ATK, GravaStar, AIM1) as LAMZU.
-pub fn resolve_compx_device_kind(
+/// misidentifying non-LAMZU CompX mice (e.g. VXE R1, ATK, GravaStar, AIM1), returning `None`
+/// when neither hardware IDs nor `product_name` uniquely identify a model.
+pub fn try_resolve_compx_device_kind(
     vid: u16,
     pid: u16,
     cid_mid: Option<(u8, u8)>,
     product_name: Option<&str>,
-) -> &'static str {
+) -> Option<&'static str> {
     if vid == PWNAGE_VID
         && matches!(pid, PWNAGE_SYMM3_WIRED_PID | PWNAGE_SYMM3_WIRELESS_PID)
     {
-        return "pwnage-ultra-custom-pro-symm-3";
+        return Some("pwnage-ultra-custom-pro-symm-3");
     }
     if vid == crate::protocols::gwolves_protocol::GWOLVES_VID {
         if let Some((_, mid)) = cid_mid {
             if let Some(kind) =
                 crate::protocols::gwolves_protocol::resolve_gwolves_compx_kind(vid, pid, mid)
             {
-                return kind;
+                return Some(kind);
             }
         }
+        return None;
     }
     if let Some((cid, mid)) = cid_mid {
         if let Some(kind) = crate::mouse_specs::find_spec_for_compx_cid_mid(vid, cid, mid) {
-            return kind;
+            return Some(kind);
+        }
+        if vid == COMPX_VID && cid == AIM1_COMPX_CID && matches!(mid, 3 | 4) {
+            return Some("aim1-vela");
         }
         if cid == PWNAGE_COMPX_CID {
             if let Some(kind) = pwnage_device_kind_from_mid(mid) {
-                return kind;
+                return Some(kind);
             }
         }
         if cid == ATTACK_SHARK_COMPX_CID {
-            return attack_shark_device_kind_from_mid(mid);
+            if let Some(kind) = attack_shark_device_kind_from_mid(mid) {
+                return Some(kind);
+            }
         }
         if cid == SCYROX_COMPX_CID {
-            return scyrox_device_kind_from_mid(mid);
+            if let Some(kind) = scyrox_device_kind_from_mid(mid) {
+                return Some(kind);
+            }
+        }
+        if cid == GRAVASTAR_COMPX_CID {
+            if let Some(kind) = gravastar_device_kind_from_mid(mid) {
+                return Some(kind);
+            }
+        }
+        if let Some(kind) = vxe_atk_device_kind_from_cid_mid(vid, pid, cid, mid) {
+            return Some(kind);
         }
         if cid == VGN_F1_COMPX_CID || cid == VGN_COMPX_CID {
             if let Some(kind) = vgn_device_kind_from_cid_mid(cid, mid) {
-                return kind;
+                return Some(kind);
             }
         }
         let is_lamzu_shared_pid = (vid == COMPX_VID
@@ -185,18 +208,151 @@ pub fn resolve_compx_device_kind(
                     | COMPX_1K_DONGLE_PID
                     | COMPX_4K_DONGLE_PID
                     | COMPX_8K_CRYSTAL_PID
-            ))
+            )
+            && cid != PULSAR_COMPX_CID)
             || (vid == BK_VID
                 && matches!(pid, BK_WIRED_PID | BK_DONGLE_PID)
                 && cid != PULSAR_COMPX_CID);
         if is_lamzu_shared_pid {
-            return device_kind_from_mid(vid, mid);
+            if let Some(kind) = device_kind_from_mid(vid, mid) {
+                return Some(kind);
+            }
         }
     }
     if let Some((kind, _)) = crate::mouse_specs::find_spec_for_usb_device(vid, pid, product_name) {
-        return kind;
+        return Some(kind);
     }
-    default_kind_for_vid_pid(vid, pid)
+    None
+}
+
+/// Resolves a CompX `(vid, pid, cid, mid, product_name)` to the exact `device_kind` without
+/// misidentifying non-LAMZU CompX mice (e.g. VXE R1, ATK, GravaStar, AIM1) as LAMZU.
+pub fn resolve_compx_device_kind(
+    vid: u16,
+    pid: u16,
+    cid_mid: Option<(u8, u8)>,
+    product_name: Option<&str>,
+) -> &'static str {
+    try_resolve_compx_device_kind(vid, pid, cid_mid, product_name)
+        .unwrap_or_else(|| default_kind_for_vid_pid(vid, pid))
+}
+
+/// Maps verified ATK / VXE CompX `(vid, pid, cid, mid)` tuples (ATK HUB v3.2.38 `GetMouseCIDMID`)
+/// to exact `device_kind`.
+pub fn vxe_atk_device_kind_from_cid_mid(
+    vid: u16,
+    pid: u16,
+    cid: u8,
+    mid: u8,
+) -> Option<&'static str> {
+    match (vid, cid, mid) {
+        // VID 0x3554 (CompX) ATK & VXE models
+        (COMPX_VID, VGN_F1_COMPX_CID, 1 | 2) if pid == 0xF503 => Some("atk-f1-pro"),
+        (COMPX_VID, VGN_F1_COMPX_CID, 104) => Some("atk-f1-pro"),
+        (COMPX_VID, VGN_F1_COMPX_CID, 3 | 4) if pid == 0xF505 => Some("atk-f1-pro-max"),
+        (COMPX_VID, VGN_F1_COMPX_CID, 105) => Some("atk-f1-pro-max"),
+        (COMPX_VID, VGN_F1_COMPX_CID, 7 | 8) => Some("vxe-r1-pro"),
+        (COMPX_VID, VGN_F1_COMPX_CID, 11 | 12) => Some("vxe-r1"),
+        (COMPX_VID, VGN_F1_COMPX_CID, 27 | 28 | 34) => Some("vxe-r1-pro-max"),
+        (COMPX_VID, VGN_F1_COMPX_CID, 29 | 30) => Some("vxe-r1-se"),
+        (COMPX_VID, VGN_F1_COMPX_CID, 31 | 32 | 116) => Some("vxe-r1-se-plus"),
+
+        // VID 0x373B (ATK) CID 1 (Gen 2 / Air / Mini / V2 / V3 / Zero / Ghost / Duckbill / Phantom)
+        // Specific PID disambiguations before generic CID/MID arms:
+        (ATK_VID, ATK_V2_COMPX_CID, 8) if pid == 0x129E => Some("atk-zero-plus"),
+        (ATK_VID, 8, 1) if pid == 0x129E => Some("atk-zero-plus"),
+        (ATK_VID, ATK_V2_COMPX_CID, 24) if pid == 0x1331 => Some("atk-zero-plus"),
+        (ATK_VID, ATK_V2_COMPX_CID, 17) if pid == 0x1304 => Some("atk-f1-v3-ultimate-plus-frosted"),
+        (ATK_VID, ATK_V2_COMPX_CID, 18) if pid == 0x1308 => Some("atk-f1-v3-ultimate-plus-frosted"),
+        (ATK_VID, ATK_V2_COMPX_CID, 28) if pid == 0x1345 => Some("atk-f1-v3-ultimate-plus-frosted"),
+        (ATK_VID, ATK_V2_COMPX_CID, 63 | 64) if matches!(pid, 0x12A7 | 0x12A8 | 0x12A9) => {
+            Some("atk-f1-v3-ultimate-plus-frosted")
+        }
+        (ATK_VID, ATK_V2_COMPX_CID, 2) => Some("atk-duckbill"),
+        (ATK_VID, ATK_V2_COMPX_CID, 3) => Some("atk-a9-ultimate"),
+        (ATK_VID, ATK_V2_COMPX_CID, 4) => Some("atk-zero-extreme"),
+        (ATK_VID, ATK_V2_COMPX_CID, 5) => Some("atk-y9-ultimate"),
+        (ATK_VID, ATK_V2_COMPX_CID, 6 | 38) => Some("atk-a9-ultra-max-2-0"),
+        (ATK_VID, ATK_V2_COMPX_CID, 7) => Some("atk-f1-v2-extreme"),
+        (ATK_VID, ATK_V2_COMPX_CID, 8) => Some("atk-f1-v2-ultimate"),
+        (ATK_VID, ATK_V2_COMPX_CID, 9) => Some("atk-x1-v2-extreme"),
+        (ATK_VID, ATK_V2_COMPX_CID, 10) => Some("atk-x1-v2-ultimate"),
+        (ATK_VID, ATK_V2_COMPX_CID, 11 | 32 | 87) => Some("atk-x1-v2-ultra-max"),
+        (ATK_VID, ATK_V2_COMPX_CID, 12 | 33) => Some("atk-f1-v2-ultra-max"),
+        (ATK_VID, ATK_V2_COMPX_CID, 16) => Some("atk-u2-v2-ultimate"),
+        (ATK_VID, ATK_V2_COMPX_CID, 17) => Some("atk-u2-v2-mini"),
+        (ATK_VID, ATK_V2_COMPX_CID, 19) => Some("atk-z1-v2-ultimate"),
+        (ATK_VID, ATK_V2_COMPX_CID, 21) => Some("atk-a9-air"),
+        (ATK_VID, ATK_V2_COMPX_CID, 23) => Some("atk-ghost-extreme"),
+        (ATK_VID, ATK_V2_COMPX_CID, 24) => Some("atk-ghost-ultimate"),
+        (ATK_VID, ATK_V2_COMPX_CID, 26) => Some("atk-zero"),
+        (ATK_VID, ATK_V2_COMPX_CID, 27 | 28) => Some("atk-a9-mini"),
+        (ATK_VID, ATK_V2_COMPX_CID, 31 | 52) => Some("atk-a9-mini-plus"),
+        (ATK_VID, ATK_V2_COMPX_CID, 39 | 53) => Some("atk-a9-ultimate-plus"),
+        (ATK_VID, ATK_V2_COMPX_CID, 40 | 54) => Some("atk-a9-air-plus"),
+        (ATK_VID, ATK_V2_COMPX_CID, 42 | 61) => Some("atk-x1-v2-air-plus"),
+        (ATK_VID, ATK_V2_COMPX_CID, 45) => Some("atk-x1-v2-extreme-plus"),
+        (ATK_VID, ATK_V2_COMPX_CID, 46) => Some("atk-x1-v2-ultimate-plus"),
+        (ATK_VID, ATK_V2_COMPX_CID, 47) => Some("atk-zero-extreme-plus"),
+        (ATK_VID, ATK_V2_COMPX_CID, 48) => Some("atk-ghost-extreme-plus"),
+        (ATK_VID, ATK_V2_COMPX_CID, 49) => Some("atk-ghost-ultimate-plus"),
+        (ATK_VID, ATK_V2_COMPX_CID, 50) => Some("atk-u2-v2-ultimate-plus"),
+        (ATK_VID, ATK_V2_COMPX_CID, 51) => Some("atk-u2-v2-mini-plus"),
+        (ATK_VID, ATK_V2_COMPX_CID, 55) => Some("atk-phantom-ultimate"),
+        (ATK_VID, ATK_V2_COMPX_CID, 58) => Some("atk-f1-v3-extreme-plus"),
+        (ATK_VID, ATK_V2_COMPX_CID, 62 | 63 | 64) => Some("atk-f1-v3-ultimate-plus"),
+        (ATK_VID, ATK_V2_COMPX_CID, 67) => Some("atk-z1-v2-ultimate-plus"),
+
+        // VID 0x373B (ATK) CID 2 (Gen 1 A9 / F1 / Fierce X / U2 / X1 / Y9 / Z1 & VXE)
+        (ATK_VID, VGN_F1_COMPX_CID, 8) if matches!(pid, 0x124C | 0x1216) => Some("vxe-r1-n"),
+        (ATK_VID, VGN_F1_COMPX_CID, 28) if matches!(pid, 0x1311 | 0x1216) => Some("vxe-r1-n"),
+        (ATK_VID, VGN_F1_COMPX_CID, 43) if matches!(pid, 0x135C | 0x1216) => Some("vxe-r1-n"),
+        (ATK_VID, VGN_F1_COMPX_CID, 57 | 67) if matches!(pid, 0x1065 | 0x10C7 | 0x1216) => {
+            Some("vxe-r1-n")
+        }
+        (ATK_VID, VGN_F1_COMPX_CID, 36) => Some("atk-f1-pro"),
+        (ATK_VID, VGN_F1_COMPX_CID, 37) => Some("atk-f1-pro-max"),
+        (ATK_VID, VGN_F1_COMPX_CID, 38) => Some("atk-x1-pro"),
+        (ATK_VID, VGN_F1_COMPX_CID, 39) => Some("atk-x1-pro-max"),
+        (ATK_VID, VGN_F1_COMPX_CID, 40) => Some("atk-z1-pro"),
+        (ATK_VID, VGN_F1_COMPX_CID, 41) => Some("atk-z1-pro-max"),
+        (ATK_VID, VGN_F1_COMPX_CID, 42) => Some("atk-f1-ultimate"),
+        (ATK_VID, VGN_F1_COMPX_CID, 43) => Some("atk-x1-ultra"),
+        (ATK_VID, VGN_F1_COMPX_CID, 44) => Some("atk-fierce-x"),
+        (ATK_VID, VGN_F1_COMPX_CID, 46) => Some("atk-x1-ultimate"),
+        (ATK_VID, VGN_F1_COMPX_CID, 47) => Some("vxe-mad-r-major"),
+        (ATK_VID, VGN_F1_COMPX_CID, 49) => Some("vxe-mad-r"),
+        (ATK_VID, VGN_F1_COMPX_CID, 50) => Some("atk-f1-extreme"),
+        (ATK_VID, VGN_F1_COMPX_CID, 53) => Some("atk-z1-ultra"),
+        (ATK_VID, VGN_F1_COMPX_CID, 54 | 133) => Some("vxe-mad-r-plus"),
+        (ATK_VID, VGN_F1_COMPX_CID, 55) => Some("vxe-mad-r-major-plus"),
+        (ATK_VID, VGN_F1_COMPX_CID, 57 | 67 | 127) => Some("vxe-r1"),
+        (ATK_VID, VGN_F1_COMPX_CID, 64) => Some("atk-u2-mini"),
+        (ATK_VID, VGN_F1_COMPX_CID, 65) => Some("atk-u2-ultimate"),
+        (ATK_VID, VGN_F1_COMPX_CID, 66) => Some("atk-u2-ultra"),
+        (ATK_VID, VGN_F1_COMPX_CID, 72) => Some("vxe-v3"),
+        (ATK_VID, VGN_F1_COMPX_CID, 73) => Some("vxe-v3-pro"),
+        (ATK_VID, VGN_F1_COMPX_CID, 76 | 132) => Some("atk-x1-s"),
+        (ATK_VID, VGN_F1_COMPX_CID, 77) => Some("atk-x1-se"),
+        (ATK_VID, VGN_F1_COMPX_CID, 78 | 124) => Some("atk-u2-plus"),
+        (ATK_VID, VGN_F1_COMPX_CID, 83) => Some("atk-a9-plus"),
+        (ATK_VID, VGN_F1_COMPX_CID, 84 | 99) => Some("atk-a9"),
+        (ATK_VID, VGN_F1_COMPX_CID, 85) => Some("atk-a9-pro-max"),
+        (ATK_VID, VGN_F1_COMPX_CID, 87) => Some("atk-a9-ultra"),
+        (ATK_VID, VGN_F1_COMPX_CID, 88) => Some("atk-a9-se"),
+        (ATK_VID, VGN_F1_COMPX_CID, 100 | 128) => Some("atk-u2-pro-max"),
+        (ATK_VID, VGN_F1_COMPX_CID, 108) => Some("atk-y9-pro-max"),
+        (ATK_VID, VGN_F1_COMPX_CID, 115) => Some("atk-a9-nb-ultra"),
+        (ATK_VID, VGN_F1_COMPX_CID, 117) => Some("vxe-r1-s"),
+        (ATK_VID, VGN_F1_COMPX_CID, 121) => Some("vxe-x3"),
+        (ATK_VID, VGN_F1_COMPX_CID, 122) => Some("vxe-x3-pro"),
+        (ATK_VID, VGN_F1_COMPX_CID, 123) => Some("vxe-x3-turbo"),
+        (ATK_VID, VGN_F1_COMPX_CID, 125) => Some("vxe-r1-pro"),
+        (ATK_VID, VGN_F1_COMPX_CID, 126) => Some("vxe-r1-pro-max"),
+        (ATK_VID, VGN_F1_COMPX_CID, 134) => Some("atk-a9-ultimate-plus-mag"),
+        (ATK_VID, VGN_F1_COMPX_CID, 136) => Some("vxe-r1-se-plus"),
+        _ => None,
+    }
 }
 
 /// Maps Pwnage Ultra Custom Wireless PAW3370 CompX/BK (`cid == 7`, VID `0x25A7`) `mid` to exact `device_kind`.
@@ -211,33 +367,46 @@ pub fn pwnage_device_kind_from_mid(mid: u8) -> Option<&'static str> {
 }
 
 /// Maps Attack Shark ControlHub CompX (`cid == 124`) `mid` to `device_kind`.
-pub fn attack_shark_device_kind_from_mid(mid: u8) -> &'static str {
+pub fn attack_shark_device_kind_from_mid(mid: u8) -> Option<&'static str> {
     match mid {
-        1 => "attack-shark-r2",
-        2 => "attack-shark-r3",
-        3 => "attack-shark-r5-ultra",
-        4 => "attack-shark-r6",
-        5 => "attack-shark-v8",
-        10 => "attack-shark-r11-ultra",
-        12 => "attack-shark-v5",
-        13 => "attack-shark-x11-ultra",
-        14 => "attack-shark-rs3-ultra",
-        15 => "attack-shark-x8-ultra",
-        16 | 17 => "attack-shark-rs6-ultra",
-        18 => "attack-shark-x8-ultimate",
-        19 => "attack-shark-v2-air",
-        20 => "attack-shark-f1-air",
-        23 => "attack-shark-mega-b2",
-        24 => "attack-shark-r5-turbo",
-        _ => "attack-shark-r5-ultra",
+        1 => Some("attack-shark-r2"),
+        2 => Some("attack-shark-r3"),
+        3 => Some("attack-shark-r5-ultra"),
+        4 => Some("attack-shark-r6"),
+        5 => Some("attack-shark-v8"),
+        10 => Some("attack-shark-r11-ultra"),
+        12 => Some("attack-shark-v5"),
+        13 => Some("attack-shark-x11-ultra"),
+        14 => Some("attack-shark-rs3-ultra"),
+        15 => Some("attack-shark-x8-ultra"),
+        16 | 17 => Some("attack-shark-rs6-ultra"),
+        18 => Some("attack-shark-x8-ultimate"),
+        19 => Some("attack-shark-v2-air"),
+        20 => Some("attack-shark-f1-air"),
+        23 => Some("attack-shark-mega-b2"),
+        24 => Some("attack-shark-r5-turbo"),
+        _ => None,
     }
 }
 
 /// Maps Scyrox Gen 1 S-Center CompX (`cid == 62`) `mid` to `device_kind`.
-pub fn scyrox_device_kind_from_mid(mid: u8) -> &'static str {
+pub fn scyrox_device_kind_from_mid(mid: u8) -> Option<&'static str> {
     match mid {
-        2 | 12 | 13 => "scyrox-v6",
-        1 | 10 | 11 | _ => "scyrox-v8",
+        2 | 12 | 13 => Some("scyrox-v6"),
+        1 | 10 | 11 => Some("scyrox-v8"),
+        _ => None,
+    }
+}
+
+/// Maps GravaStar Mercury CompX (`cid == 18`, VID `0x3554`) `mid` to exact `device_kind`.
+pub fn gravastar_device_kind_from_mid(mid: u8) -> Option<&'static str> {
+    match mid {
+        1 => Some("gravastar-mercury-m2"),
+        2 => Some("gravastar-mercury-m1-pro"),
+        3 => Some("gravastar-mercury-x-pro"),
+        4 => Some("gravastar-mercury-x"),
+        5 => Some("gravastar-mercury-x-air"),
+        _ => None,
     }
 }
 
@@ -274,23 +443,24 @@ pub fn vgn_device_kind_from_cid_mid(cid: u8, mid: u8) -> Option<&'static str> {
 }
 
 /// Maps official `Config.ini` / `Cfg.ini` Model ID (`MID`) to `device_kind`.
-pub fn device_kind_from_mid(vid: u16, mid: u8) -> &'static str {
+pub fn device_kind_from_mid(vid: u16, mid: u8) -> Option<&'static str> {
     if vid == BK_VID {
         return match mid {
-            2 => "lamzu-atlantis-mini-bk",
-            _ => "lamzu-atlantis-og-bk",
+            1 => Some("lamzu-atlantis-og-bk"),
+            2 => Some("lamzu-atlantis-mini-bk"),
+            _ => None,
         };
     }
     match mid {
-        1 | 9 => "lamzu-atlantis-og-v2-pro",
-        2 => "lamzu-atlantis-mini-pro",
-        3 => "lamzu-thorn-4k",
-        4 => "lamzu-maya-4k",
-        5 => "lamzu-paro-crystal",
-        6 => "lamzu-atlantis-mini-champion",
-        7 => "lamzu-maya-crystal",
-        8 => "lamzu-maya-x",
-        _ => "lamzu-atlantis-og-v2-pro",
+        1 | 9 => Some("lamzu-atlantis-og-v2-pro"),
+        2 => Some("lamzu-atlantis-mini-pro"),
+        3 => Some("lamzu-thorn-4k"),
+        4 => Some("lamzu-maya-4k"),
+        5 => Some("lamzu-paro-crystal"),
+        6 => Some("lamzu-atlantis-mini-champion"),
+        7 => Some("lamzu-maya-crystal"),
+        8 => Some("lamzu-maya-x"),
+        _ => None,
     }
 }
 
@@ -626,32 +796,75 @@ pub fn decode_compx_button(rec: &[u8]) -> Option<ButtonAssignment> {
 }
 
 impl CompxHidClient {
-    /// Enumerates ALL physically connected CompX (`0x3554` / `0x373B`) and BK (`0x25A7`) devices
-    /// driven by `MouseSpec.usb_pids` and `MouseSpec.protocol`.
+    /// Enumerates ALL physically connected CompX (`0x3554` / `0x373B` / `0x391D` / `0x33E4`)
+    /// and BK (`0x25A7`) devices, querying `CID`/`MID` (`0x10`) on cold enumeration to disambiguate
+    /// shared receivers and dongles.
     pub fn enumerate_connected_compx_devices() -> Vec<crate::hid_protocol::ConnectedDevicePresence> {
         let Ok(api) = HidApi::new() else {
             return Vec::new();
         };
+        let candidates = collect_compx_candidates(None);
         let mut by_kind: HashMap<&'static str, crate::hid_protocol::ConnectedDevicePresence> =
             HashMap::new();
+        let mut probed_cid_mid: HashMap<(u16, u16), Option<(u8, u8)>> = HashMap::new();
         let cached = last_compx_kind_lock().lock().ok().and_then(|g| *g);
 
         for d in api.device_list() {
             let vid = d.vendor_id();
             let pid = d.product_id();
             let pname = d.product_string();
-            let Some((spec_kind, is_wired)) =
-                crate::mouse_specs::find_spec_for_usb_device(vid, pid, pname)
-            else {
-                continue;
-            };
-            let spec = crate::mouse_specs::get_spec_for_device(spec_kind);
-            if !matches!(spec.protocol.as_str(), "compx" | "compx_bk") {
+            let candidate_wired = candidates
+                .iter()
+                .find(|&&(cv, cp, _)| cv == vid && cp == pid)
+                .map(|&(_, _, w)| w);
+            let spec_match = crate::mouse_specs::find_spec_for_usb_device(vid, pid, pname)
+                .filter(|(k, _)| is_compx_or_bk_device_kind(k));
+            let is_known_compx_vid = matches!(vid, COMPX_VID | ATK_VID | VGN_VID | BK_VID);
+            if candidate_wired.is_none() && spec_match.is_none() && !is_known_compx_vid {
                 continue;
             }
+            let is_wired = spec_match
+                .map(|(_, w)| w)
+                .or(candidate_wired)
+                .unwrap_or(false);
+
+            if !probed_cid_mid.contains_key(&(vid, pid))
+                && (d.usage_page() >= 0xFF00
+                    || d.interface_number() == 1
+                    || d.interface_number() == 2)
+            {
+                let probed = d.open_device(&api).ok().and_then(|device| {
+                    let client = Self {
+                        device,
+                        info: CompxDeviceInfo {
+                            vid,
+                            pid,
+                            connection_mode: if is_wired {
+                                ConnectionMode::Wired
+                            } else {
+                                ConnectionMode::Wireless24G
+                            },
+                            device_kind: String::new(),
+                            product_name: pname.unwrap_or("").to_string(),
+                        },
+                    };
+                    client.query_cid_and_mid()
+                });
+                probed_cid_mid.insert((vid, pid), probed);
+            }
+            let cid_mid = probed_cid_mid.get(&(vid, pid)).copied().flatten();
+
             let resolved_kind = cached
                 .and_then(|(cv, cp, k)| if cv == vid && cp == pid { Some(k) } else { None })
-                .unwrap_or(spec_kind);
+                .or_else(|| try_resolve_compx_device_kind(vid, pid, cid_mid, pname));
+            let Some(resolved_kind) = resolved_kind else {
+                continue;
+            };
+            if cid_mid.is_some() {
+                if let Ok(mut g) = last_compx_kind_lock().lock() {
+                    *g = Some((vid, pid, resolved_kind));
+                }
+            }
             let entry = by_kind.entry(resolved_kind).or_insert(
                 crate::hid_protocol::ConnectedDevicePresence {
                     device_kind: resolved_kind,
@@ -1051,15 +1264,19 @@ mod tests {
 
     #[test]
     fn compx_mid_table_maps_all_nordic_crystal_and_bk_models() {
-        assert_eq!(device_kind_from_mid(COMPX_VID, 1), "lamzu-atlantis-og-v2-pro");
-        assert_eq!(device_kind_from_mid(COMPX_VID, 2), "lamzu-atlantis-mini-pro");
-        assert_eq!(device_kind_from_mid(COMPX_VID, 3), "lamzu-thorn-4k");
-        assert_eq!(device_kind_from_mid(COMPX_VID, 4), "lamzu-maya-4k");
-        assert_eq!(device_kind_from_mid(COMPX_VID, 5), "lamzu-paro-crystal");
-        assert_eq!(device_kind_from_mid(COMPX_VID, 6), "lamzu-atlantis-mini-champion");
-        assert_eq!(device_kind_from_mid(COMPX_VID, 7), "lamzu-maya-crystal");
-        assert_eq!(device_kind_from_mid(BK_VID, 1), "lamzu-atlantis-og-bk");
-        assert_eq!(device_kind_from_mid(BK_VID, 2), "lamzu-atlantis-mini-bk");
+        assert_eq!(device_kind_from_mid(COMPX_VID, 1), Some("lamzu-atlantis-og-v2-pro"));
+        assert_eq!(device_kind_from_mid(COMPX_VID, 2), Some("lamzu-atlantis-mini-pro"));
+        assert_eq!(device_kind_from_mid(COMPX_VID, 3), Some("lamzu-thorn-4k"));
+        assert_eq!(device_kind_from_mid(COMPX_VID, 4), Some("lamzu-maya-4k"));
+        assert_eq!(device_kind_from_mid(COMPX_VID, 5), Some("lamzu-paro-crystal"));
+        assert_eq!(device_kind_from_mid(COMPX_VID, 6), Some("lamzu-atlantis-mini-champion"));
+        assert_eq!(device_kind_from_mid(COMPX_VID, 7), Some("lamzu-maya-crystal"));
+        assert_eq!(device_kind_from_mid(COMPX_VID, 99), None);
+        assert_eq!(device_kind_from_mid(BK_VID, 1), Some("lamzu-atlantis-og-bk"));
+        assert_eq!(device_kind_from_mid(BK_VID, 2), Some("lamzu-atlantis-mini-bk"));
+        assert_eq!(device_kind_from_mid(BK_VID, 99), None);
+        assert_eq!(attack_shark_device_kind_from_mid(255), None);
+        assert_eq!(scyrox_device_kind_from_mid(255), None);
     }
 
     #[test]
@@ -1172,6 +1389,31 @@ mod tests {
             resolve_compx_device_kind(COMPX_VID, 0xF5F6, Some((ATTACK_SHARK_COMPX_CID, 3)), None),
             "attack-shark-r5-ultra"
         );
+        // GravaStar Mercury CID=18 MID=1..5 (verified from official GravaStar_v1.2.1.0_2025.12.09_setup.exe)
+        assert_eq!(
+            try_resolve_compx_device_kind(COMPX_VID, 0xF576, Some((GRAVASTAR_COMPX_CID, 1)), None),
+            Some("gravastar-mercury-m2")
+        );
+        assert_eq!(
+            try_resolve_compx_device_kind(COMPX_VID, 0xF54B, Some((GRAVASTAR_COMPX_CID, 2)), None),
+            Some("gravastar-mercury-m1-pro")
+        );
+        assert_eq!(
+            try_resolve_compx_device_kind(COMPX_VID, 0xF54B, Some((GRAVASTAR_COMPX_CID, 3)), None),
+            Some("gravastar-mercury-x-pro")
+        );
+        assert_eq!(
+            try_resolve_compx_device_kind(COMPX_VID, 0xF576, Some((GRAVASTAR_COMPX_CID, 4)), None),
+            Some("gravastar-mercury-x")
+        );
+        assert_eq!(
+            try_resolve_compx_device_kind(COMPX_VID, 0xF54B, Some((GRAVASTAR_COMPX_CID, 5)), None),
+            Some("gravastar-mercury-x-air")
+        );
+        assert_eq!(
+            try_resolve_compx_device_kind(COMPX_VID, 0xF54B, Some((GRAVASTAR_COMPX_CID, 99)), None),
+            None
+        );
     }
 
     #[test]
@@ -1237,5 +1479,82 @@ mod tests {
                 "0x25A7:0x{gwolves_pid:04X} must not hijack to lamzu-atlantis-mini-bk"
             );
         }
+    }
+
+    #[test]
+    fn atk_vxe_aim1_and_unknown_cid_mid_resolve_cleanly() {
+        assert_eq!(
+            vxe_atk_device_kind_from_cid_mid(ATK_VID, 0x1116, 2, 84),
+            Some("atk-a9")
+        );
+        assert_eq!(
+            vxe_atk_device_kind_from_cid_mid(ATK_VID, 0x11B6, 1, 3),
+            Some("atk-a9-ultimate")
+        );
+        assert_eq!(
+            vxe_atk_device_kind_from_cid_mid(COMPX_VID, 0xF58F, 2, 11),
+            Some("vxe-r1")
+        );
+        assert_eq!(
+            vxe_atk_device_kind_from_cid_mid(ATK_VID, 0x103F, 2, 49),
+            Some("vxe-mad-r")
+        );
+        // Newly wired ATK HUB v3.2.38 models
+        assert_eq!(
+            vxe_atk_device_kind_from_cid_mid(ATK_VID, 0x129E, 1, 8),
+            Some("atk-zero-plus")
+        );
+        assert_eq!(
+            vxe_atk_device_kind_from_cid_mid(ATK_VID, 0x129E, 8, 1),
+            Some("atk-zero-plus")
+        );
+        assert_eq!(
+            vxe_atk_device_kind_from_cid_mid(ATK_VID, 0x1331, 1, 24),
+            Some("atk-zero-plus")
+        );
+        assert_eq!(
+            vxe_atk_device_kind_from_cid_mid(ATK_VID, 0x1340, 2, 134),
+            Some("atk-a9-ultimate-plus-mag")
+        );
+        assert_eq!(
+            vxe_atk_device_kind_from_cid_mid(ATK_VID, 0x1304, 1, 17),
+            Some("atk-f1-v3-ultimate-plus-frosted")
+        );
+        assert_eq!(
+            vxe_atk_device_kind_from_cid_mid(ATK_VID, 0x12A8, 1, 63),
+            Some("atk-f1-v3-ultimate-plus-frosted")
+        );
+        assert_eq!(
+            vxe_atk_device_kind_from_cid_mid(ATK_VID, 0x124C, 2, 8),
+            Some("vxe-r1-n")
+        );
+        assert_eq!(
+            vxe_atk_device_kind_from_cid_mid(ATK_VID, 0x1216, 2, 57),
+            Some("vxe-r1-n")
+        );
+        assert_eq!(
+            vxe_atk_device_kind_from_cid_mid(ATK_VID, 0x9999, 99, 255),
+            None
+        );
+
+        // AIM1 VELA (cid=100, mid=3|4)
+        assert_eq!(
+            try_resolve_compx_device_kind(COMPX_VID, 0xF517, Some((100, 3)), None),
+            Some("aim1-vela")
+        );
+        assert_eq!(
+            try_resolve_compx_device_kind(COMPX_VID, 0xF517, Some((100, 4)), None),
+            Some("aim1-vela")
+        );
+        // Unknown G-Wolves MID must return None (never guess)
+        assert_eq!(
+            try_resolve_compx_device_kind(0x33E4, 0x3854, Some((0, 255)), None),
+            None
+        );
+        // Unknown ATK VID/PID without product_name must return None
+        assert_eq!(
+            try_resolve_compx_device_kind(ATK_VID, 0x9999, None, None),
+            None
+        );
     }
 }

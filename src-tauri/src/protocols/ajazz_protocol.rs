@@ -362,16 +362,16 @@ impl AjazzHidClient {
                         let n = dev.read_timeout(&mut resp, 120).ok()?;
                         parse_driver_x_dev_id_response(&resp[..n])
                     });
-                    let kind = probed
-                        .or_else(|| {
-                            crate::mouse_specs::find_spec_for_usb_device(
-                                AJAZZ_DRIVER_X_VID,
-                                pid,
-                                Some(prod),
-                            )
-                            .map(|(k, _)| k)
-                        })
-                        .unwrap_or("ajazz-aj159");
+                    let Some(kind) = probed.or_else(|| {
+                        crate::mouse_specs::find_spec_for_usb_device(
+                            AJAZZ_DRIVER_X_VID,
+                            pid,
+                            Some(prod),
+                        )
+                        .map(|(k, _)| k)
+                    }) else {
+                        continue;
+                    };
                     (kind, mode)
                 }
                 AjazzDialect::Yjx2012 => {
@@ -396,16 +396,16 @@ impl AjazzHidClient {
                     } else {
                         vid
                     };
-                    let kind = probed
-                        .or_else(|| {
-                            crate::mouse_specs::find_spec_for_usb_device(
-                                lookup_vid,
-                                pid,
-                                Some(prod),
-                            )
-                            .map(|(k, _)| k)
-                        })
-                        .unwrap_or("ajazz-aj139-v2-mc");
+                    let Some(kind) = probed.or_else(|| {
+                        crate::mouse_specs::find_spec_for_usb_device(
+                            lookup_vid,
+                            pid,
+                            Some(prod),
+                        )
+                        .map(|(k, _)| k)
+                    }) else {
+                        continue;
+                    };
                     (kind, mode)
                 }
                 AjazzDialect::NearLinkW1 | AjazzDialect::Aj200Ai => {

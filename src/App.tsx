@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  AmbiguousDonglePrompt,
   CollectionSnapshot,
   DeviceSettings,
+  DongleCorrectionPayload,
   MacroSlot,
   MouseHubState,
   MouseSpec,
@@ -10,6 +12,8 @@ import {
   ProfileConfig,
   ProfileId,
   SaveStatus,
+  SharedDongleCandidate,
+  SupportedDeviceCatalogItem,
   TabId,
 } from './types/mouse';
 import {
@@ -43,6 +47,7 @@ import {
   hasSelectedInitialLanguage,
 } from './components/LanguageWelcomeModal';
 import { UserGuideModal } from './components/UserGuideModal';
+import { DongleCandidateModal } from './components/DongleCandidateModal';
 import { ConnectionGate } from './components/ConnectionGate';
 import { WebLandingPage } from './components/WebLandingPage';
 import { WebDevicesPage } from './components/WebDevicesPage';
@@ -305,7 +310,62 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
   return { route: 'landing', lang: null, canonicalNeeded: true };
 }
 
-export default function App() {
+export interface AppProps {
+  onDongleCandidateSelected?: (payload: DongleCorrectionPayload) => void | Promise<void>;
+  onDongleCorrectionSubmitted?: (payload: DongleCorrectionPayload) => void | Promise<void>;
+}
+
+interface DongleModalState {
+  open: boolean;
+  mode: 'select' | 'correct';
+  vid?: number;
+  pid?: number;
+  dongleKey?: string | null;
+  identificationSource?: MouseTelemetry['identificationSource'];
+  candidates: SharedDongleCandidate[];
+}
+
+function buildAmbiguousDongleSignature(prompt: {
+  vid?: number;
+  pid?: number;
+  dongleKey?: string | null;
+  candidates: SharedDongleCandidate[];
+}): string {
+  const kinds = prompt.candidates
+    .map((c) => c.deviceKind)
+    .sort()
+    .join(',');
+  return `${prompt.dongleKey ?? ''}:${prompt.vid ?? ''}:${prompt.pid ?? ''}:${kinds}`;
+}
+
+function enrichDongleCandidates(
+  candidates: SharedDongleCandidate[],
+  catalog?: SupportedDeviceCatalogItem[] | null
+): SharedDongleCandidate[] {
+  const byKind = new Map<string, SupportedDeviceCatalogItem>();
+  if (Array.isArray(catalog)) {
+    for (const item of catalog) {
+      byKind.set(item.deviceKind, item);
+    }
+  }
+  const seen = new Set<string>();
+  const result: SharedDongleCandidate[] = [];
+  for (const cand of candidates) {
+    if (!cand?.deviceKind || seen.has(cand.deviceKind)) continue;
+    seen.add(cand.deviceKind);
+    const catalogMatch = byKind.get(cand.deviceKind);
+    result.push({
+      deviceKind: cand.deviceKind,
+      displayName: cand.displayName || catalogMatch?.displayName || cand.deviceKind,
+      brand: cand.brand ?? catalogMatch?.brand ?? null,
+      imageUrl: cand.imageUrl ?? catalogMatch?.imageUrl ?? null,
+    });
+  }
+  return result;
+}
+
+export default function App(props: AppProps = {}) {
+  const { onDongleCandidateSelected, onDongleCorrectionSubmitted } = props;
   const { lang, setLang, t } = useI18n();
   const isTauri = isTauriRuntime();
   const { onlineCount, offlineCount } = usePresenceCounts();
@@ -349,6 +409,18 @@ export default function App() {
   const [appCompareReturnTo, setAppCompareReturnTo] = useState<'collection' | 'devices' | 'finder'>('devices');
   const [webCompareInitialIds, setWebCompareInitialIds] = useState<string[] | undefined>(undefined);
   const [showAppContactScreen, setShowAppContactScreen] = useState<boolean>(false);
+  const [pendingDonglePrompt, setPendingDonglePrompt] = useState<AmbiguousDonglePrompt | null>(null);
+  const [dongleModal, setDongleModal] = useState<DongleModalState>({
+    open: false,
+    mode: 'select',
+    candidates: [],
+  });
+  const [isSubmittingDongleChoice, setIsSubmittingDongleChoice] = useState<boolean>(false);
+  const dismissedAmbiguousKeyRef = useRef<string | null>(null);
+  const dongleSelectCallbackRef = useRef(onDongleCandidateSelected);
+  dongleSelectCallbackRef.current = onDongleCandidateSelected;
+  const dongleCorrectionCallbackRef = useRef(onDongleCorrectionSubmitted);
+  dongleCorrectionCallbackRef.current = onDongleCorrectionSubmitted;
 
   const [showLanguageWelcomeModal, setShowLanguageWelcomeModal] = useState<boolean>(
     () => isTauri && !hasSelectedInitialLanguage()
@@ -1028,6 +1100,36 @@ export default function App() {
           }
           setShowUpdateConfirmModal(true);
         }),
+        listenTauriEvent<AmbiguousDonglePrompt>('dongle-candidates-required', (prompt) => {
+          if (cancelled || !mountedRef.current) return;
+          if (!prompt || !Array.isArray(prompt.candidates) || prompt.candidates.length === 0) return;
+          dismissedAmbiguousKeyRef.current = null;
+          setPendingDonglePrompt(prompt);
+          setDongleModal({
+            open: true,
+            mode: 'select',
+            vid: prompt.vid,
+            pid: prompt.pid,
+            dongleKey: prompt.dongleKey,
+            identificationSource: 'ambiguous',
+            candidates: prompt.candidates,
+          });
+        }),
+        listenTauriEvent<AmbiguousDonglePrompt>('ambiguous-dongle-detected', (prompt) => {
+          if (cancelled || !mountedRef.current) return;
+          if (!prompt || !Array.isArray(prompt.candidates) || prompt.candidates.length === 0) return;
+          dismissedAmbiguousKeyRef.current = null;
+          setPendingDonglePrompt(prompt);
+          setDongleModal({
+            open: true,
+            mode: 'select',
+            vid: prompt.vid,
+            pid: prompt.pid,
+            dongleKey: prompt.dongleKey,
+            identificationSource: 'ambiguous',
+            candidates: prompt.candidates,
+          });
+        }),
       ]);
 
       for (const result of results) {
@@ -1058,6 +1160,32 @@ export default function App() {
         if (!cancelled && mountedRef.current) {
           setCollectionLoaded(true);
         }
+      }
+
+      if (cancelled) return;
+      try {
+        const pendingPrompt = await mouseApi.getPendingDongleCandidates();
+        if (
+          !cancelled &&
+          mountedRef.current &&
+          pendingPrompt &&
+          Array.isArray(pendingPrompt.candidates) &&
+          pendingPrompt.candidates.length > 0
+        ) {
+          dismissedAmbiguousKeyRef.current = null;
+          setPendingDonglePrompt(pendingPrompt);
+          setDongleModal({
+            open: true,
+            mode: 'select',
+            vid: pendingPrompt.vid,
+            pid: pendingPrompt.pid,
+            dongleKey: pendingPrompt.dongleKey,
+            identificationSource: 'ambiguous',
+            candidates: pendingPrompt.candidates,
+          });
+        }
+      } catch {
+        // Optional backend command; ignore if unavailable
       }
 
       if (cancelled) return;
@@ -1887,8 +2015,7 @@ export default function App() {
 
   useEffect(() => {
     if (
-      (showConnectionGate ||
-        isWebLanding ||
+      (isWebLanding ||
         isWebDevices ||
         isWebFinder ||
         isWebCompare ||
@@ -1902,7 +2029,6 @@ export default function App() {
       setShowAppContactScreen(false);
     }
   }, [
-    showConnectionGate,
     isWebLanding,
     isWebDevices,
     isWebFinder,
@@ -1914,6 +2040,221 @@ export default function App() {
     isWebPrivacy,
     showAppContactScreen,
   ]);
+
+  // Auto-open candidate picker when telemetry reports an unresolved shared dongle
+  useEffect(() => {
+    const tel = hubState.telemetry;
+    const telCandidates = tel.sharedDongleCandidates;
+    if (
+      tel.identificationSource === 'ambiguous' &&
+      Array.isArray(telCandidates) &&
+      telCandidates.length > 0
+    ) {
+      const prompt: AmbiguousDonglePrompt = {
+        vid: tel.vid ?? 0,
+        pid: tel.pid ?? 0,
+        dongleKey: tel.sharedDongleKey,
+        candidates: telCandidates,
+      };
+      const sig = buildAmbiguousDongleSignature(prompt);
+      if (dismissedAmbiguousKeyRef.current !== sig) {
+        setPendingDonglePrompt(prompt);
+        setDongleModal({
+          open: true,
+          mode: 'select',
+          vid: tel.vid,
+          pid: tel.pid,
+          dongleKey: tel.sharedDongleKey,
+          identificationSource: 'ambiguous',
+          candidates: telCandidates,
+        });
+      }
+    } else if (tel.identificationSource !== 'ambiguous') {
+      dismissedAmbiguousKeyRef.current = null;
+    }
+  }, [
+    hubState.telemetry.identificationSource,
+    hubState.telemetry.sharedDongleCandidates,
+    hubState.telemetry.sharedDongleKey,
+    hubState.telemetry.vid,
+    hubState.telemetry.pid,
+  ]);
+
+  const showWrongMouseLink = Boolean(
+    !isCompletelyDisconnected &&
+      (hubState.telemetry.sharedDongle ||
+        hubState.telemetry.identificationSource === 'shared_dongle_server' ||
+        hubState.telemetry.identificationSource === 'shared_dongle_local' ||
+        hubState.telemetry.identificationSource === 'shared_dongle_user' ||
+        (Array.isArray(hubState.telemetry.sharedDongleCandidates) &&
+          hubState.telemetry.sharedDongleCandidates.length > 1) ||
+        Boolean(pendingDonglePrompt && pendingDonglePrompt.candidates.length > 1))
+  );
+
+  const enrichedDongleModalCandidates = useMemo(
+    () => enrichDongleCandidates(dongleModal.candidates, collectionSnapshot?.catalog),
+    [dongleModal.candidates, collectionSnapshot?.catalog]
+  );
+
+  const handleCloseDongleModal = useCallback(() => {
+    if (dongleModal.mode === 'select' && dongleModal.candidates.length > 0) {
+      dismissedAmbiguousKeyRef.current = buildAmbiguousDongleSignature({
+        vid: dongleModal.vid,
+        pid: dongleModal.pid,
+        dongleKey: dongleModal.dongleKey,
+        candidates: dongleModal.candidates,
+      });
+    }
+    setDongleModal((prev) => ({ ...prev, open: false }));
+  }, [dongleModal]);
+
+  const handleOpenWrongMouseModal = useCallback(async () => {
+    const tel = hubState.telemetry;
+    let rawCandidates: SharedDongleCandidate[] =
+      Array.isArray(tel.sharedDongleCandidates) && tel.sharedDongleCandidates.length > 0
+        ? tel.sharedDongleCandidates
+        : pendingDonglePrompt && pendingDonglePrompt.candidates.length > 0
+          ? pendingDonglePrompt.candidates
+          : [];
+
+    if (rawCandidates.length === 0) {
+      try {
+        rawCandidates = await mouseApi.getSharedDongleCandidates(
+          tel.vid,
+          tel.pid,
+          tel.sharedDongleKey
+        );
+      } catch {
+        rawCandidates = [];
+      }
+    }
+
+    if (!mountedRef.current) return;
+    setDongleModal({
+      open: true,
+      mode: 'correct',
+      vid: tel.vid ?? pendingDonglePrompt?.vid,
+      pid: tel.pid ?? pendingDonglePrompt?.pid,
+      dongleKey: tel.sharedDongleKey ?? pendingDonglePrompt?.dongleKey,
+      identificationSource: tel.identificationSource ?? 'shared_dongle_server',
+      candidates: rawCandidates,
+    });
+  }, [hubState.telemetry, pendingDonglePrompt]);
+
+  const handleConfirmDongleCandidate = useCallback(
+    async (candidate: SharedDongleCandidate) => {
+      if (isSubmittingDongleChoice) return;
+      const isCorrection = dongleModal.mode === 'correct';
+      const payload: DongleCorrectionPayload = {
+        vid: dongleModal.vid ?? hubState.telemetry.vid ?? 0,
+        pid: dongleModal.pid ?? hubState.telemetry.pid ?? 0,
+        dongleKey: dongleModal.dongleKey ?? hubState.telemetry.sharedDongleKey,
+        previousDeviceKind: isCorrection ? activeDeviceKind : null,
+        selectedDeviceKind: candidate.deviceKind,
+        identificationSource:
+          dongleModal.identificationSource ?? hubState.telemetry.identificationSource,
+        isCorrection,
+      };
+
+      const catalogMatch = collectionSnapshot?.catalog?.find(
+        (item) => item.deviceKind === candidate.deviceKind
+      );
+      const nextCandidates =
+        dongleModal.candidates.length > 0
+          ? dongleModal.candidates
+          : hubState.telemetry.sharedDongleCandidates;
+
+      // Immediately reflect the chosen model in local UI without waiting on network/HID
+      setIsSubmittingDongleChoice(true);
+      setDongleModal((prev) => ({ ...prev, open: false }));
+      setPendingDonglePrompt(null);
+      dismissedAmbiguousKeyRef.current = null;
+
+      setHubState((prev) => {
+        const nextTelemetry: MouseTelemetry = {
+          ...prev.telemetry,
+          deviceKind: candidate.deviceKind,
+          deviceName: candidate.displayName || catalogMatch?.displayName || prev.telemetry.deviceName,
+          sharedDongle: true,
+          identificationSource: 'shared_dongle_user',
+          sharedDongleKey: payload.dongleKey ?? prev.telemetry.sharedDongleKey,
+          sharedDongleCandidates: nextCandidates,
+        };
+        const nextSpec =
+          catalogMatch?.spec ?? resolveDeviceSpec(nextTelemetry, prev.deviceSpec);
+
+        if (!isTauri) {
+          const demo = getDemoHubStateForDevice(candidate.deviceKind, prev.settings);
+          return {
+            ...demo,
+            deviceSpec: catalogMatch?.spec ?? demo.deviceSpec ?? nextSpec,
+            telemetry: {
+              ...demo.telemetry,
+              vid: nextTelemetry.vid,
+              pid: nextTelemetry.pid,
+              deviceKind: candidate.deviceKind,
+              deviceName: candidate.displayName || catalogMatch?.displayName || demo.telemetry.deviceName,
+              sharedDongle: true,
+              identificationSource: 'shared_dongle_user',
+              sharedDongleKey: nextTelemetry.sharedDongleKey,
+              sharedDongleCandidates: nextCandidates,
+            },
+          };
+        }
+
+        return {
+          ...prev,
+          deviceSpec: nextSpec,
+          telemetry: nextTelemetry,
+        };
+      });
+
+      setCollectionSnapshot((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          activeDeviceKind: candidate.deviceKind,
+          inCollectionView: false,
+        };
+      });
+
+      try {
+        const apiResult = isCorrection
+          ? await mouseApi.reportDongleCorrection(payload)
+          : await mouseApi.selectDongleCandidate(payload);
+
+        if (isCorrection) {
+          await dongleCorrectionCallbackRef.current?.(payload);
+        } else {
+          await dongleSelectCallbackRef.current?.(payload);
+        }
+
+        if (!mountedRef.current) return;
+        if (apiResult?.snapshot) {
+          prevInCollectionRef.current = apiResult.snapshot.inCollectionView;
+          setCollectionSnapshot(apiResult.snapshot);
+        }
+        if (isTauri) {
+          void hydrateFromDevice({ scheduleRetryOnError: false });
+        }
+      } catch {
+        // Local UI is already updated; ignore optional backend errors
+      } finally {
+        if (mountedRef.current) {
+          setIsSubmittingDongleChoice(false);
+        }
+      }
+    },
+    [
+      isSubmittingDongleChoice,
+      dongleModal,
+      hubState.telemetry,
+      activeDeviceKind,
+      collectionSnapshot?.catalog,
+      isTauri,
+      hydrateFromDevice,
+    ]
+  );
 
   // Provide realistic display telemetry when browsing Demo mode with no physical mouse attached
   const viewTelemetry: MouseTelemetry =
@@ -2176,6 +2517,21 @@ export default function App() {
               {t.app.loadingSub}
             </p>
           </motion.div>
+        ) : showAppContactScreen ? (
+          <motion.div
+            key="app-contact-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebContactPage
+              mode="app"
+              appDiagnosticsText={buildAppDiagnostics(viewTelemetry, hubState.settings)}
+              onBack={() => setShowAppContactScreen(false)}
+            />
+          </motion.div>
         ) : showConnectionGate && collectionSnapshot && showAppCompareScreen ? (
           <motion.div
             key="app-compare-screen"
@@ -2333,21 +2689,6 @@ export default function App() {
               </button>
             )}
           </motion.div>
-        ) : showAppContactScreen ? (
-          <motion.div
-            key="app-contact-screen"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="flex-1 min-h-screen w-full"
-          >
-            <WebContactPage
-              mode="app"
-              appDiagnosticsText={buildAppDiagnostics(viewTelemetry, hubState.settings)}
-              onBack={() => setShowAppContactScreen(false)}
-            />
-          </motion.div>
         ) : (
           <motion.div
             key="device-connected-hub"
@@ -2378,6 +2719,7 @@ export default function App() {
               }
               unreadAnnouncementCount={unreadAnnouncementCount}
               onOpenAnnouncements={() => setShowAnnouncementsModal(true)}
+              onCorrectMouseModel={showWrongMouseLink ? handleOpenWrongMouseModal : undefined}
             />
 
             <main className="flex-1 min-h-0 w-full px-8 xl:px-14 overflow-x-hidden overflow-y-auto subtle-scrollbar">
@@ -2447,6 +2789,9 @@ export default function App() {
                       onOpenContact={() => setShowAppContactScreen(true)}
                       isWebDemo={isWebDemo}
                       onNavigateDownload={isWebDemo ? navigateToWebLanding : undefined}
+                      onCorrectMouseModel={
+                        showWrongMouseLink ? handleOpenWrongMouseModal : undefined
+                      }
                     />
                   )}
                 </motion.div>
@@ -2527,6 +2872,30 @@ export default function App() {
         items={announcementItems}
         onClose={() => setShowAnnouncementsModal(false)}
         onMarkAllRead={markAllAnnouncementsRead}
+      />
+
+      <DongleCandidateModal
+        open={
+          dongleModal.open &&
+          !isWebLanding &&
+          !isWebDevices &&
+          !isWebFinder &&
+          !isWebCompare &&
+          !isWebAbout &&
+          !isWebCommunity &&
+          !isWebContact &&
+          !isWebTerms &&
+          !isWebPrivacy &&
+          !showLanguageWelcomeModal
+        }
+        mode={dongleModal.mode}
+        candidates={enrichedDongleModalCandidates}
+        currentDeviceKind={activeDeviceKind}
+        isSubmitting={isSubmittingDongleChoice}
+        onSelectCandidate={handleConfirmDongleCandidate}
+        onClose={handleCloseDongleModal}
+        onOpenContact={isTauri ? () => setShowAppContactScreen(true) : navigateToWebContact}
+        onOpenCommunity={isTauri ? undefined : navigateToWebCommunity}
       />
 
       {/* Return to Collection Confirmation Modal */}

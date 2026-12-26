@@ -27,6 +27,7 @@ interface HeaderProps {
   onNavigateDownload?: () => void;
   unreadAnnouncementCount?: number;
   onOpenAnnouncements?: () => void;
+  onCorrectMouseModel?: () => void;
 }
 
 const TAB_IDS: TabId[] = ['Home', 'Buttons', 'Macro', 'Battery', 'Settings'];
@@ -67,6 +68,7 @@ export const Header: React.FC<HeaderProps> = ({
   onExitDemo,
   isWebDemo = false,
   onNavigateDownload,
+  onCorrectMouseModel,
 }) => {
   const { lang, t } = useI18n();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -329,6 +331,17 @@ export const Header: React.FC<HeaderProps> = ({
               </>
             )}
           </motion.div>
+
+          {typeof onCorrectMouseModel === 'function' && !isDisconnected && (
+            <button
+              type="button"
+              data-testid="header-wrong-mouse-btn"
+              onClick={onCorrectMouseModel}
+              className="hidden md:inline-block ml-1 text-[11px] font-medium text-[#71717A] hover:text-[#D4D4D8] transition-colors duration-150 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+            >
+              {t.collection.dongleCandidate.wrongMouseLink}
+            </button>
+          )}
         </div>
 
         {/* Zone 2 (中央ナビゲーションタブ): 960px〜1200pxでも左右グループと重ならない柔軟な間隔 */}

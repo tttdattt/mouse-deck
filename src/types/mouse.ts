@@ -362,6 +362,43 @@ export interface MouseTelemetry {
   chargeConfidencePct?: number | null;
   todayUsageSeconds?: number | null;    // 今日の累計マウス使用時間（秒）
   todayBatteryDrainPct?: number | null; // 今日の放電によるバッテリー消費量（%）
+  sharedDongle?: boolean;
+  identificationSource?: DongleIdentificationSource | null;
+  sharedDongleKey?: string | null;
+  sharedDongleCandidates?: SharedDongleCandidate[] | null;
+}
+
+export type DongleIdentificationSource =
+  | 'hardware_id'
+  | 'shared_dongle_server'
+  | 'shared_dongle_local'
+  | 'shared_dongle_user'
+  | 'ambiguous';
+
+export interface SharedDongleCandidate {
+  deviceKind: DeviceKind;
+  displayName: string;
+  brand?: string | null;
+  imageUrl?: string | null;
+}
+
+export interface AmbiguousDonglePrompt {
+  vid: number;
+  pid: number;
+  dongleKey?: string | null;
+  currentDeviceKind?: DeviceKind | null;
+  identificationSource?: DongleIdentificationSource | null;
+  candidates: SharedDongleCandidate[];
+}
+
+export interface DongleCorrectionPayload {
+  vid: number;
+  pid: number;
+  dongleKey?: string | null;
+  previousDeviceKind?: DeviceKind | null;
+  selectedDeviceKind: DeviceKind;
+  identificationSource?: DongleIdentificationSource | null;
+  isCorrection: boolean;
 }
 
 export interface BmsBandInfo {

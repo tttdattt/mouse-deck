@@ -7,7 +7,7 @@
   "wirelessReceiverLabel": "1K RECEIVER",
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/vxe-r1-black.webp",
-  "vendorId": "0x3554",
+  "vendorId": "0x373B",
   "sensor": "Xhero AI",
   "mcu": "BS20 (NearLink)",
   "maxIps": 400,
@@ -119,10 +119,14 @@
   "protocol": "compx",
   "usbPids": {
     "wired": [
-      "0xF58F"
+      "0x124C",
+      "0x1311",
+      "0x135C",
+      "0x1065",
+      "0x10C7"
     ],
     "wireless": [
-      "0xF58E"
+      "0x1216"
     ]
   },
   "usbProductNameHints": [

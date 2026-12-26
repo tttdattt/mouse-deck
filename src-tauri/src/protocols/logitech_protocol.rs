@@ -27,9 +27,15 @@ pub const FEAT_EXTENDED_REPORT_RATE: u16 = 0x8061;
 
 /// Shared Logitech LIGHTSPEED receiver PIDs that pair with multiple mouse models.
 pub const LOGITECH_SHARED_RECEIVER_PIDS: &[u16] = &[0xC53F, 0xC547, 0xC539];
+/// Shared Logitech G wired USB-C PID (`0x046D:0xC09B`, GPX2 / GPX2 DEX / PRO X 2).
+pub const LOGITECH_WIRED_SHARED_PID: u16 = 0xC09B;
 
 pub fn is_logitech_shared_receiver(vid: u16, pid: u16) -> bool {
     vid == LOGITECH_VID && LOGITECH_SHARED_RECEIVER_PIDS.contains(&pid)
+}
+
+pub fn is_logitech_shared_wired_pid(vid: u16, pid: u16) -> bool {
+    vid == LOGITECH_VID && pid == LOGITECH_WIRED_SHARED_PID
 }
 
 /// Maps a HID++ 2.0 `DeviceNameType (0x0005)` device name + shared receiver PID to its canonical `device_kind`.
@@ -426,6 +432,45 @@ impl LogitechHidClient {
         }
         out
     }
+
+    /// Dynamically disambiguates shared Logitech G wired USB-C (`0x046D:0xC09B`)
+    /// using HID++ 2.0 `DeviceNameType (0x0005)` on `device_index = 0xFF`.
+    pub fn enumerate_shared_wired_devices(api: &HidApi) -> Vec<(&'static str, u16, u16)> {
+        let mut out = Vec::new();
+        let mut devs: Vec<_> = api
+            .device_list()
+            .filter(|d| is_logitech_shared_wired_pid(d.vendor_id(), d.product_id()))
+            .collect();
+        if devs.is_empty() {
+            return out;
+        }
+        devs.sort_by_key(|d| (if d.usage_page() == 0xFF00 { 0 } else { 1 }, d.usage()));
+        for dev_info in devs {
+            if let Ok(device) = dev_info.open_device(api) {
+                let client = Self {
+                    device,
+                    info: LogitechDeviceInfo {
+                        vid: LOGITECH_VID,
+                        pid: LOGITECH_WIRED_SHARED_PID,
+                        connection_mode: ConnectionMode::Wired,
+                        device_kind: String::new(),
+                        product_name: dev_info
+                            .product_string()
+                            .unwrap_or("Logitech G Wired Mouse")
+                            .to_string(),
+                        device_index: 0xFF,
+                    },
+                };
+                if let Some(name) = client.get_device_name_hidpp() {
+                    if let Some(kind) = resolve_logitech_device_name(&name, LOGITECH_WIRED_SHARED_PID) {
+                        out.push((kind, LOGITECH_VID, LOGITECH_WIRED_SHARED_PID));
+                        break;
+                    }
+                }
+            }
+        }
+        out
+    }
 }
 
 #[cfg(test)]
@@ -455,6 +500,11 @@ mod tests {
         assert!(is_logitech_shared_receiver(LOGITECH_VID, 0xC547));
         assert!(is_logitech_shared_receiver(LOGITECH_VID, 0xC539));
         assert!(!is_logitech_shared_receiver(LOGITECH_VID, 0xC094));
+        assert!(is_logitech_shared_wired_pid(LOGITECH_VID, LOGITECH_WIRED_SHARED_PID));
+        assert_eq!(
+            resolve_logitech_device_name("Unknown Future Logitech Mouse", LOGITECH_WIRED_SHARED_PID),
+            None
+        );
 
         assert_eq!(
             resolve_logitech_device_name("PRO X SUPERLIGHT 2", 0xC547),

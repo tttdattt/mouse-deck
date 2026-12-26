@@ -36,6 +36,36 @@ pub const X11_ALL_WIRED_PIDS: &[u16] = &[
     0x22DB, 0x22DC, 0x22DD, 0x2414, 0x2416,
 ];
 
+/// Resolves an Attack Shark / AJAZZ Beken (`VID 0x1D57`) `deviceNo` / `model_byte`
+/// to its `device_kind`. Verified from official `szslxd-tech.com` WebDriver table.
+pub fn resolve_x11_device_no(device_no: u8) -> Option<&'static str> {
+    match device_no {
+        1 => Some("attack-shark-x3-pro"),
+        2 => Some("attack-shark-x8-se"),
+        4 => Some("attack-shark-g3"),
+        6 => Some("attack-shark-x8-plus"),
+        7 => Some("attack-shark-x11-se"),
+        8 => Some("attack-shark-x8-pro"),
+        14 => Some("attack-shark-g3-pro"),
+        16 => Some("attack-shark-r1"),
+        36 => Some("attack-shark-v6"),
+        77 => Some("attack-shark-x3"),
+        78 => Some("attack-shark-x3-max"),
+        85 => Some("attack-shark-x11"),
+        98 => Some("ajazz-aj159-v2-ultra"),
+        101 => Some("ajazz-aj159-v2-mc"),
+        133 => Some("attack-shark-x6"),
+        158 => Some("ajazz-aj159-v2-max"),
+        177 => Some("attack-shark-x1"),
+        190 => Some("attack-shark-x11-pro-v2"),
+        203 => Some("ajazz-aj159-v2"),
+        204 => Some("ajazz-aj159-v2-ultra-3955"),
+        229 => Some("attack-shark-v3-pro"),
+        234 => Some("attack-shark-v3"),
+        _ => None,
+    }
+}
+
 /// Returns true for all Attack Shark Beken-OEM (`VID 0x1D57`) models sharing the X11 HID protocol.
 pub fn is_beken_x11_device_kind(kind: &str) -> bool {
     crate::mouse_specs::get_spec_for_device(kind).protocol == "x11"
@@ -612,6 +642,9 @@ impl X11HidClient {
         };
         let mut by_kind: std::collections::HashMap<&'static str, (bool, bool, u16)> =
             std::collections::HashMap::new();
+        let mut probed_by_pid: std::collections::HashMap<u16, Option<&'static str>> =
+            std::collections::HashMap::new();
+
         for d in api.device_list() {
             if d.vendor_id() != X11_VENDOR_ID {
                 continue;
@@ -623,13 +656,46 @@ impl X11HidClient {
             if !is_dongle && !is_wired {
                 continue;
             }
-            let kind = crate::mouse_specs::find_spec_for_usb_device(
+
+            let resolved_kind = if let Some(&cached) = probed_by_pid.get(&pid) {
+                cached
+            } else if d.usage_page() >= 0xFF00 || d.interface_number() == 2 {
+                let mut found = None;
+                if let Ok(device) = d.open_device(&api) {
+                    let _ = device.set_blocking_mode(false);
+                    let temp = Self {
+                        device,
+                        info: X11DeviceInfo {
+                            connection_mode: if is_wired {
+                                ConnectionMode::Wired
+                            } else {
+                                ConnectionMode::Wireless24G
+                            },
+                            pid,
+                            device_kind: String::new(),
+                        },
+                    };
+                    if let Some(dev_no) = temp.probe_device_no() {
+                        found = resolve_x11_device_no(dev_no);
+                    }
+                }
+                probed_by_pid.insert(pid, found);
+                found
+            } else {
+                None
+            };
+
+            let kind = if let Some(k) = resolved_kind {
+                k
+            } else if let Some((k, _)) = crate::mouse_specs::find_spec_for_usb_device(
                 X11_VENDOR_ID,
                 pid,
                 d.product_string(),
-            )
-            .map(|(k, _)| k)
-            .unwrap_or("attack-shark-x11");
+            ) {
+                k
+            } else {
+                continue;
+            };
             let entry = by_kind.entry(kind).or_insert((false, false, pid));
             if is_wired {
                 entry.1 = true;
@@ -777,6 +843,28 @@ impl X11HidClient {
             }
         }
         out
+    }
+
+    /// Probes `deviceNo` / `model_byte` via `0x0B` (`RID_VERSION`) `raw[1]`,
+    /// falling back to any pending `0x03` (`RID_EVENT`) `buf[1]` if available.
+    pub fn probe_device_no(&self) -> Option<u8> {
+        if let Ok(raw) = self.read_granted_feature(RID_VERSION, VERSION_LEN, 0x01) {
+            if raw.len() >= 2 && raw[0] == RID_VERSION && raw[1] != 0 && resolve_x11_device_no(raw[1]).is_some() {
+                return Some(raw[1]);
+            }
+        }
+        let mut buf = [0u8; 64];
+        for _ in 0..4 {
+            match self.device.read_timeout(&mut buf, 10) {
+                Ok(n) if n >= 2 && buf[0] == RID_EVENT && buf[1] != 0 => {
+                    if resolve_x11_device_no(buf[1]).is_some() {
+                        return Some(buf[1]);
+                    }
+                }
+                _ => break,
+            }
+        }
+        None
     }
 
     pub fn get_firmware_version(&self) -> Result<String, String> {
@@ -1003,5 +1091,36 @@ mod tests {
         assert!(uses_lod_sensor_layout("attack-shark-x8-pro"));
         assert!(uses_lod_sensor_layout("attack-shark-f1"));
         assert!(!uses_lod_sensor_layout("attack-shark-x11"));
+    }
+
+    #[test]
+    fn x11_device_no_resolves_all_verified_models_and_rejects_unknown() {
+        assert_eq!(resolve_x11_device_no(1), Some("attack-shark-x3-pro"));
+        assert_eq!(resolve_x11_device_no(2), Some("attack-shark-x8-se"));
+        assert_eq!(resolve_x11_device_no(4), Some("attack-shark-g3"));
+        assert_eq!(resolve_x11_device_no(6), Some("attack-shark-x8-plus"));
+        assert_eq!(resolve_x11_device_no(7), Some("attack-shark-x11-se"));
+        assert_eq!(resolve_x11_device_no(8), Some("attack-shark-x8-pro"));
+        assert_eq!(resolve_x11_device_no(14), Some("attack-shark-g3-pro"));
+        assert_eq!(resolve_x11_device_no(16), Some("attack-shark-r1"));
+        assert_eq!(resolve_x11_device_no(36), Some("attack-shark-v6"));
+        assert_eq!(resolve_x11_device_no(77), Some("attack-shark-x3"));
+        assert_eq!(resolve_x11_device_no(78), Some("attack-shark-x3-max"));
+        assert_eq!(resolve_x11_device_no(85), Some("attack-shark-x11"));
+        assert_eq!(resolve_x11_device_no(98), Some("ajazz-aj159-v2-ultra"));
+        assert_eq!(resolve_x11_device_no(101), Some("ajazz-aj159-v2-mc"));
+        assert_eq!(resolve_x11_device_no(133), Some("attack-shark-x6"));
+        assert_eq!(resolve_x11_device_no(158), Some("ajazz-aj159-v2-max"));
+        assert_eq!(resolve_x11_device_no(177), Some("attack-shark-x1"));
+        assert_eq!(resolve_x11_device_no(190), Some("attack-shark-x11-pro-v2"));
+        assert_eq!(resolve_x11_device_no(203), Some("ajazz-aj159-v2"));
+        assert_eq!(resolve_x11_device_no(204), Some("ajazz-aj159-v2-ultra-3955"));
+        assert_eq!(resolve_x11_device_no(229), Some("attack-shark-v3-pro"));
+        assert_eq!(resolve_x11_device_no(234), Some("attack-shark-v3"));
+
+        // Unknown deviceNo -> None
+        assert_eq!(resolve_x11_device_no(0), None);
+        assert_eq!(resolve_x11_device_no(3), None);
+        assert_eq!(resolve_x11_device_no(255), None);
     }
 }

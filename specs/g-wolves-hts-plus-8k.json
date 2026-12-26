@@ -116,12 +116,10 @@
   "protocol": "gwolves",
   "usbPids": {
     "wired": [
-      "0x5408",
       "0x5418",
       "0x5419"
     ],
     "wireless": [
-      "0x5417",
       "0x3854"
     ]
   },

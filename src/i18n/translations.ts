@@ -140,6 +140,22 @@ export interface Translations {
       cancel: string;
       confirm: string;
     };
+    dongleCandidate: {
+      selectTitle: string;
+      selectSubtitle: string;
+      correctTitle: string;
+      correctSubtitle: string;
+      wrongMouseLink: string;
+      currentLabel: string;
+      notListedSelect: string;
+      notListedCorrect: string;
+      notListedTitle: string;
+      notListedBody: string;
+      openCommunity: string;
+      openContact: string;
+      backToList: string;
+      emptyCandidates: string;
+    };
     colorPresetDialog: {
       kicker: string;
       subtitle: string;
@@ -1859,6 +1875,23 @@ export const translations: Record<Language, Translations> = {
         body: 'バッテリーの学習は継続されます。',
         cancel: 'キャンセル',
         confirm: '戻る',
+      },
+      dongleCandidate: {
+        selectTitle: '接続中のマウスを選択',
+        selectSubtitle: '同じドングルを使う複数モデルが見つかりました',
+        correctTitle: 'この中にありますか？',
+        correctSubtitle: '正しいモデルを選ぶと即座に切り替わります',
+        wrongMouseLink: '違うマウスですか？',
+        currentLabel: '現在',
+        notListedSelect: 'この中にない場合',
+        notListedCorrect: '一覧に見つからない場合',
+        notListedTitle: '未対応モデルのご案内',
+        notListedBody:
+          'まだ登録されていないモデルです。コミュニティまたはお問い合わせからお知らせください。',
+        openCommunity: 'コミュニティで報告',
+        openContact: 'お問い合わせへ',
+        backToList: '候補一覧に戻る',
+        emptyCandidates: '共通ドングルに該当する候補が見つかりませんでした。',
       },
       colorPresetDialog: {
         kicker: 'エディション・カラー選択',
@@ -3835,6 +3868,23 @@ export const translations: Record<Language, Translations> = {
         body: 'Battery learning will continue.',
         cancel: 'Cancel',
         confirm: 'Return',
+      },
+      dongleCandidate: {
+        selectTitle: 'Select Connected Mouse',
+        selectSubtitle: 'Multiple models share this dongle',
+        correctTitle: 'Is your mouse listed?',
+        correctSubtitle: 'Select the right model to switch immediately',
+        wrongMouseLink: 'Wrong mouse?',
+        currentLabel: 'Current',
+        notListedSelect: 'Not listed here?',
+        notListedCorrect: 'Not in this list?',
+        notListedTitle: 'Model Not Listed',
+        notListedBody:
+          'This model is not registered yet. Let us know via Community or Contact.',
+        openCommunity: 'Report in Community',
+        openContact: 'Contact Us',
+        backToList: 'Back to list',
+        emptyCandidates: 'No candidate models were found for this shared dongle.',
       },
       colorPresetDialog: {
         kicker: 'Edition & Color',

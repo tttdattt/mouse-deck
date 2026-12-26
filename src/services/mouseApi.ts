@@ -1,4 +1,5 @@
 import {
+  AmbiguousDonglePrompt,
   AnnouncementCategory,
   AnnouncementItem,
   BmsUsageSnapshot,
@@ -12,6 +13,7 @@ import {
   DetectedUnregisteredDevice,
   DeviceKind,
   DeviceSettings,
+  DongleCorrectionPayload,
   DpiStage,
   MacroDelayMode,
   MacroEvent,
@@ -27,6 +29,7 @@ import {
   PollingRate,
   ProfileConfig,
   ProfileId,
+  SharedDongleCandidate,
   StartupBehavior,
   SupportedDeviceCatalogItem,
   WiredPollingRate,
@@ -1866,6 +1869,88 @@ export const mouseApi = {
     } catch {
       return null;
     }
+  },
+
+  async getPendingDongleCandidates(): Promise<AmbiguousDonglePrompt | null> {
+    if (isTauriRuntime()) {
+      try {
+        const res = await invoke<AmbiguousDonglePrompt | null>('get_pending_dongle_candidates');
+        if (res && Array.isArray(res.candidates) && res.candidates.length > 0) {
+          return res;
+        }
+      } catch {
+        // Command not registered yet or no pending prompt
+      }
+    }
+    return null;
+  },
+
+  async getSharedDongleCandidates(
+    vid?: number,
+    pid?: number,
+    dongleKey?: string | null
+  ): Promise<SharedDongleCandidate[]> {
+    if (isTauriRuntime()) {
+      try {
+        const res = await invoke<SharedDongleCandidate[]>('get_shared_dongle_candidates', {
+          vid: vid ?? null,
+          pid: pid ?? null,
+          dongleKey: dongleKey ?? null,
+        });
+        if (Array.isArray(res)) {
+          return res;
+        }
+      } catch {
+        // Fallback to empty list if backend command is unavailable
+      }
+      return [];
+    }
+    return [];
+  },
+
+  async selectDongleCandidate(
+    payload: DongleCorrectionPayload
+  ): Promise<{ ok: boolean; snapshot?: CollectionSnapshot | null }> {
+    if (isTauriRuntime()) {
+      try {
+        const res = await invoke<
+          boolean | { ok?: boolean; snapshot?: CollectionSnapshot | null }
+        >('select_dongle_candidate', { payload });
+        if (typeof res === 'boolean') return { ok: res };
+        return { ok: res?.ok !== false, snapshot: res?.snapshot ?? null };
+      } catch {
+        try {
+          const snapshot = await invoke<CollectionSnapshot>('select_collection_device', {
+            deviceKind: payload.selectedDeviceKind,
+          });
+          return { ok: true, snapshot };
+        } catch {
+          return { ok: false };
+        }
+      }
+    }
+    demoCollectionState.activeDeviceKind = payload.selectedDeviceKind;
+    demoCollectionState.inCollectionView = false;
+    return { ok: true, snapshot: cloneDemoCollectionSnapshot() };
+  },
+
+  async reportDongleCorrection(
+    payload: DongleCorrectionPayload
+  ): Promise<{ ok: boolean; snapshot?: CollectionSnapshot | null }> {
+    if (isTauriRuntime()) {
+      try {
+        const res = await invoke<
+          boolean | { ok?: boolean; snapshot?: CollectionSnapshot | null }
+        >('report_dongle_correction', { payload });
+        if (typeof res === 'boolean') return { ok: res };
+        return { ok: res?.ok !== false, snapshot: res?.snapshot ?? null };
+      } catch {
+        return await this.selectDongleCandidate(payload);
+      }
+    }
+    demoCollectionState.activeDeviceKind = payload.selectedDeviceKind;
+    demoCollectionState.inCollectionView = false;
+    return { ok: true, snapshot: cloneDemoCollectionSnapshot() };
   },
 };
 

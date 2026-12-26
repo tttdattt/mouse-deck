@@ -319,6 +319,55 @@ impl RawmHidClient {
         Some((id.is_charging, id.battery_percent, mode, None))
     }
 
+    /// Enumerates connected RAWM HUB 2.0 devices (`VID 0x1915`), dynamically probing shared
+    /// receivers (`0x232A/232B/2335/2336/233B/233C/2346/234B`) via `query_identity()` -> `pi`.
+    pub fn detect_connected_rawm_devices(api: &HidApi) -> Vec<(u16, u16, &'static str, bool)> {
+        let mut out = Vec::new();
+        let mut seen_pids = std::collections::HashSet::new();
+        for dev_info in api.device_list() {
+            let vid = dev_info.vendor_id();
+            let pid = dev_info.product_id();
+            if vid != RAWM_HUB2_VID || is_excluded_rawm_pid(pid) {
+                continue;
+            }
+            if is_rawm_shared_receiver(pid) {
+                if dev_info.usage_page() != RAWM_HUB2_USAGE_PAGE
+                    || dev_info.usage() != RAWM_HUB2_USAGE
+                    || !seen_pids.insert(pid)
+                {
+                    continue;
+                }
+                if let Ok(device) = dev_info.open_device(api) {
+                    let client = Self {
+                        device,
+                        info: RawmDeviceInfo {
+                            vid,
+                            pid,
+                            connection_mode: ConnectionMode::Wireless24G,
+                            device_kind: String::new(),
+                            product_name: dev_info
+                                .product_string()
+                                .unwrap_or("RAWM Receiver")
+                                .to_string(),
+                            is_receiver: true,
+                            crc_supported: false,
+                        },
+                    };
+                    if let Ok(id) = client.query_identity() {
+                        if let Some(kind) = id.internal_pid.and_then(resolve_rawm_hub2_pid) {
+                            out.push((vid, pid, kind, false));
+                        }
+                    }
+                }
+            } else if let Some(kind) = resolve_rawm_hub2_pid(pid) {
+                if seen_pids.insert(pid) {
+                    out.push((vid, pid, kind, true));
+                }
+            }
+        }
+        out
+    }
+
     /// Opens a RAWM HUB 2.0 wired mouse or 2-stage shared receiver matching `target_kind`.
     pub fn open_for_kind(
         api: &HidApi,

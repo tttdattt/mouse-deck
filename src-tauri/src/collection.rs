@@ -178,18 +178,28 @@ pub fn enumerate_connected_spec_usb_devices() -> Vec<ConnectedDevicePresence> {
         {
             continue;
         }
-        // RAWM HUB 2.0 excluded PIDs
+        // RAWM HUB 2.0 excluded PIDs & shared receivers (probed dynamically below)
         if vid == crate::protocols::rawm_protocol::RAWM_HUB2_VID
-            && crate::protocols::rawm_protocol::is_excluded_rawm_pid(pid)
+            && (crate::protocols::rawm_protocol::is_excluded_rawm_pid(pid)
+                || crate::protocols::rawm_protocol::is_rawm_shared_receiver(pid))
         {
             continue;
         }
         // Shared receivers / dongles & X11 devices handled by dynamic protocol probing below.
         if crate::protocols::darmoshark_protocol::is_darmoshark_shared_dongle(vid, pid)
+            || crate::protocols::waizowl_protocol::is_waizowl_shared_dongle(vid, pid)
+            || (vid == crate::protocols::egg_protocol::EGG_VID
+                && (crate::protocols::egg_protocol::is_egg_4k_dongle_pid(pid)
+                    || crate::protocols::egg_protocol::is_egg_we_dongle_pid(pid)))
+            || crate::protocols::hitscan_protocol::is_hitscan_shared_dongle(vid, pid)
+            || crate::protocols::pulsar_protocol::is_pulsar_shared_r8_dongle(vid, pid)
             || crate::ajazz_protocol::is_ajazz_shared_usb_device(vid, pid)
             || (vid == crate::steelseries_protocol::STEELSERIES_VID
                 && crate::steelseries_protocol::is_uwb_shared_pid(pid))
             || crate::logitech_protocol::is_logitech_shared_receiver(vid, pid)
+            || crate::logitech_protocol::is_logitech_shared_wired_pid(vid, pid)
+            || vid == crate::protocols::royuan_protocol::ROYUAN_VID
+            || vid == crate::protocols::scyrox_protocol::SCYROX_GEN2_VID
             || vid == crate::x11_protocol::X11_VENDOR_ID
         {
             continue;
@@ -314,6 +324,171 @@ pub fn enumerate_connected_spec_usb_devices() -> Vec<ConnectedDevicePresence> {
             pid: logi_pid,
         });
         entry.dongle_connected = true;
+    }
+    // Dynamic Logitech shared wired USB-C (0x046D:0xC09B) DeviceNameType (0x0005)
+    for (logi_kind, logi_vid, logi_pid) in
+        crate::logitech_protocol::LogitechHidClient::enumerate_shared_wired_devices(&api)
+    {
+        let entry = by_kind.entry(logi_kind).or_insert(ConnectedDevicePresence {
+            device_kind: logi_kind,
+            dongle_connected: false,
+            wired_connected: false,
+            bluetooth_connected: false,
+            vid: logi_vid,
+            pid: logi_pid,
+        });
+        entry.wired_connected = true;
+        entry.vid = logi_vid;
+        entry.pid = logi_pid;
+    }
+    // Dynamic RAWM HUB 2.0 shared receiver identity probing (0x01 query -> pi)
+    for (rvid, rpid, rkind, r_is_wired) in
+        crate::protocols::rawm_protocol::RawmHidClient::detect_connected_rawm_devices(&api)
+    {
+        let entry = by_kind.entry(rkind).or_insert(ConnectedDevicePresence {
+            device_kind: rkind,
+            dongle_connected: false,
+            wired_connected: false,
+            bluetooth_connected: false,
+            vid: rvid,
+            pid: rpid,
+        });
+        if r_is_wired {
+            entry.wired_connected = true;
+            entry.vid = rvid;
+            entry.pid = rpid;
+        } else {
+            entry.dongle_connected = true;
+        }
+    }
+    // Dynamic Waizowl OwlNest shared 1K/8K dongle probing (0x0727 / 0x0728 -> DeviceID)
+    for (wvid, wpid, wkind, wmode) in
+        crate::protocols::waizowl_protocol::WaizowlHidClient::detect_connected_waizowl_devices(&api)
+    {
+        let entry = by_kind.entry(wkind).or_insert(ConnectedDevicePresence {
+            device_kind: wkind,
+            dongle_connected: false,
+            wired_connected: false,
+            bluetooth_connected: false,
+            vid: wvid,
+            pid: wpid,
+        });
+        if wmode == ConnectionMode::Wired {
+            entry.wired_connected = true;
+            entry.vid = wvid;
+            entry.pid = wpid;
+        } else {
+            entry.dongle_connected = true;
+        }
+    }
+    // Dynamic Endgame Gear 4K & WE shared dongle mouse probing
+    for (evid, epid, ekind) in crate::protocols::egg_protocol::EggHidClient::detect_connected_egg_4k_devices(&api)
+        .into_iter()
+        .chain(crate::protocols::egg_protocol::EggHidClient::detect_connected_egg_we_devices(&api))
+    {
+        let entry = by_kind.entry(ekind).or_insert(ConnectedDevicePresence {
+            device_kind: ekind,
+            dongle_connected: false,
+            wired_connected: false,
+            bluetooth_connected: false,
+            vid: evid,
+            pid: epid,
+        });
+        entry.dongle_connected = true;
+    }
+    // Dynamic MCHOSE Classic / V3 (mouse_vid, mouse_pid) disambiguation
+    for (mvid, mpid, mkind, m_is_wired) in
+        crate::protocols::mchose_protocol::MchoseHidClient::detect_connected_mchose_devices(&api)
+    {
+        let entry = by_kind.entry(mkind).or_insert(ConnectedDevicePresence {
+            device_kind: mkind,
+            dongle_connected: false,
+            wired_connected: false,
+            bluetooth_connected: false,
+            vid: mvid,
+            pid: mpid,
+        });
+        if m_is_wired {
+            entry.wired_connected = true;
+            entry.vid = mvid;
+            entry.pid = mpid;
+        } else {
+            entry.dongle_connected = true;
+        }
+    }
+    // Dynamic HITSCAN shared 8K dongle Gen1 vs Gen2 XVI probing (0x3770:0x0300)
+    if let Some(hkind) =
+        crate::protocols::hitscan_protocol::HitscanHidClient::detect_connected_hitscan_dongle(&api)
+    {
+        let entry = by_kind.entry(hkind).or_insert(ConnectedDevicePresence {
+            device_kind: hkind,
+            dongle_connected: false,
+            wired_connected: false,
+            bluetooth_connected: false,
+            vid: crate::protocols::hitscan_protocol::HITSCAN_VID,
+            pid: crate::protocols::hitscan_protocol::HITSCAN_SHARED_8K_PID,
+        });
+        entry.dongle_connected = true;
+    }
+    // Dynamic Pulsar Report-8 R8_CMD_IDENTIFY (0x01) probing for shared 0x3710:0x5406 & 0x3554:0xF507/08/09
+    for (pvid, ppid, pkind, p_is_wired) in
+        crate::protocols::pulsar_protocol::PulsarHidClient::detect_connected_pulsar_r8_devices(&api)
+    {
+        let entry = by_kind.entry(pkind).or_insert(ConnectedDevicePresence {
+            device_kind: pkind,
+            dongle_connected: false,
+            wired_connected: false,
+            bluetooth_connected: false,
+            vid: pvid,
+            pid: ppid,
+        });
+        if p_is_wired {
+            entry.wired_connected = true;
+            entry.vid = pvid;
+            entry.pid = ppid;
+        } else {
+            entry.dongle_connected = true;
+        }
+    }
+    // Dynamic Royuan (0x3151) GET_USB_VERSION (0x8F) device ID probing
+    for (rv_vid, rv_pid, rv_kind, rv_is_wired) in
+        crate::protocols::royuan_protocol::RoyuanHidClient::detect_connected_royuan_devices(&api)
+    {
+        let entry = by_kind.entry(rv_kind).or_insert(ConnectedDevicePresence {
+            device_kind: rv_kind,
+            dongle_connected: false,
+            wired_connected: false,
+            bluetooth_connected: false,
+            vid: rv_vid,
+            pid: rv_pid,
+        });
+        if rv_is_wired {
+            entry.wired_connected = true;
+            entry.vid = rv_vid;
+            entry.pid = rv_pid;
+        } else {
+            entry.dongle_connected = true;
+        }
+    }
+    // Dynamic Scyrox Gen 2 (0x395A) enumeration
+    for (svid, spid, skind, s_is_wired) in
+        crate::protocols::scyrox_protocol::detect_connected_scyrox_gen2_devices(&api)
+    {
+        let entry = by_kind.entry(skind).or_insert(ConnectedDevicePresence {
+            device_kind: skind,
+            dongle_connected: false,
+            wired_connected: false,
+            bluetooth_connected: false,
+            vid: svid,
+            pid: spid,
+        });
+        if s_is_wired {
+            entry.wired_connected = true;
+            entry.vid = svid;
+            entry.pid = spid;
+        } else {
+            entry.dongle_connected = true;
+        }
     }
     // Dynamic AJAZZ enumeration (DriverX dev_id, YJX2012 fw_id, dongle VIDs 0x249A / 0xA8A5 / 0xA8A9)
     for aj_info in crate::ajazz_protocol::AjazzHidClient::detect_devices(&api) {

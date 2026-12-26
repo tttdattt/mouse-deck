@@ -132,5 +132,10 @@
   "usbProductNameHints": [
     "AIM1 VELA",
     "VELA"
+  ],
+  "compxCid": 100,
+  "compxMids": [
+    3,
+    4
   ]
 }

@@ -294,6 +294,7 @@ pub fn encode_dpi_packet(
 /// Probes connected HID devices for any Keychron/Lemokey mouse (direct or via shared receiver).
 pub fn probe_connected_keychron_devices(api: &HidApi) -> Vec<(u16, u16, String)> {
     let mut found = Vec::new();
+    let mut probed_receivers = std::collections::HashSet::new();
     for dev in api.device_list() {
         let vid = dev.vendor_id();
         let pid = dev.product_id();
@@ -302,15 +303,56 @@ pub fn probe_connected_keychron_devices(api: &HidApi) -> Vec<(u16, u16, String)>
         }
         if let Some(dk) = resolve_wired_device_kind(vid, pid) {
             found.push((vid, pid, dk.to_string()));
-        } else if is_keychron_shared_receiver(vid, pid) && dev.usage_page() == USAGE_PAGE_8K {
-            if let Ok(handle) = api.open_path(dev.path()) {
-                if let Some(dk) = probe_receiver_child(&handle) {
-                    found.push((vid, pid, dk.to_string()));
-                }
+        } else if is_keychron_shared_receiver(vid, pid) && !probed_receivers.contains(&(vid, pid)) {
+            let dk = match dev.usage_page() {
+                USAGE_PAGE_8K => api
+                    .open_path(dev.path())
+                    .ok()
+                    .and_then(|h| probe_receiver_child(&h)),
+                USAGE_PAGE_1K => api
+                    .open_path(dev.path())
+                    .ok()
+                    .and_then(|h| probe_1k_receiver_child(&h)),
+                USAGE_PAGE_4K_NORDIC => api
+                    .open_path(dev.path())
+                    .ok()
+                    .and_then(|h| probe_4k_receiver_child(&h)),
+                _ => None,
+            };
+            if let Some(kind) = dk {
+                probed_receivers.insert((vid, pid));
+                found.push((vid, pid, kind.to_string()));
             }
         }
     }
     found
+}
+
+fn probe_1k_receiver_child(device: &HidDevice) -> Option<&'static str> {
+    let pkt = build_1k_identity_probe();
+    device.send_feature_report(&pkt).ok()?;
+    let mut buf = [0u8; 20];
+    buf[0] = 0x51;
+    let n = device.get_feature_report(&mut buf).ok()?;
+    if n >= 7 {
+        let slice = if buf[0] == 0x51 {
+            &buf[1..n]
+        } else {
+            &buf[..n]
+        };
+        if let Some((cvid, cpid)) = decode_1k_identity_probe(slice) {
+            return resolve_wired_device_kind(cvid, cpid);
+        }
+    }
+    None
+}
+
+fn probe_4k_receiver_child(device: &HidDevice) -> Option<&'static str> {
+    let pkt = build_4k_version_probe(true);
+    device.write(&pkt).ok()?;
+    let mut buf = [0u8; 64];
+    let n = device.read_timeout(&mut buf, 250).ok()?;
+    decode_4k_version_reply(&buf[..n])
 }
 
 fn probe_receiver_child(device: &HidDevice) -> Option<&'static str> {

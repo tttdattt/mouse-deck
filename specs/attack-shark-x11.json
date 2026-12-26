@@ -116,10 +116,11 @@
   "protocol": "x11",
   "usbPids": {
     "wired": [
-      "0xFA60"
+      "0xFA55",
+      "0xFA61"
     ],
     "wireless": [
-      "0xFA61"
+      "0xFA60"
     ]
   },
   "usbProductNameHints": [

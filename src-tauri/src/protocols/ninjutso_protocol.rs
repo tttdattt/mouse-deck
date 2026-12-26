@@ -45,6 +45,7 @@ pub const PIXART_RID_CMD: u8 = 0x06;
 pub const PIXART_RID_CTRL: u8 = 0x03;
 pub const PIXART_CMD_LEN: usize = 16;
 pub const PIXART_CTRL_LEN: usize = 64;
+pub const PIXART_CMD_GET_PID: u8 = 0xA7;
 
 pub const CX_RID_CMD: u8 = 0x0C;
 pub const CX_REPORT_LEN: usize = 33;
@@ -181,6 +182,22 @@ pub fn build_pixart_cmd(cmd: u8, profile: u8, args: &[u8]) -> [u8; PIXART_CMD_LE
     buf[7] = profile;
     buf[8..8 + copy_len].copy_from_slice(&args[..copy_len]);
     buf
+}
+
+pub fn build_pixart_get_pid_cmd() -> [u8; PIXART_CMD_LEN] {
+    build_pixart_cmd(PIXART_CMD_GET_PID, 0, &[])
+}
+
+pub fn parse_pixart_get_pid_response(rsp: &[u8]) -> Option<u16> {
+    if rsp.len() < 10 || rsp[0] != PIXART_RID_CMD || rsp[1] != PIXART_CMD_GET_PID {
+        return None;
+    }
+    let pid = u16::from_le_bytes([rsp[8], rsp[9]]);
+    if pid == 0 {
+        None
+    } else {
+        Some(pid)
+    }
 }
 
 pub fn build_pixart_ctrl(unlock: bool) -> [u8; PIXART_CTRL_LEN] {
@@ -496,6 +513,12 @@ impl NinjutsoHidClient {
             let _ = self.device.send_feature_report(&ctrl);
             thread::sleep(Duration::from_millis(15));
         }
+    }
+
+    /// Queries the hardware PID via PixArt `getPid()` (`Report 0x06`, cmd `0xA7`).
+    pub fn pixart_get_pid(&self) -> Option<u16> {
+        let rsp = self.pixart_query(PIXART_CMD_GET_PID, 0, &[]).ok()?;
+        parse_pixart_get_pid_response(&rsp)
     }
 
     // --- Public high-level API ---
@@ -835,6 +858,18 @@ mod tests {
         assert_eq!(&unlock[..6], &[0x03, 0x1B, 0x1A, 0x00, 0x00, 0x01]);
         let lock = build_pixart_ctrl(false);
         assert_eq!(&lock[..6], &[0x03, 0x1C, 0x1B, 0x00, 0x00, 0x01]);
+
+        let get_pid = build_pixart_get_pid_cmd();
+        assert_eq!(&get_pid[..5], &[0x06, 0xA7, 0x00, 0x00, 0x01]);
+        let mut rsp = [0u8; PIXART_CMD_LEN];
+        rsp[0] = PIXART_RID_CMD;
+        rsp[1] = PIXART_CMD_GET_PID;
+        rsp[8] = 0x01;
+        rsp[9] = 0xEB;
+        assert_eq!(parse_pixart_get_pid_response(&rsp), Some(0xEB01));
+        rsp[8] = 0;
+        rsp[9] = 0;
+        assert_eq!(parse_pixart_get_pid_response(&rsp), None);
     }
 
     #[test]

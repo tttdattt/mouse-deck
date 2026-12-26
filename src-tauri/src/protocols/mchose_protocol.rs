@@ -343,7 +343,7 @@ pub fn lookup_mchose_entry_by_vid_pid(
             }
         }
     }
-    Some(candidates[0])
+    None
 }
 
 pub fn matches_dialect_interface(dialect: MchoseDialect, usage_page: u16, usage: u16) -> bool {
@@ -1197,6 +1197,68 @@ impl MchoseHidClient {
         let mode = client.info.connection_mode;
         let (pct, is_charging) = client.read_battery().ok()?;
         Some((is_charging, pct, mode, None))
+    }
+
+    /// Dynamically probes MCHOSE Classic (`0x11 0x06`) and V3 (`0x0900`) devices/dongles
+    /// to read the paired mouse's `(mouse_vid, mouse_pid)` and disambiguate shared dongles.
+    pub fn detect_connected_mchose_devices(
+        api: &HidApi,
+    ) -> Vec<(u16, u16, &'static str, bool)> {
+        let mut out = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        for dev_info in api.device_list() {
+            let vid = dev_info.vendor_id();
+            let pid = dev_info.product_id();
+            if is_blacklisted_non_mouse_pid(vid, pid) {
+                continue;
+            }
+            let matching_entries: Vec<&'static MchoseDeviceEntry> = MCHOSE_DEVICES
+                .iter()
+                .filter(|e| {
+                    e.vid == vid
+                        && e.pid == pid
+                        && matches!(e.dialect, MchoseDialect::Classic | MchoseDialect::V3)
+                })
+                .collect();
+            if matching_entries.is_empty() {
+                continue;
+            }
+            let dialect = matching_entries[0].dialect;
+            if !matches_dialect_interface(dialect, dev_info.usage_page(), dev_info.usage()) {
+                continue;
+            }
+            if !seen.insert((vid, pid)) {
+                continue;
+            }
+            let is_wired = matching_entries.iter().all(|e| e.is_wired);
+            let Ok(device) = dev_info.open_device(api) else {
+                continue;
+            };
+            let mouse_id = match dialect {
+                MchoseDialect::Classic => classic::feature_exchange(
+                    &device,
+                    classic::RID_SHORT,
+                    classic::CMD_MOUSE_INFO_BATTERY,
+                    &[],
+                )
+                .ok()
+                .and_then(|dec| classic::parse_info_battery(&dec))
+                .map(|(mvid, mpid, _, _, _)| (mvid, mpid)),
+                MchoseDialect::V3 => v3::exchange(&device, v3::CMD_GET_INFO_BATTERY, &[])
+                    .ok()
+                    .and_then(|p| v3::parse_info_battery(&p))
+                    .map(|(mvid, mpid, _, _)| (mvid, mpid)),
+                _ => None,
+            };
+            if let Some((mvid, mpid)) = mouse_id {
+                if let Some(entry) =
+                    lookup_mchose_entry_by_vid_pid(mvid, mpid, dev_info.product_string())
+                {
+                    out.push((vid, pid, entry.device_kind, is_wired));
+                }
+            }
+        }
+        out
     }
 
     pub fn read_battery(&self) -> Result<(u8, bool), String> {

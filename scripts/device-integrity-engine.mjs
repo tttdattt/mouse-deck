@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Unified Device Integrity Engine for MOUSE DECK.
- * Consolidates catalog/schema validation, 8 anti-faking hardware gates,
+ * Consolidates catalog/schema validation, 11 anti-faking hardware gates,
  * Rust protocol wiring & reachability checks, and machine-generated HID evidence tables.
  *
  * Modes:
@@ -18,12 +18,15 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 const specsDir = path.join(repoRoot, 'specs');
+const unverifiedSharedDonglesPath = path.join(specsDir, 'unverified-shared-dongles.json');
 const publicDir = path.join(repoRoot, 'public');
 const presetsPath = path.join(publicDir, 'mouse-images', 'color-presets.json');
-const mouseSpecsRsPath = path.join(repoRoot, 'src-tauri', 'src', 'mouse_specs.rs');
-const gwolvesRsPath = path.join(repoRoot, 'src-tauri', 'src', 'protocols', 'gwolves_protocol.rs');
-const commandsRsPath = path.join(repoRoot, 'src-tauri', 'src', 'commands.rs');
-const collectionRsPath = path.join(repoRoot, 'src-tauri', 'src', 'collection.rs');
+const srcTauriSrcDir = path.join(repoRoot, 'src-tauri', 'src');
+const protocolsDir = path.join(srcTauriSrcDir, 'protocols');
+const mouseSpecsRsPath = path.join(srcTauriSrcDir, 'mouse_specs.rs');
+const gwolvesRsPath = path.join(protocolsDir, 'gwolves_protocol.rs');
+const commandsRsPath = path.join(srcTauriSrcDir, 'commands.rs');
+const collectionRsPath = path.join(srcTauriSrcDir, 'collection.rs');
 
 const args = process.argv.slice(2);
 const STRICT_HID = args.includes('--strict-hid');
@@ -117,7 +120,93 @@ function isPureDriverless(sp) {
   return PURE_DRIVERLESS_BRANDS.has(sp.brand) || PURE_DRIVERLESS_DEVICE_KINDS.has(sp.deviceKind);
 }
 
-const specFiles = fs.readdirSync(specsDir).filter((f) => f.endsWith('.json')).sort();
+function loadUnverifiedSharedDongles(filePath) {
+  const set = new Set();
+  const entries = [];
+  if (!fs.existsSync(filePath)) return { set, entries };
+  const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+  const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.models) ? raw.models : Object.values(raw || {}));
+  for (const entry of list) {
+    entries.push(entry);
+    if (typeof entry === 'string') set.add(entry);
+    else if (entry && typeof entry.deviceKind === 'string') set.add(entry.deviceKind);
+  }
+  return { set, entries };
+}
+
+function isNonGitHubHttpUrl(value) {
+  if (typeof value !== 'string') return false;
+  try {
+    const parsed = new URL(value.trim());
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    const isGitHub =
+      host === 'github.com' ||
+      host.endsWith('.github.com') ||
+      host === 'raw.githubusercontent.com' ||
+      host.endsWith('.githubusercontent.com');
+    return !isGitHub;
+  } catch {
+    return false;
+  }
+}
+
+function collectRsFiles(dir) {
+  const res = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) res.push(...collectRsFiles(full));
+    else if (entry.isFile() && entry.name.endsWith('.rs')) res.push(full);
+  }
+  return res;
+}
+
+function stripRustTestsAndComments(src) {
+  let out = '';
+  let i = 0;
+  while (i < src.length) {
+    if (src.startsWith('#[cfg(test)]', i)) {
+      let j = i + '#[cfg(test)]'.length;
+      let depth = 0;
+      let seenBrace = false;
+      let inStr = false;
+      while (j < src.length) {
+        const ch = src[j];
+        if (inStr) {
+          if (ch === '"' && src[j - 1] !== '\\') inStr = false;
+        } else if (ch === '"') {
+          inStr = true;
+        } else if (ch === '{') {
+          depth++;
+          seenBrace = true;
+        } else if (ch === '}') {
+          depth--;
+          if (seenBrace && depth === 0) {
+            j++;
+            break;
+          }
+        } else if (ch === ';' && !seenBrace) {
+          j++;
+          break;
+        }
+        j++;
+      }
+      i = j;
+      continue;
+    }
+    out += src[i];
+    i++;
+  }
+  return out
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\/[^\r\n]*/g, '');
+}
+
+const { set: unverifiedSharedDongles, entries: unverifiedSharedDongleEntries } = loadUnverifiedSharedDongles(unverifiedSharedDonglesPath);
+const specFiles = fs
+  .readdirSync(specsDir)
+  .filter((f) => f.endsWith('.json') && f !== 'unverified-shared-dongles.json')
+  .sort();
 const allSpecs = specFiles.map((f) => ({
   file: f,
   sp: JSON.parse(fs.readFileSync(path.join(specsDir, f), 'utf-8')),
@@ -127,11 +216,19 @@ const mouseSpecsRs = fs.readFileSync(mouseSpecsRsPath, 'utf-8');
 const gwolvesRs = fs.readFileSync(gwolvesRsPath, 'utf-8');
 const commandsRs = fs.readFileSync(commandsRsPath, 'utf-8');
 const collectionRs = fs.readFileSync(collectionRsPath, 'utf-8');
+const allRsNonTest = collectRsFiles(srcTauriSrcDir).map((file) => ({
+  file,
+  rel: path.relative(repoRoot, file).replace(/\\/g, '/'),
+  text: stripRustTestsAndComments(fs.readFileSync(file, 'utf-8')),
+}));
+const protoRsNonTest = allRsNonTest.filter((r) => r.file.startsWith(protocolsDir + path.sep));
+const combinedProtoNonTest = protoRsNonTest.map((r) => r.text).join('\n');
 
 const errors = [];
 const specsByKind = new Map();
 const vidPidProtocols = new Map();
 const vidPidOwners = new Map();
+const wirelessVidPidOwners = new Map();
 const wiredPidOwnersByBrand = new Map();
 const compxCidMidOwners = new Map();
 const wirelessOnlySharedCandidates = [];
@@ -139,6 +236,7 @@ const usedFullHidProtocols = new Set();
 const pendingHidByBrand = new Map();
 let fullHidCount = 0;
 let pureDriverlessCount = 0;
+let unverifiedSharedDongleCount = 0;
 
 // Layer 1 & Layer 2: Catalog, Schema, Anti-Faking
 for (const { file, sp } of allSpecs) {
@@ -239,6 +337,11 @@ for (const { file, sp } of allSpecs) {
       const bKey = `${sp.brand}|${vid.toLowerCase()}:${String(p).toLowerCase()}`;
       if (!wiredPidOwnersByBrand.has(bKey)) wiredPidOwnersByBrand.set(bKey, []);
       wiredPidOwnersByBrand.get(bKey).push(dk);
+    }
+    for (const p of wirelessPids) {
+      const wKey = `${vid.toLowerCase()}:${String(p).toLowerCase()}`;
+      if (!wirelessVidPidOwners.has(wKey)) wirelessVidPidOwners.set(wKey, new Set());
+      wirelessVidPidOwners.get(wKey).add(dk);
     }
   }
   if (sp.supportLevel === 'full_hid' && wiredPids.length === 0 && wirelessPids.length > 0 && typeof vid === 'string' && HEX_16_RE.test(vid)) {
@@ -357,6 +460,154 @@ for (const proto of usedFullHidProtocols) {
   }
 }
 
+// Gate 9: Shared Wireless Dongle Disambiguation Gate
+function hasRealSharedWirelessDisambiguationKey(sp) {
+  const dk = sp.deviceKind;
+  if (sp.compxCid != null && sp.compxMid != null) return true;
+  if (combinedProtoNonTest.includes(`"${dk}"`)) return true;
+  return false;
+}
+
+for (const { file, sp } of allSpecs) {
+  if (sp.supportLevel !== 'full_hid') continue;
+  const dk = sp.deviceKind;
+  const vid = String(sp.vendorId || '').toLowerCase();
+  const wirelessArr = Array.isArray(sp?.usbPids?.wireless) ? sp.usbPids.wireless : [];
+  const sharedWirelessKeys = wirelessArr
+    .map((p) => `${vid}:${String(p).toLowerCase()}`)
+    .filter((k) => (wirelessVidPidOwners.get(k)?.size || 0) >= 2);
+  if (sharedWirelessKeys.length === 0) continue;
+
+  if (!hasRealSharedWirelessDisambiguationKey(sp)) {
+    if (unverifiedSharedDongles.has(dk)) {
+      unverifiedSharedDongleCount++;
+    } else {
+      errors.push(
+        `[anti-faking-shared-wireless-disambiguation] ${file}: ${dk} (${sp.protocol}) shares wireless VID:PID [${sharedWirelessKeys.join(', ')}] with 2+ full_hid models but lacks compxCid+compxMid, a Rust protocol resolver, or an entry in specs/unverified-shared-dongles.json`
+      );
+    }
+  }
+}
+
+// Gate 10: Non-test resolve_* Wiring Check
+for (const { rel, text } of protoRsNonTest) {
+  const fnRe = /pub\s+fn\s+(resolve_[a-zA-Z0-9_]+)/g;
+  let m;
+  while ((m = fnRe.exec(text)) !== null) {
+    const fnName = m[1];
+    const wordRe = new RegExp(`\\b${fnName}\\b`, 'g');
+    let refs = 0;
+    for (const rsFile of allRsNonTest) {
+      const hits = rsFile.text.match(wordRe);
+      if (hits) refs += hits.length;
+    }
+    if (refs < 2) {
+      errors.push(`[anti-faking-unused-resolver] ${rel}: pub fn ${fnName} is not referenced in non-test Rust code`);
+    }
+  }
+}
+
+// Gate 11: Unverified Shared Dongles Official Driver Verification Gate
+// Gate 12: 4-Stage Waterfall Proof Gate (research -> web_driver -> desktop_driver -> protocol_oss)
+// Gate 13: Ceiling Lock on Unverified Shared Dongles
+// Gate 15: Real Downloaded Artifact SHA-256 Proof Gate
+const REQUIRED_UNVERIFIED_STAGES = ['research', 'web_driver', 'desktop_driver', 'protocol_oss'];
+const MAX_APPROVED_UNVERIFIED_SHARED_DONGLES = 19;
+const SHA256_HEX_RE = /^[0-9a-f]{64}$/i;
+const ARTIFACT_EXT_RE = /\.(exe|zip|rar|7z|js|mjs|ts|json|ini|cfg|xml|c|h|py)$/i;
+
+for (let idx = 0; idx < unverifiedSharedDongleEntries.length; idx++) {
+  const entry = unverifiedSharedDongleEntries[idx];
+  const label =
+    typeof entry === 'string'
+      ? entry
+      : (entry && typeof entry.deviceKind === 'string' ? entry.deviceKind : `entry[${idx}]`);
+  if (!entry || typeof entry !== 'object' || entry.officialDriverChecked !== true) {
+    errors.push(
+      `[anti-faking-unverified-official-driver-required] specs/unverified-shared-dongles.json: "${label}" must set officialDriverChecked: true (公式ドライバを直接確認せずに未取得・判別不可とすることは絶対禁止)`
+    );
+  }
+  const searchedUrls = entry && typeof entry === 'object' && Array.isArray(entry.searchedUrls) ? entry.searchedUrls : [];
+  if (!searchedUrls.some(isNonGitHubHttpUrl)) {
+    errors.push(
+      `[anti-faking-unverified-official-driver-required] specs/unverified-shared-dongles.json: "${label}" must include at least one non-GitHub official vendor driver/web-driver URL in searchedUrls (github.com-only is forbidden)`
+    );
+  }
+  const stages = entry && typeof entry === 'object' && Array.isArray(entry.stagesChecked) ? entry.stagesChecked : [];
+  const missingStages = REQUIRED_UNVERIFIED_STAGES.filter((s) => !stages.includes(s));
+  if (missingStages.length > 0) {
+    errors.push(
+      `[anti-faking-unverified-4stage-proof] specs/unverified-shared-dongles.json: "${label}" is missing stagesChecked [${missingStages.join(', ')}] (4段階貫通調査が必須)`
+    );
+  }
+  const art = entry && typeof entry === 'object' ? entry.inspectedArtifact : null;
+  const sha = art && typeof art.sha256 === 'string' ? art.sha256.trim() : '';
+  const isDummySha = !sha || new Set(sha.toLowerCase()).size < 6;
+  if (
+    !art ||
+    typeof art !== 'object' ||
+    typeof art.file !== 'string' ||
+    !ARTIFACT_EXT_RE.test(art.file.trim()) ||
+    typeof art.url !== 'string' ||
+    !/^https?:\/\//i.test(art.url.trim()) ||
+    !SHA256_HEX_RE.test(sha) ||
+    isDummySha ||
+    typeof art.finding !== 'string' ||
+    art.finding.trim().length < 10
+  ) {
+    errors.push(
+      `[anti-faking-unverified-artifact-sha256] specs/unverified-shared-dongles.json: "${label}" must provide inspectedArtifact { file (with extension), url, real 64-hex sha256, finding }`
+    );
+  }
+}
+
+// Gate 13: Ceiling Lock on Unverified Shared Dongles (prevents dumping new models here to pass CI)
+if (unverifiedSharedDongleEntries.length > MAX_APPROVED_UNVERIFIED_SHARED_DONGLES) {
+  errors.push(
+    `[anti-faking-unverified-ceiling-lock] specs/unverified-shared-dongles.json has ${unverifiedSharedDongleEntries.length} entries, exceeding approved ceiling ${MAX_APPROVED_UNVERIFIED_SHARED_DONGLES} (未確定リストへの無断・独断追加は全面禁止)`
+  );
+}
+
+// Gate 14: Abolish matches[0] Fallback Guard in src-tauri/src/mouse_specs.rs
+{
+  const fnIdx = mouseSpecsRs.indexOf('pub fn find_spec_for_usb_device');
+  const nextFnIdx = fnIdx >= 0 ? mouseSpecsRs.indexOf('pub fn find_spec_for_compx_cid_mid', fnIdx) : -1;
+  const fnBody = fnIdx >= 0 && nextFnIdx > fnIdx ? mouseSpecsRs.slice(fnIdx, nextFnIdx) : '';
+  const multiIdx = fnBody.indexOf('if let Some(pname)');
+  const multiTail = multiIdx >= 0 ? fnBody.slice(multiIdx) : '';
+  if (!multiTail || multiTail.includes('matches[0]')) {
+    errors.push(
+      `[anti-faking-matches0-fallback] src-tauri/src/mouse_specs.rs::find_spec_for_usb_device must NOT fall back to matches[0] when matches.len() > 1`
+    );
+  }
+}
+
+// Gate 16: Ban wildcard _ => "..." / _ => Some("...") fallbacks in protocol resolvers
+for (const { rel, text } of protoRsNonTest) {
+  const fnStartRe = /pub\s+fn\s+(resolve_[a-zA-Z0-9_]+|[a-zA-Z0-9_]+_from_(?:cid_)?mid)\b/g;
+  let m;
+  while ((m = fnStartRe.exec(text)) !== null) {
+    const fnName = m[1];
+    const braceStart = text.indexOf('{', m.index);
+    if (braceStart < 0) continue;
+    let depth = 0;
+    let end = braceStart;
+    for (; end < text.length; end++) {
+      if (text[end] === '{') depth++;
+      else if (text[end] === '}') {
+        depth--;
+        if (depth === 0) break;
+      }
+    }
+    const body = text.slice(braceStart, end + 1);
+    if (/\b_\s*=>\s*(?:Some\s*\(\s*)?"[a-z0-9-]+"/.test(body) || /\|\s*_\s*=>\s*(?:Some\s*\(\s*)?"[a-z0-9-]+"/.test(body)) {
+      errors.push(
+        `[anti-faking-protocol-wildcard-fallback] ${rel}::${fnName} has a wildcard _ => "..." fallback instead of returning None`
+      );
+    }
+  }
+}
+
 // Layer 3: Evidence Classification
 function classifyEvidence(sp) {
   const dk = sp.deviceKind;
@@ -367,7 +618,12 @@ function classifyEvidence(sp) {
   const wirelessPid = wirelessArr.length > 0 ? wirelessArr.join(',') : '-';
   const vid = String(sp.vendorId || '').toLowerCase();
   const inRustSpecs = mouseSpecsRs.includes(`"${dk}"`);
-  const hasUniquePid = [...wiredArr, ...wirelessArr].some((p) => (vidPidOwners.get(`${vid}:${String(p).toLowerCase()}`)?.size || 0) === 1);
+  const sharesWirelessDongle =
+    sp.supportLevel === 'full_hid' &&
+    wirelessArr.some((p) => (wirelessVidPidOwners.get(`${vid}:${String(p).toLowerCase()}`)?.size || 0) >= 2);
+  const hasUniquePid =
+    !sharesWirelessDongle &&
+    [...wiredArr, ...wirelessArr].some((p) => (vidPidOwners.get(`${vid}:${String(p).toLowerCase()}`)?.size || 0) === 1);
 
   let disambiguationKey = 'NONE';
   if (sp.supportLevel === 'detect_only') disambiguationKey = 'DRIVERLESS';
@@ -375,8 +631,10 @@ function classifyEvidence(sp) {
   else if (gwolvesRs.includes(`"${dk}"`)) disambiguationKey = 'GWOLVES_MID';
   else if (sp.protocol === 'steelseries' && wirelessArr.some((p) => ['0x1880', '0x1882'].includes(String(p).toLowerCase()))) disambiguationKey = 'UWB_0xC4';
   else if (sp.protocol === 'logitech_hidpp' && wirelessArr.some((p) => ['0xc53f', '0xc547', '0xc539'].includes(String(p).toLowerCase()))) disambiguationKey = 'HIDPP_0x0005';
+  else if (sharesWirelessDongle && combinedProtoNonTest.includes(`"${dk}"`)) disambiguationKey = `${sp.protocol.toUpperCase()}_RESOLVER`;
+  else if (sharesWirelessDongle && unverifiedSharedDongles.has(dk)) disambiguationKey = 'UNVERIFIED_SHARED_DONGLE';
   else if (hasUniquePid) disambiguationKey = 'UNIQUE_PID';
-  else if (Array.isArray(sp.usbProductNameHints) && sp.usbProductNameHints.length > 0) disambiguationKey = `NAME_HINTS(${sp.usbProductNameHints[0]})`;
+  else if (!sharesWirelessDongle && Array.isArray(sp.usbProductNameHints) && sp.usbProductNameHints.length > 0) disambiguationKey = `NAME_HINTS(${sp.usbProductNameHints[0]})`;
 
   const rustReachability = inRustSpecs
     ? (sp.supportLevel === 'detect_only' ? 'DRIVERLESS' : (disambiguationKey !== 'NONE' ? 'REACHABLE' : 'UNREACHABLE'))
@@ -399,8 +657,11 @@ if (IS_CHECK) {
     if (errors.length > 25) console.error(`  ... and ${errors.length - 25} more`);
     process.exit(1);
   }
+  if (unverifiedSharedDongleCount > 0) {
+    console.warn(`⚠️  unverified-shared-dongles: ${unverifiedSharedDongleCount} model(s) listed in specs/unverified-shared-dongles.json (tracked for Phase 2 Telemetry Admin auto-learning)`);
+  }
   console.log(
-    `✅ device-integrity-engine OK (${allSpecs.length} specs, ${Object.keys(presets).length} presets | full_hid=${fullHidCount}, pure_driverless=${pureDriverlessCount}, pending_hid=${pendingHidTotal}, 0 UNREACHABLE, 0 MISSING_SOURCE)`
+    `✅ device-integrity-engine OK (${allSpecs.length} specs, ${Object.keys(presets).length} presets | full_hid=${fullHidCount}, pure_driverless=${pureDriverlessCount}, pending_hid=${pendingHidTotal}, unverified_shared_dongles=${unverifiedSharedDongleCount}, 0 UNREACHABLE, 0 MISSING_SOURCE)`
   );
   process.exit(0);
 }

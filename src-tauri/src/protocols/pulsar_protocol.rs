@@ -95,6 +95,73 @@ pub fn is_pulsar_driverless_es(device_kind: &str) -> bool {
     )
 }
 
+/// Returns `true` for shared Pulsar Report-8 dongles that support `R8_CMD_IDENTIFY` (`0x01`)
+/// to disambiguate paired models via `(cid, mid)` (`0x3710:0x5406` Bibimbap & `0x3554:0xF507/08/09` Nordic).
+pub fn is_pulsar_shared_r8_dongle(vid: u16, pid: u16) -> bool {
+    (vid == PULSAR_VID && pid == 0x5406)
+        || (vid == PULSAR_NORDIC_VID && matches!(pid, 0xF507 | 0xF508 | 0xF509))
+}
+
+/// Parses a 17-byte `R8_CMD_IDENTIFY` (`0x01`) response into `(cid, mid)` (`rsp[10]`, `rsp[11]`).
+pub fn parse_r8_identify_response(rsp: &[u8]) -> Option<(u8, u8)> {
+    if rsp.len() < PULSAR_REPORT8_LEN
+        || rsp[0] != PULSAR_REPORT8_ID
+        || rsp[1] != R8_CMD_IDENTIFY
+        || rsp[2] != 0
+    {
+        return None;
+    }
+    Some((rsp[10], rsp[11]))
+}
+
+/// Resolves a Pulsar `R8_CMD_IDENTIFY` `(cid, mid)` pair to a `device_kind`.
+/// Verified against official Pulsar Bibimbap (`https://bbb.pulsar.gg/cMouse/devicename.json`, `cid = 0x57`)
+/// and Nordic `0x3554` (`cid = 0x06`) firmware tables.
+pub fn resolve_pulsar_r8_identify(cid: u8, mid: u8) -> Option<&'static str> {
+    match cid {
+        0x57 => match mid {
+            1..=6 | 9 | 10 | 12..=16 | 43 | 44 | 82 | 85 | 86 | 95 | 96 | 130..=132 => {
+                Some("pulsar-x2-crazylight-mini")
+            }
+            7 | 8 | 37 | 40 => Some("pulsar-tenz-signature-edition"),
+            17 | 18 | 116 => Some("pulsar-xlite-crazylight-mini"),
+            19 | 20 | 102 => Some("pulsar-x3-crazylight-mini"),
+            21 | 22 => Some("pulsar-x3-lhd-crazylight-mini"),
+            23 | 24 | 97 => Some("pulsar-x2h-crazylight-mini"),
+            25 | 26 | 105 => Some("pulsar-x2n-crazylight-mini"),
+            27 | 70 | 79..=81 | 83 | 84 | 87..=90 | 109 => Some("pulsar-x2-crazylight-medium"),
+            29 | 76 | 98 | 119 => Some("pulsar-x2h-crazylight-medium"),
+            34 | 71 | 118 => Some("pulsar-xlite-crazylight-medium"),
+            36 | 67 => Some("pulsar-lab-x2f"),
+            38 => Some("pulsar-pro-series-jv-x"),
+            39 => Some("pulsar-pro-series-susanto-x"),
+            68 | 69 | 100 => Some("pulsar-zywoo-the-chosen-mouse-gen-2"),
+            72 | 73 | 103 => Some("pulsar-x3-crazylight-medium"),
+            74 | 75 | 104 => Some("pulsar-x3-lhd-crazylight-medium"),
+            77 | 78 | 106 => Some("pulsar-x2n-crazylight-medium"),
+            91 | 127..=129 => Some("pulsar-es-fs-1"),
+            92 => Some("pulsar-pro-series-buzz-x"),
+            93 => Some("pulsar-pro-series-sta-x"),
+            94 => Some("pulsar-pro-series-carpe-x"),
+            99 => Some("pulsar-pro-series-jinggg-x"),
+            _ => None,
+        },
+        0x06 => match mid {
+            7 => Some("pulsar-xlite-v3"),
+            8 => Some("pulsar-x2a"),
+            9 => Some("pulsar-x2a-mini"),
+            10 => Some("pulsar-x2v2"),
+            11 => Some("pulsar-x2v2-mini"),
+            12 => Some("pulsar-x2h"),
+            13 => Some("pulsar-x2h-mini"),
+            14 => Some("pulsar-xlite-v3-mini"),
+            15 => Some("pulsar-xlite-v3-large"),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
 /// Returns `true` if the `MouseSpec` protocol field routes this device to the Pulsar driver.
 pub fn is_pulsar_device_kind(kind: &str) -> bool {
     if is_pulsar_driverless_es(kind) {
@@ -1128,6 +1195,51 @@ impl PulsarHidClient {
         }
     }
 
+    pub fn detect_connected_pulsar_r8_devices(api: &HidApi) -> Vec<(u16, u16, &'static str, bool)> {
+        let mut results = Vec::new();
+        let mut seen_vp: std::collections::HashSet<(u16, u16)> = std::collections::HashSet::new();
+
+        let mut devs: Vec<_> = api
+            .device_list()
+            .filter(|d| is_pulsar_shared_r8_dongle(d.vendor_id(), d.product_id()))
+            .collect();
+        devs.sort_by_key(|d| (if d.interface_number() == 1 { 0 } else { 1 }, d.interface_number()));
+
+        for dev_info in devs {
+            let vid = dev_info.vendor_id();
+            let pid = dev_info.product_id();
+            if seen_vp.contains(&(vid, pid)) {
+                continue;
+            }
+            let Ok(device) = dev_info.open_device(api) else {
+                continue;
+            };
+            let family = if vid == PULSAR_NORDIC_VID {
+                PulsarProtocolFamily::Nordic3554
+            } else {
+                PulsarProtocolFamily::BibimbapXs1
+            };
+            let client = Self {
+                device,
+                info: PulsarDeviceInfo {
+                    vid,
+                    pid,
+                    connection_mode: ConnectionMode::Wireless24G,
+                    device_kind: String::new(),
+                    product_name: dev_info.product_string().unwrap_or("").to_string(),
+                    family,
+                },
+            };
+            if let Ok((cid, mid)) = client.r8_identify() {
+                if let Some(kind) = resolve_pulsar_r8_identify(cid, mid) {
+                    seen_vp.insert((vid, pid));
+                    results.push((vid, pid, kind, false));
+                }
+            }
+        }
+        results
+    }
+
     pub fn probe_battery_for_kind(
         device_kind: &str,
     ) -> Option<(bool, u8, ConnectionMode, Option<u16>)> {
@@ -1239,5 +1351,56 @@ mod tests {
         );
         assert!(is_pulsar_driverless_es("pulsar-xlite-v4-es-mini"));
         assert!(!is_pulsar_driverless_es("pulsar-es-fs-1"));
+    }
+
+    #[test]
+    fn r8_identify_resolves_bibimbap_and_nordic_and_rejects_unknown() {
+        // Bibimbap CID 0x57
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 91), Some("pulsar-es-fs-1"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 129), Some("pulsar-es-fs-1"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 36), Some("pulsar-lab-x2f"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 92), Some("pulsar-pro-series-buzz-x"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 94), Some("pulsar-pro-series-carpe-x"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 99), Some("pulsar-pro-series-jinggg-x"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 93), Some("pulsar-pro-series-sta-x"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 38), Some("pulsar-pro-series-jv-x"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 39), Some("pulsar-pro-series-susanto-x"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 7), Some("pulsar-tenz-signature-edition"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 1), Some("pulsar-x2-crazylight-mini"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 27), Some("pulsar-x2-crazylight-medium"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 23), Some("pulsar-x2h-crazylight-mini"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 29), Some("pulsar-x2h-crazylight-medium"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 25), Some("pulsar-x2n-crazylight-mini"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 77), Some("pulsar-x2n-crazylight-medium"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 19), Some("pulsar-x3-crazylight-mini"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 72), Some("pulsar-x3-crazylight-medium"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 21), Some("pulsar-x3-lhd-crazylight-mini"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 74), Some("pulsar-x3-lhd-crazylight-medium"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 17), Some("pulsar-xlite-crazylight-mini"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 34), Some("pulsar-xlite-crazylight-medium"));
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 68), Some("pulsar-zywoo-the-chosen-mouse-gen-2"));
+
+        // Nordic CID 0x06
+        assert_eq!(resolve_pulsar_r8_identify(0x06, 7), Some("pulsar-xlite-v3"));
+        assert_eq!(resolve_pulsar_r8_identify(0x06, 10), Some("pulsar-x2v2"));
+        assert_eq!(resolve_pulsar_r8_identify(0x06, 15), Some("pulsar-xlite-v3-large"));
+
+        // Unknown CID / MID -> None
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 0), None);
+        assert_eq!(resolve_pulsar_r8_identify(0x57, 255), None);
+        assert_eq!(resolve_pulsar_r8_identify(0x06, 6), None);
+        assert_eq!(resolve_pulsar_r8_identify(0x06, 16), None);
+        assert_eq!(resolve_pulsar_r8_identify(0x99, 1), None);
+
+        // Response parser
+        let mut rsp = [0u8; PULSAR_REPORT8_LEN];
+        rsp[0] = PULSAR_REPORT8_ID;
+        rsp[1] = R8_CMD_IDENTIFY;
+        rsp[2] = 0;
+        rsp[10] = 0x57;
+        rsp[11] = 91;
+        assert_eq!(parse_r8_identify_response(&rsp), Some((0x57, 91)));
+        rsp[2] = 1;
+        assert_eq!(parse_r8_identify_response(&rsp), None);
     }
 }

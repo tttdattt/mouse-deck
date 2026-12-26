@@ -137,6 +137,7 @@
   "protocol": "compx",
   "usbPids": {
     "wired": [
+      "0x129E",
       "0x1331"
     ],
     "wireless": [

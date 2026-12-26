@@ -137,7 +137,12 @@
   "protocol": "compx",
   "usbPids": {
     "wired": [
-      "0x10D8"
+      "0x12A7",
+      "0x12A8",
+      "0x12A9",
+      "0x1304",
+      "0x1308",
+      "0x1345"
     ],
     "wireless": [
       "0x10F0",

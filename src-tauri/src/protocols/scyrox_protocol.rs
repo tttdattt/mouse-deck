@@ -106,6 +106,26 @@ pub fn resolve_scyrox_gen2_kind(pid: u16) -> Option<&'static str> {
     }
 }
 
+/// Enumerates connected Scyrox Gen 2 (`VID 0x395A`) mice and receivers via [`resolve_scyrox_gen2_kind`].
+pub fn detect_connected_scyrox_gen2_devices(api: &HidApi) -> Vec<(u16, u16, &'static str, bool)> {
+    let mut out = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for dev_info in api.device_list() {
+        let vid = dev_info.vendor_id();
+        let pid = dev_info.product_id();
+        if vid != SCYROX_GEN2_VID {
+            continue;
+        }
+        if let Some(kind) = resolve_scyrox_gen2_kind(pid) {
+            if seen.insert(pid) {
+                let is_wired = pid % 2 == 1;
+                out.push((vid, pid, kind, is_wired));
+            }
+        }
+    }
+    out
+}
+
 /// Computes the 8-bit additive checksum over bytes `[0..63]` (`sum & 0xFF`).
 pub fn scyrox_checksum(buf: &[u8; SCYROX_FRAME_LEN]) -> u8 {
     buf[..63].iter().fold(0u8, |acc, &b| acc.wrapping_add(b))

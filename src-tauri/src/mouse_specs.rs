@@ -2365,42 +2365,78 @@ pub fn find_spec_for_usb_device(
     if let Some(pname) = product_name {
         let pnorm = pname.trim().to_ascii_lowercase();
         if !pnorm.is_empty() {
-            // Longest hint match wins (e.g., "r1se+" beats "r1se" beats "r1", "pro max" beats "pro")
+            // Longest hint match wins (e.g., "r1se+" beats "r1se" beats "r1", "pro max" beats "pro").
+            // If two distinct models tie for the highest score, return None rather than guessing.
             let mut best: Option<(&'static str, bool, usize)> = None;
+            let mut tied = false;
             for (kind, is_wired, spec) in &matches {
+                let mut kind_best: Option<usize> = None;
                 for hint in &spec.usb_product_name_hints {
                     let h = hint.trim().to_ascii_lowercase();
                     if !h.is_empty() && pnorm.contains(&h) {
                         let score = h.len() * 10 + if h == pnorm { 1000 } else { 0 };
-                        if best.map_or(true, |(_, _, s)| score > s) {
-                            best = Some((*kind, *is_wired, score));
+                        if kind_best.map_or(true, |s| score > s) {
+                            kind_best = Some(score);
                         }
                     }
                 }
                 let disp = spec.display_name.to_ascii_lowercase();
-                if pnorm == disp {
-                    let score = 2000 + disp.len();
-                    if best.map_or(true, |(_, _, s)| score > s) {
-                        best = Some((*kind, *is_wired, score));
-                    }
+                let disp_score = if pnorm == disp {
+                    Some(2000 + disp.len())
                 } else if pnorm.contains(&disp) {
-                    let score = 500 + disp.len();
-                    if best.map_or(true, |(_, _, s)| score > s) {
-                        best = Some((*kind, *is_wired, score));
-                    }
+                    Some(500 + disp.len())
                 } else if disp.contains(&pnorm) {
-                    let score = 400usize.saturating_sub(disp.len().saturating_sub(pnorm.len()));
-                    if best.map_or(true, |(_, _, s)| score > s) {
-                        best = Some((*kind, *is_wired, score));
+                    Some(400usize.saturating_sub(disp.len().saturating_sub(pnorm.len())))
+                } else {
+                    None
+                };
+                if let Some(ds) = disp_score {
+                    if kind_best.map_or(true, |s| ds > s) {
+                        kind_best = Some(ds);
+                    }
+                }
+                if let Some(score) = kind_best {
+                    match best {
+                        None => {
+                            best = Some((*kind, *is_wired, score));
+                            tied = false;
+                        }
+                        Some((best_kind, _, best_score)) => {
+                            if score > best_score {
+                                best = Some((*kind, *is_wired, score));
+                                tied = false;
+                            } else if score == best_score && *kind != best_kind {
+                                tied = true;
+                            }
+                        }
                     }
                 }
             }
-            if let Some((k, w, _)) = best {
-                return Some((k, w));
+            if !tied {
+                if let Some((k, w, _)) = best {
+                    return Some((k, w));
+                }
             }
         }
     }
-    Some((matches[0].0, matches[0].1))
+    None
+}
+
+/// Lists all supported `MouseSpec` entries matching a USB `(vid, pid)` (wired or wireless).
+pub fn list_candidates_for_usb_device(vid: u16, pid: u16) -> Vec<MouseSpec> {
+    if vid == 0 || pid == 0 {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for &kind in ALL_SUPPORTED_DEVICE_KINDS {
+        let spec = get_spec_for_device(kind);
+        if spec.vendor_id_u16() == Some(vid)
+            && (spec.wired_pids_u16().contains(&pid) || spec.wireless_pids_u16().contains(&pid))
+        {
+            out.push(spec);
+        }
+    }
+    out
 }
 
 /// Resolves a CompX `(vid, cid, mid)` tuple to a `device_kind` from `MouseSpec` metadata.
@@ -3517,8 +3553,12 @@ mod tests {
 
         // Attack Shark X11-family & X3 Pro (Royuan)
         assert_eq!(
-            find_spec_for_usb_device(0x1D57, 0xFA61, Some("ATTACK SHARK X11")),
+            find_spec_for_usb_device(0x1D57, 0xFA60, Some("ATTACK SHARK X11")),
             Some(("attack-shark-x11", false))
+        );
+        assert_eq!(
+            find_spec_for_usb_device(0x1D57, 0xFA55, Some("ATTACK SHARK X11")),
+            Some(("attack-shark-x11", true))
         );
         assert_eq!(
             find_spec_for_usb_device(0x1D57, 0xFA65, Some("ATTACK SHARK X8 PRO")),
@@ -3689,6 +3729,24 @@ mod tests {
             "Unreachable full_hid specs ({}):\n  {}",
             unreachable.len(),
             unreachable.join("\n  ")
+        );
+    }
+
+    #[test]
+    fn shared_pids_without_unique_product_name_return_none() {
+        // Shared X11 / Razer / Finalmouse / HITSCAN PIDs must NEVER fall back to matches[0]
+        assert_eq!(find_spec_for_usb_device(0x1D57, 0xFA60, None), None);
+        assert_eq!(
+            find_spec_for_usb_device(0x1D57, 0xFA60, Some("Generic Gaming Mouse")),
+            None
+        );
+        assert_eq!(find_spec_for_usb_device(0x1532, 0x00B3, None), None);
+        assert_eq!(find_spec_for_usb_device(0x361D, 0x0100, None), None);
+        assert_eq!(find_spec_for_usb_device(0x3770, 0x0300, None), None);
+        // Unique product_name still resolves
+        assert_eq!(
+            find_spec_for_usb_device(0x3770, 0x0300, Some("HITSCAN Hyperlight X")),
+            Some(("hitscan-hyperlight-x", false))
         );
     }
 }

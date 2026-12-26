@@ -125,6 +125,8 @@
   "notes": "2025 flagship 49g magnesium alloy hollowed-out exoskeleton 8K wireless gaming mouse (VID 0x3554 / 8K shared 0xF54B) with PixArt PAW3950, Nordic nRF52833, dual 8K+1K dongles, GLOWSYNC RGB, and tri-mode connectivity (Wired + 2.4GHz + BT 5.1). Requires 5V/450mA max charging (no fast charge).",
   "supportLevel": "full_hid",
   "protocol": "compx",
+  "compxCid": 18,
+  "compxMid": 3,
   "usbPids": {
     "wired": [],
     "wireless": [

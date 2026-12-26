@@ -7,7 +7,7 @@
  *  3. Frontend/service unit tests (tsx --test)
  *  4. Rust unit tests in release mode with warnings denied (-D warnings)
  */
-import { spawnSync } from 'node:child_process';
+import { execSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,6 +16,40 @@ const repoRoot = path.resolve(__dirname, '..');
 const isWin = process.platform === 'win32';
 const npmCmd = isWin ? 'npm.cmd' : 'npm';
 const npxCmd = isWin ? 'npx.cmd' : 'npx';
+const allowEngineChange =
+  process.argv.includes('--allow-engine-change') || process.env.ALLOW_ENGINE_CHANGE === '1';
+
+const PROTECTED_GUARDRAIL_FILES = [
+  'scripts/device-integrity-engine.mjs',
+  'scripts/validate-images.py',
+  'specs/unverified-shared-dongles.json',
+];
+
+console.log('\n=== 0/5 Engine & Unverified-List Tamper Guard ===');
+try {
+  const dirty = execSync(`git diff HEAD --name-only -- ${PROTECTED_GUARDRAIL_FILES.join(' ')}`, {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  })
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (dirty.length > 0 && !allowEngineChange) {
+    console.error('❌ [engine-tamper-guard] Protected guardrail file(s) modified without --allow-engine-change:');
+    for (const f of dirty) console.error(`   - ${f}`);
+    const stat = execSync(`git diff HEAD --stat -- ${dirty.join(' ')}`, { cwd: repoRoot, encoding: 'utf8' });
+    console.error(stat.trim());
+    process.exit(1);
+  }
+  console.log(
+    dirty.length > 0
+      ? `⚠️  --allow-engine-change active for ${dirty.length} modified guardrail file(s)`
+      : '✅ No unapproved guardrail modifications'
+  );
+} catch (err) {
+  console.error('❌ [engine-tamper-guard] git diff check failed:', err?.message || err);
+  process.exit(1);
+}
 
 const steps = [
   {

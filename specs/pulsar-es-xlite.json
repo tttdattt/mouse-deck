@@ -126,12 +126,10 @@
   "protocol": "pulsar",
   "usbPids": {
     "wired": [
-      "0x7507",
-      "0x3414"
+      "0x9604"
     ],
     "wireless": [
-      "0x5504",
-      "0x5406"
+      "0x5602"
     ]
   },
   "usbProductNameHints": [

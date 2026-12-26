@@ -1,0 +1,523 @@
+[
+  {
+    "deviceKind": "ajazz-aj199-carbon-fiber",
+    "brand": "AJAZZ",
+    "protocol": "compx",
+    "sharedPids": [
+      "0x3554:0xf501",
+      "0x3554:0xf564",
+      "0x3554:0xf567",
+      "0x3554:0xf545",
+      "0x3554:0xf547",
+      "0x3554:0xf5d5",
+      "0x3554:0xf514"
+    ],
+    "reason": "Shared wireless VID:PID without verified per-model hardware disambiguation ID in primary sources",
+    "searchedUrls": [
+      "https://iotdriver.qmk.top",
+      "https://www.controlhub.top/AJAZZ/cfg.json",
+      "https://www.a-jazz.com/h-col-155.html?m869page=3",
+      "https://www.a-jazz.com/en/h-col-159.html"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "cfg.json",
+      "url": "https://www.controlhub.top/AJAZZ/cfg.json",
+      "sha256": "f7e44284ebe0c45afcc72b62c1283db699117a506287083d38754e0d6067328a",
+      "finding": "Official controlhub.top/AJAZZ/cfg.json lists 0x3554 AJ199 Carbon Fiber with identical CID=20/MID=6 to AJ199 MAX; unpacked official a-jazz.com Windows archives (AJAZZ Driver 3311-V1.2.3.exe sha256=a7e31189d4cec531901f3a1237ca6e79cf5ab5f72666406f277878740979fa65 -> VID_A8A4/A8A5:PID_2255; T520 AJAZZ Driver (Y)-V1.0.5.exe) are separate PAW3311 SKUs"
+    }
+  },
+  {
+    "deviceKind": "atk-a9-pro",
+    "brand": "ATK",
+    "protocol": "compx",
+    "sharedPids": [
+      "0x373b:0x10f0",
+      "0x373b:0x1148",
+      "0x373b:0x2151",
+      "0x373b:0x10f1",
+      "0x373b:0x1178",
+      "0x373b:0x1196",
+      "0x373b:0x1283",
+      "0x373b:0x2152"
+    ],
+    "reason": "Shared wireless VID:PID without verified per-model hardware disambiguation ID in primary sources",
+    "searchedUrls": [
+      "https://bpcdn.atkgear.com/hub-v3/production/3.2.38/static/filter-D1n9PaaP.js",
+      "https://hub.atk.pro/",
+      "https://dl-global.atk.io/ATK-hub/atk-hub-3.2.38.exe"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "filter-D1n9PaaP.js",
+      "url": "https://bpcdn.atkgear.com/hub-v3/production/3.2.38/static/filter-D1n9PaaP.js",
+      "sha256": "b48764d97e8abd976c29b9ae93455d66668e94e1756a66c680454cb005a98caa",
+      "finding": "Official ATK HUB v3.2.38 desktop installer (atk-hub-3.2.38.exe sha256=4182c2f3cbb98728b5a1ff2443d206a98ce385dd6f196b11b79fe72d42a9a5d1) and filter-D1n9PaaP.js (212 entries) omit atk-a9-pro (0x112D), atk-u2-pro, and base atk-x1 (0x10D8)"
+    }
+  },
+  {
+    "deviceKind": "atk-u2-pro",
+    "brand": "ATK",
+    "protocol": "compx",
+    "sharedPids": [
+      "0x373b:0x10f0",
+      "0x373b:0x1148",
+      "0x373b:0x2151",
+      "0x373b:0x10f1",
+      "0x373b:0x1178",
+      "0x373b:0x1196",
+      "0x373b:0x1283",
+      "0x373b:0x2152"
+    ],
+    "reason": "Shared wireless VID:PID without verified per-model hardware disambiguation ID in primary sources",
+    "searchedUrls": [
+      "https://bpcdn.atkgear.com/hub-v3/production/3.2.38/static/filter-D1n9PaaP.js",
+      "https://hub.atk.pro/",
+      "https://dl-global.atk.io/ATK-hub/atk-hub-3.2.38.exe"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "filter-D1n9PaaP.js",
+      "url": "https://bpcdn.atkgear.com/hub-v3/production/3.2.38/static/filter-D1n9PaaP.js",
+      "sha256": "b48764d97e8abd976c29b9ae93455d66668e94e1756a66c680454cb005a98caa",
+      "finding": "Official ATK HUB v3.2.38 desktop installer (atk-hub-3.2.38.exe sha256=4182c2f3cbb98728b5a1ff2443d206a98ce385dd6f196b11b79fe72d42a9a5d1) and filter-D1n9PaaP.js (212 entries) omit atk-a9-pro (0x112D), atk-u2-pro, and base atk-x1 (0x10D8)"
+    }
+  },
+  {
+    "deviceKind": "atk-x1",
+    "brand": "ATK",
+    "protocol": "compx",
+    "sharedPids": [
+      "0x373b:0x10f0",
+      "0x373b:0x1148",
+      "0x373b:0x2151",
+      "0x373b:0x10f1",
+      "0x373b:0x1178",
+      "0x373b:0x1196",
+      "0x373b:0x1283",
+      "0x373b:0x2152"
+    ],
+    "reason": "Shared wireless VID:PID without verified per-model hardware disambiguation ID in primary sources",
+    "searchedUrls": [
+      "https://bpcdn.atkgear.com/hub-v3/production/3.2.38/static/filter-D1n9PaaP.js",
+      "https://hub.atk.pro/",
+      "https://dl-global.atk.io/ATK-hub/atk-hub-3.2.38.exe"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "filter-D1n9PaaP.js",
+      "url": "https://bpcdn.atkgear.com/hub-v3/production/3.2.38/static/filter-D1n9PaaP.js",
+      "sha256": "b48764d97e8abd976c29b9ae93455d66668e94e1756a66c680454cb005a98caa",
+      "finding": "Official ATK HUB v3.2.38 desktop installer (atk-hub-3.2.38.exe sha256=4182c2f3cbb98728b5a1ff2443d206a98ce385dd6f196b11b79fe72d42a9a5d1) and filter-D1n9PaaP.js (212 entries) omit atk-a9-pro (0x112D), atk-u2-pro, and base atk-x1 (0x10D8)"
+    }
+  },
+  {
+    "deviceKind": "finalmouse-ultralightx-cheetah",
+    "brand": "Finalmouse",
+    "protocol": "finalmouse",
+    "sharedPids": [
+      "0x361d:0x0100"
+    ],
+    "reason": "Shared wireless VID:PID without verified per-model hardware disambiguation ID in primary sources",
+    "searchedUrls": [
+      "https://xpanel.finalmouse.com"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "T9j4YbIF.js",
+      "url": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js",
+      "sha256": "9bb7da3968544f42e2d59ab4c3a151693b8c670d514926963c08377576cf665e",
+      "finding": "XPANEL CMD_ID enum (0..49) has no model/size query command; ULX dongle/mouse share 0x361D:0x0100/0x0102"
+    }
+  },
+  {
+    "deviceKind": "finalmouse-ultralightx-lion",
+    "brand": "Finalmouse",
+    "protocol": "finalmouse",
+    "sharedPids": [
+      "0x361d:0x0100"
+    ],
+    "reason": "Shared wireless VID:PID without verified per-model hardware disambiguation ID in primary sources",
+    "searchedUrls": [
+      "https://xpanel.finalmouse.com"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "T9j4YbIF.js",
+      "url": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js",
+      "sha256": "9bb7da3968544f42e2d59ab4c3a151693b8c670d514926963c08377576cf665e",
+      "finding": "XPANEL CMD_ID enum (0..49) has no model/size query command; ULX dongle/mouse share 0x361D:0x0100/0x0102"
+    }
+  },
+  {
+    "deviceKind": "finalmouse-ultralightx-tiger",
+    "brand": "Finalmouse",
+    "protocol": "finalmouse",
+    "sharedPids": [
+      "0x361d:0x0100"
+    ],
+    "reason": "Shared wireless VID:PID without verified per-model hardware disambiguation ID in primary sources",
+    "searchedUrls": [
+      "https://xpanel.finalmouse.com"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "T9j4YbIF.js",
+      "url": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js",
+      "sha256": "9bb7da3968544f42e2d59ab4c3a151693b8c670d514926963c08377576cf665e",
+      "finding": "XPANEL CMD_ID enum (0..49) has no model/size query command; ULX dongle/mouse share 0x361D:0x0100/0x0102"
+    }
+  },
+  {
+    "deviceKind": "finalmouse-ulx-competition-classic",
+    "brand": "Finalmouse",
+    "protocol": "finalmouse",
+    "sharedPids": [
+      "0x361d:0x0100"
+    ],
+    "reason": "Shared wireless VID:PID without verified per-model hardware disambiguation ID in primary sources",
+    "searchedUrls": [
+      "https://xpanel.finalmouse.com"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "T9j4YbIF.js",
+      "url": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js",
+      "sha256": "9bb7da3968544f42e2d59ab4c3a151693b8c670d514926963c08377576cf665e",
+      "finding": "XPANEL CMD_ID enum (0..49) has no model/size query command; ULX dongle/mouse share 0x361D:0x0100/0x0102"
+    }
+  },
+  {
+    "deviceKind": "finalmouse-ulx-competition-medium",
+    "brand": "Finalmouse",
+    "protocol": "finalmouse",
+    "sharedPids": [
+      "0x361d:0x0100"
+    ],
+    "reason": "Shared wireless VID:PID without verified per-model hardware disambiguation ID in primary sources",
+    "searchedUrls": [
+      "https://xpanel.finalmouse.com"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "T9j4YbIF.js",
+      "url": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js",
+      "sha256": "9bb7da3968544f42e2d59ab4c3a151693b8c670d514926963c08377576cf665e",
+      "finding": "XPANEL CMD_ID enum (0..49) has no model/size query command; ULX dongle/mouse share 0x361D:0x0100/0x0102"
+    }
+  },
+  {
+    "deviceKind": "finalmouse-ulx-competition-small",
+    "brand": "Finalmouse",
+    "protocol": "finalmouse",
+    "sharedPids": [
+      "0x361d:0x0100"
+    ],
+    "reason": "Shared wireless VID:PID without verified per-model hardware disambiguation ID in primary sources",
+    "searchedUrls": [
+      "https://xpanel.finalmouse.com"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "T9j4YbIF.js",
+      "url": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js",
+      "sha256": "9bb7da3968544f42e2d59ab4c3a151693b8c670d514926963c08377576cf665e",
+      "finding": "XPANEL CMD_ID enum (0..49) has no model/size query command; ULX dongle/mouse share 0x361D:0x0100/0x0102"
+    }
+  },
+  {
+    "deviceKind": "g-wolves-htx-4k",
+    "brand": "G-Wolves",
+    "protocol": "gwolves",
+    "sharedPids": [
+      "0x33e4:0x5717"
+    ],
+    "reason": "Shared wireless VID:PID without verified per-model hardware disambiguation ID in primary sources",
+    "searchedUrls": [
+      "https://www.mouse.xyz/Config/env-models.json"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "env-models.json",
+      "url": "https://www.mouse.xyz/Config/env-models.json",
+      "sha256": "4d1be3763e958e23a8063803541bc06e3b8a3c0483782c0db7e8b30b75da5fc5",
+      "finding": "Official mouse.xyz env-models.json defines only a single HTX entry (0x5708/0x5717) without 4K vs 8K distinction"
+    }
+  },
+  {
+    "deviceKind": "g-wolves-htx-8k",
+    "brand": "G-Wolves",
+    "protocol": "gwolves",
+    "sharedPids": [
+      "0x33e4:0x5717"
+    ],
+    "reason": "Shared wireless VID:PID without verified per-model hardware disambiguation ID in primary sources",
+    "searchedUrls": [
+      "https://www.mouse.xyz/Config/env-models.json"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "env-models.json",
+      "url": "https://www.mouse.xyz/Config/env-models.json",
+      "sha256": "4d1be3763e958e23a8063803541bc06e3b8a3c0483782c0db7e8b30b75da5fc5",
+      "finding": "Official mouse.xyz env-models.json defines only a single HTX entry (0x5708/0x5717) without 4K vs 8K distinction"
+    }
+  },
+  {
+    "deviceKind": "pulsar-zywoo-the-chosen-mouse-gen-2-mini",
+    "brand": "Pulsar",
+    "protocol": "pulsar",
+    "sharedPids": [
+      "0x3710:0x5406",
+      "0x3710:0x5403"
+    ],
+    "reason": "Shared wireless VID:PID without verified per-model hardware disambiguation ID in primary sources",
+    "searchedUrls": [
+      "https://bbb.pulsar.gg/cMouse/devicename.json"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "devicename.json",
+      "url": "https://bbb.pulsar.gg/cMouse/devicename.json",
+      "sha256": "936bfc32b42c75b6a32d5d22f91faad3bedb55a019e2b95ba23bd64448e96f23",
+      "finding": "Official Bibimbap devicename.json labels MID 68/69/100 identically as ZywOo The Chosen Mouse Gen.2 without Medium vs Mini distinction"
+    }
+  },
+  {
+    "deviceKind": "pulsar-zywoo-the-chosen-mouse-gen-2",
+    "brand": "Pulsar",
+    "protocol": "pulsar",
+    "sharedPids": [
+      "0x3710:0x5406",
+      "0x3710:0x5403"
+    ],
+    "reason": "Shared wireless VID:PID without verified per-model hardware disambiguation ID in primary sources",
+    "searchedUrls": [
+      "https://bbb.pulsar.gg/cMouse/devicename.json"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "devicename.json",
+      "url": "https://bbb.pulsar.gg/cMouse/devicename.json",
+      "sha256": "936bfc32b42c75b6a32d5d22f91faad3bedb55a019e2b95ba23bd64448e96f23",
+      "finding": "Official Bibimbap devicename.json labels MID 68/69/100 identically as ZywOo The Chosen Mouse Gen.2 without Medium vs Mini distinction"
+    }
+  },
+  {
+    "deviceKind": "razer-deathadder-v3-pro",
+    "brand": "Razer",
+    "protocol": "razer",
+    "sharedPids": [
+      "0x1532:0x00b3"
+    ],
+    "reason": "HyperPolling Wireless Dongle (0x1532:0x00B3) is sold separately and exposes only dongle serial (0x00/0x82) and pairing cmds (0x00/0x41,0x42) without paired-mouse PID getter in OpenRazer",
+    "searchedUrls": [
+      "https://www.razer.com/synapse-4",
+      "https://github.com/openrazer/openrazer/blob/master/driver/razermouse_driver.c"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "razermouse_driver.c",
+      "url": "https://raw.githubusercontent.com/openrazer/openrazer/master/driver/razermouse_driver.c",
+      "sha256": "93ed5cc9611d3730b54e724103f0a593ff50dad00a0cee6927aa081767142b74",
+      "finding": "HyperPolling Wireless Dongle (0x1532:0x00B3) exposes dongle serial (0x00/0x82) and pairing cmds (0x00/0x41,0x42) with no paired-mouse PID getter"
+    }
+  },
+  {
+    "deviceKind": "razer-deathadder-v4-pro",
+    "brand": "Razer",
+    "protocol": "razer",
+    "sharedPids": [
+      "0x1532:0x00c1",
+      "0x1532:0x00b3"
+    ],
+    "reason": "HyperPolling Wireless Dongle (0x1532:0x00B3) is sold separately and exposes only dongle serial (0x00/0x82) and pairing cmds (0x00/0x41,0x42) without paired-mouse PID getter in OpenRazer",
+    "searchedUrls": [
+      "https://www.razer.com/synapse-4",
+      "https://github.com/openrazer/openrazer/blob/master/driver/razermouse_driver.c"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "razermouse_driver.c",
+      "url": "https://raw.githubusercontent.com/openrazer/openrazer/master/driver/razermouse_driver.c",
+      "sha256": "93ed5cc9611d3730b54e724103f0a593ff50dad00a0cee6927aa081767142b74",
+      "finding": "HyperPolling Wireless Dongle (0x1532:0x00B3) exposes dongle serial (0x00/0x82) and pairing cmds (0x00/0x41,0x42) with no paired-mouse PID getter"
+    }
+  },
+  {
+    "deviceKind": "razer-viper-mini-signature-edition",
+    "brand": "Razer",
+    "protocol": "razer",
+    "sharedPids": [
+      "0x1532:0x00b3",
+      "0x1532:0x00c1"
+    ],
+    "reason": "HyperPolling Wireless Dongle (0x1532:0x00B3) is sold separately and exposes only dongle serial (0x00/0x82) and pairing cmds (0x00/0x41,0x42) without paired-mouse PID getter in OpenRazer",
+    "searchedUrls": [
+      "https://www.razer.com/synapse-4",
+      "https://github.com/openrazer/openrazer/blob/master/driver/razermouse_driver.c"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "razermouse_driver.c",
+      "url": "https://raw.githubusercontent.com/openrazer/openrazer/master/driver/razermouse_driver.c",
+      "sha256": "93ed5cc9611d3730b54e724103f0a593ff50dad00a0cee6927aa081767142b74",
+      "finding": "HyperPolling Wireless Dongle (0x1532:0x00B3) exposes dongle serial (0x00/0x82) and pairing cmds (0x00/0x41,0x42) with no paired-mouse PID getter"
+    }
+  },
+  {
+    "deviceKind": "razer-viper-v2-pro",
+    "brand": "Razer",
+    "protocol": "razer",
+    "sharedPids": [
+      "0x1532:0x00b3"
+    ],
+    "reason": "HyperPolling Wireless Dongle (0x1532:0x00B3) is sold separately and exposes only dongle serial (0x00/0x82) and pairing cmds (0x00/0x41,0x42) without paired-mouse PID getter in OpenRazer",
+    "searchedUrls": [
+      "https://www.razer.com/synapse-4",
+      "https://github.com/openrazer/openrazer/blob/master/driver/razermouse_driver.c"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "razermouse_driver.c",
+      "url": "https://raw.githubusercontent.com/openrazer/openrazer/master/driver/razermouse_driver.c",
+      "sha256": "93ed5cc9611d3730b54e724103f0a593ff50dad00a0cee6927aa081767142b74",
+      "finding": "HyperPolling Wireless Dongle (0x1532:0x00B3) exposes dongle serial (0x00/0x82) and pairing cmds (0x00/0x41,0x42) with no paired-mouse PID getter"
+    }
+  },
+  {
+    "deviceKind": "waizowl-ogm-one",
+    "brand": "Waizowl",
+    "protocol": "x11",
+    "sharedPids": [
+      "0x1d57:0xfa60"
+    ],
+    "reason": "Unpacked official OGM_one_driver.zip (Config.exe): matches 0x1D57:0xFA60/0xFA61 directly with no deviceNo or model-ID query",
+    "searchedUrls": [
+      "https://waizowl.com/pages/desktop-driver",
+      "https://cdn.shopify.com/s/files/1/0870/3960/7063/files/OGM_one_driver.zip?v=1718101882",
+      "https://owlnest.waizowl.com/"
+    ],
+    "officialDriverChecked": true,
+    "stagesChecked": [
+      "research",
+      "web_driver",
+      "desktop_driver",
+      "protocol_oss"
+    ],
+    "inspectedArtifact": {
+      "file": "OGM_one_driver.zip",
+      "url": "https://cdn.shopify.com/s/files/1/0870/3960/7063/files/OGM_one_driver.zip?v=1718101882",
+      "sha256": "07aae20e2da98a11fd0b4af1f8b3d3e6986c683cc1f2837d39c9997789843fa4",
+      "finding": "Unpacked official OGM_one_driver.zip (Config.exe): matches 0x1D57:0xFA60/0xFA61 directly with no deviceNo or model-ID query"
+    }
+  }
+]

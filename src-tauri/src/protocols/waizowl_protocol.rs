@@ -153,6 +153,21 @@ pub fn resolve_unambiguous_waizowl_kind(vid: u16, pid: u16) -> Option<&'static s
     }
 }
 
+/// Returns `true` for Waizowl OwlNest shared 1K/8K dongles (`0x1915:0x0727` / `0x0728`).
+pub fn is_waizowl_shared_dongle(vid: u16, pid: u16) -> bool {
+    vid == WAIZOWL_OWLNEST_VID && matches!(pid, PID_OGM_1K_DONGLE | PID_OGM_8K_DONGLE)
+}
+
+/// Parses an OwlNest `DRIVER_NOTIFY_VERSION` (`[0x00, 0x00, 0x81, 0x00]`) 64-byte response
+/// and maps its 4-byte DeviceID `[4..8]` via [`resolve_owlnest_device_id`].
+pub fn parse_owlnest_version_device_id(resp: &[u8]) -> Option<&'static str> {
+    if resp.len() < 8 {
+        return None;
+    }
+    let hex = format!("{:02x}{:02x}{:02x}{:02x}", resp[4], resp[5], resp[6], resp[7]);
+    resolve_owlnest_device_id(&hex)
+}
+
 /// Maps the 4-byte lowercase hex DeviceID returned by OwlNest shared 1K/8K dongles (`0x0727`/`0x0728`)
 /// to its canonical `device_kind`.
 pub fn resolve_owlnest_device_id(hex_id: &str) -> Option<&'static str> {
@@ -562,6 +577,64 @@ impl WaizowlHidClient {
         Some((charging, pct, mode, None))
     }
 
+    /// Enumerates connected Waizowl OwlNest (`0x1915` UP `0xFF0A`) and UWB (`0x1FC9`) mice,
+    /// dynamically probing shared 1K/8K dongles (`0x0727` / `0x0728`) via `DRIVER_NOTIFY_VERSION` (`0x81`).
+    pub fn detect_connected_waizowl_devices(
+        api: &HidApi,
+    ) -> Vec<(u16, u16, &'static str, ConnectionMode)> {
+        let mut out = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        for dev_info in api.device_list() {
+            let vid = dev_info.vendor_id();
+            let pid = dev_info.product_id();
+            if is_waizowl_shared_dongle(vid, pid) {
+                if dev_info.usage_page() != WAIZOWL_OWLNEST_USAGE_PAGE
+                    || dev_info.usage() != WAIZOWL_OWLNEST_USAGE
+                {
+                    continue;
+                }
+                let prod = dev_info.product_string().unwrap_or("");
+                if is_non_waizowl_nordic_product(prod) {
+                    continue;
+                }
+                if !seen.insert((vid, pid)) {
+                    continue;
+                }
+                if let Ok(device) = dev_info.open_device(api) {
+                    let tx = build_owlnest_cmd(&[0x00, 0x00, 0x81, 0x00], true);
+                    if device.write(&tx).is_ok() {
+                        let mut rx = [0u8; WAIZOWL_OWLNEST_FRAME_LEN];
+                        if let Ok(n) = device.read_timeout(&mut rx, 300) {
+                            if n >= 8 {
+                                if let Some(kind) = parse_owlnest_version_device_id(&rx[..n]) {
+                                    out.push((vid, pid, kind, ConnectionMode::Wireless24G));
+                                    continue;
+                                }
+                            }
+                        }
+                    }
+                    if let Some((kind, _)) =
+                        crate::mouse_specs::find_spec_for_usb_device(vid, pid, dev_info.product_string())
+                    {
+                        if is_waizowl_device_kind(kind) {
+                            out.push((vid, pid, kind, ConnectionMode::Wireless24G));
+                        }
+                    }
+                }
+            } else if let Some(kind) = resolve_unambiguous_waizowl_kind(vid, pid) {
+                let mode = if pid == PID_TRIAINA_8K_DONGLE {
+                    ConnectionMode::Wireless24G
+                } else {
+                    ConnectionMode::Wired
+                };
+                if seen.insert((vid, pid)) {
+                    out.push((vid, pid, kind, mode));
+                }
+            }
+        }
+        out
+    }
+
     /// Opens a Waizowl HID device (`waizowl_owlnest` on UP `0xFF0A` or `waizowl_uwb` on `0x1FC9`).
     pub fn open_for_kind(
         api: &HidApi,
@@ -801,6 +874,14 @@ mod tests {
         assert_eq!(resolve_owlnest_device_id(DEVID_OGM_PRO_V2_OPTICAL), Some("waizowl-ogm-pro-v2"));
         assert_eq!(resolve_owlnest_device_id(DEVID_OGM_CLOUD_3950), Some("waizowl-ogm-cloud-3950"));
         assert_eq!(resolve_owlnest_device_id(DEVID_OGM_CLOUD_XS), Some("waizowl-ogm-cloud-xs"));
+        assert_eq!(
+            parse_owlnest_version_device_id(&[0, 0, 0, 0, 0xB0, 0x07, 0x00, 0x00]),
+            Some("waizowl-ogm-pro")
+        );
+        assert_eq!(
+            parse_owlnest_version_device_id(&[0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF]),
+            None
+        );
         // Zero collision with Darmoshark / Ninjutso on VID 0x1915
         assert!(is_non_waizowl_nordic_product("Darmoshark N5 8K"));
         assert!(is_non_waizowl_nordic_product("Ninjutso Sora V2"));

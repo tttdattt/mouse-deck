@@ -116,6 +116,8 @@
   "notes": "2024 magnesium alloy hollowed-out exoskeleton wireless gaming mouse (VID 0x3554 / 1K 0xF548 / 4K shared 0xF54B) with PixArt PAW3395, Nordic nRF52833, GLOWSYNC RGB, and tri-mode connectivity (Wired + 2.4GHz + BT 5.1). Battle-Worn Silver Mist ships with 4K dongle included.",
   "supportLevel": "full_hid",
   "protocol": "compx",
+  "compxCid": 18,
+  "compxMid": 2,
   "usbPids": {
     "wired": [
       "0xF549"

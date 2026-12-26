@@ -47,8 +47,12 @@ def get_targets(repo_root: Path, mode: str, diff_ref: str | None) -> list[tuple[
 
     targets = []
     for sp_path in sorted(glob.glob(str(repo_root / "specs" / "*.json"))):
+        if os.path.basename(sp_path) == "unverified-shared-dongles.json":
+            continue
         with open(sp_path, encoding="utf-8") as f:
             sp = json.load(f)
+        if not isinstance(sp, dict) or "deviceKind" not in sp:
+            continue
         dk = sp["deviceKind"]
         img_url = sp.get("imageUrl") or f"/mouse-images/{dk}.webp"
         if img_url.startswith("/mouse-images/"):

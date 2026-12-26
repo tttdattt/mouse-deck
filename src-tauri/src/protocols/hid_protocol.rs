@@ -435,14 +435,56 @@ impl MayaHidClient {
             .ok()
             .map(|g| g.clone())
             .unwrap_or_default();
+        let mut probed_shared: HashMap<(u16, u16), Option<&'static str>> = HashMap::new();
 
         for d in api.device_list() {
             if let Some(entry) = lookup_aurora_entry(d.vendor_id(), d.product_id()) {
                 let kind = if entry.is_shared_dongle {
-                    cached_shared
-                        .get(&(entry.vid, entry.pid))
-                        .copied()
-                        .unwrap_or(entry.device_kind)
+                    if let Some(&cached) = cached_shared.get(&(entry.vid, entry.pid)) {
+                        cached
+                    } else {
+                        if !probed_shared.contains_key(&(entry.vid, entry.pid))
+                            && (d.usage_page() >= 0xFF00
+                                || d.interface_number() == 1
+                                || d.interface_number() == 2)
+                        {
+                            let probed = d.open_device(&api).ok().and_then(|device| {
+                                let client = Self {
+                                    device,
+                                    info: DeviceConnectionInfo {
+                                        vid: entry.vid,
+                                        pid: entry.pid,
+                                        connection_mode: if entry.is_wired {
+                                            ConnectionMode::Wired
+                                        } else {
+                                            ConnectionMode::Wireless24G
+                                        },
+                                        product_name: d
+                                            .product_string()
+                                            .unwrap_or("")
+                                            .to_string(),
+                                        device_kind: entry.device_kind.to_string(),
+                                    },
+                                };
+                                let (pvid, ppid) = client.get_paired_device_vid_pid()?;
+                                lookup_paired_aurora_entry(entry.vid, pvid, ppid)
+                                    .filter(|e| !e.is_shared_dongle)
+                                    .map(|e| e.device_kind)
+                            });
+                            if let Some(k) = probed {
+                                if let Ok(mut g) = last_aurora_kind_lock().lock() {
+                                    g.insert((entry.vid, entry.pid), k);
+                                }
+                            }
+                            probed_shared.insert((entry.vid, entry.pid), probed);
+                        }
+                        let Some(resolved) =
+                            probed_shared.get(&(entry.vid, entry.pid)).copied().flatten()
+                        else {
+                            continue;
+                        };
+                        resolved
+                    }
                 } else {
                     entry.device_kind
                 };

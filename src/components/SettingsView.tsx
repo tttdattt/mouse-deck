@@ -42,6 +42,7 @@ interface SettingsViewProps {
   onOpenContact?: () => void;
   isWebDemo?: boolean;
   onNavigateDownload?: () => void;
+  onCorrectMouseModel?: () => void;
 }
 
 interface TaskbarSnapshot {
@@ -171,6 +172,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onOpenContact,
   isWebDemo = false,
   onNavigateDownload,
+  onCorrectMouseModel,
 }) => {
   const { lang, setLang, t } = useI18n();
   const isTauri = isTauriRuntime();
@@ -1309,13 +1311,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <span className="text-sm font-medium text-[#A1A1AA] shrink-0">
                         {t.settings.mouseModelTitle}
                       </span>
-                      <span
-                        data-testid="device-info-mouse-model"
-                        title={connectedMouseName}
-                        className="text-sm font-semibold text-[#F4F4F6] text-right truncate min-w-0"
-                      >
-                        {connectedMouseName}
-                      </span>
+                      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 min-w-0">
+                        <span
+                          data-testid="device-info-mouse-model"
+                          title={connectedMouseName}
+                          className="text-sm font-semibold text-[#F4F4F6] text-right truncate min-w-0"
+                        >
+                          {connectedMouseName}
+                        </span>
+                        {typeof onCorrectMouseModel === 'function' && (
+                          <button
+                            type="button"
+                            data-testid="settings-wrong-mouse-btn"
+                            onClick={onCorrectMouseModel}
+                            className="text-xs font-medium text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                          >
+                            {t.collection.dongleCandidate.wrongMouseLink}
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     {/* マウス本体 FW + 有線接続ステータス */}

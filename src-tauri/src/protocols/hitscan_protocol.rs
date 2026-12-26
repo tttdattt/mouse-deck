@@ -55,6 +55,7 @@ const XVI_CLASS_SENSOR: u8 = 0x01;
 
 const XVI_CMD_BATTERY: u8 = 0x83;
 const XVI_CMD_PROFILE_GET: u8 = 0x85;
+const XVI_CMD_DEVICE_PID_GET: u8 = 0x8B;
 const XVI_CMD_SLEEP_SET: u8 = 0x07;
 const XVI_CMD_TIMINGS_GET: u8 = 0x88;
 const XVI_CMD_TIMINGS_SET: u8 = 0x08;
@@ -91,6 +92,36 @@ pub struct HitscanHidClient {
 pub fn is_hitscan_device_kind(kind: &str) -> bool {
     let proto = crate::mouse_specs::get_spec_for_device(kind).protocol;
     proto == "hitscan" || proto.starts_with("hitscan_")
+}
+
+/// Returns `true` for the shared HITSCAN 8K dongle (`0x3770:0x0300`).
+pub fn is_hitscan_shared_dongle(vid: u16, pid: u16) -> bool {
+    vid == HITSCAN_VID && pid == HITSCAN_SHARED_8K_PID
+}
+
+/// Resolves a HITSCAN Gen 2 XVI `GetDevicePID (0x8B)` hardware PID to its `device_kind`.
+pub fn resolve_hitscan_gen2_pid(device_pid: u16) -> Option<&'static str> {
+    match device_pid {
+        HITSCAN_HYPERLIGHT_X_PID => Some("hitscan-hyperlight-x"),
+        HITSCAN_HYPERLIGHT_N_PID => Some("hitscan-hyperlight-n"),
+        _ => None,
+    }
+}
+
+/// Parses a 64-byte normalized XVI `GetDevicePID (0x8B)` response into the paired mouse PID.
+pub fn parse_xvi_device_pid(rsp: &[u8; HITSCAN_XVI_REPORT_LEN]) -> Option<u16> {
+    if rsp[0] != HITSCAN_XVI_STATUS_OK
+        || rsp[4] != XVI_CLASS_CONFIG
+        || rsp[5] != XVI_CMD_DEVICE_PID_GET
+    {
+        return None;
+    }
+    let pid = u16::from_be_bytes([rsp[10], rsp[11]]);
+    if pid == 0 {
+        None
+    } else {
+        Some(pid)
+    }
 }
 
 /// Classifies a HITSCAN device kind into Gen 1 (`Report8`) or Gen 2 (`XVI`).
@@ -808,6 +839,76 @@ impl HitscanHidClient {
         let (is_charging, pct) = client.get_battery()?;
         Some((is_charging, pct, client.info.connection_mode, None))
     }
+
+    /// Probes the shared HITSCAN 8K dongle (`0x3770:0x0300`) to distinguish Gen1 Report-8
+    /// (`hitscan-hyperlight`) from Gen2 XVI (`hitscan-hyperlight-x` / `hitscan-hyperlight-n`).
+    /// For Gen2 XVI, relies on `product_string()` to distinguish X vs N and returns `None` if generic.
+    pub fn detect_connected_hitscan_dongle(api: &HidApi) -> Option<&'static str> {
+        let devs: Vec<_> = api
+            .device_list()
+            .filter(|d| is_hitscan_shared_dongle(d.vendor_id(), d.product_id()))
+            .collect();
+        if devs.is_empty() {
+            return None;
+        }
+        // Try Gen1 Report-8 first on its dedicated usage page
+        for dev_info in devs.iter().filter(|d| {
+            d.usage_page() == HITSCAN_GEN1_USAGE_PAGE && d.usage() == HITSCAN_GEN1_USAGE
+        }) {
+            if let Ok(device) = dev_info.open_device(api) {
+                let client = Self {
+                    device,
+                    info: HitscanDeviceInfo {
+                        vid: HITSCAN_VID,
+                        pid: HITSCAN_SHARED_8K_PID,
+                        connection_mode: ConnectionMode::Wireless24G,
+                        device_kind: "hitscan-hyperlight".to_string(),
+                        product_name: dev_info.product_string().unwrap_or("").to_string(),
+                        family: HitscanProtocolFamily::Gen1Report8,
+                    },
+                };
+                if client.probe_alive() {
+                    return Some("hitscan-hyperlight");
+                }
+            }
+        }
+        // Otherwise check Gen2 XVI on vendor usage page
+        for dev_info in devs.iter().filter(|d| d.usage_page() >= 0xFF00) {
+            if let Ok(device) = dev_info.open_device(api) {
+                let client = Self {
+                    device,
+                    info: HitscanDeviceInfo {
+                        vid: HITSCAN_VID,
+                        pid: HITSCAN_SHARED_8K_PID,
+                        connection_mode: ConnectionMode::Wireless24G,
+                        device_kind: String::new(),
+                        product_name: dev_info.product_string().unwrap_or("").to_string(),
+                        family: HitscanProtocolFamily::Gen2Xvi,
+                    },
+                };
+                if let Ok(rsp) = client.xvi_exchange(
+                    0x06,
+                    XVI_CLASS_CONFIG,
+                    XVI_CMD_DEVICE_PID_GET,
+                    &[0x02],
+                    0x01,
+                ) {
+                    if let Some(kind) = parse_xvi_device_pid(&rsp).and_then(resolve_hitscan_gen2_pid) {
+                        return Some(kind);
+                    }
+                }
+                if client.probe_alive() {
+                    return crate::mouse_specs::find_spec_for_usb_device(
+                        HITSCAN_VID,
+                        HITSCAN_SHARED_8K_PID,
+                        dev_info.product_string(),
+                    )
+                    .map(|(k, _)| k);
+                }
+            }
+        }
+        None
+    }
 }
 
 #[cfg(test)]
@@ -886,5 +987,38 @@ mod tests {
             Some(HitscanProtocolFamily::Gen2Xvi)
         );
         assert_eq!(classify_hitscan_family("pulsar-x2"), None);
+        assert!(is_hitscan_shared_dongle(HITSCAN_VID, HITSCAN_SHARED_8K_PID));
+        assert!(!is_hitscan_shared_dongle(HITSCAN_VID, 0x0100));
+    }
+
+    #[test]
+    fn gen2_xvi_get_device_pid_0x8b_resolves_x_and_n() {
+        let frame = build_xvi_frame(0x06, XVI_CLASS_CONFIG, XVI_CMD_DEVICE_PID_GET, &[0x02], 0x01);
+        assert_eq!(frame[2], 0x01);
+        assert_eq!(frame[3], 0x06);
+        assert_eq!(frame[4], XVI_CLASS_CONFIG);
+        assert_eq!(frame[5], XVI_CMD_DEVICE_PID_GET);
+        assert_eq!(frame[6], 0x02);
+
+        let mut rsp = [0u8; HITSCAN_XVI_REPORT_LEN];
+        rsp[0] = HITSCAN_XVI_STATUS_OK;
+        rsp[4] = XVI_CLASS_CONFIG;
+        rsp[5] = XVI_CMD_DEVICE_PID_GET;
+        rsp[10] = 0x01;
+        rsp[11] = 0x36;
+        let pid_x = parse_xvi_device_pid(&rsp).unwrap();
+        assert_eq!(pid_x, 0x0136);
+        assert_eq!(resolve_hitscan_gen2_pid(pid_x), Some("hitscan-hyperlight-x"));
+
+        rsp[10] = 0x01;
+        rsp[11] = 0x94;
+        let pid_n = parse_xvi_device_pid(&rsp).unwrap();
+        assert_eq!(pid_n, 0x0194);
+        assert_eq!(resolve_hitscan_gen2_pid(pid_n), Some("hitscan-hyperlight-n"));
+
+        assert_eq!(resolve_hitscan_gen2_pid(0x9999), None);
+        rsp[10] = 0;
+        rsp[11] = 0;
+        assert_eq!(parse_xvi_device_pid(&rsp), None);
     }
 }

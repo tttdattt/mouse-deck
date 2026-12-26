@@ -4016,6 +4016,236 @@ pub async fn rescan_collection_devices(
     Ok(snapshot)
 }
 
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SharedDongleCandidateDto {
+    pub device_kind: String,
+    pub display_name: String,
+    pub brand: Option<String>,
+    pub image_url: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AmbiguousDonglePromptDto {
+    pub vid: u16,
+    pub pid: u16,
+    pub dongle_key: Option<String>,
+    pub current_device_kind: Option<String>,
+    pub identification_source: Option<String>,
+    pub candidates: Vec<SharedDongleCandidateDto>,
+}
+
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DongleCorrectionPayloadDto {
+    pub vid: u16,
+    pub pid: u16,
+    pub dongle_key: Option<String>,
+    pub previous_device_kind: Option<String>,
+    pub selected_device_kind: String,
+    pub identification_source: Option<String>,
+    pub is_correction: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DongleActionResultDto {
+    pub ok: bool,
+    pub snapshot: Option<crate::models::CollectionSnapshot>,
+}
+
+fn dongle_overrides_path(app_data_dir: &std::path::Path) -> std::path::PathBuf {
+    app_data_dir.join("dongle_overrides.json")
+}
+
+fn load_local_dongle_overrides(
+    app_data_dir: &std::path::Path,
+) -> std::collections::HashMap<String, String> {
+    std::fs::read_to_string(dongle_overrides_path(app_data_dir))
+        .ok()
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_default()
+}
+
+fn save_local_dongle_override(
+    app_data_dir: &std::path::Path,
+    dongle_key: &str,
+    device_kind: &str,
+) {
+    let mut map = load_local_dongle_overrides(app_data_dir);
+    map.insert(dongle_key.to_string(), device_kind.to_string());
+    if let Ok(json) = serde_json::to_string_pretty(&map) {
+        let _ = std::fs::write(dongle_overrides_path(app_data_dir), json);
+    }
+}
+
+fn specs_to_candidates(specs: Vec<crate::mouse_specs::MouseSpec>) -> Vec<SharedDongleCandidateDto> {
+    specs
+        .into_iter()
+        .map(|s| SharedDongleCandidateDto {
+            device_kind: s.device_kind.clone(),
+            display_name: s.display_name.clone(),
+            brand: s.brand.clone(),
+            image_url: s.image_url.clone(),
+        })
+        .collect()
+}
+
+fn parse_vid_pid_from_key(dongle_key: &str) -> Option<(u16, u16)> {
+    let mut parts = dongle_key.split(':');
+    let v = u16::from_str_radix(parts.next()?.trim_start_matches("0x").trim_start_matches("0X"), 16).ok()?;
+    let p = u16::from_str_radix(parts.next()?.trim_start_matches("0x").trim_start_matches("0X"), 16).ok()?;
+    Some((v, p))
+}
+
+#[tauri::command]
+pub async fn get_pending_dongle_candidates(
+    state: State<'_, AppState>,
+) -> Result<Option<AmbiguousDonglePromptDto>, String> {
+    let connected = crate::collection::enumerate_all_connected_devices();
+    let resolved_pairs: std::collections::HashSet<(u16, u16)> = connected
+        .iter()
+        .filter(|d| d.vid != 0 && d.pid != 0)
+        .map(|d| (d.vid, d.pid))
+        .collect();
+    let overrides = load_local_dongle_overrides(&state.app_data_dir);
+    let Ok(api) = hidapi::HidApi::new() else {
+        return Ok(None);
+    };
+    let mut seen = std::collections::HashSet::new();
+    for dev in api.device_list() {
+        let vid = dev.vendor_id();
+        let pid = dev.product_id();
+        if vid == 0 || pid == 0 || !seen.insert((vid, pid)) {
+            continue;
+        }
+        if resolved_pairs.contains(&(vid, pid)) {
+            continue;
+        }
+        let key = format!("0x{vid:04X}:0x{pid:04X}");
+        if overrides.contains_key(&key) {
+            continue;
+        }
+        if crate::mouse_specs::find_spec_for_usb_device(vid, pid, dev.product_string()).is_some() {
+            continue;
+        }
+        let cands = crate::mouse_specs::list_candidates_for_usb_device(vid, pid);
+        if cands.len() >= 2 {
+            return Ok(Some(AmbiguousDonglePromptDto {
+                vid,
+                pid,
+                dongle_key: Some(key),
+                current_device_kind: None,
+                identification_source: Some("ambiguous".to_string()),
+                candidates: specs_to_candidates(cands),
+            }));
+        }
+    }
+    Ok(None)
+}
+
+#[tauri::command]
+pub async fn get_shared_dongle_candidates(
+    vid: Option<u16>,
+    pid: Option<u16>,
+    dongle_key: Option<String>,
+) -> Result<Vec<SharedDongleCandidateDto>, String> {
+    let (v, p) = match (vid, pid) {
+        (Some(v), Some(p)) if v != 0 && p != 0 => (v, p),
+        _ => dongle_key
+            .as_deref()
+            .and_then(parse_vid_pid_from_key)
+            .unwrap_or((0, 0)),
+    };
+    Ok(specs_to_candidates(crate::mouse_specs::list_candidates_for_usb_device(v, p)))
+}
+
+async fn apply_dongle_selection(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    payload: DongleCorrectionPayloadDto,
+    is_correction: bool,
+) -> Result<DongleActionResultDto, String> {
+    let dk = payload.selected_device_kind.clone();
+    let key = payload
+        .dongle_key
+        .clone()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| format!("0x{:04X}:0x{:04X}", payload.vid, payload.pid));
+    if payload.vid != 0 && payload.pid != 0 {
+        save_local_dongle_override(&state.app_data_dir, &key, &dk);
+    }
+
+    let anon_id = state
+        .settings
+        .lock()
+        .ok()
+        .map(|s| s.anon_id.clone())
+        .unwrap_or_default();
+    let prev_dk = payload.previous_device_kind.clone();
+    let vid = payload.vid;
+    let pid = payload.pid;
+    if vid != 0 && pid != 0 {
+        std::thread::spawn(move || {
+            let payload_str = serde_json::json!({
+                "dongleKey": key,
+                "vid": vid,
+                "pid": pid,
+                "selectedDeviceKind": dk,
+                "previousDeviceKind": prev_dk,
+                "isCorrection": is_correction,
+                "anonId": anon_id,
+            })
+            .to_string();
+            let mut cmd = std::process::Command::new("curl");
+            cmd.args([
+                "-sS",
+                "-m",
+                "6",
+                "-X",
+                "POST",
+                "-H",
+                "Content-Type: application/json",
+                "-d",
+                &payload_str,
+                "https://mouse-deck-telemetry.dr3ko.workers.dev/api/device-id-claim",
+            ]);
+            #[cfg(windows)]
+            {
+                use std::os::windows::process::CommandExt;
+                cmd.creation_flags(0x0800_0000);
+            }
+            let _ = cmd.output();
+        });
+    }
+
+    let snapshot = select_collection_device(app, state, payload.selected_device_kind).await?;
+    Ok(DongleActionResultDto {
+        ok: true,
+        snapshot: Some(snapshot),
+    })
+}
+
+#[tauri::command]
+pub async fn select_dongle_candidate(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    payload: DongleCorrectionPayloadDto,
+) -> Result<DongleActionResultDto, String> {
+    let is_corr = payload.is_correction;
+    apply_dongle_selection(app, state, payload, is_corr).await
+}
+
+#[tauri::command]
+pub async fn report_dongle_correction(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    payload: DongleCorrectionPayloadDto,
+) -> Result<DongleActionResultDto, String> {
+    apply_dongle_selection(app, state, payload, true).await
+}
+
 #[tauri::command]
 pub async fn select_collection_device(
     app: tauri::AppHandle,

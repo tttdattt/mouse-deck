@@ -562,16 +562,17 @@ impl DarmosharkHidClient {
                     if let Some((kind, fam)) = resolve_darmoshark_by_usb_id(vid, pid, prod) {
                         Some((kind, fam, ConnectionMode::Wired))
                     } else if DARMOSHARK_TELINK_DONGLE_PIDS.contains(&pid) {
-                        let kind = resolve_darmoshark_by_product_name(
+                        resolve_darmoshark_by_product_name(
                             prod,
                             DarmosharkProtocolFamily::Telink248a,
                         )
-                        .unwrap_or("darmoshark-m3");
-                        Some((
-                            kind,
-                            DarmosharkProtocolFamily::Telink248a,
-                            ConnectionMode::Wireless24G,
-                        ))
+                        .map(|kind| {
+                            (
+                                kind,
+                                DarmosharkProtocolFamily::Telink248a,
+                                ConnectionMode::Wireless24G,
+                            )
+                        })
                     } else {
                         None
                     }
@@ -581,34 +582,36 @@ impl DarmosharkHidClient {
                         Some((kind, fam, ConnectionMode::Wired))
                     } else if DARMOSHARK_MOJI_DONGLE_PIDS.contains(&pid) {
                         let probed = Self::probe_moji_device_kind(api, d.path());
-                        let kind = probed
+                        probed
                             .or_else(|| {
                                 resolve_darmoshark_by_product_name(
                                     prod,
                                     DarmosharkProtocolFamily::NordicMoji,
                                 )
                             })
-                            .unwrap_or("darmoshark-m5");
-                        Some((
-                            kind,
-                            DarmosharkProtocolFamily::NordicMoji,
-                            ConnectionMode::Wireless24G,
-                        ))
+                            .map(|kind| {
+                                (
+                                    kind,
+                                    DarmosharkProtocolFamily::NordicMoji,
+                                    ConnectionMode::Wireless24G,
+                                )
+                            })
                     } else if DARMOSHARK_DMS_V2_DONGLE_PIDS.contains(&pid) {
                         let probed = Self::probe_moji_device_kind(api, d.path());
-                        let kind = probed
+                        probed
                             .or_else(|| {
                                 resolve_darmoshark_by_product_name(
                                     prod,
                                     DarmosharkProtocolFamily::NordicDmsV2,
                                 )
                             })
-                            .unwrap_or("darmoshark-m5-v2");
-                        Some((
-                            kind,
-                            DarmosharkProtocolFamily::NordicDmsV2,
-                            ConnectionMode::Wireless24G,
-                        ))
+                            .map(|kind| {
+                                (
+                                    kind,
+                                    DarmosharkProtocolFamily::NordicDmsV2,
+                                    ConnectionMode::Wireless24G,
+                                )
+                            })
                     } else {
                         None
                     }
@@ -621,16 +624,17 @@ impl DarmosharkHidClient {
                     if let Some((kind, fam)) = resolve_darmoshark_by_usb_id(vid, pid, prod) {
                         Some((kind, fam, ConnectionMode::Wired))
                     } else if pid == DARMOSHARK_REALTEK_DONGLE_PID {
-                        let kind = resolve_darmoshark_by_product_name(
+                        resolve_darmoshark_by_product_name(
                             prod,
                             DarmosharkProtocolFamily::Realtek8k,
                         )
-                        .unwrap_or("darmoshark-m3-v2");
-                        Some((
-                            kind,
-                            DarmosharkProtocolFamily::Realtek8k,
-                            ConnectionMode::Wireless24G,
-                        ))
+                        .map(|kind| {
+                            (
+                                kind,
+                                DarmosharkProtocolFamily::Realtek8k,
+                                ConnectionMode::Wireless24G,
+                            )
+                        })
                     } else {
                         None
                     }

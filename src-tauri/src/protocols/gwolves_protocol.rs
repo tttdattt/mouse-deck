@@ -151,7 +151,8 @@ pub fn resolve_gwolves_sinowealth_0027(
         if lower.contains("htm") || lower.contains("hati") {
             return match sensor_code {
                 Some(0x3389) => Some("g-wolves-hati-htm-ace-wired"),
-                _ => Some("g-wolves-hati-htm-classic-wired"),
+                Some(0x3360) | None => Some("g-wolves-hati-htm-classic-wired"),
+                _ => None,
             };
         }
     }

@@ -124,6 +124,8 @@
   "notes": "2026 56g hollowed-out transparent polycarbonate 8K wireless gaming mouse (FCC ID: 2ASXF-GSXAIR) with PixArt PAW3950, 8K wireless dongle, GLOWSYNC RGB, and tri-mode connectivity (Wired + 2.4GHz + BT 5.1).",
   "supportLevel": "full_hid",
   "protocol": "compx",
+  "compxCid": 18,
+  "compxMid": 5,
   "usbPids": {
     "wired": [
       "0xF549"

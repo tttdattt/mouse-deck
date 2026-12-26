@@ -42,6 +42,9 @@ pub const WE_CHECKSUM_TARGET: u8 = 0x55;
 pub const WE_CMD_BATTERY: u8 = 0x04;
 pub const WE_CMD_EE_WRITE: u8 = 0x07;
 pub const WE_CMD_EE_READ: u8 = 0x08;
+pub const WE_CMD_CID_MID: u8 = 0x10;
+pub const WE_CID: u8 = 0x35;
+pub const WE_DONGLE_PID: u16 = 0x1961;
 
 // OT Platform constants
 pub const OT_USAGE_PAGE: u16 = 0xFFA1;
@@ -143,6 +146,33 @@ pub fn classify_egg_family(vid: u16, pid: u16) -> Option<EggFamily> {
 /// Returns true if `pid` is a 4K wireless dongle (`0x1970` or `0x1969`).
 pub fn is_egg_4k_dongle_pid(pid: u16) -> bool {
     matches!(pid, 0x1970 | 0x1969)
+}
+
+/// Returns true if `pid` is the shared Endgame Gear WE wireless dongle (`0x1961`).
+pub fn is_egg_we_dongle_pid(pid: u16) -> bool {
+    pid == WE_DONGLE_PID
+}
+
+/// Maps Endgame Gear WE Series `(cid, mid)` (`Cfg.ini`: `CID=0x35`, `MID=0x01` XM2we, `MID=0x02` OP1we)
+/// to its canonical `device_kind`. Returns `None` for unknown `(cid, mid)`.
+pub fn resolve_egg_we_cid_mid(cid: u8, mid: u8) -> Option<&'static str> {
+    match (cid, mid) {
+        (WE_CID, 0x01) => Some("egg-xm2we"),
+        (WE_CID, 0x02) => Some("egg-op1we"),
+        _ => None,
+    }
+}
+
+/// Maps an Endgame Gear 4K mouse PID returned by `egg_4k_read_mouse_pid()` (`0x0E`)
+/// to its canonical `device_kind`. Returns `None` for unknown PIDs.
+pub fn resolve_egg_4k_mouse_pid(mouse_pid: u16) -> Option<&'static str> {
+    match mouse_pid {
+        0x1967 | 0x1968 => Some("egg-xm2w-4k"),
+        0x1971 | 0x1972 => Some("egg-op1w-4k"),
+        0x1981 | 0x1982 => Some("egg-xm2w-4k-v2"),
+        0x1983 | 0x1984 => Some("egg-op1w-4k-v2"),
+        _ => None,
+    }
 }
 
 /// Builds a 64-byte Feature Report `0xA1` frame for EGG 4K / 8K / XM1.
@@ -1120,6 +1150,84 @@ impl EggHidClient {
         let (is_charging, pct) = client.get_battery()?;
         Some((is_charging, pct, client.info.connection_mode, None))
     }
+
+    /// Probes connected Endgame Gear 4K shared dongles (`0x3367:0x1969` / `0x1970`) via
+    /// `egg_4k_read_mouse_pid()` (`0x0E`) -> [`resolve_egg_4k_mouse_pid`].
+    pub fn detect_connected_egg_4k_devices(api: &HidApi) -> Vec<(u16, u16, &'static str)> {
+        let mut out = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        for dev_info in api.device_list() {
+            let vid = dev_info.vendor_id();
+            let pid = dev_info.product_id();
+            if vid != EGG_VID || !is_egg_4k_dongle_pid(pid) {
+                continue;
+            }
+            if dev_info.usage_page() != 0xFF01 || dev_info.usage() != 0x0002 {
+                continue;
+            }
+            if !seen.insert(pid) {
+                continue;
+            }
+            if let Ok(device) = dev_info.open_device(api) {
+                let client = Self {
+                    device,
+                    info: EggDeviceInfo {
+                        vid,
+                        pid,
+                        mouse_pid: pid,
+                        family: EggFamily::Wireless4kV2,
+                        connection_mode: ConnectionMode::Wireless24G,
+                        device_kind: String::new(),
+                        product_name: dev_info.product_string().unwrap_or("").to_string(),
+                    },
+                };
+                let _ = client.egg_4k_wake();
+                if let Some(mpid) = client.egg_4k_read_mouse_pid() {
+                    if let Some(kind) = resolve_egg_4k_mouse_pid(mpid) {
+                        out.push((vid, pid, kind));
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// Probes connected Endgame Gear WE shared dongles (`0x3367:0x1961`) via
+    /// `WE_CMD_CID_MID` (`0x10`) -> [`resolve_egg_we_cid_mid`].
+    pub fn detect_connected_egg_we_devices(api: &HidApi) -> Vec<(u16, u16, &'static str)> {
+        let mut out = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        for dev_info in api.device_list() {
+            let vid = dev_info.vendor_id();
+            let pid = dev_info.product_id();
+            if vid != EGG_VID || !is_egg_we_dongle_pid(pid) || dev_info.usage_page() != 0xFF02 {
+                continue;
+            }
+            if !seen.insert(pid) {
+                continue;
+            }
+            if let Ok(device) = dev_info.open_device(api) {
+                let client = Self {
+                    device,
+                    info: EggDeviceInfo {
+                        vid,
+                        pid,
+                        mouse_pid: pid,
+                        family: EggFamily::WeSeries,
+                        connection_mode: ConnectionMode::Wireless24G,
+                        device_kind: String::new(),
+                        product_name: dev_info.product_string().unwrap_or("").to_string(),
+                    },
+                };
+                if let Ok(resp) = client.we_transact(WE_CMD_CID_MID, &[]) {
+                    if let Some(kind) = resolve_egg_we_cid_mid(resp[10], resp[11]) {
+                        out.push((vid, pid, kind));
+                    }
+                }
+            }
+        }
+        out
+    }
 }
 
 #[cfg(test)]
@@ -1146,6 +1254,11 @@ mod tests {
         assert_eq!(classify_egg_family(EGG_VID, 0x1906), Some(EggFamily::OtPlatform));
         assert_eq!(classify_egg_family(EGG_XM1_VID, 0x1803), Some(EggFamily::Xm1Legacy));
         assert_eq!(classify_egg_family(0x1234, 0x1968), None);
+        assert_eq!(resolve_egg_4k_mouse_pid(0x1967), Some("egg-xm2w-4k"));
+        assert_eq!(resolve_egg_4k_mouse_pid(0x1971), Some("egg-op1w-4k"));
+        assert_eq!(resolve_egg_4k_mouse_pid(0x1981), Some("egg-xm2w-4k-v2"));
+        assert_eq!(resolve_egg_4k_mouse_pid(0x1983), Some("egg-op1w-4k-v2"));
+        assert_eq!(resolve_egg_4k_mouse_pid(0xFFFF), None);
     }
 
     #[test]
@@ -1225,5 +1338,13 @@ mod tests {
         let mut bad_patch = orig;
         bad_patch[0x000] = 0xFF;
         assert!(!validate_xm1_blob_patch(&orig, &bad_patch));
+    }
+
+    #[test]
+    fn egg_we_cid_mid_resolves_xm2we_and_op1we_and_rejects_unknown() {
+        assert_eq!(resolve_egg_we_cid_mid(WE_CID, 0x01), Some("egg-xm2we"));
+        assert_eq!(resolve_egg_we_cid_mid(WE_CID, 0x02), Some("egg-op1we"));
+        assert_eq!(resolve_egg_we_cid_mid(WE_CID, 0x99), None);
+        assert_eq!(resolve_egg_we_cid_mid(0x00, 0x01), None);
     }
 }
