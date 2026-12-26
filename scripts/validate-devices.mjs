@@ -152,7 +152,17 @@ const KNOWN_SHARED_WIRED_WIRELESS_PID_SPECS = new Set([
   'waizowl-cloud-ultra',
 ]);
 const vidPidProtocols = new Map();
+const vidPidOwners = new Map();
 const compxCidMidOwners = new Map();
+const wirelessOnlySharedCandidates = [];
+const VERIFIED_WIRELESS_ONLY_SHARED_RESOLVERS = new Set([
+  'asus-rog-strix-impact-iii-wireless',
+  'gravastar-mercury-x-pro',
+  'steelseries-rival-pro',
+  'steelseries-rival-pro-mini',
+  'steelseries-sensei-pro',
+  'steelseries-sensei-pro-mini',
+]);
 const ANTI_FAKING_NOTES_RE = /\b(not yet|unverified|speculative|assumed|placeholder|tbd)\b|未確認|推測|暫定|仮配線/i;
 let fullHidCount = 0;
 let pureDriverlessCount = 0;
@@ -257,7 +267,22 @@ for (const file of specFiles) {
       const pairKey = `${vid.toLowerCase()}:${p.toLowerCase()}`;
       if (!vidPidProtocols.has(pairKey)) vidPidProtocols.set(pairKey, new Set());
       vidPidProtocols.get(pairKey).add(sp.protocol);
+      if (!vidPidOwners.has(pairKey)) vidPidOwners.set(pairKey, new Set());
+      vidPidOwners.get(pairKey).add(dk);
     }
+  }
+  if (
+    sp.supportLevel === 'full_hid' &&
+    wiredPids.length === 0 &&
+    wirelessPids.length > 0 &&
+    typeof vid === 'string' &&
+    HEX_16_RE.test(vid)
+  ) {
+    wirelessOnlySharedCandidates.push({
+      file,
+      dk,
+      pairKeys: wirelessPids.map((p) => `${vid.toLowerCase()}:${String(p).toLowerCase()}`),
+    });
   }
   if (sp.protocol !== 'driverless' && wiredPids.length === 0 && wirelessPids.length === 0) {
     errors.push(`[hardware-pid] ${file}: usbPids.wired and usbPids.wireless are both empty`);
@@ -408,6 +433,15 @@ for (const [cidMidKey, owners] of compxCidMidOwners.entries()) {
   if (owners.length > 1) {
     errors.push(
       `[anti-faking-compx-collision] Duplicate (vendorId, compxCid, compxMid) ${cidMidKey} across specs: ${owners.join(', ')}`
+    );
+  }
+}
+
+for (const cand of wirelessOnlySharedCandidates) {
+  const allShared = cand.pairKeys.every((k) => (vidPidOwners.get(k)?.size || 0) > 1);
+  if (allShared && !VERIFIED_WIRELESS_ONLY_SHARED_RESOLVERS.has(cand.dk)) {
+    errors.push(
+      `[anti-faking-wireless-only-shared] ${cand.file}: wireless-only full_hid model (${cand.dk}) only lists shared wireless PID(s) [${cand.pairKeys.join(', ')}] without a verified Rust dynamic resolver`
     );
   }
 }

@@ -19,19 +19,25 @@ const npxCmd = isWin ? 'npx.cmd' : 'npx';
 
 const steps = [
   {
-    name: '1/4 Device Catalog & Strict HID Whitelist Gate',
+    name: '1/5 Device Catalog & Strict HID Whitelist Gate',
     cmd: process.execPath,
     args: ['scripts/validate-devices.mjs', '--strict-hid'],
     cwd: repoRoot,
   },
   {
-    name: '2/4 TypeScript Typecheck (tsc --noEmit)',
+    name: '2/5 HID Evidence Table & Reachability Gate',
+    cmd: process.execPath,
+    args: ['scripts/audit-hid-evidence.mjs', '--check'],
+    cwd: repoRoot,
+  },
+  {
+    name: '3/5 TypeScript Typecheck (tsc --noEmit)',
     cmd: npmCmd,
     args: ['run', 'lint'],
     cwd: repoRoot,
   },
   {
-    name: '3/4 TypeScript Unit Tests',
+    name: '4/5 TypeScript Unit Tests',
     cmd: npxCmd,
     args: [
       'tsx',
@@ -45,7 +51,7 @@ const steps = [
     cwd: repoRoot,
   },
   {
-    name: '4/4 Rust Unit Tests (--release, warnings denied)',
+    name: '5/5 Rust Unit Tests (--release, warnings denied)',
     cmd: 'cargo',
     args: ['test', '--lib', '--release'],
     cwd: path.join(repoRoot, 'src-tauri'),
