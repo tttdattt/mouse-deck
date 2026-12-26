@@ -6,7 +6,7 @@
   "shortDisplayName": "HTR 8K",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
-  "imageUrl": "/mouse-images/g-wolves-htr-8k-white-honeycomb.webp",
+  "imageUrl": "/mouse-images/g-wolves-htr-8k-black-honeycomb.webp",
   "vendorId": "0x33E4",
   "sensor": "PixArt PAW3395",
   "mcu": "Nordic nRF52840",

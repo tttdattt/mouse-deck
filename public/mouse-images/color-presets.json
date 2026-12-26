@@ -26286,6 +26286,11 @@
         "hasColorVariants": true,
         "colors": [
           {
+            "id": "transparent-black",
+            "label": "Transparent Black",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-transparent-black.webp"
+          },
+          {
             "id": "white",
             "label": "White",
             "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-white.webp"
@@ -26316,11 +26321,6 @@
             "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-sapphire.webp"
           },
           {
-            "id": "transparent-black",
-            "label": "Transparent Black",
-            "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-transparent-black.webp"
-          },
-          {
             "id": "silverglide",
             "label": "SilverGlide",
             "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-silverglide.webp"
@@ -26348,6 +26348,11 @@
         "hasColorVariants": true,
         "colors": [
           {
+            "id": "transparent-black",
+            "label": "Transparent black",
+            "imageUrl": "/mouse-images/g-wolves-hts-plus-4k-transparent-black.webp"
+          },
+          {
             "id": "white",
             "label": "White",
             "imageUrl": "/mouse-images/g-wolves-hts-plus-4k-white.webp"
@@ -26361,11 +26366,6 @@
             "id": "grey",
             "label": "Grey",
             "imageUrl": "/mouse-images/g-wolves-hts-plus-4k-grey.webp"
-          },
-          {
-            "id": "transparent-black",
-            "label": "Transparent black",
-            "imageUrl": "/mouse-images/g-wolves-hts-plus-4k-transparent-black.webp"
           },
           {
             "id": "violet",
@@ -26523,14 +26523,14 @@
         "hasColorVariants": true,
         "colors": [
           {
-            "id": "magala-purple",
-            "label": "Magala Purple",
-            "imageUrl": "/mouse-images/g-wolves-ht-s2-pro-8k-magala-purple.webp"
-          },
-          {
             "id": "all-black",
             "label": "All Black",
             "imageUrl": "/mouse-images/g-wolves-ht-s2-pro-8k-all-black.webp"
+          },
+          {
+            "id": "magala-purple",
+            "label": "Magala Purple",
+            "imageUrl": "/mouse-images/g-wolves-ht-s2-pro-8k-magala-purple.webp"
           },
           {
             "id": "white",
@@ -26550,14 +26550,14 @@
         "hasColorVariants": true,
         "colors": [
           {
-            "id": "white-honeycomb",
-            "label": "White / Honeycomb",
-            "imageUrl": "/mouse-images/g-wolves-htr-8k-white-honeycomb.webp"
-          },
-          {
             "id": "black-honeycomb",
             "label": "Black / Honeycomb",
             "imageUrl": "/mouse-images/g-wolves-htr-8k-black-honeycomb.webp"
+          },
+          {
+            "id": "white-honeycomb",
+            "label": "White / Honeycomb",
+            "imageUrl": "/mouse-images/g-wolves-htr-8k-white-honeycomb.webp"
           },
           {
             "id": "red-honeycomb",
@@ -26602,14 +26602,14 @@
         "hasColorVariants": true,
         "colors": [
           {
-            "id": "strawberry",
-            "label": "Strawberry",
-            "imageUrl": "/mouse-images/g-wolves-htr-pro-8k-strawberry.webp"
-          },
-          {
             "id": "blackberry",
             "label": "Blackberry",
             "imageUrl": "/mouse-images/g-wolves-htr-pro-8k-blackberry.webp"
+          },
+          {
+            "id": "strawberry",
+            "label": "Strawberry",
+            "imageUrl": "/mouse-images/g-wolves-htr-pro-8k-strawberry.webp"
           },
           {
             "id": "daikon",
@@ -26790,12 +26790,18 @@
         "id": "standard",
         "label": "Standard",
         "isCollab": false,
-        "hasColorVariants": false,
+        "hasColorVariants": true,
         "colors": [
           {
             "id": "black",
             "label": "Black",
             "imageUrl": "/mouse-images/g-wolves-htx-8k-black.webp"
+          },
+          {
+            "id": "white",
+            "label": "White-NoHoneycomb (43g)",
+            "colorHex": "#F5F5F7",
+            "imageUrl": "/mouse-images/g-wolves-htx-8k-white.webp"
           }
         ]
       }
@@ -27401,23 +27407,6 @@
       }
     ]
   },
-  "g-wolves-lupine-iii-8k": {
-    "editions": [
-      {
-        "id": "standard",
-        "label": "Standard",
-        "isCollab": false,
-        "hasColorVariants": false,
-        "colors": [
-          {
-            "id": "black",
-            "label": "Black",
-            "imageUrl": "/mouse-images/g-wolves-lupine-iii-8k-black.webp"
-          }
-        ]
-      }
-    ]
-  },
   "g-wolves-skoll-mini-sk-s-wired": {
     "editions": [
       {
@@ -27730,14 +27719,14 @@
         "hasColorVariants": true,
         "colors": [
           {
-            "id": "pink",
-            "label": "Pink",
-            "imageUrl": "/mouse-images/g-wolves-hsk-plus-wireless-pink.webp"
-          },
-          {
             "id": "black",
             "label": "Black",
             "imageUrl": "/mouse-images/g-wolves-hsk-plus-wireless-black.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-wireless-pink.webp"
           },
           {
             "id": "red",
@@ -27762,14 +27751,14 @@
         "hasColorVariants": true,
         "colors": [
           {
-            "id": "pink",
-            "label": "Pink",
-            "imageUrl": "/mouse-images/g-wolves-hsk-plus-ace-2-pink.webp"
-          },
-          {
             "id": "black",
             "label": "Black",
             "imageUrl": "/mouse-images/g-wolves-hsk-plus-ace-2-black.webp"
+          },
+          {
+            "id": "pink",
+            "label": "Pink",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-ace-2-pink.webp"
           },
           {
             "id": "red",
@@ -27794,6 +27783,11 @@
         "hasColorVariants": true,
         "colors": [
           {
+            "id": "black",
+            "label": "Black",
+            "imageUrl": "/mouse-images/g-wolves-hsk-plus-4k-black.webp"
+          },
+          {
             "id": "limited-edition-color",
             "label": "Limited edition color",
             "imageUrl": "/mouse-images/g-wolves-hsk-plus-4k-limited-edition-color.webp"
@@ -27807,11 +27801,6 @@
             "id": "pink",
             "label": "Pink",
             "imageUrl": "/mouse-images/g-wolves-hsk-plus-4k-pink.webp"
-          },
-          {
-            "id": "black",
-            "label": "Black",
-            "imageUrl": "/mouse-images/g-wolves-hsk-plus-4k-black.webp"
           },
           {
             "id": "white",

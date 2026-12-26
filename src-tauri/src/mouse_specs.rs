@@ -1084,7 +1084,6 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "g-wolves-htx-mini-asym-8k",
     "g-wolves-htx-ultra-8k",
     "g-wolves-lupine-ii-8k",
-    "g-wolves-lupine-iii-8k",
     "g-wolves-lycan-8k",
     "g-wolves-skoll-mini-sk-s-wired",
     "g-wolves-skoll-sk-l-wired",
@@ -1993,7 +1992,6 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "g-wolves-htx-mini-asym-8k" => include_str!("../../specs/g-wolves-htx-mini-asym-8k.json"),
         "g-wolves-htx-ultra-8k" => include_str!("../../specs/g-wolves-htx-ultra-8k.json"),
         "g-wolves-lupine-ii-8k" => include_str!("../../specs/g-wolves-lupine-ii-8k.json"),
-        "g-wolves-lupine-iii-8k" => include_str!("../../specs/g-wolves-lupine-iii-8k.json"),
         "g-wolves-lycan-8k" => include_str!("../../specs/g-wolves-lycan-8k.json"),
         "g-wolves-skoll-mini-sk-s-wired" => include_str!("../../specs/g-wolves-skoll-mini-sk-s-wired.json"),
         "g-wolves-skoll-sk-l-wired" => include_str!("../../specs/g-wolves-skoll-sk-l-wired.json"),
@@ -2761,7 +2759,7 @@ mod tests {
         assert_eq!(razer_basilisk_v4.brand_name(), "Razer");
         assert!(razer_basilisk_v4.supports_bluetooth);
         assert!(razer_basilisk_v4.matches_bluetooth_device_name("Basilisk V4 Pro"));
-        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 802);
+        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 801);
 
         let pulsar_xlite_wired = builtin_spec("pulsar-xlite-wired-2021");
         assert_eq!(pulsar_xlite_wired.brand_name(), "Pulsar");
@@ -3117,7 +3115,7 @@ mod tests {
 
         assert_eq!(full_hid_count + detect_only_count, ALL_SUPPORTED_DEVICE_KINDS.len());
         assert_eq!(detect_only_count, 84, "expected exactly 84 pure-driverless models, got {detect_only_count}");
-        assert_eq!(full_hid_count, 718, "expected exactly 718 full_hid models, got {full_hid_count}");
+        assert_eq!(full_hid_count, 717, "expected exactly 717 full_hid models, got {full_hid_count}");
 
         // ASUS ROG VID/PID, excluded non-mouse/bootloader PID, and SpeedNova 8K disambiguation tests (39 models)
         let rog_kinds: Vec<&str> = ALL_SUPPORTED_DEVICE_KINDS

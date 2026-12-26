@@ -6,7 +6,7 @@
   "shortDisplayName": "HTS Plus 8K",
   "wirelessReceiverLabel": "8K RECEIVER",
   "wiredLabel": "WIRED",
-  "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-white.webp",
+  "imageUrl": "/mouse-images/g-wolves-hts-plus-8k-transparent-black.webp",
   "vendorId": "0x33E4",
   "sensor": "PixArt PAW3395",
   "mcu": "Nordic nRF52840",
