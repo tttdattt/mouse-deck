@@ -1111,6 +1111,56 @@ impl SteelSeriesHidClient {
         let (chg, pct) = client.get_battery()?;
         Some((chg, pct, mode, None))
     }
+
+    /// Dynamically enumerates connected SteelSeries UWB shared receivers (`0x1038:0x1880` / `0x1882`)
+    /// using `UWB_CMD_GET_DEVICE_MODEL` (`0xC4`) so all 4 UWB models are reachable.
+    pub fn enumerate_uwb_devices(api: &HidApi) -> Vec<(&'static str, u16, u16, ConnectionMode)> {
+        let mut out = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        for dev_info in api.device_list() {
+            let vid = dev_info.vendor_id();
+            let pid = dev_info.product_id();
+            if vid != STEELSERIES_VID || !is_uwb_shared_pid(pid) {
+                continue;
+            }
+            if !(dev_info.usage_page() == SS_USAGE_PAGE_MAIN
+                && (dev_info.usage() == SS_USAGE_MAIN || dev_info.usage() == 0))
+            {
+                continue;
+            }
+            let Some(entry) = lookup_steelseries_pid(vid, pid) else {
+                continue;
+            };
+            if let Ok(device) = dev_info.open_device(api) {
+                let product_name = dev_info
+                    .product_string()
+                    .unwrap_or("SteelSeries UWB Mouse")
+                    .to_string();
+                let client = Self {
+                    device,
+                    info: SteelSeriesDeviceInfo {
+                        vid,
+                        pid,
+                        family: SteelSeriesFamily::SenseiRivalProUwb,
+                        connection_mode: entry.mode,
+                        is_ble: false,
+                        has_battery: true,
+                        is_gen2_battery: true,
+                        device_kind: entry.device_kind.to_string(),
+                        product_name,
+                    },
+                };
+                let resolved_kind = client
+                    .detect_uwb_model()
+                    .map(|(k, _)| k)
+                    .unwrap_or(entry.device_kind);
+                if seen.insert((resolved_kind, pid)) {
+                    out.push((resolved_kind, vid, pid, entry.mode));
+                }
+            }
+        }
+        out
+    }
 }
 
 #[cfg(test)]

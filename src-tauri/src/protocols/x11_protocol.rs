@@ -118,6 +118,7 @@ pub enum X11Event {
 pub struct X11DeviceInfo {
     pub connection_mode: ConnectionMode,
     pub pid: u16,
+    pub device_kind: String,
 }
 
 pub struct X11HidClient {
@@ -602,6 +603,48 @@ impl X11HidClient {
         (dongle, wired)
     }
 
+    /// Resolves `(device_kind, dongle_connected, wired_connected, primary_pid)` for all connected
+    /// Beken X11-protocol devices (`VID 0x1D57`), using `find_spec_for_usb_device` with fallback
+    /// `"attack-shark-x11"` only when unmatched.
+    pub fn detect_connected_devices() -> Vec<(&'static str, bool, bool, u16)> {
+        let Ok(api) = HidApi::new() else {
+            return Vec::new();
+        };
+        let mut by_kind: std::collections::HashMap<&'static str, (bool, bool, u16)> =
+            std::collections::HashMap::new();
+        for d in api.device_list() {
+            if d.vendor_id() != X11_VENDOR_ID {
+                continue;
+            }
+            let pid = d.product_id();
+            let is_dongle =
+                pid == X11_PID_DONGLE || pid == X11_PID_DONGLE_4K || pid == X11_PID_DONGLE_ALT;
+            let is_wired = X11_ALL_WIRED_PIDS.contains(&pid);
+            if !is_dongle && !is_wired {
+                continue;
+            }
+            let kind = crate::mouse_specs::find_spec_for_usb_device(
+                X11_VENDOR_ID,
+                pid,
+                d.product_string(),
+            )
+            .map(|(k, _)| k)
+            .unwrap_or("attack-shark-x11");
+            let entry = by_kind.entry(kind).or_insert((false, false, pid));
+            if is_wired {
+                entry.1 = true;
+                entry.2 = pid;
+            }
+            if is_dongle {
+                entry.0 = true;
+            }
+        }
+        by_kind
+            .into_iter()
+            .map(|(k, (d, w, p))| (k, d, w, p))
+            .collect()
+    }
+
     pub fn connect_with_mode(preferred: Option<ConnectionMode>) -> Result<Self, String> {
         let api = HidApi::new().map_err(|e| format!("HID init failed: {e}"))?;
         let mut target_pids: Vec<(u16, ConnectionMode)> = Vec::new();
@@ -645,11 +688,20 @@ impl X11HidClient {
                 }
                 if let Ok(device) = dev_info.open_device(&api) {
                     let _ = device.set_blocking_mode(false);
+                    let device_kind = crate::mouse_specs::find_spec_for_usb_device(
+                        X11_VENDOR_ID,
+                        pid,
+                        dev_info.product_string(),
+                    )
+                    .map(|(k, _)| k)
+                    .unwrap_or("attack-shark-x11")
+                    .to_string();
                     return Ok(Self {
                         device,
                         info: X11DeviceInfo {
                             connection_mode: mode,
                             pid,
+                            device_kind,
                         },
                     });
                 }

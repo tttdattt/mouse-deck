@@ -87,7 +87,7 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "Aurora Official Config + Official Comparison Spec + Community Review (180h 1K / 40h 8K)",
-  "notes": "LAMZU MAYA X V2 / EDG MAYA X V2 (37B0:0044/0048 LM20, 37B0:003A/003B 54H20, PAW NEXT I, Dual 8K).",
+  "notes": "LAMZU MAYA X V2 / EDG MAYA X V2 (37B0:0044/001F wired, 37B0:0048 shared 8K / 373E:0016 wireless LM20, 37B0:003A/003B 54H20, PAW NEXT I, Dual 8K).",
   "bottomDpiMode": "hardware",
   "brand": "LAMZU",
   "mcu": "Nordic nRF54LM20",
@@ -135,7 +135,6 @@
       "0x001F"
     ],
     "wireless": [
-      "0x0016",
       "0x0048"
     ]
   },

@@ -184,6 +184,16 @@ pub fn enumerate_connected_spec_usb_devices() -> Vec<ConnectedDevicePresence> {
         {
             continue;
         }
+        // Shared receivers / dongles & X11 devices handled by dynamic protocol probing below.
+        if crate::protocols::darmoshark_protocol::is_darmoshark_shared_dongle(vid, pid)
+            || crate::ajazz_protocol::is_ajazz_shared_usb_device(vid, pid)
+            || (vid == crate::steelseries_protocol::STEELSERIES_VID
+                && crate::steelseries_protocol::is_uwb_shared_pid(pid))
+            || crate::logitech_protocol::is_logitech_shared_receiver(vid, pid)
+            || vid == crate::x11_protocol::X11_VENDOR_ID
+        {
+            continue;
+        }
         let pname = d.product_string();
         let Some((kind, is_wired)) =
             crate::mouse_specs::find_spec_for_usb_device(vid, pid, pname)
@@ -273,6 +283,61 @@ pub fn enumerate_connected_spec_usb_devices() -> Vec<ConnectedDevicePresence> {
             }
         }
     }
+    // Dynamic SteelSeries UWB (0x1038:0x1880 / 0x1882) 0xC4 model enumeration
+    for (ss_kind, ss_vid, ss_pid, ss_mode) in
+        crate::steelseries_protocol::SteelSeriesHidClient::enumerate_uwb_devices(&api)
+    {
+        let entry = by_kind.entry(ss_kind).or_insert(ConnectedDevicePresence {
+            device_kind: ss_kind,
+            dongle_connected: false,
+            wired_connected: false,
+            bluetooth_connected: false,
+            vid: ss_vid,
+            pid: ss_pid,
+        });
+        if ss_mode == ConnectionMode::Wired {
+            entry.wired_connected = true;
+        } else {
+            entry.dongle_connected = true;
+        }
+    }
+    // Dynamic Logitech shared LIGHTSPEED receiver (0xC53F / 0xC547 / 0xC539) DeviceNameType (0x0005)
+    for (logi_kind, logi_vid, logi_pid) in
+        crate::logitech_protocol::LogitechHidClient::enumerate_shared_receiver_devices(&api)
+    {
+        let entry = by_kind.entry(logi_kind).or_insert(ConnectedDevicePresence {
+            device_kind: logi_kind,
+            dongle_connected: false,
+            wired_connected: false,
+            bluetooth_connected: false,
+            vid: logi_vid,
+            pid: logi_pid,
+        });
+        entry.dongle_connected = true;
+    }
+    // Dynamic AJAZZ enumeration (DriverX dev_id, YJX2012 fw_id, dongle VIDs 0x249A / 0xA8A5 / 0xA8A9)
+    for aj_info in crate::ajazz_protocol::AjazzHidClient::detect_devices(&api) {
+        if let Some(&static_kind) = crate::mouse_specs::ALL_SUPPORTED_DEVICE_KINDS
+            .iter()
+            .find(|&&s| s == aj_info.device_kind)
+        {
+            let entry = by_kind.entry(static_kind).or_insert(ConnectedDevicePresence {
+                device_kind: static_kind,
+                dongle_connected: false,
+                wired_connected: false,
+                bluetooth_connected: false,
+                vid: aj_info.vid,
+                pid: aj_info.pid,
+            });
+            if aj_info.connection_mode == ConnectionMode::Wired {
+                entry.wired_connected = true;
+                entry.vid = aj_info.vid;
+                entry.pid = aj_info.pid;
+            } else {
+                entry.dongle_connected = true;
+            }
+        }
+    }
     let mut list: Vec<ConnectedDevicePresence> = by_kind.into_values().collect();
     list.sort_by_key(|p| p.device_kind);
     list
@@ -291,20 +356,20 @@ pub fn enumerate_all_connected_devices() -> Vec<ConnectedDevicePresence> {
         }
     }
 
-    let (x11_dongle, x11_wired) = X11HidClient::detect_connected_hardware();
-    if (x11_dongle || x11_wired) && !list.iter().any(|d| d.device_kind == "attack-shark-x11") {
-        list.push(ConnectedDevicePresence {
-            device_kind: "attack-shark-x11",
-            dongle_connected: x11_dongle,
-            wired_connected: x11_wired,
-            bluetooth_connected: false,
-            vid: crate::x11_protocol::X11_VENDOR_ID,
-            pid: if x11_wired {
-                crate::x11_protocol::X11_PID_WIRED
-            } else {
-                crate::x11_protocol::X11_PID_DONGLE
-            },
-        });
+    for (x11_kind, x11_dongle, x11_wired, x11_pid) in X11HidClient::detect_connected_devices() {
+        if let Some(existing) = list.iter_mut().find(|d| d.device_kind == x11_kind) {
+            existing.dongle_connected |= x11_dongle;
+            existing.wired_connected |= x11_wired;
+        } else {
+            list.push(ConnectedDevicePresence {
+                device_kind: x11_kind,
+                dongle_connected: x11_dongle,
+                wired_connected: x11_wired,
+                bluetooth_connected: false,
+                vid: crate::x11_protocol::X11_VENDOR_ID,
+                pid: x11_pid,
+            });
+        }
     }
 
     // Spec-driven USB HID detection covering Razer, Logitech G, Pulsar, Finalmouse,
@@ -872,6 +937,11 @@ pub fn probe_background_battery(device_kind: &str) -> Option<(bool, u8, Connecti
         }
         "rawm_hub2" => {
             crate::rawm_protocol::RawmHidClient::probe_battery_for_kind(device_kind)
+        }
+        "gwolves" => {
+            crate::protocols::gwolves_protocol::GwolvesHidClient::probe_battery_for_kind(
+                device_kind,
+            )
         }
         "darmoshark" => {
             let api = hidapi::HidApi::new().ok()?;

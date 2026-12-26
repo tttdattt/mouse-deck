@@ -18,11 +18,105 @@ const HIDPP_LONG_ID: u8 = 0x11;
 const HIDPP_LONG_LEN: usize = 20;
 const SW_ID: u8 = 0x0A;
 
+pub const FEAT_DEVICE_NAME_TYPE: u16 = 0x0005;
 pub const FEAT_UNIFIED_BATTERY: u16 = 0x1004;
 pub const FEAT_BATTERY_STATUS: u16 = 0x1000;
 pub const FEAT_ADJUSTABLE_DPI: u16 = 0x2201;
 pub const FEAT_REPORT_RATE: u16 = 0x8060;
 pub const FEAT_EXTENDED_REPORT_RATE: u16 = 0x8061;
+
+/// Shared Logitech LIGHTSPEED receiver PIDs that pair with multiple mouse models.
+pub const LOGITECH_SHARED_RECEIVER_PIDS: &[u16] = &[0xC53F, 0xC547, 0xC539];
+
+pub fn is_logitech_shared_receiver(vid: u16, pid: u16) -> bool {
+    vid == LOGITECH_VID && LOGITECH_SHARED_RECEIVER_PIDS.contains(&pid)
+}
+
+/// Maps a HID++ 2.0 `DeviceNameType (0x0005)` device name + shared receiver PID to its canonical `device_kind`.
+pub fn resolve_logitech_device_name(name: &str, receiver_pid: u16) -> Option<&'static str> {
+    let lower = name.to_ascii_lowercase();
+    if lower.contains("x3 superstrike") {
+        return Some("logitech-pro-x3-superstrike");
+    }
+    if lower.contains("x2 superstrike") {
+        return Some("logitech-pro-x2-superstrike");
+    }
+    if lower.contains("superlight 2c se") {
+        return Some("logitech-pro-x-superlight-2c-se");
+    }
+    if lower.contains("superlight 2c") {
+        return Some("logitech-pro-x-superlight-2c");
+    }
+    if lower.contains("superlight 2 dex se") {
+        return Some("logitech-pro-x-superlight-2-dex-se");
+    }
+    if lower.contains("superlight 2 dex") {
+        return Some("logitech-pro-x-superlight-2-dex");
+    }
+    if lower.contains("superlight 2 se") {
+        return Some("logitech-pro-x-superlight-2-se");
+    }
+    if lower.contains("superlight 2") {
+        return Some("logitech-pro-x-superlight-2");
+    }
+    if lower.contains("g305 x") {
+        return Some("logitech-g305-x-superlight");
+    }
+    if lower.contains("superlight") {
+        return Some("logitech-pro-x-superlight");
+    }
+    if lower.contains("pro 2 lightspeed") {
+        return Some("logitech-pro-2-lightspeed");
+    }
+    if lower.contains("pro wireless") {
+        return Some("logitech-pro-wireless");
+    }
+    if lower.contains("g502 x plus 2026") {
+        return Some("logitech-g502-x-plus-2026");
+    }
+    if lower.contains("g502 x plus") {
+        return Some("logitech-g502-x-plus");
+    }
+    if lower.contains("g502 x lightspeed") || lower.contains("g502 x") {
+        return Some("logitech-g502-x-lightspeed");
+    }
+    if lower.contains("g502 lightspeed") {
+        return Some("logitech-g502-lightspeed");
+    }
+    if lower.contains("g304 x") {
+        return Some("logitech-g304-x-lightspeed");
+    }
+    if lower.contains("g305") || lower.contains("g304") {
+        return Some("logitech-g305-lightspeed");
+    }
+    if lower.contains("g309") {
+        return Some("logitech-g309-lightspeed");
+    }
+    if lower.contains("g303") {
+        return Some("logitech-g303-shroud-edition");
+    }
+    if lower.contains("g703") {
+        return Some("logitech-g703-lightspeed");
+    }
+    if lower.contains("g705") {
+        return Some("logitech-g705");
+    }
+    if lower.contains("g903") {
+        return Some("logitech-g903-lightspeed");
+    }
+    if lower.contains("g603") {
+        return Some("logitech-g603-lightspeed");
+    }
+    if lower.contains("g604") {
+        return Some("logitech-g604-lightspeed");
+    }
+    match receiver_pid {
+        0xC53F => Some("logitech-g305-lightspeed"),
+        0xC539 => Some("logitech-g502-lightspeed"),
+        0xC547 => Some("logitech-pro-x-superlight-2"),
+        _ => None,
+    }
+}
 
 #[derive(Debug, Clone)]
 pub struct LogitechDeviceInfo {
@@ -260,6 +354,78 @@ impl LogitechHidClient {
         let (is_charging, pct) = client.get_battery()?;
         Some((is_charging, pct, client.info.connection_mode, None))
     }
+
+    /// Reads the paired device's UTF-8 marketing name via HID++ 2.0 `DeviceNameType (0x0005)`.
+    pub fn get_device_name_hidpp(&self) -> Option<String> {
+        let idx = self.get_feature_index(FEAT_DEVICE_NAME_TYPE)?;
+        let count_resp = self.query_hidpp(idx, 0x00, &[])?;
+        let total_len = (count_resp[4] as usize).min(64);
+        if total_len == 0 {
+            return None;
+        }
+        let mut bytes = Vec::with_capacity(total_len);
+        let mut offset = 0usize;
+        while offset < total_len {
+            let chunk = self.query_hidpp(idx, 0x01, &[offset as u8])?;
+            let take = (total_len - offset).min(16);
+            bytes.extend_from_slice(&chunk[4..4 + take]);
+            offset += take;
+        }
+        let s = String::from_utf8_lossy(&bytes)
+            .trim_end_matches('\0')
+            .trim()
+            .to_string();
+        if s.is_empty() { None } else { Some(s) }
+    }
+
+    /// Dynamically disambiguates shared LIGHTSPEED receivers (`0xC53F`, `0xC547`, `0xC539`)
+    /// using HID++ 2.0 `DeviceNameType (0x0005)`.
+    pub fn enumerate_shared_receiver_devices(api: &HidApi) -> Vec<(&'static str, u16, u16)> {
+        let mut out = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        for &pid in LOGITECH_SHARED_RECEIVER_PIDS {
+            let mut devs: Vec<_> = api
+                .device_list()
+                .filter(|d| d.vendor_id() == LOGITECH_VID && d.product_id() == pid)
+                .collect();
+            if devs.is_empty() {
+                continue;
+            }
+            devs.sort_by_key(|d| (if d.usage_page() == 0xFF00 { 0 } else { 1 }, d.usage()));
+            let mut resolved_kind: Option<&'static str> = None;
+            for dev_info in devs {
+                if let Ok(device) = dev_info.open_device(api) {
+                    let client = Self {
+                        device,
+                        info: LogitechDeviceInfo {
+                            vid: LOGITECH_VID,
+                            pid,
+                            connection_mode: ConnectionMode::Wireless24G,
+                            device_kind: String::new(),
+                            product_name: dev_info
+                                .product_string()
+                                .unwrap_or("Logitech LIGHTSPEED Receiver")
+                                .to_string(),
+                            device_index: 0x01,
+                        },
+                    };
+                    if let Some(name) = client.get_device_name_hidpp() {
+                        if let Some(kind) = resolve_logitech_device_name(&name, pid) {
+                            resolved_kind = Some(kind);
+                            break;
+                        }
+                    }
+                }
+            }
+            let kind = resolved_kind.or_else(|| resolve_logitech_device_name("", pid));
+            if let Some(k) = kind {
+                if seen.insert((k, pid)) {
+                    out.push((k, LOGITECH_VID, pid));
+                }
+            }
+        }
+        out
+    }
 }
 
 #[cfg(test)]
@@ -281,5 +447,43 @@ mod tests {
         assert_eq!(parse_unified_battery_response(&resp), Some((true, 84)));
         assert_eq!(hidpp_decode_report_rate_ms(hidpp_encode_report_rate_ms(1000)), 1000);
         assert_eq!(hidpp_decode_report_rate_ms(hidpp_encode_report_rate_ms(250)), 250);
+    }
+
+    #[test]
+    fn shared_lightspeed_receiver_disambiguation_maps_device_names() {
+        assert!(is_logitech_shared_receiver(LOGITECH_VID, 0xC53F));
+        assert!(is_logitech_shared_receiver(LOGITECH_VID, 0xC547));
+        assert!(is_logitech_shared_receiver(LOGITECH_VID, 0xC539));
+        assert!(!is_logitech_shared_receiver(LOGITECH_VID, 0xC094));
+
+        assert_eq!(
+            resolve_logitech_device_name("PRO X SUPERLIGHT 2", 0xC547),
+            Some("logitech-pro-x-superlight-2")
+        );
+        assert_eq!(
+            resolve_logitech_device_name("PRO X SUPERLIGHT 2 DEX", 0xC547),
+            Some("logitech-pro-x-superlight-2-dex")
+        );
+        assert_eq!(
+            resolve_logitech_device_name("PRO X SUPERLIGHT 2c", 0xC547),
+            Some("logitech-pro-x-superlight-2c")
+        );
+        assert_eq!(
+            resolve_logitech_device_name("G305 LIGHTSPEED", 0xC53F),
+            Some("logitech-g305-lightspeed")
+        );
+        assert_eq!(
+            resolve_logitech_device_name("G502 LIGHTSPEED", 0xC539),
+            Some("logitech-g502-lightspeed")
+        );
+        assert_eq!(
+            resolve_logitech_device_name("G703 LIGHTSPEED", 0xC539),
+            Some("logitech-g703-lightspeed")
+        );
+        // Fallback when mouse is asleep / name unavailable
+        assert_eq!(
+            resolve_logitech_device_name("", 0xC53F),
+            Some("logitech-g305-lightspeed")
+        );
     }
 }

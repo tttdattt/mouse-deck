@@ -119,7 +119,7 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (AJAZZ Official / compx_driver_j)",
-  "notes": "AJAZZ AJ199 Carbon Fiber (compx_driver_j, VID 0x3554, CID=20 MID=6)",
+  "notes": "AJAZZ AJ199 Carbon Fiber (compx_driver_j, VID 0x3554, shares CID=20 MID=6 with AJ199 MAX; disambiguated via usbProductNameHints)",
   "supportLevel": "full_hid",
   "protocol": "compx",
   "usbPids": {
@@ -142,7 +142,5 @@
   "usbProductNameHints": [
     "AJAZZ AJ199 Carbon Fiber",
     "AJ199 Carbon Fiber"
-  ],
-  "compxCid": 20,
-  "compxMid": 6
+  ]
 }

@@ -81,6 +81,47 @@ pub fn is_ajazz_device_kind(kind: &str) -> bool {
     crate::mouse_specs::get_spec_for_device(kind).protocol == "ajazz"
 }
 
+/// Returns `true` if `(vid, pid)` belongs to a shared AJAZZ Driver (X) or YJX2012 endpoint
+/// (including alt dongle VIDs `0x249A`, `0xA8A5`, `0xA8A9`) that requires dynamic ID probing.
+pub fn is_ajazz_shared_usb_device(vid: u16, pid: u16) -> bool {
+    vid == AJAZZ_DRIVER_X_ALT_DONGLE_VID
+        || (vid == AJAZZ_DRIVER_X_VID && matches!(pid, 0x5C2E | 0x5D2E | 0x5E2E | 0x5C2F))
+        || matches!(
+            vid,
+            AJAZZ_YJX_WIRED_VID
+                | AJAZZ_YJX_DONGLE_VID
+                | AJAZZ_YJX_ALT_WIRED_VID
+                | AJAZZ_YJX_ALT_DONGLE_VID
+        )
+}
+
+/// Extracts an ASCII identifier from a Driver (X) `GET_DEV_ID` response and maps it via `resolve_driver_x_dev_id`.
+pub fn parse_driver_x_dev_id_response(resp: &[u8]) -> Option<&'static str> {
+    if resp.len() < 6 {
+        return None;
+    }
+    let slice = &resp[4..resp.len().min(20)];
+    let end = slice.iter().position(|&b| b == 0).unwrap_or(slice.len());
+    let s = std::str::from_utf8(&slice[..end]).ok()?.trim();
+    resolve_driver_x_dev_id(s)
+}
+
+/// Extracts an ASCII firmware ID from a YJX2012 `0xF0` `GET_FW_ID` response and maps it via `resolve_yjx_fw_id`.
+pub fn parse_yjx_fw_id_response(resp: &[u8]) -> Option<&'static str> {
+    if resp.len() < 6 {
+        return None;
+    }
+    let off = if resp[0] == YJX_REPORT_ID { 1 } else { 0 };
+    let start = off + 2;
+    if start >= resp.len() {
+        return None;
+    }
+    let slice = &resp[start..resp.len().min(start + 32)];
+    let end = slice.iter().position(|&b| b == 0).unwrap_or(slice.len());
+    let s = std::str::from_utf8(&slice[..end]).ok()?.trim();
+    resolve_yjx_fw_id(s)
+}
+
 /// Determines the AJAZZ HID dialect from a USB Vendor ID.
 pub fn dialect_for_vid(vid: u16) -> Option<AjazzDialect> {
     match vid {
@@ -271,6 +312,130 @@ pub fn build_aj200_frame(cmd: u8, payload: &[u8]) -> [u8; AJ200_REPORT_LEN] {
 }
 
 impl AjazzHidClient {
+    /// Dynamically enumerates connected AJAZZ devices, probing Driver (X) `dev_id` and YJX2012
+    /// `fw_id` on shared VID/PIDs (including dongle VIDs `0x249A`, `0xA8A5`, `0xA8A9`).
+    pub fn detect_devices(api: &HidApi) -> Vec<AjazzDeviceInfo> {
+        let mut out = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        for dev_info in api.device_list() {
+            let vid = dev_info.vendor_id();
+            let pid = dev_info.product_id();
+            let Some(dialect) = dialect_for_vid(vid) else {
+                continue;
+            };
+            if vid == AJAZZ_DRIVER_X_VID && !matches!(pid, 0x5C2E | 0x5D2E | 0x5E2E | 0x5C2F) {
+                continue;
+            }
+            let iface_ok = match dialect {
+                AjazzDialect::Yjx2012 => {
+                    (dev_info.usage_page() == YJX_USAGE_PAGE && dev_info.usage() == YJX_USAGE)
+                        || dev_info.usage_page() >= 0xFF00
+                }
+                AjazzDialect::Aj200Ai => {
+                    (dev_info.usage_page() == AJ200_USAGE_PAGE && dev_info.usage() == AJ200_USAGE)
+                        || dev_info.usage_page() >= 0xFF00
+                }
+                AjazzDialect::DriverX => {
+                    dev_info.interface_number() == 2 || dev_info.usage_page() >= 0xFF00
+                }
+                AjazzDialect::NearLinkW1 => {
+                    dev_info.interface_number() == 1 || dev_info.usage_page() >= 0xFF00
+                }
+            };
+            if !iface_ok {
+                continue;
+            }
+            let prod = dev_info.product_string().unwrap_or("");
+            let (kind, mode) = match dialect {
+                AjazzDialect::DriverX => {
+                    let is_dongle = vid == AJAZZ_DRIVER_X_ALT_DONGLE_VID || pid == 0x5C2F;
+                    let mode = if is_dongle {
+                        ConnectionMode::Wireless24G
+                    } else {
+                        ConnectionMode::Wired
+                    };
+                    let probed = dev_info.open_device(api).ok().and_then(|dev| {
+                        let req = build_driver_x_frame(0x02, 0x00, &[]);
+                        dev.write(&req).ok()?;
+                        thread::sleep(Duration::from_millis(20));
+                        let mut resp = [0u8; 32];
+                        let n = dev.read_timeout(&mut resp, 120).ok()?;
+                        parse_driver_x_dev_id_response(&resp[..n])
+                    });
+                    let kind = probed
+                        .or_else(|| {
+                            crate::mouse_specs::find_spec_for_usb_device(
+                                AJAZZ_DRIVER_X_VID,
+                                pid,
+                                Some(prod),
+                            )
+                            .map(|(k, _)| k)
+                        })
+                        .unwrap_or("ajazz-aj159");
+                    (kind, mode)
+                }
+                AjazzDialect::Yjx2012 => {
+                    let is_dongle = matches!(vid, AJAZZ_YJX_DONGLE_VID | AJAZZ_YJX_ALT_DONGLE_VID);
+                    let mode = if is_dongle {
+                        ConnectionMode::Wireless24G
+                    } else {
+                        ConnectionMode::Wired
+                    };
+                    let probed = dev_info.open_device(api).ok().and_then(|dev| {
+                        let req = build_yjx_frame(0x01, &[]);
+                        dev.write(&req).ok()?;
+                        thread::sleep(Duration::from_millis(20));
+                        let mut resp = [0u8; 64];
+                        let n = dev.read_timeout(&mut resp, 120).ok()?;
+                        parse_yjx_fw_id_response(&resp[..n])
+                    });
+                    let lookup_vid = if vid == AJAZZ_YJX_DONGLE_VID {
+                        AJAZZ_YJX_WIRED_VID
+                    } else if vid == AJAZZ_YJX_ALT_DONGLE_VID {
+                        AJAZZ_YJX_ALT_WIRED_VID
+                    } else {
+                        vid
+                    };
+                    let kind = probed
+                        .or_else(|| {
+                            crate::mouse_specs::find_spec_for_usb_device(
+                                lookup_vid,
+                                pid,
+                                Some(prod),
+                            )
+                            .map(|(k, _)| k)
+                        })
+                        .unwrap_or("ajazz-aj139-v2-mc");
+                    (kind, mode)
+                }
+                AjazzDialect::NearLinkW1 | AjazzDialect::Aj200Ai => {
+                    let Some((k, is_wired)) =
+                        crate::mouse_specs::find_spec_for_usb_device(vid, pid, Some(prod))
+                    else {
+                        continue;
+                    };
+                    let mode = if is_wired {
+                        ConnectionMode::Wired
+                    } else {
+                        ConnectionMode::Wireless24G
+                    };
+                    (k, mode)
+                }
+            };
+            if seen.insert((kind, vid, pid, mode as u8)) {
+                out.push(AjazzDeviceInfo {
+                    vid,
+                    pid,
+                    dialect,
+                    connection_mode: mode,
+                    device_kind: kind.to_string(),
+                    product_name: prod.to_string(),
+                });
+            }
+        }
+        out
+    }
+
     pub fn connect_for_kind(
         target_kind: &str,
         preferred: Option<ConnectionMode>,
@@ -765,5 +930,26 @@ mod tests {
         let a200 = build_aj200_frame(0x03, &[]);
         assert_eq!(a200[0], 0x0B);
         assert_eq!(a200[1], 0x03);
+    }
+
+    #[test]
+    fn shared_dongle_vids_and_response_parsers_work() {
+        assert!(is_ajazz_shared_usb_device(0x249A, 0x5C2F));
+        assert!(is_ajazz_shared_usb_device(0xA8A5, 0x2255));
+        assert!(is_ajazz_shared_usb_device(0xA8A9, 0x2266));
+        assert!(!is_ajazz_shared_usb_device(0x248A, 0xFF30)); // Darmoshark Telink
+
+        let mut dx_resp = [0u8; 32];
+        dx_resp[4..8].copy_from_slice(b"M620");
+        assert_eq!(parse_driver_x_dev_id_response(&dx_resp), Some("ajazz-aj159"));
+
+        let mut yjx_resp = [0u8; 64];
+        yjx_resp[0] = YJX_REPORT_ID;
+        let fw = b"20251008133336";
+        yjx_resp[3..3 + fw.len()].copy_from_slice(fw);
+        assert_eq!(
+            parse_yjx_fw_id_response(&yjx_resp),
+            Some("ajazz-aj139p-v3-max")
+        );
     }
 }

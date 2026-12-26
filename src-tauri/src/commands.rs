@@ -1958,15 +1958,23 @@ pub fn get_hub_state_sync(state: &AppState) -> Result<MouseHubState, String> {
             }
             "gwolves" => {
                 if let Ok(api) = hidapi::HidApi::new() {
-                    if crate::protocols::gwolves_protocol::GwolvesHidClient::open_for_device(&api, k)
-                        .is_ok()
+                    if let Ok(client) =
+                        crate::protocols::gwolves_protocol::GwolvesHidClient::open_for_device(
+                            &api, k,
+                        )
                     {
-                        (false, if spec.is_wired_only() { 0 } else { 80 }, true)
+                        if spec.is_wired_only() || client.info.family.is_wired_only() {
+                            (false, 100, true)
+                        } else if let Some((chg, pct)) = client.get_battery() {
+                            (chg, pct, true)
+                        } else {
+                            (false, 80, true)
+                        }
                     } else {
-                        (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                        (false, if spec.is_wired_only() { 100 } else { 80 }, false)
                     }
                 } else {
-                    (false, if spec.is_wired_only() { 0 } else { 80 }, false)
+                    (false, if spec.is_wired_only() { 100 } else { 80 }, false)
                 }
             }
             "keychron" => {
@@ -2508,6 +2516,13 @@ pub async fn get_telemetry(
                                 .map(|(c, p, _, _)| (c, p, true))
                                 .unwrap_or((false, 80, false))
                         }
+                    }
+                    "gwolves" => {
+                        crate::protocols::gwolves_protocol::GwolvesHidClient::probe_battery_for_kind(
+                            k,
+                        )
+                        .map(|(c, p, _, _)| (c, p, true))
+                        .unwrap_or((false, 80, false))
                     }
                     "darmoshark" => {
                         if spec.is_wired_only() {

@@ -3322,7 +3322,7 @@ mod tests {
         assert_eq!(find_spec_for_usb_device(0x1FC9, 0x00A4, Some("Waizowl Cloud Ultra")), Some(("waizowl-cloud-ultra", true)));
         assert_eq!(find_spec_for_usb_device(0x1915, 0x07A0, Some("WAIZOWL OGM PRO V2")), Some(("waizowl-ogm-pro-v2", true)));
         assert_eq!(find_spec_for_usb_device(0x1915, 0x07A2, Some("WAIZOWL OGM PRO V2")), Some(("waizowl-ogm-pro-v2", true)));
-        assert_eq!(find_spec_for_usb_device(0x1D57, 0xFA60, Some("WAIZOWL OGM ONE")), Some(("waizowl-ogm-one", true)));
+        assert_eq!(find_spec_for_usb_device(0x1D57, 0xFA60, Some("WAIZOWL OGM ONE")), Some(("waizowl-ogm-one", false)));
 
         // WALLHACK VID 0x3879 resolution tests (must match M-001 0x1110 wireless-only and NOT K-001 0x0806)
         assert_eq!(find_spec_for_usb_device(0x3879, 0x1110, Some("WALLHACK M-001")), Some(("wallhack-m-001", false)));
@@ -3576,5 +3576,119 @@ mod tests {
         // Bluetooth name resolution
         assert_eq!(find_spec_for_bluetooth_device("AJAZZ AM3 MAX"), Some("ajazz-am3-max"));
         assert_eq!(find_spec_for_bluetooth_device("AJAZZ AJ159 NL"), Some("ajazz-aj159-nl"));
+    }
+
+    #[test]
+    fn all_full_hid_protocols_and_specs_are_wired() {
+        const REAL_HID_PROTOCOLS: &[&str] = &[
+            "aurora",
+            "compx",
+            "compx_bk",
+            "x11",
+            "razer",
+            "logitech_hidpp",
+            "pulsar",
+            "hitscan",
+            "endgame_gear",
+            "finalmouse",
+            "ninjutso",
+            "royuan",
+            "inzone",
+            "ajazz",
+            "scyrox_gen2",
+            "steelseries",
+            "waizowl",
+            "wallhack",
+            "vgn",
+            "pwnage",
+            "mchose",
+            "asus_rog",
+            "darmoshark",
+            "gwolves",
+            "keychron",
+            "rawm_hub2",
+        ];
+
+        let mut unreachable: Vec<String> = Vec::new();
+        for &kind in ALL_SUPPORTED_DEVICE_KINDS {
+            let spec = builtin_spec(kind);
+            if spec.support_level != "full_hid" {
+                continue;
+            }
+            assert!(
+                REAL_HID_PROTOCOLS.contains(&spec.protocol.as_str()),
+                "{kind} is full_hid but has non-real/unknown protocol '{}'",
+                spec.protocol
+            );
+            let vid = spec
+                .vendor_id_u16()
+                .unwrap_or_else(|| panic!("{kind} has invalid vendor_id {}", spec.vendor_id));
+            let pids: Vec<u16> = spec
+                .wired_pids_u16()
+                .into_iter()
+                .chain(spec.wireless_pids_u16())
+                .collect();
+            assert!(
+                !pids.is_empty(),
+                "{kind} is full_hid but has no wired or wireless USB PIDs"
+            );
+
+            let via_compx_cid_mid = match (spec.compx_cid, spec.compx_mid) {
+                (Some(cid), Some(mid)) => find_spec_for_compx_cid_mid(vid, cid, mid) == Some(kind),
+                _ => false,
+            };
+
+            let via_gwolves_compx = spec.protocol == "gwolves"
+                && spec.compx_mid.is_some_and(|mid| {
+                    pids.iter().any(|&pid| {
+                        crate::protocols::gwolves_protocol::resolve_gwolves_compx_kind(vid, pid, mid)
+                            == Some(kind)
+                    })
+                });
+
+            let via_gwolves_sinowealth = spec.protocol == "gwolves"
+                && vid == 0x258A
+                && pids.contains(&0x0027)
+                && crate::protocols::gwolves_protocol::resolve_gwolves_sinowealth_0027(
+                    None,
+                    Some(0x3389),
+                ) == Some(kind);
+
+            let via_scyrox_gen2 = spec.protocol == "scyrox_gen2"
+                && pids.iter().any(|&pid| {
+                    crate::protocols::scyrox_protocol::resolve_scyrox_gen2_kind(pid) == Some(kind)
+                });
+
+            if via_compx_cid_mid || via_gwolves_compx || via_gwolves_sinowealth || via_scyrox_gen2 {
+                continue;
+            }
+
+            let hint = spec
+                .usb_product_name_hints
+                .first()
+                .map(|s| s.as_str())
+                .unwrap_or(spec.display_name.as_str());
+
+            let via_usb = pids.iter().any(|&pid| {
+                matches!(
+                    find_spec_for_usb_device(vid, pid, Some(hint)),
+                    Some((resolved, _)) if resolved == kind
+                ) || matches!(
+                    find_spec_for_usb_device(vid, pid, Some(spec.display_name.as_str())),
+                    Some((resolved, _)) if resolved == kind
+                )
+            });
+
+            if !via_usb {
+                unreachable.push(format!("{kind} (protocol={}, vid=0x{vid:04X})", spec.protocol));
+            }
+        }
+
+        assert!(
+            unreachable.is_empty(),
+            "Unreachable full_hid specs ({}):\n  {}",
+            unreachable.len(),
+            unreachable.join("\n  ")
+        );
     }
 }

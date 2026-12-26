@@ -127,7 +127,33 @@ const KNOWN_CROSS_PROTOCOL_VID_PIDS = new Set([
   '0x33e4:0x3854',
   '0x33e4:0x3850',
 ]);
+const KNOWN_SHARED_WIRED_WIRELESS_PID_SPECS = new Set([
+  // Verified hardware where the wired mouse and 2.4GHz receiver share the same USB PID
+  'ajazz-aj039-v2',
+  'ajazz-aj039-v3',
+  'ajazz-aj139-ai-se',
+  'ajazz-aj139-v2-mc',
+  'ajazz-aj139p-v3-max',
+  'ajazz-aj139p-v3-mc',
+  'ajazz-aj159-v2-se',
+  'ajazz-aj179p-v3-mc',
+  'ajazz-nj07-mc-pro',
+  'ajazz-nj07-mc',
+  'ajazz-nj07-v2',
+  'ajazz-nj07',
+  'ajazz-nj08-mc-pro',
+  'ajazz-nj08-mc',
+  'ajazz-nj08-v2',
+  'ajazz-nj08',
+  'ajazz-nj08p-se',
+  'atk-a9-pro-max',
+  'mchose-g3-ultra',
+  'mchose-g7',
+  'waizowl-cloud-ultra',
+]);
 const vidPidProtocols = new Map();
+const compxCidMidOwners = new Map();
+const ANTI_FAKING_NOTES_RE = /\b(not yet|unverified|speculative|assumed|placeholder|tbd)\b|未確認|推測|暫定|仮配線/i;
 let fullHidCount = 0;
 let pureDriverlessCount = 0;
 const pendingHidByBrand = new Map();
@@ -194,9 +220,36 @@ for (const file of specFiles) {
   if (sp.supportLevel === 'full_hid' && sp.protocol === 'driverless') {
     errors.push(`[hardware-protocol] ${file}: supportLevel "full_hid" cannot use protocol "driverless"`);
   }
+  if (sp.supportLevel === 'full_hid' && typeof sp.notes === 'string' && ANTI_FAKING_NOTES_RE.test(sp.notes)) {
+    errors.push(`[anti-faking-notes] ${file}: full_hid spec notes contain unverified/speculative wording`);
+  }
 
   const wiredPids = Array.isArray(sp?.usbPids?.wired) ? sp.usbPids.wired : [];
   const wirelessPids = Array.isArray(sp?.usbPids?.wireless) ? sp.usbPids.wireless : [];
+  const wiredPidSet = new Set(wiredPids.map((p) => String(p).toLowerCase()));
+  if (!KNOWN_SHARED_WIRED_WIRELESS_PID_SPECS.has(dk)) {
+    for (const p of wirelessPids) {
+      if (wiredPidSet.has(String(p).toLowerCase())) {
+        errors.push(`[anti-faking-pid-overlap] ${file}: PID "${p}" appears in both usbPids.wired and usbPids.wireless`);
+      }
+    }
+  }
+  const hasWiredConnectivity = Array.isArray(sp.connectivity) && sp.connectivity.includes('wired');
+  if ((sp.maxPollingHzWired === 0 || !hasWiredConnectivity) && wiredPids.length > 0) {
+    errors.push(
+      `[anti-faking-wired-pid] ${file}: declares usbPids.wired (${wiredPids.join(', ')}) despite maxPollingHzWired=${sp.maxPollingHzWired} / wired connectivity=${hasWiredConnectivity}`
+    );
+  }
+  if (
+    typeof vid === 'string' &&
+    HEX_16_RE.test(vid) &&
+    typeof sp.compxCid === 'number' &&
+    typeof sp.compxMid === 'number'
+  ) {
+    const cidMidKey = `${vid.toLowerCase()}:${sp.compxCid}:${sp.compxMid}`;
+    if (!compxCidMidOwners.has(cidMidKey)) compxCidMidOwners.set(cidMidKey, []);
+    compxCidMidOwners.get(cidMidKey).push(dk);
+  }
   for (const p of [...wiredPids, ...wirelessPids]) {
     if (typeof p !== 'string' || !HEX_16_RE.test(p) || p.toLowerCase() === '0x0000') {
       errors.push(`[hardware-pid] ${file}: invalid usbPid "${p}"`);
@@ -347,6 +400,14 @@ for (const [pairKey, protos] of vidPidProtocols.entries()) {
   if (protos.size > 1 && !KNOWN_CROSS_PROTOCOL_VID_PIDS.has(pairKey)) {
     errors.push(
       `[hardware-vid-pid-collision] Unverified cross-protocol VID:PID collision ${pairKey} across protocols [${Array.from(protos).join(', ')}] — add Rust disambiguation & tests before allowing`
+    );
+  }
+}
+
+for (const [cidMidKey, owners] of compxCidMidOwners.entries()) {
+  if (owners.length > 1) {
+    errors.push(
+      `[anti-faking-compx-collision] Duplicate (vendorId, compxCid, compxMid) ${cidMidKey} across specs: ${owners.join(', ')}`
     );
   }
 }

@@ -123,11 +123,9 @@
   "protocol": "razer",
   "usbPids": {
     "wired": [
-      "0x00A5"
+      "0x00DD"
     ],
-    "wireless": [
-      "0x00A6"
-    ]
+    "wireless": []
   },
   "usbProductNameHints": [
     "Razer Boomslang 20th Anniversary Edition",

@@ -126,9 +126,7 @@
   "supportLevel": "full_hid",
   "protocol": "compx",
   "usbPids": {
-    "wired": [
-      "0xF54B"
-    ],
+    "wired": [],
     "wireless": [
       "0xF54B"
     ]

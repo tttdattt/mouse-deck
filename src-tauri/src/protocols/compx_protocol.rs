@@ -186,7 +186,9 @@ pub fn resolve_compx_device_kind(
                     | COMPX_4K_DONGLE_PID
                     | COMPX_8K_CRYSTAL_PID
             ))
-            || (vid == BK_VID && cid != PULSAR_COMPX_CID);
+            || (vid == BK_VID
+                && matches!(pid, BK_WIRED_PID | BK_DONGLE_PID)
+                && cid != PULSAR_COMPX_CID);
         if is_lamzu_shared_pid {
             return device_kind_from_mid(vid, mid);
         }
@@ -1222,5 +1224,18 @@ mod tests {
             ),
             "pulsar-x2"
         );
+
+        // G-Wolves 0x25A7:0xFA0B/0xFA0C and 0xFA77/0xFA78 must never be hijacked to LAMZU BK
+        for gwolves_pid in [0xFA0Bu16, 0xFA0C, 0xFA77, 0xFA78] {
+            let resolved = resolve_compx_device_kind(BK_VID, gwolves_pid, Some((0x00, 1)), None);
+            assert_ne!(
+                resolved, "lamzu-atlantis-og-bk",
+                "0x25A7:0x{gwolves_pid:04X} must not hijack to lamzu-atlantis-og-bk"
+            );
+            assert_ne!(
+                resolved, "lamzu-atlantis-mini-bk",
+                "0x25A7:0x{gwolves_pid:04X} must not hijack to lamzu-atlantis-mini-bk"
+            );
+        }
     }
 }

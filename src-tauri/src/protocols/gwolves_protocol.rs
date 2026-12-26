@@ -43,6 +43,16 @@ pub enum GwolvesProtocolFamily {
     SonixNeoUsb,
 }
 
+impl GwolvesProtocolFamily {
+    /// Returns `true` for wired-only G-Wolves families (SinoWealth BY-COMBO3/BY8801 and Sonix NeoUsb).
+    pub fn is_wired_only(self) -> bool {
+        matches!(
+            self,
+            Self::SinoWealthByCombo3 | Self::SinoWealthBy8801 | Self::SonixNeoUsb
+        )
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct GwolvesDeviceInfo {
     pub vid: u16,
@@ -243,6 +253,22 @@ pub fn parse_xvi_old_battery(buf: &[u8; GWOLVES_XVI_REPORT_LEN]) -> Option<(u8, 
     }
 }
 
+/// Builds XVI=1 new-protocol battery query (`class=0x00, sub=0x00, cmd=0x83`).
+pub fn build_xvi_new_battery_frame() -> [u8; GWOLVES_XVI_REPORT_LEN] {
+    build_xvi_frame(0x00, 0x00, 0x83, &[])
+}
+
+/// Parses XVI=1 new-protocol battery response (`hidIndex=0` at `buf[6]==0x83` or `hidIndex=1` at `buf[5]==0x83`) -> `(is_charging, percent)`.
+pub fn parse_xvi_new_battery(buf: &[u8; GWOLVES_XVI_REPORT_LEN]) -> Option<(bool, u8)> {
+    if buf[6] == 0x83 && buf[7] <= 100 {
+        Some((buf[8] != 0, buf[7]))
+    } else if buf[5] == 0x83 && buf[6] <= 100 {
+        Some((buf[7] != 0, buf[6]))
+    } else {
+        None
+    }
+}
+
 impl GwolvesHidClient {
     pub fn open_for_device(api: &HidApi, device_kind: &str) -> Result<Self, String> {
         let spec = crate::mouse_specs::get_spec_for_device(device_kind);
@@ -323,6 +349,51 @@ impl GwolvesHidClient {
             .map(|(_, ver)| ver)
             .ok_or_else(|| "Unrecognized XVI firmware response".to_string())
     }
+
+    /// Queries `(is_charging, battery_percent)` for wireless XVI G-Wolves mice.
+    /// Returns `None` for wired-only SinoWealth/Sonix models or if the mouse is asleep/unreachable.
+    pub fn get_battery(&self) -> Option<(bool, u8)> {
+        if self.info.family.is_wired_only() {
+            return None;
+        }
+        let frame = match self.info.family {
+            GwolvesProtocolFamily::XviOld => build_xvi_old_battery_frame(),
+            GwolvesProtocolFamily::XviNew => build_xvi_new_battery_frame(),
+            _ => return None,
+        };
+        let mut tx = [0u8; GWOLVES_XVI_REPORT_LEN + 1];
+        tx[1..].copy_from_slice(&frame);
+        self.device.send_feature_report(&tx).ok()?;
+        thread::sleep(Duration::from_millis(40));
+        let mut rx = [0u8; GWOLVES_XVI_REPORT_LEN + 1];
+        let n = self.device.get_feature_report(&mut rx).ok()?;
+        if n < GWOLVES_XVI_REPORT_LEN {
+            return None;
+        }
+        let mut body = [0u8; GWOLVES_XVI_REPORT_LEN];
+        body.copy_from_slice(&rx[1..=GWOLVES_XVI_REPORT_LEN]);
+        match self.info.family {
+            GwolvesProtocolFamily::XviOld => {
+                parse_xvi_old_battery(&body).map(|(pct, chg)| (chg, pct))
+            }
+            GwolvesProtocolFamily::XviNew => parse_xvi_new_battery(&body),
+            _ => None,
+        }
+    }
+
+    /// Background battery probe for `collection.rs::probe_background_battery`.
+    pub fn probe_battery_for_kind(
+        device_kind: &str,
+    ) -> Option<(bool, u8, ConnectionMode, Option<u16>)> {
+        if classify_gwolves_family(device_kind).is_wired_only() {
+            return None;
+        }
+        let api = HidApi::new().ok()?;
+        let client = Self::open_for_device(&api, device_kind).ok()?;
+        let mode = client.info.connection_mode;
+        let (chg, pct) = client.get_battery()?;
+        Some((chg, pct, mode, None))
+    }
 }
 
 #[cfg(test)]
@@ -394,6 +465,16 @@ mod tests {
         bat[5] = 85;
         bat[6] = 1;
         assert_eq!(parse_xvi_old_battery(&bat), Some((85, true)));
+
+        let mut new_bat = [0u8; GWOLVES_XVI_REPORT_LEN];
+        new_bat[0] = GWOLVES_XVI_STATUS_OK;
+        new_bat[5] = 0x83;
+        new_bat[6] = 72;
+        new_bat[7] = 1;
+        assert_eq!(parse_xvi_new_battery(&new_bat), Some((true, 72)));
+        assert!(GwolvesProtocolFamily::SinoWealthByCombo3.is_wired_only());
+        assert!(GwolvesProtocolFamily::SonixNeoUsb.is_wired_only());
+        assert!(!GwolvesProtocolFamily::XviNew.is_wired_only());
     }
 
     #[test]

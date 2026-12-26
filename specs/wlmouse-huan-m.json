@@ -139,7 +139,9 @@
     "wired": [
       "0xA859"
     ],
-    "wireless": []
+    "wireless": [
+      "0xA863"
+    ]
   },
   "usbProductNameHints": [
     "WLMOUSE Huan M",

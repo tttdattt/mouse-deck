@@ -301,6 +301,124 @@ pub fn is_darmoshark_0027_product(product_name: &str) -> bool {
     lower.contains("darmoshark") || lower.contains("n1")
 }
 
+/// Returns `true` if `(vid, pid)` is a Darmoshark shared dongle that requires dynamic probing
+/// or product-name disambiguation rather than static VID/PID matching.
+pub fn is_darmoshark_shared_dongle(vid: u16, pid: u16) -> bool {
+    (vid == DARMOSHARK_TELINK_VID && DARMOSHARK_TELINK_DONGLE_PIDS.contains(&pid))
+        || (vid == DARMOSHARK_NORDIC_VID
+            && (DARMOSHARK_MOJI_DONGLE_PIDS.contains(&pid)
+                || DARMOSHARK_DMS_V2_DONGLE_PIDS.contains(&pid)))
+        || (vid == DARMOSHARK_REALTEK_VID && pid == DARMOSHARK_REALTEK_DONGLE_PID)
+}
+
+/// Parses a 64-byte Nordic MOJI / `dms_v2` device-info reply (`cmd=0x01, opcode=0x80, sub=0x00`)
+/// and extracts the 16-bit internal `productID` to resolve the canonical `device_kind`.
+pub fn parse_moji_internal_product_id(frame: &[u8]) -> Option<&'static str> {
+    if frame.len() < 8 {
+        return None;
+    }
+    for (hi, lo) in [(frame[4], frame[5]), (frame[6], frame[7])] {
+        if let Some(kind) = resolve_moji_internal_product_id(u16::from_le_bytes([hi, lo])) {
+            return Some(kind);
+        }
+        if let Some(kind) = resolve_moji_internal_product_id(u16::from_be_bytes([hi, lo])) {
+            return Some(kind);
+        }
+    }
+    None
+}
+
+/// Disambiguates a Darmoshark shared dongle by USB product string within its protocol family.
+pub fn resolve_darmoshark_by_product_name(
+    product_name: &str,
+    family: DarmosharkProtocolFamily,
+) -> Option<&'static str> {
+    let lower = product_name.to_ascii_lowercase();
+    match family {
+        DarmosharkProtocolFamily::Telink248a => {
+            if lower.contains("m3s") {
+                Some("darmoshark-m3s")
+            } else if lower.contains("n3") {
+                Some("darmoshark-n3")
+            } else if lower.contains("m3") {
+                Some("darmoshark-m3")
+            } else {
+                None
+            }
+        }
+        DarmosharkProtocolFamily::NordicMoji => {
+            if lower.contains("n7 max") {
+                Some("darmoshark-n7-max")
+            } else if lower.contains("n7") {
+                Some("darmoshark-n7")
+            } else if lower.contains("m5 air") {
+                Some("darmoshark-m5-air")
+            } else if lower.contains("m5 pro") {
+                Some("darmoshark-m5-pro")
+            } else if lower.contains("m5") {
+                Some("darmoshark-m5")
+            } else if lower.contains("m3s max") {
+                Some("darmoshark-m3s-max")
+            } else if lower.contains("m3s pro") {
+                Some("darmoshark-m3s-pro")
+            } else if lower.contains("m3 pro max") {
+                Some("darmoshark-m3-pro-max")
+            } else if lower.contains("m3 pro") {
+                Some("darmoshark-m3-pro")
+            } else if lower.contains("m3-xs pro") || lower.contains("m3xs pro") {
+                Some("darmoshark-m3-xs-pro")
+            } else if lower.contains("m3-xs") || lower.contains("m3xs") {
+                Some("darmoshark-m3-xs")
+            } else if lower.contains("m3 micro pro") {
+                Some("darmoshark-m3-micro-pro")
+            } else if lower.contains("m3 micro") {
+                Some("darmoshark-m3-micro")
+            } else if lower.contains("m2 pro") {
+                Some("darmoshark-m2-pro")
+            } else if lower.contains("m2") {
+                Some("darmoshark-m2")
+            } else if lower.contains("n5") {
+                Some("darmoshark-n5")
+            } else {
+                None
+            }
+        }
+        DarmosharkProtocolFamily::NordicDmsV2 => {
+            if lower.contains("m5 air v2") {
+                Some("darmoshark-m5-air-v2")
+            } else if lower.contains("m5 v2") {
+                Some("darmoshark-m5-v2")
+            } else if lower.contains("m3 ultra") {
+                Some("darmoshark-m3-ultra")
+            } else if lower.contains("m3 micro v2") {
+                Some("darmoshark-m3-micro-v2")
+            } else if lower.contains("m6 ultra") {
+                Some("darmoshark-m6-ultra")
+            } else if lower.contains("m6") {
+                Some("darmoshark-m6")
+            } else if lower.contains("m9") {
+                Some("darmoshark-m9")
+            } else if lower.contains("m2 se") {
+                Some("darmoshark-m2-se")
+            } else if lower.contains("air28") {
+                Some("darmoshark-air28")
+            } else {
+                None
+            }
+        }
+        DarmosharkProtocolFamily::Realtek8k => {
+            if lower.contains("n3 pro") {
+                Some("darmoshark-n3-pro")
+            } else if lower.contains("m3 v2") {
+                Some("darmoshark-m3-v2")
+            } else {
+                None
+            }
+        }
+        _ => None,
+    }
+}
+
 /// Maps the 16-bit internal `productID` returned by Nordic MOJI shared dongles
 /// (`0x0723` / `0x0725` / `0x0734`) to its canonical `device_kind`.
 pub fn resolve_moji_internal_product_id(internal_pid: u16) -> Option<&'static str> {
@@ -444,8 +562,13 @@ impl DarmosharkHidClient {
                     if let Some((kind, fam)) = resolve_darmoshark_by_usb_id(vid, pid, prod) {
                         Some((kind, fam, ConnectionMode::Wired))
                     } else if DARMOSHARK_TELINK_DONGLE_PIDS.contains(&pid) {
+                        let kind = resolve_darmoshark_by_product_name(
+                            prod,
+                            DarmosharkProtocolFamily::Telink248a,
+                        )
+                        .unwrap_or("darmoshark-m3");
                         Some((
-                            "darmoshark-m3",
+                            kind,
                             DarmosharkProtocolFamily::Telink248a,
                             ConnectionMode::Wireless24G,
                         ))
@@ -457,14 +580,32 @@ impl DarmosharkHidClient {
                     if let Some((kind, fam)) = resolve_darmoshark_by_usb_id(vid, pid, prod) {
                         Some((kind, fam, ConnectionMode::Wired))
                     } else if DARMOSHARK_MOJI_DONGLE_PIDS.contains(&pid) {
+                        let probed = Self::probe_moji_device_kind(api, d.path());
+                        let kind = probed
+                            .or_else(|| {
+                                resolve_darmoshark_by_product_name(
+                                    prod,
+                                    DarmosharkProtocolFamily::NordicMoji,
+                                )
+                            })
+                            .unwrap_or("darmoshark-m5");
                         Some((
-                            "darmoshark-m5",
+                            kind,
                             DarmosharkProtocolFamily::NordicMoji,
                             ConnectionMode::Wireless24G,
                         ))
                     } else if DARMOSHARK_DMS_V2_DONGLE_PIDS.contains(&pid) {
+                        let probed = Self::probe_moji_device_kind(api, d.path());
+                        let kind = probed
+                            .or_else(|| {
+                                resolve_darmoshark_by_product_name(
+                                    prod,
+                                    DarmosharkProtocolFamily::NordicDmsV2,
+                                )
+                            })
+                            .unwrap_or("darmoshark-m5-v2");
                         Some((
-                            "darmoshark-m5-v2",
+                            kind,
                             DarmosharkProtocolFamily::NordicDmsV2,
                             ConnectionMode::Wireless24G,
                         ))
@@ -480,8 +621,13 @@ impl DarmosharkHidClient {
                     if let Some((kind, fam)) = resolve_darmoshark_by_usb_id(vid, pid, prod) {
                         Some((kind, fam, ConnectionMode::Wired))
                     } else if pid == DARMOSHARK_REALTEK_DONGLE_PID {
+                        let kind = resolve_darmoshark_by_product_name(
+                            prod,
+                            DarmosharkProtocolFamily::Realtek8k,
+                        )
+                        .unwrap_or("darmoshark-m3-v2");
                         Some((
-                            "darmoshark-m3-v2",
+                            kind,
                             DarmosharkProtocolFamily::Realtek8k,
                             ConnectionMode::Wireless24G,
                         ))
@@ -526,6 +672,18 @@ impl DarmosharkHidClient {
             }
         }
         out
+    }
+
+    fn probe_moji_device_kind(api: &HidApi, path: &std::ffi::CStr) -> Option<&'static str> {
+        let device = api.open_path(path).ok()?;
+        let frame = build_moji_frame(0x01, 0x80, 0x00, &[], true);
+        let mut out = [0u8; 65];
+        out[1..65].copy_from_slice(&frame);
+        device.write(&out).ok()?;
+        let mut buf = [0u8; 65];
+        let n = device.read_timeout(&mut buf, 200).ok()?;
+        let slice = if n > 64 { &buf[1..65] } else { &buf[..n] };
+        parse_moji_internal_product_id(slice)
     }
 
     pub fn open(api: &HidApi, info: DarmosharkDeviceInfo) -> Result<Self, String> {
@@ -751,5 +909,21 @@ mod tests {
         assert!(st.online);
         assert!(st.is_charging);
         assert_eq!(st.battery_percent, Some(85));
+
+        let mut info_frame = [0u8; 64];
+        info_frame[4] = 0x16;
+        info_frame[5] = 0x07;
+        assert_eq!(
+            parse_moji_internal_product_id(&info_frame),
+            Some("darmoshark-m5")
+        );
+        assert!(is_darmoshark_shared_dongle(0x1915, 0x0723));
+        assert!(is_darmoshark_shared_dongle(0x1915, 0x0801));
+        assert!(is_darmoshark_shared_dongle(0x248A, 0xFF30));
+        assert!(is_darmoshark_shared_dongle(0x0BDA, 0xFFE0));
+        assert_eq!(
+            resolve_darmoshark_by_product_name("Darmoshark M3S 2K", DarmosharkProtocolFamily::Telink248a),
+            Some("darmoshark-m3s")
+        );
     }
 }

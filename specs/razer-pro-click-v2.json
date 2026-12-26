@@ -118,10 +118,10 @@
   "protocol": "razer",
   "usbPids": {
     "wired": [
-      "0x0077"
+      "0x00D0"
     ],
     "wireless": [
-      "0x0077"
+      "0x00D1"
     ]
   },
   "usbProductNameHints": [

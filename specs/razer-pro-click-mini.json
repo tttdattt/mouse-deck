@@ -105,11 +105,9 @@
   "supportLevel": "full_hid",
   "protocol": "razer",
   "usbPids": {
-    "wired": [
-      "0x00A5"
-    ],
+    "wired": [],
     "wireless": [
-      "0x00A6"
+      "0x009A"
     ]
   },
   "usbProductNameHints": [

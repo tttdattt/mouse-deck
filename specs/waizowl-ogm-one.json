@@ -105,15 +105,15 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "Official Waizowl OGM One Driver (OGM_one_driver.zip, VID 0x1D57 PID 0xFA60/0xFA61)",
-  "notes": "75g entry-level ergonomic PMW3325 RGB wireless mouse. Reuses x11_protocol (VID 0x1D57, Wired 0xFA60, 2.4GHz Dongle 0xFA61) disambiguated by product name.",
+  "notes": "75g entry-level ergonomic PMW3325 RGB wireless mouse. Reuses x11_protocol (VID 0x1D57, Wired 0xFA61, 2.4GHz Dongle 0xFA60) disambiguated by product name.",
   "supportLevel": "full_hid",
   "protocol": "x11",
   "usbPids": {
     "wired": [
-      "0xFA60"
+      "0xFA61"
     ],
     "wireless": [
-      "0xFA61"
+      "0xFA60"
     ]
   },
   "usbProductNameHints": [
