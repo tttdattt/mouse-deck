@@ -108,16 +108,12 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "Stage 1+2 Primary Source (mouse.xyz env-models.json, shop.g-wolves.com, official Windows drivers)",
-  "notes": "Open-source firmware edition of Hati-S Wireless (3370). No proprietary driver on shop page.",
-  "supportLevel": "full_hid",
-  "protocol": "compx",
+  "notes": "Open-source firmware edition (Nordic nRF Connect SDK / peepee-boy/g-wolves-sdk-nrf). No proprietary G-Wolves driver or WebHID protocol.",
+  "supportLevel": "detect_only",
+  "protocol": "driverless",
   "usbPids": {
-    "wired": [
-      "0x00AA"
-    ],
-    "wireless": [
-      "0x001A"
-    ]
+    "wired": [],
+    "wireless": []
   },
   "usbProductNameHints": [
     "Hati-S Open Source",

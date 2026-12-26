@@ -27311,23 +27311,6 @@
       }
     ]
   },
-  "g-wolves-vuk-medium-8k": {
-    "editions": [
-      {
-        "id": "standard",
-        "label": "Standard",
-        "isCollab": false,
-        "hasColorVariants": false,
-        "colors": [
-          {
-            "id": "black",
-            "label": "Black",
-            "imageUrl": "/mouse-images/g-wolves-vuk-medium-8k-black.webp"
-          }
-        ]
-      }
-    ]
-  },
   "g-wolves-lycan-8k": {
     "editions": [
       {

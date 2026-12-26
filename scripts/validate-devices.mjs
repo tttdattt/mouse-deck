@@ -56,6 +56,8 @@ const PURE_DRIVERLESS_DEVICE_KINDS = new Set([
   // Ninjutso pure-driverless (2)
   'ninjutso-vaxee-sora-4k',
   'ninjutso-origin-one-x',
+  // G-Wolves open-source firmware edition (no proprietary driver/WebHID)
+  'g-wolves-hati-s-open-source-wireless',
 ]);
 
 function isPureDriverless(sp) {
@@ -204,7 +206,7 @@ for (const file of specFiles) {
       vidPidProtocols.get(pairKey).add(sp.protocol);
     }
   }
-  if (wiredPids.length === 0 && wirelessPids.length === 0) {
+  if (sp.protocol !== 'driverless' && wiredPids.length === 0 && wirelessPids.length === 0) {
     errors.push(`[hardware-pid] ${file}: usbPids.wired and usbPids.wireless are both empty`);
   }
 

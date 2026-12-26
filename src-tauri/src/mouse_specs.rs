@@ -1088,7 +1088,6 @@ pub const ALL_SUPPORTED_DEVICE_KINDS: &[&str] = &[
     "g-wolves-skoll-mini-sk-s-wired",
     "g-wolves-skoll-sk-l-wired",
     "g-wolves-vuk-8k",
-    "g-wolves-vuk-medium-8k",
     "g-wolves-warg-8k",
     "keychron-bm22",
     "keychron-bm24",
@@ -1996,7 +1995,6 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
         "g-wolves-skoll-mini-sk-s-wired" => include_str!("../../specs/g-wolves-skoll-mini-sk-s-wired.json"),
         "g-wolves-skoll-sk-l-wired" => include_str!("../../specs/g-wolves-skoll-sk-l-wired.json"),
         "g-wolves-vuk-8k" => include_str!("../../specs/g-wolves-vuk-8k.json"),
-        "g-wolves-vuk-medium-8k" => include_str!("../../specs/g-wolves-vuk-medium-8k.json"),
         "g-wolves-warg-8k" => include_str!("../../specs/g-wolves-warg-8k.json"),
         "keychron-bm22" => include_str!("../../specs/keychron-bm22.json"),
         "keychron-bm24" => include_str!("../../specs/keychron-bm24.json"),
@@ -2759,7 +2757,7 @@ mod tests {
         assert_eq!(razer_basilisk_v4.brand_name(), "Razer");
         assert!(razer_basilisk_v4.supports_bluetooth);
         assert!(razer_basilisk_v4.matches_bluetooth_device_name("Basilisk V4 Pro"));
-        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 801);
+        assert_eq!(ALL_SUPPORTED_DEVICE_KINDS.len(), 800);
 
         let pulsar_xlite_wired = builtin_spec("pulsar-xlite-wired-2021");
         assert_eq!(pulsar_xlite_wired.brand_name(), "Pulsar");
@@ -3024,6 +3022,8 @@ mod tests {
             // Ninjutso pure-driverless (2)
             "ninjutso-vaxee-sora-4k",
             "ninjutso-origin-one-x",
+            // G-Wolves open-source firmware edition (no proprietary driver/WebHID)
+            "g-wolves-hati-s-open-source-wireless",
         ];
 
         let mut full_hid_count = 0usize;
@@ -3036,10 +3036,12 @@ mod tests {
                 "{kind} must have non-zero hex vendorId (got {})",
                 spec.vendor_id
             );
-            assert!(
-                spec.has_any_usb_pid(),
-                "{kind} must have at least one wired or wireless USB PID"
-            );
+            if spec.protocol != "driverless" {
+                assert!(
+                    spec.has_any_usb_pid(),
+                    "{kind} must have at least one wired or wireless USB PID"
+                );
+            }
             match spec.support_level.as_str() {
                 "full_hid" => {
                     full_hid_count += 1;
@@ -3114,8 +3116,8 @@ mod tests {
         }
 
         assert_eq!(full_hid_count + detect_only_count, ALL_SUPPORTED_DEVICE_KINDS.len());
-        assert_eq!(detect_only_count, 84, "expected exactly 84 pure-driverless models, got {detect_only_count}");
-        assert_eq!(full_hid_count, 717, "expected exactly 717 full_hid models, got {full_hid_count}");
+        assert_eq!(detect_only_count, 85, "expected exactly 85 pure-driverless models, got {detect_only_count}");
+        assert_eq!(full_hid_count, 715, "expected exactly 715 full_hid models, got {full_hid_count}");
 
         // ASUS ROG VID/PID, excluded non-mouse/bootloader PID, and SpeedNova 8K disambiguation tests (39 models)
         let rog_kinds: Vec<&str> = ALL_SUPPORTED_DEVICE_KINDS

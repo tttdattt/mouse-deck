@@ -344,6 +344,10 @@ mod tests {
         // Unreleased VUK Mini (MID 15) must remain excluded
         assert_eq!(resolve_gwolves_compx_kind(0x33E4, 0x3854, 15), None);
 
+        // LYCAN 8K (PAW3950 MID 4, PAW3955 MID 6)
+        assert_eq!(resolve_gwolves_compx_kind(0x33E4, 0x3854, 4), Some("g-wolves-lycan-8k"));
+        assert_eq!(resolve_gwolves_compx_kind(0x33E4, 0x3854, 6), Some("g-wolves-lycan-8k"));
+
         // JM03 3370 quartet on 0x33E4:0x001A / 0x00AA
         assert_eq!(resolve_gwolves_compx_kind(0x33E4, 0x001A, 1), Some("g-wolves-hati-s-ace-wireless"));
         assert_eq!(resolve_gwolves_compx_kind(0x33E4, 0x00AA, 2), Some("g-wolves-hsk-plus-wireless"));
@@ -390,5 +394,30 @@ mod tests {
         bat[5] = 85;
         bat[6] = 1;
         assert_eq!(parse_xvi_old_battery(&bat), Some((85, true)));
+    }
+
+    #[test]
+    fn all_gwolves_shared_dongle_full_hid_specs_are_reachable() {
+        let shared_dongle_pids = [
+            GWOLVES_COMPX_RS_DONGLE_PID,
+            GWOLVES_COMPX_840_DONGLE_PID,
+            GWOLVES_JM03_DONGLE_PID,
+            GWOLVES_JM03_WIRED_PID,
+        ];
+        for kind in crate::mouse_specs::ALL_SUPPORTED_DEVICE_KINDS {
+            let spec = crate::mouse_specs::get_spec_for_device(kind);
+            if spec.brand_name() != "G-Wolves" || spec.support_level != "full_hid" || spec.protocol != "compx" {
+                continue;
+            }
+            for pid in spec.wireless_pids_u16() {
+                if shared_dongle_pids.contains(&pid) {
+                    let reachable = (0u8..=255).any(|mid| resolve_gwolves_compx_kind(GWOLVES_VID, pid, mid) == Some(*kind));
+                    assert!(
+                        reachable,
+                        "G-Wolves full_hid compx spec '{kind}' lists shared dongle PID 0x{pid:04X} but is unreachable in resolve_gwolves_compx_kind"
+                    );
+                }
+            }
+        }
     }
 }
