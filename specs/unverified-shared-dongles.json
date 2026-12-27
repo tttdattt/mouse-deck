@@ -34,7 +34,7 @@
     },
     "stageProofs": {
       "research": {
-        "location": "マウス追加用調査結果/ & specs/ajazz-aj199-carbon-fiber.json",
+        "location": "specs/ajazz-aj199-carbon-fiber.json",
         "result": "0x3554 PAW3395 8K 仕様を確認"
       },
       "web_driver": {
@@ -88,7 +88,7 @@
     },
     "stageProofs": {
       "research": {
-        "location": "マウス追加用調査結果/ & specs/atk-*.json",
+        "location": "specs/atk-*.json",
         "result": "0x373B 共用ドングルPID一覧を確認"
       },
       "web_driver": {
@@ -142,7 +142,7 @@
     },
     "stageProofs": {
       "research": {
-        "location": "マウス追加用調査結果/ & specs/atk-*.json",
+        "location": "specs/atk-*.json",
         "result": "0x373B 共用ドングルPID一覧を確認"
       },
       "web_driver": {
@@ -196,7 +196,7 @@
     },
     "stageProofs": {
       "research": {
-        "location": "マウス追加用調査結果/ & specs/atk-*.json",
+        "location": "specs/atk-*.json",
         "result": "0x373B 共用ドングルPID一覧を確認"
       },
       "web_driver": {

@@ -980,12 +980,15 @@ pub(crate) fn clamp_x11_remaining_hours(hours: f64, virtual_soc_pct: f64) -> f64
     round_remaining_hours(hours.min(ceiling))
 }
 
+fn parse_raw_input_vid(upper_name: &str) -> Option<u16> {
+    let idx = upper_name.find("VID_")?;
+    let hex = upper_name.get(idx + 4..idx + 8)?;
+    u16::from_str_radix(hex, 16).ok()
+}
+
 fn is_supported_raw_input_device_name(upper_name: &str) -> bool {
-    upper_name.contains("VID_37B0")
-        || upper_name.contains("VID_373E")
-        || upper_name.contains("VID_3554")
-        || upper_name.contains("VID_25A7")
-        || upper_name.contains("VID_1D57")
+    parse_raw_input_vid(upper_name)
+        .is_some_and(|vid| crate::mouse_specs::all_registered_usb_vendor_ids().contains(&vid))
 }
 
 fn round_remaining_hours(h: f64) -> f64 {
@@ -1017,7 +1020,9 @@ pub fn enrich_telemetry_with_bms_ex(
 
     let (prof, _packed_wired) = unpack_profile_snapshot();
     // Isolate BMS learning state & Charge ETA model per mouse model so swapping mice on the same PC never mixes data.
-    let resolved_kind = tel.device_kind.as_deref().unwrap_or("lamzu-maya");
+    let Some(resolved_kind) = tel.device_kind.as_deref() else {
+        return tel;
+    };
     let device_spec = crate::mouse_specs::get_spec_for_device(resolved_kind);
     if device_spec.is_wired_only() {
         tel.battery_percent = 0;
@@ -2342,7 +2347,8 @@ mod tests {
         assert!(is_supported_raw_input_device_name("\\\\?\\HID#VID_37B0&PID_0001"));
         assert!(is_supported_raw_input_device_name("\\\\?\\HID#VID_373E&PID_001E"));
         assert!(is_supported_raw_input_device_name("\\\\?\\HID#VID_1D57&PID_FA60"));
-        assert!(!is_supported_raw_input_device_name("\\\\?\\HID#VID_046D&PID_C547"));
+        assert!(is_supported_raw_input_device_name("\\\\?\\HID#VID_046D&PID_C547"));
+        assert!(!is_supported_raw_input_device_name("\\\\?\\HID#VID_DEAD&PID_BEEF"));
         assert_eq!(clamp_x11_remaining_hours(140.0, 100.0), 65.0);
         assert_eq!(clamp_x11_remaining_hours(120.0, 50.0), 32.5);
         assert_eq!(clamp_x11_remaining_hours(18.4, 50.0), 18.4);

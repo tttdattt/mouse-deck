@@ -300,9 +300,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     version: formatVersionLabel(APP_VERSION),
     sizeText: null,
   });
-  const [videoPosterSrc, setVideoPosterSrc] = useState<string>(
-    () => `/screenshots/${lang}/collection.png`
-  );
+  const videoPosterSrc = `/screenshots/${lang}/collection.png`;
   const [previewMediaMode, setPreviewMediaMode] = useState<'images' | 'video'>('images');
   const [activeSlide, setActiveSlide] = useState<number>(0);
   const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(true);
@@ -1062,25 +1060,6 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     void fetchRelease();
     return () => controller.abort();
   }, []);
-
-  // Prefer dedicated WebP poster if available, otherwise fall back immediately to collection.png
-  useEffect(() => {
-    const fallbackPoster = `/screenshots/${lang}/collection.png`;
-    const preferredPoster = `/screenshots/${lang}/preview-poster.webp`;
-    setVideoPosterSrc(fallbackPoster);
-
-    let cancelled = false;
-    const probe = new Image();
-    probe.onload = () => {
-      if (!cancelled && mountedRef.current) {
-        setVideoPosterSrc(preferredPoster);
-      }
-    };
-    probe.src = preferredPoster;
-    return () => {
-      cancelled = true;
-    };
-  }, [lang]);
 
   const getSlideLabel = useCallback(
     (slide: LandingSlide): string => {

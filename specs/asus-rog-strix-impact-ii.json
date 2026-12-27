@@ -4,7 +4,7 @@
   "brand": "ASUS ROG",
   "displayName": "ROG Strix Impact II",
   "shortDisplayName": "Strix Impact II",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/asus-rog-strix-impact-ii-black.webp",
   "vendorId": "0x0B05",
@@ -18,7 +18,7 @@
   "weightGrams": 79,
   "weightLabel": "79g",
   "dimensionsMm": {
-    "length": 120.0,
+    "length": 120,
     "width": 62.5,
     "height": 39.5
   },

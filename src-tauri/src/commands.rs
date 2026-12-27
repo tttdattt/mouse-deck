@@ -357,36 +357,93 @@ pub fn detect_connected_vid_pid(
     };
     let prefer_wired = connection_mode == ConnectionMode::Wired;
     let mut fallback: Option<(u16, u16)> = None;
+    let spec = crate::mouse_specs::get_spec_for_device(kind);
+    let spec_vid = spec.vendor_id_u16();
+    let spec_wired_pids = spec.wired_pids_u16();
+    let spec_wireless_pids = spec.wireless_pids_u16();
+
+    // Dynamic enumerators hoisted outside the HID device loop (O(N), not O(N^2))
+    match spec.protocol.as_str() {
+        "asus_rog" => {
+            for dev_info in crate::protocols::asus_rog_protocol::enumerate_asus_rog_devices(&api) {
+                if dev_info.device_kind == kind {
+                    let is_wired = dev_info.connection_mode == ConnectionMode::Wired;
+                    if is_wired == prefer_wired {
+                        return (Some(dev_info.vid), Some(dev_info.pid));
+                    }
+                    fallback.get_or_insert((dev_info.vid, dev_info.pid));
+                }
+            }
+        }
+        "darmoshark" => {
+            for dinfo in
+                crate::protocols::darmoshark_protocol::DarmosharkHidClient::detect_devices(&api)
+            {
+                if dinfo.device_kind == kind {
+                    let is_wired = dinfo.connection_mode == ConnectionMode::Wired;
+                    if is_wired == prefer_wired {
+                        return (Some(dinfo.vid), Some(dinfo.pid));
+                    }
+                    fallback.get_or_insert((dinfo.vid, dinfo.pid));
+                }
+            }
+        }
+        "keychron" => {
+            for (kvid, kpid, dk) in
+                crate::protocols::keychron_protocol::probe_connected_keychron_devices(&api)
+            {
+                if dk == kind {
+                    let is_wired =
+                        !crate::protocols::keychron_protocol::is_keychron_shared_receiver(kvid, kpid);
+                    if is_wired == prefer_wired {
+                        return (Some(kvid), Some(kpid));
+                    }
+                    fallback.get_or_insert((kvid, kpid));
+                }
+            }
+        }
+        "rawm_hub2" => {
+            if let Ok(client) = crate::rawm_protocol::RawmHidClient::open_for_kind(
+                &api,
+                kind,
+                Some(connection_mode),
+            ) {
+                return (Some(client.info.vid), Some(client.info.pid));
+            }
+        }
+        _ => {}
+    }
 
     for dev in api.device_list() {
         let vid = dev.vendor_id();
         let pid = dev.product_id();
         if crate::compx_protocol::is_compx_or_bk_device_kind(kind) {
-            if vid == crate::compx_protocol::COMPX_VID
+            if crate::mouse_specs::is_pulsar_only_compx_vid_pid(vid, pid) {
+                continue;
+            }
+            let pid_matches_spec =
+                spec_vid == Some(vid) && (spec_wired_pids.contains(&pid) || spec_wireless_pids.contains(&pid));
+            let vid_matches_compx = vid == crate::compx_protocol::COMPX_VID
                 || vid == crate::compx_protocol::ATK_VID
                 || vid == crate::compx_protocol::VGN_VID
-                || vid == crate::compx_protocol::BK_VID
-                || (vid == crate::compx_protocol::PWNAGE_VID
-                    && matches!(
-                        pid,
-                        crate::compx_protocol::PWNAGE_SYMM3_WIRED_PID
-                            | crate::compx_protocol::PWNAGE_SYMM3_WIRELESS_PID
-                    ))
-            {
-                let is_wired = pid == crate::compx_protocol::COMPX_WIRED_PID
+                || vid == crate::compx_protocol::BK_VID;
+            if pid_matches_spec || (spec_vid == Some(vid) && vid_matches_compx) {
+                let is_wired = spec_wired_pids.contains(&pid)
+                    || pid == crate::compx_protocol::COMPX_WIRED_PID
                     || pid == crate::compx_protocol::BK_WIRED_PID
                     || (vid == crate::compx_protocol::PWNAGE_VID
-                        && pid == crate::compx_protocol::PWNAGE_SYMM3_WIRED_PID)
-                    || crate::mouse_specs::get_spec_for_device(kind)
-                        .wired_pids_u16()
-                        .contains(&pid);
+                        && pid == crate::compx_protocol::PWNAGE_SYMM3_WIRED_PID);
                 if is_wired == prefer_wired {
                     return (Some(vid), Some(pid));
                 }
                 fallback.get_or_insert((vid, pid));
             }
-        } else if kind.starts_with("wlmouse-") {
-            if vid == crate::hid_protocol::WLMOUSE_VID {
+        } else if spec.protocol == "aurora" {
+            if spec_vid == Some(vid)
+                && (vid == crate::hid_protocol::LAMZU_VID
+                    || vid == crate::hid_protocol::LAMZU_MAYA_X_VID
+                    || vid == crate::hid_protocol::WLMOUSE_VID)
+            {
                 if let Some(is_wired) = crate::hid_protocol::is_aurora_wired_pid(vid, pid) {
                     if is_wired == prefer_wired {
                         return (Some(vid), Some(pid));
@@ -394,99 +451,38 @@ pub fn detect_connected_vid_pid(
                 }
                 fallback.get_or_insert((vid, pid));
             }
-        } else if vid == crate::hid_protocol::LAMZU_VID
-            || vid == crate::hid_protocol::LAMZU_MAYA_X_VID
-            || vid == crate::hid_protocol::WLMOUSE_VID
-        {
-            if let Some(is_wired) = crate::hid_protocol::is_aurora_wired_pid(vid, pid) {
-                if is_wired == prefer_wired {
-                    return (Some(vid), Some(pid));
-                }
-            }
-            fallback.get_or_insert((vid, pid));
-        } else {
-            let spec = crate::mouse_specs::get_spec_for_device(kind);
-            if spec.protocol == "mchose" {
-                let pname = dev.product_string();
-                if let Some(entry) =
-                    crate::protocols::mchose_protocol::lookup_mchose_entry_by_vid_pid(vid, pid, pname)
-                {
-                    if entry.device_kind == kind {
-                        if entry.is_wired == prefer_wired {
-                            return (Some(vid), Some(pid));
-                        }
-                        fallback.get_or_insert((vid, pid));
-                    }
-                }
-            } else if spec.protocol == "asus_rog" {
-                if vid == crate::protocols::asus_rog_protocol::ASUS_ROG_VID {
-                    if pid == crate::protocols::asus_rog_protocol::ASUS_OMNI_RECEIVER_PID {
-                        if let Some(dev_info) =
-                            crate::protocols::asus_rog_protocol::enumerate_asus_rog_devices(&api)
-                                .into_iter()
-                                .find(|d| d.device_kind == kind)
-                        {
-                            let is_wired = dev_info.connection_mode == ConnectionMode::Wired;
-                            if is_wired == prefer_wired {
-                                return (Some(dev_info.vid), Some(dev_info.pid));
-                            }
-                            fallback.get_or_insert((dev_info.vid, dev_info.pid));
-                        }
-                    } else if let Some(entry) =
-                        crate::protocols::asus_rog_protocol::lookup_direct_pid(
-                            pid,
-                            dev.product_string().unwrap_or(""),
-                        )
-                    {
-                        if entry.device_kind == kind {
-                            if entry.is_wired == prefer_wired {
-                                return (Some(vid), Some(pid));
-                            }
-                            fallback.get_or_insert((vid, pid));
-                        }
-                    }
-                }
-            } else if spec.protocol == "darmoshark" {
-                if let Some(dinfo) =
-                    crate::protocols::darmoshark_protocol::DarmosharkHidClient::detect_devices(&api)
-                        .into_iter()
-                        .find(|d| d.device_kind == kind)
-                {
-                    let is_wired = dinfo.connection_mode == ConnectionMode::Wired;
-                    if is_wired == prefer_wired {
-                        return (Some(dinfo.vid), Some(dinfo.pid));
-                    }
-                    fallback.get_or_insert((dinfo.vid, dinfo.pid));
-                }
-            } else if spec.protocol == "keychron" {
-                if let Some((kvid, kpid, _)) =
-                    crate::protocols::keychron_protocol::probe_connected_keychron_devices(&api)
-                        .into_iter()
-                        .find(|(_, _, dk)| dk == kind)
-                {
-                    let is_wired = !crate::protocols::keychron_protocol::is_keychron_shared_receiver(kvid, kpid);
-                    if is_wired == prefer_wired {
-                        return (Some(kvid), Some(kpid));
-                    }
-                    fallback.get_or_insert((kvid, kpid));
-                }
-            } else if spec.protocol == "rawm_hub2" {
-                if let Ok(client) = crate::rawm_protocol::RawmHidClient::open_for_kind(
-                    &api,
-                    kind,
-                    Some(connection_mode),
-                ) {
-                    return (Some(client.info.vid), Some(client.info.pid));
-                }
-            } else if spec.vendor_id_u16() == Some(vid) {
-                let is_wired = spec.wired_pids_u16().contains(&pid);
-                let is_wireless = spec.wireless_pids_u16().contains(&pid);
-                if is_wired || is_wireless {
-                    if is_wired == prefer_wired {
+        } else if spec.protocol == "mchose" {
+            let pname = dev.product_string();
+            if let Some(entry) =
+                crate::protocols::mchose_protocol::lookup_mchose_entry_by_vid_pid(vid, pid, pname)
+            {
+                if entry.device_kind == kind {
+                    if entry.is_wired == prefer_wired {
                         return (Some(vid), Some(pid));
                     }
                     fallback.get_or_insert((vid, pid));
                 }
+            }
+        } else if spec.protocol == "asus_rog" && vid == crate::protocols::asus_rog_protocol::ASUS_ROG_VID {
+            if let Some(entry) = crate::protocols::asus_rog_protocol::lookup_direct_pid(
+                pid,
+                dev.product_string().unwrap_or(""),
+            ) {
+                if entry.device_kind == kind {
+                    if entry.is_wired == prefer_wired {
+                        return (Some(vid), Some(pid));
+                    }
+                    fallback.get_or_insert((vid, pid));
+                }
+            }
+        } else if spec_vid == Some(vid) {
+            let is_wired = spec_wired_pids.contains(&pid);
+            let is_wireless = spec_wireless_pids.contains(&pid);
+            if is_wired || is_wireless {
+                if is_wired == prefer_wired {
+                    return (Some(vid), Some(pid));
+                }
+                fallback.get_or_insert((vid, pid));
             }
         }
     }
@@ -2688,7 +2684,10 @@ pub async fn sync_profile_to_device(
         Some(k) => k,
         None => {
             let (kind, _, _) = detect_any_connected_hardware_for_active(active_kind_opt.as_deref());
-            kind.unwrap_or("lamzu-maya").to_string()
+            match kind {
+                Some(k) => k.to_string(),
+                None => return Err("No connected mouse detected.".to_string()),
+            }
         }
     };
     let device_kind = resolved_kind_str.as_str();
@@ -4134,6 +4133,14 @@ pub async fn get_pending_dongle_candidates(
     };
     let mut seen = std::collections::HashSet::new();
     for dev in api.device_list() {
+        let path_lower = dev.path().to_string_lossy().to_ascii_lowercase();
+        if matches!(dev.bus_type(), hidapi::BusType::Bluetooth)
+            || path_lower.contains("bthledevice")
+            || path_lower.contains("bthenum")
+            || path_lower.contains("{00001812-0000-1000-8000-00805f9b34fb}")
+        {
+            continue;
+        }
         let vid = dev.vendor_id();
         let pid = dev.product_id();
         if vid == 0 || pid == 0 || !seen.insert((vid, pid)) {
@@ -4146,7 +4153,11 @@ pub async fn get_pending_dongle_candidates(
         if overrides.contains_key(&key) {
             continue;
         }
-        if crate::mouse_specs::find_spec_for_usb_device(vid, pid, dev.product_string()).is_some() {
+        let needs_hw_id = crate::collection::is_dedicated_enumerator_usb_device(vid, pid)
+            || crate::mouse_specs::is_spec_shared_wireless_receiver(vid, pid);
+        if !needs_hw_id
+            && crate::mouse_specs::find_spec_for_usb_device(vid, pid, dev.product_string()).is_some()
+        {
             continue;
         }
         let cands = crate::mouse_specs::list_candidates_for_usb_device(vid, pid);
@@ -4700,7 +4711,7 @@ pub async fn get_device_spec(
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
         .or_else(|| state.active_device_kind())
-        .unwrap_or_else(|| "lamzu-maya".to_string());
+        .ok_or_else(|| "No active device selected.".to_string())?;
     Ok(crate::mouse_specs::get_spec_for_device(&resolved_kind))
 }
 

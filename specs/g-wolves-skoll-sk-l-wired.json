@@ -4,7 +4,7 @@
   "brand": "G-Wolves",
   "displayName": "Skoll SK-L Wired Gaming Mouse",
   "shortDisplayName": "Skoll SK-L",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/g-wolves-skoll-sk-l-wired-black-driver-asset.webp",
   "vendorId": "0x0C45",

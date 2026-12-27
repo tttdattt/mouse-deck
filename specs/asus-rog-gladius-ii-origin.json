@@ -4,7 +4,7 @@
   "brand": "ASUS ROG",
   "displayName": "ROG Gladius II Origin",
   "shortDisplayName": "Gladius II Origin",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/asus-rog-gladius-ii-origin-black.webp",
   "vendorId": "0x0B05",
@@ -18,9 +18,9 @@
   "weightGrams": 110,
   "weightLabel": "110g",
   "dimensionsMm": {
-    "length": 126.0,
-    "width": 67.0,
-    "height": 45.0
+    "length": 126,
+    "width": 67,
+    "height": 45
   },
   "shape": "Ergonomic",
   "sizeClass": "Large",

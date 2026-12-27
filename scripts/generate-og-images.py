@@ -6,6 +6,8 @@ Outputs:
 """
 from __future__ import annotations
 
+import json
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -13,6 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
+SPECS_DIR = ROOT / 'specs'
 BRAND_LOGOS_DIR = ROOT / 'public' / 'brand-logos'
 BRAND_DIR = ROOT / 'public' / 'brand'
 OG_DIR = ROOT / 'public' / 'og'
@@ -22,39 +25,35 @@ LOCKUP_PATH = BRAND_DIR / 'mouse-deck-lockup.png'
 
 W, H = 1200, 630
 
-BRANDS = [
-    ('lamzu', 'lamzu.webp'),
-    ('attackshark', 'attack-shark.webp'),
-    ('wlmouse', 'wlmouse.svg'),
-    ('endgamegear', 'endgame-gear.webp'),
-    ('atk', 'atk.webp'),
-    ('vxe', 'vxe.webp'),
-    ('hitscan', 'hitscan.svg'),
-    ('aim1', 'aim1.svg'),
-    ('ninjutso', 'ninjutso.webp'),
-    ('logitechg', 'logitech-g.svg'),
-    ('razer', 'razer.svg'),
-    ('pulsar', 'pulsar.svg'),
-    ('finalmouse', 'finalmouse.svg'),
-    ('zowie', 'zowie.svg'),
-    ('gravastar', 'gravastar.webp'),
-    ('vaxee', 'vaxee.webp'),
-    ('sonyinzone', 'sony-inzone.svg'),
-    ('ajazz', 'ajazz.webp'),
-    ('scyrox', 'scyrox.webp'),
-    ('steelseries', 'steelseries.svg'),
-    ('wallhack', 'wallhack.svg'),
-    ('waizowl', 'waizowl.webp'),
-    ('vgn', 'vgn.webp'),
-    ('pwnage', 'pwnage.svg'),
-    ('mchose', 'mchose.webp'),
-    ('asusrog', 'asus-rog.svg'),
-    ('darmoshark', 'darmoshark.webp'),
-    ('gwolves', 'g-wolves.webp'),
-    ('keychron', 'keychron.svg'),
-    ('lemokey', 'lemokey.svg'),
-    ('rawm', 'rawm.webp'),
-]
+
+def discover_brands() -> list[tuple[str, str]]:
+    """Auto-discover all supported brands from specs/*.json and match public/brand-logos/."""
+    logo_by_slug: dict[str, str] = {}
+    for p in sorted(BRAND_LOGOS_DIR.iterdir()):
+        if p.is_file() and p.suffix.lower() in ('.svg', '.webp', '.png'):
+            slug = re.sub(r'[^a-z0-9]', '', p.stem.lower())
+            logo_by_slug.setdefault(slug, p.name)
+    seen: set[str] = set()
+    discovered: list[tuple[str, str]] = []
+    for sp_path in sorted(SPECS_DIR.glob('*.json')):
+        if sp_path.name == 'unverified-shared-dongles.json':
+            continue
+        with open(sp_path, encoding='utf-8') as f:
+            sp = json.load(f)
+        brand = str(sp.get('brand') or '').strip()
+        if not brand:
+            continue
+        slug = re.sub(r'[^a-z0-9]', '', brand.lower())
+        if slug in seen:
+            continue
+        seen.add(slug)
+        if slug not in logo_by_slug:
+            raise FileNotFoundError(f'Missing brand logo for "{brand}" (slug={slug}) in {BRAND_LOGOS_DIR}')
+        discovered.append((slug, logo_by_slug[slug]))
+    return discovered
+
+
+BRANDS = discover_brands()
 
 
 def load_font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
@@ -95,13 +94,14 @@ def make_backdrop() -> Image.Image:
     return img
 
 
-def render_svg_to_rgba(svg_path: Path, width: int = 1000, height: int = 300) -> Image.Image:
+def render_svg_to_rgba(svg_path: Path) -> Image.Image:
     """Render SVG to transparent RGBA via @resvg/resvg-js-cli (fast & deterministic)."""
     with tempfile.TemporaryDirectory() as td:
         png_file = Path(td) / 'out.png'
+        npx_cmd = 'npx.cmd' if subprocess.os.name == 'nt' else 'npx'
         subprocess.run(
-            f'npx --yes @resvg/resvg-js-cli "{svg_path}" "{png_file}"',
-            shell=True,
+            [npx_cmd, '--yes', '@resvg/resvg-js-cli', str(svg_path), str(png_file)],
+            shell=False,
             check=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -318,7 +318,7 @@ def main() -> None:
         r, c = divmod(i, 2)
         im = Image.open(OG_DIR / name).resize((cw, ch), Image.Resampling.LANCZOS)
         sheet.paste(im, (10 + c * (cw + 10), 10 + r * (ch + 10)))
-    qa_path = qa_dir / 'og_cards_qa.png'
+    qa_path = Path(tempfile.gettempdir()) / 'mouse_deck_og_cards_qa.png'
     sheet.save(qa_path)
     print(f'Saved QA sheet: {qa_path}')
 

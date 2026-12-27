@@ -4,7 +4,7 @@
   "brand": "G-Wolves",
   "displayName": "HSK Wired Gaming Mouse",
   "shortDisplayName": "HSK Wired",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/g-wolves-hsk-wired-red.webp",
   "vendorId": "0x33E4",

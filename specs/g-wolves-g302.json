@@ -4,7 +4,7 @@
   "brand": "G-Wolves",
   "displayName": "G302 Gaming Mouse",
   "shortDisplayName": "G302",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/g-wolves-g302-pink-limited-edition.webp",
   "vendorId": "0x258A",

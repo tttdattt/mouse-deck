@@ -4,7 +4,7 @@
   "brand": "ASUS ROG",
   "displayName": "ROG Strix Impact",
   "shortDisplayName": "Strix Impact",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/asus-rog-strix-impact-black.webp",
   "vendorId": "0x0B05",
@@ -18,9 +18,9 @@
   "weightGrams": 91,
   "weightLabel": "91g",
   "dimensionsMm": {
-    "length": 115.0,
-    "width": 62.0,
-    "height": 39.0
+    "length": 115,
+    "width": 62,
+    "height": 39
   },
   "shape": "Symmetrical",
   "sizeClass": "Small",

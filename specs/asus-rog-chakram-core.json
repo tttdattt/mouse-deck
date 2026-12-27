@@ -4,7 +4,7 @@
   "brand": "ASUS ROG",
   "displayName": "ROG Chakram Core",
   "shortDisplayName": "Chakram Core",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/asus-rog-chakram-core-black.webp",
   "vendorId": "0x0B05",

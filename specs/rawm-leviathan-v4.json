@@ -37,7 +37,7 @@
   "dimensionsMm": {
     "length": 126.7,
     "width": 63.9,
-    "height": 40.0
+    "height": 40
   },
   "shape": "Symmetrical",
   "sizeClass": "Large",
@@ -63,7 +63,7 @@
   "hoursByHz": {
     "125": 153.3,
     "250": 146.6,
-    "500": 140.0,
+    "500": 140,
     "1000": 133.3,
     "2000": 76.6,
     "4000": 41.7,
@@ -136,5 +136,6 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (RAWM Official rawmtech.com / rawmshop.com)",
-  "notes": "RAWM LEVIATHAN V4 (0x1915, protocol=rawm_hub2)."
+  "notes": "RAWM LEVIATHAN V4 (0x1915, protocol=rawm_hub2).",
+  "usbProductNameHints": []
 }

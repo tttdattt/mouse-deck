@@ -4,7 +4,7 @@
   "brand": "G-Wolves",
   "displayName": "G602 Wired Gaming Mouse",
   "shortDisplayName": "G602 Wired",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/g-wolves-g602-wired-black.webp",
   "vendorId": "0x0C45",

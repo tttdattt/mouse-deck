@@ -46,43 +46,6 @@ import { PresenceIndicator } from './PresenceIndicator';
 import { getBrandLogoPath, getBrandLogoScale } from '../utils/brandLogos';
 import { normalizeFlatPresetsMap } from '../utils/expandDevices';
 
-export const CONFIRMED_DEVICES_STORAGE_KEY = 'mouse_deck_confirmed_devices_v1';
-
-export function getConfirmedDeviceKinds(): string[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = window.localStorage.getItem(CONFIRMED_DEVICES_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item): item is string => typeof item === 'string' && item.length > 0);
-  } catch {
-    return [];
-  }
-}
-
-export function saveConfirmedDeviceKinds(kinds: string[]): void {
-  if (typeof window === 'undefined') return;
-  try {
-    const unique = Array.from(new Set(kinds.filter((k) => typeof k === 'string' && k.length > 0)));
-    window.localStorage.setItem(CONFIRMED_DEVICES_STORAGE_KEY, JSON.stringify(unique));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-export function addConfirmedDeviceKind(deviceKind: string): string[] {
-  const existing = getConfirmedDeviceKinds();
-  const next = Array.from(new Set([...existing, deviceKind]));
-  saveConfirmedDeviceKinds(next);
-  return next;
-}
-
-export function isDeviceKindConfirmed(deviceKind: string): boolean {
-  if (!deviceKind) return false;
-  return getConfirmedDeviceKinds().includes(deviceKind);
-}
-
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export interface ConnectionGateProps {

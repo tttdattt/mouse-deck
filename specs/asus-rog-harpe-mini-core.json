@@ -4,7 +4,7 @@
   "brand": "ASUS ROG",
   "displayName": "ROG Harpe Mini Core",
   "shortDisplayName": "Harpe Mini Core",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/asus-rog-harpe-mini-core-black.webp",
   "vendorId": "0x0B05",
@@ -18,9 +18,9 @@
   "weightGrams": 52,
   "weightLabel": "52g",
   "dimensionsMm": {
-    "length": 117.0,
-    "width": 63.0,
-    "height": 37.0
+    "length": 117,
+    "width": 63,
+    "height": 37
   },
   "shape": "Symmetrical",
   "sizeClass": "Small",

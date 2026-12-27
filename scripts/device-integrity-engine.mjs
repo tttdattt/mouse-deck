@@ -164,6 +164,44 @@ function collectRsFiles(dir) {
 }
 
 function stripRustTestsAndComments(src) {
+  function skipRawString(text, start) {
+    let idx = start;
+    if (text[idx] === 'b') idx++;
+    if (text[idx] !== 'r') return -1;
+    idx++;
+    let hashes = 0;
+    while (text[idx] === '#') {
+      hashes++;
+      idx++;
+    }
+    if (text[idx] !== '"') return -1;
+    const closer = '"' + '#'.repeat(hashes);
+    const end = text.indexOf(closer, idx + 1);
+    return end === -1 ? text.length : end + closer.length;
+  }
+  function skipCharOrStr(text, idx) {
+    if ((text[idx] === 'r' || (text[idx] === 'b' && text[idx + 1] === 'r')) && (text[idx + 1] === '"' || text[idx + 1] === '#' || text[idx + 2] === '"' || text[idx + 2] === '#')) {
+      const rEnd = skipRawString(text, idx);
+      if (rEnd !== -1) return rEnd;
+    }
+    if (text[idx] === '"') {
+      let j = idx + 1;
+      while (j < text.length) {
+        if (text[j] === '\\') { j += 2; continue; }
+        if (text[j] === '"') return j + 1;
+        j++;
+      }
+      return text.length;
+    }
+    if (text[idx] === '\'' && text[idx + 1] === '\\') {
+      const close = text.indexOf('\'', idx + 2);
+      if (close !== -1 && close - idx <= 10) return close + 1;
+    } else if (text[idx] === '\'' && text[idx + 2] === '\'' && text[idx + 1] !== '\n') {
+      return idx + 3;
+    }
+    return -1;
+  }
+
   let out = '';
   let i = 0;
   while (i < src.length) {
@@ -171,14 +209,20 @@ function stripRustTestsAndComments(src) {
       let j = i + '#[cfg(test)]'.length;
       let depth = 0;
       let seenBrace = false;
-      let inStr = false;
       while (j < src.length) {
+        const nextLit = skipCharOrStr(src, j);
+        if (nextLit !== -1) { j = nextLit; continue; }
+        if (src[j] === '/' && src[j + 1] === '*') {
+          const end = src.indexOf('*/', j + 2);
+          j = end === -1 ? src.length : end + 2;
+          continue;
+        }
+        if (src[j] === '/' && src[j + 1] === '/') {
+          while (j < src.length && src[j] !== '\n') j++;
+          continue;
+        }
         const ch = src[j];
-        if (inStr) {
-          if (ch === '"' && src[j - 1] !== '\\') inStr = false;
-        } else if (ch === '"') {
-          inStr = true;
-        } else if (ch === '{') {
+        if (ch === '{') {
           depth++;
           seenBrace = true;
         } else if (ch === '}') {
@@ -196,40 +240,54 @@ function stripRustTestsAndComments(src) {
       i = j;
       continue;
     }
+    const nextLit = skipCharOrStr(src, i);
+    if (nextLit !== -1) {
+      out += src.slice(i, nextLit);
+      i = nextLit;
+      continue;
+    }
     out += src[i];
     i++;
   }
-  // Strip /* ... */ and // ... comments outside string literals
+  // Strip /* ... */ and // ... comments outside string/char literals
   let clean = '';
   let k = 0;
-  let inStr = false;
   while (k < out.length) {
-    const ch = out[k];
-    if (inStr) {
-      clean += ch;
-      if (ch === '"' && out[k - 1] !== '\\') inStr = false;
-      k++;
+    const nextLit = skipCharOrStr(out, k);
+    if (nextLit !== -1) {
+      clean += out.slice(k, nextLit);
+      k = nextLit;
       continue;
     }
-    if (ch === '"') {
-      inStr = true;
-      clean += ch;
-      k++;
-      continue;
-    }
-    if (ch === '/' && out[k + 1] === '*') {
+    if (out[k] === '/' && out[k + 1] === '*') {
       const end = out.indexOf('*/', k + 2);
       k = end === -1 ? out.length : end + 2;
       continue;
     }
-    if (ch === '/' && out[k + 1] === '/') {
+    if (out[k] === '/' && out[k + 1] === '/') {
       while (k < out.length && out[k] !== '\n') k++;
       continue;
     }
-    clean += ch;
+    clean += out[k];
     k++;
   }
   return clean;
+}
+
+function extractRustFnBody(text, fnPattern) {
+  const m = fnPattern.exec(text);
+  if (!m) return '';
+  const braceStart = text.indexOf('{', m.index);
+  if (braceStart < 0) return '';
+  let depth = 0;
+  for (let i = braceStart; i < text.length; i++) {
+    if (text[i] === '{') depth++;
+    else if (text[i] === '}') {
+      depth--;
+      if (depth === 0) return text.slice(braceStart, i + 1);
+    }
+  }
+  return '';
 }
 
 const { set: unverifiedSharedDongles, entries: unverifiedSharedDongleEntries } = loadUnverifiedSharedDongles(unverifiedSharedDonglesPath);
@@ -346,10 +404,19 @@ for (const { file, sp } of allSpecs) {
   if ((sp.maxPollingHzWired === 0 || !hasWiredConnectivity) && wiredPids.length > 0) {
     errors.push(`[anti-faking-wired-pid] ${file}: declares usbPids.wired despite wired connectivity=${hasWiredConnectivity} / maxPollingHzWired=${sp.maxPollingHzWired}`);
   }
-  if (typeof vid === 'string' && HEX_16_RE.test(vid) && typeof sp.compxCid === 'number' && typeof sp.compxMid === 'number') {
-    const cidMidKey = `${vid.toLowerCase()}:${sp.compxCid}:${sp.compxMid}`;
-    if (!compxCidMidOwners.has(cidMidKey)) compxCidMidOwners.set(cidMidKey, []);
-    compxCidMidOwners.get(cidMidKey).push(dk);
+  if (typeof vid === 'string' && HEX_16_RE.test(vid) && typeof sp.compxCid === 'number') {
+    const midList = [];
+    if (typeof sp.compxMid === 'number') midList.push(sp.compxMid);
+    if (Array.isArray(sp.compxMids)) {
+      for (const mv of sp.compxMids) {
+        if (typeof mv === 'number' && !midList.includes(mv)) midList.push(mv);
+      }
+    }
+    for (const mv of midList) {
+      const cidMidKey = `${vid.toLowerCase()}:${sp.compxCid}:${mv}`;
+      if (!compxCidMidOwners.has(cidMidKey)) compxCidMidOwners.set(cidMidKey, []);
+      compxCidMidOwners.get(cidMidKey).push(dk);
+    }
   }
   for (const p of [...wiredPids, ...wirelessPids]) {
     if (typeof p !== 'string' || !HEX_16_RE.test(p) || p.toLowerCase() === '0x0000') {
@@ -494,6 +561,7 @@ for (const proto of usedFullHidProtocols) {
 function hasRealSharedWirelessDisambiguationKey(sp) {
   const dk = sp.deviceKind;
   if (sp.compxCid != null && sp.compxMid != null) return true;
+  if (sp.compxCid != null && Array.isArray(sp.compxMids) && sp.compxMids.length > 0) return true;
   if (combinedProtoNonTest.includes(`"${dk}"`)) return true;
   return false;
 }
@@ -627,12 +695,11 @@ if (unverifiedSharedDongleEntries.length > MAX_APPROVED_UNVERIFIED_SHARED_DONGLE
 
 // Gate 14: Abolish matches[0] Fallback Guard in src-tauri/src/mouse_specs.rs
 {
-  const fnIdx = mouseSpecsRs.indexOf('pub fn find_spec_for_usb_device');
-  const nextFnIdx = fnIdx >= 0 ? mouseSpecsRs.indexOf('pub fn find_spec_for_compx_cid_mid', fnIdx) : -1;
-  const fnBody = fnIdx >= 0 && nextFnIdx > fnIdx ? mouseSpecsRs.slice(fnIdx, nextFnIdx) : '';
+  const mouseSpecsNonTest = stripRustTestsAndComments(mouseSpecsRs);
+  const fnBody = extractRustFnBody(mouseSpecsNonTest, /pub\s+fn\s+find_spec_for_usb_device\b/);
   const multiIdx = fnBody.indexOf('if let Some(pname)');
   const multiTail = multiIdx >= 0 ? fnBody.slice(multiIdx) : '';
-  if (!multiTail || multiTail.includes('matches[0]')) {
+  if (!fnBody || !multiTail || multiTail.includes('matches[0]')) {
     errors.push(
       `[anti-faking-matches0-fallback] src-tauri/src/mouse_specs.rs::find_spec_for_usb_device must NOT fall back to matches[0] when matches.len() > 1`
     );
@@ -669,18 +736,30 @@ for (const { rel, text } of protoRsNonTest) {
 // Gate 18: Single-Owner USB Dispatch & Zero Unresponsive Shared-Receiver Guessing
 {
   const colNonTest = stripRustTestsAndComments(collectionRs);
+  const mouseSpecsNonTest = stripRustTestsAndComments(mouseSpecsRs);
   if (
     !/fn\s+is_dedicated_enumerator_usb_device/.test(colNonTest) ||
     !colNonTest.includes('is_aurora_usb_device') ||
     !colNonTest.includes('is_compx_managed_usb_device') ||
+    !colNonTest.includes('is_spec_dedicated_wireless_usb_device') ||
     !colNonTest.includes('ASUS_ROG_VID') ||
     !colNonTest.includes('X11_VENDOR_ID')
   ) {
     errors.push(
-      '[anti-faking-single-owner-usb-dispatch] collection.rs must gate the generic USB loop via is_dedicated_enumerator_usb_device covering Aurora, CompX/ATK/VGN/BK, ASUS ROG, and X11'
+      '[anti-faking-single-owner-usb-dispatch] collection.rs must gate the generic USB loop via is_dedicated_enumerator_usb_device including spec-driven is_spec_dedicated_wireless_usb_device'
+    );
+  }
+  if (!mouseSpecsNonTest.includes('struct WirelessReceiverIndex') || !mouseSpecsNonTest.includes('is_spec_shared_wireless_receiver')) {
+    errors.push(
+      '[anti-faking-single-owner-usb-dispatch] mouse_specs.rs must build spec-driven WirelessReceiverIndex for 32nd+ brand wireless protection'
     );
   }
   const compxNonTest = protoRsNonTest.find((f) => f.rel.endsWith('compx_protocol.rs'))?.text || '';
+  if (!compxNonTest.includes('is_pulsar_only_compx_vid_pid')) {
+    errors.push(
+      '[anti-faking-single-owner-usb-dispatch] compx_protocol.rs must exclude Pulsar-only Nordic 0x3554 PIDs via is_pulsar_only_compx_vid_pid'
+    );
+  }
   if (!compxNonTest.includes('parse_compx_cid_mid_0x10_reply') || !compxNonTest.includes('parse_bitmouse_cid_mid_reply')) {
     errors.push(
       '[anti-faking-single-owner-usb-dispatch] compx_protocol.rs must implement both CompX 0x10 GetMouseCIDMID and ATK Bitmouse 0x4A CID/MID probing'
@@ -735,19 +814,69 @@ for (const { rel, text } of protoRsNonTest) {
     repoRoot,
     '..',
     'データ管理サイト',
-    'mouse-deck-telemetry-admin',
     'worker',
     'unverifiedSharedDongles.ts'
   );
   if (fs.existsSync(adminBaselinePath)) {
     const adminText = fs.readFileSync(adminBaselinePath, 'utf-8');
-    const adminKinds = new Set([...adminText.matchAll(/"deviceKind"\s*:\s*"([^"]+)"/g)].map((m) => m[1]));
-    const missingInAdmin = [...unverifiedSharedDongles].filter((k) => !adminKinds.has(k));
-    const extraInAdmin = [...adminKinds].filter((k) => !unverifiedSharedDongles.has(k));
+    const adminBlocks = [...adminText.matchAll(/\{[^{}]*"deviceKind"\s*:\s*"([^"]+)"[^{}]*\}/gs)];
+    const adminMap = new Map();
+    for (const m of adminBlocks) {
+      const block = m[0];
+      const dk = m[1];
+      const brand = (block.match(/"brand"\s*:\s*"([^"]+)"/) || [])[1] || '';
+      const sharedPidsMatch = block.match(/"sharedPids"\s*:\s*\[([^\]]*)\]/);
+      const sharedPids = sharedPidsMatch
+        ? [...sharedPidsMatch[1].matchAll(/"([^"]+)"/g)].map((pm) => pm[1].toUpperCase()).sort()
+        : [];
+      adminMap.set(dk, { brand, sharedPids });
+    }
+    const missingInAdmin = [...unverifiedSharedDongles].filter((k) => !adminMap.has(k));
+    const extraInAdmin = [...adminMap.keys()].filter((k) => !unverifiedSharedDongles.has(k));
     if (missingInAdmin.length > 0 || extraInAdmin.length > 0) {
       errors.push(
         `[anti-faking-catalog-and-admin-sync] Admin unverifiedSharedDongles.ts out of sync (missing=[${missingInAdmin.join(',')}], extra=[${extraInAdmin.join(',')}])`
       );
+    }
+    for (const entry of unverifiedSharedDongleEntries) {
+      const dk = entry.deviceKind;
+      const a = adminMap.get(dk);
+      if (!a) continue;
+      if (entry.brand && a.brand && a.brand !== entry.brand) {
+        errors.push(`[anti-faking-catalog-and-admin-sync] Admin unverifiedSharedDongles.ts brand mismatch for ${dk}: ${a.brand} !== ${entry.brand}`);
+      }
+      const expectedPids = Array.isArray(entry.sharedPids)
+        ? entry.sharedPids.map((p) => String(p).toUpperCase()).sort()
+        : [];
+      if (expectedPids.length > 0 && a.sharedPids.join(',') !== expectedPids.join(',')) {
+        errors.push(`[anti-faking-catalog-and-admin-sync] Admin unverifiedSharedDongles.ts sharedPids mismatch for ${dk}: [${a.sharedPids.join(',')}] !== [${expectedPids.join(',')}]`);
+      }
+    }
+  }
+
+  const adminDisplayNamesPath = path.resolve(
+    repoRoot,
+    '..',
+    'データ管理サイト',
+    'worker',
+    'deviceDisplayNames.ts'
+  );
+  if (fs.existsSync(adminDisplayNamesPath)) {
+    const dnText = fs.readFileSync(adminDisplayNamesPath, 'utf-8');
+    const dnKeys = new Set([...dnText.matchAll(/"([a-z0-9-]+)"\s*:/g)].map((m) => m[1]));
+    const missingDn = allSpecs.map(({ sp }) => sp.deviceKind).filter((dk) => !dnKeys.has(dk));
+    if (missingDn.length > 0) {
+      errors.push(
+        `[anti-faking-catalog-and-admin-sync] Admin worker/deviceDisplayNames.ts missing ${missingDn.length} model(s), e.g. ${missingDn.slice(0, 5).join(', ')}`
+      );
+    }
+  }
+
+  const handoffPath = path.resolve(repoRoot, '..', '運用マニュアル', 'プロジェクト現在地_引き継ぎ.md');
+  if (fs.existsSync(handoffPath)) {
+    const ht = fs.readFileSync(handoffPath, 'utf-8');
+    if (!ht.includes(`**${allSpecs.length} 機種**`) && !ht.includes(`/ ${allSpecs.length} 機種`)) {
+      errors.push(`[anti-faking-catalog-and-admin-sync] プロジェクト現在地_引き継ぎ.md missing current model count ${allSpecs.length}`);
     }
   }
 
@@ -774,6 +903,38 @@ for (const { rel, text } of protoRsNonTest) {
       errors.push(
         `[anti-faking-catalog-and-admin-sync] README.md missing exact pure_driverless count ${pureDriverlessCount}`
       );
+    }
+  }
+}
+
+// Gate 20: Ban silent "lamzu-maya" fallbacks & hardcoded BMS Raw Input VID lists
+{
+  const cmdNonTest = stripRustTestsAndComments(commandsRs);
+  const syncBody = extractRustFnBody(cmdNonTest, /pub\s+async\s+fn\s+sync_profile_to_device\b/);
+  if (syncBody.includes('"lamzu-maya"')) {
+    errors.push('[anti-faking-no-silent-maya-fallback] commands.rs::sync_profile_to_device must NOT fall back to "lamzu-maya"');
+  }
+  const specCmdBody = extractRustFnBody(cmdNonTest, /pub\s+async\s+fn\s+get_device_spec\b/);
+  if (specCmdBody.includes('"lamzu-maya"')) {
+    errors.push('[anti-faking-no-silent-maya-fallback] commands.rs::get_device_spec must NOT fall back to "lamzu-maya"');
+  }
+  const telemetryRsPath = path.join(repoRoot, 'src-tauri', 'src', 'telemetry_upload.rs');
+  if (fs.existsSync(telemetryRsPath)) {
+    const telNonTest = stripRustTestsAndComments(fs.readFileSync(telemetryRsPath, 'utf-8'));
+    if (telNonTest.includes('"lamzu-maya"')) {
+      errors.push('[anti-faking-no-silent-maya-fallback] telemetry_upload.rs must NOT fall back to "lamzu-maya"');
+    }
+  }
+  const bmsRsPath = path.join(repoRoot, 'src-tauri', 'src', 'bms.rs');
+  if (fs.existsSync(bmsRsPath)) {
+    const bmsNonTest = stripRustTestsAndComments(fs.readFileSync(bmsRsPath, 'utf-8'));
+    const enrichBody = extractRustFnBody(bmsNonTest, /pub\s+fn\s+enrich_telemetry_with_bms_ex\b/);
+    if (enrichBody.includes('"lamzu-maya"')) {
+      errors.push('[anti-faking-no-silent-maya-fallback] bms.rs::enrich_telemetry_with_bms_ex must NOT fall back to "lamzu-maya"');
+    }
+    const rawVidBody = extractRustFnBody(bmsNonTest, /fn\s+is_supported_raw_input_device_name\b/);
+    if (!rawVidBody.includes('all_registered_usb_vendor_ids')) {
+      errors.push('[anti-faking-no-silent-maya-fallback] bms.rs::is_supported_raw_input_device_name must use all_registered_usb_vendor_ids()');
     }
   }
 }

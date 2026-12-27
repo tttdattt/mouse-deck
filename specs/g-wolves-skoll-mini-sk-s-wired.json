@@ -4,7 +4,7 @@
   "brand": "G-Wolves",
   "displayName": "Skoll Mini SK-S Wired Gaming Mouse",
   "shortDisplayName": "Skoll Mini SK-S",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/g-wolves-skoll-mini-sk-s-wired-sks-small-black.webp",
   "vendorId": "0x258A",

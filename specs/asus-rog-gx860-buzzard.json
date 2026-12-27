@@ -4,7 +4,7 @@
   "brand": "ASUS ROG",
   "displayName": "ROG GX860 Buzzard Mouse",
   "shortDisplayName": "GX860 Buzzard Mouse",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/asus-rog-gx860-buzzard-black.webp",
   "vendorId": "0x0B05",
@@ -20,7 +20,7 @@
   "dimensionsMm": {
     "length": 118.2,
     "width": 68.4,
-    "height": 40.0
+    "height": 40
   },
   "shape": "Ergonomic",
   "sizeClass": "Medium",

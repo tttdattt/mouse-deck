@@ -17,8 +17,9 @@ import numpy as np
 from PIL import Image
 
 
-def get_targets(repo_root: Path, mode: str, diff_ref: str | None) -> list[tuple[str, Path]]:
+def get_targets(repo_root: Path, mode: str, diff_ref: str | None) -> tuple[list[tuple[str, Path]], list[str]]:
     public_dir = repo_root / "public"
+    images_dir = public_dir / "mouse-images"
     if mode == "diff":
         ref = diff_ref
         if not ref:
@@ -36,16 +37,26 @@ def get_targets(repo_root: Path, mode: str, diff_ref: str | None) -> list[tuple[
             text=True,
             check=False,
         )
-        targets = []
-        for line in res.stdout.splitlines():
+        untracked = subprocess.run(
+            ["git", "ls-files", "--others", "--exclude-standard", "--", "public/mouse-images/"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        targets: list[tuple[str, Path]] = []
+        seen: set[Path] = set()
+        for line in (res.stdout + "\n" + untracked.stdout).splitlines():
             line = line.strip()
             if line.startswith("public/mouse-images/") and line.endswith(".webp"):
-                p = repo_root / line
-                if p.exists():
+                p = (repo_root / line).resolve()
+                if p.exists() and p not in seen:
+                    seen.add(p)
                     targets.append((line, p))
-        return targets
+        return targets, []
 
     targets = []
+    seen_paths: set[Path] = set()
     for sp_path in sorted(glob.glob(str(repo_root / "specs" / "*.json"))):
         if os.path.basename(sp_path) == "unverified-shared-dongles.json":
             continue
@@ -56,12 +67,14 @@ def get_targets(repo_root: Path, mode: str, diff_ref: str | None) -> list[tuple[
         dk = sp["deviceKind"]
         img_url = sp.get("imageUrl") or f"/mouse-images/{dk}.webp"
         if img_url.startswith("/mouse-images/"):
-            targets.append((dk, public_dir / img_url.lstrip("/")))
-    presets_path = public_dir / "mouse-images" / "color-presets.json"
+            p = (public_dir / img_url.lstrip("/")).resolve()
+            if p not in seen_paths:
+                seen_paths.add(p)
+                targets.append((dk, p))
+    presets_path = images_dir / "color-presets.json"
     if presets_path.exists():
         with open(presets_path, encoding="utf-8") as f:
             presets = json.load(f)
-        seen_paths = {p for _, p in targets}
         if isinstance(presets, dict):
             for dk, entry in sorted(presets.items()):
                 editions = entry.get("editions", []) if isinstance(entry, dict) else []
@@ -69,14 +82,28 @@ def get_targets(repo_root: Path, mode: str, diff_ref: str | None) -> list[tuple[
                     for col in ed.get("colors", []) if isinstance(ed, dict) else []:
                         c_url = col.get("imageUrl") if isinstance(col, dict) else None
                         if isinstance(c_url, str) and c_url.startswith("/mouse-images/"):
-                            p = public_dir / c_url.lstrip("/")
+                            p = (public_dir / c_url.lstrip("/")).resolve()
                             if p not in seen_paths:
                                 seen_paths.add(p)
                                 targets.append((f"{dk}:{col.get('id', 'color')}", p))
-    return targets
+    # Dynamically resolved WLMOUSE eid6528x WebPs referenced from Rust collection.rs
+    for wp in sorted(images_dir.glob("wlmouse-*-eid6528*.webp")):
+        rp = wp.resolve()
+        if rp not in seen_paths:
+            seen_paths.add(rp)
+            targets.append((f"rust-dynamic:{wp.name}", rp))
+
+    orphan_errors: list[str] = []
+    for wp in sorted(images_dir.rglob("*.webp")):
+        rp = wp.resolve()
+        if rp not in seen_paths:
+            rel = rp.relative_to(repo_root.resolve()).as_posix()
+            orphan_errors.append(f"[image-orphan-file] unreferenced WebP file: {rel}")
+
+    return targets, orphan_errors
 
 
-def check_image(label: str, path: Path) -> list[str]:
+def check_image(label: str, path: Path, allow_legacy_crop: bool = False) -> list[str]:
     errs = []
     if not path.exists():
         return [f"[missing-image] {label}: {path} does not exist"]
@@ -85,21 +112,22 @@ def check_image(label: str, path: Path) -> list[str]:
     except Exception as e:
         return [f"[corrupt-image] {label}: failed to open {path}: {e}"]
 
-    if im.size != (512, 512):
+    if not allow_legacy_crop and im.size != (512, 512):
         errs.append(f"[image-dimensions] {label}: expected 512x512, got {im.size[0]}x{im.size[1]}")
         return errs
 
     arr = np.asarray(im, dtype=np.uint8)
     alpha = arr[:, :, 3]
     mask = alpha > 10
-    coverage = float(mask.mean())
-    if coverage < 0.02 or coverage > 0.85:
-        errs.append(f"[image-coverage] {label}: alpha coverage {coverage:.3f} outside [0.02, 0.85]")
+    if not allow_legacy_crop:
+        coverage = float(mask.mean())
+        if coverage < 0.02 or coverage > 0.85:
+            errs.append(f"[image-coverage] {label}: alpha coverage {coverage:.3f} outside [0.02, 0.85]")
 
-    border = np.concatenate([mask[0, :], mask[-1, :], mask[:, 0], mask[:, -1]])
-    border_touch = float(border.mean())
-    if border_touch > 0.05:
-        errs.append(f"[image-border] {label}: border-touching ratio {border_touch:.3f} > 0.05")
+        border = np.concatenate([mask[0, :], mask[-1, :], mask[:, 0], mask[:, -1]])
+        border_touch = float(border.mean())
+        if border_touch > 0.05:
+            errs.append(f"[image-border] {label}: border-touching ratio {border_touch:.3f} > 0.05")
 
     interior = alpha > 128
     if int(interior.sum()) > 0:
@@ -124,11 +152,11 @@ def main() -> int:
 
     repo_root = Path(__file__).resolve().parent.parent
     mode = "diff" if args.diff is not None else "all"
-    targets = get_targets(repo_root, mode, args.diff if args.diff else None)
+    targets, orphan_errors = get_targets(repo_root, mode, args.diff if args.diff else None)
 
-    failures = []
+    failures = list(orphan_errors)
     for label, p in targets:
-        failures.extend(check_image(label, p))
+        failures.extend(check_image(label, p, allow_legacy_crop=label.startswith("rust-dynamic:")))
 
     if failures:
         print(f"\n❌ validate-images FAILED ({len(failures)} issue(s)):", file=sys.stderr)
@@ -138,8 +166,8 @@ def main() -> int:
             print(f"  ... and {len(failures) - 30} more", file=sys.stderr)
         return 1
 
-    scope = "changed WebPs" if mode == "diff" else "primary images"
-    print(f"✅ validate-images OK ({len(targets)} {scope} checked | 0 defects)")
+    scope = "changed WebPs" if mode == "diff" else "unique mouse WebPs"
+    print(f"✅ validate-images OK ({len(targets)} {scope} checked | 0 defects, 0 orphans)")
     return 0
 
 

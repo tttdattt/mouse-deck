@@ -10,13 +10,11 @@ export interface Translations {
     change: string;
     delete: string;
     add: string;
-    execute: string;
     measuring: string;
     measuringEllipsis: string;
     selected: string;
     unsupported: string;
     times: string;
-    sec: string;
   };
   app: {
     loadingTitle: string;
@@ -57,56 +55,17 @@ export interface Translations {
       menuAriaLabel: string;
       listAriaLabel: string;
     };
-    langSwitchAriaLabel: string;
     simulateDongleTitle: string;
     updateAvailable: string;
     exitDemo: string;
-    downloadApp: string;
     backToSite: string;
     backToCollection: string;
     backToCollectionTooltip: string;
-  };
-  connectionGate: {
-    brand: string;
-    langSwitchAria: string;
-    waitingTitle: string;
-    waitingSub: string;
-    connectBtn: string;
-    connectingBtn: string;
-    tryDemoBtn: string;
-    notFoundNotice: string;
-    confirm: {
-      title: string;
-      subtitle: string;
-      fieldModel: string;
-      fieldConnection: string;
-      fieldSensor: string;
-      fieldSpecs: string;
-      modeWireless: string;
-      modeWired: string;
-      yesBtn: string;
-      noBtn: string;
-    };
-    misdetect: {
-      title: string;
-      message: string;
-      copyDiagnostics: string;
-      copied: string;
-      contactTitle: string;
-      xLabel: string;
-      discordLabel: string;
-      copyDiscordAria: string;
-      retryBtn: string;
-      retryingBtn: string;
-      backBtn: string;
-    };
   };
   collection: {
     title: string;
     subtitle: string;
     demoBanner: string;
-    rescanBtn: string;
-    rescanningBtn: string;
     addDeviceBtn: string;
     onlineCount: (online: number, total: number) => string;
     statusOnlineWireless: string;
@@ -117,7 +76,6 @@ export interface Translations {
     batteryUnknown: string;
     activeLabel: string;
     favoriteAria: string;
-    specsBtnAria: (name: string) => string;
     menuAria: (name: string) => string;
     menuViewSpecs: string;
     menuSetFavorite: string;
@@ -164,12 +122,6 @@ export interface Translations {
       selectedBadge: string;
       resetToDefault: string;
       close: string;
-      editionSectionLabel: string;
-      colorSectionLabel: string;
-      hardwareLockedBadge: string;
-      hardwareLockedHint: string;
-      singleColorHint: string;
-      applyBtn: string;
     };
     switchDialog: {
       kicker: string;
@@ -187,18 +139,8 @@ export interface Translations {
     exportDialog: {
       kicker: string;
       title: string;
-      templateLabel: string;
-      templateX: string;
-      templateSquare: string;
-      templateStory: string;
-      themeLabel: string;
-      themeDark: string;
-      themeMinimal: string;
-      previewLabel: string;
-      totalDevices: (count: number) => string;
       downloadBtn: string;
       copyBtn: string;
-      copiedBtn: string;
       copyFailed: string;
       emptyNotice: string;
     };
@@ -209,7 +151,6 @@ export interface Translations {
       waitingHint: string;
       connectedReady: string;
       switchNowBtn: string;
-      rescanBtn: string;
       cancel: string;
     };
     removeDialog: {
@@ -224,9 +165,6 @@ export interface Translations {
       title: string;
       subtitle: string;
       searchPlaceholder: string;
-      allBrands: string;
-      addedLabel: string;
-      addBtn: string;
       noMatches: string;
       close: string;
     };
@@ -243,11 +181,6 @@ export interface Translations {
       notFoundSub: string;
       selectToContinueHint: string;
       viewSupportedLink: string;
-      catalogKicker: string;
-      catalogTitle: string;
-      catalogSubtitle: string;
-      catalogBackToStep1: string;
-      catalogViewSpecsHint: string;
       step2Kicker: string;
       step2Title: string;
       step2Subtitle: string;
@@ -275,7 +208,6 @@ export interface Translations {
     stageColorTitle: (color: string) => string;
     xAxis: string;
     yAxis: string;
-    stageCountTitle: string;
     stageCountTitleMax: (max: number) => string;
     stageCountAria: string;
     stageCountOptionAria: (count: number) => string;
@@ -302,7 +234,6 @@ export interface Translations {
     wired1kMode: string;
     bluetoothMode: string;
     lod: string;
-    lodSub: string;
     lodAria: string;
     lodModeStandard: string;
     lodModePrecise: string;
@@ -326,8 +257,6 @@ export interface Translations {
       '30min': string;
       Off: string;
     };
-    sensorSectionKicker: string;
-    sensorSectionTitle: string;
     hyperMode: string;
     hyperModeActive: string;
     fps20k: string;
@@ -350,7 +279,6 @@ export interface Translations {
       debounce: string;
       angleTune: string;
       sleepTime: string;
-      sensorSection: string;
       hyperMode: string;
       fps20k: string;
       motionSync: string;
@@ -370,7 +298,6 @@ export interface Translations {
     };
     unplugGuard: (sec: number) => string;
     remainingRuntime: string;
-    rawPrediction: string;
     remainingChargeTime: string;
     chargeDone: string;
     chargeFinishingSoon: string;
@@ -380,48 +307,20 @@ export interface Translations {
     chargeFullSub: string;
     precisionBattery: string;
     deviceReported: string;
-    realtimeDraw: string;
-    powerState: string;
-    averageDraw: string;
     todayUsage: string;
     todayDrain: (value: string) => string;
-    sectionUsage: string;
-    todayLog: string;
     logDir: string;
-    activityRate: string;
-    shortTerm: string;
-    longTerm: string;
-    sessionActiveTime: string;
-    clicksAndScrolls: (clicks: string, scrolls: string) => string;
-    packetsLabel: string;
-    movementCounts: string;
-    currentPollingRate: string;
     pollingModeTag: {
       fps20k: string;
       hyper: string;
       normal: string;
     };
-    idleAndSleep: (idle: string, sleepPct: string) => string;
-    perModeLearning: string;
-    learningEmpty: string;
-    bandLabels: Record<string, string>;
-    bandInUse: string;
-    bandCapacity: string;
-    bandTraffic: string;
-    bandUpdates: (count: string) => string;
     sectionNotifications: string;
     lowBatteryNotify: string;
     lowBatteryThreshold: string;
     lowBatteryThresholdAria: string;
     fullBatteryNotify: string;
     estimateBasisTitle: string;
-    estimateBasisSummary: (params: {
-      pollingHz: string;
-      modeLabel: string;
-      expectedHours: string;
-      official1k: string;
-      dutyPct: string;
-    }) => string;
     estimateBasisPollingMode: string;
     estimateBasisOfficial1k: string;
     estimateBasisExpectedAtHz: string;
@@ -434,7 +333,6 @@ export interface Translations {
     weeklyTotalDrain: string;
     weeklyTooltipUsage: (value: string) => string;
     weeklyTooltipDrain: (value: string) => string;
-    chargeHistoryTitle: string;
     chargeCyclesLabel: string;
     chargeCyclesUnit: string;
     lastFullChargeLabel: string;
@@ -442,27 +340,17 @@ export interface Translations {
     changeLogFolderLink: string;
     logFolderUpdated: string;
     help: {
-      virtualBms: string;
-      confidenceLow: string;
-      confidenceCalibrating: string;
-      confidenceLocked: string;
-      confidenceUnknown: string;
       accuracy: string;
       remainingRuntime: string;
       remainingChargeTime: string;
       precisionBattery: string;
-      realtimeDraw: string;
       todayUsage: string;
-      mouseUsage: string;
-      activityRate: string;
-      perModeLearning: string;
       lowBatteryNotify: string;
       fullBatteryNotify: string;
     };
   };
   buttons: {
     mouseViewSwitch: string;
-    mouseViewShapeHelp: string;
     universalShapeHelp: string;
     topSideTab: string;
     bottomSideTab: string;
@@ -539,7 +427,6 @@ export interface Translations {
     macroRepeatLabel: string;
     disabledNotice: string;
     help: {
-      safetyConstraint: string;
       bottomDpi: string;
       xClick: string;
       macroExecMode: string;
@@ -616,10 +503,6 @@ export interface Translations {
     };
     help: {
       delayMode: string;
-      customFixed: string;
-      customMinimum: string;
-      customIndividual: string;
-      manualInsert: string;
     };
   };
   settings: {
@@ -640,9 +523,6 @@ export interface Translations {
     collectionGrayOfflineTitle: string;
     collectionHideOfflineTitle: string;
     collectionGalleryModeTitle: string;
-    backToCollectionTitle: string;
-    backToCollectionDesc: string;
-    backToCollectionButton: string;
     guidesTitle: string;
     quickGuideButton: string;
     userGuideButton: string;
@@ -676,20 +556,7 @@ export interface Translations {
     chargeTargetValueLabel: string;
     chargeTargetSliderAria: string;
     appUpdateNotifyTitle: string;
-    appUpdateTitle: string;
-    appUpdateVersion: (version: string) => string;
-    appUpdateCheckButton: string;
     appUpdateChecking: string;
-    appUpdateUpToDate: string;
-    appUpdateCheckedAt: (time: string) => string;
-    appUpdateAvailable: (version: string) => string;
-    appUpdateNewAvailable: string;
-    appUpdateReleaseNotesOpen: string;
-    appUpdateReleaseNotesClose: string;
-    appUpdateInstallButton: string;
-    appUpdateInstalling: string;
-    appUpdateDone: string;
-    appUpdateError: string;
     telemetryOptInTitle: string;
     deviceInfoTitle: string;
     mouseModelTitle: string;
@@ -705,14 +572,9 @@ export interface Translations {
     hardwareSpecsTitle: string;
     simulateDongleTitle: string;
     maintenanceTitle: string;
-    disconnectMouseTitle: string;
-    disconnectMouseDesc: string;
-    disconnectMouseButton: string;
     supportTitle: string;
     supportDesc: string;
     supportCopyDiagnostics: string;
-    supportCopyBtn: string;
-    supportCopied: string;
     supportXLabel: string;
     supportDiscordLabel: string;
     supportCopyDiscordAria: string;
@@ -980,17 +842,12 @@ export interface Translations {
     };
   };
   webLanding: {
-    navTryDemo: string;
     navDevices: string;
-    navFinder: string;
     langSwitchAria: string;
-    heroKicker: string;
-    heroTitle: string;
     heroSub: string;
     downloadPrimary: string;
     tryDemoSecondary: string;
     metaOs: string;
-    metaPortable: string;
     screenshotAlt: string;
     carouselAria: string;
     carouselPrevAria: string;
@@ -1008,11 +865,7 @@ export interface Translations {
     carouselZoomInAria: string;
     carouselZoomOutAria: string;
     carouselZoomResetAria: string;
-    screenshotFallbackTitle: string;
-    screenshotFallbackSub: string;
-    screenshotFallbackBtn: string;
     featuresSectionTitle: string;
-    featuresSectionKicker: string;
     viewSupportedDevicesLink: string;
     features: Array<{
       id: string;
@@ -1020,9 +873,6 @@ export interface Translations {
       body: string;
       tag: string;
     }>;
-    smartScreenTitle: string;
-    smartScreenBody: string;
-    smartScreenSteps: string;
     smartScreenNote: string;
     footerAbout: string;
     footerAboutLinkLabel: string;
@@ -1030,19 +880,13 @@ export interface Translations {
     footerContact: string;
     footerTerms: string;
     footerPrivacy: string;
-    footerX: string;
     footerDiscord: string;
-    footerGithub: string;
     copyBtn: string;
-    copiedBtn: string;
-    copyDiscordAria: string;
   };
   announcements: {
-    sectionKicker: string;
     sectionTitle: string;
     modalTitle: string;
     bellAria: (unread: number) => string;
-    unreadBadgeAria: (unread: number) => string;
     pinnedLabel: string;
     filterAll: string;
     categories: {
@@ -1064,7 +908,6 @@ export interface Translations {
     subtitle: string;
     searchPlaceholder: string;
     searchClearAria: string;
-    brandFilterLabel: string;
     brandAll: string;
     filterButton: string;
     filterDrawerTitle: string;
@@ -1089,10 +932,6 @@ export interface Translations {
     filterReleaseYearTitle: string;
     rangeMinAria: (label: string) => string;
     rangeMaxAria: (label: string) => string;
-    featureFilterLabel: string;
-    filter8k: string;
-    filterDual8k: string;
-    filterEmpirical: string;
     showingCount: (shown: number) => string;
     resetFilters: string;
     loadingText: string;
@@ -1103,14 +942,8 @@ export interface Translations {
     emptyDescription: string;
     emptyDatasetTitle: string;
     emptyDatasetDescription: string;
-    specBrand: string;
-    specShapeSize: string;
     specPolling: string;
     specSensor: string;
-    variationsCount: (count: number) => string;
-    colorsCount: (count: number) => string;
-    editionsCount: (count: number) => string;
-    extraEditionsCount: (count: number) => string;
     sortLabel: string;
     sortRecommended: string;
     sortReleaseDesc: string;
@@ -1133,11 +966,9 @@ export interface Translations {
     errorDescription: string;
     retryBtn: string;
     stepCounter: (current: number, total: number) => string;
-    matchingCount: (count: number) => string;
     prevStep: string;
     nextStep: string;
     skipStep: string;
-    neutralSkipLabel: string;
     showResults: string;
     skipToResults: string;
     changeMode: string;
@@ -1149,7 +980,6 @@ export interface Translations {
     landing: {
       modesHeading: string;
       visualCaption: string;
-      visualScaleText: string;
       openCompareDirectly: string;
       modes: {
         quick: {
@@ -1176,7 +1006,6 @@ export interface Translations {
         skipBtn: string;
         clearMouse: string;
         noMatch: string;
-        selectedHint: string;
       };
       referenceAdjust: {
         title: string;
@@ -1213,14 +1042,7 @@ export interface Translations {
           same: string;
           more: string;
         };
-        sideButtons: {
-          label: string;
-          fewerMisclicks: string;
-          betterMore: string;
-          ok: string;
-        };
         painPointsHeading: string;
-        painPointsHint: string;
         painPoints: {
           pinky_cramp: string;
           slippery: string;
@@ -1298,7 +1120,6 @@ export interface Translations {
         ergonomicLeft: string;
         any: string;
         leftHandedCheckbox: string;
-        leftHint: string;
       };
       weight: {
         title: string;
@@ -1385,7 +1206,6 @@ export interface Translations {
     };
     results: {
       modeBestMatch: string;
-      modeCompare: string;
       matchScoreLabel: string;
       matchScoreInsufficientHint: string;
       topPickBadge: string;
@@ -1403,13 +1223,9 @@ export interface Translations {
       totalAnalyzed: (total: number) => string;
       viewSpecsBtn: string;
       specsShortBtn: string;
-      addToCompareBtn: string;
-      inCompareBadge: string;
       actionMoreCandidates: string;
       actionEditConditions: string;
       actionRestart: string;
-      subSectionTitle: string;
-      subSectionDesc: string;
       subAngleLabels: {
         alt_brand: string;
         alt_lighter: string;
@@ -1418,41 +1234,9 @@ export interface Translations {
       };
       specWeight: string;
       specDimensions: string;
-      specShapeSize: string;
       specSensor: string;
       specPolling: string;
-      specConnectivity: string;
-      specReleaseYear: string;
-      specBattery: string;
-      compareTitle: string;
-      compareCount: (current: number, max: number) => string;
-      compareScaleBadge: string;
-      compareHint: string;
-      compareSelectHint: string;
-      alignLabel: string;
-      alignCenter: string;
-      alignRear: string;
-      alignFront: string;
-      gridScaleLegend: string;
-      appearanceOriginal: string;
-      appearanceTint: string;
-      dragToReorderHint: string;
-      dragHandleAria: string;
-      baselineTag: string;
       opacityLabel: string;
-      tintLabel: string;
-      showLayerAria: string;
-      hideLayerAria: string;
-      removeFromCompareAria: string;
-      addAnyModelBtn: string;
-      addAnyModelPlaceholder: (total: number) => string;
-      addAnyModelEmpty: string;
-      compareMaxReached: string;
-      diffLength: string;
-      diffWidth: string;
-      diffHeight: string;
-      diffWeight: string;
-      diffBaseLabel: string;
       quickSummaryLabel: string;
       redoSpecificQuestion: string;
       noConditionsSelected: string;
@@ -1477,26 +1261,6 @@ export interface Translations {
         | 'releaseFreshness',
         string
       >;
-      filters: {
-        brandLabel: string;
-        brandAll: string;
-        eraLabel: string;
-        eraAll: string;
-        eraRecent: string;
-        eraClassic: string;
-        shellLabel: string;
-        shellAll: string;
-        shellSolid: string;
-        shellPerforated: string;
-        shellMagnesium: string;
-        switchLabel: string;
-        switchAll: string;
-        switchOptical: string;
-        switchMechanical: string;
-        clearFilters: string;
-        filteredEmptyTitle: string;
-        filteredEmptyAction: string;
-      };
     };
   };
   webAbout: {
@@ -1600,8 +1364,6 @@ export interface Translations {
     navAria: string;
     section1Nav: string;
     section2Nav: string;
-    formHeading: string;
-    formLead: string;
     fieldNameLabel: string;
     fieldNameOptional: string;
     fieldNamePlaceholder: string;
@@ -1627,7 +1389,6 @@ export interface Translations {
     fieldDiagnosticsOptional: string;
     fieldDiagnosticsWebPlaceholder: string;
     fieldDiagnosticsWebHint: string;
-    fieldDiagnosticsAppPlaceholder: string;
     fieldDiagnosticsAppIdleHint: string;
     fieldDiagnosticsAppHint: string;
     addDiagnosticsBtn: string;
@@ -1636,7 +1397,6 @@ export interface Translations {
     submittingBtn: string;
     successTitle: string;
     successBody: string;
-    sendAnotherBtn: string;
     errorTitle: string;
     errorDirectEmailNote: string;
     errors: {
@@ -1663,14 +1423,9 @@ export interface Translations {
     directDiscordLabel: string;
     directEmailLabel: string;
     copyEmailAria: string;
-    discordCommunityTitle: string;
-    discordCommunityDesc: string;
-    discordCommunityBtn: string;
   };
   hardwareSpecs: {
     modalKicker: string;
-    tierEmpirical: string;
-    tierSpecBaseline: string;
     empty: string;
     variationsColorTitle: string;
     variationsEditionTitle: string;
@@ -1701,7 +1456,6 @@ export interface Translations {
     officialHoursValue: (hours: number) => string;
     buttonCountValue: (count: number) => string;
     copyLink: string;
-    linkCopied: string;
   };
   webDemoLock: {
     badgeLabel: string;
@@ -1743,13 +1497,11 @@ export const translations: Record<Language, Translations> = {
       change: '変更',
       delete: '削除',
       add: '+ 追加',
-      execute: '実行',
       measuring: '計測中',
       measuringEllipsis: '計測中...',
       selected: '選択中',
       unsupported: '未対応',
       times: '回',
-      sec: '秒',
     },
     app: {
       loadingTitle: 'デバイス情報を読み込み中...',
@@ -1791,58 +1543,17 @@ export const translations: Record<Language, Translations> = {
         menuAriaLabel: 'プロファイル選択メニュー',
         listAriaLabel: 'プロファイル一覧',
       },
-      langSwitchAriaLabel: '表示言語の切替',
       simulateDongleTitle: 'クリックで 2.4GHz レシーバー接続状態のシミュレーションを切替',
       updateAvailable: 'アプリの更新があります',
       exitDemo: 'デモ終了・接続へ',
-      downloadApp: 'Windows 版をダウンロード',
       backToSite: 'サイトへ戻る',
       backToCollection: 'コレクション',
       backToCollectionTooltip: 'コレクションに戻る',
-    },
-    connectionGate: {
-      brand: 'MOUSE DECK',
-      langSwitchAria: '表示言語の切替',
-      waitingTitle: 'マウスが接続されていません',
-      waitingSub: '接続して最高のマウス管理体験を始めましょう',
-      connectBtn: '接続する',
-      connectingBtn: '接続確認中...',
-      tryDemoBtn: 'デモを見る',
-      notFoundNotice:
-        'マウスが見つかりませんでした。USB またはレシーバーの接続を確認してください',
-      confirm: {
-        title: '接続が確認できました',
-        subtitle: 'あなたのマウスはこれですか？',
-        fieldModel: '検出モデル',
-        fieldConnection: '接続方式',
-        fieldSensor: 'センサー',
-        fieldSpecs: '最大仕様',
-        modeWireless: '2.4GHz 無線',
-        modeWired: '有線接続',
-        yesBtn: 'はい、このマウスです',
-        noBtn: '違うマウスです',
-      },
-      misdetect: {
-        title: '検出サポート',
-        message:
-          'マウスが正しく検出されていない可能性があります。再試行するか、開発者までお問い合わせください。',
-        copyDiagnostics: '診断情報をコピー',
-        copied: 'コピーしました',
-        contactTitle: '開発者への連絡先',
-        xLabel: 'X (Twitter)',
-        discordLabel: 'Discord ID',
-        copyDiscordAria: 'Discord ID をコピー',
-        retryBtn: '再試行',
-        retryingBtn: '再確認中...',
-        backBtn: '戻る',
-      },
     },
     collection: {
       title: 'マイマウスコレクション',
       subtitle: '使うマウスを選択',
       demoBanner: 'Web ライブデモ · 3 ブランドのマウスを切り替えて全機能を体験できます',
-      rescanBtn: '再スキャン',
-      rescanningBtn: 'スキャン中...',
       addDeviceBtn: 'デバイスを追加',
       onlineCount: (online, total) => `${online} / ${total} オンライン`,
       statusOnlineWireless: '2.4GHz',
@@ -1853,7 +1564,6 @@ export const translations: Record<Language, Translations> = {
       batteryUnknown: '--%',
       activeLabel: '選択中',
       favoriteAria: 'お気に入りマウス',
-      specsBtnAria: (name) => `${name} の詳細スペックを表示`,
       menuAria: (name) => `${name} のメニューを開く`,
       menuViewSpecs: '詳細スペック',
       menuSetFavorite: 'お気に入りに設定',
@@ -1901,12 +1611,6 @@ export const translations: Record<Language, Translations> = {
         selectedBadge: '選択中',
         resetToDefault: '初期状態に戻す',
         close: '閉じる',
-        editionSectionLabel: 'エディション',
-        colorSectionLabel: 'カラーバリエーション',
-        hardwareLockedBadge: '自動判別済み',
-        hardwareLockedHint: '接続中の実機 ID からエディションが自動判別されているため固定されています。',
-        singleColorHint: 'このエディションは専用カラー 1 種のみです。',
-        applyBtn: '適用する',
       },
       switchDialog: {
         kicker: 'デバイス選択',
@@ -1924,18 +1628,8 @@ export const translations: Record<Language, Translations> = {
       exportDialog: {
         kicker: 'COLLECTION EXPORT',
         title: 'コレクション画像を書き出す',
-        templateLabel: 'レイアウトサイズ',
-        templateX: 'X (1200×675)',
-        templateSquare: '正方形 (1080×1080)',
-        templateStory: '縦長 (1080×1920)',
-        themeLabel: '背景テーマ',
-        themeDark: 'ダーク',
-        themeMinimal: 'ミニマル',
-        previewLabel: 'プレビュー',
-        totalDevices: (count) => `登録マウス ${count} 台`,
         downloadBtn: 'PNG をダウンロード',
         copyBtn: 'クリップボードにコピー',
-        copiedBtn: 'コピーしました',
         copyFailed: 'コピーに失敗しました（PNG ダウンロードをご利用ください）',
         emptyNotice: 'コレクションにマウスが登録されていません。',
       },
@@ -1946,7 +1640,6 @@ export const translations: Record<Language, Translations> = {
         waitingHint: '接続を自動で検知しています...',
         connectedReady: '接続を検出しました。設定画面を開けます。',
         switchNowBtn: 'このマウスを使う',
-        rescanBtn: '再スキャン',
         cancel: 'キャンセル',
       },
       removeDialog: {
@@ -1962,9 +1655,6 @@ export const translations: Record<Language, Translations> = {
         title: 'デバイスを手動追加',
         subtitle: 'まだ接続していない対応マウスを事前にコレクションへ登録できます。',
         searchPlaceholder: 'モデル名・ブランド・エディション名で検索...',
-        allBrands: 'すべて',
-        addedLabel: '登録済み',
-        addBtn: '追加',
         noMatches: '該当する対応マウスが見つかりません',
         close: '閉じる',
       },
@@ -1982,11 +1672,6 @@ export const translations: Record<Language, Translations> = {
           'マウスの電源や USB ケーブル・2.4GHz レシーバー・Bluetooth 接続を確認して、もう一度検出してください。',
         selectToContinueHint: 'クリックして次へ',
         viewSupportedLink: '対応デバイス一覧を見る',
-        catalogKicker: '対応デバイス一覧',
-        catalogTitle: 'MOUSE DECK 対応マウス',
-        catalogSubtitle: 'クリックすると各機種の詳細ハードウェアスペックを確認できます。',
-        catalogBackToStep1: '検出画面へ戻る',
-        catalogViewSpecsHint: '詳細スペック',
         step2Kicker: 'STEP 2 / 2 · エディション・カラー選択',
         step2Title: 'エディション・カラーを確認',
         step2Subtitle: 'お手持ちのカラーバリエーションまたはコラボモデルを選択して登録します。',
@@ -2014,7 +1699,6 @@ export const translations: Record<Language, Translations> = {
       stageColorTitle: (color) => `ステージカラー: ${color}`,
       xAxis: 'X軸',
       yAxis: 'Y軸',
-      stageCountTitle: 'DPIステージ数 (1〜5段階)',
       stageCountTitleMax: (max) => `DPIステージ数 (1〜${max}段階)`,
       stageCountAria: 'DPIステージ数選択',
       stageCountOptionAria: (count) => `${count}段階`,
@@ -2059,7 +1743,6 @@ export const translations: Record<Language, Translations> = {
       wired1kMode: '有線 / 1K モード',
       bluetoothMode: 'Bluetooth',
       lod: 'LOD (リフトオフディスタンス)',
-      lodSub: '検知高度',
       lodAria: 'LOD選択',
       lodModeStandard: '標準',
       lodModePrecise: '精密 (0.1mm)',
@@ -2083,8 +1766,6 @@ export const translations: Record<Language, Translations> = {
         '30min': '30分',
         Off: 'オフ',
       },
-      sensorSectionKicker: 'センサー＆競技モード設定',
-      sensorSectionTitle: 'シグナル処理・トラッキング制御',
       hyperMode: '競技モード',
       hyperModeActive: '有効中',
       fps20k: '20K FPS トラッキングモード',
@@ -2112,8 +1793,6 @@ export const translations: Record<Language, Translations> = {
           'マウスの握り方や傾きに合わせて、センサーの水平軸を -30°〜+30° の範囲で補正します。',
         sleepTime:
           '無操作が続いたあと、マウスが省電力スリープへ移行するまでの待ち時間です。',
-        sensorSection:
-          'PAW3950 センサーと無線 MCU の内部クロックおよびトラッキング補正アルゴリズムを制御します。',
         hyperMode:
           'センサーと無線MCUを常時最高クロックで駆動し、ワイヤレス遅延を極限まで短縮します（バッテリー消費が増加します）。',
         fps20k:
@@ -2139,7 +1818,6 @@ export const translations: Record<Language, Translations> = {
       },
       unplugGuard: (sec) => `抜線直後の電圧安定ガード中（残り ${sec}秒）`,
       remainingRuntime: '推定残り駆動時間',
-      rawPrediction: '生の予測値',
       remainingChargeTime: '推定残り充電時間',
       chargeDone: '充電完了',
       chargeFinishingSoon: 'まもなく完了',
@@ -2149,48 +1827,20 @@ export const translations: Record<Language, Translations> = {
       chargeFullSub: '満充電（100%）までの予測時間',
       precisionBattery: '精密バッテリー残量',
       deviceReported: '本体表示',
-      realtimeDraw: 'リアルタイム消費電流',
-      powerState: '状態',
-      averageDraw: '平均',
       todayUsage: '今日の使用時間',
       todayDrain: (value) => `今日の消費 ${value}`,
-      sectionUsage: 'マウスの使用状況',
-      todayLog: '本日のログ',
       logDir: '保存先',
-      activityRate: 'マウスの稼働率',
-      shortTerm: '短期(7分)',
-      longTerm: '長期(1時間)',
-      sessionActiveTime: 'セッション稼働時間',
-      clicksAndScrolls: (clicks, scrolls) => `クリック ${clicks} 回 · ホイール ${scrolls} 回`,
-      packetsLabel: '通信パケット数 (pkts)',
-      movementCounts: '移動カウント',
-      currentPollingRate: '現在のポーリングレート',
       pollingModeTag: {
         fps20k: '20K',
         hyper: '競技',
         normal: '通常',
       },
-      idleAndSleep: (idle, sleepPct) => `最後の操作から ${idle} · スリープ比率 ${sleepPct}`,
-      perModeLearning: 'モード別の学習状況',
-      learningEmpty: '学習データ計測中...',
-      bandLabels: {
-        LowHzStd: '1K 以下 · 通常',
-        LowHzComp: '1K 以下 · 競技',
-        HighHzStd: '2K〜8K · 通常',
-        HighHzComp: '2K〜8K · 競技 / 20K',
-      },
-      bandInUse: '使用中',
-      bandCapacity: '容量',
-      bandTraffic: '通信量',
-      bandUpdates: (count) => `学習 ${count} 回`,
       sectionNotifications: 'バッテリー通知設定',
       lowBatteryNotify: 'バッテリー低下時の Windows 通知',
       lowBatteryThreshold: '通知しきい値',
       lowBatteryThresholdAria: '通知しきい値パーセント',
       fullBatteryNotify: '充電完了時の Windows 通知',
       estimateBasisTitle: '推定の根拠',
-      estimateBasisSummary: ({ pollingHz, modeLabel, expectedHours, official1k, dutyPct }) =>
-        `${pollingHz} · ${modeLabel}（1000Hz 公称 ${official1k} → 現在設定目安 ${expectedHours} · 稼働率 ${dutyPct}）`,
       estimateBasisPollingMode: '現在の設定',
       estimateBasisOfficial1k: '公称最大 (1K)',
       estimateBasisExpectedAtHz: '現在設定の目安',
@@ -2203,7 +1853,6 @@ export const translations: Record<Language, Translations> = {
       weeklyTotalDrain: '7日間合計消費',
       weeklyTooltipUsage: (value) => `使用時間: ${value}`,
       weeklyTooltipDrain: (value) => `消費量: -${value}`,
-      chargeHistoryTitle: '充電サイクルと満充電履歴',
       chargeCyclesLabel: '充電サイクル',
       chargeCyclesUnit: '回',
       lastFullChargeLabel: '最終満充電',
@@ -2211,16 +1860,6 @@ export const translations: Record<Language, Translations> = {
       changeLogFolderLink: 'ログ保存フォルダを変更',
       logFolderUpdated: '保存先フォルダを変更しました',
       help: {
-        virtualBms:
-          'マウスの実使用データと本体からのバッテリー情報を組み合わせて学習し、残り駆動時間・精密残量・消費状況をリアルタイムに解析する仮想バッテリー管理システムです。',
-        confidenceLow:
-          '設定変更や充放電パターンの変化を検知したため、消費モデルを再学習しています。使い続けることで精度が安定します。',
-        confidenceCalibrating:
-          '普段の使用データを記録しながら消費モデルを自動調整している状態です。使用を重ねると「学習済み」に移行します。',
-        confidenceLocked:
-          '十分な使用データの学習が完了し、高精度な残量・駆動時間予測が行えている状態です。',
-        confidenceUnknown:
-          '実機からのバッテリーデータを受信して初期計測を行っています。',
         accuracy:
           '現在の消費モデルの信頼度（0〜100%）です。普段どおり操作して充放電を重ねるほど自動的に向上します。',
         remainingRuntime:
@@ -2229,16 +1868,8 @@ export const translations: Record<Language, Translations> = {
           '有線充電時の現在速度から予測した満充電（または目標%）までの残り時間です。',
         precisionBattery:
           '本体から取得する1%刻みの残量を、消費電流と放電カーブで0.01%単位に補間した精密残量です。',
-        realtimeDraw:
-          '現在の動作モード・センサー状態から推定した瞬間消費電流（mA）と移動平均値です。',
         todayUsage:
           '今日マウスを操作した累計時間と、放電によるバッテリー消費量の合計を表示します。日付が変わると自動でリセットされます。',
-        mouseUsage:
-          '普段のマウス稼働量やモードごとの電池消費特性を自動記録・学習した統計データです。',
-        activityRate:
-          '直近7分間（短期）と1時間（長期）でマウスがアクティブに動いていた割合です。残り駆動時間の予測に反映されます。',
-        perModeLearning:
-          'ポーリングレート帯と競技モードの組み合わせ別に学習した実効容量・通信密度・更新回数です。',
         lowBatteryNotify:
           'バッテリー残量が指定したしきい値を下回った際、Windows ネイティブ通知で充電タイミングをお知らせします。',
         fullBatteryNotify:
@@ -2247,8 +1878,6 @@ export const translations: Record<Language, Translations> = {
     },
     buttons: {
       mouseViewSwitch: 'マウスビュー切替',
-      mouseViewShapeHelp:
-        'ボタン配置の確認・選択用として全機種共通のマウスイラストを表示しています。実際の本体形状や底面レイアウトとは異なる場合があります。',
       universalShapeHelp:
         '本アプリでは、すべての対応機種で共通の標準マウス図（6ボタン基準）を使用しています。ボタン番号と割り当て位置の目安としてご利用ください。',
       topSideTab: '表面 (5ボタン)',
@@ -2359,8 +1988,6 @@ export const translations: Record<Language, Translations> = {
       macroRepeatLabel: '実行回数:',
       disabledNotice: 'このボタンは無効に設定されています。押下しても何も動作しません。',
       help: {
-        safetyConstraint:
-          '誤って操作不能になるのを防ぐため、主要5ボタンのうち最低1つは常に「左クリック」を維持する仕様になっています。',
         bottomDpi:
           'マウス底面にある物理スイッチを押したときの切り替え機能（DPI・LOD・ポーリングレート・競技モード）を選択します。',
         xClick:
@@ -2449,11 +2076,6 @@ export const translations: Record<Language, Translations> = {
       help: {
         delayMode:
           '「実測ディレイ」は録画時の入力間隔をそのまま再現し、「カスタムディレイ」は待機時間を固定・最小・個別で制御します。',
-        customFixed: 'すべての待機イベントを指定したミリ秒（ms）に一括統一します。',
-        customMinimum: '待機イベントを除去し、可能な限り最小間隔で連続実行します。',
-        customIndividual: 'イベント一覧の各ディレイ値をステップごとに個別に編集できます。',
-        manualInsert:
-          '録画を使わずに、待機時間・マウス操作・キーボード入力を末尾へ1ステップずつ手動追加します。',
       },
     },
     settings: {
@@ -2474,9 +2096,6 @@ export const translations: Record<Language, Translations> = {
       collectionGrayOfflineTitle: 'オフラインのマウスをグレー表示',
       collectionHideOfflineTitle: 'オフラインのマウスを非表示',
       collectionGalleryModeTitle: '閲覧モード',
-      backToCollectionTitle: 'マイマウスコレクション',
-      backToCollectionDesc: '登録済みのマウス一覧画面へ戻り、別のマウスへ切り替えたり管理したりできます。',
-      backToCollectionButton: 'コレクションに戻る',
       guidesTitle: 'ガイド',
       quickGuideButton: 'クイックガイド',
       userGuideButton: 'ユーザーガイド',
@@ -2511,20 +2130,7 @@ export const translations: Record<Language, Translations> = {
       chargeTargetValueLabel: '目標残量',
       chargeTargetSliderAria: '目標充電残量パーセント',
       appUpdateNotifyTitle: 'アップデート通知',
-      appUpdateTitle: 'アプリ更新',
-      appUpdateVersion: (version) => `現在 ${version}`,
-      appUpdateCheckButton: '更新を確認',
       appUpdateChecking: '確認中...',
-      appUpdateUpToDate: '最新バージョンです',
-      appUpdateCheckedAt: (time) => `${time} 確認済み`,
-      appUpdateAvailable: (version) => `新しいバージョン ${version} が利用可能です`,
-      appUpdateNewAvailable: '新しいバージョンがあります',
-      appUpdateReleaseNotesOpen: '変更点を見る',
-      appUpdateReleaseNotesClose: '変更点を閉じる',
-      appUpdateInstallButton: '今すぐ更新',
-      appUpdateInstalling: '更新中...',
-      appUpdateDone: '更新を適用しました',
-      appUpdateError: '確認に失敗しました',
       telemetryOptInTitle: '匿名バッテリーデータの提供',
       deviceInfoTitle: 'デバイス情報',
       mouseModelTitle: 'マウス名',
@@ -2540,14 +2146,9 @@ export const translations: Record<Language, Translations> = {
       hardwareSpecsTitle: 'ハードウェアスペック',
       simulateDongleTitle: 'クリックで 2.4GHz レシーバー接続状態を切替',
       maintenanceTitle: 'メンテナンス',
-      disconnectMouseTitle: 'マウス接続の解除',
-      disconnectMouseDesc: '現在のマウスとの接続を切り、最初の接続待機画面へ戻ります。',
-      disconnectMouseButton: '接続を切る',
       supportTitle: 'サポート・お問い合わせ',
       supportDesc: '不具合や誤認識、ご要望がある場合は診断情報を添えてご連絡ください。',
       supportCopyDiagnostics: '診断情報をコピー',
-      supportCopyBtn: 'コピー',
-      supportCopied: 'コピーしました',
       supportXLabel: 'X (Twitter)',
       supportDiscordLabel: 'Discord',
       supportCopyDiscordAria: 'Discord ID をコピー',
@@ -2862,17 +2463,12 @@ export const translations: Record<Language, Translations> = {
       },
     },
     webLanding: {
-      navTryDemo: 'ブラウザで試す',
       navDevices: '対応デバイス一覧',
-      navFinder: 'マウスファインダー',
       langSwitchAria: '表示言語の切替',
-      heroKicker: 'WINDOWS DESKTOP HUB · DIRECT USB HID',
-      heroTitle: 'MOUSE DECK',
       heroSub: 'ゲーミングマウスの設定とバッテリー管理を、このアプリ 1 つで。',
       downloadPrimary: 'Windows 版をダウンロード',
       tryDemoSecondary: 'デモを試す',
       metaOs: 'Windows 10/11 (x64)',
-      metaPortable: 'インストール不要',
       screenshotAlt: 'MOUSE DECK メイン画面のスクリーンショット',
       carouselAria: 'アプリ画面スクリーンショット',
       carouselPrevAria: '前の画面へ',
@@ -2890,11 +2486,6 @@ export const translations: Record<Language, Translations> = {
       carouselZoomInAria: '拡大',
       carouselZoomOutAria: '縮小',
       carouselZoomResetAria: '倍率を 100% にリセット',
-      screenshotFallbackTitle: 'ライブ UI デモをブラウザですぐ体験',
-      screenshotFallbackSub:
-        'DPI・ポーリングレート・ボタン割り当て・仮想 BMS ダッシュボードの操作感をそのまま確認できます。',
-      screenshotFallbackBtn: 'ライブデモを開く',
-      featuresSectionKicker: 'FEATURES',
       featuresSectionTitle: 'マウス設定もバッテリー確認も、これひとつでシンプルに',
       viewSupportedDevicesLink: '対応デバイス一覧を見る',
       features: [
@@ -2923,10 +2514,6 @@ export const translations: Record<Language, Translations> = {
           body: 'ダウンロードした実行ファイルからすぐ起動でき、常駐時のメモリ消費も最小限に抑えます。\nアプリ内からの自動アップデートに対応し、ソースコードも GitHub で公開しています。',
         },
       ],
-      smartScreenTitle: '初回起動時のご案内（Windows Defender SmartScreen）',
-      smartScreenBody:
-        '未署名のオープンソースアプリのため、初回起動時に Windows の保護警告が表示される場合があります。警告画面内の「詳細情報」をクリックし、続けて「実行」を押して起動してください。',
-      smartScreenSteps: '詳細情報 → 実行',
       smartScreenNote:
         '初回起動時に Windows の保護警告が出た場合は「詳細情報」→「実行」から起動してください。',
       footerAbout: '趣味で AI を活用しながら開発している個人オープンソースプロジェクトです。',
@@ -2935,20 +2522,14 @@ export const translations: Record<Language, Translations> = {
       footerContact: 'お問い合わせ',
       footerTerms: '利用規約',
       footerPrivacy: 'プライバシーポリシー',
-      footerX: 'X (Twitter)',
       footerDiscord: 'コミュニティ',
-      footerGithub: 'GitHub',
       copyBtn: 'コピー',
-      copiedBtn: 'コピーしました',
-      copyDiscordAria: 'Discord ID をコピー',
     },
     announcements: {
-      sectionKicker: 'ANNOUNCEMENTS',
       sectionTitle: 'お知らせ・更新情報',
       modalTitle: 'お知らせ',
       bellAria: (unread) =>
         unread > 0 ? `お知らせを開く（未読 ${unread} 件）` : 'お知らせを開く',
-      unreadBadgeAria: (unread) => `未読 ${unread} 件`,
       pinnedLabel: '固定',
       filterAll: 'すべて',
       categories: {
@@ -2971,7 +2552,6 @@ export const translations: Record<Language, Translations> = {
         'MOUSE DECK に対応しているゲーミングマウスの一覧です。モデル名・ブランド・エディション名から検索できます。',
       searchPlaceholder: 'モデル名・ブランド・エディション名で検索...',
       searchClearAria: '検索キーワードをクリア',
-      brandFilterLabel: 'メーカー',
       brandAll: 'すべて',
       filterButton: '絞り込み',
       filterDrawerTitle: '絞り込み条件',
@@ -2996,10 +2576,6 @@ export const translations: Record<Language, Translations> = {
       filterReleaseYearTitle: '発売年',
       rangeMinAria: (label) => `${label} の最小値`,
       rangeMaxAria: (label) => `${label} の最大値`,
-      featureFilterLabel: '特徴',
-      filter8k: '8K 対応',
-      filterDual8k: 'Dual-8K',
-      filterEmpirical: '実機検証済み',
       showingCount: (shown) => `${shown} 機種`,
       resetFilters: 'フィルタをリセット',
       loadingText: '最新の対応デバイス一覧を読み込んでいます...',
@@ -3010,14 +2586,8 @@ export const translations: Record<Language, Translations> = {
       emptyDescription: '検索キーワードや絞り込み条件を変更するか、フィルタをリセットしてください。',
       emptyDatasetTitle: '対応デバイス情報がまだ公開されていません',
       emptyDatasetDescription: 'しばらくしてから再度ご確認ください。',
-      specBrand: 'メーカー',
-      specShapeSize: '形状 / サイズ',
       specPolling: '最大ポーリング',
       specSensor: 'センサー',
-      variationsCount: (count) => `${count} バリエーション`,
-      colorsCount: (count) => `${count} カラー`,
-      editionsCount: (count) => `${count} エディション`,
-      extraEditionsCount: (count) => `+${count} エディション`,
       sortLabel: '並び替え',
       sortRecommended: 'おすすめ',
       sortReleaseDesc: '発売が新しい順',
@@ -3041,11 +2611,9 @@ export const translations: Record<Language, Translations> = {
       errorDescription: 'ネットワーク接続をご確認のうえ、再試行してください。',
       retryBtn: '再読み込み',
       stepCounter: (current, total) => `質問 ${current} / ${total}`,
-      matchingCount: (count) => `該当 ${count} 機種`,
       prevStep: '前の質問へ',
       nextStep: '次へ',
       skipStep: 'スキップして次へ',
-      neutralSkipLabel: 'どちらでもよい（スキップ）',
       showResults: '診断結果を見る',
       skipToResults: '結果を見る',
       changeMode: 'モードを選び直す',
@@ -3057,7 +2625,6 @@ export const translations: Record<Language, Translations> = {
       landing: {
         modesHeading: '診断モードを選択',
         visualCaption: '最大 3 台を同じ縮尺で重ね、長さや横幅・くびれの違いを見比べられます。',
-        visualScaleText: '実寸比（1 マス = 10 mm）',
         openCompareDirectly: '診断せずマウス比較だけ使う',
         modes: {
           quick: {
@@ -3087,7 +2654,6 @@ export const translations: Record<Language, Translations> = {
           skipBtn: '分からない／初めて買う（スキップ）',
           clearMouse: '選び直す',
           noMatch: '該当するモデルが見つかりません',
-          selectedHint: 'このモデルを基準に、変えたい点や不満点を比べます',
         },
         referenceAdjust: {
           title: '今のマウスと比べてどう変えたいですか？',
@@ -3124,14 +2690,7 @@ export const translations: Record<Language, Translations> = {
             same: 'そのまま',
             more: 'しっかり',
           },
-          sideButtons: {
-            label: 'サイドボタン',
-            fewerMisclicks: '誤爆を減らす',
-            betterMore: '押しやすく',
-            ok: '問題なし',
-          },
           painPointsHeading: '気になる不満（複数選択）',
-          painPointsHint: 'なければそのまま次へ',
           painPoints: {
             pinky_cramp: '小指・薬指の擦れ',
             slippery: '滑りやすい',
@@ -3209,7 +2768,6 @@ export const translations: Record<Language, Translations> = {
           ergonomicLeft: 'エルゴノミクス（左手用）',
           any: 'どちらでもよい（スキップ）',
           leftHandedCheckbox: '左手で操作する',
-          leftHint: '左右対称・左手用エルゴを優先します',
         },
         weight: {
           title: '好みの重さ',
@@ -3296,7 +2854,6 @@ export const translations: Record<Language, Translations> = {
       },
       results: {
         modeBestMatch: 'ベストマッチ',
-        modeCompare: '複数候補・マウス比較',
         matchScoreLabel: 'マッチ度',
         matchScoreInsufficientHint: '条件を増やすとマッチ度を表示',
         topPickBadge: 'ベストマッチ',
@@ -3314,13 +2871,9 @@ export const translations: Record<Language, Translations> = {
         totalAnalyzed: (total) => `全 ${total} 機種`,
         viewSpecsBtn: '詳細スペックを見る',
         specsShortBtn: 'スペック',
-        addToCompareBtn: '比較に追加',
-        inCompareBadge: '比較中',
         actionMoreCandidates: 'ほかの候補を探す',
         actionEditConditions: '条件を変更する',
         actionRestart: '再診断する',
-        subSectionTitle: 'こちらもどうですか？',
-        subSectionDesc: 'メイン候補とは別切り口（別メーカーの近い形状・軽量モデル・サイズ違い）の提案です。',
         subAngleLabels: {
           alt_brand: '近い形状の別メーカー',
           alt_lighter: 'より軽量な代替案',
@@ -3329,42 +2882,9 @@ export const translations: Record<Language, Translations> = {
         },
         specWeight: '重量',
         specDimensions: 'サイズ',
-        specShapeSize: '形状 / サイズ',
         specSensor: 'センサー',
         specPolling: '最大ポーリング',
-        specConnectivity: '接続方式',
-        specReleaseYear: '発売年',
-        specBattery: 'バッテリー',
-        compareTitle: '実寸シルエット重ね合わせ比較',
-        compareCount: (current, max) => `${current} / ${max} 台`,
-        compareScaleBadge: '実寸比',
-        compareHint: '最大 3 台を実寸のまま重ねて、サイズや形状の違いを比較できます。',
-        compareSelectHint: '下の一覧またはモデル追加から比較したい 2〜3 台を選んでください。',
-        alignLabel: '揃え基準',
-        alignCenter: '中心基準',
-        alignRear: 'リア基準',
-        alignFront: 'フロント基準',
-        gridScaleLegend: '1 マス = 10 mm',
-        appearanceOriginal: '実像',
-        appearanceTint: '色付き',
-        dragToReorderHint: 'カードをドラッグして重ね順・比較基準を変更',
-        dragHandleAria: 'ドラッグして並び替え',
-        baselineTag: '基準',
         opacityLabel: '濃さ',
-        tintLabel: '色付き',
-        showLayerAria: '表示する',
-        hideLayerAria: '非表示にする',
-        removeFromCompareAria: '比較から外す',
-        addAnyModelBtn: '好きなモデルを追加',
-        addAnyModelPlaceholder: (total) =>
-          total > 0 ? `メーカー名・モデル名で検索（全 ${total} 機種）...` : 'メーカー名・モデル名で検索...',
-        addAnyModelEmpty: '該当するモデルが見つかりません',
-        compareMaxReached: '最大 3 台まで同時に重ねられます（外してから追加してください）',
-        diffLength: '全長',
-        diffWidth: '全幅',
-        diffHeight: '高さ',
-        diffWeight: '重量',
-        diffBaseLabel: '差分基準モデル',
         quickSummaryLabel: '現在の条件',
         redoSpecificQuestion: '特定の質問をやり直す',
         noConditionsSelected: '条件は未設定です',
@@ -3387,26 +2907,6 @@ export const translations: Record<Language, Translations> = {
           polling: 'ポーリングレート',
           clickFeel: 'クリック感',
           releaseFreshness: '発売時期',
-        },
-        filters: {
-          brandLabel: 'メーカー',
-          brandAll: 'すべて',
-          eraLabel: '発売世代',
-          eraAll: 'すべて',
-          eraRecent: '2025–2026 新作',
-          eraClassic: '定番・〜2024',
-          shellLabel: '外観・素材',
-          shellAll: 'すべて',
-          shellSolid: '穴なし',
-          shellPerforated: '穴あき',
-          shellMagnesium: '金属・カーボン',
-          switchLabel: 'スイッチ',
-          switchAll: 'すべて',
-          switchOptical: '光学',
-          switchMechanical: 'メカニカル',
-          clearFilters: '絞込解除',
-          filteredEmptyTitle: 'この絞り込み条件に一致する候補がありません',
-          filteredEmptyAction: '絞り込みを解除して全候補を表示',
         },
       },
     },
@@ -3586,8 +3086,6 @@ export const translations: Record<Language, Translations> = {
       navAria: 'ページ内ナビゲーション',
       section1Nav: 'メールフォーム',
       section2Nav: 'その他の連絡先',
-      formHeading: 'メールお問い合わせ',
-      formLead: '内容を確認のうえ、必要に応じてご入力いただいたメールアドレスへ返信します。',
       fieldNameLabel: 'お名前 / ハンドルネーム',
       fieldNameOptional: '任意',
       fieldNamePlaceholder: '例：Taro / @handle',
@@ -3616,8 +3114,6 @@ export const translations: Record<Language, Translations> = {
         'アプリの設定 → サポート・お問い合わせ からコピーした診断情報を貼り付けてください。',
       fieldDiagnosticsWebHint:
         '不具合の調査やデバイス対応の確認に役立ちます（任意・最大 4,000 文字）',
-      fieldDiagnosticsAppPlaceholder:
-        '「診断情報を追加」を押すと、現在のアプリ・接続デバイス情報が自動で入力されます。',
       fieldDiagnosticsAppIdleHint:
         'ボタンを押すと現在のアプリ・接続デバイス情報が添付されます。もう一度押すと解除できます。',
       fieldDiagnosticsAppHint: '自動取得された診断情報のため手動編集はできません。',
@@ -3628,7 +3124,6 @@ export const translations: Record<Language, Translations> = {
       successTitle: '送信しました',
       successBody:
         'お問い合わせを受け付けました。内容を確認のうえ、必要に応じてご入力いただいたメールアドレスへ返信します。',
-      sendAnotherBtn: '別のお問い合わせを送る',
       errorTitle: '送信できませんでした',
       errorDirectEmailNote: '問題が解消しない場合は、以下のメールアドレスへ直接お送りください：',
       errors: {
@@ -3656,15 +3151,9 @@ export const translations: Record<Language, Translations> = {
       directDiscordLabel: 'Discord',
       directEmailLabel: 'Email',
       copyEmailAria: 'メールアドレスをコピー',
-      discordCommunityTitle: '公式 Discord コミュニティ',
-      discordCommunityDesc:
-        '質問・機種リクエスト・不具合報告・コレクション画像の共有などはDiscordで受け付けています。',
-      discordCommunityBtn: 'Discordコミュニティに参加',
     },
     hardwareSpecs: {
       modalKicker: '詳細スペック',
-      tierEmpirical: '実機検証済み',
-      tierSpecBaseline: '公式ドライバ準拠',
       empty: '表示可能なハードウェアスペック情報がありません。',
       variationsColorTitle: 'カラー',
       variationsEditionTitle: 'エディション',
@@ -3695,7 +3184,6 @@ export const translations: Record<Language, Translations> = {
       officialHoursValue: (hours) => `${hours} 時間 @ 1000Hz`,
       buttonCountValue: (count) => `${count}`,
       copyLink: 'リンクをコピー',
-      linkCopied: 'リンクをコピーしました',
     },
     webDemoLock: {
       badgeLabel: 'Windows',
@@ -3736,13 +3224,11 @@ export const translations: Record<Language, Translations> = {
       change: 'Change',
       delete: 'Delete',
       add: '+ Add',
-      execute: 'Confirm',
       measuring: 'Measuring',
       measuringEllipsis: 'Measuring...',
       selected: 'Selected',
       unsupported: 'Unsupported',
       times: 'x',
-      sec: 's',
     },
     app: {
       loadingTitle: 'Loading device state...',
@@ -3784,58 +3270,17 @@ export const translations: Record<Language, Translations> = {
         menuAriaLabel: 'Profile selector menu',
         listAriaLabel: 'Profile list',
       },
-      langSwitchAriaLabel: 'Switch display language',
       simulateDongleTitle: 'Click to simulate 2.4GHz receiver connection',
       updateAvailable: 'Update Available',
       exitDemo: 'Exit Demo',
-      downloadApp: 'Download App',
       backToSite: 'Back to Site',
       backToCollection: 'Collection',
       backToCollectionTooltip: 'Back to Collection',
-    },
-    connectionGate: {
-      brand: 'MOUSE DECK',
-      langSwitchAria: 'Switch display language',
-      waitingTitle: 'No Mouse Connected',
-      waitingSub: 'Connect your mouse to start the ultimate mouse management experience',
-      connectBtn: 'Connect',
-      connectingBtn: 'Checking...',
-      tryDemoBtn: 'Try Demo',
-      notFoundNotice:
-        'No mouse found. Please check your USB cable or wireless receiver connection.',
-      confirm: {
-        title: 'Connection Confirmed',
-        subtitle: 'Is this your mouse?',
-        fieldModel: 'Model',
-        fieldConnection: 'Connection',
-        fieldSensor: 'Sensor',
-        fieldSpecs: 'Max Spec',
-        modeWireless: '2.4GHz Wireless',
-        modeWired: 'Wired',
-        yesBtn: 'Yes, this is my mouse',
-        noBtn: "No, that's not right",
-      },
-      misdetect: {
-        title: 'Detection Support',
-        message:
-          'Your mouse may not have been detected correctly. Please retry or contact the developer.',
-        copyDiagnostics: 'Copy Diagnostics',
-        copied: 'Copied',
-        contactTitle: 'Contact Developer',
-        xLabel: 'X (Twitter)',
-        discordLabel: 'Discord ID',
-        copyDiscordAria: 'Copy Discord ID',
-        retryBtn: 'Retry',
-        retryingBtn: 'Retrying...',
-        backBtn: 'Back',
-      },
     },
     collection: {
       title: 'My Mouse Collection',
       subtitle: 'Select a mouse to use',
       demoBanner: 'Web Live Demo · Switch across 3 mouse brands and test every feature live',
-      rescanBtn: 'Rescan',
-      rescanningBtn: 'Scanning...',
       addDeviceBtn: 'Add Device',
       onlineCount: (online, total) => `${online} / ${total} Online`,
       statusOnlineWireless: '2.4GHz',
@@ -3846,7 +3291,6 @@ export const translations: Record<Language, Translations> = {
       batteryUnknown: '--%',
       activeLabel: 'Active',
       favoriteAria: 'Favorite mouse',
-      specsBtnAria: (name) => `View hardware specs for ${name}`,
       menuAria: (name) => `Open menu for ${name}`,
       menuViewSpecs: 'Hardware Specs',
       menuSetFavorite: 'Set as Favorite',
@@ -3894,12 +3338,6 @@ export const translations: Record<Language, Translations> = {
         selectedBadge: 'Selected',
         resetToDefault: 'Reset to Default',
         close: 'Close',
-        editionSectionLabel: 'Edition',
-        colorSectionLabel: 'Color Variant',
-        hardwareLockedBadge: 'Auto-Detected',
-        hardwareLockedHint: 'Edition is locked because it was automatically detected from the hardware ID.',
-        singleColorHint: 'This edition has a single dedicated colorway.',
-        applyBtn: 'Apply',
       },
       switchDialog: {
         kicker: 'Select Device',
@@ -3917,18 +3355,8 @@ export const translations: Record<Language, Translations> = {
       exportDialog: {
         kicker: 'COLLECTION EXPORT',
         title: 'Export Collection Image',
-        templateLabel: 'Template Size',
-        templateX: 'X (1200×675)',
-        templateSquare: 'Square (1080×1080)',
-        templateStory: 'Story (1080×1920)',
-        themeLabel: 'Background Theme',
-        themeDark: 'Dark',
-        themeMinimal: 'Minimal',
-        previewLabel: 'Preview',
-        totalDevices: (count) => `${count} ${count === 1 ? 'Mouse' : 'Mice'}`,
         downloadBtn: 'Download PNG',
         copyBtn: 'Copy to Clipboard',
-        copiedBtn: 'Copied',
         copyFailed: 'Copy failed — please use Download PNG instead.',
         emptyNotice: 'No mice are registered in your collection yet.',
       },
@@ -3939,7 +3367,6 @@ export const translations: Record<Language, Translations> = {
         waitingHint: 'Waiting for connection automatically...',
         connectedReady: 'Connection detected. Ready to open settings.',
         switchNowBtn: 'Use This Mouse',
-        rescanBtn: 'Rescan',
         cancel: 'Cancel',
       },
       removeDialog: {
@@ -3955,9 +3382,6 @@ export const translations: Record<Language, Translations> = {
         title: 'Add Device Manually',
         subtitle: 'Pre-register a supported mouse into your collection before connecting it.',
         searchPlaceholder: 'Search by model, brand, or edition...',
-        allBrands: 'All',
-        addedLabel: 'Added',
-        addBtn: 'Add',
         noMatches: 'No matching supported mice found',
         close: 'Close',
       },
@@ -3975,11 +3399,6 @@ export const translations: Record<Language, Translations> = {
           'Make sure the mouse is powered on and connected via USB, 2.4GHz receiver, or Bluetooth, then try detecting again.',
         selectToContinueHint: 'Select to continue',
         viewSupportedLink: 'View Supported Devices',
-        catalogKicker: 'SUPPORTED DEVICES',
-        catalogTitle: 'Supported Gaming Mice',
-        catalogSubtitle: 'Click any model to inspect its full hardware specifications.',
-        catalogBackToStep1: 'Back to Detection',
-        catalogViewSpecsHint: 'View Specs',
         step2Kicker: 'STEP 2 / 2 · EDITION & COLOR',
         step2Title: 'Confirm Edition & Color',
         step2Subtitle: 'Choose your official color variant or collaboration edition to complete registration.',
@@ -4007,7 +3426,6 @@ export const translations: Record<Language, Translations> = {
       stageColorTitle: (color) => `Stage color: ${color}`,
       xAxis: 'X',
       yAxis: 'Y',
-      stageCountTitle: 'DPI Stages (1–5)',
       stageCountTitleMax: (max) => `DPI Stages (1–${max})`,
       stageCountAria: 'Select DPI stage count',
       stageCountOptionAria: (count) => `${count} stages`,
@@ -4052,7 +3470,6 @@ export const translations: Record<Language, Translations> = {
       wired1kMode: 'Wired / 1K Mode',
       bluetoothMode: 'Bluetooth',
       lod: 'LOD (Lift-Off Distance)',
-      lodSub: 'Cutoff Height',
       lodAria: 'Select lift-off distance',
       lodModeStandard: 'Standard',
       lodModePrecise: 'Precise (0.1mm)',
@@ -4076,8 +3493,6 @@ export const translations: Record<Language, Translations> = {
         '30min': '30m',
         Off: 'Off',
       },
-      sensorSectionKicker: 'Sensor & Competitive Modes',
-      sensorSectionTitle: 'Signal Processing & Tracking',
       hyperMode: 'Hyper Mode',
       hyperModeActive: 'Active',
       fps20k: '20K FPS Tracking Mode',
@@ -4105,8 +3520,6 @@ export const translations: Record<Language, Translations> = {
           'Rotates the sensor tracking axis (-30° to +30°) to match your natural wrist grip and swipe angle.',
         sleepTime:
           'Idle duration before the mouse enters low-power sleep mode to conserve battery.',
-        sensorSection:
-          'Controls the PAW3950 optical sensor clock, wireless MCU performance state, and tracking correction algorithms.',
         hyperMode:
           'Locks the sensor and wireless MCU at peak clock frequency to minimize wireless latency. Increases battery consumption.',
         fps20k:
@@ -4132,7 +3545,6 @@ export const translations: Record<Language, Translations> = {
       },
       unplugGuard: (sec) => `Post-unplug voltage guard (${sec}s remaining)`,
       remainingRuntime: 'Est. Remaining Runtime',
-      rawPrediction: 'Active continuous',
       remainingChargeTime: 'Est. Charge Time Remaining',
       chargeDone: 'Fully Charged',
       chargeFinishingSoon: 'Finishing Soon',
@@ -4142,48 +3554,20 @@ export const translations: Record<Language, Translations> = {
       chargeFullSub: 'Estimated time to 100% full charge',
       precisionBattery: 'Precision Battery Level',
       deviceReported: 'Hardware reported',
-      realtimeDraw: 'Real-Time Power Draw',
-      powerState: 'State',
-      averageDraw: 'Avg',
       todayUsage: "Today's Usage",
       todayDrain: (value) => `Today's drain ${value}`,
-      sectionUsage: 'Mouse Usage Telemetry',
-      todayLog: "Today's log",
       logDir: 'Directory',
-      activityRate: 'Mouse Activity Rate',
-      shortTerm: 'Short (7m)',
-      longTerm: 'Long (1h)',
-      sessionActiveTime: 'Session Active Time',
-      clicksAndScrolls: (clicks, scrolls) => `Clicks ${clicks} · Scrolls ${scrolls}`,
-      packetsLabel: 'Packets Sent (pkts)',
-      movementCounts: 'Movement counts',
-      currentPollingRate: 'Active Polling Mode',
       pollingModeTag: {
         fps20k: '20K',
         hyper: 'Hyper',
         normal: 'Std',
       },
-      idleAndSleep: (idle, sleepPct) => `Idle ${idle} · Sleep ratio ${sleepPct}`,
-      perModeLearning: 'Per-Mode Learning Status',
-      learningEmpty: 'Collecting learning data...',
-      bandLabels: {
-        LowHzStd: '≤ 1K · Standard',
-        LowHzComp: '≤ 1K · Hyper',
-        HighHzStd: '2K–8K · Standard',
-        HighHzComp: '2K–8K · Hyper / 20K',
-      },
-      bandInUse: 'Active',
-      bandCapacity: 'Cap.',
-      bandTraffic: 'Load',
-      bandUpdates: (count) => `${count} upd`,
       sectionNotifications: 'Battery Notifications',
       lowBatteryNotify: 'Low Battery Windows Notification',
       lowBatteryThreshold: 'Alert Threshold',
       lowBatteryThresholdAria: 'Low battery alert threshold percentage',
       fullBatteryNotify: 'Full Charge Windows Notification',
       estimateBasisTitle: 'Estimate Basis',
-      estimateBasisSummary: ({ pollingHz, modeLabel, expectedHours, official1k, dutyPct }) =>
-        `${pollingHz} · ${modeLabel} (1K rated ${official1k} → Est. at current Hz ${expectedHours} · Active duty ${dutyPct})`,
       estimateBasisPollingMode: 'Active Mode',
       estimateBasisOfficial1k: 'Rated Max (1K)',
       estimateBasisExpectedAtHz: 'Expected at Current Hz',
@@ -4196,7 +3580,6 @@ export const translations: Record<Language, Translations> = {
       weeklyTotalDrain: '7-Day Drain',
       weeklyTooltipUsage: (value) => `Usage: ${value}`,
       weeklyTooltipDrain: (value) => `Drain: -${value}`,
-      chargeHistoryTitle: 'Charge Cycles & Last Full Charge',
       chargeCyclesLabel: 'Charge Cycles',
       chargeCyclesUnit: 'cycles',
       lastFullChargeLabel: 'Last Full Charge',
@@ -4204,16 +3587,6 @@ export const translations: Record<Language, Translations> = {
       changeLogFolderLink: 'Change log folder',
       logFolderUpdated: 'Log directory updated',
       help: {
-        virtualBms:
-          'Virtual Battery Management System that combines real mouse activity with hardware battery telemetry to estimate runtime, precision SoC, and power usage in real time.',
-        confidenceLow:
-          'Re-learning the power model after a settings or discharge pattern change. Accuracy will stabilize with normal use.',
-        confidenceCalibrating:
-          'Actively recording usage data and refining the discharge model. Transitions to Calibrated as samples accumulate.',
-        confidenceLocked:
-          'Sufficient usage data has been learned for high-confidence runtime and battery estimates.',
-        confidenceUnknown:
-          'Receiving initial telemetry from the device to begin measurement.',
         accuracy:
           'Confidence score (0–100%) of the current consumption model. Automatically improves as you use and charge the mouse.',
         remainingRuntime:
@@ -4222,16 +3595,8 @@ export const translations: Record<Language, Translations> = {
           'Estimated time until 100% full charge (or your custom target %) based on current wired charging rate.',
         precisionBattery:
           'Interpolates the mouse hardware 1% battery steps to 0.01% precision using real-time power draw and discharge curve modeling.',
-        realtimeDraw:
-          'Estimated instantaneous current draw (mA) from the active polling/sensor mode alongside the moving average.',
         todayUsage:
           'Shows cumulative active mouse usage time today and total battery percentage consumed by discharge. Resets automatically each day.',
-        mouseUsage:
-          'Automatically logged usage statistics and per-mode battery drain characteristics.',
-        activityRate:
-          'Ratio of active mouse movement over the past 7 minutes (short-term) and 1 hour (long-term), used to weight runtime forecasts.',
-        perModeLearning:
-          'Learned effective capacity, packet density, and update counts separated by polling rate and competitive mode.',
         lowBatteryNotify:
           'Sends a native Windows notification when battery drops below your configured threshold.',
         fullBatteryNotify:
@@ -4240,8 +3605,6 @@ export const translations: Record<Language, Translations> = {
     },
     buttons: {
       mouseViewSwitch: 'Mouse View',
-      mouseViewShapeHelp:
-        'A universal mouse diagram is used for button mapping across all supported models. The actual physical shape and bottom layout of your mouse may differ.',
       universalShapeHelp:
         'This app uses a universal standard 6-button mouse diagram across all supported models. Use it as a visual reference for button numbers and assignment positions.',
       topSideTab: 'Top (5 Buttons)',
@@ -4352,8 +3715,6 @@ export const translations: Record<Language, Translations> = {
       macroRepeatLabel: 'Repeat:',
       disabledNotice: 'This button is disabled and will not trigger any input when pressed.',
       help: {
-        safetyConstraint:
-          'To prevent accidental lockout, at least one of the 5 main buttons must always remain assigned to Left Click.',
         bottomDpi:
           'Selects which hardware setting is toggled when pressing the physical switch on the underside of the mouse.',
         xClick: 'Sends a burst of consecutive clicks at the specified count and interval on a single press.',
@@ -4441,11 +3802,6 @@ export const translations: Record<Language, Translations> = {
       help: {
         delayMode:
           'Recorded Delay preserves your exact typing timing; Custom Delay lets you unify, strip, or individually edit step delays.',
-        customFixed: 'Sets every delay step in this macro to the exact millisecond value you specify.',
-        customMinimum: 'Removes all delay steps to execute inputs at the fastest possible interval.',
-        customIndividual: 'Allows editing each delay step independently in the sequence list below.',
-        manualInsert:
-          'Append a single Delay, Mouse, or Keyboard step directly to the end of the sequence without recording.',
       },
     },
     settings: {
@@ -4466,9 +3822,6 @@ export const translations: Record<Language, Translations> = {
       collectionGrayOfflineTitle: 'Gray Out Offline Mice',
       collectionHideOfflineTitle: 'Hide Offline Mice',
       collectionGalleryModeTitle: 'Gallery Mode',
-      backToCollectionTitle: 'My Mouse Collection',
-      backToCollectionDesc: 'Return to your registered mice overview to switch devices or manage your collection.',
-      backToCollectionButton: 'Back to Collection',
       guidesTitle: 'Guides',
       quickGuideButton: 'Quick Guide',
       userGuideButton: 'User Guide',
@@ -4503,20 +3856,7 @@ export const translations: Record<Language, Translations> = {
       chargeTargetValueLabel: 'Target Level',
       chargeTargetSliderAria: 'Target charge level percentage',
       appUpdateNotifyTitle: 'Update Notifications',
-      appUpdateTitle: 'App Updates',
-      appUpdateVersion: (version) => `Current ${version}`,
-      appUpdateCheckButton: 'Check for Updates',
       appUpdateChecking: 'Checking...',
-      appUpdateUpToDate: 'Up to date',
-      appUpdateCheckedAt: (time) => `Checked ${time}`,
-      appUpdateAvailable: (version) => `Version ${version} available`,
-      appUpdateNewAvailable: 'New version available',
-      appUpdateReleaseNotesOpen: 'View release notes',
-      appUpdateReleaseNotesClose: 'Hide release notes',
-      appUpdateInstallButton: 'Update Now',
-      appUpdateInstalling: 'Updating...',
-      appUpdateDone: 'Update installed',
-      appUpdateError: 'Check failed',
       telemetryOptInTitle: 'Anonymous Battery Telemetry',
       deviceInfoTitle: 'Device Info',
       mouseModelTitle: 'Mouse Model',
@@ -4532,14 +3872,9 @@ export const translations: Record<Language, Translations> = {
       hardwareSpecsTitle: 'Hardware Specifications',
       simulateDongleTitle: 'Click to toggle simulated 2.4GHz receiver connection',
       maintenanceTitle: 'Maintenance',
-      disconnectMouseTitle: 'Disconnect Mouse',
-      disconnectMouseDesc: 'Disconnect the current mouse session and return to the connection screen.',
-      disconnectMouseButton: 'Disconnect',
       supportTitle: 'Support & Feedback',
       supportDesc: 'Report bugs, misdetections, or share feedback with diagnostics attached.',
       supportCopyDiagnostics: 'Copy Diagnostics',
-      supportCopyBtn: 'Copy',
-      supportCopied: 'Copied',
       supportXLabel: 'X (Twitter)',
       supportDiscordLabel: 'Discord',
       supportCopyDiscordAria: 'Copy Discord ID',
@@ -4855,17 +4190,12 @@ export const translations: Record<Language, Translations> = {
       },
     },
     webLanding: {
-      navTryDemo: 'Try in Browser',
       navDevices: 'Devices',
-      navFinder: 'MOUSE FINDER',
       langSwitchAria: 'Switch display language',
-      heroKicker: 'WINDOWS DESKTOP HUB · DIRECT USB HID',
-      heroTitle: 'MOUSE DECK',
       heroSub: 'Gaming mouse settings and battery management in one app.',
       downloadPrimary: 'Download for Windows',
       tryDemoSecondary: 'Try Demo',
       metaOs: 'Windows 10/11 (x64)',
-      metaPortable: 'No Install Required',
       screenshotAlt: 'MOUSE DECK desktop interface screenshot',
       carouselAria: 'Application screenshots',
       carouselPrevAria: 'Previous screenshot',
@@ -4883,11 +4213,6 @@ export const translations: Record<Language, Translations> = {
       carouselZoomInAria: 'Zoom in',
       carouselZoomOutAria: 'Zoom out',
       carouselZoomResetAria: 'Reset zoom to 100%',
-      screenshotFallbackTitle: 'Explore the Live Interactive UI in Your Browser',
-      screenshotFallbackSub:
-        'Test DPI stages, polling rates, button remapping, and the Virtual BMS dashboard directly in the web demo.',
-      screenshotFallbackBtn: 'Launch Live Demo',
-      featuresSectionKicker: 'FEATURES',
       featuresSectionTitle: 'Mouse settings and battery tracking, made simple',
       viewSupportedDevicesLink: 'View Supported Devices',
       features: [
@@ -4916,10 +4241,6 @@ export const translations: Record<Language, Translations> = {
           body: 'Launch straight from the downloaded executable with minimal background memory usage.\nSupports in-app auto-updates, with full source code published on GitHub.',
         },
       ],
-      smartScreenTitle: 'First Launch Note (Windows Defender SmartScreen)',
-      smartScreenBody:
-        'Because MOUSE DECK is an unsigned open-source app, Windows Defender SmartScreen may display a warning on first launch. Click "More info" and then "Run anyway" to open the app.',
-      smartScreenSteps: 'More info → Run anyway',
       smartScreenNote:
         'If Windows Defender SmartScreen appears on first launch, click "More info" → "Run anyway".',
       footerAbout: 'An independent open-source project built as a hobby with AI.',
@@ -4928,20 +4249,14 @@ export const translations: Record<Language, Translations> = {
       footerContact: 'Contact',
       footerTerms: 'Terms of Use',
       footerPrivacy: 'Privacy Policy',
-      footerX: 'X (Twitter)',
       footerDiscord: 'Community',
-      footerGithub: 'GitHub',
       copyBtn: 'Copy',
-      copiedBtn: 'Copied',
-      copyDiscordAria: 'Copy Discord ID',
     },
     announcements: {
-      sectionKicker: 'ANNOUNCEMENTS',
       sectionTitle: 'News & Updates',
       modalTitle: 'Announcements',
       bellAria: (unread) =>
         unread > 0 ? `Open announcements (${unread} unread)` : 'Open announcements',
-      unreadBadgeAria: (unread) => `${unread} unread`,
       pinnedLabel: 'Pinned',
       filterAll: 'All',
       categories: {
@@ -4963,7 +4278,6 @@ export const translations: Record<Language, Translations> = {
       subtitle: 'Browse gaming mice supported by MOUSE DECK by model, brand, or edition.',
       searchPlaceholder: 'Search by model, brand, or edition...',
       searchClearAria: 'Clear search query',
-      brandFilterLabel: 'Brand',
       brandAll: 'All',
       filterButton: 'Filters',
       filterDrawerTitle: 'Filter Devices',
@@ -4988,10 +4302,6 @@ export const translations: Record<Language, Translations> = {
       filterReleaseYearTitle: 'Release Year',
       rangeMinAria: (label) => `Minimum ${label}`,
       rangeMaxAria: (label) => `Maximum ${label}`,
-      featureFilterLabel: 'Features',
-      filter8k: '8K Capable',
-      filterDual8k: 'Dual-8K',
-      filterEmpirical: 'Verified on Hardware',
       showingCount: (shown) => (shown === 1 ? '1 model' : `${shown} models`),
       resetFilters: 'Reset filters',
       loadingText: 'Loading supported devices...',
@@ -5002,14 +4312,8 @@ export const translations: Record<Language, Translations> = {
       emptyDescription: 'Try adjusting your search or filter selections, or reset all filters.',
       emptyDatasetTitle: 'No devices published yet',
       emptyDatasetDescription: 'Please check back shortly.',
-      specBrand: 'Brand',
-      specShapeSize: 'Shape / Size',
       specPolling: 'Max Polling Rate',
       specSensor: 'Sensor',
-      variationsCount: (count) => `${count} Variations`,
-      colorsCount: (count) => (count === 1 ? '1 Color' : `${count} Colors`),
-      editionsCount: (count) => (count === 1 ? '1 Edition' : `${count} Editions`),
-      extraEditionsCount: (count) => (count === 1 ? '+1 Edition' : `+${count} Editions`),
       sortLabel: 'Sort',
       sortRecommended: 'Recommended',
       sortReleaseDesc: 'Newest first',
@@ -5033,11 +4337,9 @@ export const translations: Record<Language, Translations> = {
       errorDescription: 'Please check your connection and try again.',
       retryBtn: 'Retry',
       stepCounter: (current, total) => `STEP ${current} / ${total}`,
-      matchingCount: (count) => `${count} matching`,
       prevStep: 'Previous',
       nextStep: 'Next',
       skipStep: 'Skip',
-      neutralSkipLabel: 'No preference (Skip)',
       showResults: 'See Recommendations',
       skipToResults: 'See Results',
       changeMode: 'Change Mode',
@@ -5049,7 +4351,6 @@ export const translations: Record<Language, Translations> = {
       landing: {
         modesHeading: 'Choose a Mode',
         visualCaption: 'Overlay up to 3 mice at the same scale to compare length, width, and waist contours.',
-        visualScaleText: 'True Scale (1 grid = 10 mm)',
         openCompareDirectly: 'Open Mouse Compare Directly',
         modes: {
           quick: {
@@ -5079,7 +4380,6 @@ export const translations: Record<Language, Translations> = {
           skipBtn: 'Not sure / First mouse (Skip)',
           clearMouse: 'Change',
           noMatch: 'No matching models found',
-          selectedHint: 'We will compare your desired changes and pain points against this model',
         },
         referenceAdjust: {
           title: 'Compared to your current mouse?',
@@ -5116,14 +4416,7 @@ export const translations: Record<Language, Translations> = {
             same: 'Keep same',
             more: 'Fuller',
           },
-          sideButtons: {
-            label: 'Side Buttons',
-            fewerMisclicks: 'Fewer misclicks',
-            betterMore: 'Easier to press',
-            ok: 'No issue',
-          },
           painPointsHeading: 'Specific issues (multi-select)',
-          painPointsHint: 'Skip if none apply',
           painPoints: {
             pinky_cramp: 'Ring / pinky rub',
             slippery: 'Slippery grip',
@@ -5201,7 +4494,6 @@ export const translations: Record<Language, Translations> = {
           ergonomicLeft: 'Ergonomic (Left-handed)',
           any: 'Either (Skip)',
           leftHandedCheckbox: 'Left-handed use',
-          leftHint: 'Prioritizes symmetrical and left-handed ergonomic models',
         },
         weight: {
           title: 'Weight Preference',
@@ -5288,7 +4580,6 @@ export const translations: Record<Language, Translations> = {
       },
       results: {
         modeBestMatch: 'Best Match',
-        modeCompare: 'Compare & Overlay',
         matchScoreLabel: 'Match',
         matchScoreInsufficientHint: 'Answer more to see match %',
         topPickBadge: 'Best Match',
@@ -5306,13 +4597,9 @@ export const translations: Record<Language, Translations> = {
         totalAnalyzed: (total) => `${total} models`,
         viewSpecsBtn: 'View Full Specs',
         specsShortBtn: 'Specs',
-        addToCompareBtn: 'Compare',
-        inCompareBadge: 'Comparing',
         actionMoreCandidates: 'Find Other Candidates',
         actionEditConditions: 'Edit Conditions',
         actionRestart: 'Start Over',
-        subSectionTitle: 'You Might Also Like',
-        subSectionDesc: 'Alternative angles beyond the top picks — similar shapes from other brands, lighter options, or alternate sizes.',
         subAngleLabels: {
           alt_brand: 'Similar Shape · Other Brand',
           alt_lighter: 'Lighter Alternative',
@@ -5321,42 +4608,9 @@ export const translations: Record<Language, Translations> = {
         },
         specWeight: 'Weight',
         specDimensions: 'Dimensions',
-        specShapeSize: 'Shape / Size',
         specSensor: 'Sensor',
         specPolling: 'Max Polling',
-        specConnectivity: 'Connectivity',
-        specReleaseYear: 'Release Year',
-        specBattery: 'Battery',
-        compareTitle: 'True-Scale Silhouette Overlay',
-        compareCount: (current, max) => `${current} / ${max}`,
-        compareScaleBadge: 'True Scale',
-        compareHint: 'Overlay up to 3 mice at true physical scale to compare size and shape differences.',
-        compareSelectHint: 'Select 2–3 models below or add any mouse from the full catalog.',
-        alignLabel: 'Alignment',
-        alignCenter: 'Center',
-        alignRear: 'Rear',
-        alignFront: 'Front',
-        gridScaleLegend: '1 grid = 10 mm',
-        appearanceOriginal: 'Actual',
-        appearanceTint: 'Tint',
-        dragToReorderHint: 'Drag cards to reorder layers & baseline',
-        dragHandleAria: 'Drag to reorder',
-        baselineTag: 'Baseline',
         opacityLabel: 'Strength',
-        tintLabel: 'Tinted',
-        showLayerAria: 'Show layer',
-        hideLayerAria: 'Hide layer',
-        removeFromCompareAria: 'Remove from comparison',
-        addAnyModelBtn: 'Add Any Model',
-        addAnyModelPlaceholder: (total) =>
-          total > 0 ? `Search brand or model (${total} models)...` : 'Search brand or model...',
-        addAnyModelEmpty: 'No matching models found',
-        compareMaxReached: 'Up to 3 mice can be overlaid at once (remove one to add another)',
-        diffLength: 'Length',
-        diffWidth: 'Width',
-        diffHeight: 'Height',
-        diffWeight: 'Weight',
-        diffBaseLabel: 'Baseline Model',
         quickSummaryLabel: 'Current Criteria',
         redoSpecificQuestion: 'Edit a specific question',
         noConditionsSelected: 'No criteria set yet',
@@ -5379,26 +4633,6 @@ export const translations: Record<Language, Translations> = {
           polling: 'Polling Rate',
           clickFeel: 'Click Feel',
           releaseFreshness: 'Release Freshness',
-        },
-        filters: {
-          brandLabel: 'Brand',
-          brandAll: 'All',
-          eraLabel: 'Release Era',
-          eraAll: 'All',
-          eraRecent: '2025–2026 New',
-          eraClassic: 'Classics (≤2024)',
-          shellLabel: 'Shell',
-          shellAll: 'All',
-          shellSolid: 'Solid',
-          shellPerforated: 'Perforated',
-          shellMagnesium: 'Magnesium / Carbon',
-          switchLabel: 'Switch',
-          switchAll: 'All',
-          switchOptical: 'Optical',
-          switchMechanical: 'Mechanical',
-          clearFilters: 'Reset Filters',
-          filteredEmptyTitle: 'No candidates match the selected filters',
-          filteredEmptyAction: 'Clear filters to show all matches',
         },
       },
     },
@@ -5578,9 +4812,6 @@ export const translations: Record<Language, Translations> = {
       navAria: 'On-page navigation',
       section1Nav: 'Email Form',
       section2Nav: 'Direct Channels',
-      formHeading: 'Email Inquiry Form',
-      formLead:
-        'We will review your message and reply to the email address you provided if needed.',
       fieldNameLabel: 'Name / Handle',
       fieldNameOptional: 'Optional',
       fieldNamePlaceholder: 'e.g. Alex / @handle',
@@ -5609,8 +4840,6 @@ export const translations: Record<Language, Translations> = {
         'Paste diagnostics copied from Settings → Support & Feedback in the desktop app.',
       fieldDiagnosticsWebHint:
         'Helpful for troubleshooting bugs or checking hardware support (optional, up to 4,000 characters).',
-      fieldDiagnosticsAppPlaceholder:
-        'Click "Add Diagnostics" to automatically attach your current app and device info.',
       fieldDiagnosticsAppIdleHint:
         'Click to attach current app & device diagnostics. Click again to remove.',
       fieldDiagnosticsAppHint: 'Auto-populated from the app (read-only).',
@@ -5621,7 +4850,6 @@ export const translations: Record<Language, Translations> = {
       successTitle: 'Message Sent',
       successBody:
         'Your inquiry has been sent. We will review it and reply to the email address you provided if needed.',
-      sendAnotherBtn: 'Send Another Message',
       errorTitle: 'Unable to Send',
       errorDirectEmailNote: 'If the issue persists, you can email us directly at:',
       errors: {
@@ -5649,15 +4877,9 @@ export const translations: Record<Language, Translations> = {
       directDiscordLabel: 'Discord',
       directEmailLabel: 'Email',
       copyEmailAria: 'Copy email address',
-      discordCommunityTitle: 'Official Discord Community',
-      discordCommunityDesc:
-        'Questions, mouse requests, bug reports, and collection image sharing are all welcome on our Discord.',
-      discordCommunityBtn: 'Join our Discord',
     },
     hardwareSpecs: {
       modalKicker: 'HARDWARE SPECS',
-      tierEmpirical: 'Hardware Verified',
-      tierSpecBaseline: 'Official Driver Baseline',
       empty: 'No detailed hardware specifications available.',
       variationsColorTitle: 'Color',
       variationsEditionTitle: 'Edition',
@@ -5688,7 +4910,6 @@ export const translations: Record<Language, Translations> = {
       officialHoursValue: (hours) => `${hours} h @ 1000Hz`,
       buttonCountValue: (count) => `${count}`,
       copyLink: 'Copy link',
-      linkCopied: 'Link copied',
     },
     webDemoLock: {
       badgeLabel: 'Windows',

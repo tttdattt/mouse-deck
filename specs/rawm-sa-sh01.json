@@ -36,9 +36,9 @@
   "weightGrams": 60,
   "weightLabel": "60g",
   "dimensionsMm": {
-    "length": 118.0,
-    "width": 61.0,
-    "height": 38.0
+    "length": 118,
+    "width": 61,
+    "height": 38
   },
   "shape": "Symmetrical",
   "sizeClass": "Small",
@@ -62,17 +62,17 @@
   "releaseYear": 2024,
   "batteryCapacityMah": 600,
   "bmsCalibrationTier": "spec_baseline",
-  "officialMaxHours1000Hz": 160.0,
-  "communityMaxHours1000Hz": 160.0,
-  "maxHoursAt100Pct": 160.0,
+  "officialMaxHours1000Hz": 160,
+  "communityMaxHours1000Hz": 160,
+  "maxHoursAt100Pct": 160,
   "hoursByHz": {
-    "125": 184.0,
-    "250": 176.0,
-    "500": 168.0,
-    "1000": 160.0,
-    "2000": 92.0,
-    "4000": 50.0,
-    "8000": 40.0
+    "125": 184,
+    "250": 176,
+    "500": 168,
+    "1000": 160,
+    "2000": 92,
+    "4000": 50,
+    "8000": 40
   },
   "typicalFullChargeMinutes": null,
   "maxPollingHzWireless": 8000,
@@ -137,5 +137,6 @@
   "supportsSoh": false,
   "hasChargingDock": false,
   "calibrationSource": "SpecBaseline (RAWM Official rawmtech.com / rawmshop.com)",
-  "notes": "RAWM SA-SH01 (0x1915, protocol=rawm_hub2)."
+  "notes": "RAWM SA-SH01 (0x1915, protocol=rawm_hub2).",
+  "usbProductNameHints": []
 }

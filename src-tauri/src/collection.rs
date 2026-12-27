@@ -240,6 +240,7 @@ pub fn is_dedicated_enumerator_usb_device(vid: u16, pid: u16) -> bool {
         || vid == crate::protocols::royuan_protocol::ROYUAN_VID
         || vid == crate::protocols::scyrox_protocol::SCYROX_GEN2_VID
         || vid == crate::x11_protocol::X11_VENDOR_ID
+        || crate::mouse_specs::is_spec_dedicated_wireless_usb_device(vid, pid)
 }
 
 /// Spec-driven generic USB HID detector for all non-Aurora / non-CompX / non-X11 brands
@@ -646,6 +647,10 @@ pub fn enumerate_all_connected_devices() -> Vec<ConnectedDevicePresence> {
                     continue;
                 }
                 if let Some(&override_kind) = overrides.get(&(vid, pid)) {
+                    if !crate::mouse_specs::is_wireless_receiver_pid_for_kind(override_kind, vid, pid)
+                    {
+                        continue;
+                    }
                     if let Some(existing) = list.iter_mut().find(|d| d.device_kind == override_kind) {
                         existing.dongle_connected = true;
                     } else {

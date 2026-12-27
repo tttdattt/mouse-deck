@@ -138,7 +138,7 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.15.1';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.15.2';
 
 export interface AppUpdateInfo {
   available: boolean;
@@ -336,18 +336,10 @@ export const DEFAULT_ATTACK_SHARK_X11_SPEC: MouseSpec = {
 export function resolveDeviceKind(
   telemetry?: Pick<MouseTelemetry, 'deviceKind' | 'deviceName'> | null
 ): DeviceKind {
-  if (!telemetry) return 'lamzu-maya';
-  if (telemetry.deviceKind && telemetry.deviceKind.trim().length > 0) {
-    return telemetry.deviceKind;
+  if (telemetry?.deviceKind && telemetry.deviceKind.trim().length > 0) {
+    return telemetry.deviceKind.trim();
   }
-  const name = telemetry.deviceName || '';
-  if (/wlmouse|beast\s*x/i.test(name)) {
-    return 'wlmouse-beast-x-v2';
-  }
-  if (/attack\s*shark|\bx11\b/i.test(name)) {
-    return 'attack-shark-x11';
-  }
-  return 'lamzu-maya';
+  return '';
 }
 
 export function resolveDeviceSpec(
@@ -1965,73 +1957,6 @@ export const mouseApi = {
 export async function getHidDiagnosticSnapshot(): Promise<HidDiagnosticSnapshot | null> {
   return mouseApi.getHidDiagnosticSnapshot();
 }
-
-const DEMO_COLOR_PRESETS: Record<string, ColorPresetItem[]> = {
-  'wlmouse-beast-x-v2': [
-    {
-      id: 'black',
-      label: 'Black',
-      colorHex: '#1F1F23',
-      imageUrl: '/assets/mice/wlmouse-beast-x-v2-black.webp',
-    },
-    {
-      id: 'silver',
-      label: 'Silver',
-      colorHex: '#C8CCD2',
-      imageUrl: '/assets/mice/wlmouse-beast-x-v2-silver.webp',
-    },
-    {
-      id: 'red',
-      label: 'Metallic Red',
-      colorHex: '#C82333',
-      imageUrl: '/assets/mice/wlmouse-beast-x-v2-red.webp',
-    },
-    {
-      id: 'ice-blue',
-      label: 'Ice Blue',
-      colorHex: '#6DB3E8',
-      imageUrl: '/assets/mice/wlmouse-beast-x-v2-ice-blue.webp',
-    },
-    {
-      id: 'pink',
-      label: 'Sakura Pink',
-      colorHex: '#E89AB5',
-      imageUrl: '/assets/mice/wlmouse-beast-x-v2-pink.webp',
-    },
-    {
-      id: 'fabulous',
-      label: 'Fabulous Edition',
-      colorHex: '#F97316',
-      imageUrl: '/assets/mice/wlmouse-beast-x-v2-fabulous.webp',
-    },
-  ],
-  'lamzu-maya': [
-    {
-      id: 'charcoal-black',
-      label: 'Charcoal Black',
-      colorHex: '#232327',
-      imageUrl: '/assets/mice/lamzu-maya-charcoal-black.webp',
-    },
-    {
-      id: 'cloud-grey',
-      label: 'Cloud Grey',
-      colorHex: '#B8BDC4',
-      imageUrl: '/assets/mice/lamzu-maya-cloud-grey.webp',
-    },
-    {
-      id: 'imperceptible-red',
-      label: 'Imperceptible Red',
-      colorHex: '#D9383A',
-      imageUrl: '/assets/mice/lamzu-maya-red.webp',
-    },
-    {
-      id: 'doodle',
-      label: 'Doodle Edition',
-      colorHex: '#E8E6DF',
-      imageUrl: '/assets/mice/lamzu-maya-doodle.webp',
-    },
-  ],
-};
 
 const DEMO_DEVICE_CATALOG: SupportedDeviceCatalogItem[] = [
   {

@@ -4,7 +4,7 @@
   "brand": "G-Wolves",
   "displayName": "Hati-S HTS ACE Wired Gaming Mouse",
   "shortDisplayName": "Hati-S HTS ACE",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/g-wolves-hati-s-hts-ace-wired-hts-small-stardust-black.webp",
   "vendorId": "0x258A",

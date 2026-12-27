@@ -1,6 +1,6 @@
 export type ReleaseNoteLang = 'ja' | 'en';
 
-export const LAST_SEEN_VERSION_STORAGE_KEY = 'mouse-deck-last-seen-version';
+export const LAST_SEEN_VERSION_STORAGE_KEY = 'mouse_deck_last_seen_version';
 
 interface ParsedSection {
   heading: string;

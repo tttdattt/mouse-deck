@@ -4,7 +4,7 @@
   "brand": "G-Wolves",
   "displayName": "Hati HTM Classic Wired Gaming Mouse",
   "shortDisplayName": "Hati HTM Classic",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/g-wolves-hati-htm-classic-wired-classic.webp",
   "vendorId": "0x258A",

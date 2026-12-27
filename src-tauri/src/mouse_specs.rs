@@ -1,4 +1,4 @@
-//! Per-mouse hardware & battery specification registry (`MouseSpec` v3).
+//! Per-mouse hardware & battery specification registry (`MouseSpec` v4).
 //!
 //! Each supported mouse has a standalone spec JSON in the GitHub repository (`specs/<device_kind>.json`).
 //! At runtime, MOUSE DECK fetches ONLY the spec for the currently connected mouse in the background,
@@ -204,6 +204,8 @@ pub struct MouseSpec {
     pub has_charging_dock: bool,
     #[serde(default)]
     pub wireless_only: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shared_wireless_receiver: Option<bool>,
     #[serde(default)]
     pub hot_swap_battery: bool,
     #[serde(default, deserialize_with = "null_to_default")]
@@ -2057,6 +2059,178 @@ fn builtin_spec_cache() -> &'static HashMap<String, MouseSpec> {
     })
 }
 
+#[derive(Debug, Clone, Copy)]
+struct WirelessOwner {
+    device_kind: &'static str,
+    protocol: &'static str,
+}
+
+struct WirelessReceiverIndex {
+    wireless_owners: HashMap<(u16, u16), Vec<WirelessOwner>>,
+    shared_wireless_pairs: std::collections::HashSet<(u16, u16)>,
+    dedicated_wireless_pairs: std::collections::HashSet<(u16, u16)>,
+    pulsar_only_compx_pairs: std::collections::HashSet<(u16, u16)>,
+    all_usb_vids: std::collections::HashSet<u16>,
+}
+
+fn wireless_receiver_index() -> &'static WirelessReceiverIndex {
+    static INDEX: OnceLock<WirelessReceiverIndex> = OnceLock::new();
+    INDEX.get_or_init(|| {
+        let mut wireless_owners: HashMap<(u16, u16), Vec<WirelessOwner>> = HashMap::new();
+        let mut shared_wireless_pairs: std::collections::HashSet<(u16, u16)> =
+            std::collections::HashSet::new();
+        let mut dedicated_wireless_pairs: std::collections::HashSet<(u16, u16)> =
+            std::collections::HashSet::new();
+        let mut all_usb_vids: std::collections::HashSet<u16> = std::collections::HashSet::new();
+        let mut explicitly_shared: std::collections::HashSet<(u16, u16)> =
+            std::collections::HashSet::new();
+
+        for &kind in ALL_SUPPORTED_DEVICE_KINDS {
+            let spec = builtin_spec(kind);
+            let Some(vid) = spec.vendor_id_u16() else {
+                continue;
+            };
+            all_usb_vids.insert(vid);
+            let protocol_str: &'static str = match spec.protocol.as_str() {
+                "aurora" => "aurora",
+                "compx" => "compx",
+                "compx_bk" => "compx_bk",
+                "x11" => "x11",
+                "logitech" => "logitech",
+                "razer" => "razer",
+                "steelseries" => "steelseries",
+                "pulsar" => "pulsar",
+                "finalmouse" => "finalmouse",
+                "egg" => "egg",
+                "hitscan" => "hitscan",
+                "ninjutso" => "ninjutso",
+                "waizowl" => "waizowl",
+                "gravastar" => "gravastar",
+                "wallhack" => "wallhack",
+                "ajazz" => "ajazz",
+                "royuan" => "royuan",
+                "scyrox" => "scyrox",
+                "vgn" => "vgn",
+                "pwnage" => "pwnage",
+                "mchose" => "mchose",
+                "asus_rog" => "asus_rog",
+                "darmoshark" => "darmoshark",
+                "gwolves" => "gwolves",
+                "keychron" => "keychron",
+                "rawm_hub2" => "rawm_hub2",
+                "driverless" => "driverless",
+                _ => "other",
+            };
+            let is_vxe = spec.brand_name().eq_ignore_ascii_case("VXE");
+            for wpid in spec.wireless_pids_u16() {
+                let pair = (vid, wpid);
+                wireless_owners.entry(pair).or_default().push(WirelessOwner {
+                    device_kind: kind,
+                    protocol: protocol_str,
+                });
+                if spec.shared_wireless_receiver == Some(true) {
+                    explicitly_shared.insert(pair);
+                }
+                if protocol_str != "driverless" {
+                    dedicated_wireless_pairs.insert(pair);
+                }
+                // Cross-VID revision: VXE models (0x3554) also share ATK NearLink receivers (0x373B:0x10xx..0x13xx)
+                if vid == crate::compx_protocol::COMPX_VID
+                    && is_vxe
+                    && (0x1000..=0x13FF).contains(&wpid)
+                {
+                    let atk_pair = (crate::compx_protocol::ATK_VID, wpid);
+                    wireless_owners.entry(atk_pair).or_default().push(WirelessOwner {
+                        device_kind: kind,
+                        protocol: protocol_str,
+                    });
+                    if protocol_str != "driverless" {
+                        dedicated_wireless_pairs.insert(atk_pair);
+                    }
+                }
+            }
+        }
+
+        // Known multi-VID protocol USB vendor IDs (covers cross-VID revisions such as ATK/VXE/BK/VGN)
+        for known_vid in [
+            0x3554u16, 0x373B, 0x391D, 0x25A7, 0x1D57, 0x37B0, 0x373E, 0x33E4, 0x3662, 0x046D,
+            0x1532, 0x1038, 0x0B05, 0x3710, 0x361D, 0x3770, 0x3434,
+        ] {
+            all_usb_vids.insert(known_vid);
+        }
+
+        let mut pulsar_only_compx_pairs = std::collections::HashSet::new();
+        for (&pair, owners) in &wireless_owners {
+            let distinct_kinds: std::collections::HashSet<&'static str> =
+                owners.iter().map(|o| o.device_kind).collect();
+            let distinct_protocols: std::collections::HashSet<&'static str> =
+                owners.iter().map(|o| o.protocol).collect();
+            if distinct_kinds.len() >= 2
+                || distinct_protocols.len() >= 2
+                || explicitly_shared.contains(&pair)
+            {
+                shared_wireless_pairs.insert(pair);
+            }
+            if pair.0 == crate::compx_protocol::COMPX_VID
+                && !owners.is_empty()
+                && owners.iter().all(|o| o.protocol == "pulsar")
+            {
+                pulsar_only_compx_pairs.insert(pair);
+            }
+        }
+        // Explicitly guard Pulsar Nordic 0x3554:0xF507/08/09 from CompX double-enumeration
+        for p in [0xF507u16, 0xF508, 0xF509] {
+            pulsar_only_compx_pairs.insert((crate::compx_protocol::COMPX_VID, p));
+            shared_wireless_pairs.insert((crate::compx_protocol::COMPX_VID, p));
+            dedicated_wireless_pairs.insert((crate::compx_protocol::COMPX_VID, p));
+        }
+
+        WirelessReceiverIndex {
+            wireless_owners,
+            shared_wireless_pairs,
+            dedicated_wireless_pairs,
+            pulsar_only_compx_pairs,
+            all_usb_vids,
+        }
+    })
+}
+
+/// Returns `true` when `specs/*.json` declares `(vid, pid)` as a shared wireless receiver
+/// (2+ models, cross-protocol sharing, or explicit `sharedWirelessReceiver: true`).
+pub fn is_spec_shared_wireless_receiver(vid: u16, pid: u16) -> bool {
+    wireless_receiver_index().shared_wireless_pairs.contains(&(vid, pid))
+}
+
+/// Returns `true` when `(vid, pid)` is a wireless receiver belonging to any non-driverless
+/// dedicated protocol across all registered brands (automatically covers 32nd+ brands).
+pub fn is_spec_dedicated_wireless_usb_device(vid: u16, pid: u16) -> bool {
+    wireless_receiver_index().dedicated_wireless_pairs.contains(&(vid, pid))
+}
+
+/// Returns `true` for Pulsar Nordic `0x3554` PIDs (`0xF507`/`0xF508`/`0xF509` or any `0x3554`
+/// PID owned exclusively by `protocol == "pulsar"`) so CompX does not double-enumerate them.
+pub fn is_pulsar_only_compx_vid_pid(vid: u16, pid: u16) -> bool {
+    wireless_receiver_index().pulsar_only_compx_pairs.contains(&(vid, pid))
+}
+
+/// Returns all USB vendor IDs across every registered `MouseSpec` (used by BMS Raw Input).
+pub fn all_registered_usb_vendor_ids() -> &'static std::collections::HashSet<u16> {
+    &wireless_receiver_index().all_usb_vids
+}
+
+/// Returns `true` if `(vid, pid)` is a known wireless receiver PID for `device_kind`.
+pub fn is_wireless_receiver_pid_for_kind(device_kind: &str, vid: u16, pid: u16) -> bool {
+    let spec = get_spec_for_device(device_kind);
+    if spec.wired_pids_u16().contains(&pid) {
+        return false;
+    }
+    if spec.vendor_id_u16() == Some(vid) && spec.wireless_pids_u16().contains(&pid) {
+        return true;
+    }
+    is_spec_shared_wireless_receiver(vid, pid)
+        || crate::compx_protocol::is_cid_mid_required_wireless_receiver(vid, pid)
+}
+
 pub fn builtin_spec(device_kind: &str) -> MouseSpec {
     if let Some(spec) = builtin_spec_cache().get(device_kind) {
         return spec.clone();
@@ -2371,7 +2545,11 @@ pub fn find_spec_for_usb_device(
     }
     if matches.len() == 1 {
         let (kind, is_wired, ref spec) = matches[0];
-        if !is_wired && crate::compx_protocol::is_cid_mid_required_wireless_receiver(vid, pid) {
+        if !is_wired
+            && (is_spec_shared_wireless_receiver(vid, pid)
+                || spec.shared_wireless_receiver == Some(true)
+                || crate::compx_protocol::is_cid_mid_required_wireless_receiver(vid, pid))
+        {
             let pnorm = product_name.unwrap_or("").trim().to_ascii_lowercase();
             let disp = spec.display_name.to_ascii_lowercase();
             let explicit_match = !pnorm.is_empty()
@@ -2472,7 +2650,8 @@ pub fn list_candidates_for_usb_device(vid: u16, pid: u16) -> Vec<MouseSpec> {
         }
     }
     if out.len() < 2 {
-        let is_shared_rx = crate::compx_protocol::is_cid_mid_required_wireless_receiver(vid, pid)
+        let is_shared_rx = is_spec_shared_wireless_receiver(vid, pid)
+            || crate::compx_protocol::is_cid_mid_required_wireless_receiver(vid, pid)
             || crate::logitech_protocol::is_logitech_shared_receiver(vid, pid)
             || (vid == crate::protocols::asus_rog_protocol::ASUS_ROG_VID
                 && matches!(
@@ -2493,12 +2672,20 @@ pub fn list_candidates_for_usb_device(vid: u16, pid: u16) -> Vec<MouseSpec> {
             || crate::protocols::pulsar_protocol::is_pulsar_shared_r8_dongle(vid, pid);
         if is_shared_rx {
             let is_atk_vxe_shared = vid == crate::compx_protocol::ATK_VID;
+            let owner_protos: std::collections::HashSet<&'static str> = wireless_receiver_index()
+                .wireless_owners
+                .get(&(vid, pid))
+                .map(|owners| owners.iter().map(|o| o.protocol).collect())
+                .unwrap_or_default();
             for &kind in ALL_SUPPORTED_DEVICE_KINDS {
                 let spec = get_spec_for_device(kind);
                 let brand_match = spec.vendor_id_u16() == Some(vid)
                     || (is_atk_vxe_shared
                         && spec.brand_name().eq_ignore_ascii_case("VXE")
-                        && !spec.is_wired_only());
+                        && !spec.is_wired_only())
+                    || (!owner_protos.is_empty()
+                        && owner_protos.contains(spec.protocol.as_str())
+                        && spec.vendor_id_u16() == Some(vid));
                 if brand_match && !spec.is_wired_only() && seen.insert(spec.device_kind.clone()) {
                     out.push(spec);
                 }
@@ -3838,5 +4025,22 @@ mod tests {
             find_spec_for_usb_device(0x3770, 0x0300, Some("HITSCAN Hyperlight X")),
             Some(("hitscan-hyperlight-x", false))
         );
+    }
+
+    #[test]
+    fn wireless_receiver_index_isolates_pulsar_nordic_and_covers_all_vids() {
+        assert!(is_pulsar_only_compx_vid_pid(0x3554, 0xF507));
+        assert!(is_pulsar_only_compx_vid_pid(0x3554, 0xF508));
+        assert!(is_pulsar_only_compx_vid_pid(0x3554, 0xF509));
+        assert!(!is_pulsar_only_compx_vid_pid(0x3554, 0xF510));
+        assert!(!crate::compx_protocol::is_compx_managed_usb_device(0x3554, 0xF507));
+        assert!(is_spec_shared_wireless_receiver(0x373B, 0x10C9));
+        assert!(is_spec_dedicated_wireless_usb_device(0x3554, 0xF507));
+        let vids = all_registered_usb_vendor_ids();
+        assert!(vids.contains(&0x046D)); // Logitech
+        assert!(vids.contains(&0x1532)); // Razer
+        assert!(vids.contains(&0x1038)); // SteelSeries
+        assert!(vids.contains(&0x3710)); // Pulsar
+        assert!(vids.contains(&0x373B)); // ATK
     }
 }

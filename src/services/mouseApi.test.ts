@@ -144,7 +144,7 @@ test('non-Tauri browser fallback supports fetchHubState, fetchTelemetry, and lis
   const unlisten = await listenTauriEvent('telemetry-updated', () => {});
   assert.equal(typeof unlisten, 'function');
   unlisten();
-  assert.equal(APP_VERSION, 'v1.15.1');
+  assert.equal(APP_VERSION, 'v1.15.2');
   await mouseApi.setOverlayBatteryHover(true);
   await mouseApi.setOverlayBatteryHover(false);
 });
@@ -384,9 +384,9 @@ test('Overlay autoArrange overlap prevention, tight bounds, deviceKind resolutio
     height: 18,
   });
 
-  // Device kind detection
-  assert.equal(resolveDeviceKind({ deviceName: 'LAMZU MAYA 8K RECEIVER' }), 'lamzu-maya');
-  assert.equal(resolveDeviceKind({ deviceName: 'ATTACK SHARK X11' }), 'attack-shark-x11');
+  // Device kind detection (never guesses from deviceName when deviceKind is missing)
+  assert.equal(resolveDeviceKind({ deviceName: 'LAMZU MAYA 8K RECEIVER' }), '');
+  assert.equal(resolveDeviceKind({ deviceName: 'ATTACK SHARK X11' }), '');
   assert.equal(
     resolveDeviceKind({ deviceKind: 'attack-shark-x11', deviceName: 'Custom' }),
     'attack-shark-x11'

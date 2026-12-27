@@ -5,7 +5,7 @@
   "displayName": "WALLHACK M-001",
   "shortDisplayName": "M-001",
   "wirelessReceiverLabel": "8K RECEIVER DOCK",
-  "wiredLabel": "",
+  "wiredLabel": null,
   "imageUrl": "/mouse-images/wallhack-m-001-slate.webp",
   "vendorId": "0x3879",
   "sensor": "PixArt PAW3950",
@@ -18,9 +18,9 @@
   "weightGrams": 53,
   "weightLabel": "53g",
   "dimensionsMm": {
-    "length": 120.0,
-    "width": 64.0,
-    "height": 39.0
+    "length": 120,
+    "width": 64,
+    "height": 39
   },
   "shape": "Symmetrical",
   "sizeClass": "Medium",

@@ -4,7 +4,7 @@
   "brand": "ASUS ROG",
   "displayName": "ROG Gladius II Core",
   "shortDisplayName": "Gladius II Core",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/asus-rog-gladius-ii-core-black.webp",
   "vendorId": "0x0B05",
@@ -18,9 +18,9 @@
   "weightGrams": 92,
   "weightLabel": "92g",
   "dimensionsMm": {
-    "length": 126.0,
-    "width": 67.0,
-    "height": 45.0
+    "length": 126,
+    "width": 67,
+    "height": 45
   },
   "shape": "Ergonomic",
   "sizeClass": "Large",

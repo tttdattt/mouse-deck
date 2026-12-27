@@ -1384,5 +1384,3 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
     </AnimatePresence>
   );
 };
-
-export const HardwareSpecsModal = DeviceSpecsModal;

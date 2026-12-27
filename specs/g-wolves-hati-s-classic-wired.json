@@ -4,7 +4,7 @@
   "brand": "G-Wolves",
   "displayName": "Hati-S HT-S Classic Wired Gaming Mouse",
   "shortDisplayName": "Hati-S Classic Wired",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/g-wolves-hati-s-classic-wired-hts-small-stardust-black.webp",
   "vendorId": "0x258A",

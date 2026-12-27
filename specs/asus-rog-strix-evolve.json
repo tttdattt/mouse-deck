@@ -4,7 +4,7 @@
   "brand": "ASUS ROG",
   "displayName": "ROG Strix Evolve",
   "shortDisplayName": "Strix Evolve",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/asus-rog-strix-evolve-black.webp",
   "vendorId": "0x0B05",
@@ -18,9 +18,9 @@
   "weightGrams": 100,
   "weightLabel": "100g",
   "dimensionsMm": {
-    "length": 125.0,
-    "width": 65.0,
-    "height": 41.0
+    "length": 125,
+    "width": 65,
+    "height": 41
   },
   "shape": "Ambidextrous",
   "sizeClass": "Medium",

@@ -97,12 +97,17 @@ const steps = [
 
 for (const step of steps) {
   console.log(`\n=== ${step.name} ===`);
-  const res = spawnSync(step.cmd, step.args, {
-    cwd: step.cwd,
-    env: step.env || process.env,
-    stdio: 'inherit',
-    shell: isWin && (step.cmd.endsWith('.cmd') || step.cmd === 'cargo'),
-  });
+  const useCmdExe = isWin && step.cmd.endsWith('.cmd');
+  const res = spawnSync(
+    useCmdExe ? 'cmd.exe' : step.cmd,
+    useCmdExe ? ['/d', '/s', '/c', step.cmd, ...step.args] : step.args,
+    {
+      cwd: step.cwd,
+      env: step.env || process.env,
+      stdio: 'inherit',
+      shell: false,
+    }
+  );
   if (res.status !== 0) {
     console.error(`\n❌ verify:release BLOCKED at: ${step.name}`);
     process.exit(res.status || 1);

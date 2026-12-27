@@ -70,24 +70,29 @@ for (const file of files) {
     continue;
   }
 
-  execFileSync(
-    process.platform === 'win32' ? 'npx.cmd' : 'npx',
-    [
-      'wrangler',
-      'r2',
-      'object',
-      'put',
-      `${bucket}/${key}`,
-      '--remote',
-      '--file',
-      abs,
-      '--content-type',
-      contentType,
-      '--cache-control',
-      cacheControl,
-    ],
-    { cwd: repoRoot, stdio: 'inherit', shell: process.platform === 'win32' }
-  );
+  const r2Args = [
+    'wrangler',
+    'r2',
+    'object',
+    'put',
+    `${bucket}/${key}`,
+    '--remote',
+    '--file',
+    abs,
+    '--content-type',
+    contentType,
+    '--cache-control',
+    cacheControl,
+  ];
+  if (process.platform === 'win32') {
+    execFileSync('cmd.exe', ['/d', '/s', '/c', 'npx.cmd', ...r2Args], {
+      cwd: repoRoot,
+      stdio: 'inherit',
+      shell: false,
+    });
+  } else {
+    execFileSync('npx', r2Args, { cwd: repoRoot, stdio: 'inherit', shell: false });
+  }
   nextManifest[key] = sha256;
   uploaded++;
 }

@@ -61,7 +61,7 @@ const GITHUB_RELEASES_FALLBACK = 'https://github.com/tttdattt/mouse-deck/release
 const GITHUB_DEVICES_RAW_FALLBACK =
   'https://raw.githubusercontent.com/tttdattt/mouse-deck/main/public/devices-fallback.json';
 const CACHE_KEY_URL = 'https://mouse-deck.internal/cache/latest-release-v1';
-const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v15';
+const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v16';
 const CACHE_TTL_SECONDS = 300;
 const DEVICES_CACHE_TTL_SECONDS = 600;
 const DEVICES_CLIENT_CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600';
@@ -121,19 +121,6 @@ interface SupportedDeviceItem {
 interface SupportedDevicesResponse {
   devices: SupportedDeviceItem[];
   updatedAt: string;
-}
-
-function inferBrand(id: string, displayName: string, explicitBrand?: unknown): string {
-  if (typeof explicitBrand === 'string' && explicitBrand.trim().length > 0) {
-    return explicitBrand.trim();
-  }
-  const lowId = id.toLowerCase();
-  const upName = displayName.trim().toUpperCase();
-  if (lowId.startsWith('lamzu-') || upName.startsWith('LAMZU ')) return 'LAMZU';
-  if (lowId.startsWith('wlmouse-') || upName.startsWith('WLMOUSE ')) return 'WLMOUSE';
-  if (lowId.startsWith('attack-shark-') || upName.startsWith('ATTACK SHARK ')) return 'Attack Shark';
-  const firstToken = displayName.trim().split(/\s+/)[0];
-  return firstToken || 'Other';
 }
 
 interface DevicesBrandSummary {

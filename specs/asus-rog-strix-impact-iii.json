@@ -4,7 +4,7 @@
   "brand": "ASUS ROG",
   "displayName": "ROG Strix Impact III",
   "shortDisplayName": "Strix Impact III",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/asus-rog-strix-impact-iii-black.webp",
   "vendorId": "0x0B05",
@@ -18,9 +18,9 @@
   "weightGrams": 59,
   "weightLabel": "59g",
   "dimensionsMm": {
-    "length": 126.0,
-    "width": 62.0,
-    "height": 39.0
+    "length": 126,
+    "width": 62,
+    "height": 39
   },
   "shape": "Symmetrical",
   "sizeClass": "Medium",

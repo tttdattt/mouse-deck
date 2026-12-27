@@ -4,7 +4,7 @@
   "brand": "ASUS ROG",
   "displayName": "ROG Gladius III Core",
   "shortDisplayName": "Gladius III Core",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/asus-rog-gladius-iii-core-black.webp",
   "vendorId": "0x0B05",
@@ -18,9 +18,9 @@
   "weightGrams": 72,
   "weightLabel": "72g",
   "dimensionsMm": {
-    "length": 123.0,
-    "width": 68.0,
-    "height": 44.0
+    "length": 123,
+    "width": 68,
+    "height": 44
   },
   "shape": "Ergonomic",
   "sizeClass": "Large",

@@ -4,7 +4,7 @@
   "brand": "ASUS ROG",
   "displayName": "ROG Keris",
   "shortDisplayName": "Keris",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/asus-rog-keris-black.webp",
   "vendorId": "0x0B05",
@@ -18,9 +18,9 @@
   "weightGrams": 62,
   "weightLabel": "62g",
   "dimensionsMm": {
-    "length": 118.0,
-    "width": 62.0,
-    "height": 39.0
+    "length": 118,
+    "width": 62,
+    "height": 39
   },
   "shape": "Ergonomic",
   "sizeClass": "Small",

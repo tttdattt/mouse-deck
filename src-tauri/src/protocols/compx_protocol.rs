@@ -87,6 +87,9 @@ pub fn is_compx_or_bk_device_kind(kind: &str) -> bool {
 /// Returns `true` if `(vid, pid)` is exclusively owned and enumerated by `CompxHidClient`.
 /// Prevents the generic `collection.rs` USB loop from bypassing CID/MID disambiguation.
 pub fn is_compx_managed_usb_device(vid: u16, pid: u16) -> bool {
+    if crate::mouse_specs::is_pulsar_only_compx_vid_pid(vid, pid) {
+        return false;
+    }
     matches!(vid, COMPX_VID | ATK_VID | VGN_VID)
         || (vid == BK_VID && matches!(pid, BK_WIRED_PID | BK_DONGLE_PID))
         || (vid == PWNAGE_VID && matches!(pid, PWNAGE_SYMM3_WIRED_PID | PWNAGE_SYMM3_WIRELESS_PID))
@@ -96,6 +99,9 @@ pub fn is_compx_managed_usb_device(vid: u16, pid: u16) -> bool {
 /// Returns `true` if `(vid, pid)` is a wireless CompX/ATK/VGN/BK/G-Wolves receiver whose paired
 /// model MUST be identified by live hardware CID/MID query (never guessed from PID alone).
 pub fn is_cid_mid_required_wireless_receiver(vid: u16, pid: u16) -> bool {
+    if crate::mouse_specs::is_pulsar_only_compx_vid_pid(vid, pid) {
+        return false;
+    }
     if vid == 0x33E4 && matches!(pid, 0x3854 | 0x3850) {
         return true;
     }
@@ -365,8 +371,16 @@ pub fn try_resolve_compx_device_kind(
             return Some(kind);
         }
     }
-    // NEVER guess a shared wireless receiver from USB PID or generic product name when CID/MID is unavailable.
-    if cid_mid.is_none() && is_cid_mid_required_wireless_receiver(vid, pid) {
+    // NEVER guess a shared wireless receiver from USB PID or generic product name when CID/MID
+    // is unavailable OR returns an unrecognized (cid, mid) pair.
+    // Exception: Pulsar Areson P1 (0x25A7:0xFA7C, CID=0x06) carries an explicit non-dongle product name.
+    let is_pulsar_bk_explicit = vid == BK_VID
+        && matches!(cid_mid, Some((PULSAR_COMPX_CID, _)))
+        && product_name.is_some_and(|s| !s.trim().is_empty());
+    if !is_pulsar_bk_explicit
+        && (is_cid_mid_required_wireless_receiver(vid, pid)
+            || crate::mouse_specs::is_spec_shared_wireless_receiver(vid, pid))
+    {
         return None;
     }
     if let Some((kind, _)) = crate::mouse_specs::find_spec_for_usb_device(vid, pid, product_name) {

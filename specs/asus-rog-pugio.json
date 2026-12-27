@@ -4,7 +4,7 @@
   "brand": "ASUS ROG",
   "displayName": "ROG Pugio",
   "shortDisplayName": "Pugio",
-  "wirelessReceiverLabel": "",
+  "wirelessReceiverLabel": null,
   "wiredLabel": "WIRED",
   "imageUrl": "/mouse-images/asus-rog-pugio-black.webp",
   "vendorId": "0x0B05",
@@ -18,9 +18,9 @@
   "weightGrams": 103,
   "weightLabel": "103g",
   "dimensionsMm": {
-    "length": 120.0,
-    "width": 68.0,
-    "height": 37.0
+    "length": 120,
+    "width": 68,
+    "height": 37
   },
   "shape": "Ambidextrous",
   "sizeClass": "Medium",
