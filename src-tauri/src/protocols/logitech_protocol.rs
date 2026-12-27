@@ -117,9 +117,7 @@ pub fn resolve_logitech_device_name(name: &str, receiver_pid: u16) -> Option<&'s
         return Some("logitech-g604-lightspeed");
     }
     match receiver_pid {
-        0xC53F => Some("logitech-g305-lightspeed"),
-        0xC539 => Some("logitech-g502-lightspeed"),
-        0xC547 => Some("logitech-pro-x-superlight-2"),
+        0xC53F | 0xC539 | 0xC547 => None,
         _ => None,
     }
 }
@@ -423,8 +421,7 @@ impl LogitechHidClient {
                     }
                 }
             }
-            let kind = resolved_kind.or_else(|| resolve_logitech_device_name("", pid));
-            if let Some(k) = kind {
+            if let Some(k) = resolved_kind {
                 if seen.insert((k, pid)) {
                     out.push((k, LOGITECH_VID, pid));
                 }
@@ -530,10 +527,18 @@ mod tests {
             resolve_logitech_device_name("G703 LIGHTSPEED", 0xC539),
             Some("logitech-g703-lightspeed")
         );
-        // Fallback when mouse is asleep / name unavailable
+        // Never guess when mouse is asleep / name unavailable
         assert_eq!(
             resolve_logitech_device_name("", 0xC53F),
-            Some("logitech-g305-lightspeed")
+            None
+        );
+        assert_eq!(
+            resolve_logitech_device_name("", 0xC547),
+            None
+        );
+        assert_eq!(
+            resolve_logitech_device_name("", 0xC539),
+            None
         );
     }
 }

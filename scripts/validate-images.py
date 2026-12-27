@@ -57,6 +57,22 @@ def get_targets(repo_root: Path, mode: str, diff_ref: str | None) -> list[tuple[
         img_url = sp.get("imageUrl") or f"/mouse-images/{dk}.webp"
         if img_url.startswith("/mouse-images/"):
             targets.append((dk, public_dir / img_url.lstrip("/")))
+    presets_path = public_dir / "mouse-images" / "color-presets.json"
+    if presets_path.exists():
+        with open(presets_path, encoding="utf-8") as f:
+            presets = json.load(f)
+        seen_paths = {p for _, p in targets}
+        if isinstance(presets, dict):
+            for dk, entry in sorted(presets.items()):
+                editions = entry.get("editions", []) if isinstance(entry, dict) else []
+                for ed in editions:
+                    for col in ed.get("colors", []) if isinstance(ed, dict) else []:
+                        c_url = col.get("imageUrl") if isinstance(col, dict) else None
+                        if isinstance(c_url, str) and c_url.startswith("/mouse-images/"):
+                            p = public_dir / c_url.lstrip("/")
+                            if p not in seen_paths:
+                                seen_paths.add(p)
+                                targets.append((f"{dk}:{col.get('id', 'color')}", p))
     return targets
 
 

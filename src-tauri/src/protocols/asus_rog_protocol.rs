@@ -287,11 +287,15 @@ pub fn parse_omni_pair_list_response(resp: &[u8]) -> Option<(u16, &'static str)>
 }
 
 /// Disambiguate ROG SpeedNova 8K Receiver (`0x1AD0`) using its USB product string.
-pub fn resolve_speednova_8k_kind(product_name: &str) -> &'static str {
-    if product_name.to_ascii_uppercase().contains("EXTREME") {
-        "asus-rog-harpe-ii-extreme-edition-20"
+/// Returns `None` for generic receiver strings so we never guess Extreme vs Ace.
+pub fn resolve_speednova_8k_kind(product_name: &str) -> Option<&'static str> {
+    let upper = product_name.to_ascii_uppercase();
+    if upper.contains("EXTREME") {
+        Some("asus-rog-harpe-ii-extreme-edition-20")
+    } else if upper.contains("ACE") {
+        Some("asus-rog-harpe-ii-ace")
     } else {
-        "asus-rog-harpe-ii-ace"
+        None
     }
 }
 
@@ -302,10 +306,14 @@ pub fn lookup_direct_pid(pid: u16, product_name: &str) -> Option<AsusRogDeviceEn
     }
     if pid == 0x1A18 || pid == 0x1A1A {
         let upper = product_name.to_ascii_uppercase();
-        if upper.contains("CHAKRAM X") && !upper.contains("ORIGIN") {
+        if upper.contains("ORIGIN") {
+            return ASUS_ROG_DEVICES.iter().copied().find(|d| d.pid == pid);
+        } else if upper.contains("CHAKRAM X") {
             let mut e = ASUS_ROG_DEVICES.iter().copied().find(|d| d.pid == pid)?;
             e.device_kind = "asus-rog-chakram-x";
             return Some(e);
+        } else {
+            return None;
         }
     }
     ASUS_ROG_DEVICES.iter().copied().find(|d| d.pid == pid)
@@ -827,7 +835,9 @@ pub fn enumerate_asus_rog_devices(api: &HidApi) -> Vec<DetectedAsusRogDevice> {
             let pl = path_to_lower(d.path());
             if pl.contains("mi_02&col03") || is_control_usage_page(d.usage_page(), AsusRogFamily::Unified64) {
                 let pname = d.product_string().unwrap_or("ROG SpeedNova 8K Receiver").to_string();
-                let kind = resolve_speednova_8k_kind(&pname);
+                let Some(kind) = resolve_speednova_8k_kind(&pname) else {
+                    continue;
+                };
                 if !out.iter().any(|x| x.device_kind == kind && x.pid == ASUS_SPEEDNOVA_8K_PID) {
                     let is_ext = kind == "asus-rog-harpe-ii-extreme-edition-20";
                     out.push(DetectedAsusRogDevice {
@@ -1247,11 +1257,15 @@ mod tests {
     fn speednova_8k_disambiguation() {
         assert_eq!(
             resolve_speednova_8k_kind("ROG HARPE II EXTREME EDITION 20"),
-            "asus-rog-harpe-ii-extreme-edition-20"
+            Some("asus-rog-harpe-ii-extreme-edition-20")
+        );
+        assert_eq!(
+            resolve_speednova_8k_kind("ROG HARPE II ACE"),
+            Some("asus-rog-harpe-ii-ace")
         );
         assert_eq!(
             resolve_speednova_8k_kind("ROG SPEEDNOVA 8K RECEIVER"),
-            "asus-rog-harpe-ii-ace"
+            None
         );
     }
 

@@ -148,13 +148,114 @@ pub fn resolve_startup_view(
     }
 }
 
+static DONGLE_OVERRIDES_CACHE: std::sync::OnceLock<
+    std::sync::RwLock<HashMap<(u16, u16), &'static str>>,
+> = std::sync::OnceLock::new();
+
+fn dongle_overrides_cache() -> &'static std::sync::RwLock<HashMap<(u16, u16), &'static str>> {
+    DONGLE_OVERRIDES_CACHE.get_or_init(|| std::sync::RwLock::new(HashMap::new()))
+}
+
+fn parse_dongle_key_hex(raw: &str) -> Option<(u16, u16)> {
+    let mut parts = raw.split(':');
+    let v = u16::from_str_radix(
+        parts.next()?.trim().trim_start_matches("0x").trim_start_matches("0X"),
+        16,
+    )
+    .ok()?;
+    let p = u16::from_str_radix(
+        parts.next()?.trim().trim_start_matches("0x").trim_start_matches("0X"),
+        16,
+    )
+    .ok()?;
+    if v == 0 || p == 0 {
+        return None;
+    }
+    Some((v, p))
+}
+
+pub fn init_dongle_overrides(app_data_dir: &Path) {
+    let path = app_data_dir.join("dongle_overrides.json");
+    let Ok(raw) = std::fs::read_to_string(path) else {
+        return;
+    };
+    let Ok(map) = serde_json::from_str::<HashMap<String, String>>(&raw) else {
+        return;
+    };
+    let Ok(mut guard) = dongle_overrides_cache().write() else {
+        return;
+    };
+    for (k, v) in map {
+        if let Some((vid, pid)) = parse_dongle_key_hex(&k) {
+            if let Some(&static_kind) = ALL_SUPPORTED_DEVICE_KINDS.iter().find(|&&s| s == v) {
+                guard.insert((vid, pid), static_kind);
+            }
+        }
+    }
+}
+
+pub fn set_dongle_override(vid: u16, pid: u16, device_kind: &str) {
+    if vid == 0 || pid == 0 {
+        return;
+    }
+    let Some(&static_kind) = ALL_SUPPORTED_DEVICE_KINDS.iter().find(|&&s| s == device_kind) else {
+        return;
+    };
+    if let Ok(mut guard) = dongle_overrides_cache().write() {
+        guard.insert((vid, pid), static_kind);
+    }
+}
+
+pub fn get_dongle_override(vid: u16, pid: u16) -> Option<&'static str> {
+    if vid == 0 || pid == 0 {
+        return None;
+    }
+    dongle_overrides_cache().read().ok()?.get(&(vid, pid)).copied()
+}
+
+/// Returns `true` if `(vid, pid)` is exclusively owned by a dedicated protocol enumerator
+/// (Aurora, CompX/ATK/VGN/BK, ASUS ROG, X11, or a dynamic shared-dongle prober) and MUST be
+/// skipped by the generic USB VID/PID loop so it can never bypass hardware ID disambiguation.
+pub fn is_dedicated_enumerator_usb_device(vid: u16, pid: u16) -> bool {
+    crate::hid_protocol::is_aurora_usb_device(vid, pid)
+        || crate::compx_protocol::is_compx_managed_usb_device(vid, pid)
+        || vid == crate::protocols::asus_rog_protocol::ASUS_ROG_VID
+        || crate::protocols::keychron_protocol::is_keychron_shared_receiver(vid, pid)
+        || crate::protocols::keychron_protocol::is_excluded_keyboard_or_bootloader(vid, pid)
+        || (vid == crate::protocols::rawm_protocol::RAWM_HUB2_VID
+            && (crate::protocols::rawm_protocol::is_excluded_rawm_pid(pid)
+                || crate::protocols::rawm_protocol::is_rawm_shared_receiver(pid)))
+        || crate::protocols::darmoshark_protocol::is_darmoshark_shared_dongle(vid, pid)
+        || crate::protocols::waizowl_protocol::is_waizowl_shared_dongle(vid, pid)
+        || (vid == crate::protocols::egg_protocol::EGG_VID
+            && (crate::protocols::egg_protocol::is_egg_4k_dongle_pid(pid)
+                || crate::protocols::egg_protocol::is_egg_we_dongle_pid(pid)))
+        || crate::protocols::hitscan_protocol::is_hitscan_shared_dongle(vid, pid)
+        || crate::protocols::pulsar_protocol::is_pulsar_shared_r8_dongle(vid, pid)
+        || crate::ajazz_protocol::is_ajazz_shared_usb_device(vid, pid)
+        || (vid == crate::steelseries_protocol::STEELSERIES_VID
+            && crate::steelseries_protocol::is_uwb_shared_pid(pid))
+        || crate::logitech_protocol::is_logitech_shared_receiver(vid, pid)
+        || crate::logitech_protocol::is_logitech_shared_wired_pid(vid, pid)
+        || vid == crate::protocols::royuan_protocol::ROYUAN_VID
+        || vid == crate::protocols::scyrox_protocol::SCYROX_GEN2_VID
+        || vid == crate::x11_protocol::X11_VENDOR_ID
+}
+
 /// Spec-driven generic USB HID detector for all non-Aurora / non-CompX / non-X11 brands
 /// (Razer, Logitech G, Pulsar, Finalmouse, Endgame Gear, HITSCAN, Ninjutso, ZOWIE, VAXEE, etc.).
 pub fn enumerate_connected_spec_usb_devices() -> Vec<ConnectedDevicePresence> {
     let Ok(api) = hidapi::HidApi::new() else {
         return Vec::new();
     };
+    enumerate_connected_spec_usb_devices_with_api(&api).0
+}
+
+fn enumerate_connected_spec_usb_devices_with_api(
+    api: &hidapi::HidApi,
+) -> (Vec<ConnectedDevicePresence>, std::collections::HashSet<(u16, u16)>) {
     let mut by_kind: HashMap<&'static str, ConnectedDevicePresence> = HashMap::new();
+    let mut seen_usb_pairs: std::collections::HashSet<(u16, u16)> = std::collections::HashSet::new();
     for d in api.device_list() {
         let path_lower = d.path().to_string_lossy().to_ascii_lowercase();
         let is_bt = matches!(d.bus_type(), hidapi::BusType::Bluetooth)
@@ -166,42 +267,11 @@ pub fn enumerate_connected_spec_usb_devices() -> Vec<ConnectedDevicePresence> {
         }
         let vid = d.vendor_id();
         let pid = d.product_id();
-        // ROG Omni Receiver (0x0B05:0x1ACE) is dynamically resolved via HID pair-list below.
-        if vid == crate::protocols::asus_rog_protocol::ASUS_ROG_VID
-            && pid == crate::protocols::asus_rog_protocol::ASUS_OMNI_RECEIVER_PID
-        {
-            continue;
+        if vid != 0 && pid != 0 {
+            seen_usb_pairs.insert((vid, pid));
         }
-        // Keychron/Lemokey shared receivers & excluded keyboards/bootloaders are probed below.
-        if crate::protocols::keychron_protocol::is_keychron_shared_receiver(vid, pid)
-            || crate::protocols::keychron_protocol::is_excluded_keyboard_or_bootloader(vid, pid)
-        {
-            continue;
-        }
-        // RAWM HUB 2.0 excluded PIDs & shared receivers (probed dynamically below)
-        if vid == crate::protocols::rawm_protocol::RAWM_HUB2_VID
-            && (crate::protocols::rawm_protocol::is_excluded_rawm_pid(pid)
-                || crate::protocols::rawm_protocol::is_rawm_shared_receiver(pid))
-        {
-            continue;
-        }
-        // Shared receivers / dongles & X11 devices handled by dynamic protocol probing below.
-        if crate::protocols::darmoshark_protocol::is_darmoshark_shared_dongle(vid, pid)
-            || crate::protocols::waizowl_protocol::is_waizowl_shared_dongle(vid, pid)
-            || (vid == crate::protocols::egg_protocol::EGG_VID
-                && (crate::protocols::egg_protocol::is_egg_4k_dongle_pid(pid)
-                    || crate::protocols::egg_protocol::is_egg_we_dongle_pid(pid)))
-            || crate::protocols::hitscan_protocol::is_hitscan_shared_dongle(vid, pid)
-            || crate::protocols::pulsar_protocol::is_pulsar_shared_r8_dongle(vid, pid)
-            || crate::ajazz_protocol::is_ajazz_shared_usb_device(vid, pid)
-            || (vid == crate::steelseries_protocol::STEELSERIES_VID
-                && crate::steelseries_protocol::is_uwb_shared_pid(pid))
-            || crate::logitech_protocol::is_logitech_shared_receiver(vid, pid)
-            || crate::logitech_protocol::is_logitech_shared_wired_pid(vid, pid)
-            || vid == crate::protocols::royuan_protocol::ROYUAN_VID
-            || vid == crate::protocols::scyrox_protocol::SCYROX_GEN2_VID
-            || vid == crate::x11_protocol::X11_VENDOR_ID
-        {
+        // Single-owner USB dispatch: skip every VID/PID owned by a dedicated protocol enumerator.
+        if is_dedicated_enumerator_usb_device(vid, pid) {
             continue;
         }
         let pname = d.product_string();
@@ -515,7 +585,7 @@ pub fn enumerate_connected_spec_usb_devices() -> Vec<ConnectedDevicePresence> {
     }
     let mut list: Vec<ConnectedDevicePresence> = by_kind.into_values().collect();
     list.sort_by_key(|p| p.device_kind);
-    list
+    (list, seen_usb_pairs)
 }
 
 /// Enumerates ALL physically connected supported mice across every supported protocol family.
@@ -549,12 +619,47 @@ pub fn enumerate_all_connected_devices() -> Vec<ConnectedDevicePresence> {
 
     // Spec-driven USB HID detection covering Razer, Logitech G, Pulsar, Finalmouse,
     // Endgame Gear, HITSCAN, Ninjutso, ZOWIE, VAXEE, and non-CompX Attack Shark devices.
-    for usb in enumerate_connected_spec_usb_devices() {
+    let (spec_usb, seen_usb_pairs) = if let Ok(api) = hidapi::HidApi::new() {
+        enumerate_connected_spec_usb_devices_with_api(&api)
+    } else {
+        (Vec::new(), std::collections::HashSet::new())
+    };
+    for usb in spec_usb {
         if let Some(existing) = list.iter_mut().find(|d| d.device_kind == usb.device_kind) {
             existing.dongle_connected |= usb.dongle_connected;
             existing.wired_connected |= usb.wired_connected;
         } else {
             list.push(usb);
+        }
+    }
+
+    // Apply saved user overrides for unresolved shared dongles
+    if let Ok(overrides) = dongle_overrides_cache().read() {
+        if !overrides.is_empty() {
+            let resolved_pairs: std::collections::HashSet<(u16, u16)> = list
+                .iter()
+                .filter(|d| d.vid != 0 && d.pid != 0)
+                .map(|d| (d.vid, d.pid))
+                .collect();
+            for &(vid, pid) in &seen_usb_pairs {
+                if resolved_pairs.contains(&(vid, pid)) {
+                    continue;
+                }
+                if let Some(&override_kind) = overrides.get(&(vid, pid)) {
+                    if let Some(existing) = list.iter_mut().find(|d| d.device_kind == override_kind) {
+                        existing.dongle_connected = true;
+                    } else {
+                        list.push(ConnectedDevicePresence {
+                            device_kind: override_kind,
+                            dongle_connected: true,
+                            wired_connected: false,
+                            bluetooth_connected: false,
+                            vid,
+                            pid,
+                        });
+                    }
+                }
+            }
         }
     }
 
@@ -1408,5 +1513,23 @@ mod tests {
         assert_eq!(snap3.devices[0].edition_label, None);
         assert_eq!(snap3.devices[0].display_name, "WLMOUSE Beast X Pro");
         assert!(!snap3.devices[0].has_custom_image);
+    }
+
+    #[test]
+    fn single_owner_dispatch_and_dongle_override_roundtrip() {
+        // Dedicated protocol enumerators must own these VIDs/PIDs exclusively
+        assert!(is_dedicated_enumerator_usb_device(0x373B, 0x10C9));
+        assert!(is_dedicated_enumerator_usb_device(0x373B, 0x1216));
+        assert!(is_dedicated_enumerator_usb_device(0x3554, 0xF58E));
+        assert!(is_dedicated_enumerator_usb_device(0x391D, 0x1032));
+        assert!(is_dedicated_enumerator_usb_device(0x37B0, 0x0013));
+        assert!(is_dedicated_enumerator_usb_device(0x0B05, 0x1AD0));
+        assert!(is_dedicated_enumerator_usb_device(0x1D57, 0xFA60));
+        assert!(is_dedicated_enumerator_usb_device(0x046D, 0xC547));
+        assert!(is_dedicated_enumerator_usb_device(0x1038, 0x1880));
+
+        // Override store roundtrip
+        set_dongle_override(0x373B, 0x10C9, "vxe-r1");
+        assert_eq!(get_dongle_override(0x373B, 0x10C9), Some("vxe-r1"));
     }
 }

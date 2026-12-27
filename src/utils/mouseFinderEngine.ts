@@ -237,6 +237,13 @@ export function countAnsweredConditions(answers: FinderAnswers): number {
   if (answers.handWidth !== 'any') count += 1;
   if (answers.palmContact !== 'any' && !answers.referenceMouseId) count += 1;
   if (answers.polling !== 'any') count += 1;
+  if (answers.referencePainPoints && answers.referencePainPoints.length > 0) count += 1;
+  if (answers.aimStyle && answers.aimStyle !== 'any') count += 1;
+  if (answers.liftFrequency && answers.liftFrequency !== 'any') count += 1;
+  if (answers.shellHoles && answers.shellHoles !== 'any') count += 1;
+  if (answers.shellMaterial && answers.shellMaterial !== 'any') count += 1;
+  if (answers.clickFeel && answers.clickFeel !== 'any') count += 1;
+  if (answers.releaseFreshness && answers.releaseFreshness !== 'any') count += 1;
   return count;
 }
 
@@ -755,10 +762,15 @@ function scoreDevice(
     fitEarned += 11 * clamp01(baseGrip + humpDelta);
   }
 
+  let gatePenalty = 0;
+
   // A3. Shape & Left-Handed Operation (Q7)
   if (answers.leftHanded) {
     const lhWeight = 24;
     fitMax += lhWeight;
+    if (canonicalShape === 'ergonomic' && !isLhd) {
+      gatePenalty += 30;
+    }
     if (answers.shape === 'ergonomic') {
       if (isLhd) {
         fitEarned += lhWeight;
@@ -878,8 +890,6 @@ function scoreDevice(
   //   2) FIT (differentiators): reference diff, pain points, aim/lift, grip/size/shape
   //   3) PREFERENCE (tie-breakers): battery vs weight, shell holes/material, click feel, freshness
   // =========================================================================
-
-  let gatePenalty = 0;
 
   // --- FIT: Reference Pain Points (new extended field) ---
   const painPoints = answers.referencePainPoints ?? [];
@@ -1932,6 +1942,7 @@ export function buildSubRecommendations(
   if (results.length < 3) {
     for (const cand of allScored) {
       if (results.length >= 3) break;
+      if (!cand.device.imageUrl) continue;
       if (pickedIds.has(cand.device.id)) continue;
       pickedIds.add(cand.device.id);
       results.push({

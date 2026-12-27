@@ -9,7 +9,7 @@ import { DeviceSettings, MouseTelemetry } from '../types/mouse';
 export type { HidDiagnosticEntry, HidDiagnosticSnapshot };
 
 const ANONYMOUS_USER_ID_STORAGE_KEY = 'mouse_deck_anonymous_user_id_v1';
-export const DIAGNOSTICS_MAX_LENGTH = 4000;
+export const DIAGNOSTICS_MAX_LENGTH = 8000;
 
 export function formatHexId(value: number | undefined): string {
   if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {

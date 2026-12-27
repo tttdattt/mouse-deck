@@ -61,7 +61,7 @@ function compactVariation(v, fallbackImageUrl, editionKeys) {
 
 const files = fs
   .readdirSync(specsDir)
-  .filter((f) => f.endsWith('.json'))
+  .filter((f) => f.endsWith('.json') && f !== 'unverified-shared-dongles.json')
   .sort();
 
 const devices = files

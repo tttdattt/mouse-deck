@@ -138,7 +138,7 @@ export const WIRED_POLLING_RATES: WiredPollingRate[] = [125, 250, 500, 1000];
 
 declare const __APP_VERSION__: string | undefined;
 export const APP_VERSION =
-  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.9.38';
+  typeof __APP_VERSION__ === 'string' && __APP_VERSION__.length > 0 ? __APP_VERSION__ : 'v1.15.1';
 
 export interface AppUpdateInfo {
   available: boolean;
@@ -1604,7 +1604,11 @@ export const mouseApi = {
       ];
       for (const url of urls) {
         try {
-          const res = await fetch(url, { cache: 'no-cache' });
+          const signal =
+            typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+              ? AbortSignal.timeout(5000)
+              : undefined;
+          const res = await fetch(url, { cache: 'no-cache', signal });
           if (!res.ok) continue;
           const text = await res.text();
           if (!text || text.trimStart().startsWith('<')) continue;
@@ -1682,7 +1686,11 @@ export const mouseApi = {
       : [`/api/announcements${qs}`, `https://mouse-deck.dr3ko.workers.dev/api/announcements${qs}`];
     for (const url of urls) {
       try {
-        const res = await fetch(url, { cache: 'no-cache' });
+        const signal =
+          typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+            ? AbortSignal.timeout(5000)
+            : undefined;
+        const res = await fetch(url, { cache: 'no-cache', signal });
         if (!res.ok) continue;
         const data = (await res.json()) as { announcements?: AnnouncementItem[] };
         if (Array.isArray(data?.announcements)) {

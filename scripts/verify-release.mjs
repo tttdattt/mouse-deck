@@ -21,7 +21,9 @@ const allowEngineChange =
 
 const PROTECTED_GUARDRAIL_FILES = [
   'scripts/device-integrity-engine.mjs',
+  'scripts/validate-devices.mjs',
   'scripts/validate-images.py',
+  'scripts/verify-release.mjs',
   'specs/unverified-shared-dongles.json',
 ];
 

@@ -140,7 +140,9 @@ fn check_battery_notifications(
     }
 
     let (low_enabled, threshold, full_enabled, target_enabled, target_pct, toast_ja) = {
-        let s = state.settings.lock().unwrap();
+        let Ok(s) = state.settings.lock() else {
+            return;
+        };
         (
             s.low_battery_notify,
             s.low_battery_threshold,
@@ -270,6 +272,7 @@ pub fn run() {
             #[cfg(windows)]
             register_windows_toast_aumid(&app_data_dir);
             let state = AppState::new(app_data_dir.clone());
+            crate::collection::init_dongle_overrides(&app_data_dir);
             let initial_settings = state.settings.lock().map(|s| s.clone()).unwrap_or_default();
             commands::sync_windows_autostart(
                 initial_settings.auto_start,
@@ -306,6 +309,7 @@ pub fn run() {
                                     } else {
                                         None
                                     };
+                                let hb_device_kind = st.active_device_kind();
                                 telemetry_upload::send_startup_heartbeat(
                                     s.telemetry_opt_in,
                                     &s.anon_id,
@@ -313,6 +317,7 @@ pub fn run() {
                                     &s.language,
                                     overlay_on,
                                     taskbar_on,
+                                    hb_device_kind.as_deref(),
                                     on_hb_success,
                                 );
                             }
@@ -2044,8 +2049,13 @@ pub fn run() {
             if let tauri::RunEvent::Exit = event {
                 bms::shutdown_bms();
                 if let Some(st) = app.try_state::<AppState>() {
-                    if let Ok(s) = st.settings.lock() {
-                        telemetry_upload::send_offline_heartbeat_sync(s.telemetry_opt_in, &s.anon_id);
+                    let exit_hb = st
+                        .settings
+                        .lock()
+                        .ok()
+                        .map(|s| (s.telemetry_opt_in, s.anon_id.clone()));
+                    if let Some((opt_in, anon_id)) = exit_hb {
+                        telemetry_upload::send_offline_heartbeat_sync(opt_in, &anon_id);
                     }
                 }
             }

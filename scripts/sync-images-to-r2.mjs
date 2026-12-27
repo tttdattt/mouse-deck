@@ -86,7 +86,7 @@ for (const file of files) {
       '--cache-control',
       cacheControl,
     ],
-    { cwd: repoRoot, stdio: 'inherit' }
+    { cwd: repoRoot, stdio: 'inherit', shell: process.platform === 'win32' }
   );
   nextManifest[key] = sha256;
   uploaded++;

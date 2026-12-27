@@ -84,6 +84,200 @@ pub fn is_compx_or_bk_device_kind(kind: &str) -> bool {
     matches!(spec.protocol.as_str(), "compx" | "compx_bk")
 }
 
+/// Returns `true` if `(vid, pid)` is exclusively owned and enumerated by `CompxHidClient`.
+/// Prevents the generic `collection.rs` USB loop from bypassing CID/MID disambiguation.
+pub fn is_compx_managed_usb_device(vid: u16, pid: u16) -> bool {
+    matches!(vid, COMPX_VID | ATK_VID | VGN_VID)
+        || (vid == BK_VID && matches!(pid, BK_WIRED_PID | BK_DONGLE_PID))
+        || (vid == PWNAGE_VID && matches!(pid, PWNAGE_SYMM3_WIRED_PID | PWNAGE_SYMM3_WIRELESS_PID))
+        || (vid == 0x33E4 && matches!(pid, 0x3854 | 0x3850 | 0x001A | 0x00AA))
+}
+
+/// Returns `true` if `(vid, pid)` is a wireless CompX/ATK/VGN/BK/G-Wolves receiver whose paired
+/// model MUST be identified by live hardware CID/MID query (never guessed from PID alone).
+pub fn is_cid_mid_required_wireless_receiver(vid: u16, pid: u16) -> bool {
+    if vid == 0x33E4 && matches!(pid, 0x3854 | 0x3850) {
+        return true;
+    }
+    if vid == BK_VID && pid == BK_DONGLE_PID {
+        return true;
+    }
+    // Single-model dedicated dongles without CID/MID sharing
+    if vid == COMPX_VID && pid == 0xFB1A {
+        return false; // AIM1 Shigure dedicated dongle
+    }
+    if vid == PWNAGE_VID && pid == PWNAGE_SYMM3_WIRELESS_PID {
+        return false;
+    }
+    static RECEIVER_SET: OnceLock<std::collections::HashSet<(u16, u16)>> = OnceLock::new();
+    let set = RECEIVER_SET.get_or_init(|| {
+        let mut s = std::collections::HashSet::new();
+        for &kind in crate::mouse_specs::ALL_SUPPORTED_DEVICE_KINDS {
+            let spec = crate::mouse_specs::get_spec_for_device(kind);
+            if !matches!(spec.protocol.as_str(), "compx" | "compx_bk") {
+                continue;
+            }
+            if let Some(svid) = spec.vendor_id_u16() {
+                if matches!(svid, COMPX_VID | ATK_VID | VGN_VID) {
+                    for wpid in spec.wireless_pids_u16() {
+                        if !(svid == COMPX_VID && wpid == 0xFB1A) {
+                            s.insert((svid, wpid));
+                        }
+                    }
+                }
+            }
+        }
+        // Known multi-model / alternate hardware revision receivers
+        s.insert((ATK_VID, 0x10C9));
+        s.insert((ATK_VID, 0x1216));
+        s.insert((ATK_VID, 0x1085));
+        s.insert((ATK_VID, 0x101A));
+        s.insert((ATK_VID, 0x101B));
+        s.insert((COMPX_VID, 0xFB58));
+        s.insert((VGN_VID, 0x1A32));
+        s.insert((COMPX_VID, 0xF58A));
+        s.insert((COMPX_VID, 0xF58E));
+        s.insert((COMPX_VID, 0xF590));
+        s
+    });
+    set.contains(&(vid, pid))
+}
+
+fn is_lamzu_legacy_compx_pid(vid: u16, pid: u16) -> bool {
+    (vid == COMPX_VID
+        && matches!(
+            pid,
+            COMPX_WIRED_PID | COMPX_1K_DONGLE_PID | COMPX_4K_DONGLE_PID | COMPX_8K_CRYSTAL_PID
+        ))
+        || (vid == BK_VID && matches!(pid, BK_WIRED_PID | BK_DONGLE_PID))
+}
+
+/// Parses CompX `GetMouseCIDMID` (`0x10`) 17-byte reply -> `Some((cid, mid))`.
+/// Real hardware capture (e.g. ATK A9 Plus NK):
+///   `08 10 00 00 00 02 02 53 ... e6` -> `Some((2, 83))`
+pub fn parse_compx_cid_mid_0x10_reply(resp: &[u8; FRAME_LEN]) -> Option<(u8, u8)> {
+    if resp[0] == REPORT_ID
+        && resp[1] == 0x10
+        && resp[2] == 0x00
+        && resp[5] >= 2
+        && (resp[6] != 0 || resp[7] != 0)
+    {
+        Some((resp[6], resp[7]))
+    } else {
+        None
+    }
+}
+
+/// Builds a 64-byte ATK BITMOUSE `0x4A` CID/MID request (`usagePage 0xFF05, usage 0x0001, report 0x08`).
+pub fn build_bitmouse_cid_mid_request(target: u8) -> [u8; 64] {
+    let mut buf = [0u8; 64];
+    buf[0] = REPORT_ID;
+    buf[2] = 0x72;
+    buf[3] = 0x08;
+    buf[4] = 0x00;
+    buf[5] = target;
+    buf[6] = 0x4A;
+    buf[7] = 0x06;
+    buf[1] = 0x72u8
+        .wrapping_add(0x08)
+        .wrapping_add(target)
+        .wrapping_add(0x4A)
+        .wrapping_add(0x06);
+    buf
+}
+
+/// Parses a 64-byte ATK BITMOUSE `0x4A` CID/MID reply -> `Some((cid, mid))`.
+/// Real hardware capture (`VXE R1 NK` `0x373B:0x1216`):
+///   `08 72 00 0a 00 4a 06 00 02 08 ...` -> `Some((2, 8))`
+pub fn parse_bitmouse_cid_mid_reply(resp: &[u8]) -> Option<(u8, u8)> {
+    if resp.len() >= 10
+        && resp[0] == REPORT_ID
+        && resp[1] == 0x72
+        && resp[2] == 0x00
+        && resp[5] == 0x4A
+        && resp[6] >= 0x03
+        && (resp[8] != 0 || resp[9] != 0)
+    {
+        Some((resp[8], resp[9]))
+    } else {
+        None
+    }
+}
+
+fn probe_bitmouse_cid_mid(device: &HidDevice, is_wired: bool) -> Option<(u8, u8)> {
+    let targets = if is_wired { [0u8, 1u8] } else { [1u8, 0u8] };
+    for target in targets {
+        let req = build_bitmouse_cid_mid_request(target);
+        let mut drain = [0u8; 64];
+        while device.read_timeout(&mut drain, 2).unwrap_or(0) > 0 {}
+        if device.write(&req).is_err() {
+            continue;
+        }
+        let start = Instant::now();
+        let mut buf = [0u8; 64];
+        while start.elapsed() < Duration::from_millis(160) {
+            if let Ok(n) = device.read_timeout(&mut buf, 25) {
+                if let Some(pair) = parse_bitmouse_cid_mid_reply(&buf[..n]) {
+                    return Some(pair);
+                }
+            }
+        }
+    }
+    None
+}
+
+fn resolve_compx_by_cid_mid_only(vid: u16, pid: u16, cid: u8, mid: u8) -> Option<&'static str> {
+    if let Some(kind) = crate::mouse_specs::find_spec_for_compx_cid_mid(vid, cid, mid) {
+        return Some(kind);
+    }
+    if vid == COMPX_VID && cid == AIM1_COMPX_CID && matches!(mid, 3 | 4) {
+        return Some("aim1-vela");
+    }
+    if cid == PWNAGE_COMPX_CID {
+        if let Some(kind) = pwnage_device_kind_from_mid(mid) {
+            return Some(kind);
+        }
+    }
+    if cid == ATTACK_SHARK_COMPX_CID {
+        if let Some(kind) = attack_shark_device_kind_from_mid(mid) {
+            return Some(kind);
+        }
+    }
+    if cid == SCYROX_COMPX_CID {
+        if let Some(kind) = scyrox_device_kind_from_mid(mid) {
+            return Some(kind);
+        }
+    }
+    if cid == GRAVASTAR_COMPX_CID {
+        if let Some(kind) = gravastar_device_kind_from_mid(mid) {
+            return Some(kind);
+        }
+    }
+    if let Some(kind) = vxe_atk_device_kind_from_cid_mid(vid, pid, cid, mid) {
+        return Some(kind);
+    }
+    if cid == VGN_F1_COMPX_CID || cid == VGN_COMPX_CID {
+        if let Some(kind) = vgn_device_kind_from_cid_mid(cid, mid) {
+            return Some(kind);
+        }
+    }
+    let is_lamzu_shared_pid = (vid == COMPX_VID
+        && matches!(
+            pid,
+            COMPX_WIRED_PID | COMPX_1K_DONGLE_PID | COMPX_4K_DONGLE_PID | COMPX_8K_CRYSTAL_PID
+        )
+        && cid != PULSAR_COMPX_CID)
+        || (vid == BK_VID
+            && matches!(pid, BK_WIRED_PID | BK_DONGLE_PID)
+            && cid != PULSAR_COMPX_CID);
+    if is_lamzu_shared_pid {
+        if let Some(kind) = device_kind_from_mid(vid, mid) {
+            return Some(kind);
+        }
+    }
+    None
+}
+
 /// Collects all deduplicated `(vid, pid, is_wired)` tuples across all `compx` / `compx_bk` specs.
 pub fn collect_compx_candidates(preferred: Option<ConnectionMode>) -> Vec<(u16, u16, bool)> {
     let mut wired: Vec<(u16, u16, bool)> = Vec::new();
@@ -143,8 +337,8 @@ pub fn collect_compx_candidates(preferred: Option<ConnectionMode>) -> Vec<(u16, 
 }
 
 /// Resolves a CompX `(vid, pid, cid, mid, product_name)` to the exact `device_kind` without
-/// misidentifying non-LAMZU CompX mice (e.g. VXE R1, ATK, GravaStar, AIM1), returning `None`
-/// when neither hardware IDs nor `product_name` uniquely identify a model.
+/// guessing or falling back to a hardcoded default model. Returns `None` when a shared wireless
+/// receiver does not reply with a valid `(CID, MID)`.
 pub fn try_resolve_compx_device_kind(
     vid: u16,
     pid: u16,
@@ -167,74 +361,18 @@ pub fn try_resolve_compx_device_kind(
         return None;
     }
     if let Some((cid, mid)) = cid_mid {
-        if let Some(kind) = crate::mouse_specs::find_spec_for_compx_cid_mid(vid, cid, mid) {
+        if let Some(kind) = resolve_compx_by_cid_mid_only(vid, pid, cid, mid) {
             return Some(kind);
         }
-        if vid == COMPX_VID && cid == AIM1_COMPX_CID && matches!(mid, 3 | 4) {
-            return Some("aim1-vela");
-        }
-        if cid == PWNAGE_COMPX_CID {
-            if let Some(kind) = pwnage_device_kind_from_mid(mid) {
-                return Some(kind);
-            }
-        }
-        if cid == ATTACK_SHARK_COMPX_CID {
-            if let Some(kind) = attack_shark_device_kind_from_mid(mid) {
-                return Some(kind);
-            }
-        }
-        if cid == SCYROX_COMPX_CID {
-            if let Some(kind) = scyrox_device_kind_from_mid(mid) {
-                return Some(kind);
-            }
-        }
-        if cid == GRAVASTAR_COMPX_CID {
-            if let Some(kind) = gravastar_device_kind_from_mid(mid) {
-                return Some(kind);
-            }
-        }
-        if let Some(kind) = vxe_atk_device_kind_from_cid_mid(vid, pid, cid, mid) {
-            return Some(kind);
-        }
-        if cid == VGN_F1_COMPX_CID || cid == VGN_COMPX_CID {
-            if let Some(kind) = vgn_device_kind_from_cid_mid(cid, mid) {
-                return Some(kind);
-            }
-        }
-        let is_lamzu_shared_pid = (vid == COMPX_VID
-            && matches!(
-                pid,
-                COMPX_WIRED_PID
-                    | COMPX_1K_DONGLE_PID
-                    | COMPX_4K_DONGLE_PID
-                    | COMPX_8K_CRYSTAL_PID
-            )
-            && cid != PULSAR_COMPX_CID)
-            || (vid == BK_VID
-                && matches!(pid, BK_WIRED_PID | BK_DONGLE_PID)
-                && cid != PULSAR_COMPX_CID);
-        if is_lamzu_shared_pid {
-            if let Some(kind) = device_kind_from_mid(vid, mid) {
-                return Some(kind);
-            }
-        }
+    }
+    // NEVER guess a shared wireless receiver from USB PID or generic product name when CID/MID is unavailable.
+    if cid_mid.is_none() && is_cid_mid_required_wireless_receiver(vid, pid) {
+        return None;
     }
     if let Some((kind, _)) = crate::mouse_specs::find_spec_for_usb_device(vid, pid, product_name) {
         return Some(kind);
     }
     None
-}
-
-/// Resolves a CompX `(vid, pid, cid, mid, product_name)` to the exact `device_kind` without
-/// misidentifying non-LAMZU CompX mice (e.g. VXE R1, ATK, GravaStar, AIM1) as LAMZU.
-pub fn resolve_compx_device_kind(
-    vid: u16,
-    pid: u16,
-    cid_mid: Option<(u8, u8)>,
-    product_name: Option<&str>,
-) -> &'static str {
-    try_resolve_compx_device_kind(vid, pid, cid_mid, product_name)
-        .unwrap_or_else(|| default_kind_for_vid_pid(vid, pid))
 }
 
 /// Maps verified ATK / VXE CompX `(vid, pid, cid, mid)` tuples (ATK HUB v3.2.38 `GetMouseCIDMID`)
@@ -461,18 +599,6 @@ pub fn device_kind_from_mid(vid: u16, mid: u8) -> Option<&'static str> {
         7 => Some("lamzu-maya-crystal"),
         8 => Some("lamzu-maya-x"),
         _ => None,
-    }
-}
-
-fn default_kind_for_vid_pid(vid: u16, pid: u16) -> &'static str {
-    if vid == PWNAGE_VID && matches!(pid, PWNAGE_SYMM3_WIRED_PID | PWNAGE_SYMM3_WIRELESS_PID) {
-        "pwnage-ultra-custom-pro-symm-3"
-    } else if vid == BK_VID {
-        "lamzu-atlantis-og-bk"
-    } else if pid == COMPX_8K_CRYSTAL_PID {
-        "lamzu-atlantis-mini-champion"
-    } else {
-        "lamzu-atlantis-og-v2-pro"
     }
 }
 
@@ -796,9 +922,10 @@ pub fn decode_compx_button(rec: &[u8]) -> Option<ButtonAssignment> {
 }
 
 impl CompxHidClient {
-    /// Enumerates ALL physically connected CompX (`0x3554` / `0x373B` / `0x391D` / `0x33E4`)
-    /// and BK (`0x25A7`) devices, querying `CID`/`MID` (`0x10`) on cold enumeration to disambiguate
-    /// shared receivers and dongles.
+    /// Enumerates ALL physically connected CompX (`0x3554` / `0x373B` / `0x391D` / `0x33E4`),
+    /// ATK BITMOUSE (`0xFF05`), and BK (`0x25A7`) devices.
+    /// Probes EVERY candidate control interface until a valid `(CID, MID)` reply is received
+    /// (never caches a negative `None` from the first non-responding collection).
     pub fn enumerate_connected_compx_devices() -> Vec<crate::hid_protocol::ConnectedDevicePresence> {
         let Ok(api) = HidApi::new() else {
             return Vec::new();
@@ -806,57 +933,105 @@ impl CompxHidClient {
         let candidates = collect_compx_candidates(None);
         let mut by_kind: HashMap<&'static str, crate::hid_protocol::ConnectedDevicePresence> =
             HashMap::new();
-        let mut probed_cid_mid: HashMap<(u16, u16), Option<(u8, u8)>> = HashMap::new();
         let cached = last_compx_kind_lock().lock().ok().and_then(|g| *g);
 
+        // Group HID collections by (vid, pid) so we can try control interfaces in priority order.
+        let mut grouped: HashMap<(u16, u16), Vec<&hidapi::DeviceInfo>> = HashMap::new();
         for d in api.device_list() {
             let vid = d.vendor_id();
             let pid = d.product_id();
+            if vid == 0 || pid == 0 {
+                continue;
+            }
             let pname = d.product_string();
+            let is_cand = candidates.iter().any(|&(cv, cp, _)| cv == vid && cp == pid);
+            let is_spec_compx = crate::mouse_specs::find_spec_for_usb_device(vid, pid, pname)
+                .is_some_and(|(k, _)| is_compx_or_bk_device_kind(k));
+            let is_known_vid = is_compx_managed_usb_device(vid, pid);
+            if !is_cand && !is_spec_compx && !is_known_vid {
+                continue;
+            }
+            grouped.entry((vid, pid)).or_default().push(d);
+        }
+
+        for ((vid, pid), mut devs) in grouped {
+            // Prioritize vendor control collections:
+            //   0: 0xFF02:0x0002 (CompX Report-8 standard)
+            //   1: 0xFF05:0x0001 (ATK BITMOUSE 64-byte 0x4A)
+            //   2: other vendor usage pages >= 0xFF00
+            //   3: interface 1 / 2
+            devs.sort_by_key(|d| {
+                let rank = if d.usage_page() == 0xFF02 && d.usage() == 0x0002 {
+                    0
+                } else if vid == ATK_VID && d.usage_page() == 0xFF05 && d.usage() == 0x0001 {
+                    1
+                } else if d.usage_page() >= 0xFF00 {
+                    2
+                } else if d.interface_number() == 1 || d.interface_number() == 2 {
+                    3
+                } else {
+                    4
+                };
+                (rank, d.interface_number(), d.usage_page(), d.usage())
+            });
+
+            let pname = devs.iter().find_map(|d| d.product_string());
             let candidate_wired = candidates
                 .iter()
                 .find(|&&(cv, cp, _)| cv == vid && cp == pid)
                 .map(|&(_, _, w)| w);
-            let spec_match = crate::mouse_specs::find_spec_for_usb_device(vid, pid, pname)
-                .filter(|(k, _)| is_compx_or_bk_device_kind(k));
-            let is_known_compx_vid = matches!(vid, COMPX_VID | ATK_VID | VGN_VID | BK_VID);
-            if candidate_wired.is_none() && spec_match.is_none() && !is_known_compx_vid {
-                continue;
-            }
-            let is_wired = spec_match
-                .map(|(_, w)| w)
-                .or(candidate_wired)
-                .unwrap_or(false);
+            let spec_wired = crate::mouse_specs::find_spec_for_usb_device(vid, pid, pname)
+                .filter(|(k, _)| is_compx_or_bk_device_kind(k))
+                .map(|(_, w)| w);
+            let is_wired = spec_wired.or(candidate_wired).unwrap_or(false);
 
-            if !probed_cid_mid.contains_key(&(vid, pid))
-                && (d.usage_page() >= 0xFF00
-                    || d.interface_number() == 1
-                    || d.interface_number() == 2)
-            {
-                let probed = d.open_device(&api).ok().and_then(|device| {
-                    let client = Self {
-                        device,
-                        info: CompxDeviceInfo {
-                            vid,
-                            pid,
-                            connection_mode: if is_wired {
-                                ConnectionMode::Wired
-                            } else {
-                                ConnectionMode::Wireless24G
-                            },
-                            device_kind: String::new(),
-                            product_name: pname.unwrap_or("").to_string(),
+            let mut cid_mid: Option<(u8, u8)> = None;
+            for d in &devs {
+                if d.usage_page() < 0xFF00
+                    && d.interface_number() != 1
+                    && d.interface_number() != 2
+                {
+                    continue;
+                }
+                let Ok(device) = d.open_device(&api) else {
+                    continue;
+                };
+                if vid == ATK_VID && d.usage_page() == 0xFF05 && d.usage() == 0x0001 {
+                    if let Some(pair) = probe_bitmouse_cid_mid(&device, is_wired) {
+                        cid_mid = Some(pair);
+                        break;
+                    }
+                    continue;
+                }
+                let client = Self {
+                    device,
+                    info: CompxDeviceInfo {
+                        vid,
+                        pid,
+                        connection_mode: if is_wired {
+                            ConnectionMode::Wired
+                        } else {
+                            ConnectionMode::Wireless24G
                         },
-                    };
-                    client.query_cid_and_mid()
-                });
-                probed_cid_mid.insert((vid, pid), probed);
+                        device_kind: String::new(),
+                        product_name: pname.unwrap_or("").to_string(),
+                    },
+                };
+                if let Some(pair) = client.query_cid_and_mid() {
+                    cid_mid = Some(pair);
+                    break;
+                }
             }
-            let cid_mid = probed_cid_mid.get(&(vid, pid)).copied().flatten();
 
-            let resolved_kind = cached
-                .and_then(|(cv, cp, k)| if cv == vid && cp == pid { Some(k) } else { None })
-                .or_else(|| try_resolve_compx_device_kind(vid, pid, cid_mid, pname));
+            let resolved_kind = try_resolve_compx_device_kind(vid, pid, cid_mid, pname)
+                .or_else(|| crate::collection::get_dongle_override(vid, pid))
+                .or_else(|| {
+                    if is_cid_mid_required_wireless_receiver(vid, pid) {
+                        None
+                    } else {
+                        cached.and_then(|(cv, cp, k)| if cv == vid && cp == pid { Some(k) } else { None })
+                    }
+                });
             let Some(resolved_kind) = resolved_kind else {
                 continue;
             };
@@ -919,10 +1094,16 @@ impl CompxHidClient {
             if devs.is_empty() {
                 continue;
             }
-            // Prefer Interface 1 / vendor usage page >= 0xFF00 (control interface)
+            // Prefer 0xFF02:0x0002 -> vendor usage page >= 0xFF00 -> Interface 1
             devs.sort_by_key(|d| {
                 (
-                    if d.usage_page() >= 0xFF00 { 0 } else { 1 },
+                    if d.usage_page() == 0xFF02 && d.usage() == 0x0002 {
+                        0
+                    } else if d.usage_page() >= 0xFF00 {
+                        1
+                    } else {
+                        2
+                    },
                     if d.interface_number() == 1 { 0 } else { 1 },
                 )
             });
@@ -938,29 +1119,32 @@ impl CompxHidClient {
                         .product_string()
                         .unwrap_or("COMPX MOUSE")
                         .to_string();
-                    let initial_kind =
-                        resolve_compx_device_kind(vid, pid, None, Some(&product_name));
                     let mut client = Self {
                         device: dev,
                         info: CompxDeviceInfo {
                             vid,
                             pid,
                             connection_mode: mode,
-                            device_kind: initial_kind.to_string(),
+                            device_kind: String::new(),
                             product_name: product_name.clone(),
                         },
                     };
-                    // Probe battery or firmware to confirm control interface
-                    let probe_ok = client.get_battery().is_some()
+                    // Probe CID/MID, battery, or firmware to confirm control interface
+                    let cid_mid = client.query_cid_and_mid();
+                    let probe_ok = cid_mid.is_some()
+                        || client.get_battery().is_some()
                         || client.get_firmware_version().is_ok();
                     if probe_ok {
-                        let cid_mid = client.query_cid_and_mid();
-                        let resolved = resolve_compx_device_kind(
+                        let resolved = try_resolve_compx_device_kind(
                             vid,
                             pid,
                             cid_mid,
                             Some(&product_name),
-                        );
+                        )
+                        .or_else(|| crate::collection::get_dongle_override(vid, pid));
+                        let Some(resolved) = resolved else {
+                            return Err("Shared CompX receiver requires mouse wake or model selection".to_string());
+                        };
                         client.info.device_kind = resolved.to_string();
                         if let Ok(mut g) = last_compx_kind_lock().lock() {
                             *g = Some((vid, pid, resolved));
@@ -1009,19 +1193,41 @@ impl CompxHidClient {
         None
     }
 
-    /// Queries `(CID, MID)` via CompX command `0x01` (EncryptionData) or `0x03`.
+    /// Queries `(CID, MID)` via:
+    /// 1. CompX standard `GetMouseCIDMID` (`0x10`) — retried twice for sleeping wireless mice
+    /// 2. CompX `EncryptionData` (`0x01`) — accepts only verified `(cid, mid)` pairs
+    /// 3. LAMZU legacy payload (`0x01` / `0x03`, bytes `6..10` in `1..=9`) — strictly scoped to LAMZU PIDs
     pub fn query_cid_and_mid(&self) -> Option<(u8, u8)> {
+        // 1. Standard GetMouseCIDMID (0x10) used by ATK / VXE / VGN / GravaStar / Scyrox / Pwnage
+        let pkt10 = build_cmd_frame(0x10);
+        for _ in 0..2 {
+            if let Some(resp) = self.send_and_query(&pkt10, 0x10, 150) {
+                if let Some(pair) = parse_compx_cid_mid_0x10_reply(&resp) {
+                    return Some(pair);
+                }
+            }
+        }
+        // 2. EncryptionData (0x01) / status (0x03) fallback
         for cmd in [0x01u8, 0x03u8] {
             let pkt = build_cmd_frame(cmd);
             if let Some(resp) = self.send_and_query(&pkt, cmd, 120) {
-                // Attack Shark CompX EncryptionData puts CID=124 at resp[10] and MID at resp[11]
-                if resp[10] == ATTACK_SHARK_COMPX_CID && (1..=24).contains(&resp[11]) {
-                    return Some((ATTACK_SHARK_COMPX_CID, resp[11]));
+                if resp[2] == 0x00 && (resp[10] != 0 || resp[11] != 0) {
+                    if resolve_compx_by_cid_mid_only(
+                        self.info.vid,
+                        self.info.pid,
+                        resp[10],
+                        resp[11],
+                    )
+                    .is_some()
+                    {
+                        return Some((resp[10], resp[11]));
+                    }
                 }
-                // LAMZU CompX status replies put MID 1..=9 in payload bytes 6..10
-                for &b in &resp[6..10] {
-                    if (1..=9).contains(&b) {
-                        return Some((0, b));
+                if is_lamzu_legacy_compx_pid(self.info.vid, self.info.pid) {
+                    for &b in &resp[6..10] {
+                        if (1..=9).contains(&b) {
+                            return Some((0, b));
+                        }
                     }
                 }
             }
@@ -1370,24 +1576,24 @@ mod tests {
     fn scyrox_compx_cid62_disambiguates_from_attack_shark_shared_f5f6() {
         // Shared wired PID 0xF5F6 must resolve to Scyrox when CID=62 and Attack Shark when CID=124
         assert_eq!(
-            resolve_compx_device_kind(COMPX_VID, 0xF5F6, Some((SCYROX_COMPX_CID, 1)), None),
-            "scyrox-v8"
+            try_resolve_compx_device_kind(COMPX_VID, 0xF5F6, Some((SCYROX_COMPX_CID, 1)), None),
+            Some("scyrox-v8")
         );
         assert_eq!(
-            resolve_compx_device_kind(COMPX_VID, 0xF5F6, Some((SCYROX_COMPX_CID, 10)), None),
-            "scyrox-v8"
+            try_resolve_compx_device_kind(COMPX_VID, 0xF5F6, Some((SCYROX_COMPX_CID, 10)), None),
+            Some("scyrox-v8")
         );
         assert_eq!(
-            resolve_compx_device_kind(COMPX_VID, 0xF5F7, Some((SCYROX_COMPX_CID, 2)), None),
-            "scyrox-v6"
+            try_resolve_compx_device_kind(COMPX_VID, 0xF5F7, Some((SCYROX_COMPX_CID, 2)), None),
+            Some("scyrox-v6")
         );
         assert_eq!(
-            resolve_compx_device_kind(COMPX_VID, 0xF5F7, Some((SCYROX_COMPX_CID, 12)), None),
-            "scyrox-v6"
+            try_resolve_compx_device_kind(COMPX_VID, 0xF5F7, Some((SCYROX_COMPX_CID, 12)), None),
+            Some("scyrox-v6")
         );
         assert_eq!(
-            resolve_compx_device_kind(COMPX_VID, 0xF5F6, Some((ATTACK_SHARK_COMPX_CID, 3)), None),
-            "attack-shark-r5-ultra"
+            try_resolve_compx_device_kind(COMPX_VID, 0xF5F6, Some((ATTACK_SHARK_COMPX_CID, 3)), None),
+            Some("attack-shark-r5-ultra")
         );
         // GravaStar Mercury CID=18 MID=1..5 (verified from official GravaStar_v1.2.1.0_2025.12.09_setup.exe)
         assert_eq!(
@@ -1420,62 +1626,72 @@ mod tests {
     fn pwnage_compx_symm3_and_bk_cid7_disambiguate_with_zero_collision() {
         // Pwnage Ultra Custom Pro Symm 3 on VID 0x3662 PID 0x2011/0x2012
         assert_eq!(
-            resolve_compx_device_kind(PWNAGE_VID, PWNAGE_SYMM3_WIRED_PID, None, None),
-            "pwnage-ultra-custom-pro-symm-3"
+            try_resolve_compx_device_kind(PWNAGE_VID, PWNAGE_SYMM3_WIRED_PID, None, None),
+            Some("pwnage-ultra-custom-pro-symm-3")
         );
         assert_eq!(
-            resolve_compx_device_kind(PWNAGE_VID, PWNAGE_SYMM3_WIRELESS_PID, None, None),
-            "pwnage-ultra-custom-pro-symm-3"
+            try_resolve_compx_device_kind(PWNAGE_VID, PWNAGE_SYMM3_WIRELESS_PID, None, None),
+            Some("pwnage-ultra-custom-pro-symm-3")
         );
 
         // Shared BK 0x25A7:0xFA7B/0xFA7C: Pwnage CID=7 MID 1..4
         assert_eq!(
-            resolve_compx_device_kind(BK_VID, BK_WIRED_PID, Some((PWNAGE_COMPX_CID, 1)), None),
-            "pwnage-ultra-custom-wireless-symm-1-gen-2"
+            try_resolve_compx_device_kind(BK_VID, BK_WIRED_PID, Some((PWNAGE_COMPX_CID, 1)), None),
+            Some("pwnage-ultra-custom-wireless-symm-1-gen-2")
         );
         assert_eq!(
-            resolve_compx_device_kind(BK_VID, BK_DONGLE_PID, Some((PWNAGE_COMPX_CID, 2)), None),
-            "pwnage-ultra-custom-wireless-symm-2"
+            try_resolve_compx_device_kind(BK_VID, BK_DONGLE_PID, Some((PWNAGE_COMPX_CID, 2)), None),
+            Some("pwnage-ultra-custom-wireless-symm-2")
         );
         assert_eq!(
-            resolve_compx_device_kind(BK_VID, BK_WIRED_PID, Some((PWNAGE_COMPX_CID, 3)), None),
-            "pwnage-ultra-custom-wireless-ergo-gen-2"
+            try_resolve_compx_device_kind(BK_VID, BK_WIRED_PID, Some((PWNAGE_COMPX_CID, 3)), None),
+            Some("pwnage-ultra-custom-wireless-ergo-gen-2")
         );
         assert_eq!(
-            resolve_compx_device_kind(BK_VID, BK_DONGLE_PID, Some((PWNAGE_COMPX_CID, 4)), None),
-            "pwnage-ultra-custom-wireless-ambi"
+            try_resolve_compx_device_kind(BK_VID, BK_DONGLE_PID, Some((PWNAGE_COMPX_CID, 4)), None),
+            Some("pwnage-ultra-custom-wireless-ambi")
         );
 
         // Zero regression: LAMZU BK CID=0x27 MID 1..2 on same 0x25A7:0xFA7B/0xFA7C
         assert_eq!(
-            resolve_compx_device_kind(BK_VID, BK_WIRED_PID, Some((LAMZU_BK_COMPX_CID, 1)), None),
-            "lamzu-atlantis-og-bk"
+            try_resolve_compx_device_kind(BK_VID, BK_WIRED_PID, Some((LAMZU_BK_COMPX_CID, 1)), None),
+            Some("lamzu-atlantis-og-bk")
         );
         assert_eq!(
-            resolve_compx_device_kind(BK_VID, BK_DONGLE_PID, Some((LAMZU_BK_COMPX_CID, 2)), None),
-            "lamzu-atlantis-mini-bk"
+            try_resolve_compx_device_kind(BK_VID, BK_DONGLE_PID, Some((LAMZU_BK_COMPX_CID, 2)), None),
+            Some("lamzu-atlantis-mini-bk")
         );
 
-        // Zero regression: Pulsar Areson P1 CID=0x06 on same 0x25A7:0xFA7C resolves via product name
+        // Zero regression: Pulsar Areson P1 CID=0x06 on same 0x25A7:0xFA7C resolves via explicit product name,
+        // and returns None when product name is absent.
         assert_eq!(
-            resolve_compx_device_kind(
+            try_resolve_compx_device_kind(
                 BK_VID,
                 BK_DONGLE_PID,
                 Some((PULSAR_COMPX_CID, 1)),
                 Some("Pulsar X2")
             ),
-            "pulsar-x2"
+            Some("pulsar-x2")
+        );
+        assert_eq!(
+            try_resolve_compx_device_kind(
+                BK_VID,
+                BK_DONGLE_PID,
+                Some((PULSAR_COMPX_CID, 1)),
+                None
+            ),
+            None
         );
 
         // G-Wolves 0x25A7:0xFA0B/0xFA0C and 0xFA77/0xFA78 must never be hijacked to LAMZU BK
         for gwolves_pid in [0xFA0Bu16, 0xFA0C, 0xFA77, 0xFA78] {
-            let resolved = resolve_compx_device_kind(BK_VID, gwolves_pid, Some((0x00, 1)), None);
+            let resolved = try_resolve_compx_device_kind(BK_VID, gwolves_pid, Some((0x00, 1)), None);
             assert_ne!(
-                resolved, "lamzu-atlantis-og-bk",
+                resolved, Some("lamzu-atlantis-og-bk"),
                 "0x25A7:0x{gwolves_pid:04X} must not hijack to lamzu-atlantis-og-bk"
             );
             assert_ne!(
-                resolved, "lamzu-atlantis-mini-bk",
+                resolved, Some("lamzu-atlantis-mini-bk"),
                 "0x25A7:0x{gwolves_pid:04X} must not hijack to lamzu-atlantis-mini-bk"
             );
         }
@@ -1556,5 +1772,73 @@ mod tests {
             try_resolve_compx_device_kind(ATK_VID, 0x9999, None, None),
             None
         );
+    }
+
+    #[test]
+    fn real_hardware_cid_mid_0x10_and_bitmouse_0x4a_and_no_guessing() {
+        // Real capture: ATK A9 Plus NK (0x373B:0x10C9) -> CID=2, MID=83 (0x53)
+        let a9_reply: [u8; FRAME_LEN] = [
+            0x08, 0x10, 0x00, 0x00, 0x00, 0x02, 0x02, 0x53,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xE6,
+        ];
+        assert_eq!(parse_compx_cid_mid_0x10_reply(&a9_reply), Some((2, 83)));
+        assert_eq!(
+            try_resolve_compx_device_kind(ATK_VID, 0x10C9, parse_compx_cid_mid_0x10_reply(&a9_reply), None),
+            Some("atk-a9-plus")
+        );
+
+        // VXE R1 NK-lot on same 0x373B:0x10C9 -> CID=2, MID=57 (0x39)
+        let mut r1_reply: [u8; FRAME_LEN] = [0; FRAME_LEN];
+        r1_reply[0] = 0x08;
+        r1_reply[1] = 0x10;
+        r1_reply[2] = 0x00;
+        r1_reply[5] = 0x02;
+        r1_reply[6] = 0x02;
+        r1_reply[7] = 0x39;
+        assert_eq!(parse_compx_cid_mid_0x10_reply(&r1_reply), Some((2, 57)));
+        assert_eq!(
+            try_resolve_compx_device_kind(ATK_VID, 0x10C9, parse_compx_cid_mid_0x10_reply(&r1_reply), None),
+            Some("vxe-r1")
+        );
+
+        // Non-zero status (sleeping/error) must return None
+        let mut sleep_reply = a9_reply;
+        sleep_reply[2] = 0x01;
+        assert_eq!(parse_compx_cid_mid_0x10_reply(&sleep_reply), None);
+
+        // Real capture: VXE R1 NK Bitmouse 0x4A on 0x373B:0x1216 -> CID=2, MID=8
+        let bm_req = build_bitmouse_cid_mid_request(1);
+        assert_eq!(bm_req[0], 0x08);
+        assert_eq!(bm_req[1], 0xCB);
+        assert_eq!(bm_req[2], 0x72);
+        assert_eq!(bm_req[5], 0x01);
+        assert_eq!(bm_req[6], 0x4A);
+        let mut bm_reply = [0u8; 64];
+        bm_reply[..10].copy_from_slice(&[0x08, 0x72, 0x00, 0x0A, 0x00, 0x4A, 0x06, 0x00, 0x02, 0x08]);
+        assert_eq!(parse_bitmouse_cid_mid_reply(&bm_reply), Some((2, 8)));
+        assert_eq!(
+            try_resolve_compx_device_kind(ATK_VID, 0x1216, parse_bitmouse_cid_mid_reply(&bm_reply), None),
+            Some("vxe-r1-n")
+        );
+
+        // NEVER guess any shared CompX/ATK/VGN/BK wireless receiver when CID/MID is None
+        for &(vid, pid, pname) in &[
+            (ATK_VID, 0x10C9, None),
+            (ATK_VID, 0x10C9, Some("Nearlink Mouse Dongle")),
+            (ATK_VID, 0x10C9, Some("NK mouse NANO dongle")),
+            (ATK_VID, 0x1216, Some("NK mouse NANO dongle")),
+            (ATK_VID, 0x1085, Some("Wireless mouse -1k dongle")),
+            (ATK_VID, 0x101A, Some("ATK Mouse 1K Dongle")),
+            (ATK_VID, 0x101B, Some("ATK Mouse 8K Dongle")),
+            (COMPX_VID, 0xF58E, None),
+            (COMPX_VID, 0xF510, None),
+            (BK_VID, BK_DONGLE_PID, None),
+        ] {
+            assert_eq!(
+                try_resolve_compx_device_kind(vid, pid, None, pname),
+                None,
+                "0x{vid:04X}:0x{pid:04X} ({pname:?}) must NEVER guess when CID/MID is None"
+            );
+        }
     }
 }

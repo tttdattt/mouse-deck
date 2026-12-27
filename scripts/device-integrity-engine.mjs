@@ -7,6 +7,7 @@
  * Modes:
  *   node scripts/device-integrity-engine.mjs --check [--strict-hid]
  *   node scripts/device-integrity-engine.mjs --summary
+ *   node scripts/device-integrity-engine.mjs --unverified-report
  *   node scripts/device-integrity-engine.mjs --brand "<Brand>"
  *   node scripts/device-integrity-engine.mjs --diff [git_ref]
  */
@@ -32,6 +33,7 @@ const args = process.argv.slice(2);
 const STRICT_HID = args.includes('--strict-hid');
 const IS_CHECK = args.includes('--check') || STRICT_HID;
 const IS_SUMMARY = args.includes('--summary');
+const IS_UNVERIFIED_REPORT = args.includes('--unverified-report');
 const diffIdx = args.indexOf('--diff');
 const IS_DIFF = diffIdx >= 0;
 const DIFF_REF = IS_DIFF && args[diffIdx + 1] && !args[diffIdx + 1].startsWith('--') ? args[diffIdx + 1] : null;
@@ -197,9 +199,37 @@ function stripRustTestsAndComments(src) {
     out += src[i];
     i++;
   }
-  return out
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\/\/[^\r\n]*/g, '');
+  // Strip /* ... */ and // ... comments outside string literals
+  let clean = '';
+  let k = 0;
+  let inStr = false;
+  while (k < out.length) {
+    const ch = out[k];
+    if (inStr) {
+      clean += ch;
+      if (ch === '"' && out[k - 1] !== '\\') inStr = false;
+      k++;
+      continue;
+    }
+    if (ch === '"') {
+      inStr = true;
+      clean += ch;
+      k++;
+      continue;
+    }
+    if (ch === '/' && out[k + 1] === '*') {
+      const end = out.indexOf('*/', k + 2);
+      k = end === -1 ? out.length : end + 2;
+      continue;
+    }
+    if (ch === '/' && out[k + 1] === '/') {
+      while (k < out.length && out[k] !== '\n') k++;
+      continue;
+    }
+    clean += ch;
+    k++;
+  }
+  return clean;
 }
 
 const { set: unverifiedSharedDongles, entries: unverifiedSharedDongleEntries } = loadUnverifiedSharedDongles(unverifiedSharedDonglesPath);
@@ -478,14 +508,12 @@ for (const { file, sp } of allSpecs) {
     .filter((k) => (wirelessVidPidOwners.get(k)?.size || 0) >= 2);
   if (sharedWirelessKeys.length === 0) continue;
 
-  if (!hasRealSharedWirelessDisambiguationKey(sp)) {
-    if (unverifiedSharedDongles.has(dk)) {
-      unverifiedSharedDongleCount++;
-    } else {
-      errors.push(
-        `[anti-faking-shared-wireless-disambiguation] ${file}: ${dk} (${sp.protocol}) shares wireless VID:PID [${sharedWirelessKeys.join(', ')}] with 2+ full_hid models but lacks compxCid+compxMid, a Rust protocol resolver, or an entry in specs/unverified-shared-dongles.json`
-      );
-    }
+  if (unverifiedSharedDongles.has(dk)) {
+    unverifiedSharedDongleCount++;
+  } else if (!hasRealSharedWirelessDisambiguationKey(sp)) {
+    errors.push(
+      `[anti-faking-shared-wireless-disambiguation] ${file}: ${dk} (${sp.protocol}) shares wireless VID:PID [${sharedWirelessKeys.join(', ')}] with 2+ full_hid models but lacks compxCid+compxMid, a Rust protocol resolver, or an entry in specs/unverified-shared-dongles.json`
+    );
   }
 }
 
@@ -559,6 +587,35 @@ for (let idx = 0; idx < unverifiedSharedDongleEntries.length; idx++) {
       `[anti-faking-unverified-artifact-sha256] specs/unverified-shared-dongles.json: "${label}" must provide inspectedArtifact { file (with extension), url, real 64-hex sha256, finding }`
     );
   }
+  // Gate 17: Per-Stage Proof + Not-Found Reason + Non-Existence Basis Gate
+  const spObj = entry && typeof entry === 'object' ? entry.stageProofs : null;
+  for (const stage of REQUIRED_UNVERIFIED_STAGES) {
+    const st = spObj && typeof spObj === 'object' ? spObj[stage] : null;
+    if (
+      !st ||
+      typeof st !== 'object' ||
+      typeof st.location !== 'string' ||
+      st.location.trim().length < 5 ||
+      typeof st.result !== 'string' ||
+      st.result.trim().length < 10
+    ) {
+      errors.push(
+        `[anti-faking-unverified-stage-proofs] specs/unverified-shared-dongles.json: "${label}" is missing stageProofs.${stage} { location (>=5 chars), result (>=10 chars) }`
+      );
+    }
+  }
+  if (
+    !entry ||
+    typeof entry !== 'object' ||
+    typeof entry.notFoundReason !== 'string' ||
+    entry.notFoundReason.trim().length < 15 ||
+    typeof entry.nonExistenceBasis !== 'string' ||
+    entry.nonExistenceBasis.trim().length < 15
+  ) {
+    errors.push(
+      `[anti-faking-unverified-stage-proofs] specs/unverified-shared-dongles.json: "${label}" must provide notFoundReason and nonExistenceBasis (>=15 chars each)`
+    );
+  }
 }
 
 // Gate 13: Ceiling Lock on Unverified Shared Dongles (prevents dumping new models here to pass CI)
@@ -584,7 +641,7 @@ if (unverifiedSharedDongleEntries.length > MAX_APPROVED_UNVERIFIED_SHARED_DONGLE
 
 // Gate 16: Ban wildcard _ => "..." / _ => Some("...") fallbacks in protocol resolvers
 for (const { rel, text } of protoRsNonTest) {
-  const fnStartRe = /pub\s+fn\s+(resolve_[a-zA-Z0-9_]+|[a-zA-Z0-9_]+_from_(?:cid_)?mid)\b/g;
+  const fnStartRe = /pub(?:\([^)]*\))?\s+fn\s+(resolve_[a-zA-Z0-9_]+|[a-zA-Z0-9_]+_from_(?:cid_)?mid)\b/g;
   let m;
   while ((m = fnStartRe.exec(text)) !== null) {
     const fnName = m[1];
@@ -608,7 +665,119 @@ for (const { rel, text } of protoRsNonTest) {
   }
 }
 
-// Layer 3: Evidence Classification
+// Gate 17 / Layer 3: Evidence Classification
+// Gate 18: Single-Owner USB Dispatch & Zero Unresponsive Shared-Receiver Guessing
+{
+  const colNonTest = stripRustTestsAndComments(collectionRs);
+  if (
+    !/fn\s+is_dedicated_enumerator_usb_device/.test(colNonTest) ||
+    !colNonTest.includes('is_aurora_usb_device') ||
+    !colNonTest.includes('is_compx_managed_usb_device') ||
+    !colNonTest.includes('ASUS_ROG_VID') ||
+    !colNonTest.includes('X11_VENDOR_ID')
+  ) {
+    errors.push(
+      '[anti-faking-single-owner-usb-dispatch] collection.rs must gate the generic USB loop via is_dedicated_enumerator_usb_device covering Aurora, CompX/ATK/VGN/BK, ASUS ROG, and X11'
+    );
+  }
+  const compxNonTest = protoRsNonTest.find((f) => f.rel.endsWith('compx_protocol.rs'))?.text || '';
+  if (!compxNonTest.includes('parse_compx_cid_mid_0x10_reply') || !compxNonTest.includes('parse_bitmouse_cid_mid_reply')) {
+    errors.push(
+      '[anti-faking-single-owner-usb-dispatch] compx_protocol.rs must implement both CompX 0x10 GetMouseCIDMID and ATK Bitmouse 0x4A CID/MID probing'
+    );
+  }
+  if (/fn\s+default_kind_for_vid_pid/.test(compxNonTest)) {
+    errors.push(
+      '[anti-faking-single-owner-usb-dispatch] compx_protocol.rs must NOT contain default_kind_for_vid_pid guessing fallback'
+    );
+  }
+  const logiNonTest = protoRsNonTest.find((f) => f.rel.endsWith('logitech_protocol.rs'))?.text || '';
+  if (/resolve_logitech_device_name\(\s*""/.test(logiNonTest)) {
+    errors.push(
+      '[anti-faking-single-owner-usb-dispatch] logitech_protocol.rs must NOT fall back to resolve_logitech_device_name("", pid) when a receiver does not reply'
+    );
+  }
+  const ssNonTest = protoRsNonTest.find((f) => f.rel.endsWith('steelseries_protocol.rs'))?.text || '';
+  if (/detect_uwb_model\(\)\s*\.map\([^)]+\)\s*\.unwrap_or\(/.test(ssNonTest)) {
+    errors.push(
+      '[anti-faking-single-owner-usb-dispatch] steelseries_protocol.rs must NOT unwrap_or a default model when detect_uwb_model() returns None'
+    );
+  }
+  const hidNonTest = protoRsNonTest.find((f) => f.rel.endsWith('hid_protocol.rs'))?.text || '';
+  if (/shared_dongle\.map\(\|\(_, _, fallback\)\|/.test(hidNonTest)) {
+    errors.push(
+      '[anti-faking-single-owner-usb-dispatch] hid_protocol.rs must NOT fall back to a hardcoded Aurora shared-dongle model'
+    );
+  }
+}
+
+// Gate 19: Catalog, Telemetry Admin Baseline, and README Count Sync
+{
+  const fallbackPath = path.join(repoRoot, 'public', 'devices-fallback.json');
+  if (!fs.existsSync(fallbackPath)) {
+    errors.push('[anti-faking-catalog-and-admin-sync] public/devices-fallback.json is missing');
+  } else {
+    const fb = JSON.parse(fs.readFileSync(fallbackPath, 'utf-8'));
+    const fbDevs = Array.isArray(fb?.devices) ? fb.devices : [];
+    if (fbDevs.length !== allSpecs.length) {
+      errors.push(
+        `[anti-faking-catalog-and-admin-sync] public/devices-fallback.json has ${fbDevs.length} devices, expected ${allSpecs.length}`
+      );
+    }
+    if (fbDevs.some((d) => d?.id === 'unverified-shared-dongles')) {
+      errors.push(
+        '[anti-faking-catalog-and-admin-sync] public/devices-fallback.json contains bogus unverified-shared-dongles entry'
+      );
+    }
+  }
+
+  const adminBaselinePath = path.resolve(
+    repoRoot,
+    '..',
+    'データ管理サイト',
+    'mouse-deck-telemetry-admin',
+    'worker',
+    'unverifiedSharedDongles.ts'
+  );
+  if (fs.existsSync(adminBaselinePath)) {
+    const adminText = fs.readFileSync(adminBaselinePath, 'utf-8');
+    const adminKinds = new Set([...adminText.matchAll(/"deviceKind"\s*:\s*"([^"]+)"/g)].map((m) => m[1]));
+    const missingInAdmin = [...unverifiedSharedDongles].filter((k) => !adminKinds.has(k));
+    const extraInAdmin = [...adminKinds].filter((k) => !unverifiedSharedDongles.has(k));
+    if (missingInAdmin.length > 0 || extraInAdmin.length > 0) {
+      errors.push(
+        `[anti-faking-catalog-and-admin-sync] Admin unverifiedSharedDongles.ts out of sync (missing=[${missingInAdmin.join(',')}], extra=[${extraInAdmin.join(',')}])`
+      );
+    }
+  }
+
+  const readmePath = path.join(repoRoot, 'README.md');
+  if (fs.existsSync(readmePath)) {
+    const readmeText = fs.readFileSync(readmePath, 'utf-8');
+    const brandCount = new Set(allSpecs.map(({ sp }) => sp.brand)).size;
+    if (!readmeText.includes(`${brandCount} brands / ${allSpecs.length} models`)) {
+      errors.push(
+        `[anti-faking-catalog-and-admin-sync] README.md missing exact English count "${brandCount} brands / ${allSpecs.length} models"`
+      );
+    }
+    if (!readmeText.includes(`${brandCount} メーカー / ${allSpecs.length} 機種`)) {
+      errors.push(
+        `[anti-faking-catalog-and-admin-sync] README.md missing exact Japanese count "${brandCount} メーカー / ${allSpecs.length} 機種"`
+      );
+    }
+    if (!readmeText.includes(`Full HID Control (\`${fullHidCount}\` models)`)) {
+      errors.push(
+        `[anti-faking-catalog-and-admin-sync] README.md missing exact full_hid count ${fullHidCount}`
+      );
+    }
+    if (!readmeText.includes(`Pure Driverless Hardware Detection (\`${pureDriverlessCount}\` models)`)) {
+      errors.push(
+        `[anti-faking-catalog-and-admin-sync] README.md missing exact pure_driverless count ${pureDriverlessCount}`
+      );
+    }
+  }
+}
+
 function classifyEvidence(sp) {
   const dk = sp.deviceKind;
   const primarySource = String(sp.calibrationSource || '').trim() || 'MISSING';
@@ -645,6 +814,48 @@ function classifyEvidence(sp) {
 
 const evidenceRows = allSpecs.map(({ sp }) => classifyEvidence(sp));
 
+function printUnverifiedReport(entries) {
+  if (!Array.isArray(entries) || entries.length === 0) return;
+  const groups = new Map();
+  for (const e of entries) {
+    if (!e || typeof e !== 'object') continue;
+    const key = `${e.brand}|${e.notFoundReason || ''}`;
+    if (!groups.has(key)) {
+      groups.set(key, {
+        brand: e.brand,
+        models: [],
+        stageProofs: e.stageProofs || {},
+        notFoundReason: e.notFoundReason || '',
+        nonExistenceBasis: e.nonExistenceBasis || '',
+        artifact: e.inspectedArtifact || {},
+      });
+    }
+    groups.get(key).models.push(e.deviceKind);
+  }
+  console.log('\n📋 未確定共有ドングル 自動レポート（探した場所・見つからない理由・存在しない根拠）:');
+  console.log('brand (count) | models | searched_4_stages | not_found_reason | non_existence_basis | verified_artifact');
+  console.log('--- | --- | --- | --- | --- | ---');
+  for (const g of groups.values()) {
+    const stagesStr = REQUIRED_UNVERIFIED_STAGES
+      .map((s) => `${s}: ${g.stageProofs?.[s]?.location || 'N/A'}`)
+      .join(' / ');
+    const artStr = g.artifact?.file ? `${g.artifact.file} (${String(g.artifact.sha256 || '').slice(0, 12)}...)` : 'N/A';
+    console.log(
+      `${g.brand} (${g.models.length}) | ${g.models.join(', ')} | ${stagesStr} | ${g.notFoundReason} | ${g.nonExistenceBasis} | ${artStr}`
+    );
+  }
+}
+
+if (IS_UNVERIFIED_REPORT) {
+  if (errors.length > 0) {
+    console.error(`\n❌ device-integrity-engine FAILED (${errors.length} issue(s)):`);
+    for (const err of errors.slice(0, 25)) console.error('  -', err);
+    process.exit(1);
+  }
+  printUnverifiedReport(unverifiedSharedDongleEntries);
+  process.exit(0);
+}
+
 if (IS_CHECK) {
   for (const r of evidenceRows) {
     if (r.rustReachability === 'UNREACHABLE') errors.push(`[audit-hid-evidence] UNREACHABLE: ${r.dk} (${r.brand})`);
@@ -659,6 +870,7 @@ if (IS_CHECK) {
   }
   if (unverifiedSharedDongleCount > 0) {
     console.warn(`⚠️  unverified-shared-dongles: ${unverifiedSharedDongleCount} model(s) listed in specs/unverified-shared-dongles.json (tracked for Phase 2 Telemetry Admin auto-learning)`);
+    printUnverifiedReport(unverifiedSharedDongleEntries);
   }
   console.log(
     `✅ device-integrity-engine OK (${allSpecs.length} specs, ${Object.keys(presets).length} presets | full_hid=${fullHidCount}, pure_driverless=${pureDriverlessCount}, pending_hid=${pendingHidTotal}, unverified_shared_dongles=${unverifiedSharedDongleCount}, 0 UNREACHABLE, 0 MISSING_SOURCE)`

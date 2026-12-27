@@ -125,7 +125,8 @@
     ],
     "wireless": [
       "0xF58E",
-      "0xF590"
+      "0xF590",
+      "0x10C9"
     ]
   },
   "usbProductNameHints": [

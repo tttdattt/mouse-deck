@@ -1150,10 +1150,9 @@ impl SteelSeriesHidClient {
                         product_name,
                     },
                 };
-                let resolved_kind = client
-                    .detect_uwb_model()
-                    .map(|(k, _)| k)
-                    .unwrap_or(entry.device_kind);
+                let Some((resolved_kind, _)) = client.detect_uwb_model() else {
+                    continue;
+                };
                 if seen.insert((resolved_kind, pid)) {
                     out.push((resolved_kind, vid, pid, entry.mode));
                 }

@@ -7,12 +7,17 @@ export interface PresenceCounts {
 }
 
 const PRESENCE_POLL_INTERVAL_MS = 15_000;
+const VISIBILITY_THROTTLE_MS = 5_000;
 const REMOTE_PRESENCE_URL = 'https://mouse-deck.dr3ko.workers.dev/api/presence';
 
 async function fetchPresenceCounts(): Promise<PresenceCounts> {
   const url = isTauriRuntime() ? REMOTE_PRESENCE_URL : '/api/presence';
   try {
-    const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+    const signal =
+      typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+        ? AbortSignal.timeout(5000)
+        : undefined;
+    const res = await fetch(url, { method: 'GET', cache: 'no-store', signal });
     if (!res.ok) return { onlineCount: null, offlineCount: null };
     const data = (await res.json()) as {
       onlineCount?: unknown;
@@ -44,7 +49,9 @@ export function usePresenceCounts(): PresenceCounts {
 
   useEffect(() => {
     let active = true;
+    let lastFetchAt = 0;
     const load = async () => {
+      lastFetchAt = Date.now();
       const next = await fetchPresenceCounts();
       if (active) setCounts(next);
     };
@@ -53,7 +60,7 @@ export function usePresenceCounts(): PresenceCounts {
       void load();
     }, PRESENCE_POLL_INTERVAL_MS);
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && Date.now() - lastFetchAt >= VISIBILITY_THROTTLE_MS) {
         void load();
       }
     };

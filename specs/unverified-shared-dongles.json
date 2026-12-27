@@ -31,7 +31,27 @@
       "url": "https://www.controlhub.top/AJAZZ/cfg.json",
       "sha256": "f7e44284ebe0c45afcc72b62c1283db699117a506287083d38754e0d6067328a",
       "finding": "Official controlhub.top/AJAZZ/cfg.json lists 0x3554 AJ199 Carbon Fiber with identical CID=20/MID=6 to AJ199 MAX; unpacked official a-jazz.com Windows archives (AJAZZ Driver 3311-V1.2.3.exe sha256=a7e31189d4cec531901f3a1237ca6e79cf5ab5f72666406f277878740979fa65 -> VID_A8A4/A8A5:PID_2255; T520 AJAZZ Driver (Y)-V1.0.5.exe) are separate PAW3311 SKUs"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "マウス追加用調査結果/ & specs/ajazz-aj199-carbon-fiber.json",
+        "result": "0x3554 PAW3395 8K 仕様を確認"
+      },
+      "web_driver": {
+        "location": "https://www.controlhub.top/AJAZZ/cfg.json & https://iotdriver.qmk.top",
+        "result": "AJ199 Carbon Fiber が AJ199 MAX と同一 CID=20 / MID=6 で定義"
+      },
+      "desktop_driver": {
+        "location": "https://www.a-jazz.com/h-col-155.html?m869page=3 & /en/h-col-159.html (AJAZZ Driver 3311-V1.2.3.exe / T520 AJAZZ Driver (Y)-V1.0.5.exe)",
+        "result": "展開した公式Windowsドライバは別チップPAW3311版(VID_A8A4/A8A5:PID_2255)で0x3554版とは別系統"
+      },
+      "protocol_oss": {
+        "location": "src-tauri/src/protocols/compx_protocol.rs (CompX 0x3554)",
+        "result": "CID/MID 以外に機種識別コマンドなし"
+      }
+    },
+    "notFoundReason": "0x3554 PAW3395 8K版の公式Webドライバ上で AJ199 MAX と同じ CID=20/MID=6 が割り当てられており、固有IDが存在しない",
+    "nonExistenceBasis": "controlhub.top/AJAZZ/cfg.json の公式定義で両機種が同一 CID=20/MID=6 を共有しており、CompXプロトコル上も追加のモデル照会コマンドが存在しない"
   },
   {
     "deviceKind": "atk-a9-pro",
@@ -65,7 +85,27 @@
       "url": "https://bpcdn.atkgear.com/hub-v3/production/3.2.38/static/filter-D1n9PaaP.js",
       "sha256": "b48764d97e8abd976c29b9ae93455d66668e94e1756a66c680454cb005a98caa",
       "finding": "Official ATK HUB v3.2.38 desktop installer (atk-hub-3.2.38.exe sha256=4182c2f3cbb98728b5a1ff2443d206a98ce385dd6f196b11b79fe72d42a9a5d1) and filter-D1n9PaaP.js (212 entries) omit atk-a9-pro (0x112D), atk-u2-pro, and base atk-x1 (0x10D8)"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "マウス追加用調査結果/ & specs/atk-*.json",
+        "result": "0x373B 共用ドングルPID一覧を確認"
+      },
+      "web_driver": {
+        "location": "https://hub.atk.pro/ (filter-D1n9PaaP.js 全212エントリ)",
+        "result": "A9 Pro Max / U2 Pro Max / X1 PRO 等は収載されているが当該3機種は未収載"
+      },
+      "desktop_driver": {
+        "location": "https://dl-global.atk.io/ATK-hub/atk-hub-3.2.38.exe (sha256=4182c2f3...)",
+        "result": "Web版と同一の v3.2.38 バンドルを読み込む構成で当該3機種の CID/MID 定義なし"
+      },
+      "protocol_oss": {
+        "location": "src-tauri/src/protocols/compx_protocol.rs (CompX 0x373B)",
+        "result": "実機 CID/MID テーブル以外の判別手段なし"
+      }
+    },
+    "notFoundReason": "公式 ATK HUB v3.2.38（Web版・デスクトップ版共通、全212エントリ）に当該3機種の CID/MID 定義が掲載されていない",
+    "nonExistenceBasis": "最新公式ドライバ（atk-hub-3.2.38.exe / filter-D1n9PaaP.js）の機種テーブル自体から欠落しており、実機からのテレメトリ収集なしにはIDを確定できない"
   },
   {
     "deviceKind": "atk-u2-pro",
@@ -99,7 +139,27 @@
       "url": "https://bpcdn.atkgear.com/hub-v3/production/3.2.38/static/filter-D1n9PaaP.js",
       "sha256": "b48764d97e8abd976c29b9ae93455d66668e94e1756a66c680454cb005a98caa",
       "finding": "Official ATK HUB v3.2.38 desktop installer (atk-hub-3.2.38.exe sha256=4182c2f3cbb98728b5a1ff2443d206a98ce385dd6f196b11b79fe72d42a9a5d1) and filter-D1n9PaaP.js (212 entries) omit atk-a9-pro (0x112D), atk-u2-pro, and base atk-x1 (0x10D8)"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "マウス追加用調査結果/ & specs/atk-*.json",
+        "result": "0x373B 共用ドングルPID一覧を確認"
+      },
+      "web_driver": {
+        "location": "https://hub.atk.pro/ (filter-D1n9PaaP.js 全212エントリ)",
+        "result": "A9 Pro Max / U2 Pro Max / X1 PRO 等は収載されているが当該3機種は未収載"
+      },
+      "desktop_driver": {
+        "location": "https://dl-global.atk.io/ATK-hub/atk-hub-3.2.38.exe (sha256=4182c2f3...)",
+        "result": "Web版と同一の v3.2.38 バンドルを読み込む構成で当該3機種の CID/MID 定義なし"
+      },
+      "protocol_oss": {
+        "location": "src-tauri/src/protocols/compx_protocol.rs (CompX 0x373B)",
+        "result": "実機 CID/MID テーブル以外の判別手段なし"
+      }
+    },
+    "notFoundReason": "公式 ATK HUB v3.2.38（Web版・デスクトップ版共通、全212エントリ）に当該3機種の CID/MID 定義が掲載されていない",
+    "nonExistenceBasis": "最新公式ドライバ（atk-hub-3.2.38.exe / filter-D1n9PaaP.js）の機種テーブル自体から欠落しており、実機からのテレメトリ収集なしにはIDを確定できない"
   },
   {
     "deviceKind": "atk-x1",
@@ -133,7 +193,27 @@
       "url": "https://bpcdn.atkgear.com/hub-v3/production/3.2.38/static/filter-D1n9PaaP.js",
       "sha256": "b48764d97e8abd976c29b9ae93455d66668e94e1756a66c680454cb005a98caa",
       "finding": "Official ATK HUB v3.2.38 desktop installer (atk-hub-3.2.38.exe sha256=4182c2f3cbb98728b5a1ff2443d206a98ce385dd6f196b11b79fe72d42a9a5d1) and filter-D1n9PaaP.js (212 entries) omit atk-a9-pro (0x112D), atk-u2-pro, and base atk-x1 (0x10D8)"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "マウス追加用調査結果/ & specs/atk-*.json",
+        "result": "0x373B 共用ドングルPID一覧を確認"
+      },
+      "web_driver": {
+        "location": "https://hub.atk.pro/ (filter-D1n9PaaP.js 全212エントリ)",
+        "result": "A9 Pro Max / U2 Pro Max / X1 PRO 等は収載されているが当該3機種は未収載"
+      },
+      "desktop_driver": {
+        "location": "https://dl-global.atk.io/ATK-hub/atk-hub-3.2.38.exe (sha256=4182c2f3...)",
+        "result": "Web版と同一の v3.2.38 バンドルを読み込む構成で当該3機種の CID/MID 定義なし"
+      },
+      "protocol_oss": {
+        "location": "src-tauri/src/protocols/compx_protocol.rs (CompX 0x373B)",
+        "result": "実機 CID/MID テーブル以外の判別手段なし"
+      }
+    },
+    "notFoundReason": "公式 ATK HUB v3.2.38（Web版・デスクトップ版共通、全212エントリ）に当該3機種の CID/MID 定義が掲載されていない",
+    "nonExistenceBasis": "最新公式ドライバ（atk-hub-3.2.38.exe / filter-D1n9PaaP.js）の機種テーブル自体から欠落しており、実機からのテレメトリ収集なしにはIDを確定できない"
   },
   {
     "deviceKind": "finalmouse-ultralightx-cheetah",
@@ -158,7 +238,27 @@
       "url": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js",
       "sha256": "9bb7da3968544f42e2d59ab4c3a151693b8c670d514926963c08377576cf665e",
       "finding": "XPANEL CMD_ID enum (0..49) has no model/size query command; ULX dongle/mouse share 0x361D:0x0100/0x0102"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "specs/finalmouse-*.json",
+        "result": "ULX全6機種が 0x361D:0x0100 ドングルを共有"
+      },
+      "web_driver": {
+        "location": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js & CzpP3hD6.js",
+        "result": "CMD_ID (0..112) にモデル/サイズ照会コマンドなし、CMD_ID_MOUSE_SERIAL(14) も表示用文字列のみ"
+      },
+      "desktop_driver": {
+        "location": "https://xpanel.finalmouse.com (XPANEL公式)",
+        "result": "Finalmouse公式はXPANEL Webドライバ専用（Windows専用デスクトップドライバなし）"
+      },
+      "protocol_oss": {
+        "location": "src-tauri/src/protocols/finalmouse_protocol.rs",
+        "result": "サイズ・エディション取得コマンド非存在"
+      }
+    },
+    "notFoundReason": "全ULXモデルが同一のドングルVID:PID (0x361D:0x0100) を使用し、公式XPANELにもサイズ・モデル取得コマンドがない",
+    "nonExistenceBasis": "XPANELの CMD_ID 全定義（T9j4YbIF.js）および CzpP3hD6.js のシリアル処理（qe）にモデル・サイズ識別機能が存在しない"
   },
   {
     "deviceKind": "finalmouse-ultralightx-lion",
@@ -183,7 +283,27 @@
       "url": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js",
       "sha256": "9bb7da3968544f42e2d59ab4c3a151693b8c670d514926963c08377576cf665e",
       "finding": "XPANEL CMD_ID enum (0..49) has no model/size query command; ULX dongle/mouse share 0x361D:0x0100/0x0102"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "specs/finalmouse-*.json",
+        "result": "ULX全6機種が 0x361D:0x0100 ドングルを共有"
+      },
+      "web_driver": {
+        "location": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js & CzpP3hD6.js",
+        "result": "CMD_ID (0..112) にモデル/サイズ照会コマンドなし、CMD_ID_MOUSE_SERIAL(14) も表示用文字列のみ"
+      },
+      "desktop_driver": {
+        "location": "https://xpanel.finalmouse.com (XPANEL公式)",
+        "result": "Finalmouse公式はXPANEL Webドライバ専用（Windows専用デスクトップドライバなし）"
+      },
+      "protocol_oss": {
+        "location": "src-tauri/src/protocols/finalmouse_protocol.rs",
+        "result": "サイズ・エディション取得コマンド非存在"
+      }
+    },
+    "notFoundReason": "全ULXモデルが同一のドングルVID:PID (0x361D:0x0100) を使用し、公式XPANELにもサイズ・モデル取得コマンドがない",
+    "nonExistenceBasis": "XPANELの CMD_ID 全定義（T9j4YbIF.js）および CzpP3hD6.js のシリアル処理（qe）にモデル・サイズ識別機能が存在しない"
   },
   {
     "deviceKind": "finalmouse-ultralightx-tiger",
@@ -208,7 +328,27 @@
       "url": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js",
       "sha256": "9bb7da3968544f42e2d59ab4c3a151693b8c670d514926963c08377576cf665e",
       "finding": "XPANEL CMD_ID enum (0..49) has no model/size query command; ULX dongle/mouse share 0x361D:0x0100/0x0102"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "specs/finalmouse-*.json",
+        "result": "ULX全6機種が 0x361D:0x0100 ドングルを共有"
+      },
+      "web_driver": {
+        "location": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js & CzpP3hD6.js",
+        "result": "CMD_ID (0..112) にモデル/サイズ照会コマンドなし、CMD_ID_MOUSE_SERIAL(14) も表示用文字列のみ"
+      },
+      "desktop_driver": {
+        "location": "https://xpanel.finalmouse.com (XPANEL公式)",
+        "result": "Finalmouse公式はXPANEL Webドライバ専用（Windows専用デスクトップドライバなし）"
+      },
+      "protocol_oss": {
+        "location": "src-tauri/src/protocols/finalmouse_protocol.rs",
+        "result": "サイズ・エディション取得コマンド非存在"
+      }
+    },
+    "notFoundReason": "全ULXモデルが同一のドングルVID:PID (0x361D:0x0100) を使用し、公式XPANELにもサイズ・モデル取得コマンドがない",
+    "nonExistenceBasis": "XPANELの CMD_ID 全定義（T9j4YbIF.js）および CzpP3hD6.js のシリアル処理（qe）にモデル・サイズ識別機能が存在しない"
   },
   {
     "deviceKind": "finalmouse-ulx-competition-classic",
@@ -233,7 +373,27 @@
       "url": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js",
       "sha256": "9bb7da3968544f42e2d59ab4c3a151693b8c670d514926963c08377576cf665e",
       "finding": "XPANEL CMD_ID enum (0..49) has no model/size query command; ULX dongle/mouse share 0x361D:0x0100/0x0102"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "specs/finalmouse-*.json",
+        "result": "ULX全6機種が 0x361D:0x0100 ドングルを共有"
+      },
+      "web_driver": {
+        "location": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js & CzpP3hD6.js",
+        "result": "CMD_ID (0..112) にモデル/サイズ照会コマンドなし、CMD_ID_MOUSE_SERIAL(14) も表示用文字列のみ"
+      },
+      "desktop_driver": {
+        "location": "https://xpanel.finalmouse.com (XPANEL公式)",
+        "result": "Finalmouse公式はXPANEL Webドライバ専用（Windows専用デスクトップドライバなし）"
+      },
+      "protocol_oss": {
+        "location": "src-tauri/src/protocols/finalmouse_protocol.rs",
+        "result": "サイズ・エディション取得コマンド非存在"
+      }
+    },
+    "notFoundReason": "全ULXモデルが同一のドングルVID:PID (0x361D:0x0100) を使用し、公式XPANELにもサイズ・モデル取得コマンドがない",
+    "nonExistenceBasis": "XPANELの CMD_ID 全定義（T9j4YbIF.js）および CzpP3hD6.js のシリアル処理（qe）にモデル・サイズ識別機能が存在しない"
   },
   {
     "deviceKind": "finalmouse-ulx-competition-medium",
@@ -258,7 +418,27 @@
       "url": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js",
       "sha256": "9bb7da3968544f42e2d59ab4c3a151693b8c670d514926963c08377576cf665e",
       "finding": "XPANEL CMD_ID enum (0..49) has no model/size query command; ULX dongle/mouse share 0x361D:0x0100/0x0102"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "specs/finalmouse-*.json",
+        "result": "ULX全6機種が 0x361D:0x0100 ドングルを共有"
+      },
+      "web_driver": {
+        "location": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js & CzpP3hD6.js",
+        "result": "CMD_ID (0..112) にモデル/サイズ照会コマンドなし、CMD_ID_MOUSE_SERIAL(14) も表示用文字列のみ"
+      },
+      "desktop_driver": {
+        "location": "https://xpanel.finalmouse.com (XPANEL公式)",
+        "result": "Finalmouse公式はXPANEL Webドライバ専用（Windows専用デスクトップドライバなし）"
+      },
+      "protocol_oss": {
+        "location": "src-tauri/src/protocols/finalmouse_protocol.rs",
+        "result": "サイズ・エディション取得コマンド非存在"
+      }
+    },
+    "notFoundReason": "全ULXモデルが同一のドングルVID:PID (0x361D:0x0100) を使用し、公式XPANELにもサイズ・モデル取得コマンドがない",
+    "nonExistenceBasis": "XPANELの CMD_ID 全定義（T9j4YbIF.js）および CzpP3hD6.js のシリアル処理（qe）にモデル・サイズ識別機能が存在しない"
   },
   {
     "deviceKind": "finalmouse-ulx-competition-small",
@@ -283,7 +463,27 @@
       "url": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js",
       "sha256": "9bb7da3968544f42e2d59ab4c3a151693b8c670d514926963c08377576cf665e",
       "finding": "XPANEL CMD_ID enum (0..49) has no model/size query command; ULX dongle/mouse share 0x361D:0x0100/0x0102"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "specs/finalmouse-*.json",
+        "result": "ULX全6機種が 0x361D:0x0100 ドングルを共有"
+      },
+      "web_driver": {
+        "location": "https://xpanel.finalmouse.com/_app/immutable/chunks/T9j4YbIF.js & CzpP3hD6.js",
+        "result": "CMD_ID (0..112) にモデル/サイズ照会コマンドなし、CMD_ID_MOUSE_SERIAL(14) も表示用文字列のみ"
+      },
+      "desktop_driver": {
+        "location": "https://xpanel.finalmouse.com (XPANEL公式)",
+        "result": "Finalmouse公式はXPANEL Webドライバ専用（Windows専用デスクトップドライバなし）"
+      },
+      "protocol_oss": {
+        "location": "src-tauri/src/protocols/finalmouse_protocol.rs",
+        "result": "サイズ・エディション取得コマンド非存在"
+      }
+    },
+    "notFoundReason": "全ULXモデルが同一のドングルVID:PID (0x361D:0x0100) を使用し、公式XPANELにもサイズ・モデル取得コマンドがない",
+    "nonExistenceBasis": "XPANELの CMD_ID 全定義（T9j4YbIF.js）および CzpP3hD6.js のシリアル処理（qe）にモデル・サイズ識別機能が存在しない"
   },
   {
     "deviceKind": "g-wolves-htx-4k",
@@ -308,7 +508,27 @@
       "url": "https://www.mouse.xyz/Config/env-models.json",
       "sha256": "4d1be3763e958e23a8063803541bc06e3b8a3c0483782c0db7e8b30b75da5fc5",
       "finding": "Official mouse.xyz env-models.json defines only a single HTX entry (0x5708/0x5717) without 4K vs 8K distinction"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "specs/g-wolves-htx-4k.json & specs/g-wolves-htx-8k.json",
+        "result": "0x5707 は4K専用だが 0x5717/0x5708 が重複"
+      },
+      "web_driver": {
+        "location": "https://www.mouse.xyz/Config/env-models.json & static/js/index-B5GXBerr.js",
+        "result": "ModelEN: 'HTX' が1エントリのみ定義（_4KDongle: '5707', _8KDongle: '5717', PIDWired: '5708'）"
+      },
+      "desktop_driver": {
+        "location": "https://shop.g-wolves.com & https://www.mouse.xyz/",
+        "result": "現行は mouse.xyz Webドライバへ統合され env-models.json と同一テーブル"
+      },
+      "protocol_oss": {
+        "location": "src-tauri/src/protocols/gwolves_protocol.rs",
+        "result": "XVI=1旧系統(0x5717)にはMID照会なし"
+      }
+    },
+    "notFoundReason": "0x5707 接続時は4K一意だが、0x5717(8Kドングル)および 0x5708(有線)で4K/8Kを区別するIDが存在しない",
+    "nonExistenceBasis": "公式 mouse.xyz/Config/env-models.json 自体が HTX を単一エントリで定義しており、4Kと8Kを識別するハードウェアコマンドがない"
   },
   {
     "deviceKind": "g-wolves-htx-8k",
@@ -333,7 +553,27 @@
       "url": "https://www.mouse.xyz/Config/env-models.json",
       "sha256": "4d1be3763e958e23a8063803541bc06e3b8a3c0483782c0db7e8b30b75da5fc5",
       "finding": "Official mouse.xyz env-models.json defines only a single HTX entry (0x5708/0x5717) without 4K vs 8K distinction"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "specs/g-wolves-htx-4k.json & specs/g-wolves-htx-8k.json",
+        "result": "0x5707 は4K専用だが 0x5717/0x5708 が重複"
+      },
+      "web_driver": {
+        "location": "https://www.mouse.xyz/Config/env-models.json & static/js/index-B5GXBerr.js",
+        "result": "ModelEN: 'HTX' が1エントリのみ定義（_4KDongle: '5707', _8KDongle: '5717', PIDWired: '5708'）"
+      },
+      "desktop_driver": {
+        "location": "https://shop.g-wolves.com & https://www.mouse.xyz/",
+        "result": "現行は mouse.xyz Webドライバへ統合され env-models.json と同一テーブル"
+      },
+      "protocol_oss": {
+        "location": "src-tauri/src/protocols/gwolves_protocol.rs",
+        "result": "XVI=1旧系統(0x5717)にはMID照会なし"
+      }
+    },
+    "notFoundReason": "0x5707 接続時は4K一意だが、0x5717(8Kドングル)および 0x5708(有線)で4K/8Kを区別するIDが存在しない",
+    "nonExistenceBasis": "公式 mouse.xyz/Config/env-models.json 自体が HTX を単一エントリで定義しており、4Kと8Kを識別するハードウェアコマンドがない"
   },
   {
     "deviceKind": "pulsar-zywoo-the-chosen-mouse-gen-2-mini",
@@ -359,7 +599,27 @@
       "url": "https://bbb.pulsar.gg/cMouse/devicename.json",
       "sha256": "936bfc32b42c75b6a32d5d22f91faad3bedb55a019e2b95ba23bd64448e96f23",
       "finding": "Official Bibimbap devicename.json labels MID 68/69/100 identically as ZywOo The Chosen Mouse Gen.2 without Medium vs Mini distinction"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "specs/pulsar-zywoo-the-chosen-mouse-gen-2*.json",
+        "result": "0x3710:0x5406 / 0x5403 共用ドングル"
+      },
+      "web_driver": {
+        "location": "https://bbb.pulsar.gg/cMouse/devicename.json, cfg.json, js/app.a3a84734.js",
+        "result": "mid: [68, 69, 100] が同一 ZywOo ブロックに一括定義され Medium/Mini 分岐なし"
+      },
+      "desktop_driver": {
+        "location": "https://bbb.pulsar.gg/cMouse/ (Bibimbap公式)",
+        "result": "Pulsar Bibimbap Webドライバが公式一次ドライバでデスクトップ別ID定義なし"
+      },
+      "protocol_oss": {
+        "location": "src-tauri/src/protocols/pulsar_protocol.rs",
+        "result": "Tt[9](cid)/Tt[10](mid)/Tt[11](type) 以外のサイズ識別フィールドなし"
+      }
+    },
+    "notFoundReason": "公式Bibimbapドライバ上で MID 68/69/100 がすべて「ZywOo The Chosen Mouse Gen.2」と同一表記になっている",
+    "nonExistenceBasis": "bbb.pulsar.gg/cMouse/cfg.json・devicename.json・app.a3a84734.js のいずれにも Medium と Mini を識別するID・分岐が存在しない"
   },
   {
     "deviceKind": "pulsar-zywoo-the-chosen-mouse-gen-2",
@@ -385,7 +645,27 @@
       "url": "https://bbb.pulsar.gg/cMouse/devicename.json",
       "sha256": "936bfc32b42c75b6a32d5d22f91faad3bedb55a019e2b95ba23bd64448e96f23",
       "finding": "Official Bibimbap devicename.json labels MID 68/69/100 identically as ZywOo The Chosen Mouse Gen.2 without Medium vs Mini distinction"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "specs/pulsar-zywoo-the-chosen-mouse-gen-2*.json",
+        "result": "0x3710:0x5406 / 0x5403 共用ドングル"
+      },
+      "web_driver": {
+        "location": "https://bbb.pulsar.gg/cMouse/devicename.json, cfg.json, js/app.a3a84734.js",
+        "result": "mid: [68, 69, 100] が同一 ZywOo ブロックに一括定義され Medium/Mini 分岐なし"
+      },
+      "desktop_driver": {
+        "location": "https://bbb.pulsar.gg/cMouse/ (Bibimbap公式)",
+        "result": "Pulsar Bibimbap Webドライバが公式一次ドライバでデスクトップ別ID定義なし"
+      },
+      "protocol_oss": {
+        "location": "src-tauri/src/protocols/pulsar_protocol.rs",
+        "result": "Tt[9](cid)/Tt[10](mid)/Tt[11](type) 以外のサイズ識別フィールドなし"
+      }
+    },
+    "notFoundReason": "公式Bibimbapドライバ上で MID 68/69/100 がすべて「ZywOo The Chosen Mouse Gen.2」と同一表記になっている",
+    "nonExistenceBasis": "bbb.pulsar.gg/cMouse/cfg.json・devicename.json・app.a3a84734.js のいずれにも Medium と Mini を識別するID・分岐が存在しない"
   },
   {
     "deviceKind": "razer-deathadder-v3-pro",
@@ -411,7 +691,27 @@
       "url": "https://raw.githubusercontent.com/openrazer/openrazer/master/driver/razermouse_driver.c",
       "sha256": "93ed5cc9611d3730b54e724103f0a593ff50dad00a0cee6927aa081767142b74",
       "finding": "HyperPolling Wireless Dongle (0x1532:0x00B3) exposes dongle serial (0x00/0x82) and pairing cmds (0x00/0x41,0x42) with no paired-mouse PID getter"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "specs/razer-*.json",
+        "result": "HyperPolling Wireless Dongle (0x1532:0x00B3) を4機種が共有"
+      },
+      "web_driver": {
+        "location": "Razer公式サポート (Synapse専用)",
+        "result": "RazerはSynapse専用でWebドライバ非提供"
+      },
+      "desktop_driver": {
+        "location": "Razer Synapse 公式仕様",
+        "result": "ペアリング先マウスの識別プロトコルは非公開"
+      },
+      "protocol_oss": {
+        "location": "https://raw.githubusercontent.com/openrazer/openrazer/master/driver/razermouse_driver.c",
+        "result": "USB_DEVICE_ID_RAZER_HYPERPOLLING_WIRELESS_DONGLE (0x00B3) にペアリング先PID照会コマンドなし"
+      }
+    },
+    "notFoundReason": "共有ドングル 0x1532:0x00B3 からペアリング先マウスのPIDを取得する公開コマンドが存在しない",
+    "nonExistenceBasis": "OpenRazer (razermouse_driver.c) 実装上 0x00B3 はポーリングレート・DPI・スリープ・LED・ペアリング操作のみ対応し、ペアリング先機種照会コマンドが未公開/非存在"
   },
   {
     "deviceKind": "razer-deathadder-v4-pro",
@@ -438,7 +738,27 @@
       "url": "https://raw.githubusercontent.com/openrazer/openrazer/master/driver/razermouse_driver.c",
       "sha256": "93ed5cc9611d3730b54e724103f0a593ff50dad00a0cee6927aa081767142b74",
       "finding": "HyperPolling Wireless Dongle (0x1532:0x00B3) exposes dongle serial (0x00/0x82) and pairing cmds (0x00/0x41,0x42) with no paired-mouse PID getter"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "specs/razer-*.json",
+        "result": "HyperPolling Wireless Dongle (0x1532:0x00B3) を4機種が共有"
+      },
+      "web_driver": {
+        "location": "Razer公式サポート (Synapse専用)",
+        "result": "RazerはSynapse専用でWebドライバ非提供"
+      },
+      "desktop_driver": {
+        "location": "Razer Synapse 公式仕様",
+        "result": "ペアリング先マウスの識別プロトコルは非公開"
+      },
+      "protocol_oss": {
+        "location": "https://raw.githubusercontent.com/openrazer/openrazer/master/driver/razermouse_driver.c",
+        "result": "USB_DEVICE_ID_RAZER_HYPERPOLLING_WIRELESS_DONGLE (0x00B3) にペアリング先PID照会コマンドなし"
+      }
+    },
+    "notFoundReason": "共有ドングル 0x1532:0x00B3 からペアリング先マウスのPIDを取得する公開コマンドが存在しない",
+    "nonExistenceBasis": "OpenRazer (razermouse_driver.c) 実装上 0x00B3 はポーリングレート・DPI・スリープ・LED・ペアリング操作のみ対応し、ペアリング先機種照会コマンドが未公開/非存在"
   },
   {
     "deviceKind": "razer-viper-mini-signature-edition",
@@ -465,7 +785,27 @@
       "url": "https://raw.githubusercontent.com/openrazer/openrazer/master/driver/razermouse_driver.c",
       "sha256": "93ed5cc9611d3730b54e724103f0a593ff50dad00a0cee6927aa081767142b74",
       "finding": "HyperPolling Wireless Dongle (0x1532:0x00B3) exposes dongle serial (0x00/0x82) and pairing cmds (0x00/0x41,0x42) with no paired-mouse PID getter"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "specs/razer-*.json",
+        "result": "HyperPolling Wireless Dongle (0x1532:0x00B3) を4機種が共有"
+      },
+      "web_driver": {
+        "location": "Razer公式サポート (Synapse専用)",
+        "result": "RazerはSynapse専用でWebドライバ非提供"
+      },
+      "desktop_driver": {
+        "location": "Razer Synapse 公式仕様",
+        "result": "ペアリング先マウスの識別プロトコルは非公開"
+      },
+      "protocol_oss": {
+        "location": "https://raw.githubusercontent.com/openrazer/openrazer/master/driver/razermouse_driver.c",
+        "result": "USB_DEVICE_ID_RAZER_HYPERPOLLING_WIRELESS_DONGLE (0x00B3) にペアリング先PID照会コマンドなし"
+      }
+    },
+    "notFoundReason": "共有ドングル 0x1532:0x00B3 からペアリング先マウスのPIDを取得する公開コマンドが存在しない",
+    "nonExistenceBasis": "OpenRazer (razermouse_driver.c) 実装上 0x00B3 はポーリングレート・DPI・スリープ・LED・ペアリング操作のみ対応し、ペアリング先機種照会コマンドが未公開/非存在"
   },
   {
     "deviceKind": "razer-viper-v2-pro",
@@ -491,7 +831,27 @@
       "url": "https://raw.githubusercontent.com/openrazer/openrazer/master/driver/razermouse_driver.c",
       "sha256": "93ed5cc9611d3730b54e724103f0a593ff50dad00a0cee6927aa081767142b74",
       "finding": "HyperPolling Wireless Dongle (0x1532:0x00B3) exposes dongle serial (0x00/0x82) and pairing cmds (0x00/0x41,0x42) with no paired-mouse PID getter"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "specs/razer-*.json",
+        "result": "HyperPolling Wireless Dongle (0x1532:0x00B3) を4機種が共有"
+      },
+      "web_driver": {
+        "location": "Razer公式サポート (Synapse専用)",
+        "result": "RazerはSynapse専用でWebドライバ非提供"
+      },
+      "desktop_driver": {
+        "location": "Razer Synapse 公式仕様",
+        "result": "ペアリング先マウスの識別プロトコルは非公開"
+      },
+      "protocol_oss": {
+        "location": "https://raw.githubusercontent.com/openrazer/openrazer/master/driver/razermouse_driver.c",
+        "result": "USB_DEVICE_ID_RAZER_HYPERPOLLING_WIRELESS_DONGLE (0x00B3) にペアリング先PID照会コマンドなし"
+      }
+    },
+    "notFoundReason": "共有ドングル 0x1532:0x00B3 からペアリング先マウスのPIDを取得する公開コマンドが存在しない",
+    "nonExistenceBasis": "OpenRazer (razermouse_driver.c) 実装上 0x00B3 はポーリングレート・DPI・スリープ・LED・ペアリング操作のみ対応し、ペアリング先機種照会コマンドが未公開/非存在"
   },
   {
     "deviceKind": "waizowl-ogm-one",
@@ -518,6 +878,26 @@
       "url": "https://cdn.shopify.com/s/files/1/0870/3960/7063/files/OGM_one_driver.zip?v=1718101882",
       "sha256": "07aae20e2da98a11fd0b4af1f8b3d3e6986c683cc1f2837d39c9997789843fa4",
       "finding": "Unpacked official OGM_one_driver.zip (Config.exe): matches 0x1D57:0xFA60/0xFA61 directly with no deviceNo or model-ID query"
-    }
+    },
+    "stageProofs": {
+      "research": {
+        "location": "specs/waizowl-ogm-one.json",
+        "result": "OGM One の公式ドライバ調査"
+      },
+      "web_driver": {
+        "location": "Waizowl Webドライバ対象外",
+        "result": "旧世代 OGM One はデスクトップ専用ドライバ"
+      },
+      "desktop_driver": {
+        "location": "公式 OGM_one_driver.zip -> Config.exe (実DL・展開)",
+        "result": "展開した公式 Config.exe 内部バイナリを確認し機種ID照会コマンドなし"
+      },
+      "protocol_oss": {
+        "location": "src-tauri/src/protocols/waizowl_protocol.rs",
+        "result": "OGM One 向けの追加デバイスID応答なし"
+      }
+    },
+    "notFoundReason": "公式Windowsドライバ（OGM_one_driver.zip 内 Config.exe）を展開検証したが、機種識別ID照会コマンドが存在しなかった",
+    "nonExistenceBasis": "展開した公式 Config.exe バイナリおよびプロトコル仕様上、ドングル経由でモデルIDを返すコマンドが存在しない"
   }
 ]

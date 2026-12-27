@@ -61,7 +61,7 @@ const GITHUB_RELEASES_FALLBACK = 'https://github.com/tttdattt/mouse-deck/release
 const GITHUB_DEVICES_RAW_FALLBACK =
   'https://raw.githubusercontent.com/tttdattt/mouse-deck/main/public/devices-fallback.json';
 const CACHE_KEY_URL = 'https://mouse-deck.internal/cache/latest-release-v1';
-const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v14';
+const DEVICES_CACHE_KEY_URL = 'https://mouse-deck.internal/cache/supported-devices-v15';
 const CACHE_TTL_SECONDS = 300;
 const DEVICES_CACHE_TTL_SECONDS = 600;
 const DEVICES_CLIENT_CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600';
@@ -403,101 +403,6 @@ function withSecurityHeaders(res: Response): Response {
   });
 }
 
-export default {
-  async fetch(request: Request, env: Env, ctx: WorkerExecutionContext): Promise<Response> {
-    const url = new URL(request.url);
-
-    if (url.pathname === '/api/devices') {
-      const snapshot = await fetchSupportedDevicesSnapshot(env, ctx);
-      if (!snapshot) {
-        return withSecurityHeaders(
-          new Response(JSON.stringify({ error: 'Unable to fetch supported devices' }), {
-            status: 502,
-            headers: {
-              'Content-Type': 'application/json; charset=utf-8',
-              'Cache-Control': 'no-store',
-            },
-          })
-        );
-      }
-      const cacheHeaders = {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': DEVICES_CLIENT_CACHE_CONTROL,
-        ETag: snapshot.etag,
-        Vary: 'Accept-Encoding',
-      };
-      if (etagMatches(request.headers.get('If-None-Match'), snapshot.etag)) {
-        return withSecurityHeaders(
-          new Response(null, {
-            status: 304,
-            headers: cacheHeaders,
-          })
-        );
-      }
-      return withSecurityHeaders(
-        new Response(request.method === 'HEAD' ? null : snapshot.body, {
-          status: 200,
-          headers: cacheHeaders,
-        })
-      );
-    }
-
-    if (url.pathname === '/api/presence') {
-      let onlineCount: number | null = null;
-      let offlineCount: number | null = null;
-      try {
-        if (env.DB) {
-          const row = await env.DB.prepare(
-            `SELECT COUNT(*) AS total,
-                    SUM(CASE WHEN is_online = 1 AND datetime(last_seen_at) >= datetime('now', '-10 minutes') THEN 1 ELSE 0 END) AS online
-             FROM users`
-          ).first<{ total: number | null; online: number | null }>();
-          const total = typeof row?.total === 'number' ? Math.max(0, row.total) : 0;
-          const online = typeof row?.online === 'number' ? Math.max(0, row.online) : 0;
-          onlineCount = online;
-          offlineCount = Math.max(0, total - online);
-        }
-      } catch {
-        onlineCount = null;
-        offlineCount = null;
-      }
-      return withSecurityHeaders(
-        new Response(JSON.stringify({ onlineCount, offlineCount }), {
-          status: 200,
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'Cache-Control': 'no-store',
-            'Access-Control-Allow-Origin': '*',
-          },
-        })
-      );
-    }
-
-    if (url.pathname === '/api/latest-release') {
-      const info = await fetchLatestRelease(ctx);
-      if (!info) {
-        return withSecurityHeaders(
-          new Response(JSON.stringify({ error: 'Unable to fetch latest release' }), {
-            status: 502,
-            headers: {
-              'Content-Type': 'application/json; charset=utf-8',
-              'Cache-Control': 'no-store',
-            },
-          })
-        );
-      }
-      const { directAssetUrl: _hidden, ...publicInfo } = info;
-      return withSecurityHeaders(
-        new Response(JSON.stringify(publicInfo), {
-          status: 200,
-          headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            'Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}`,
-          },
-        })
-      );
-    }
-
 function parseBrowser(ua: string): string {
   if (/Edg\//i.test(ua)) return 'Edge';
   if (/OPR\/|Opera/i.test(ua)) return 'Opera';
@@ -584,6 +489,102 @@ async function recordDownloadEvent(
   }
 }
 
+export default {
+  async fetch(request: Request, env: Env, ctx: WorkerExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (url.pathname === '/api/devices') {
+      const snapshot = await fetchSupportedDevicesSnapshot(env, ctx);
+      if (!snapshot) {
+        return withSecurityHeaders(
+          new Response(JSON.stringify({ error: 'Unable to fetch supported devices' }), {
+            status: 502,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store',
+            },
+          })
+        );
+      }
+      const cacheHeaders = {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': DEVICES_CLIENT_CACHE_CONTROL,
+        ETag: snapshot.etag,
+        Vary: 'Accept-Encoding',
+      };
+      if (etagMatches(request.headers.get('If-None-Match'), snapshot.etag)) {
+        return withSecurityHeaders(
+          new Response(null, {
+            status: 304,
+            headers: cacheHeaders,
+          })
+        );
+      }
+      return withSecurityHeaders(
+        new Response(request.method === 'HEAD' ? null : snapshot.body, {
+          status: 200,
+          headers: cacheHeaders,
+        })
+      );
+    }
+
+    if (url.pathname === '/api/presence') {
+      let onlineCount: number | null = null;
+      let offlineCount: number | null = null;
+      try {
+        if (env.DB) {
+          const row = await env.DB.prepare(
+            `SELECT COUNT(*) AS total,
+                    SUM(CASE WHEN is_online = 1 AND datetime(last_seen_at) >= datetime('now', '-10 minutes') THEN 1 ELSE 0 END) AS online
+             FROM users`
+          ).first<{ total: number | null; online: number | null }>();
+          const total = typeof row?.total === 'number' ? Math.max(0, row.total) : 0;
+          const online = typeof row?.online === 'number' ? Math.max(0, row.online) : 0;
+          onlineCount = online;
+          offlineCount = Math.max(0, total - online);
+        }
+      } catch (err) {
+        console.error('[presence] D1 query failed:', err);
+        onlineCount = null;
+        offlineCount = null;
+      }
+      return withSecurityHeaders(
+        new Response(JSON.stringify({ onlineCount, offlineCount }), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'Access-Control-Allow-Origin': '*',
+          },
+        })
+      );
+    }
+
+    if (url.pathname === '/api/latest-release') {
+      const info = await fetchLatestRelease(ctx);
+      if (!info) {
+        return withSecurityHeaders(
+          new Response(JSON.stringify({ error: 'Unable to fetch latest release' }), {
+            status: 502,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store',
+            },
+          })
+        );
+      }
+      const { directAssetUrl: _hidden, ...publicInfo } = info;
+      return withSecurityHeaders(
+        new Response(JSON.stringify(publicInfo), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}`,
+          },
+        })
+      );
+    }
+
     if (url.pathname === '/api/announcements') {
       return withSecurityHeaders(await handleAnnouncementsRequest(env, request, url));
     }
@@ -622,40 +623,6 @@ async function recordDownloadEvent(
   },
 };
 
-const KNOWN_OG_BRAND_SLUGS = new Set([
-  'lamzu',
-  'attackshark',
-  'wlmouse',
-  'endgamegear',
-  'atk',
-  'vxe',
-  'hitscan',
-  'aim1',
-  'ninjutso',
-  'logitechg',
-  'razer',
-  'pulsar',
-  'finalmouse',
-  'zowie',
-  'gravastar',
-  'vaxee',
-  'sonyinzone',
-  'ajazz',
-  'scyrox',
-  'steelseries',
-  'wallhack',
-  'waizowl',
-  'vgn',
-  'pwnage',
-  'mchose',
-  'asusrog',
-  'darmoshark',
-  'gwolves',
-  'keychron',
-  'lemokey',
-  'rawm',
-]);
-
 const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
   lamzu: 'LAMZU',
   attackshark: 'Attack Shark',
@@ -690,6 +657,8 @@ const BRAND_DISPLAY_FALLBACK: Record<string, string> = {
   rawm: 'RAWM',
 };
 
+const KNOWN_OG_BRAND_SLUGS = new Set(Object.keys(BRAND_DISPLAY_FALLBACK));
+
 function toBrandSlugWorker(brand: string | null | undefined): string {
   if (!brand) return '';
   return brand
@@ -708,11 +677,28 @@ function escapeHtmlAttr(value: string): string {
 
 function replaceMetaContent(html: string, attrName: 'name' | 'property', key: string, content: string): string {
   const escaped = escapeHtmlAttr(content);
-  const pattern = new RegExp(
-    `(<meta\\s+${attrName}="${key}"\\s+content=")([^"]*)(")`,
+  const patternForward = new RegExp(
+    `(<meta\\s+[^>]*?${attrName}="${key}"[^>]*?\\scontent=")([^"]*)(")`,
     'i'
   );
-  return html.replace(pattern, `$1${escaped}$3`);
+  if (patternForward.test(html)) {
+    return html.replace(patternForward, `$1${escaped}$3`);
+  }
+  const patternReverse = new RegExp(
+    `(<meta\\s+[^>]*?content=")([^"]*)("[^>]*?\\s${attrName}="${key}")`,
+    'i'
+  );
+  return html.replace(patternReverse, `$1${escaped}$3`);
+}
+
+function replaceCanonicalHref(html: string, canonicalUrl: string): string {
+  const escaped = escapeHtmlAttr(canonicalUrl);
+  const forward = /(<link\s+[^>]*?rel="canonical"[^>]*?\shref=")([^"]*)(")/i;
+  if (forward.test(html)) {
+    return html.replace(forward, `$1${escaped}$3`);
+  }
+  const reverse = /(<link\s+[^>]*?href=")([^"]*)("[^>]*?\srel="canonical")/i;
+  return html.replace(reverse, `$1${escaped}$3`);
 }
 
 async function rewriteHtmlOgp(
@@ -816,6 +802,7 @@ async function rewriteHtmlOgp(
   html = replaceMetaContent(html, 'name', 'twitter:title', title);
   html = replaceMetaContent(html, 'name', 'twitter:description', description);
   html = replaceMetaContent(html, 'name', 'twitter:image', ogImage);
+  html = replaceCanonicalHref(html, canonicalUrl);
 
   const headers = new Headers(assetRes.headers);
   headers.delete('content-length');

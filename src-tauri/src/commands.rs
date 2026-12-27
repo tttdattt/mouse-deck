@@ -635,9 +635,10 @@ fn load_settings_from_disk(dir: &PathBuf) -> Option<DeviceSettings> {
 }
 
 pub fn clear_previous_anon_id(state: &AppState) {
-    let mut guard = state.settings.lock().unwrap();
-    if guard.previous_anon_id.take().is_some() {
-        save_settings_to_disk(&state.app_data_dir, &guard);
+    if let Ok(mut guard) = state.settings.lock() {
+        if guard.previous_anon_id.take().is_some() {
+            save_settings_to_disk(&state.app_data_dir, &guard);
+        }
     }
 }
 
@@ -4059,25 +4060,43 @@ fn dongle_overrides_path(app_data_dir: &std::path::Path) -> std::path::PathBuf {
     app_data_dir.join("dongle_overrides.json")
 }
 
+fn normalize_dongle_key(vid: u16, pid: u16) -> String {
+    format!("0x{vid:04X}:0x{pid:04X}")
+}
+
 fn load_local_dongle_overrides(
     app_data_dir: &std::path::Path,
 ) -> std::collections::HashMap<String, String> {
-    std::fs::read_to_string(dongle_overrides_path(app_data_dir))
-        .ok()
-        .and_then(|s| serde_json::from_str(&s).ok())
-        .unwrap_or_default()
+    let raw: std::collections::HashMap<String, String> =
+        std::fs::read_to_string(dongle_overrides_path(app_data_dir))
+            .ok()
+            .and_then(|s| serde_json::from_str(&s).ok())
+            .unwrap_or_default();
+    raw.into_iter()
+        .map(|(k, v)| {
+            let norm_k = parse_vid_pid_from_key(&k)
+                .map(|(vid, pid)| normalize_dongle_key(vid, pid))
+                .unwrap_or_else(|| k.trim().to_ascii_uppercase());
+            (norm_k, v)
+        })
+        .collect()
 }
 
 fn save_local_dongle_override(
     app_data_dir: &std::path::Path,
-    dongle_key: &str,
+    vid: u16,
+    pid: u16,
     device_kind: &str,
 ) {
+    static DONGLE_OVERRIDE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _guard = DONGLE_OVERRIDE_LOCK.lock().ok();
+    let key = normalize_dongle_key(vid, pid);
     let mut map = load_local_dongle_overrides(app_data_dir);
-    map.insert(dongle_key.to_string(), device_kind.to_string());
+    map.insert(key.clone(), device_kind.to_string());
     if let Ok(json) = serde_json::to_string_pretty(&map) {
-        let _ = std::fs::write(dongle_overrides_path(app_data_dir), json);
+        write_text_atomic(&dongle_overrides_path(app_data_dir), &json);
     }
+    crate::collection::set_dongle_override(vid, pid, device_kind);
 }
 
 fn specs_to_candidates(specs: Vec<crate::mouse_specs::MouseSpec>) -> Vec<SharedDongleCandidateDto> {
@@ -4168,13 +4187,26 @@ async fn apply_dongle_selection(
     is_correction: bool,
 ) -> Result<DongleActionResultDto, String> {
     let dk = payload.selected_device_kind.clone();
-    let key = payload
-        .dongle_key
-        .clone()
-        .filter(|s| !s.trim().is_empty())
-        .unwrap_or_else(|| format!("0x{:04X}:0x{:04X}", payload.vid, payload.pid));
-    if payload.vid != 0 && payload.pid != 0 {
-        save_local_dongle_override(&state.app_data_dir, &key, &dk);
+    let (vid, pid) = if payload.vid != 0 && payload.pid != 0 {
+        (payload.vid, payload.pid)
+    } else {
+        payload
+            .dongle_key
+            .as_deref()
+            .and_then(parse_vid_pid_from_key)
+            .unwrap_or((0, 0))
+    };
+    let key = if vid != 0 && pid != 0 {
+        normalize_dongle_key(vid, pid)
+    } else {
+        payload
+            .dongle_key
+            .clone()
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(|| "0x0000:0x0000".to_string())
+    };
+    if vid != 0 && pid != 0 {
+        save_local_dongle_override(&state.app_data_dir, vid, pid, &dk);
     }
 
     let anon_id = state
@@ -4184,8 +4216,6 @@ async fn apply_dongle_selection(
         .map(|s| s.anon_id.clone())
         .unwrap_or_default();
     let prev_dk = payload.previous_device_kind.clone();
-    let vid = payload.vid;
-    let pid = payload.pid;
     if vid != 0 && pid != 0 {
         std::thread::spawn(move || {
             let payload_str = serde_json::json!({
@@ -4198,7 +4228,7 @@ async fn apply_dongle_selection(
                 "anonId": anon_id,
             })
             .to_string();
-            let mut cmd = std::process::Command::new("curl");
+            let mut cmd = std::process::Command::new("curl.exe");
             cmd.args([
                 "-sS",
                 "-m",

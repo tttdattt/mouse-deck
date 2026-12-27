@@ -2044,7 +2044,23 @@ fn embedded_spec_json(device_kind: &str) -> &'static str {
 }
 
 /// Built-in offline fallback spec for each supported mouse kind (Single Source of Truth from `specs/*.json`).
+fn builtin_spec_cache() -> &'static HashMap<String, MouseSpec> {
+    static BUILTIN_CACHE: OnceLock<HashMap<String, MouseSpec>> = OnceLock::new();
+    BUILTIN_CACHE.get_or_init(|| {
+        let mut map = HashMap::with_capacity(ALL_SUPPORTED_DEVICE_KINDS.len() + 1);
+        for &kind in ALL_SUPPORTED_DEVICE_KINDS {
+            let spec: MouseSpec = serde_json::from_str(embedded_spec_json(kind))
+                .expect("embedded specs/*.json must be valid MouseSpec JSON");
+            map.insert(kind.to_string(), spec);
+        }
+        map
+    })
+}
+
 pub fn builtin_spec(device_kind: &str) -> MouseSpec {
+    if let Some(spec) = builtin_spec_cache().get(device_kind) {
+        return spec.clone();
+    }
     serde_json::from_str(embedded_spec_json(device_kind))
         .expect("embedded specs/*.json must be valid MouseSpec JSON")
 }
@@ -2284,12 +2300,10 @@ pub fn find_spec_for_usb_device(
     if vid == crate::protocols::asus_rog_protocol::ASUS_ROG_VID
         && pid == crate::protocols::asus_rog_protocol::ASUS_SPEEDNOVA_8K_PID
     {
-        return Some((
-            crate::protocols::asus_rog_protocol::resolve_speednova_8k_kind(
-                product_name.unwrap_or(""),
-            ),
-            false,
-        ));
+        return crate::protocols::asus_rog_protocol::resolve_speednova_8k_kind(
+            product_name.unwrap_or(""),
+        )
+        .map(|k| (k, false));
     }
     let mut matches: Vec<(&'static str, bool, MouseSpec)> = Vec::new();
     for &kind in ALL_SUPPORTED_DEVICE_KINDS {
@@ -2317,17 +2331,13 @@ pub fn find_spec_for_usb_device(
         }
         if vid == 0x3554 && (pid == 0xFB59 || pid == 0xFB58) {
             let is_wired = pid == 0xFB59;
-            let is_plus = product_name
-                .map(|p| p.to_ascii_lowercase().contains("master+"))
-                .unwrap_or(false);
-            return Some((
-                if is_plus {
-                    "vgn-dragonfly-3-master-plus"
-                } else {
-                    "vgn-dragonfly-3-master"
-                },
-                is_wired,
-            ));
+            let lower = product_name.unwrap_or("").to_ascii_lowercase();
+            if lower.contains("master+") || lower.contains("master plus") {
+                return Some(("vgn-dragonfly-3-master-plus", is_wired));
+            } else if lower.contains("master") {
+                return Some(("vgn-dragonfly-3-master", is_wired));
+            }
+            return None;
         }
         if vid == 0x391D && (pid == 0x1038 || pid == 0x1A32) {
             return Some(("vgn-dragonfly-f1-v2-se-plus", pid == 0x1038));
@@ -2360,7 +2370,26 @@ pub fn find_spec_for_usb_device(
         return None;
     }
     if matches.len() == 1 {
-        return Some((matches[0].0, matches[0].1));
+        let (kind, is_wired, ref spec) = matches[0];
+        if !is_wired && crate::compx_protocol::is_cid_mid_required_wireless_receiver(vid, pid) {
+            let pnorm = product_name.unwrap_or("").trim().to_ascii_lowercase();
+            let disp = spec.display_name.to_ascii_lowercase();
+            let explicit_match = !pnorm.is_empty()
+                && (pnorm == disp
+                    || pnorm.contains(&disp)
+                    || spec.usb_product_name_hints.iter().any(|h| {
+                        let hn = h.trim().to_ascii_lowercase();
+                        !hn.is_empty()
+                            && hn.len() >= 4
+                            && !hn.contains("dongle")
+                            && !hn.contains("receiver")
+                            && pnorm.contains(&hn)
+                    }));
+            if !explicit_match {
+                return None;
+            }
+        }
+        return Some((kind, is_wired));
     }
     if let Some(pname) = product_name {
         let pnorm = pname.trim().to_ascii_lowercase();
@@ -2423,17 +2452,57 @@ pub fn find_spec_for_usb_device(
 }
 
 /// Lists all supported `MouseSpec` entries matching a USB `(vid, pid)` (wired or wireless).
+/// For shared wireless receivers whose spec list has fewer than 2 direct PID matches, expands to
+/// the brand/protocol family's wireless models so the candidate selection modal always opens
+/// instead of silently dropping or guessing a model.
 pub fn list_candidates_for_usb_device(vid: u16, pid: u16) -> Vec<MouseSpec> {
     if vid == 0 || pid == 0 {
         return Vec::new();
     }
     let mut out = Vec::new();
+    let mut seen = std::collections::HashSet::new();
     for &kind in ALL_SUPPORTED_DEVICE_KINDS {
         let spec = get_spec_for_device(kind);
         if spec.vendor_id_u16() == Some(vid)
             && (spec.wired_pids_u16().contains(&pid) || spec.wireless_pids_u16().contains(&pid))
         {
-            out.push(spec);
+            if seen.insert(spec.device_kind.clone()) {
+                out.push(spec);
+            }
+        }
+    }
+    if out.len() < 2 {
+        let is_shared_rx = crate::compx_protocol::is_cid_mid_required_wireless_receiver(vid, pid)
+            || crate::logitech_protocol::is_logitech_shared_receiver(vid, pid)
+            || (vid == crate::protocols::asus_rog_protocol::ASUS_ROG_VID
+                && matches!(
+                    pid,
+                    crate::protocols::asus_rog_protocol::ASUS_OMNI_RECEIVER_PID
+                        | crate::protocols::asus_rog_protocol::ASUS_SPEEDNOVA_8K_PID
+                ))
+            || (vid == crate::steelseries_protocol::STEELSERIES_VID
+                && crate::steelseries_protocol::is_uwb_shared_pid(pid))
+            || crate::protocols::keychron_protocol::is_keychron_shared_receiver(vid, pid)
+            || (vid == crate::protocols::rawm_protocol::RAWM_HUB2_VID
+                && crate::protocols::rawm_protocol::is_rawm_shared_receiver(pid))
+            || (vid == crate::protocols::egg_protocol::EGG_VID
+                && (crate::protocols::egg_protocol::is_egg_4k_dongle_pid(pid)
+                    || crate::protocols::egg_protocol::is_egg_we_dongle_pid(pid)))
+            || crate::protocols::waizowl_protocol::is_waizowl_shared_dongle(vid, pid)
+            || crate::protocols::darmoshark_protocol::is_darmoshark_shared_dongle(vid, pid)
+            || crate::protocols::pulsar_protocol::is_pulsar_shared_r8_dongle(vid, pid);
+        if is_shared_rx {
+            let is_atk_vxe_shared = vid == crate::compx_protocol::ATK_VID;
+            for &kind in ALL_SUPPORTED_DEVICE_KINDS {
+                let spec = get_spec_for_device(kind);
+                let brand_match = spec.vendor_id_u16() == Some(vid)
+                    || (is_atk_vxe_shared
+                        && spec.brand_name().eq_ignore_ascii_case("VXE")
+                        && !spec.is_wired_only());
+                if brand_match && !spec.is_wired_only() && seen.insert(spec.device_kind.clone()) {
+                    out.push(spec);
+                }
+            }
         }
     }
     out
@@ -3251,34 +3320,34 @@ mod tests {
         assert_eq!(find_spec_for_usb_device(0x3662, 0x0001, None), Some(("pwnage-stormbreaker", true)));
         assert_eq!(find_spec_for_usb_device(0x3662, 0x0004, None), Some(("pwnage-stormbreaker", false)));
         assert_eq!(find_spec_for_usb_device(0x258A, 0x1007, None), Some(("pwnage-altier", true)));
-        // Shared BK 0x25A7:0xFA7B/0xFA7C zero-collision check: Pwnage (CID=7) vs LAMZU (CID=0x27) vs Pulsar (CID=0x06)
+        // Shared BK 0x25A7:FA7B/0xFA7C zero-collision check: Pwnage (CID=7) vs LAMZU (CID=0x27) vs Pulsar (CID=0x06)
         assert_eq!(
-            crate::compx_protocol::resolve_compx_device_kind(0x25A7, 0xFA7B, Some((7, 1)), None),
-            "pwnage-ultra-custom-wireless-symm-1-gen-2"
+            crate::compx_protocol::try_resolve_compx_device_kind(0x25A7, 0xFA7B, Some((7, 1)), None),
+            Some("pwnage-ultra-custom-wireless-symm-1-gen-2")
         );
         assert_eq!(
-            crate::compx_protocol::resolve_compx_device_kind(0x25A7, 0xFA7C, Some((7, 2)), None),
-            "pwnage-ultra-custom-wireless-symm-2"
+            crate::compx_protocol::try_resolve_compx_device_kind(0x25A7, 0xFA7C, Some((7, 2)), None),
+            Some("pwnage-ultra-custom-wireless-symm-2")
         );
         assert_eq!(
-            crate::compx_protocol::resolve_compx_device_kind(0x25A7, 0xFA7B, Some((7, 3)), None),
-            "pwnage-ultra-custom-wireless-ergo-gen-2"
+            crate::compx_protocol::try_resolve_compx_device_kind(0x25A7, 0xFA7B, Some((7, 3)), None),
+            Some("pwnage-ultra-custom-wireless-ergo-gen-2")
         );
         assert_eq!(
-            crate::compx_protocol::resolve_compx_device_kind(0x25A7, 0xFA7C, Some((7, 4)), None),
-            "pwnage-ultra-custom-wireless-ambi"
+            crate::compx_protocol::try_resolve_compx_device_kind(0x25A7, 0xFA7C, Some((7, 4)), None),
+            Some("pwnage-ultra-custom-wireless-ambi")
         );
         assert_eq!(
-            crate::compx_protocol::resolve_compx_device_kind(0x25A7, 0xFA7B, Some((0x27, 1)), None),
-            "lamzu-atlantis-og-bk"
+            crate::compx_protocol::try_resolve_compx_device_kind(0x25A7, 0xFA7B, Some((0x27, 1)), None),
+            Some("lamzu-atlantis-og-bk")
         );
         assert_eq!(
-            crate::compx_protocol::resolve_compx_device_kind(0x25A7, 0xFA7C, Some((0x27, 2)), None),
-            "lamzu-atlantis-mini-bk"
+            crate::compx_protocol::try_resolve_compx_device_kind(0x25A7, 0xFA7C, Some((0x27, 2)), None),
+            Some("lamzu-atlantis-mini-bk")
         );
         assert_eq!(
-            crate::compx_protocol::resolve_compx_device_kind(0x25A7, 0xFA7C, Some((0x06, 1)), Some("Pulsar X2")),
-            "pulsar-x2"
+            crate::compx_protocol::try_resolve_compx_device_kind(0x25A7, 0xFA7B, Some((0x06, 1)), Some("Pulsar X2")),
+            Some("pulsar-x2")
         );
 
         // VGN VID/PID, alt-VID, BT, and CompX CID/MID disambiguation tests (44 models, 0 collisions)
@@ -3332,24 +3401,24 @@ mod tests {
             Some(("ajazz-aj199", true))
         );
         assert_eq!(
-            crate::compx_protocol::resolve_compx_device_kind(0x3554, 0xF511, Some((118, 13)), None),
-            "vgn-dragonfly-f1-se"
+            crate::compx_protocol::try_resolve_compx_device_kind(0x3554, 0xF511, Some((118, 13)), None),
+            Some("vgn-dragonfly-f1-se")
         );
         assert_eq!(
-            crate::compx_protocol::resolve_compx_device_kind(0x3554, 0xF511, Some((20, 0)), None),
-            "ajazz-aj199"
+            crate::compx_protocol::try_resolve_compx_device_kind(0x3554, 0xF511, Some((20, 0)), None),
+            Some("ajazz-aj199")
         );
         assert_eq!(
-            crate::compx_protocol::resolve_compx_device_kind(0x3554, 0xF502, Some((2, 1)), None),
-            "vgn-dragonfly-f1-pro"
+            crate::compx_protocol::try_resolve_compx_device_kind(0x3554, 0xF502, Some((2, 1)), None),
+            Some("vgn-dragonfly-f1-pro")
         );
         assert_eq!(
-            crate::compx_protocol::resolve_compx_device_kind(0x3554, 0xF502, Some((2, 5)), None),
-            "vgn-dragonfly-f1-moba"
+            crate::compx_protocol::try_resolve_compx_device_kind(0x3554, 0xF502, Some((2, 5)), None),
+            Some("vgn-dragonfly-f1-moba")
         );
         assert_eq!(
-            crate::compx_protocol::resolve_compx_device_kind(0x391D, 0x1032, Some((118, 64)), None),
-            "vgn-dragonfly-f2-master-gt"
+            crate::compx_protocol::try_resolve_compx_device_kind(0x391D, 0x1032, Some((118, 64)), None),
+            Some("vgn-dragonfly-f2-master-gt")
         );
 
         // Waizowl VID/PID resolution tests (OwlNest 0x1915, UWB 0x1FC9, OGM One x11 0x1D57)
@@ -3429,8 +3498,8 @@ mod tests {
             Some(("vxe-r1", false))
         );
         assert_eq!(
-            crate::compx_protocol::resolve_compx_device_kind(0x3554, 0xF58F, None, Some("VXE R1")),
-            "vxe-r1"
+            crate::compx_protocol::try_resolve_compx_device_kind(0x3554, 0xF58F, None, Some("VXE R1")),
+            Some("vxe-r1")
         );
         assert_eq!(find_spec_for_bluetooth_device("VXE R1"), Some("vxe-r1"));
         assert_eq!(
@@ -3734,8 +3803,29 @@ mod tests {
 
     #[test]
     fn shared_pids_without_unique_product_name_return_none() {
-        // Shared X11 / Razer / Finalmouse / HITSCAN PIDs must NEVER fall back to matches[0]
+        // Shared X11 / Razer / Finalmouse / HITSCAN / ATK / VXE / ASUS / Logitech PIDs must NEVER guess
         assert_eq!(find_spec_for_usb_device(0x1D57, 0xFA60, None), None);
+        assert_eq!(find_spec_for_usb_device(0x373B, 0x10C9, None), None);
+        assert_eq!(find_spec_for_usb_device(0x373B, 0x10C9, Some("Nearlink Mouse Dongle")), None);
+        assert_eq!(find_spec_for_usb_device(0x373B, 0x10C9, Some("NK mouse NANO dongle")), None);
+        assert_eq!(find_spec_for_usb_device(0x373B, 0x1216, Some("NK mouse NANO dongle")), None);
+        assert_eq!(find_spec_for_usb_device(0x373B, 0x1085, Some("Wireless mouse -1k dongle")), None);
+        assert_eq!(find_spec_for_usb_device(0x373B, 0x101A, Some("ATK Mouse 1K Dongle")), None);
+        assert_eq!(find_spec_for_usb_device(0x373B, 0x101B, Some("ATK Mouse 8K Dongle")), None);
+        assert_eq!(find_spec_for_usb_device(0x3554, 0xF58E, None), None);
+        assert_eq!(find_spec_for_usb_device(0x3554, 0xFB58, None), None);
+        assert_eq!(find_spec_for_usb_device(0x0B05, 0x1AD0, Some("ROG SPEEDNOVA 8K RECEIVER")), None);
+        assert_eq!(find_spec_for_usb_device(0x046D, 0xC53F, None), None);
+        assert_eq!(find_spec_for_usb_device(0x046D, 0xC547, None), None);
+
+        // Candidate list for 0x373B:0x10C9 MUST contain both vxe-r1 and atk-a9-plus
+        let cands_10c9: Vec<String> = list_candidates_for_usb_device(0x373B, 0x10C9)
+            .into_iter()
+            .map(|s| s.device_kind)
+            .collect();
+        assert!(cands_10c9.len() >= 2, "0x10C9 must present candidate selector");
+        assert!(cands_10c9.iter().any(|k| k == "vxe-r1"));
+        assert!(cands_10c9.iter().any(|k| k == "atk-a9-plus"));
         assert_eq!(
             find_spec_for_usb_device(0x1D57, 0xFA60, Some("Generic Gaming Mouse")),
             None

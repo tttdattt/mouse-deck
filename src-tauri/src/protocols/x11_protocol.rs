@@ -657,8 +657,8 @@ impl X11HidClient {
                 continue;
             }
 
-            let resolved_kind = if let Some(&cached) = probed_by_pid.get(&pid) {
-                cached
+            let resolved_kind = if let Some(cached) = probed_by_pid.get(&pid).copied().flatten() {
+                Some(cached)
             } else if d.usage_page() >= 0xFF00 || d.interface_number() == 2 {
                 let mut found = None;
                 if let Ok(device) = d.open_device(&api) {
@@ -679,7 +679,9 @@ impl X11HidClient {
                         found = resolve_x11_device_no(dev_no);
                     }
                 }
-                probed_by_pid.insert(pid, found);
+                if found.is_some() {
+                    probed_by_pid.insert(pid, found);
+                }
                 found
             } else {
                 None
@@ -754,22 +756,31 @@ impl X11HidClient {
                 }
                 if let Ok(device) = dev_info.open_device(&api) {
                     let _ = device.set_blocking_mode(false);
-                    let device_kind = crate::mouse_specs::find_spec_for_usb_device(
-                        X11_VENDOR_ID,
-                        pid,
-                        dev_info.product_string(),
-                    )
-                    .map(|(k, _)| k)
-                    .unwrap_or("attack-shark-x11")
-                    .to_string();
-                    return Ok(Self {
+                    let mut client = Self {
                         device,
                         info: X11DeviceInfo {
                             connection_mode: mode,
                             pid,
-                            device_kind,
+                            device_kind: String::new(),
                         },
-                    });
+                    };
+                    let resolved = client
+                        .probe_device_no()
+                        .and_then(resolve_x11_device_no)
+                        .or_else(|| crate::collection::get_dongle_override(X11_VENDOR_ID, pid))
+                        .or_else(|| {
+                            crate::mouse_specs::find_spec_for_usb_device(
+                                X11_VENDOR_ID,
+                                pid,
+                                dev_info.product_string(),
+                            )
+                            .map(|(k, _)| k)
+                        });
+                    let Some(device_kind) = resolved else {
+                        continue;
+                    };
+                    client.info.device_kind = device_kind.to_string();
+                    return Ok(client);
                 }
             }
         }

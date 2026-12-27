@@ -160,8 +160,10 @@ pub fn build_anonymous_sample(
     }
     let device_kind = tel
         .device_kind
-        .clone()
-        .unwrap_or_else(|| "lamzu-maya".to_string());
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())?
+        .to_string();
     let connection_mode = match tel.connection_mode {
         crate::hid_protocol::ConnectionMode::Wired => "Wired",
         crate::hid_protocol::ConnectionMode::Wireless24G => "2.4GHz",
@@ -169,13 +171,18 @@ pub fn build_anonymous_sample(
     }
     .to_string();
 
+    let anon_trimmed = ctx.anon_id.trim().to_string();
+    if anon_trimmed.len() < 6 {
+        return None;
+    }
+
     Some(AnonymousBatterySample {
         schema_version: 1,
-        anon_id: ctx.anon_id.to_string(),
+        anon_id: anon_trimmed.clone(),
         previous_anon_id: ctx
             .previous_anon_id
             .map(|s| s.trim().to_string())
-            .filter(|s| s.len() >= 6 && s != ctx.anon_id),
+            .filter(|s| s.len() >= 6 && s != &anon_trimmed),
         app_version: env!("CARGO_PKG_VERSION").to_string(),
         device_kind,
         connection_mode,
@@ -201,6 +208,48 @@ pub fn build_anonymous_sample(
         battery_health_pct: None,
         active_ratio: current_active_ratio(),
     })
+}
+
+fn post_json_async(
+    endpoint: &'static str,
+    body: String,
+    timeout_secs: &'static str,
+    on_success: Option<Box<dyn FnOnce() + Send + 'static>>,
+    reset_epoch_on_fail: Option<u64>,
+) {
+    std::thread::spawn(move || {
+        let mut cmd = Command::new("curl.exe");
+        cmd.args([
+            "-sS",
+            "--max-time",
+            timeout_secs,
+            "-X",
+            "POST",
+            "-H",
+            "Content-Type: application/json",
+            "-H",
+            "User-Agent: MOUSE-DECK",
+            "-d",
+            &body,
+            endpoint,
+        ]);
+        #[cfg(windows)]
+        cmd.creation_flags(CREATE_NO_WINDOW);
+        let ok = cmd
+            .output()
+            .ok()
+            .filter(|out| out.status.success())
+            .and_then(|out| serde_json::from_slice::<serde_json::Value>(&out.stdout).ok())
+            .and_then(|v| v.get("ok").and_then(|b| b.as_bool()))
+            .unwrap_or(false);
+        if ok {
+            if let Some(cb) = on_success {
+                cb();
+            }
+        } else if let Some(prev_epoch) = reset_epoch_on_fail {
+            LAST_UPLOAD_EPOCH.store(prev_epoch, Ordering::Relaxed);
+        }
+    });
 }
 
 /// Attempt a rate-limited, non-blocking anonymous upload if `opt_in` is true.
@@ -244,36 +293,11 @@ pub fn maybe_upload_telemetry(
     }
 
     let Ok(body) = serde_json::to_string(&sample) else {
+        LAST_UPLOAD_EPOCH.store(last, Ordering::Relaxed);
         return;
     };
 
-    std::thread::spawn(move || {
-        let mut cmd = Command::new("curl.exe");
-        cmd.args([
-            "-sS",
-            "--max-time",
-            "8",
-            "-X",
-            "POST",
-            "-H",
-            "Content-Type: application/json",
-            "-H",
-            "User-Agent: MOUSE-DECK",
-            "-d",
-            &body,
-            TELEMETRY_ENDPOINT,
-        ]);
-        #[cfg(windows)]
-        cmd.creation_flags(CREATE_NO_WINDOW);
-        if let Ok(output) = cmd.output() {
-            let stdout = String::from_utf8_lossy(&output.stdout);
-            if output.status.success() && stdout.contains("\"ok\":true") {
-                if let Some(cb) = on_success {
-                    cb();
-                }
-            }
-        }
-    });
+    post_json_async(TELEMETRY_ENDPOINT, body, "8", on_success, Some(last));
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -288,6 +312,8 @@ pub struct HeartbeatPayload {
     pub language: String,
     pub overlay_enabled: bool,
     pub taskbar_enabled: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub device_kind: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -306,54 +332,33 @@ pub fn send_startup_heartbeat(
     language: &str,
     overlay_enabled: bool,
     taskbar_enabled: bool,
+    device_kind: Option<&str>,
     on_success: Option<Box<dyn FnOnce() + Send + 'static>>,
 ) {
     if !opt_in || anon_id.trim().len() < 6 {
         return;
     }
+    let anon_trimmed = anon_id.trim().to_string();
     let payload = HeartbeatPayload {
-        anon_id: anon_id.trim().to_string(),
+        anon_id: anon_trimmed.clone(),
         previous_anon_id: previous_anon_id
             .map(|s| s.trim().to_string())
-            .filter(|s| s.len() >= 6 && s != anon_id),
+            .filter(|s| s.len() >= 6 && s != &anon_trimmed),
         status: "online".to_string(),
         app_version: env!("CARGO_PKG_VERSION").to_string(),
         os_major: detect_os_major().to_string(),
         language: if language == "ja" { "ja" } else { "en" }.to_string(),
         overlay_enabled,
         taskbar_enabled,
+        device_kind: device_kind
+            .map(|s| s.trim().to_string())
+            .filter(|s| s.len() >= 2),
     };
     let Ok(body) = serde_json::to_string(&payload) else {
         return;
     };
 
-    std::thread::spawn(move || {
-        let mut cmd = Command::new("curl.exe");
-        cmd.args([
-            "-sS",
-            "--max-time",
-            "8",
-            "-X",
-            "POST",
-            "-H",
-            "Content-Type: application/json",
-            "-H",
-            "User-Agent: MOUSE-DECK",
-            "-d",
-            &body,
-            HEARTBEAT_ENDPOINT,
-        ]);
-        #[cfg(windows)]
-        cmd.creation_flags(CREATE_NO_WINDOW);
-        if let Ok(output) = cmd.output() {
-            let stdout = String::from_utf8_lossy(&output.stdout);
-            if output.status.success() && stdout.contains("\"ok\":true") {
-                if let Some(cb) = on_success {
-                    cb();
-                }
-            }
-        }
-    });
+    post_json_async(HEARTBEAT_ENDPOINT, body, "8", on_success, None);
 }
 
 /// Best-effort synchronous offline notification on app exit (2-second timeout).
@@ -452,5 +457,22 @@ mod tests {
         assert!(json.contains("\"language\":\"ja\""));
         assert!(json.contains("\"osMajor\":\"Win"));
         assert!(!json.contains("deviceName"));
+    }
+
+    #[test]
+    fn heartbeat_payload_includes_device_kind_when_present() {
+        let hb = HeartbeatPayload {
+            anon_id: "md_a1b2c3d4e5f6".to_string(),
+            previous_anon_id: None,
+            status: "online".to_string(),
+            app_version: "1.15.0".to_string(),
+            os_major: "Win11".to_string(),
+            language: "ja".to_string(),
+            overlay_enabled: false,
+            taskbar_enabled: true,
+            device_kind: Some("vxe-r1".to_string()),
+        };
+        let json = serde_json::to_string(&hb).expect("serialize");
+        assert!(json.contains("\"deviceKind\":\"vxe-r1\""));
     }
 }

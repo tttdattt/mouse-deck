@@ -379,6 +379,11 @@ pub struct DeviceConnectionInfo {
     pub device_kind: String,
 }
 
+/// Returns `true` if `(vid, pid)` is owned by the Aurora/WLMOUSE enumerator.
+pub fn is_aurora_usb_device(vid: u16, pid: u16) -> bool {
+    lookup_aurora_entry(vid, pid).is_some()
+}
+
 pub struct MayaHidClient {
     device: HidDevice,
     pub info: DeviceConnectionInfo,
@@ -419,7 +424,11 @@ impl MayaHidClient {
         let resolved = exact_kind.or_else(|| {
             let cached = shared_dongle
                 .and_then(|(d_vid, d_pid, _)| get_cached_shared_dongle_kind(d_vid, d_pid));
-            cached.or_else(|| shared_dongle.map(|(_, _, fallback)| fallback))
+            cached.or_else(|| {
+                shared_dongle.and_then(|(d_vid, d_pid, _)| {
+                    crate::collection::get_dongle_override(d_vid, d_pid)
+                })
+            })
         });
         (resolved, dongle_connected, wired_connected)
     }
@@ -443,7 +452,7 @@ impl MayaHidClient {
                     if let Some(&cached) = cached_shared.get(&(entry.vid, entry.pid)) {
                         cached
                     } else {
-                        if !probed_shared.contains_key(&(entry.vid, entry.pid))
+                        if probed_shared.get(&(entry.vid, entry.pid)).copied().flatten().is_none()
                             && (d.usage_page() >= 0xFF00
                                 || d.interface_number() == 1
                                 || d.interface_number() == 2)
@@ -475,8 +484,8 @@ impl MayaHidClient {
                                 if let Ok(mut g) = last_aurora_kind_lock().lock() {
                                     g.insert((entry.vid, entry.pid), k);
                                 }
+                                probed_shared.insert((entry.vid, entry.pid), Some(k));
                             }
-                            probed_shared.insert((entry.vid, entry.pid), probed);
                         }
                         let Some(resolved) =
                             probed_shared.get(&(entry.vid, entry.pid)).copied().flatten()
