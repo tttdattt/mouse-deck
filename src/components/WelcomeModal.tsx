@@ -159,7 +159,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
                   onClick={() => onOpenFullGuide(lang)}
                   className="text-xs text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                 >
-                  {isJa ? '詳しい使い方ガイドを見る' : 'Open User Guide'} →
+                  {isJa ? '詳しいアプリガイドを見る' : 'Open App Guide'} →
                 </button>
               ) : (
                 <span />

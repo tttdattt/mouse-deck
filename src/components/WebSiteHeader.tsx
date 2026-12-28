@@ -167,7 +167,7 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
     },
     {
       id: 'guide',
-      label: lang === 'ja' ? '使い方ガイド' : 'User Guide',
+      label: lang === 'ja' ? 'アプリガイド' : 'App Guide',
       href: guideHref,
       active: activePage === 'guide',
       onClick: interceptClick(onOpenGuide),

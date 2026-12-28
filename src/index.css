@@ -86,6 +86,21 @@
   animation: bms-dot-ripple 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
+/* Subtle left-to-right accent line sweep for quiet feature links */
+@keyframes landing-line-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.animate-landing-line-sweep {
+  will-change: transform;
+  animation: landing-line-sweep 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
 /* Industrial minimal hairline range slider */
 input[type="range"].industrial-slider {
   -webkit-appearance: none;
@@ -254,7 +269,8 @@ body.overlay-mode #root {
   .animate-status-ripple-1,
   .animate-status-ripple-2,
   .animate-status-ripple-loop,
-  .animate-bms-dot-ripple {
+  .animate-bms-dot-ripple,
+  .animate-landing-line-sweep {
     animation: none !important;
   }
 }

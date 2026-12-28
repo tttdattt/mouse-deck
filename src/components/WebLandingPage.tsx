@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Pause, Play, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Pause, Play, ShieldCheck } from 'lucide-react';
 import { APP_VERSION } from '../services/mouseApi';
 import { Language, useI18n } from '../i18n';
 import { BrandLockup } from './BrandLockup';
@@ -239,6 +239,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
 }) => {
   const { lang, t } = useI18n();
   const devicesHref = lang === 'ja' ? '/jp/devices' : '/en/devices';
+  const guideHref = lang === 'ja' ? '/jp/guide' : '/en/guide';
   const aboutHref = lang === 'ja' ? '/jp/about' : '/en/about';
   const communityHref = lang === 'ja' ? '/jp/community' : '/en/community';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
@@ -297,6 +298,15 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
       onOpenDevices();
     },
     [onOpenDevices]
+  );
+  const handleGuideLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenGuide) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenGuide();
+    },
+    [onOpenGuide]
   );
   const [releaseMeta, setReleaseMeta] = useState<ReleaseMeta>({
     version: formatVersionLabel(APP_VERSION),
@@ -1168,21 +1178,6 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               <span className="text-white/25" aria-hidden="true">·</span>
               <span>{t.webLanding.metaOs}</span>
             </div>
-
-            {/* Quiet Text-Only Sub-Navigation */}
-            <div
-              data-testid="landing-sub-links"
-              className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#8E8E96]"
-            >
-              <a
-                href={devicesHref}
-                data-testid="landing-entry-devices-link"
-                onClick={handleDevicesClick}
-                className="text-[#D4D4D8] hover:text-[#FF5500] underline decoration-white/25 hover:decoration-[#FF5500] underline-offset-4 transition-colors cursor-pointer"
-              >
-                {lang === 'ja' ? '対応デバイスを見る' : 'Browse supported devices'}
-              </a>
-            </div>
           </motion.div>
 
           {/* Language-Synced App Preview + Core Features (Compact: 6:6 Features Left / Preview Right, Large: Full-Width Stacked) */}
@@ -1190,7 +1185,9 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, delay: 0.06, ease: EASE_OUT_EXPO }}
-            className="mt-10 lg:mt-12 grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-10 xl:gap-x-12 items-start"
+            className={`mt-10 lg:mt-12 grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-10 xl:gap-x-12 ${
+              previewSize === 'compact' ? 'items-start lg:items-stretch' : 'items-start'
+            }`}
           >
             <motion.div
               layout="position"
@@ -1598,41 +1595,57 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               data-testid="landing-features-section"
               className={
                 previewSize === 'compact'
-                  ? 'lg:col-span-6 lg:order-1 pt-8 border-t border-white/[0.08] lg:pt-0 lg:border-t-0'
-                  : 'lg:col-span-12 lg:order-2 pt-12 lg:pt-14 border-t border-white/[0.08]'
+                  ? 'lg:col-span-6 lg:order-1 pt-8 border-t border-white/[0.08] lg:pt-0 lg:border-t-0 flex flex-col justify-between gap-7 xl:gap-8'
+                  : 'lg:col-span-12 lg:order-2 pt-12 lg:pt-14 border-t border-white/[0.08] space-y-10'
               }
             >
-              <div className={previewSize === 'compact' ? 'mb-6 xl:mb-7' : 'mb-10'}>
-                <h2
-                  className={`font-bold tracking-[-0.02em] text-[#F4F4F6] [word-break:auto-phrase] ${
-                    previewSize === 'compact' ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'
-                  }`}
-                >
-                  {t.webLanding.featuresSectionTitle}
-                </h2>
+              <div className={previewSize === 'compact' ? 'space-y-3' : 'space-y-3 max-w-3xl'}>
+                <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
+                  <h2
+                    className={`font-bold tracking-[-0.02em] text-[#F4F4F6] [word-break:auto-phrase] ${
+                      previewSize === 'compact' ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'
+                    }`}
+                  >
+                    {t.webLanding.featuresSectionTitle}
+                  </h2>
+
+                  <a
+                    href={guideHref}
+                    data-testid="landing-features-details-link"
+                    onClick={handleGuideLinkClick}
+                    className="inline-flex items-center gap-0.5 text-xs font-medium text-[#8E8E96] hover:text-[#FF5500] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                  >
+                    <span>{lang === 'ja' ? '詳細' : 'Details'}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.65} aria-hidden="true" />
+                  </a>
+                </div>
+
+                <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-[1.75] break-keep [word-break:auto-phrase]">
+                  {t.webLanding.featuresSectionIntro}
+                </p>
               </div>
 
               <div
                 className={
                   previewSize === 'compact'
-                    ? 'grid grid-cols-1 md:grid-cols-2 gap-x-8 xl:gap-x-10 gap-y-7 xl:gap-y-8'
+                    ? 'flex-1 grid grid-cols-1 md:grid-cols-2 gap-x-7 xl:gap-x-9 gap-y-7 xl:gap-y-8 content-between'
                     : 'grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-10 lg:gap-y-12'
                 }
               >
                 {t.webLanding.features.map((feat) => (
                   <div
                     key={feat.id}
-                    className="flex flex-col justify-between gap-3"
+                    className="flex flex-col justify-between gap-3.5"
                   >
-                    <div className={previewSize === 'compact' ? 'space-y-2' : 'space-y-3'}>
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-[#FF5500] shrink-0">
+                    <div className={previewSize === 'compact' ? 'space-y-2' : 'space-y-2.5'}>
+                      <div className="flex items-start gap-2.5">
+                        <span className="text-[#FF5500] shrink-0 mt-0.5">
                           <FeatureIcon id={feat.id} />
                         </span>
                         <h3
-                          className={`font-semibold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase] ${
+                          className={`font-semibold tracking-[-0.015em] text-[#F4F4F6] leading-snug [word-break:auto-phrase] ${
                             previewSize === 'compact'
-                              ? 'text-[15px] sm:text-base'
+                              ? 'text-[14px] sm:text-[15px]'
                               : 'text-base sm:text-[17px]'
                           }`}
                         >
@@ -1640,7 +1653,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                         </h3>
                       </div>
 
-                      <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed [word-break:auto-phrase]">
+                      <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-[1.72] break-keep [word-break:auto-phrase]">
                         {feat.body.split('\n').map((line, lineIdx) => (
                           <React.Fragment key={lineIdx}>
                             {lineIdx > 0 && <br className="hidden sm:inline" />}
@@ -1657,24 +1670,32 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                           href={devicesHref}
                           data-testid="landing-feature-devices-link"
                           onClick={handleDevicesClick}
-                          className="group inline-flex items-center gap-1.5 text-xs font-medium text-[#D4D4D8] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                          className="group w-fit inline-flex flex-col gap-1 text-xs font-medium text-[#E4E4E7] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
                         >
-                          <span>{t.webLanding.viewSupportedDevicesLink}</span>
-                          <svg
-                            width="12"
-                            height="12"
-                            viewBox="0 0 14 14"
-                            fill="none"
+                          <span className="inline-flex items-center gap-1.5">
+                            <span>{t.webLanding.viewSupportedDevicesLink}</span>
+                            <svg
+                              width="12"
+                              height="12"
+                              viewBox="0 0 14 14"
+                              fill="none"
+                              aria-hidden="true"
+                              className="shrink-0 text-[#8E8E96] group-hover:text-[#FF5500] group-hover:translate-x-0.5 transition-[color,transform] duration-150"
+                            >
+                              <path
+                                d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5"
+                                stroke="currentColor"
+                                strokeWidth="1.4"
+                                strokeLinecap="square"
+                              />
+                            </svg>
+                          </span>
+                          <span
                             aria-hidden="true"
-                            className="shrink-0 text-[#8E8E96] group-hover:text-[#FF5500] group-hover:translate-x-0.5 transition-[color,transform] duration-150"
+                            className="relative block h-px w-full bg-white/[0.16] overflow-hidden"
                           >
-                            <path
-                              d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5"
-                              stroke="currentColor"
-                              strokeWidth="1.4"
-                              strokeLinecap="square"
-                            />
-                          </svg>
+                            <span className="animate-landing-line-sweep absolute inset-y-0 left-0 w-[44%] bg-gradient-to-r from-transparent via-[#FF5500]/90 to-transparent" />
+                          </span>
                         </a>
                       </div>
                     )}

@@ -4814,6 +4814,7 @@ struct UninstallPlan {
     remove_battery_logs: bool,
 }
 
+#[cfg(test)]
 fn is_mouse_deck_target_exe_name(leaf_name: &str) -> bool {
     let lower = leaf_name.trim().to_ascii_lowercase();
     if !lower.ends_with(".exe") {

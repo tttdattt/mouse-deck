@@ -866,6 +866,7 @@ export interface Translations {
     carouselZoomOutAria: string;
     carouselZoomResetAria: string;
     featuresSectionTitle: string;
+    featuresSectionIntro: string;
     viewSupportedDevicesLink: string;
     features: Array<{
       id: string;
@@ -2098,7 +2099,7 @@ export const translations: Record<Language, Translations> = {
       collectionGalleryModeTitle: '閲覧モード',
       guidesTitle: 'ガイド',
       quickGuideButton: 'クイックガイド',
-      userGuideButton: 'ユーザーガイド',
+      userGuideButton: 'アプリガイド',
       trayResidentTitle: 'トレイ常駐',
       autoStartTitle: '自動起動',
       autoStartDisabledHint: 'オンにすると起動方法を設定できます',
@@ -2310,14 +2311,14 @@ export const translations: Record<Language, Translations> = {
           'ウィンドウを閉じてもトレイ常駐でき、タスクバー表示や上部バーからのワンクリック更新にも対応しています。',
         footerNote:
           'アプリ本体の言語変更やこの案内の再表示は、いつでも「設定 → 一般」から行えます。',
-        openFullGuide: '詳しいガイドを見る',
+        openFullGuide: '詳しいアプリガイドを見る',
         cta: 'はじめる',
       },
       userGuide: {
-        modalTitle: 'MOUSE DECK ユーザーガイド',
+        modalTitle: 'MOUSE DECK アプリガイド',
         modalSubtitle: (deviceName) => `アプリ共通ガイド ＆ ${deviceName} リファレンス`,
         langSwitchAria: 'ガイドの表示言語',
-        closeAria: 'ユーザーガイドを閉じる',
+        closeAria: 'アプリガイドを閉じる',
         closeButton: '閉じる',
         prevButton: '前の項目',
         nextButton: '次の項目',
@@ -2486,32 +2487,34 @@ export const translations: Record<Language, Translations> = {
       carouselZoomInAria: '拡大',
       carouselZoomOutAria: '縮小',
       carouselZoomResetAria: '倍率を 100% にリセット',
-      featuresSectionTitle: 'マウス設定もバッテリー確認も、これひとつでシンプルに',
+      featuresSectionTitle: '何のアプリ？何ができる？',
+      featuresSectionIntro:
+        '複数メーカーのゲーミングマウスを、メーカーごとの専用ソフトなしで1つにまとめて設定・バッテリー管理できる Windows 向け軽量デスクトップアプリです。本体メモリへの直接保存から残り稼働時間の予測、ゲーム画面上のオーバーレイ常駐までこれ1つで完結します。',
       viewSupportedDevicesLink: '対応デバイス一覧を見る',
       features: [
-        {
-          id: 'bms',
-          tag: 'BATTERY',
-          title: 'あと何時間使えるかを高精度に予測',
-          body: '普段の使い方をもとに、残り使用時間・充電完了までの目安・今日の使用量をリアルタイムに表示。\n試合の途中で電池切れになる不安をなくします。',
-        },
-        {
-          id: 'overlay',
-          tag: 'OVERLAY & TASKBAR',
-          title: 'ゲーム中も作業中も、画面やタスクバーで一目で確認',
-          body: '画面の好きな位置に置けるオーバーレイと、Windows タスクバー＆トレイ常駐の両方に対応。\nアプリを開かずに、バッテリー残量・DPI・Hz をいつでも確認できます。',
-        },
         {
           id: 'multi-mouse',
           tag: 'ALL-IN-ONE',
           title: 'DPI・Hz・ボタン設定を、1 つのアプリでまとめて管理',
-          body: 'DPI・最大 8K ポーリングレート・LOD・ボタン割り当てまで細かく調整可能。\n複数メーカーの対応マウスを、メーカーごとの専用ソフトを入れずにまとめて管理できます。',
+          body: 'DPI ステージ・最大 8K ポーリングレート・LOD・デバウンス・ボタン割り当てやマクロまで細かく調整可能。設定はマウス本体のオンボードメモリへ直接保存され、複数メーカーのマウスも専用ソフトなしで一括管理できます。',
+        },
+        {
+          id: 'bms',
+          tag: 'BATTERY',
+          title: 'あと何時間使えるかを学習してリアルタイム予測',
+          body: 'ポーリングレートや普段の消費ペースを自動学習し、残り稼働時間や充電完了までの目安をリアルタイムに算出。低残量アラートや 80% などの目標充電通知で、試合中の電池切れもバッテリー劣化も防ぎます。',
+        },
+        {
+          id: 'overlay',
+          tag: 'OVERLAY & TASKBAR',
+          title: 'ゲーム中も作業中も、オーバーレイ＆トレイで即確認',
+          body: '画面の好きな位置へ透過配置できるミニオーバーレイと、Windows タスクバー・通知領域の常駐表示に対応。アプリ画面を閉じても裏で静かに動き続け、バッテリー残量・DPI・Hz をいつでも一目で確認できます。',
         },
         {
           id: 'oss',
-          tag: 'LIGHTWEIGHT & OPEN',
-          title: '軽快に動く、超軽量設計',
-          body: 'ダウンロードした実行ファイルからすぐ起動でき、常駐時のメモリ消費も最小限に抑えます。\nアプリ内からの自動アップデートに対応し、ソースコードも GitHub で公開しています。',
+          tag: 'LIGHTWEIGHT & TOOLS',
+          title: '軽量な単体 .exe 起動と、マウス選びの内蔵ツール',
+          body: 'ダウンロードした実行ファイル（.exe）からすぐ起動でき、常駐時のメモリ消費も最小限に抑えた軽量設計。手持ちマウスのコレクション画像書き出しや、800 機種対応のファインダー・実寸比較ツールも内蔵しています。',
         },
       ],
       smartScreenNote:
@@ -3824,7 +3827,7 @@ export const translations: Record<Language, Translations> = {
       collectionGalleryModeTitle: 'Gallery Mode',
       guidesTitle: 'Guides',
       quickGuideButton: 'Quick Guide',
-      userGuideButton: 'User Guide',
+      userGuideButton: 'App Guide',
       trayResidentTitle: 'Keep Running in System Tray',
       autoStartTitle: 'Launch at Startup',
       autoStartDisabledHint: 'Turn on to configure startup mode',
@@ -4036,14 +4039,14 @@ export const translations: Record<Language, Translations> = {
           'Stay resident in the system tray when closed, show live telemetry on your taskbar, and install new releases in one click right from the top bar.',
         footerNote:
           'You can change the app language or reopen this guide anytime under Settings → General.',
-        openFullGuide: 'Open Full Guide',
+        openFullGuide: 'Open App Guide',
         cta: 'Get Started',
       },
       userGuide: {
-        modalTitle: 'MOUSE DECK User Guide',
+        modalTitle: 'MOUSE DECK App Guide',
         modalSubtitle: (deviceName) => `App Guide & ${deviceName} Reference`,
         langSwitchAria: 'Guide display language',
-        closeAria: 'Close user guide',
+        closeAria: 'Close App Guide',
         closeButton: 'Close',
         prevButton: 'Previous',
         nextButton: 'Next',
@@ -4213,32 +4216,34 @@ export const translations: Record<Language, Translations> = {
       carouselZoomInAria: 'Zoom in',
       carouselZoomOutAria: 'Zoom out',
       carouselZoomResetAria: 'Reset zoom to 100%',
-      featuresSectionTitle: 'Mouse settings and battery tracking, made simple',
+      featuresSectionTitle: 'What Is MOUSE DECK & What Can It Do?',
+      featuresSectionIntro:
+        'A lightweight Windows desktop hub that lets you configure and track gaming mice across multiple brands without separate vendor software. From direct onboard-memory writes and remaining runtime estimates to on-screen overlay monitoring, everything stays in one quiet app.',
       viewSupportedDevicesLink: 'View Supported Devices',
       features: [
-        {
-          id: 'bms',
-          tag: 'BATTERY',
-          title: 'Accurate Remaining Battery Time',
-          body: 'Learns from your actual usage to display remaining hours, time until full charge, and daily usage in real time.\nNo more mid-match battery surprises.',
-        },
-        {
-          id: 'overlay',
-          tag: 'OVERLAY & TASKBAR',
-          title: 'Check Status Anywhere on Screen or Taskbar',
-          body: 'Supports both a free-layout on-screen overlay and a Windows taskbar & tray widget.\nCheck battery level, DPI, and Hz anytime without opening the app.',
-        },
         {
           id: 'multi-mouse',
           tag: 'ALL-IN-ONE',
           title: 'DPI, Polling Rate & Buttons in One Clean App',
-          body: 'Fine-tune DPI stages, up to 8K polling rate, LOD, and button bindings in detail.\nManage supported mice from multiple brands in one app without brand-specific software.',
+          body: 'Fine-tune DPI stages, up to 8K polling rate, LOD, debounce, button remapping, and macros in one place. Settings write directly to onboard mouse memory so you can manage multiple brands without bloated vendor suites.',
+        },
+        {
+          id: 'bms',
+          tag: 'BATTERY',
+          title: 'Adaptive Battery Learning & Runtime Prediction',
+          body: 'Learns your real power draw across polling rates to estimate remaining hours and time until full charge in real time. Low-battery alerts and charge-target notices (like 80%) help prevent mid-match dropouts and battery wear.',
+        },
+        {
+          id: 'overlay',
+          tag: 'OVERLAY & TASKBAR',
+          title: 'On-Screen Overlay & Quiet Tray Monitoring',
+          body: 'Pin a click-through HUD overlay anywhere on screen or glance at your Windows taskbar and system tray. Even when the main window is closed, battery level, DPI, and Hz stay quietly within reach.',
         },
         {
           id: 'oss',
-          tag: 'LIGHTWEIGHT & OPEN',
-          title: 'Ultra-Lightweight & Fast',
-          body: 'Launch straight from the downloaded executable with minimal background memory usage.\nSupports in-app auto-updates, with full source code published on GitHub.',
+          tag: 'LIGHTWEIGHT & TOOLS',
+          title: 'Lightweight Single .exe & Built-In Mouse Tools',
+          body: 'Launch straight from the downloaded executable (.exe) with minimal background memory overhead and in-app updates. Includes collection image export plus an 800-model Mouse Finder and true-scale shape compare tool.',
         },
       ],
       smartScreenNote:

@@ -110,7 +110,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                 id="user-guide-modal-title"
                 className="text-base sm:text-lg font-semibold tracking-tight text-[#F4F4F6] truncate"
               >
-                {isJa ? '使い方ガイド' : 'User Guide'}
+                {isJa ? 'アプリガイド' : 'App Guide'}
               </h2>
 
               <div className="flex items-center gap-4 shrink-0">

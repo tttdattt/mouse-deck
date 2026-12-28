@@ -726,11 +726,11 @@ async function rewriteHtmlOgp(
 
   if (guideMatch) {
     title = isJa
-      ? '使い方ガイド — MOUSE DECK'
-      : 'User Guide — MOUSE DECK';
+      ? 'アプリガイド — MOUSE DECK'
+      : 'App Guide — MOUSE DECK';
     description = isJa
-      ? 'ダウンロードから初回起動、設定・バッテリー管理・コレクション出力まで、MOUSE DECK の使い方をわかりやすく解説します。'
-      : 'Learn how to get started with MOUSE DECK — from download and first launch to tuning, battery learning, and collection export.';
+      ? 'MOUSE DECK でできることの全体像から、ダウンロード後の初回起動手順・設定・バッテリー学習・内蔵ツールの使い方までわかりやすく解説します。'
+      : 'Explore everything MOUSE DECK can do, along with step-by-step setup, onboard tuning, battery learning, and built-in mouse tools.';
   } else if (finderMatch) {
     ogImage = `${origin}/og/finder.png`;
     const snapshot = await fetchSupportedDevicesSnapshot(env, ctx);

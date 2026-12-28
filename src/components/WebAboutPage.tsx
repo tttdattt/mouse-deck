@@ -337,7 +337,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
           </div>
         </section>
 
-        {/* 5. 使い方ガイド / User Guide */}
+        {/* 5. アプリガイド / App Guide */}
         <section className="w-full border-t border-white/[0.08]">
           <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-12 lg:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div className="min-w-0 max-w-2xl space-y-2.5">
@@ -346,7 +346,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
                   05
                 </div>
                 <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
-                  {lang === 'ja' ? '使い方ガイド' : 'User Guide'}
+                  {lang === 'ja' ? 'アプリガイド' : 'App Guide'}
                 </h2>
               </div>
               <p className="text-sm sm:text-[15px] text-[#D4D4D8] leading-[1.85] break-keep [word-break:auto-phrase]">
@@ -363,7 +363,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
               className="w-fit inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 group shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
               <span className="border-b border-white/25 group-hover:border-[#FF5500] pb-0.5 transition-colors">
-                {lang === 'ja' ? '使い方ガイドを見る' : 'Open User Guide'}
+                {lang === 'ja' ? 'アプリガイドを見る' : 'Open App Guide'}
               </span>
               <ArrowRight
                 className="w-3.5 h-3.5 shrink-0 text-[#8E8E96] group-hover:text-[#FF5500] transition-colors"
