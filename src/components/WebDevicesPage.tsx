@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowUpDown, ChevronDown, Shuffle, SlidersHorizontal, X } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { WebSiteHeader } from './WebSiteHeader';
+import { PresenceIndicator } from './PresenceIndicator';
 import {
   ColorPresetItem,
   ModelEditionPreset,
@@ -3263,7 +3264,14 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
       {/* Quiet Footer (Web mode only) */}
       {!isAppMode && (
         <footer className="w-full border-t border-white/[0.08] bg-[#0D0D0F]">
-          <div className="w-full px-5 sm:px-6 lg:px-8 xl:px-10 py-8 flex flex-col sm:flex-row sm:items-center justify-end gap-4">
+          <div className="w-full px-5 sm:px-6 lg:px-8 xl:px-10 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <PresenceIndicator
+              onlineCount={onlineCount}
+              offlineCount={offlineCount}
+              align="left"
+              placement="top"
+              testId="web-footer-presence"
+            />
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
               <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span

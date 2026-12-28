@@ -41,6 +41,7 @@ interface SettingsViewProps {
   onOpenGuide?: () => void;
   onOpenContact?: () => void;
   isWebDemo?: boolean;
+  hasConnectedDevice?: boolean;
   onNavigateDownload?: () => void;
   onCorrectMouseModel?: () => void;
 }
@@ -171,6 +172,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onOpenGuide,
   onOpenContact,
   isWebDemo = false,
+  hasConnectedDevice = true,
   onNavigateDownload,
   onCorrectMouseModel,
 }) => {
@@ -1310,7 +1312,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             />
           </div>
 
-          {/* デバイス情報（展開式アコーディオン・初期折りたたみ） */}
+          {/* デバイス情報（接続/選択中のマウスがある場合のみ表示） */}
+          {hasConnectedDevice && (
           <div className="py-5" data-testid="settings-device-info-section">
             <div className="flex items-center justify-between gap-6">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -1504,6 +1507,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               )}
             </AnimatePresence>
           </div>
+          )}
 
           {/* サポート・お問い合わせ（展開式アコーディオン・初期折りたたみ） */}
           <div className="py-5" data-testid="settings-support-section">
@@ -1778,30 +1782,36 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   className="overflow-hidden"
                 >
                   <div className="mt-4 pl-4 border-l border-white/[0.1] divide-y divide-white/[0.06]">
-                    {/* 工場出荷時リセット */}
-                    <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-[#F4F4F6]">
-                          {t.settings.factoryResetTitle}
-                        </span>
-                        <HelpTooltip
-                          text={t.settings.help.factoryReset}
-                          label={t.settings.factoryResetTitle}
-                        />
+                    {/* 工場出荷時リセット（マウス選択・接続時のみ） */}
+                    {hasConnectedDevice && (
+                      <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium text-[#F4F4F6]">
+                            {t.settings.factoryResetTitle}
+                          </span>
+                          <HelpTooltip
+                            text={t.settings.help.factoryReset}
+                            label={t.settings.factoryResetTitle}
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setShowResetModal(true)}
+                          className="w-[144px] py-2 text-center border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-xs text-[#8E8E96] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer"
+                        >
+                          {t.settings.factoryResetButton}
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setShowResetModal(true)}
-                        className="w-[144px] py-2 text-center border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-xs text-[#8E8E96] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer"
-                      >
-                        {t.settings.factoryResetButton}
-                      </button>
-                    </div>
+                    )}
 
                     {/* アプリのアンインストール */}
                     <div
                       data-testid="settings-uninstall-row"
-                      className="pt-3 pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      className={
+                        hasConnectedDevice
+                          ? 'pt-3 pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4'
+                          : 'py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4'
+                      }
                     >
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium text-[#F4F4F6]">

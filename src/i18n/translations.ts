@@ -2489,32 +2489,32 @@ export const translations: Record<Language, Translations> = {
       carouselZoomResetAria: '倍率を 100% にリセット',
       featuresSectionTitle: '何のアプリ？何ができる？',
       featuresSectionIntro:
-        '複数メーカーのゲーミングマウスを、メーカーごとの専用ソフトなしで1つにまとめて設定・バッテリー管理できる Windows 向け軽量デスクトップアプリです。本体メモリへの直接保存から残り稼働時間の予測、ゲーム画面上のオーバーレイ常駐までこれ1つで完結します。',
+        'ゲーミングマウスの設定変更とバッテリー管理がひとつでできる、Windows 用の軽量デスクトップアプリです。',
       viewSupportedDevicesLink: '対応デバイス一覧を見る',
       features: [
         {
           id: 'multi-mouse',
           tag: 'ALL-IN-ONE',
           title: 'DPI・Hz・ボタン設定を、1 つのアプリでまとめて管理',
-          body: 'DPI ステージ・最大 8K ポーリングレート・LOD・デバウンス・ボタン割り当てやマクロまで細かく調整可能。設定はマウス本体のオンボードメモリへ直接保存され、複数メーカーのマウスも専用ソフトなしで一括管理できます。',
+          body: 'DPI・最大 8K Hz・LOD・ボタン割り当てやマクロまで直感的に調整。設定はマウス本体のメモリへ直接保存されるため、別の PC でもそのまま使えます。',
         },
         {
           id: 'bms',
           tag: 'BATTERY',
-          title: 'あと何時間使えるかを学習してリアルタイム予測',
-          body: 'ポーリングレートや普段の消費ペースを自動学習し、残り稼働時間や充電完了までの目安をリアルタイムに算出。低残量アラートや 80% などの目標充電通知で、試合中の電池切れもバッテリー劣化も防ぎます。',
+          title: 'あと何時間使えるかを学習して予測',
+          body: '普段の消費ペースから残り稼働時間と充電完了目安をリアルタイムに算出。低残量アラートや 80% 充電通知で、電池切れと劣化を防ぎます。',
         },
         {
           id: 'overlay',
           tag: 'OVERLAY & TASKBAR',
-          title: 'ゲーム中も作業中も、オーバーレイ＆トレイで即確認',
-          body: '画面の好きな位置へ透過配置できるミニオーバーレイと、Windows タスクバー・通知領域の常駐表示に対応。アプリ画面を閉じても裏で静かに動き続け、バッテリー残量・DPI・Hz をいつでも一目で確認できます。',
+          title: 'ゲーム中も邪魔にならないミニ表示＆トレイ常駐',
+          body: '画面の好きな位置へ透過配置できるミニオーバーレイとタスクバー表示に対応。画面を閉じても裏で静かに動き続け、残量や DPI をいつでも確認できます。',
         },
         {
           id: 'oss',
           tag: 'LIGHTWEIGHT & TOOLS',
-          title: '軽量な単体 .exe 起動と、マウス選びの内蔵ツール',
-          body: 'ダウンロードした実行ファイル（.exe）からすぐ起動でき、常駐時のメモリ消費も最小限に抑えた軽量設計。手持ちマウスのコレクション画像書き出しや、800 機種対応のファインダー・実寸比較ツールも内蔵しています。',
+          title: '単体 .exe で軽快に起動、マウス選びのツールも内蔵',
+          body: 'ダウンロードした実行ファイル（.exe）からすぐ起動できる省メモリ設計。800 機種の検索・実寸比較や、手持ちマウスの画像書き出しにも対応しています。',
         },
       ],
       smartScreenNote:
@@ -4218,32 +4218,32 @@ export const translations: Record<Language, Translations> = {
       carouselZoomResetAria: 'Reset zoom to 100%',
       featuresSectionTitle: 'What Is MOUSE DECK & What Can It Do?',
       featuresSectionIntro:
-        'A lightweight Windows desktop hub that lets you configure and track gaming mice across multiple brands without separate vendor software. From direct onboard-memory writes and remaining runtime estimates to on-screen overlay monitoring, everything stays in one quiet app.',
+        'A lightweight Windows desktop app for configuring your gaming mouse and tracking its battery.',
       viewSupportedDevicesLink: 'View Supported Devices',
       features: [
         {
           id: 'multi-mouse',
           tag: 'ALL-IN-ONE',
           title: 'DPI, Polling Rate & Buttons in One Clean App',
-          body: 'Fine-tune DPI stages, up to 8K polling rate, LOD, debounce, button remapping, and macros in one place. Settings write directly to onboard mouse memory so you can manage multiple brands without bloated vendor suites.',
+          body: 'Tune DPI stages, up to 8K polling, LOD, button remapping, and macros in one place. Settings save directly to onboard mouse memory so they stay with your mouse.',
         },
         {
           id: 'bms',
           tag: 'BATTERY',
           title: 'Adaptive Battery Learning & Runtime Prediction',
-          body: 'Learns your real power draw across polling rates to estimate remaining hours and time until full charge in real time. Low-battery alerts and charge-target notices (like 80%) help prevent mid-match dropouts and battery wear.',
+          body: 'Learns your real power draw to estimate remaining hours and charge time in real time. Low-battery and 80% charge alerts help avoid dropouts and wear.',
         },
         {
           id: 'overlay',
           tag: 'OVERLAY & TASKBAR',
-          title: 'On-Screen Overlay & Quiet Tray Monitoring',
-          body: 'Pin a click-through HUD overlay anywhere on screen or glance at your Windows taskbar and system tray. Even when the main window is closed, battery level, DPI, and Hz stay quietly within reach.',
+          title: 'Click-Through Overlay & Quiet Tray Residency',
+          body: 'Pin a subtle HUD anywhere on screen or glance at your Windows taskbar and tray. Even with the window closed, battery, DPI, and Hz stay quietly in reach.',
         },
         {
           id: 'oss',
           tag: 'LIGHTWEIGHT & TOOLS',
           title: 'Lightweight Single .exe & Built-In Mouse Tools',
-          body: 'Launch straight from the downloaded executable (.exe) with minimal background memory overhead and in-app updates. Includes collection image export plus an 800-model Mouse Finder and true-scale shape compare tool.',
+          body: 'Launch straight from the downloaded executable (.exe) with minimal memory usage. Includes an 800-model Mouse Finder, 1:1 shape compare, and collection export.',
         },
       ],
       smartScreenNote:

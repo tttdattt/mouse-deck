@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { WebSiteHeader } from './WebSiteHeader';
+import { PresenceIndicator } from './PresenceIndicator';
 import { GripGuideDiagram, HandMeasureDiagram, HandWidthDiagram } from './FinderGuideDiagrams';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
 import {
@@ -4171,14 +4172,20 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       {!isAppMode && (
         <footer className="w-full border-t border-white/[0.08] bg-[#0B0B0D] mt-auto">
           <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#A1A1AA]">
-            <div className="font-medium tabular-nums">© {new Date().getFullYear()} MOUSE DECK</div>
+            <PresenceIndicator
+              onlineCount={onlineCount}
+              offlineCount={offlineCount}
+              align="left"
+              placement="top"
+              testId="web-footer-presence"
+            />
             <div className="flex flex-wrap items-center gap-5">
               <a
                 href={aboutHref}
                 onClick={(e) => handleLinkNav(e, onOpenAbout)}
                 className="hover:text-[#F4F4F6] transition-colors"
               >
-                {t.webLanding.footerAbout}
+                {t.webLanding.footerAboutLinkLabel}
               </a>
               <a
                 href={contactHref}

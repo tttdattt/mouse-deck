@@ -4,6 +4,7 @@ import { Check, Copy, ExternalLink } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { DISCORD_INVITE_URL, handleExternalLinkClick } from '../constants/links';
 import { WebSiteHeader } from './WebSiteHeader';
+import { PresenceIndicator } from './PresenceIndicator';
 
 export interface WebCommunityPageProps {
   onBackToHome: () => void;
@@ -271,7 +272,14 @@ export const WebCommunityPage: React.FC<WebCommunityPageProps> = ({
 
       {/* Quiet Footer */}
       <footer className="w-full border-t border-white/[0.08] bg-[#0D0D0F]">
-        <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-8 flex flex-col sm:flex-row sm:items-center justify-end gap-4">
+        <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <PresenceIndicator
+            onlineCount={onlineCount}
+            offlineCount={offlineCount}
+            align="left"
+            placement="top"
+            testId="web-footer-presence"
+          />
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
             <a
               href={aboutHref}

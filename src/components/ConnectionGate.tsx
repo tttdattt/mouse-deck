@@ -17,6 +17,7 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  Settings,
   Star,
   Trash2,
   X,
@@ -80,6 +81,7 @@ export interface ConnectionGateProps {
   ) => Promise<void>;
   unreadAnnouncementCount?: number;
   onOpenAnnouncements?: () => void;
+  onOpenSettings?: () => void;
   onDevAddAllModels?: () => Promise<void>;
   onDevResetCollection?: () => Promise<void>;
   onlineCount?: number | null;
@@ -300,6 +302,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   onRegisterDetectedDevice,
   unreadAnnouncementCount = 0,
   onOpenAnnouncements,
+  onOpenSettings,
   onDevAddAllModels,
   onDevResetCollection,
   onlineCount = null,
@@ -891,6 +894,13 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                 >
                   <div className="min-w-[192px] py-1 flex flex-col gap-0.5 bg-[#141417]/95 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
                     {[
+                      {
+                        id: 'add-device',
+                        testId: 'collection-add-device-btn',
+                        label: t.collection.addDeviceBtn,
+                        disabled: false,
+                        onClick: openAddWizard,
+                      },
                       onOpenFinder
                         ? {
                             id: 'finder',
@@ -967,16 +977,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             </AnimatePresence>
           </div>
 
-          <button
-            type="button"
-            data-testid="collection-add-device-btn"
-            onClick={openAddWizard}
-            className="inline-flex items-center gap-1.5 py-1 text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
-          >
-            <Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
-            <span className="hidden sm:inline">{t.collection.addDeviceBtn}</span>
-          </button>
-
           {onOpenAnnouncements && (
             <button
               type="button"
@@ -994,6 +994,18 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   {unreadAnnouncementCount > 9 ? '9+' : unreadAnnouncementCount}
                 </span>
               )}
+            </button>
+          )}
+
+          {onOpenSettings && (
+            <button
+              type="button"
+              data-testid="collection-settings-btn"
+              aria-label={lang === 'ja' ? '設定を開く' : 'Open Settings'}
+              onClick={onOpenSettings}
+              className="relative inline-flex items-center justify-center p-1.5 text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.96] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+            >
+              <Settings className="w-4 h-4" strokeWidth={1.75} />
             </button>
           )}
 

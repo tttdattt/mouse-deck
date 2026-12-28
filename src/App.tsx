@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeft } from 'lucide-react';
 import {
   AmbiguousDonglePrompt,
   CollectionSnapshot,
@@ -421,6 +422,7 @@ export default function App(props: AppProps = {}) {
   const [appCompareReturnTo, setAppCompareReturnTo] = useState<'collection' | 'devices' | 'finder' | 'hub'>('devices');
   const [webCompareInitialIds, setWebCompareInitialIds] = useState<string[] | undefined>(undefined);
   const [showAppContactScreen, setShowAppContactScreen] = useState<boolean>(false);
+  const [showAppSettingsScreen, setShowAppSettingsScreen] = useState<boolean>(false);
   const [pendingDonglePrompt, setPendingDonglePrompt] = useState<AmbiguousDonglePrompt | null>(null);
   const [dongleModal, setDongleModal] = useState<DongleModalState>({
     open: false,
@@ -2032,6 +2034,7 @@ export default function App(props: AppProps = {}) {
   useEffect(() => {
     if (isAnyPublicWebPage) {
       if (showAppContactScreen) setShowAppContactScreen(false);
+      if (showAppSettingsScreen) setShowAppSettingsScreen(false);
       if (showAppDevicesScreen) setShowAppDevicesScreen(false);
       if (showAppFinderScreen) setShowAppFinderScreen(false);
       if (showAppCompareScreen) setShowAppCompareScreen(false);
@@ -2040,6 +2043,7 @@ export default function App(props: AppProps = {}) {
   }, [
     isAnyPublicWebPage,
     showAppContactScreen,
+    showAppSettingsScreen,
     showAppDevicesScreen,
     showAppFinderScreen,
     showAppCompareScreen,
@@ -2582,6 +2586,55 @@ export default function App(props: AppProps = {}) {
               onBack={() => setShowAppContactScreen(false)}
             />
           </motion.div>
+        ) : showAppSettingsScreen ? (
+          <motion.div
+            key="app-settings-screen"
+            data-testid="app-settings-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full flex flex-col bg-[#111113]"
+          >
+            <header className="sticky top-0 z-20 w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm">
+              <div className="w-full px-6 md:px-10 h-14 flex items-center justify-between gap-4">
+                <button
+                  type="button"
+                  data-testid="app-settings-back-btn"
+                  onClick={() => setShowAppSettingsScreen(false)}
+                  className="inline-flex items-center gap-2 py-1 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                >
+                  <ArrowLeft className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{lang === 'ja' ? 'コレクションに戻る' : 'Back to Collection'}</span>
+                </button>
+                <span className="text-xs font-medium text-[#71717A] select-none">
+                  {lang === 'ja' ? '設定' : 'Settings'}
+                </span>
+              </div>
+            </header>
+
+            <main className="flex-1 w-full px-6 md:px-10 py-8 md:py-10">
+              <SettingsView
+                settings={hubState.settings}
+                telemetry={viewTelemetry}
+                deviceSpec={deviceSpec}
+                profile={activeProfile}
+                activeProfileId={hubState.activeProfileId}
+                onUpdateProfile={handleUpdateProfile}
+                onUpdateSettings={handleUpdateSettings}
+                onUpdateTelemetryHardware={handleUpdateTelemetryHardware}
+                onFactoryReset={handleFactoryReset}
+                onOpenGuide={() => {
+                  setGuideInitialLang(undefined);
+                  setShowGuideModal(true);
+                }}
+                onOpenContact={() => setShowAppContactScreen(true)}
+                isWebDemo={isWebDemo}
+                hasConnectedDevice={false}
+                onNavigateDownload={isWebDemo ? navigateToWebLanding : undefined}
+              />
+            </main>
+          </motion.div>
         ) : showAppExportScreen ? (
           <motion.div
             key="app-export-screen"
@@ -2708,6 +2761,7 @@ export default function App(props: AppProps = {}) {
               onRegisterDetectedDevice={handleRegisterDetectedDevice}
               unreadAnnouncementCount={unreadAnnouncementCount}
               onOpenAnnouncements={() => setShowAnnouncementsModal(true)}
+              onOpenSettings={() => setShowAppSettingsScreen(true)}
               onDevAddAllModels={handleDevAddAllModels}
               onDevResetCollection={handleDevResetCollection}
               onlineCount={onlineCount}
@@ -2886,6 +2940,7 @@ export default function App(props: AppProps = {}) {
         !showAppFinderScreen &&
         !showAppCompareScreen &&
         !showAppExportScreen &&
+        !showAppSettingsScreen &&
         !showAppContactScreen && (
           <DemoGuidedTour
             onSelectTab={handleDemoTourSelectTab}
@@ -2911,6 +2966,7 @@ export default function App(props: AppProps = {}) {
           !showInitialHydrationLoading &&
           !showConnectionGate &&
           !showAppExportScreen &&
+          !showAppSettingsScreen &&
           !showAppContactScreen
         }
         deviceKind={activeDeviceKind}

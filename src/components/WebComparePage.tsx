@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { WebSiteHeader } from './WebSiteHeader';
+import { PresenceIndicator } from './PresenceIndicator';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
 import { formatShapeSize } from './HardwareSpecsView';
 import { mouseApi } from '../services/mouseApi';
@@ -2685,63 +2686,72 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
       {/* Quiet Web Footer */}
       {!isAppMode && (
         <footer className="w-full border-t border-white/[0.08] bg-[#0D0D0F]">
-          <div className="w-full px-5 sm:px-6 lg:px-8 xl:px-10 py-8 flex flex-wrap items-center justify-end gap-x-6 gap-y-2 text-xs">
-            <a
-              href={aboutHref}
-              onClick={(e) => {
-                if (!onOpenAbout || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                e.preventDefault();
-                onOpenAbout();
-              }}
-              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
-            >
-              {t.webLanding.footerAboutLinkLabel}
-            </a>
-            <a
-              href={contactHref}
-              onClick={(e) => {
-                if (!onOpenContact || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                e.preventDefault();
-                onOpenContact();
-              }}
-              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
-            >
-              {t.webLanding.footerContact}
-            </a>
-            <a
-              href={communityHref}
-              data-testid="compare-footer-discord-link"
-              onClick={(e) => {
-                if (!onOpenCommunity || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                e.preventDefault();
-                onOpenCommunity();
-              }}
-              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
-            >
-              {t.webLanding.footerDiscord}
-            </a>
-            <a
-              href={termsHref}
-              onClick={(e) => {
-                if (!onOpenTerms || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                e.preventDefault();
-                onOpenTerms();
-              }}
-              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
-            >
-              {t.webLanding.footerTerms}
-            </a>
-            <a
-              href={privacyHref}
-              onClick={(e) => {
-                if (!onOpenPrivacy || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                e.preventDefault();
-                onOpenPrivacy();
-              }}
-              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
-            >
-              {t.webLanding.footerPrivacy}
-            </a>
+          <div className="w-full px-5 sm:px-6 lg:px-8 xl:px-10 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <PresenceIndicator
+              onlineCount={onlineCount}
+              offlineCount={offlineCount}
+              align="left"
+              placement="top"
+              testId="web-footer-presence"
+            />
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+              <a
+                href={aboutHref}
+                onClick={(e) => {
+                  if (!onOpenAbout || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onOpenAbout();
+                }}
+                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+              >
+                {t.webLanding.footerAboutLinkLabel}
+              </a>
+              <a
+                href={contactHref}
+                onClick={(e) => {
+                  if (!onOpenContact || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onOpenContact();
+                }}
+                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+              >
+                {t.webLanding.footerContact}
+              </a>
+              <a
+                href={communityHref}
+                data-testid="compare-footer-discord-link"
+                onClick={(e) => {
+                  if (!onOpenCommunity || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onOpenCommunity();
+                }}
+                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+              >
+                {t.webLanding.footerDiscord}
+              </a>
+              <a
+                href={termsHref}
+                onClick={(e) => {
+                  if (!onOpenTerms || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onOpenTerms();
+                }}
+                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+              >
+                {t.webLanding.footerTerms}
+              </a>
+              <a
+                href={privacyHref}
+                onClick={(e) => {
+                  if (!onOpenPrivacy || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onOpenPrivacy();
+                }}
+                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+              >
+                {t.webLanding.footerPrivacy}
+              </a>
+            </div>
           </div>
         </footer>
       )}

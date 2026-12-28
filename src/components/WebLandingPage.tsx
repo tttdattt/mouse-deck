@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, ArrowUpRight, Pause, Play, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
 import { APP_VERSION } from '../services/mouseApi';
 import { Language, useI18n } from '../i18n';
 import { BrandLockup } from './BrandLockup';
+import { PresenceIndicator } from './PresenceIndicator';
 import { WebSiteHeader } from './WebSiteHeader';
 import { useAnnouncements } from './AnnouncementsModal';
 import { WebAnnouncementsSection } from './WebAnnouncementsSection';
@@ -1708,31 +1709,18 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
 
         {/* Announcements / News Section (auto-hides when 0 items) */}
         <WebAnnouncementsSection items={announcements} />
-
-        {/* Quiet First-Launch & Checksum Note (Consolidated) */}
-        <section className="w-full">
-          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 pb-10">
-            <p
-              data-testid="landing-smartscreen-note"
-              className="flex items-start sm:items-center gap-2 text-xs text-[#71717A] leading-relaxed"
-            >
-              <ShieldCheck
-                className="w-3.5 h-3.5 mt-0.5 sm:mt-0 text-[#71717A] shrink-0"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <span>{t.webLanding.smartScreenNote}</span>
-            </p>
-          </div>
-        </section>
       </main>
 
       {/* Quiet Footer */}
       <footer className="w-full border-t border-white/[0.08] bg-[#0D0D0F]">
         <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <p className="text-xs text-[#8E8E96] max-w-xl leading-relaxed [word-break:auto-phrase]">
-            {t.webLanding.footerAbout}
-          </p>
+          <PresenceIndicator
+            onlineCount={onlineCount}
+            offlineCount={offlineCount}
+            align="left"
+            placement="top"
+            testId="web-footer-presence"
+          />
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
             <a

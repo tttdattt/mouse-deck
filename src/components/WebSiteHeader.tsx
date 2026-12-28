@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { BrandLockup } from './BrandLockup';
-import { PresenceIndicator } from './PresenceIndicator';
 
 export type WebHeaderActivePage =
   | 'landing'
@@ -50,8 +49,6 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
   onOpenCompare,
   onOpenGuide,
   onSelectLang,
-  onlineCount = null,
-  offlineCount = null,
 }) => {
   const { lang, setLang, t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -199,9 +196,8 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
             <div className="shrink-0" />
           )}
 
-          {/* Right: Single Hover Menu Button + Language Switch + Quiet Presence Underneath */}
-          <div className="flex flex-col items-end gap-1 shrink-0">
-            <div className="flex items-center justify-end gap-4 sm:gap-5">
+          {/* Right: Single Hover Menu Button + Language Switch */}
+          <div className="flex items-center justify-end gap-4 sm:gap-5 shrink-0">
               {/* Hover + Click Feature Dropdown Menu */}
               <div
                 ref={menuWrapperRef}
@@ -320,15 +316,6 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
                   );
                 })}
               </div>
-            </div>
-
-            {/* Quiet borderless Online/Offline presence indicator directly below top-right controls */}
-            <PresenceIndicator
-              onlineCount={onlineCount}
-              offlineCount={offlineCount}
-              align="right"
-              testId="web-header-presence"
-            />
           </div>
         </div>
       </div>
