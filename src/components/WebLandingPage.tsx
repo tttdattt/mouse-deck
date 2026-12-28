@@ -1185,7 +1185,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
             </div>
           </motion.div>
 
-          {/* Language-Synced App Preview + Core Features (Compact: side-by-side 7/5, Large: full-width stacked) */}
+          {/* Language-Synced App Preview + Core Features (Compact: 6:6 Features Left / Preview Right, Large: Full-Width Stacked) */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -1198,7 +1198,9 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               data-testid="landing-preview-size-container"
               data-preview-size={previewSize}
               className={`w-full min-w-0 ${
-                previewSize === 'compact' ? 'lg:col-span-7' : 'lg:col-span-12'
+                previewSize === 'compact'
+                  ? 'lg:col-span-6 lg:order-2'
+                  : 'lg:col-span-12 lg:order-1'
               }`}
             >
               {/* Clean Borderless Row Directly Above Preview Frame */}
@@ -1589,18 +1591,18 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               </div>
             </motion.div>
 
-            {/* Core Features: Right column beside compact preview on desktop; Full-width 2-col below in large mode */}
+            {/* Core Features: Left 6-col 2x2 beside compact preview on desktop; Full-width 2x2 below in large mode */}
             <motion.div
               layout="position"
               transition={{ duration: 0.32, ease: EASE_OUT_EXPO }}
               data-testid="landing-features-section"
               className={
                 previewSize === 'compact'
-                  ? 'lg:col-span-5 pt-8 border-t border-white/[0.08] lg:pt-7 lg:border-t-0'
-                  : 'lg:col-span-12 pt-12 lg:pt-14 border-t border-white/[0.08]'
+                  ? 'lg:col-span-6 lg:order-1 pt-8 border-t border-white/[0.08] lg:pt-0 lg:border-t-0'
+                  : 'lg:col-span-12 lg:order-2 pt-12 lg:pt-14 border-t border-white/[0.08]'
               }
             >
-              <div className={previewSize === 'compact' ? 'mb-6' : 'mb-10'}>
+              <div className={previewSize === 'compact' ? 'mb-6 xl:mb-7' : 'mb-10'}>
                 <h2
                   className={`font-bold tracking-[-0.02em] text-[#F4F4F6] [word-break:auto-phrase] ${
                     previewSize === 'compact' ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'
@@ -1613,7 +1615,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               <div
                 className={
                   previewSize === 'compact'
-                    ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-x-10 gap-y-6 xl:gap-y-7'
+                    ? 'grid grid-cols-1 md:grid-cols-2 gap-x-8 xl:gap-x-10 gap-y-7 xl:gap-y-8'
                     : 'grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-10 lg:gap-y-12'
                 }
               >
@@ -1622,7 +1624,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                     key={feat.id}
                     className="flex flex-col justify-between gap-3"
                   >
-                    <div className={previewSize === 'compact' ? 'space-y-1.5' : 'space-y-3'}>
+                    <div className={previewSize === 'compact' ? 'space-y-2' : 'space-y-3'}>
                       <div className="flex items-center gap-2.5">
                         <span className="text-[#FF5500] shrink-0">
                           <FeatureIcon id={feat.id} />

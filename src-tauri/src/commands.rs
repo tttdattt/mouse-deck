@@ -4808,9 +4808,301 @@ struct UninstallPlan {
     log_dir: Option<PathBuf>,
     local_app_data_dir: Option<PathBuf>,
     exe_path: Option<PathBuf>,
+    shortcut_exe_path: Option<PathBuf>,
     aumid_key: Option<String>,
     remove_settings: bool,
     remove_battery_logs: bool,
+}
+
+fn is_mouse_deck_target_exe_name(leaf_name: &str) -> bool {
+    let lower = leaf_name.trim().to_ascii_lowercase();
+    if !lower.ends_with(".exe") {
+        return false;
+    }
+    lower == "lamzu-maya-hub.exe"
+        || lower == "lamzu_maya_hub.exe"
+        || lower.starts_with("mouse-deck-")
+        || lower.starts_with("mouse deck")
+}
+
+fn is_mouse_deck_shortcut_file_name(lnk_leaf: &str) -> bool {
+    let lower = lnk_leaf.trim().to_ascii_lowercase();
+    if !lower.ends_with(".lnk") {
+        return false;
+    }
+    lower == "mouse deck.lnk"
+        || lower.starts_with("mouse deck (")
+        || lower == "lamzu-maya-hub.lnk"
+        || lower == "lamzu_maya_hub.lnk"
+        || lower.starts_with("mouse-deck-")
+}
+
+fn decode_ascii_lowercase(bytes: &[u8]) -> String {
+    bytes
+        .iter()
+        .map(|&b| {
+            if b.is_ascii() {
+                (b as char).to_ascii_lowercase()
+            } else {
+                ' '
+            }
+        })
+        .collect()
+}
+
+fn decode_utf16le_lowercase(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len() / 2);
+    for chunk in bytes.chunks_exact(2) {
+        let code = u16::from_le_bytes([chunk[0], chunk[1]]);
+        if (0x20..=0x7E).contains(&code) {
+            out.push((code as u8 as char).to_ascii_lowercase());
+        } else {
+            out.push(' ');
+        }
+    }
+    out
+}
+
+fn lnk_text_references_mouse_deck(text: &str, current_exe_norm: Option<&str>) -> bool {
+    if text.contains(UNINSTALL_APP_IDENTIFIER)
+        || text.contains("lamzu-maya-hub.exe")
+        || text.contains("lamzu_maya_hub.exe")
+    {
+        return true;
+    }
+    if let Some(pos) = text.find("mouse-deck-") {
+        let tail = &text[pos..];
+        let end = tail
+            .find(|c: char| matches!(c, '\0' | '"' | '\'' | '<' | '>' | '?' | '*' | '|' | '\r' | '\n'))
+            .unwrap_or(tail.len());
+        if tail[..end].contains(".exe") {
+            return true;
+        }
+    }
+    if let Some(exe_norm) = current_exe_norm
+        && !exe_norm.is_empty()
+        && text.contains(exe_norm)
+    {
+        return true;
+    }
+    false
+}
+
+fn lnk_bytes_reference_mouse_deck(bytes: &[u8], current_exe: Option<&std::path::Path>) -> bool {
+    let current_exe_norm = current_exe
+        .map(normalize_windows_path_for_compare)
+        .filter(|s| !s.is_empty());
+    let norm_ref = current_exe_norm.as_deref();
+    let ascii = decode_ascii_lowercase(bytes);
+    if lnk_text_references_mouse_deck(&ascii, norm_ref) {
+        return true;
+    }
+    let utf16_even = decode_utf16le_lowercase(bytes);
+    if lnk_text_references_mouse_deck(&utf16_even, norm_ref) {
+        return true;
+    }
+    if bytes.len() >= 3 {
+        let utf16_odd = decode_utf16le_lowercase(&bytes[1..]);
+        if lnk_text_references_mouse_deck(&utf16_odd, norm_ref) {
+            return true;
+        }
+    }
+    false
+}
+
+fn is_mouse_deck_lnk_candidate(
+    lnk_path: &std::path::Path,
+    lnk_bytes: Option<&[u8]>,
+    current_exe: Option<&std::path::Path>,
+) -> bool {
+    if lnk_path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(is_mouse_deck_shortcut_file_name)
+    {
+        return true;
+    }
+    lnk_bytes.is_some_and(|bytes| lnk_bytes_reference_mouse_deck(bytes, current_exe))
+}
+
+#[cfg(windows)]
+fn unpin_mouse_deck_shortcuts_native(
+    app_data_root: Option<&std::path::Path>,
+    current_exe: Option<&std::path::Path>,
+) {
+    use std::ffi::c_void;
+    use std::os::windows::ffi::OsStrExt;
+    use std::ptr::{null, null_mut};
+
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct ComGuid {
+        data1: u32,
+        data2: u16,
+        data3: u16,
+        data4: [u8; 8],
+    }
+
+    #[repr(C)]
+    struct IPinnedList3 {
+        vtbl: *const IPinnedList3Vtbl,
+    }
+
+    #[repr(C)]
+    struct IPinnedList3Vtbl {
+        _query_interface: *const c_void,
+        _add_ref: *const c_void,
+        release: unsafe extern "system" fn(this: *mut IPinnedList3) -> u32,
+        _other: [*const c_void; 13],
+        modify: unsafe extern "system" fn(
+            this: *mut IPinnedList3,
+            pidl_unpin: *const c_void,
+            pidl_pin: *const c_void,
+            caller: i32,
+        ) -> i32,
+    }
+
+    #[link(name = "ole32")]
+    unsafe extern "system" {
+        fn CoInitializeEx(pv_reserved: *mut c_void, dw_co_init: u32) -> i32;
+        fn CoUninitialize();
+        fn CoCreateInstance(
+            rclsid: *const ComGuid,
+            p_unk_outer: *mut c_void,
+            dw_cls_context: u32,
+            riid: *const ComGuid,
+            ppv: *mut *mut c_void,
+        ) -> i32;
+        fn CoTaskMemFree(pv: *mut c_void);
+    }
+
+    #[link(name = "shell32")]
+    unsafe extern "system" {
+        fn SHParseDisplayName(
+            psz_name: *const u16,
+            pbc: *mut c_void,
+            ppidl: *mut *mut c_void,
+            sfgao_in: u32,
+            psfgao_out: *mut u32,
+        ) -> i32;
+        fn SHChangeNotify(
+            w_event_id: i32,
+            u_flags: u32,
+            dw_item1: *const c_void,
+            dw_item2: *const c_void,
+        );
+    }
+
+    const CLSID_TASKBAND_PIN: ComGuid = ComGuid {
+        data1: 0x90aa_3a4e,
+        data2: 0x1cba,
+        data3: 0x4233,
+        data4: [0xb8, 0xbb, 0x53, 0x57, 0x73, 0xd4, 0x84, 0x49],
+    };
+    const IID_IPINNED_LIST3: ComGuid = ComGuid {
+        data1: 0x0dd7_9ae2,
+        data2: 0xd156,
+        data3: 0x45d4,
+        data4: [0x9e, 0xeb, 0x3b, 0x54, 0x97, 0x69, 0xe9, 0x40],
+    };
+    const COINIT_APARTMENTTHREADED: u32 = 0x2;
+    const CLSCTX_INPROC_SERVER: u32 = 0x1;
+    const PLMC_EXPLORER: i32 = 4;
+    const SHCNE_ASSOCCHANGED: i32 = 0x0800_0000;
+
+    let mut targets: Vec<PathBuf> = Vec::new();
+    if let Some(root) = app_data_root {
+        for rel in [
+            r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar",
+            r"Microsoft\Internet Explorer\Quick Launch\User Pinned\StartMenu",
+        ] {
+            let dir = root.join(rel);
+            let Ok(entries) = fs::read_dir(&dir) else {
+                continue;
+            };
+            for entry in entries.flatten() {
+                let path = entry.path();
+                let is_lnk = path
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .is_some_and(|e| e.eq_ignore_ascii_case("lnk"));
+                if !is_lnk {
+                    continue;
+                }
+                let bytes = fs::read(&path).ok();
+                if is_mouse_deck_lnk_candidate(&path, bytes.as_deref(), current_exe) {
+                    targets.push(path);
+                }
+            }
+        }
+    }
+
+    let mut touched_any = false;
+    unsafe {
+        let co_hr = CoInitializeEx(null_mut(), COINIT_APARTMENTTHREADED);
+        let should_uninit = co_hr == 0 || co_hr == 1;
+
+        let mut raw_list: *mut c_void = null_mut();
+        let list_hr = CoCreateInstance(
+            &CLSID_TASKBAND_PIN,
+            null_mut(),
+            CLSCTX_INPROC_SERVER,
+            &IID_IPINNED_LIST3,
+            &mut raw_list,
+        );
+        let pinned_list: *mut IPinnedList3 = if list_hr >= 0 && !raw_list.is_null() {
+            raw_list as *mut IPinnedList3
+        } else {
+            null_mut()
+        };
+
+        let unpin_path = |path: &std::path::Path| -> bool {
+            if pinned_list.is_null() {
+                return false;
+            }
+            let wide: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
+            let mut pidl: *mut c_void = null_mut();
+            let parse_hr = SHParseDisplayName(wide.as_ptr(), null_mut(), &mut pidl, 0, null_mut());
+            if parse_hr < 0 || pidl.is_null() {
+                return false;
+            }
+            let modify_fn = (*(*pinned_list).vtbl).modify;
+            let mut hr = modify_fn(pinned_list, pidl, null(), PLMC_EXPLORER);
+            if hr < 0 {
+                hr = modify_fn(pinned_list, pidl, null(), i32::MAX);
+            }
+            CoTaskMemFree(pidl);
+            hr >= 0
+        };
+
+        for lnk in &targets {
+            if unpin_path(lnk) {
+                touched_any = true;
+            }
+            if fs::remove_file(lnk).is_ok() {
+                touched_any = true;
+            }
+        }
+
+        if let Some(exe) = current_exe {
+            if unpin_path(exe) {
+                touched_any = true;
+            }
+        }
+
+        if !pinned_list.is_null() {
+            let release_fn = (*(*pinned_list).vtbl).release;
+            release_fn(pinned_list);
+        }
+
+        if touched_any {
+            SHChangeNotify(SHCNE_ASSOCCHANGED, 0, null(), null());
+        }
+
+        if should_uninit {
+            CoUninitialize();
+        }
+    }
 }
 
 fn normalize_windows_path_for_compare(path: &std::path::Path) -> String {
@@ -5019,6 +5311,7 @@ fn build_uninstall_plan(
     let safe_exe_path = exe_path
         .filter(|p| should_delete_exe(p, is_debug_build))
         .map(|p| p.to_path_buf());
+    let shortcut_exe_path = exe_path.map(|p| p.to_path_buf());
 
     let aumid_key = if remove_settings {
         #[cfg(windows)]
@@ -5045,6 +5338,7 @@ fn build_uninstall_plan(
         log_dir: safe_log_dir,
         local_app_data_dir: safe_local_dir,
         exe_path: safe_exe_path,
+        shortcut_exe_path,
         aumid_key,
         remove_settings,
         remove_battery_logs,
@@ -5113,18 +5407,85 @@ function Test-IsMouseDeckShortcut([string]$lnkPath, [string]$targetPath, [string
       return $true
     }
     $leaf = Split-Path -Leaf $targetPath
-    if ($leaf -like 'MOUSE-DECK-*-win-x64.exe' -or [string]::Equals($leaf, 'lamzu-maya-hub.exe', [System.StringComparison]::OrdinalIgnoreCase)) {
+    $leafLower = $leaf.ToLowerInvariant()
+    if ($leafLower -eq 'lamzu-maya-hub.exe' -or $leafLower -eq 'lamzu_maya_hub.exe' -or ($leafLower.EndsWith('.exe') -and ($leafLower.StartsWith('mouse-deck-') -or $leafLower.StartsWith('mouse deck')))) {
       return $true
     }
   }
-  $lnkName = Split-Path -Leaf $lnkPath
-  if ([string]::Equals($lnkName, 'MOUSE DECK.lnk', [System.StringComparison]::OrdinalIgnoreCase)) {
+  $lnkName = (Split-Path -Leaf $lnkPath).ToLowerInvariant()
+  if ($lnkName -eq 'mouse deck.lnk' -or $lnkName.StartsWith('mouse deck (') -or $lnkName -eq 'lamzu-maya-hub.lnk' -or $lnkName -eq 'lamzu_maya_hub.lnk' -or ($lnkName.EndsWith('.lnk') -and $lnkName.StartsWith('mouse-deck-'))) {
     return $true
   }
+  try {
+    $rawBytes = [System.IO.File]::ReadAllBytes($lnkPath)
+    $ascii = [System.Text.Encoding]::ASCII.GetString($rawBytes).ToLowerInvariant()
+    $utf16 = [System.Text.Encoding]::Unicode.GetString($rawBytes).ToLowerInvariant()
+    if ($ascii.Contains('com.lamzu.maya.hub') -or $utf16.Contains('com.lamzu.maya.hub') -or $ascii.Contains('lamzu_maya_hub.exe') -or $utf16.Contains('lamzu_maya_hub.exe') -or $ascii.Contains('lamzu-maya-hub.exe') -or $utf16.Contains('lamzu-maya-hub.exe')) {
+      return $true
+    }
+  } catch {}
   return $false
 }
 
+function Invoke-UnpinTaskbarCom([string]$lnkPath) {
+  try {
+    if (-not ('MDWin.PinnedListHelper' -as [type])) {
+      $cs = @'
+using System;
+using System.Runtime.InteropServices;
+namespace MDWin {
+  public static class PinnedListHelper {
+    [DllImport("ole32.dll")]
+    static extern int CoCreateInstance(ref Guid rclsid, IntPtr pUnkOuter, uint dwClsContext, ref Guid riid, out IntPtr ppv);
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    static extern int SHParseDisplayName(string pszName, IntPtr pbc, out IntPtr ppidl, uint sfgaoIn, out uint psfgaoOut);
+    [DllImport("ole32.dll")]
+    static extern void CoTaskMemFree(IntPtr pv);
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+    delegate int ModifyDel(IntPtr self, IntPtr unpin, IntPtr pin, int caller);
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+    delegate uint ReleaseDel(IntPtr self);
+    public static bool Unpin(string path) {
+      if (string.IsNullOrWhiteSpace(path)) return false;
+      IntPtr pidl = IntPtr.Zero;
+      IntPtr list = IntPtr.Zero;
+      try {
+        uint attrs;
+        if (SHParseDisplayName(path, IntPtr.Zero, out pidl, 0, out attrs) < 0 || pidl == IntPtr.Zero) return false;
+        Guid clsid = new Guid("90AA3A4E-1CBA-4233-B8BB-535773D48449");
+        Guid iid = new Guid("0DD79AE2-D156-45D4-9EEB-3B549769E940");
+        if (CoCreateInstance(ref clsid, IntPtr.Zero, 1, ref iid, out list) < 0 || list == IntPtr.Zero) return false;
+        IntPtr vt = Marshal.ReadIntPtr(list);
+        var modify = Marshal.GetDelegateForFunctionPointer<ModifyDel>(Marshal.ReadIntPtr(vt, 16 * IntPtr.Size));
+        int hr = modify(list, pidl, IntPtr.Zero, 4);
+        if (hr < 0) hr = modify(list, pidl, IntPtr.Zero, int.MaxValue);
+        return hr >= 0;
+      } catch {
+        return false;
+      } finally {
+        if (list != IntPtr.Zero) {
+          try {
+            IntPtr vt = Marshal.ReadIntPtr(list);
+            var release = Marshal.GetDelegateForFunctionPointer<ReleaseDel>(Marshal.ReadIntPtr(vt, 2 * IntPtr.Size));
+            release(list);
+          } catch {}
+        }
+        if (pidl != IntPtr.Zero) CoTaskMemFree(pidl);
+      }
+    }
+  }
+}
+'@
+      Add-Type -TypeDefinition $cs -ErrorAction SilentlyContinue
+    }
+    if ('MDWin.PinnedListHelper' -as [type]) {
+      [void][MDWin.PinnedListHelper]::Unpin($lnkPath)
+    }
+  } catch {}
+}
+
 function Invoke-UnpinShortcut([object]$shellApp, [string]$lnkPath) {
+  Invoke-UnpinTaskbarCom -lnkPath $lnkPath
   try {
     $parentDir = Split-Path -Parent $lnkPath
     $leafName = Split-Path -Leaf $lnkPath
@@ -5142,6 +5503,7 @@ function Invoke-UnpinShortcut([object]$shellApp, [string]$lnkPath) {
 }
 
 $exe = $env:MD_EXE_PATH
+$shortcutExe = if (-not [string]::IsNullOrWhiteSpace($env:MD_SHORTCUT_EXE_PATH)) { $env:MD_SHORTCUT_EXE_PATH } else { $exe }
 if (-not [string]::IsNullOrWhiteSpace($exe)) {
   Get-Process -ErrorAction SilentlyContinue | ForEach-Object {
     try {
@@ -5198,74 +5560,78 @@ if ($env:MD_REMOVE_SETTINGS -eq '1') {
 
 Remove-IfEmpty -dir $appData
 
-if (-not [string]::IsNullOrWhiteSpace($exe)) {
-  $removedAnyShortcut = $false
-  try {
-    $wshShell = New-Object -ComObject WScript.Shell
-    $shellApp = New-Object -ComObject Shell.Application
-    $appDataRoot = [Environment]::GetFolderPath('ApplicationData')
-    $pinnedDirs = @()
-    if (-not [string]::IsNullOrWhiteSpace($appDataRoot)) {
-      $pinnedDirs = @(
-        (Join-Path -Path $appDataRoot -ChildPath 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'),
-        (Join-Path -Path $appDataRoot -ChildPath 'Microsoft\Internet Explorer\Quick Launch\User Pinned\StartMenu')
-      )
-    }
-    foreach ($pd in $pinnedDirs) {
-      if (Test-Path -LiteralPath $pd -PathType Container) {
-        Get-ChildItem -LiteralPath $pd -Filter '*.lnk' -Force -ErrorAction SilentlyContinue | ForEach-Object {
-          try {
-            $sc = $wshShell.CreateShortcut($_.FullName)
-            if (Test-IsMouseDeckShortcut -lnkPath $_.FullName -targetPath $sc.TargetPath -currentExe $exe) {
-              Invoke-UnpinShortcut -shellApp $shellApp -lnkPath $_.FullName
-              if (Test-Path -LiteralPath $_.FullName -PathType Leaf) {
-                Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
-              }
-              $removedAnyShortcut = $true
+$removedAnyShortcut = $false
+try {
+  $wshShell = New-Object -ComObject WScript.Shell
+  $shellApp = New-Object -ComObject Shell.Application
+  $appDataRoot = [Environment]::GetFolderPath('ApplicationData')
+  $pinnedDirs = @()
+  if (-not [string]::IsNullOrWhiteSpace($appDataRoot)) {
+    $pinnedDirs = @(
+      (Join-Path -Path $appDataRoot -ChildPath 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'),
+      (Join-Path -Path $appDataRoot -ChildPath 'Microsoft\Internet Explorer\Quick Launch\User Pinned\StartMenu')
+    )
+  }
+  foreach ($pd in $pinnedDirs) {
+    if (Test-Path -LiteralPath $pd -PathType Container) {
+      Get-ChildItem -LiteralPath $pd -Filter '*.lnk' -Force -ErrorAction SilentlyContinue | ForEach-Object {
+        try {
+          $sc = $wshShell.CreateShortcut($_.FullName)
+          if (Test-IsMouseDeckShortcut -lnkPath $_.FullName -targetPath $sc.TargetPath -currentExe $shortcutExe) {
+            Invoke-UnpinShortcut -shellApp $shellApp -lnkPath $_.FullName
+            if (Test-Path -LiteralPath $_.FullName -PathType Leaf) {
+              Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
             }
-          } catch {}
-        }
+            $removedAnyShortcut = $true
+          }
+        } catch {}
       }
     }
-
-    $quickLaunchDir = if (-not [string]::IsNullOrWhiteSpace($appDataRoot)) {
-      Join-Path -Path $appDataRoot -ChildPath 'Microsoft\Internet Explorer\Quick Launch'
-    } else { '' }
-    $shortcutDirs = @(
-      [Environment]::GetFolderPath('Desktop'),
-      [Environment]::GetFolderPath('CommonDesktopDirectory'),
-      [Environment]::GetFolderPath('StartMenu'),
-      [Environment]::GetFolderPath('CommonStartMenu'),
-      [Environment]::GetFolderPath('Programs'),
-      [Environment]::GetFolderPath('CommonPrograms'),
-      [Environment]::GetFolderPath('Startup'),
-      $quickLaunchDir
-    ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique
-    foreach ($d in $shortcutDirs) {
-      if (Test-Path -LiteralPath $d -PathType Container) {
-        Get-ChildItem -LiteralPath $d -Filter '*.lnk' -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
-          try {
-            $sc = $wshShell.CreateShortcut($_.FullName)
-            if (Test-IsMouseDeckShortcut -lnkPath $_.FullName -targetPath $sc.TargetPath -currentExe $exe) {
-              Invoke-UnpinShortcut -shellApp $shellApp -lnkPath $_.FullName
-              if (Test-Path -LiteralPath $_.FullName -PathType Leaf) {
-                Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
-              }
-              $removedAnyShortcut = $true
-            }
-          } catch {}
-        }
-      }
-    }
-  } catch {}
-
-  if ($removedAnyShortcut) {
-    try {
-      Add-Type -Namespace MDWin -Name ShellNotify -MemberDefinition '[System.Runtime.InteropServices.DllImport("shell32.dll")] public static extern void SHChangeNotify(int wEventId, int uFlags, System.IntPtr dwItem1, System.IntPtr dwItem2);' -ErrorAction SilentlyContinue
-      [MDWin.ShellNotify]::SHChangeNotify(0x08000000, 0x0000, [System.IntPtr]::Zero, [System.IntPtr]::Zero)
-    } catch {}
   }
 
+  $quickLaunchDir = if (-not [string]::IsNullOrWhiteSpace($appDataRoot)) {
+    Join-Path -Path $appDataRoot -ChildPath 'Microsoft\Internet Explorer\Quick Launch'
+  } else { '' }
+  $shortcutDirs = @(
+    [Environment]::GetFolderPath('Desktop'),
+    [Environment]::GetFolderPath('CommonDesktopDirectory'),
+    [Environment]::GetFolderPath('StartMenu'),
+    [Environment]::GetFolderPath('CommonStartMenu'),
+    [Environment]::GetFolderPath('Programs'),
+    [Environment]::GetFolderPath('CommonPrograms'),
+    [Environment]::GetFolderPath('Startup'),
+    $quickLaunchDir
+  ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique
+  foreach ($d in $shortcutDirs) {
+    if (Test-Path -LiteralPath $d -PathType Container) {
+      Get-ChildItem -LiteralPath $d -Filter '*.lnk' -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
+        try {
+          $sc = $wshShell.CreateShortcut($_.FullName)
+          if (Test-IsMouseDeckShortcut -lnkPath $_.FullName -targetPath $sc.TargetPath -currentExe $shortcutExe) {
+            Invoke-UnpinShortcut -shellApp $shellApp -lnkPath $_.FullName
+            if (Test-Path -LiteralPath $_.FullName -PathType Leaf) {
+              Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+            }
+            $removedAnyShortcut = $true
+          }
+        } catch {}
+      }
+    }
+  }
+} catch {}
+
+if (-not [string]::IsNullOrWhiteSpace($shortcutExe)) {
+  Invoke-UnpinTaskbarCom -lnkPath $shortcutExe
+}
+
+if ($removedAnyShortcut) {
+  try {
+    Add-Type -Namespace MDWin -Name ShellNotify -MemberDefinition '[System.Runtime.InteropServices.DllImport("shell32.dll")] public static extern void SHChangeNotify(int wEventId, int uFlags, System.IntPtr dwItem1, System.IntPtr dwItem2);' -ErrorAction SilentlyContinue
+    [MDWin.ShellNotify]::SHChangeNotify(0x08000000, 0x0000, [System.IntPtr]::Zero, [System.IntPtr]::Zero)
+  } catch {}
+}
+
+if (-not [string]::IsNullOrWhiteSpace($exe)) {
   for ($i = 0; $i -lt 30; $i++) {
     if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { break }
     Remove-Item -LiteralPath $exe -Force -ErrorAction SilentlyContinue
@@ -5339,6 +5705,13 @@ fn spawn_uninstall_cleanup_helper(plan: &UninstallPlan) -> Result<(), String> {
             .map(|p| p.to_string_lossy().into_owned())
             .unwrap_or_default(),
     )
+    .env(
+        "MD_SHORTCUT_EXE_PATH",
+        plan.shortcut_exe_path
+            .as_ref()
+            .map(|p| p.to_string_lossy().into_owned())
+            .unwrap_or_default(),
+    )
     .env("MD_AUMID_KEY", plan.aumid_key.clone().unwrap_or_default())
     .env("MD_BMS_MARKER_FILE", UNINSTALL_BMS_MARKER_FILE)
     .env("MD_BMS_LEGACY_MARKER_FILE", UNINSTALL_BMS_LEGACY_MARKER_FILE)
@@ -5398,6 +5771,7 @@ pub fn uninstall_app(
             remove_battery_logs,
         );
 
+        unpin_mouse_deck_shortcuts_native(app_data_root.as_deref(), exe_path.as_deref());
         spawn_uninstall_cleanup_helper(&plan)?;
         app.exit(0);
         Ok(())
@@ -5763,6 +6137,84 @@ mod tests {
         assert_eq!(plan_none.local_app_data_dir, None);
         assert_eq!(plan_none.aumid_key, None);
         assert_eq!(plan_none.exe_path, Some(exe.clone()));
+        assert_eq!(plan_none.shortcut_exe_path, Some(exe.clone()));
+
+        // Dev/Cargo exe must NOT be deleted, yet shortcut_exe_path must still be retained
+        let cargo_root = tmp.join("fake_cargo_proj");
+        fs::create_dir_all(cargo_root.join("target").join("release")).unwrap();
+        fs::write(cargo_root.join("Cargo.toml"), "[package]\nname = \"test\"\n").unwrap();
+        let cargo_exe = cargo_root.join("target").join("release").join("lamzu_maya_hub.exe");
+        let plan_cargo = build_uninstall_plan(
+            42,
+            &app_dir,
+            std::path::Path::new(custom_dir),
+            Some(&local_data),
+            Some(&app_data),
+            Some(&profile),
+            Some(&cargo_exe),
+            false,
+            false,
+            false,
+        );
+        assert_eq!(plan_cargo.exe_path, None);
+        assert_eq!(plan_cargo.shortcut_exe_path, Some(cargo_exe.clone()));
+
+        // Debug build exe is also protected from deletion while keeping shortcut cleanup
+        let plan_debug = build_uninstall_plan(
+            42,
+            &app_dir,
+            std::path::Path::new(custom_dir),
+            Some(&local_data),
+            Some(&app_data),
+            Some(&profile),
+            Some(&exe),
+            true,
+            false,
+            false,
+        );
+        assert_eq!(plan_debug.exe_path, None);
+        assert_eq!(plan_debug.shortcut_exe_path, Some(exe.clone()));
+
+        // Shortcut / exe / AUMID matching helpers
+        assert!(is_mouse_deck_target_exe_name("MOUSE-DECK-v1.16.2-win-x64.exe"));
+        assert!(is_mouse_deck_target_exe_name("MOUSE-DECK-v1.16.1-win-x64 (1).exe"));
+        assert!(is_mouse_deck_target_exe_name("lamzu-maya-hub.exe"));
+        assert!(is_mouse_deck_target_exe_name("lamzu_maya_hub.exe"));
+        assert!(!is_mouse_deck_target_exe_name("Discord.exe"));
+
+        assert!(is_mouse_deck_shortcut_file_name("MOUSE DECK.lnk"));
+        assert!(is_mouse_deck_shortcut_file_name("MOUSE DECK (2).lnk"));
+        assert!(is_mouse_deck_shortcut_file_name("lamzu_maya_hub.lnk"));
+        assert!(!is_mouse_deck_shortcut_file_name("Discord.lnk"));
+
+        let encode_utf16 = |s: &str| -> Vec<u8> {
+            s.encode_utf16().flat_map(|c| c.to_le_bytes()).collect()
+        };
+        let utf16_even_bytes = encode_utf16(r"A:\build\lamzu_maya_hub.exe");
+        let mut utf16_odd_bytes = vec![0x4C];
+        utf16_odd_bytes.extend_from_slice(&encode_utf16(r"A:\build\lamzu_maya_hub.exe"));
+        let aumid_bytes = encode_utf16("com.lamzu.maya.hub");
+
+        assert!(is_mouse_deck_lnk_candidate(
+            std::path::Path::new("CustomName.lnk"),
+            Some(&utf16_even_bytes),
+            None
+        ));
+        assert!(is_mouse_deck_lnk_candidate(
+            std::path::Path::new("CustomName.lnk"),
+            Some(&utf16_odd_bytes),
+            None
+        ));
+        assert!(is_mouse_deck_lnk_candidate(
+            std::path::Path::new("CustomName.lnk"),
+            Some(&aumid_bytes),
+            None
+        ));
+        assert!(!is_mouse_deck_lnk_candidate(
+            std::path::Path::new("Discord.lnk"),
+            Some(b"C:\\Users\\Alice\\AppData\\Local\\Discord\\Discord.exe"),
+            Some(&exe)
+        ));
 
         // Both flags true with unsafe log dir: refuse unsafe log_dir while keeping safe targets
         let plan_unsafe_log = build_uninstall_plan(
@@ -5813,11 +6265,30 @@ mod tests {
         {
             assert!(UNINSTALL_PS_SCRIPT.contains(r"User Pinned\TaskBar"));
             assert!(UNINSTALL_PS_SCRIPT.contains(r"User Pinned\StartMenu"));
+            assert!(UNINSTALL_PS_SCRIPT.contains("MD_SHORTCUT_EXE_PATH"));
+            assert!(UNINSTALL_PS_SCRIPT.contains("lamzu_maya_hub.exe"));
             assert!(UNINSTALL_PS_SCRIPT.contains("Invoke-UnpinShortcut"));
+            assert!(UNINSTALL_PS_SCRIPT.contains("Invoke-UnpinTaskbarCom"));
+            assert!(UNINSTALL_PS_SCRIPT.contains("0DD79AE2-D156-45D4-9EEB-3B549769E940"));
             assert!(UNINSTALL_PS_SCRIPT.contains("SHChangeNotify"));
-            assert!(UNINSTALL_PS_SCRIPT.contains("MOUSE-DECK-*-win-x64.exe"));
+            assert!(UNINSTALL_PS_SCRIPT.contains("mouse-deck-"));
             assert!(UNINSTALL_PS_SCRIPT.contains("for ($i = 0; $i -lt 30; $i++)"));
             assert!(UNINSTALL_PS_SCRIPT.contains("del /f /q"));
+
+            // Shortcut/pin cleanup must run outside the $exe deletion guard
+            let taskbar_pos = UNINSTALL_PS_SCRIPT
+                .find(r"User Pinned\TaskBar")
+                .expect("TaskBar cleanup present");
+            let delete_loop_pos = UNINSTALL_PS_SCRIPT
+                .find("for ($i = 0; $i -lt 30; $i++)")
+                .expect("exe delete loop present");
+            let delete_guard = UNINSTALL_PS_SCRIPT[..delete_loop_pos]
+                .rfind("if (-not [string]::IsNullOrWhiteSpace($exe))")
+                .expect("exe delete guard present");
+            assert!(
+                taskbar_pos < delete_guard,
+                "TaskBar unpinning must run unconditionally before the $exe deletion guard"
+            );
         }
 
         let _ = fs::remove_dir_all(&tmp);

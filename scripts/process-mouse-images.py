@@ -60,18 +60,37 @@ def load_spec_length_mm(device_kind: str) -> float:
     return float(length)
 
 
-def remove_background_mask(
-    rgb: np.ndarray,
-    white_protection: bool = False,
-) -> np.ndarray:
-    """Return clean boolean foreground mask for the main mouse body."""
-    from rembg import new_session, remove  # lazy import so --check-existing stays instant
+def has_clean_transparent_border(rgba: np.ndarray) -> bool:
+    """Return True if the input image already has a clean transparent background."""
+    alpha = rgba[:, :, 3]
+    border = np.concatenate([alpha[0, :], alpha[-1, :], alpha[:, 0], alpha[:, -1]])
+    border_transparent_ratio = float(np.mean(border <= 8))
+    fg_ratio = float(np.mean(alpha >= 16))
+    return border_transparent_ratio >= 0.95 and 0.01 <= fg_ratio <= 0.90
 
-    session = new_session('isnet-general-use')
-    pil_in = Image.fromarray(rgb, 'RGB')
-    cut = remove(pil_in, session=session)
-    alpha = np.array(cut.convert('RGBA'))[:, :, 3]
-    mask = alpha >= 128
+
+def extract_continuous_alpha(
+    rgba_in: np.ndarray,
+    white_protection: bool = False,
+    force_rembg: bool = False,
+    perforated: bool = False,
+) -> np.ndarray:
+    """
+    Return a clean continuous 0..255 alpha channel for the main mouse body.
+
+    Preserves soft outer-edge anti-aliasing (never binarizes 0/255) so SVG
+    vector outlines and composited previews remain smooth at any display scale.
+    """
+    rgb = rgba_in[:, :, :3]
+    if not force_rembg and has_clean_transparent_border(rgba_in):
+        alpha = rgba_in[:, :, 3].copy()
+    else:
+        from rembg import new_session, remove  # lazy import so --check-existing stays instant
+
+        session = new_session('isnet-general-use')
+        pil_in = Image.fromarray(rgb, 'RGB')
+        cut = remove(pil_in, session=session)
+        alpha = np.array(cut.convert('RGBA'))[:, :, 3].copy()
 
     if white_protection:
         # Pure-white exterior flood protection for white/two-tone mice on white studio backdrops
@@ -80,22 +99,40 @@ def remove_background_mask(
         border_labels = set(np.unique(labeled_bg[0, :])) | set(np.unique(labeled_bg[-1, :])) | \
                         set(np.unique(labeled_bg[:, 0])) | set(np.unique(labeled_bg[:, -1]))
         border_labels.discard(0)
-        exterior = np.isin(labeled_bg, list(border_labels))
-        mask = mask | (~exterior)
-        mask = ndimage.binary_fill_holes(mask)
+        exterior_white = np.isin(labeled_bg, list(border_labels))
+        protected_interior = ~exterior_white
+        if not perforated:
+            protected_interior = ndimage.binary_fill_holes(protected_interior)
+        alpha = np.where(protected_interior & (alpha < 255), np.maximum(alpha, 255), alpha).astype(np.uint8)
 
-    # Keep only the largest connected component (the mouse body)
-    labeled, num = ndimage.label(mask)
+    # Keep only the largest connected component, dilated by 2px to preserve its full 0..255 AA ramp
+    fg = alpha >= 16
+    labeled, num = ndimage.label(fg)
     if num == 0:
         raise ValueError('Foreground mask is empty after background removal')
-    sizes = ndimage.sum(mask, labeled, range(1, num + 1))
+    sizes = ndimage.sum(fg, labeled, range(1, num + 1))
     largest_label = int(np.argmax(sizes)) + 1
-    clean_mask = labeled == largest_label
-    return ndimage.binary_fill_holes(clean_mask)
+    core = labeled == largest_label
+    keep_band = ndimage.binary_dilation(core, iterations=2)
+    alpha = np.where(keep_band, alpha, 0).astype(np.uint8)
+
+    if not perforated:
+        # Flood-fill exterior from 1px padded border where alpha < 128; preserve continuous AA
+        # within Chebyshev distance <= 2px of exterior and fill deeper enclosed interior to 255.
+        padded = np.pad(alpha, 1, mode='constant', constant_values=0)
+        ext_candidate = padded < 128
+        ext_labels, _ = ndimage.label(ext_candidate)
+        ext_label = int(ext_labels[0, 0])
+        exterior = ext_labels == ext_label
+        ext_band = ndimage.maximum_filter(exterior, size=5)[1:-1, 1:-1]
+        alpha = np.where(ext_band, alpha, 255).astype(np.uint8)
+
+    return alpha
 
 
-def decontaminate_rim(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
+def decontaminate_rim(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
     """Remove white studio halo along the outermost 2px rim while keeping interior RGB intact."""
+    mask = alpha >= 16
     out = rgb.astype(np.float32).copy()
     dist_in = ndimage.distance_transform_edt(mask)
     rim = mask & (dist_in <= 2.0)
@@ -251,15 +288,21 @@ def run_manifest(input_dir: Path, manifest_path: Path, out_dir: Path, qa_sheet: 
         out_path = out_dir / item['output']
         length_mm = load_spec_length_mm(dk)
 
-        rgb = np.array(Image.open(src).convert('RGB'))
+        rgba_in = np.array(Image.open(src).convert('RGBA'))
+        rgb = rgba_in[:, :, :3]
         if item.get('maskRef'):
             ref_im = Image.open(out_dir / item['maskRef']).convert('RGBA')
-            mask = np.array(ref_im.resize((rgb.shape[1], rgb.shape[0]), Image.Resampling.LANCZOS))[:, :, 3] >= 128
+            alpha = np.array(ref_im.resize((rgb.shape[1], rgb.shape[0]), Image.Resampling.LANCZOS))[:, :, 3].copy()
         else:
-            mask = remove_background_mask(rgb, white_protection=bool(item.get('whiteProtection', False)))
+            alpha = extract_continuous_alpha(
+                rgba_in,
+                white_protection=bool(item.get('whiteProtection', False)),
+                force_rembg=bool(item.get('forceRembg', False)),
+                perforated=bool(item.get('perforated', False)),
+            )
 
-        clean_rgb = decontaminate_rim(rgb, mask)
-        rgba = np.dstack([clean_rgb, (mask.astype(np.uint8) * 255)])
+        clean_rgb = decontaminate_rim(rgb, alpha)
+        rgba = np.dstack([clean_rgb, alpha])
         final_im, aspect = compose_real_scale_webp(
             rgba,
             length_mm=length_mm,

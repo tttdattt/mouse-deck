@@ -133,83 +133,28 @@ const FLAGSHIP_QUICK_PATTERNS: RegExp[] = [
   /viper\s*mini/i,
 ];
 
-interface CachedOuterContour {
+interface CachedOuterVector {
   width: number;
   height: number;
-  alpha: Uint8ClampedArray;
+  pathD: string;
 }
 
-const OUTLINE_ALPHA_CACHE = new Map<string, CachedOuterContour>();
-const OUTLINE_ALPHA_PROMISES = new Map<string, Promise<CachedOuterContour | null>>();
-const OUTLINE_DATA_URL_CACHE = new Map<string, string>();
+const OUTLINE_VECTOR_CACHE = new Map<string, CachedOuterVector>();
+const OUTLINE_VECTOR_PROMISES = new Map<string, Promise<CachedOuterVector | null>>();
 
-function parseHexColorRgb(hex: string): [number, number, number] {
-  const clean = hex.trim().replace(/^#/, '');
-  if (/^[0-9a-fA-F]{6}$/.test(clean)) {
-    return [
-      Number.parseInt(clean.slice(0, 2), 16),
-      Number.parseInt(clean.slice(2, 4), 16),
-      Number.parseInt(clean.slice(4, 6), 16),
-    ];
-  }
-  if (/^[0-9a-fA-F]{3}$/.test(clean)) {
-    return [
-      Number.parseInt(clean[0] + clean[0], 16),
-      Number.parseInt(clean[1] + clean[1], 16),
-      Number.parseInt(clean[2] + clean[2], 16),
-    ];
-  }
-  return [255, 85, 0];
+function formatSvgCoord(v: number): string {
+  const rounded = Math.round(v * 100) / 100;
+  return Number.isInteger(rounded) ? String(rounded) : String(rounded);
 }
 
-function tintOuterContourToDataUrl(
-  imageUrl: string,
-  contour: CachedOuterContour,
-  tintColor: string
-): string | null {
-  const cacheKey = `${imageUrl}|${tintColor.toLowerCase()}`;
-  const cached = OUTLINE_DATA_URL_CACHE.get(cacheKey);
-  if (cached) return cached;
+function buildOuterVectorPath(imageUrl: string): Promise<CachedOuterVector | null> {
+  const cached = OUTLINE_VECTOR_CACHE.get(imageUrl);
+  if (cached) return Promise.resolve(cached);
 
-  if (typeof document === 'undefined') return null;
-  const canvas = document.createElement('canvas');
-  canvas.width = contour.width;
-  canvas.height = contour.height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-
-  const [r, g, b] = parseHexColorRgb(tintColor);
-  const out = ctx.createImageData(contour.width, contour.height);
-  const dst = out.data;
-  const srcAlpha = contour.alpha;
-  for (let i = 0; i < srcAlpha.length; i++) {
-    const a = srcAlpha[i];
-    if (a === 0) continue;
-    const o = i * 4;
-    dst[o] = r;
-    dst[o + 1] = g;
-    dst[o + 2] = b;
-    dst[o + 3] = a;
-  }
-  ctx.putImageData(out, 0, 0);
-
-  try {
-    const dataUrl = canvas.toDataURL('image/png');
-    OUTLINE_DATA_URL_CACHE.set(cacheKey, dataUrl);
-    return dataUrl;
-  } catch {
-    return null;
-  }
-}
-
-function computeOuterContourAlpha(imageUrl: string): Promise<CachedOuterContour | null> {
-  const existing = OUTLINE_ALPHA_CACHE.get(imageUrl);
-  if (existing) return Promise.resolve(existing);
-
-  const inflight = OUTLINE_ALPHA_PROMISES.get(imageUrl);
+  const inflight = OUTLINE_VECTOR_PROMISES.get(imageUrl);
   if (inflight) return inflight;
 
-  const promise = new Promise<CachedOuterContour | null>((resolve) => {
+  const promise = new Promise<CachedOuterVector | null>((resolve) => {
     if (typeof window === 'undefined' || typeof document === 'undefined') {
       resolve(null);
       return;
@@ -228,7 +173,8 @@ function computeOuterContourAlpha(imageUrl: string): Promise<CachedOuterContour 
           return;
         }
 
-        const maxDim = 512;
+        // Preserve native resolution up to 1024px without downscaling
+        const maxDim = 1024;
         const scale = Math.min(1, maxDim / Math.max(natW, natH));
         const w = Math.max(1, Math.round(natW * scale));
         const h = Math.max(1, Math.round(natH * scale));
@@ -246,21 +192,21 @@ function computeOuterContourAlpha(imageUrl: string): Promise<CachedOuterContour 
         ctx.drawImage(img, 0, 0, w, h);
         const pixels = ctx.getImageData(0, 0, w, h).data;
 
-        // 1. Build 1px-padded binary foreground mask (alpha >= 24)
-        const gw = w + 2;
-        const gh = h + 2;
-        const fg = new Uint8Array(gw * gh);
+        // 1. Padded grid (2px transparent border so border-touching silhouettes close cleanly)
+        const PAD = 2;
+        const gw = w + PAD * 2;
+        const gh = h + PAD * 2;
+        const padAlpha = new Uint8Array(gw * gh);
+
         for (let y = 0; y < h; y++) {
-          const rowOff = y * w;
-          const padRow = (y + 1) * gw + 1;
+          const srcRow = y * w;
+          const dstRow = (y + PAD) * gw + PAD;
           for (let x = 0; x < w; x++) {
-            if (pixels[(rowOff + x) * 4 + 3] >= 24) {
-              fg[padRow + x] = 1;
-            }
+            padAlpha[dstRow + x] = pixels[(srcRow + x) * 4 + 3];
           }
         }
 
-        // 2. Flood-fill exterior transparent region from padded border (0, 0)
+        // 2. 4-connected exterior flood fill from (0, 0) where alpha < 128
         const exterior = new Uint8Array(gw * gh);
         const queue = new Int32Array(gw * gh);
         exterior[0] = 1;
@@ -275,134 +221,386 @@ function computeOuterContourAlpha(imageUrl: string): Promise<CachedOuterContour 
 
           if (qx > 0) {
             const n = idx - 1;
-            if (!exterior[n] && !fg[n]) {
+            if (!exterior[n] && padAlpha[n] < 128) {
               exterior[n] = 1;
               queue[tail++] = n;
             }
           }
           if (qx + 1 < gw) {
             const n = idx + 1;
-            if (!exterior[n] && !fg[n]) {
+            if (!exterior[n] && padAlpha[n] < 128) {
               exterior[n] = 1;
               queue[tail++] = n;
             }
           }
           if (qy > 0) {
             const n = idx - gw;
-            if (!exterior[n] && !fg[n]) {
+            if (!exterior[n] && padAlpha[n] < 128) {
               exterior[n] = 1;
               queue[tail++] = n;
             }
           }
           if (qy + 1 < gh) {
             const n = idx + gw;
-            if (!exterior[n] && !fg[n]) {
+            if (!exterior[n] && padAlpha[n] < 128) {
               exterior[n] = 1;
               queue[tail++] = n;
             }
           }
         }
 
-        // 3. Build hole-free solid silhouette (all non-exterior pixels)
-        const solid = new Uint8Array(w * h);
-        for (let y = 0; y < h; y++) {
-          const rowOff = y * w;
-          const padRow = (y + 1) * gw + 1;
-          for (let x = 0; x < w; x++) {
-            solid[rowOff + x] = exterior[padRow + x] === 1 ? 0 : 1;
-          }
-        }
-
-        // 4. Identify outer perimeter pixels and expand narrow ±3px evaluation band
-        const isEdge = new Uint8Array(w * h);
-        for (let y = 0; y < h; y++) {
-          const rowOff = y * w;
-          for (let x = 0; x < w; x++) {
-            const i = rowOff + x;
-            if (solid[i] === 0) continue;
-            if (
-              x === 0 ||
-              x === w - 1 ||
-              y === 0 ||
-              y === h - 1 ||
-              solid[i - 1] === 0 ||
-              solid[i + 1] === 0 ||
-              solid[i - w] === 0 ||
-              solid[i + w] === 0
-            ) {
-              isEdge[i] = 1;
-            }
-          }
-        }
-
-        const radius = 3;
-        const nearX = new Uint8Array(w * h);
-        for (let y = 0; y < h; y++) {
-          const rowOff = y * w;
-          for (let x = 0; x < w; x++) {
-            if (isEdge[rowOff + x] === 0) continue;
-            const x0 = Math.max(0, x - radius);
-            const x1 = Math.min(w - 1, x + radius);
+        // 3. Preserve continuous 0..255 alpha within Chebyshev distance <= 2 of exterior; fill interior holes to 255
+        const extX = new Uint8Array(gw * gh);
+        for (let py = 0; py < gh; py++) {
+          const row = py * gw;
+          for (let px = 0; px < gw; px++) {
+            if (!exterior[row + px]) continue;
+            const x0 = Math.max(0, px - 2);
+            const x1 = Math.min(gw - 1, px + 2);
             for (let nx = x0; nx <= x1; nx++) {
-              nearX[rowOff + nx] = 1;
+              extX[row + nx] = 1;
             }
           }
         }
 
-        const nearBand = new Uint8Array(w * h);
-        for (let y = 0; y < h; y++) {
-          const rowOff = y * w;
-          for (let x = 0; x < w; x++) {
-            if (nearX[rowOff + x] === 0) continue;
-            const y0 = Math.max(0, y - radius);
-            const y1 = Math.min(h - 1, y + radius);
+        const extBand = new Uint8Array(gw * gh);
+        for (let py = 0; py < gh; py++) {
+          const row = py * gw;
+          for (let px = 0; px < gw; px++) {
+            if (!extX[row + px]) continue;
+            const y0 = Math.max(0, py - 2);
+            const y1 = Math.min(gh - 1, py + 2);
             for (let ny = y0; ny <= y1; ny++) {
-              nearBand[ny * w + x] = 1;
+              extBand[ny * gw + px] = 1;
             }
           }
         }
 
-        // 5. Render smooth anti-aliased ~2.0px outer-only contour via Euclidean signed distance
-        const contourAlpha = new Uint8ClampedArray(w * h);
-        const strokeCenter = 1.0;
-        const halfWidth = 1.0;
-        const feather = 0.65;
+        const fieldA = new Float32Array(gw * gh);
+        for (let py = 0; py < gh; py++) {
+          const row = py * gw;
+          for (let px = 0; px < gw; px++) {
+            const i = row + px;
+            fieldA[i] = extBand[i] ? padAlpha[i] : 255;
+          }
+        }
 
-        for (let y = 0; y < h; y++) {
-          const rowOff = y * w;
-          for (let x = 0; x < w; x++) {
-            const i = rowOff + x;
-            if (nearBand[i] === 0) continue;
-            const myVal = solid[i];
-            let minDistSq = 1000;
+        // 4. Light separable Gaussian smoothing [1, 4, 6, 4, 1] / 16 (1 pass) to remove WebP quantization noise
+        const fieldTmp = new Float32Array(gw * gh);
+        const field = new Float32Array(gw * gh);
 
-            for (let dy = -radius; dy <= radius; dy++) {
-              const ny = y + dy;
-              for (let dx = -radius; dx <= radius; dx++) {
-                const nx = x + dx;
-                const nVal =
-                  nx < 0 || nx >= w || ny < 0 || ny >= h ? 0 : solid[ny * w + nx];
-                if (nVal !== myVal) {
-                  const d2 = dx * dx + dy * dy;
-                  if (d2 < minDistSq) minDistSq = d2;
+        for (let py = 0; py < gh; py++) {
+          const row = py * gw;
+          for (let px = 0; px < gw; px++) {
+            const c0 = fieldA[row + Math.max(0, px - 2)];
+            const c1 = fieldA[row + Math.max(0, px - 1)];
+            const c2 = fieldA[row + px];
+            const c3 = fieldA[row + Math.min(gw - 1, px + 1)];
+            const c4 = fieldA[row + Math.min(gw - 1, px + 2)];
+            fieldTmp[row + px] = (c0 + 4 * c1 + 6 * c2 + 4 * c3 + c4) * 0.0625;
+          }
+        }
+
+        for (let py = 0; py < gh; py++) {
+          const y0 = Math.max(0, py - 2) * gw;
+          const y1 = Math.max(0, py - 1) * gw;
+          const y2 = py * gw;
+          const y3 = Math.min(gh - 1, py + 1) * gw;
+          const y4 = Math.min(gh - 1, py + 2) * gw;
+          for (let px = 0; px < gw; px++) {
+            field[y2 + px] =
+              (fieldTmp[y0 + px] +
+                4 * fieldTmp[y1 + px] +
+                6 * fieldTmp[y2 + px] +
+                4 * fieldTmp[y3 + px] +
+                fieldTmp[y4 + px]) *
+              0.0625;
+          }
+        }
+
+        // Clamp outermost ring to 0 so all iso-contours stay strictly closed
+        for (let px = 0; px < gw; px++) {
+          field[px] = 0;
+          field[(gh - 1) * gw + px] = 0;
+        }
+        for (let py = 0; py < gh; py++) {
+          field[py * gw] = 0;
+          field[py * gw + (gw - 1)] = 0;
+        }
+
+        // 5. Sub-pixel Marching Squares (iso = 127.5) with shared edge-key topological stitching
+        const ISO = 127.5;
+        const edgeNext = new Map<number, number>();
+        const edgeCoords = new Map<number, [number, number]>();
+
+        const interpEdge = (
+          edgeId: number,
+          ax: number,
+          ay: number,
+          va: number,
+          bx: number,
+          by: number,
+          vb: number
+        ) => {
+          if (edgeCoords.has(edgeId)) return;
+          const denom = vb - va;
+          const rawT = Math.abs(denom) > 1e-6 ? (ISO - va) / denom : 0.5;
+          const t = rawT < 0 ? 0 : rawT > 1 ? 1 : rawT;
+          // Map padded grid center coordinates to exact SVG viewBox [0..w, 0..h]
+          const sx = ax + (bx - ax) * t - PAD + 0.5;
+          const sy = ay + (by - ay) * t - PAD + 0.5;
+          edgeCoords.set(edgeId, [sx, sy]);
+        };
+
+        const addSegment = (
+          cx: number,
+          cy: number,
+          v0: number,
+          v1: number,
+          v2: number,
+          v3: number,
+          fromSide: number,
+          toSide: number
+        ) => {
+          const getSideKey = (side: number): number => {
+            if (side === 0) {
+              // Top horizontal edge: (cx, cy) -> (cx + 1, cy)
+              const k = (cy * gw + cx) * 2;
+              interpEdge(k, cx, cy, v0, cx + 1, cy, v1);
+              return k;
+            }
+            if (side === 1) {
+              // Right vertical edge: (cx + 1, cy) -> (cx + 1, cy + 1)
+              const k = (cy * gw + (cx + 1)) * 2 + 1;
+              interpEdge(k, cx + 1, cy, v1, cx + 1, cy + 1, v2);
+              return k;
+            }
+            if (side === 2) {
+              // Bottom horizontal edge: (cx, cy + 1) -> (cx + 1, cy + 1)
+              const k = ((cy + 1) * gw + cx) * 2;
+              interpEdge(k, cx, cy + 1, v3, cx + 1, cy + 1, v2);
+              return k;
+            }
+            // Left vertical edge: (cx, cy) -> (cx, cy + 1)
+            const k = (cy * gw + cx) * 2 + 1;
+            interpEdge(k, cx, cy, v0, cx, cy + 1, v3);
+            return k;
+          };
+
+          const fromKey = getSideKey(fromSide);
+          const toKey = getSideKey(toSide);
+          edgeNext.set(fromKey, toKey);
+        };
+
+        for (let cy = 0; cy < gh - 1; cy++) {
+          const r0 = cy * gw;
+          const r1 = (cy + 1) * gw;
+          for (let cx = 0; cx < gw - 1; cx++) {
+            const v0 = field[r0 + cx];
+            const v1 = field[r0 + cx + 1];
+            const v2 = field[r1 + cx + 1];
+            const v3 = field[r1 + cx];
+
+            const mask =
+              (v0 >= ISO ? 8 : 0) |
+              (v1 >= ISO ? 4 : 0) |
+              (v2 >= ISO ? 2 : 0) |
+              (v3 >= ISO ? 1 : 0);
+
+            if (mask === 0 || mask === 15) continue;
+
+            switch (mask) {
+              case 1:
+                addSegment(cx, cy, v0, v1, v2, v3, 3, 2);
+                break;
+              case 2:
+                addSegment(cx, cy, v0, v1, v2, v3, 2, 1);
+                break;
+              case 3:
+                addSegment(cx, cy, v0, v1, v2, v3, 3, 1);
+                break;
+              case 4:
+                addSegment(cx, cy, v0, v1, v2, v3, 1, 0);
+                break;
+              case 5: {
+                const center = (v0 + v1 + v2 + v3) * 0.25;
+                if (center >= ISO) {
+                  addSegment(cx, cy, v0, v1, v2, v3, 3, 0);
+                  addSegment(cx, cy, v0, v1, v2, v3, 1, 2);
+                } else {
+                  addSegment(cx, cy, v0, v1, v2, v3, 1, 0);
+                  addSegment(cx, cy, v0, v1, v2, v3, 3, 2);
                 }
+                break;
               }
+              case 6:
+                addSegment(cx, cy, v0, v1, v2, v3, 2, 0);
+                break;
+              case 7:
+                addSegment(cx, cy, v0, v1, v2, v3, 3, 0);
+                break;
+              case 8:
+                addSegment(cx, cy, v0, v1, v2, v3, 0, 3);
+                break;
+              case 9:
+                addSegment(cx, cy, v0, v1, v2, v3, 0, 2);
+                break;
+              case 10: {
+                const center = (v0 + v1 + v2 + v3) * 0.25;
+                if (center >= ISO) {
+                  addSegment(cx, cy, v0, v1, v2, v3, 0, 1);
+                  addSegment(cx, cy, v0, v1, v2, v3, 2, 3);
+                } else {
+                  addSegment(cx, cy, v0, v1, v2, v3, 0, 3);
+                  addSegment(cx, cy, v0, v1, v2, v3, 2, 1);
+                }
+                break;
+              }
+              case 11:
+                addSegment(cx, cy, v0, v1, v2, v3, 0, 1);
+                break;
+              case 12:
+                addSegment(cx, cy, v0, v1, v2, v3, 1, 3);
+                break;
+              case 13:
+                addSegment(cx, cy, v0, v1, v2, v3, 1, 2);
+                break;
+              case 14:
+                addSegment(cx, cy, v0, v1, v2, v3, 2, 3);
+                break;
+              default:
+                break;
             }
-
-            if (minDistSq >= 1000) continue;
-            const edgeDist = Math.sqrt(minDistSq) - 0.5;
-            const sd = myVal === 1 ? edgeDist : -edgeDist;
-            const distFromCenter = Math.abs(sd - strokeCenter);
-            const rawT = (halfWidth + feather * 0.5 - distFromCenter) / feather;
-            if (rawT <= 0) continue;
-            const t = rawT >= 1 ? 1 : rawT;
-            const smooth = t * t * (3 - 2 * t);
-            contourAlpha[i] = Math.round(smooth * 255);
           }
         }
 
-        const result: CachedOuterContour = { width: w, height: h, alpha: contourAlpha };
-        OUTLINE_ALPHA_CACHE.set(imageUrl, result);
+        // Trace closed loops and select the main mouse outer loop (discarding < 24-vertex noise loops)
+        const visited = new Set<number>();
+        let bestLoop: Array<[number, number]> | null = null;
+        let bestArea = 0;
+
+        for (const startKey of edgeNext.keys()) {
+          if (visited.has(startKey)) continue;
+          const rawLoop: Array<[number, number]> = [];
+          let curr: number | undefined = startKey;
+
+          while (curr !== undefined && !visited.has(curr)) {
+            visited.add(curr);
+            const pt = edgeCoords.get(curr);
+            if (pt) rawLoop.push(pt);
+            curr = edgeNext.get(curr);
+          }
+
+          if (rawLoop.length < 24) continue;
+
+          // Compute signed polygon area (shoelace formula) to isolate the primary body perimeter
+          let area2 = 0;
+          const len = rawLoop.length;
+          for (let i = 0; i < len; i++) {
+            const p0 = rawLoop[i];
+            const p1 = rawLoop[(i + 1) % len];
+            area2 += p0[0] * p1[1] - p1[0] * p0[1];
+          }
+          const absArea = Math.abs(area2) * 0.5;
+          if (absArea > bestArea) {
+            bestArea = absArea;
+            bestLoop = rawLoop;
+          }
+        }
+
+        if (!bestLoop || bestLoop.length < 24) {
+          resolve(null);
+          return;
+        }
+
+        // Deduplicate near-coincident consecutive points before smoothing
+        const deduped: Array<[number, number]> = [];
+        for (let i = 0; i < bestLoop.length; i++) {
+          const p = bestLoop[i];
+          if (deduped.length === 0) {
+            deduped.push([p[0], p[1]]);
+          } else {
+            const prev = deduped[deduped.length - 1];
+            const dx = p[0] - prev[0];
+            const dy = p[1] - prev[1];
+            if (dx * dx + dy * dy >= 0.04) {
+              deduped.push([p[0], p[1]]);
+            }
+          }
+        }
+        if (deduped.length > 2) {
+          const first = deduped[0];
+          const last = deduped[deduped.length - 1];
+          const dx = first[0] - last[0];
+          const dy = first[1] - last[1];
+          if (dx * dx + dy * dy < 0.04) {
+            deduped.pop();
+          }
+        }
+
+        const n = deduped.length;
+        if (n < 12) {
+          resolve(null);
+          return;
+        }
+
+        // 6. Size-preserving Taubin lambda|mu smoothing (lambda = 0.33, mu = -0.34, 4 iterations)
+        let xs = new Float64Array(n);
+        let ys = new Float64Array(n);
+        for (let i = 0; i < n; i++) {
+          xs[i] = deduped[i][0];
+          ys[i] = deduped[i][1];
+        }
+
+        let tmpX = new Float64Array(n);
+        let tmpY = new Float64Array(n);
+        const LAMBDA = 0.33;
+        const MU = -0.34;
+        const ITERATIONS = 4;
+
+        for (let iter = 0; iter < ITERATIONS; iter++) {
+          // Shrink pass (lambda)
+          for (let i = 0; i < n; i++) {
+            const prev = i === 0 ? n - 1 : i - 1;
+            const next = i === n - 1 ? 0 : i + 1;
+            const avgX = (xs[prev] + xs[next]) * 0.5;
+            const avgY = (ys[prev] + ys[next]) * 0.5;
+            tmpX[i] = xs[i] + LAMBDA * (avgX - xs[i]);
+            tmpY[i] = ys[i] + LAMBDA * (avgY - ys[i]);
+          }
+          // Inflate pass (mu) to preserve exact true-scale dimensions
+          for (let i = 0; i < n; i++) {
+            const prev = i === 0 ? n - 1 : i - 1;
+            const next = i === n - 1 ? 0 : i + 1;
+            const avgX = (tmpX[prev] + tmpX[next]) * 0.5;
+            const avgY = (tmpY[prev] + tmpY[next]) * 0.5;
+            xs[i] = tmpX[i] + MU * (avgX - tmpX[i]);
+            ys[i] = tmpY[i] + MU * (avgY - tmpY[i]);
+          }
+        }
+
+        // 7. Build C1-continuous closed quadratic Bezier SVG path: M M_0 Q P_1 M_1 ... Q P_0 M_0 Z
+        const m0x = (xs[0] + xs[1]) * 0.5;
+        const m0y = (ys[0] + ys[1]) * 0.5;
+        const parts: string[] = [`M${formatSvgCoord(m0x)} ${formatSvgCoord(m0y)}`];
+
+        for (let i = 1; i <= n; i++) {
+          const ci = i % n;
+          const ni = (i + 1) % n;
+          const mx = (xs[ci] + xs[ni]) * 0.5;
+          const my = (ys[ci] + ys[ni]) * 0.5;
+          parts.push(
+            `Q${formatSvgCoord(xs[ci])} ${formatSvgCoord(ys[ci])} ${formatSvgCoord(mx)} ${formatSvgCoord(my)}`
+          );
+        }
+        parts.push('Z');
+
+        const result: CachedOuterVector = {
+          width: w,
+          height: h,
+          pathD: parts.join(' '),
+        };
+        OUTLINE_VECTOR_CACHE.set(imageUrl, result);
         resolve(result);
       } catch {
         resolve(null);
@@ -415,22 +613,11 @@ function computeOuterContourAlpha(imageUrl: string): Promise<CachedOuterContour 
 
     img.src = imageUrl;
   }).finally(() => {
-    OUTLINE_ALPHA_PROMISES.delete(imageUrl);
+    OUTLINE_VECTOR_PROMISES.delete(imageUrl);
   });
 
-  OUTLINE_ALPHA_PROMISES.set(imageUrl, promise);
+  OUTLINE_VECTOR_PROMISES.set(imageUrl, promise);
   return promise;
-}
-
-function getSyncOuterOutlineUrl(imageUrl: string, tintColor: string): string | null {
-  const cacheKey = `${imageUrl}|${tintColor.toLowerCase()}`;
-  const cachedUrl = OUTLINE_DATA_URL_CACHE.get(cacheKey);
-  if (cachedUrl) return cachedUrl;
-  const contour = OUTLINE_ALPHA_CACHE.get(imageUrl);
-  if (contour) {
-    return tintOuterContourToDataUrl(imageUrl, contour, tintColor);
-  }
-  return null;
 }
 
 const CompareOuterOutlineImage: React.FC<{
@@ -438,48 +625,54 @@ const CompareOuterOutlineImage: React.FC<{
   alt: string;
   tintColor: string;
 }> = ({ src, alt, tintColor }) => {
-  const syncUrl = getSyncOuterOutlineUrl(src, tintColor);
+  const cachedVector = OUTLINE_VECTOR_CACHE.get(src) ?? null;
   const [asyncState, setAsyncState] = useState<{
-    key: string;
-    url: string | null;
+    src: string;
+    vector: CachedOuterVector | null;
     failed: boolean;
-  }>({ key: '', url: null, failed: false });
+  }>({ src: '', vector: null, failed: false });
 
-  const targetKey = `${src}|${tintColor.toLowerCase()}`;
-  const resolvedUrl = syncUrl ?? (asyncState.key === targetKey ? asyncState.url : null);
-  const isFailed = !syncUrl && asyncState.key === targetKey && asyncState.failed;
+  const resolvedVector =
+    cachedVector ?? (asyncState.src === src ? asyncState.vector : null);
+  const isFailed = !cachedVector && asyncState.src === src && asyncState.failed;
 
   useEffect(() => {
-    if (syncUrl) return;
+    if (cachedVector) return;
     let cancelled = false;
 
-    void computeOuterContourAlpha(src).then((contour) => {
+    void buildOuterVectorPath(src).then((vector) => {
       if (cancelled) return;
-      if (!contour) {
-        setAsyncState({ key: targetKey, url: null, failed: true });
-        return;
-      }
-      const nextUrl = tintOuterContourToDataUrl(src, contour, tintColor);
       setAsyncState({
-        key: targetKey,
-        url: nextUrl,
-        failed: !nextUrl,
+        src,
+        vector,
+        failed: !vector,
       });
     });
 
     return () => {
       cancelled = true;
     };
-  }, [src, tintColor, syncUrl, targetKey]);
+  }, [src, cachedVector]);
 
-  if (resolvedUrl) {
+  if (resolvedVector) {
     return (
-      <img
-        src={resolvedUrl}
-        alt={alt}
-        draggable={false}
-        className="w-full h-full object-contain"
-      />
+      <svg
+        viewBox={`0 0 ${resolvedVector.width} ${resolvedVector.height}`}
+        preserveAspectRatio="xMidYMid meet"
+        className="w-full h-full pointer-events-none select-none"
+        role="img"
+        aria-label={alt}
+      >
+        <path
+          d={resolvedVector.pathD}
+          fill="none"
+          stroke={tintColor}
+          strokeWidth={1.85}
+          vectorEffect="non-scaling-stroke"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+      </svg>
     );
   }
 
