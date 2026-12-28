@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 
 def get_targets(repo_root: Path, mode: str, diff_ref: str | None) -> tuple[list[tuple[str, Path]], list[str]]:
@@ -139,6 +140,38 @@ def check_image(label: str, path: Path, allow_legacy_crop: bool = False) -> list
         if rgb_std < 2.5 and mean_grad < 0.45:
             errs.append(
                 f"[image-blank-silhouette] {label}: flat silhouette/blob detected (rgb_std={rgb_std:.2f}, grad={mean_grad:.2f})"
+            )
+
+    if not allow_legacy_crop:
+        outer_mask = ndimage.binary_fill_holes(alpha >= 20)
+        interior_zone = ndimage.binary_erosion(outer_mask, iterations=2)
+        struct8 = np.ones((3, 3), dtype=bool)
+
+        raw_holes = interior_zone & (alpha < 32)
+        hole_labeled, true_hole_count = ndimage.label(raw_holes, structure=struct8)
+        pinhole_areas: list[int] = []
+        if true_hole_count <= 4:
+            for cid in range(1, true_hole_count + 1):
+                area = int((hole_labeled == cid).sum())
+                if area <= 24:
+                    pinhole_areas.append(area)
+
+        # Protect real holes and their 2px anti-aliased inner rim
+        protected_hole_zone = (
+            ndimage.binary_dilation(raw_holes, structure=struct8, iterations=2)
+            if true_hole_count > 0
+            else np.zeros_like(raw_holes, dtype=bool)
+        )
+        dip_mask = interior_zone & (~protected_hole_zone) & (alpha < 245)
+        dip_px = int(dip_mask.sum())
+        if dip_px > 0:
+            _, dip_count = ndimage.label(dip_mask, structure=struct8)
+            errs.append(
+                f"[image-interior-alpha-dip] {label}: {dip_count} interior semi-transparent dip component(s) ({dip_px} px)"
+            )
+        if true_hole_count <= 4 and pinhole_areas:
+            errs.append(
+                f"[image-interior-pinhole] {label}: {len(pinhole_areas)} tiny interior pinhole(s) ({sum(pinhole_areas)} px)"
             )
 
     return errs

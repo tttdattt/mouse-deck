@@ -5056,7 +5056,12 @@ const UNINSTALL_PS_SCRIPT: &str = r#"
 $ErrorActionPreference = 'SilentlyContinue'
 $pidToWait = 0
 if ([int]::TryParse($env:MD_UNINSTALL_PID, [ref]$pidToWait) -and $pidToWait -gt 0) {
-  Wait-Process -Id $pidToWait -Timeout 20 -ErrorAction SilentlyContinue
+  Wait-Process -Id $pidToWait -Timeout 15 -ErrorAction SilentlyContinue
+  $stillRunning = Get-Process -Id $pidToWait -ErrorAction SilentlyContinue
+  if ($null -ne $stillRunning) {
+    Stop-Process -Id $pidToWait -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 300
+  }
 }
 Start-Sleep -Milliseconds 400
 
@@ -5099,6 +5104,51 @@ function Remove-MatchingFiles([string]$dir, [string[]]$patterns, [string[]]$exac
         }
       }
     }
+  }
+}
+
+function Test-IsMouseDeckShortcut([string]$lnkPath, [string]$targetPath, [string]$currentExe) {
+  if (-not [string]::IsNullOrWhiteSpace($targetPath)) {
+    if (-not [string]::IsNullOrWhiteSpace($currentExe) -and [string]::Equals($targetPath, $currentExe, [System.StringComparison]::OrdinalIgnoreCase)) {
+      return $true
+    }
+    $leaf = Split-Path -Leaf $targetPath
+    if ($leaf -like 'MOUSE-DECK-*-win-x64.exe' -or [string]::Equals($leaf, 'lamzu-maya-hub.exe', [System.StringComparison]::OrdinalIgnoreCase)) {
+      return $true
+    }
+  }
+  $lnkName = Split-Path -Leaf $lnkPath
+  if ([string]::Equals($lnkName, 'MOUSE DECK.lnk', [System.StringComparison]::OrdinalIgnoreCase)) {
+    return $true
+  }
+  return $false
+}
+
+function Invoke-UnpinShortcut([object]$shellApp, [string]$lnkPath) {
+  try {
+    $parentDir = Split-Path -Parent $lnkPath
+    $leafName = Split-Path -Leaf $lnkPath
+    $ns = $shellApp.NameSpace($parentDir)
+    if ($null -eq $ns) { return }
+    $item = $ns.ParseName($leafName)
+    if ($null -eq $item) { return }
+    foreach ($verb in $item.Verbs()) {
+      $vName = ($verb.Name -replace '&', '').Trim()
+      if ($vName -match 'unpin' -or $vName -like '*ピン留めを外す*' -or $vName -like '*タスク バーから*' -or $vName -like '*タスクバーから*' -or $vName -like '*スタートから*') {
+        try { $verb.DoIt() } catch {}
+      }
+    }
+  } catch {}
+}
+
+$exe = $env:MD_EXE_PATH
+if (-not [string]::IsNullOrWhiteSpace($exe)) {
+  Get-Process -ErrorAction SilentlyContinue | ForEach-Object {
+    try {
+      if ($_.Path -and [string]::Equals($_.Path, $exe, [System.StringComparison]::OrdinalIgnoreCase)) {
+        Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+      }
+    } catch {}
   }
 }
 
@@ -5148,23 +5198,60 @@ if ($env:MD_REMOVE_SETTINGS -eq '1') {
 
 Remove-IfEmpty -dir $appData
 
-$exe = $env:MD_EXE_PATH
 if (-not [string]::IsNullOrWhiteSpace($exe)) {
+  $removedAnyShortcut = $false
   try {
-    $shell = New-Object -ComObject WScript.Shell
+    $wshShell = New-Object -ComObject WScript.Shell
+    $shellApp = New-Object -ComObject Shell.Application
+    $appDataRoot = [Environment]::GetFolderPath('ApplicationData')
+    $pinnedDirs = @()
+    if (-not [string]::IsNullOrWhiteSpace($appDataRoot)) {
+      $pinnedDirs = @(
+        (Join-Path -Path $appDataRoot -ChildPath 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'),
+        (Join-Path -Path $appDataRoot -ChildPath 'Microsoft\Internet Explorer\Quick Launch\User Pinned\StartMenu')
+      )
+    }
+    foreach ($pd in $pinnedDirs) {
+      if (Test-Path -LiteralPath $pd -PathType Container) {
+        Get-ChildItem -LiteralPath $pd -Filter '*.lnk' -Force -ErrorAction SilentlyContinue | ForEach-Object {
+          try {
+            $sc = $wshShell.CreateShortcut($_.FullName)
+            if (Test-IsMouseDeckShortcut -lnkPath $_.FullName -targetPath $sc.TargetPath -currentExe $exe) {
+              Invoke-UnpinShortcut -shellApp $shellApp -lnkPath $_.FullName
+              if (Test-Path -LiteralPath $_.FullName -PathType Leaf) {
+                Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+              }
+              $removedAnyShortcut = $true
+            }
+          } catch {}
+        }
+      }
+    }
+
+    $quickLaunchDir = if (-not [string]::IsNullOrWhiteSpace($appDataRoot)) {
+      Join-Path -Path $appDataRoot -ChildPath 'Microsoft\Internet Explorer\Quick Launch'
+    } else { '' }
     $shortcutDirs = @(
       [Environment]::GetFolderPath('Desktop'),
       [Environment]::GetFolderPath('CommonDesktopDirectory'),
       [Environment]::GetFolderPath('StartMenu'),
-      [Environment]::GetFolderPath('Programs')
+      [Environment]::GetFolderPath('CommonStartMenu'),
+      [Environment]::GetFolderPath('Programs'),
+      [Environment]::GetFolderPath('CommonPrograms'),
+      [Environment]::GetFolderPath('Startup'),
+      $quickLaunchDir
     ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique
     foreach ($d in $shortcutDirs) {
       if (Test-Path -LiteralPath $d -PathType Container) {
         Get-ChildItem -LiteralPath $d -Filter '*.lnk' -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
           try {
-            $sc = $shell.CreateShortcut($_.FullName)
-            if ($sc.TargetPath -and [string]::Equals($sc.TargetPath, $exe, [System.StringComparison]::OrdinalIgnoreCase)) {
-              Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+            $sc = $wshShell.CreateShortcut($_.FullName)
+            if (Test-IsMouseDeckShortcut -lnkPath $_.FullName -targetPath $sc.TargetPath -currentExe $exe) {
+              Invoke-UnpinShortcut -shellApp $shellApp -lnkPath $_.FullName
+              if (Test-Path -LiteralPath $_.FullName -PathType Leaf) {
+                Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+              }
+              $removedAnyShortcut = $true
             }
           } catch {}
         }
@@ -5172,10 +5259,23 @@ if (-not [string]::IsNullOrWhiteSpace($exe)) {
     }
   } catch {}
 
-  for ($i = 0; $i -lt 6; $i++) {
+  if ($removedAnyShortcut) {
+    try {
+      Add-Type -Namespace MDWin -Name ShellNotify -MemberDefinition '[System.Runtime.InteropServices.DllImport("shell32.dll")] public static extern void SHChangeNotify(int wEventId, int uFlags, System.IntPtr dwItem1, System.IntPtr dwItem2);' -ErrorAction SilentlyContinue
+      [MDWin.ShellNotify]::SHChangeNotify(0x08000000, 0x0000, [System.IntPtr]::Zero, [System.IntPtr]::Zero)
+    } catch {}
+  }
+
+  for ($i = 0; $i -lt 30; $i++) {
     if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { break }
     Remove-Item -LiteralPath $exe -Force -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $exe -PathType Leaf) { Start-Sleep -Milliseconds 500 }
+  }
+
+  if (Test-Path -LiteralPath $exe -PathType Leaf) {
+    try {
+      Start-Process -FilePath 'cmd.exe' -ArgumentList '/C', ('ping 127.0.0.1 -n 4 >nul & del /f /q "' + $exe + '"') -WindowStyle Hidden
+    } catch {}
   }
 }
 "#;
@@ -5708,6 +5808,17 @@ mod tests {
         assert!(UNINSTALL_SETTINGS_APP_DATA_FILES.contains(&"collection.json"));
         assert!(UNINSTALL_SETTINGS_APP_DATA_FILES.contains(&"mouse-deck-toast-icon.png"));
         assert!(UNINSTALL_SETTINGS_APP_DATA_DIRS.contains(&"custom_images"));
+
+        #[cfg(windows)]
+        {
+            assert!(UNINSTALL_PS_SCRIPT.contains(r"User Pinned\TaskBar"));
+            assert!(UNINSTALL_PS_SCRIPT.contains(r"User Pinned\StartMenu"));
+            assert!(UNINSTALL_PS_SCRIPT.contains("Invoke-UnpinShortcut"));
+            assert!(UNINSTALL_PS_SCRIPT.contains("SHChangeNotify"));
+            assert!(UNINSTALL_PS_SCRIPT.contains("MOUSE-DECK-*-win-x64.exe"));
+            assert!(UNINSTALL_PS_SCRIPT.contains("for ($i = 0; $i -lt 30; $i++)"));
+            assert!(UNINSTALL_PS_SCRIPT.contains("del /f /q"));
+        }
 
         let _ = fs::remove_dir_all(&tmp);
     }

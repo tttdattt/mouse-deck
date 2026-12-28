@@ -323,6 +323,33 @@ function splitDisplayName(displayName: string): { model: string; edition: string
   return { model, edition };
 }
 
+const MOUSE_DECK_SYMBOL_WIDTH = 218;
+const MOUSE_DECK_SYMBOL_HEIGHT = 275;
+const MOUSE_DECK_SYMBOL_POLYGONS: ReadonlyArray<ReadonlyArray<readonly [number, number]>> = [
+  [
+    [31.5, 0],
+    [90, 64],
+    [90, 124],
+    [42, 71],
+    [42, 159],
+    [90, 212],
+    [90, 275],
+    [0, 176],
+    [0, 29],
+  ],
+  [
+    [186.5, 0],
+    [128, 64],
+    [128, 124],
+    [176, 71],
+    [176, 159],
+    [128, 212],
+    [128, 275],
+    [218, 176],
+    [218, 29],
+  ],
+];
+
 /**
  * Draws the subtle official MOUSE DECK symbol fallback when an individual mouse has no photo.
  */
@@ -334,31 +361,25 @@ function drawMouseDeckSymbolPath(
   color: string,
   alpha: number
 ) {
+  const scale = Math.min(boxSize / MOUSE_DECK_SYMBOL_WIDTH, boxSize / MOUSE_DECK_SYMBOL_HEIGHT);
+  const drawW = MOUSE_DECK_SYMBOL_WIDTH * scale;
+  const drawH = MOUSE_DECK_SYMBOL_HEIGHT * scale;
+
   ctx.save();
-  ctx.translate(cx - boxSize / 2, cy - boxSize / 2);
-  ctx.scale(boxSize / 64, boxSize / 64);
+  ctx.translate(cx - drawW / 2, cy - drawH / 2);
+  ctx.scale(scale, scale);
   ctx.fillStyle = color;
   ctx.globalAlpha = alpha;
 
-  ctx.beginPath();
-  ctx.moveTo(8, 50);
-  ctx.lineTo(23.5, 14);
-  ctx.lineTo(33.5, 14);
-  ctx.lineTo(26, 31.5);
-  ctx.lineTo(18, 50);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(36, 14);
-  ctx.lineTo(46, 14);
-  ctx.lineTo(56, 50);
-  ctx.lineTo(46, 50);
-  ctx.lineTo(41, 31.5);
-  ctx.lineTo(32.5, 50);
-  ctx.lineTo(23.5, 50);
-  ctx.closePath();
-  ctx.fill();
+  for (const poly of MOUSE_DECK_SYMBOL_POLYGONS) {
+    ctx.beginPath();
+    ctx.moveTo(poly[0][0], poly[0][1]);
+    for (let i = 1; i < poly.length; i += 1) {
+      ctx.lineTo(poly[i][0], poly[i][1]);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
 
   ctx.restore();
 }

@@ -2620,7 +2620,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
 
             {/* Single Clean Brand Filter Row: All + Thin Divider + Drag-Scroll Wordmarks */}
             {status === 'ready' && brandStats.length > 0 && (
-              <div className="border-t border-white/[0.06] flex items-center gap-2.5 min-w-0 h-[52px] sm:h-[58px]">
+              <div className="border-t border-white/[0.06] flex items-center gap-2.5 min-w-0 h-[56px] sm:h-[64px]">
                 {/* Fixed Left Controls: All Button + Thin Vertical Divider */}
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -2779,7 +2779,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                       const showFullLogo =
                         Boolean(fullLogoSrc) && !failedBrandLogos[fullLogoSrc!];
                       const fullLogoScale = getBrandLogoScale(selectedBrand, 'full');
-                      const fullLogoHeightPx = Math.min(24, Math.round(16 * fullLogoScale));
+                      const fullLogoHeightPx = Math.min(54, Math.round(50 * fullLogoScale));
 
                       return (
                         <motion.div
@@ -2789,24 +2789,24 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                           animate={{ opacity: 1, x: 0 }}
                           exit={{ opacity: 0, x: 6 }}
                           transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                          className="pointer-events-none absolute right-0 inset-y-0 z-10 flex items-center pl-12 pr-1 bg-gradient-to-l from-[#111113] via-[#111113]/95 via-65% to-transparent"
+                          className="pointer-events-none absolute right-0 inset-y-0 z-10 flex items-center pl-14 sm:pl-20 pr-1 bg-gradient-to-l from-[#111113] via-[#111113]/95 via-65% to-transparent"
                         >
                           {showFullLogo && fullLogoSrc ? (
                             <img
                               src={fullLogoSrc}
                               alt={selectedBrand}
                               draggable={false}
-                              style={{ height: `${fullLogoHeightPx}px`, maxHeight: '24px' }}
+                              style={{ height: `${fullLogoHeightPx}px` }}
                               onError={() =>
                                 setFailedBrandLogos((prev) => ({
                                   ...prev,
                                   [fullLogoSrc]: true,
                                 }))
                               }
-                              className="w-auto max-w-[148px] object-contain select-none opacity-95"
+                              className="max-h-[50px] sm:max-h-[54px] w-auto max-w-[140px] sm:max-w-[220px] md:max-w-[240px] object-contain object-right select-none opacity-95"
                             />
                           ) : (
-                            <span className="text-xs font-semibold tracking-wide text-[#F4F4F6] whitespace-nowrap">
+                            <span className="text-xs sm:text-sm font-semibold tracking-wide text-[#F4F4F6] whitespace-nowrap">
                               {selectedBrand}
                             </span>
                           )}

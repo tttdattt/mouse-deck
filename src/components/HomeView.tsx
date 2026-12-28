@@ -402,12 +402,97 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const currentSleepLabel = t.performance.sleepLabels[perf.sleepTime] || perf.sleepTime;
 
   return (
-    <section className="min-h-[calc(100vh-110px)] flex flex-col justify-center py-6 xl:py-8 2xl:py-10">
+    <section className="min-h-[calc(100vh-110px)] flex flex-col">
+      {/* Top-Right Profile Selector directly below Header bar */}
+      {profileCount >= 2 && typeof onSelectProfile === 'function' && (
+        <div className="flex items-center justify-end pt-3 pb-1">
+          <div ref={profileDropdownRef} className="relative">
+            <button
+              type="button"
+              data-testid="home-profile-trigger"
+              aria-haspopup="listbox"
+              aria-expanded={isProfileMenuOpen}
+              aria-label={t.header.profile.menuAriaLabel}
+              onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 py-0.5 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
+                isProfileMenuOpen
+                  ? 'text-[#F4F4F6]'
+                  : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
+              }`}
+            >
+              <span className="tabular-nums">{t.header.profile.label(currentProfileId)}</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                  isProfileMenuOpen ? 'rotate-180 text-[#FF5500]' : 'text-[#71717A]'
+                }`}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </button>
+
+            <AnimatePresence>
+              {isProfileMenuOpen && (
+                <motion.div
+                  key="home-profile-dropdown"
+                  role="listbox"
+                  data-testid="home-profile-dropdown"
+                  aria-label={t.header.profile.listAriaLabel}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.14, ease: 'easeOut' }}
+                  className="absolute right-0 top-full pt-1.5 z-40"
+                >
+                  <div className="min-w-[144px] py-1 flex flex-col gap-0.5 bg-[#141417]/95 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
+                    {availableProfiles.map((pid, idx) => {
+                      const isSelected = currentProfileId === pid;
+                      return (
+                        <motion.button
+                          key={pid}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{
+                            duration: 0.18,
+                            delay: idx * 0.03,
+                            ease: 'easeOut',
+                          }}
+                          onClick={() => {
+                            onSelectProfile(pid);
+                            setIsProfileMenuOpen(false);
+                          }}
+                          className={`w-full px-3.5 py-2 flex items-center justify-between gap-3 text-left text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
+                            isSelected
+                              ? 'text-[#FF5500] bg-white/[0.03]'
+                              : 'text-[#D4D4D8] hover:text-[#F4F4F6] hover:bg-white/[0.04]'
+                          }`}
+                        >
+                          <span className="tabular-nums">{t.header.profile.label(pid)}</span>
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full transition-opacity ${
+                              isSelected ? 'bg-[#FF5500] opacity-100' : 'opacity-0'
+                            }`}
+                          />
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      )}
+
       {/* ========================================================================= */}
       {/* Full-Height 2-Column Workspace                                            */}
       {/* Left (5 cols): Battery Overview + DPI Control                             */}
       {/* Right (7 cols): Performance & Sensor Control                              */}
       {/* ========================================================================= */}
+      <div className="flex-1 flex flex-col justify-center py-6 xl:py-8 2xl:py-10">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-10 lg:gap-y-0 items-stretch">
         {/* ----------------------------------------------------------------------- */}
         {/* LEFT COLUMN: Top = Battery Overview / Bottom = DPI Control              */}
@@ -881,108 +966,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
         {/* RIGHT COLUMN: Full Top-to-Bottom Performance & Sensor Control           */}
         {/* ----------------------------------------------------------------------- */}
         <div className="lg:col-span-7 lg:border-l lg:border-white/10 lg:pl-8 xl:pl-10 2xl:pl-16 flex flex-col justify-between gap-6 xl:gap-7 2xl:gap-9">
-          {/* Header + Profile selector directly below top divider */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-4 pb-3 border-b border-white/[0.08]">
-              <h2 className="text-sm font-semibold text-[#F4F4F6]">
-                {t.home.performanceSectionTitle}
-              </h2>
-              <span
-                data-testid="home-connection-mode-label"
-                className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap"
-              >
-                {connectionMode === 'Bluetooth'
-                  ? t.performance.bluetoothMode
-                  : connectionMode === '2.4GHz'
-                    ? spec.maxPollingHzWireless >= 2000
-                      ? t.performance.wireless8kMode
-                      : t.performance.wireless24gMode
-                    : t.performance.wired1kMode}
-              </span>
-            </div>
-
-            {profileCount >= 2 && typeof onSelectProfile === 'function' && (
-              <div className="flex items-center justify-end">
-                <div ref={profileDropdownRef} className="relative">
-                  <button
-                    type="button"
-                    data-testid="home-profile-trigger"
-                    aria-haspopup="listbox"
-                    aria-expanded={isProfileMenuOpen}
-                    aria-label={t.header.profile.menuAriaLabel}
-                    onClick={() => setIsProfileMenuOpen((prev) => !prev)}
-                    className={`inline-flex items-center gap-1.5 py-0.5 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
-                      isProfileMenuOpen
-                        ? 'text-[#F4F4F6]'
-                        : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
-                    }`}
-                  >
-                    <span className="tabular-nums">{t.header.profile.label(currentProfileId)}</span>
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                        isProfileMenuOpen ? 'rotate-180 text-[#FF5500]' : 'text-[#71717A]'
-                      }`}
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </button>
-
-                  <AnimatePresence>
-                    {isProfileMenuOpen && (
-                      <motion.div
-                        key="home-profile-dropdown"
-                        role="listbox"
-                        data-testid="home-profile-dropdown"
-                        aria-label={t.header.profile.listAriaLabel}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.14, ease: 'easeOut' }}
-                        className="absolute right-0 top-full pt-1.5 z-40"
-                      >
-                        <div className="min-w-[144px] py-1 flex flex-col gap-0.5 bg-[#141417]/95 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
-                          {availableProfiles.map((pid, idx) => {
-                            const isSelected = currentProfileId === pid;
-                            return (
-                              <motion.button
-                                key={pid}
-                                type="button"
-                                role="option"
-                                aria-selected={isSelected}
-                                initial={{ opacity: 0, y: -6 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -4 }}
-                                transition={{
-                                  duration: 0.18,
-                                  delay: idx * 0.03,
-                                  ease: 'easeOut',
-                                }}
-                                onClick={() => {
-                                  onSelectProfile(pid);
-                                  setIsProfileMenuOpen(false);
-                                }}
-                                className={`w-full px-3.5 py-2 flex items-center justify-between gap-3 text-left text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
-                                  isSelected
-                                    ? 'text-[#FF5500] bg-white/[0.03]'
-                                    : 'text-[#D4D4D8] hover:text-[#F4F4F6] hover:bg-white/[0.04]'
-                                }`}
-                              >
-                                <span className="tabular-nums">{t.header.profile.label(pid)}</span>
-                                <span
-                                  className={`w-1.5 h-1.5 rounded-full transition-opacity ${
-                                    isSelected ? 'bg-[#FF5500] opacity-100' : 'opacity-0'
-                                  }`}
-                                />
-                              </motion.button>
-                            );
-                          })}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </div>
-            )}
+          {/* Section Header (underline strictly under title text) */}
+          <div className="flex items-start justify-between gap-4">
+            <h2 className="inline-block w-fit pb-2 border-b border-white/[0.08] text-sm font-semibold text-[#F4F4F6]">
+              {t.home.performanceSectionTitle}
+            </h2>
+            <span
+              data-testid="home-connection-mode-label"
+              className="text-xs font-medium text-[#A1A1AA] whitespace-nowrap pt-0.5"
+            >
+              {connectionMode === 'Bluetooth'
+                ? t.performance.bluetoothMode
+                : connectionMode === '2.4GHz'
+                  ? spec.maxPollingHzWireless >= 2000
+                    ? t.performance.wireless8kMode
+                    : t.performance.wireless24gMode
+                  : t.performance.wired1kMode}
+            </span>
           </div>
 
           {/* Primary Control 1: Polling Rate (spacious horizontal strip) */}
@@ -1583,6 +1583,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             })()}
           </div>
         </div>
+      </div>
       </div>
 
       {/* HyperMode Activation Confirmation Dialog */}

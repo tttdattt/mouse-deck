@@ -30,20 +30,20 @@ export const TopDownMouseSilhouette: React.FC<TopDownMouseSilhouetteProps> = ({
   const fillColor = tintHex || '#F4F4F6';
 
   return (
-    <svg
-      viewBox="0 0 64 64"
-      fill="none"
+    <span
       aria-hidden="true"
-      className={`${sizeClass} ${opacityClass} shrink-0 select-none transition-transform duration-300 ease-out group-hover:-translate-y-0.5 ${className}`}
-    >
-      <path
-        d="M8 50L23.5 14H33.5L26 31.5L18 50H8Z"
-        fill={fillColor}
-      />
-      <path
-        d="M36 14H46L56 50H46L41 31.5L32.5 50H23.5L36 14Z"
-        fill={fillColor}
-      />
-    </svg>
+      className={`inline-block ${sizeClass} ${opacityClass} shrink-0 select-none transition-transform duration-300 ease-out group-hover:-translate-y-0.5 ${className}`}
+      style={{
+        backgroundColor: fillColor,
+        maskImage: 'url(/brand/mouse-deck-symbol.svg)',
+        WebkitMaskImage: 'url(/brand/mouse-deck-symbol.svg)',
+        maskSize: 'contain',
+        WebkitMaskSize: 'contain',
+        maskRepeat: 'no-repeat',
+        WebkitMaskRepeat: 'no-repeat',
+        maskPosition: 'center',
+        WebkitMaskPosition: 'center',
+      }}
+    />
   );
 };

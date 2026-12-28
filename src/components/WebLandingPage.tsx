@@ -1185,477 +1185,502 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
             </div>
           </motion.div>
 
-          {/* Language-Synced App Preview (Images / Video separated, 2-stage Compact / Large size) */}
+          {/* Language-Synced App Preview + Core Features (Compact: side-by-side 7/5, Large: full-width stacked) */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, delay: 0.06, ease: EASE_OUT_EXPO }}
-            className="mt-12"
+            className="mt-10 lg:mt-12 grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-10 xl:gap-x-12 items-start"
           >
-            <div
+            <motion.div
+              layout="position"
+              transition={{ duration: 0.32, ease: EASE_OUT_EXPO }}
               data-testid="landing-preview-size-container"
               data-preview-size={previewSize}
-              className={`w-full mx-auto transition-[max-width] duration-300 ease-out ${
-                previewSize === 'compact' ? 'max-w-[800px]' : 'max-w-[1920px]'
+              className={`w-full min-w-0 ${
+                previewSize === 'compact' ? 'lg:col-span-7' : 'lg:col-span-12'
               }`}
             >
-            {/* Clean Borderless Row Directly Above Preview Frame */}
-            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-3 select-none">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="w-1.5 h-1.5 bg-[#FF5500] shrink-0" aria-hidden="true" />
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={`${lang}-${previewMediaMode}-${currentSlide.id}`}
-                    data-testid="landing-carousel-slide-label"
-                    initial={{ opacity: 0, y: 2 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -2 }}
-                    transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
-                    className="text-xs sm:text-[13px] font-medium text-[#E4E4E7] truncate"
-                  >
-                    {currentSlideLabel}
-                  </motion.span>
-                </AnimatePresence>
-              </div>
-
-              <div className="flex items-center gap-3 shrink-0">
-                {/* Quiet Borderless Images / Video Switcher */}
-                <div
-                  role="tablist"
-                  aria-label={lang === 'ja' ? 'プレビュー切替' : 'Preview media type'}
-                  className="inline-flex items-center gap-3 text-xs shrink-0"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    data-testid="landing-preview-tab-images"
-                    aria-selected={!isVideoMode}
-                    onClick={() => handleSelectPreviewMode('images')}
-                    className={`pb-0.5 border-b transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none ${
-                      !isVideoMode
-                        ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
-                        : 'border-transparent text-[#8E8E96] hover:text-[#D4D4D8] font-medium'
-                    }`}
-                  >
-                    {lang === 'ja' ? '画像' : 'Images'}
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    data-testid="landing-preview-tab-video"
-                    aria-selected={isVideoMode}
-                    onClick={() => handleSelectPreviewMode('video')}
-                    className={`pb-0.5 border-b transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none ${
-                      isVideoMode
-                        ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
-                        : 'border-transparent text-[#8E8E96] hover:text-[#D4D4D8] font-medium'
-                    }`}
-                  >
-                    {lang === 'ja' ? '動画' : 'Video'}
-                  </button>
+              {/* Clean Borderless Row Directly Above Preview Frame */}
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-3 select-none">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-1.5 h-1.5 bg-[#FF5500] shrink-0" aria-hidden="true" />
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={`${lang}-${previewMediaMode}-${currentSlide.id}`}
+                      data-testid="landing-carousel-slide-label"
+                      initial={{ opacity: 0, y: 2 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -2 }}
+                      transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
+                      className="text-xs sm:text-[13px] font-medium text-[#E4E4E7] truncate"
+                    >
+                      {currentSlideLabel}
+                    </motion.span>
+                  </AnimatePresence>
                 </div>
 
-                <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
-
-                {/* Quiet Borderless Compact / Large Size Toggle */}
-                <div
-                  role="group"
-                  aria-label={lang === 'ja' ? '表示サイズ切替' : 'Preview size'}
-                  className="inline-flex items-center gap-2.5 text-xs shrink-0"
-                >
-                  <button
-                    type="button"
-                    data-testid="landing-preview-size-compact"
-                    aria-pressed={previewSize === 'compact'}
-                    onClick={() => setPreviewSize('compact')}
-                    className={`pb-0.5 border-b transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none ${
-                      previewSize === 'compact'
-                        ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
-                        : 'border-transparent text-[#8E8E96] hover:text-[#D4D4D8] font-medium'
-                    }`}
+                <div className="flex items-center gap-3 shrink-0">
+                  {/* Quiet Borderless Images / Video Switcher */}
+                  <div
+                    role="tablist"
+                    aria-label={lang === 'ja' ? 'プレビュー切替' : 'Preview media type'}
+                    className="inline-flex items-center gap-3 text-xs shrink-0"
                   >
-                    {lang === 'ja' ? '小' : 'Compact'}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="landing-preview-size-large"
-                    aria-pressed={previewSize === 'large'}
-                    onClick={() => setPreviewSize('large')}
-                    className={`pb-0.5 border-b transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none ${
-                      previewSize === 'large'
-                        ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
-                        : 'border-transparent text-[#8E8E96] hover:text-[#D4D4D8] font-medium'
-                    }`}
-                  >
-                    {lang === 'ja' ? '大' : 'Large'}
-                  </button>
-                </div>
-
-                <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
-
-                {isVideoSlideActive ? (
-                  <>
                     <button
                       type="button"
-                      data-testid="landing-carousel-video-toggle"
-                      title={
-                        isVideoPlaying
-                          ? t.webLanding.carouselVideoPauseAria
-                          : t.webLanding.carouselVideoPlayAria
-                      }
-                      aria-label={
-                        isVideoPlaying
-                          ? t.webLanding.carouselVideoPauseAria
-                          : t.webLanding.carouselVideoPlayAria
-                      }
-                      aria-pressed={!isVideoPlaying}
-                      onClick={(e) => {
-                        toggleVideoPlayback();
-                        e.currentTarget.blur();
-                      }}
-                      className="inline-flex items-center gap-1.5 text-xs text-[#A1A1AA] hover:text-[#F4F4F6] transition-[color,transform] duration-150 active:scale-[0.96] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                      role="tab"
+                      data-testid="landing-preview-tab-images"
+                      aria-selected={!isVideoMode}
+                      onClick={() => handleSelectPreviewMode('images')}
+                      className={`pb-0.5 border-b transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none ${
+                        !isVideoMode
+                          ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                          : 'border-transparent text-[#8E8E96] hover:text-[#D4D4D8] font-medium'
+                      }`}
                     >
-                      {isVideoPlaying ? (
-                        <Pause className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-                      ) : (
-                        <Play className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-                      )}
-                      <span>
-                        {isVideoPlaying
-                          ? t.webLanding.carouselVideoPause
-                          : t.webLanding.carouselVideoPlay}
-                      </span>
+                      {lang === 'ja' ? '画像' : 'Images'}
                     </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      data-testid="landing-preview-tab-video"
+                      aria-selected={isVideoMode}
+                      onClick={() => handleSelectPreviewMode('video')}
+                      className={`pb-0.5 border-b transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none ${
+                        isVideoMode
+                          ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                          : 'border-transparent text-[#8E8E96] hover:text-[#D4D4D8] font-medium'
+                      }`}
+                    >
+                      {lang === 'ja' ? '動画' : 'Video'}
+                    </button>
+                  </div>
 
-                    <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
-                  </>
+                  <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
+
+                  {/* Quiet Borderless Compact / Large Size Toggle */}
+                  <div
+                    role="group"
+                    aria-label={lang === 'ja' ? '表示サイズ切替' : 'Preview size'}
+                    className="inline-flex items-center gap-2.5 text-xs shrink-0"
+                  >
+                    <button
+                      type="button"
+                      data-testid="landing-preview-size-compact"
+                      aria-pressed={previewSize === 'compact'}
+                      onClick={() => setPreviewSize('compact')}
+                      className={`pb-0.5 border-b transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none ${
+                        previewSize === 'compact'
+                          ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                          : 'border-transparent text-[#8E8E96] hover:text-[#D4D4D8] font-medium'
+                      }`}
+                    >
+                      {lang === 'ja' ? '小' : 'Compact'}
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="landing-preview-size-large"
+                      aria-pressed={previewSize === 'large'}
+                      onClick={() => setPreviewSize('large')}
+                      className={`pb-0.5 border-b transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none ${
+                        previewSize === 'large'
+                          ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                          : 'border-transparent text-[#8E8E96] hover:text-[#D4D4D8] font-medium'
+                      }`}
+                    >
+                      {lang === 'ja' ? '大' : 'Large'}
+                    </button>
+                  </div>
+
+                  <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
+
+                  {isVideoSlideActive ? (
+                    <>
+                      <button
+                        type="button"
+                        data-testid="landing-carousel-video-toggle"
+                        title={
+                          isVideoPlaying
+                            ? t.webLanding.carouselVideoPauseAria
+                            : t.webLanding.carouselVideoPlayAria
+                        }
+                        aria-label={
+                          isVideoPlaying
+                            ? t.webLanding.carouselVideoPauseAria
+                            : t.webLanding.carouselVideoPlayAria
+                        }
+                        aria-pressed={!isVideoPlaying}
+                        onClick={(e) => {
+                          toggleVideoPlayback();
+                          e.currentTarget.blur();
+                        }}
+                        className="inline-flex items-center gap-1.5 text-xs text-[#A1A1AA] hover:text-[#F4F4F6] transition-[color,transform] duration-150 active:scale-[0.96] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                      >
+                        {isVideoPlaying ? (
+                          <Pause className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                        ) : (
+                          <Play className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                        )}
+                        <span>
+                          {isVideoPlaying
+                            ? t.webLanding.carouselVideoPause
+                            : t.webLanding.carouselVideoPlay}
+                        </span>
+                      </button>
+
+                      <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
+                    </>
+                  ) : (
+                    <>
+                      <div
+                        data-testid="landing-carousel-counter"
+                        className="text-xs font-semibold tabular-nums text-[#A1A1AA] whitespace-nowrap shrink-0"
+                      >
+                        <span className="text-[#F4F4F6]">{activeSlide + 1}</span>
+                        <span> / {slideCount}</span>
+                      </div>
+
+                      <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
+                    </>
+                  )}
+
+                  <button
+                    type="button"
+                    data-testid="landing-carousel-fullscreen-btn"
+                    title={t.webLanding.carouselFullscreenOpen}
+                    aria-label={t.webLanding.carouselFullscreenOpen}
+                    onClick={openLightbox}
+                    className="w-6 h-6 flex items-center justify-center text-[#A1A1AA] hover:text-[#FF5500] transition-[color,transform] duration-150 active:scale-[0.94] cursor-pointer shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                      className="shrink-0"
+                    >
+                      <path
+                        d="M10 2.5H13.5V6M13.5 2.5L9.5 6.5M6 13.5H2.5V10M2.5 13.5L6.5 9.5"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="square"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              {/* Preview Frame */}
+              <div
+                role="region"
+                aria-roledescription={isVideoMode ? undefined : 'carousel'}
+                aria-label={t.webLanding.carouselAria}
+                tabIndex={0}
+                data-testid="landing-screenshot-carousel"
+                onKeyDown={handleCarouselKeyDown}
+                className="border border-white/[0.1] bg-[#18181B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+              >
+                {isVideoMode ? (
+                  /* Dedicated Video View (no slide arrows, no dots, no horizontal swipe) */
+                  <div
+                    data-testid="landing-carousel-viewport"
+                    className="relative w-full bg-[#111113] overflow-hidden select-none"
+                  >
+                    {(() => {
+                      const slideKey = `${lang}:${VIDEO_SLIDE.id}`;
+                      const slideLabel = getSlideLabel(VIDEO_SLIDE);
+                      const slideSrc = getSlideSrc(lang, VIDEO_SLIDE);
+                      const isFailed = Boolean(failedSlides[slideKey]);
+                      return (
+                        <div
+                          data-testid={`landing-carousel-slide-${VIDEO_SLIDE.id}`}
+                          className="w-full bg-[#111113]"
+                        >
+                          {!isFailed ? (
+                            <video
+                              key={slideSrc}
+                              ref={inlineVideoRef}
+                              src={slideSrc}
+                              poster={videoPosterSrc}
+                              muted
+                              loop
+                              playsInline
+                              autoPlay={!isLightboxOpen && isVideoPlaying}
+                              preload="auto"
+                              aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                              onError={() =>
+                                setFailedSlides((prev) =>
+                                  prev[slideKey] ? prev : { ...prev, [slideKey]: true }
+                                )
+                              }
+                              className="w-full h-auto block object-cover pointer-events-none select-none"
+                            />
+                          ) : (
+                            <div
+                              data-testid={`landing-screenshot-fallback-${VIDEO_SLIDE.id}`}
+                              aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                              className="w-full aspect-[16/10] bg-[#111113] flex flex-col items-center justify-center gap-2 px-6 text-center select-none"
+                            >
+                              <span className="text-xs font-semibold tracking-[0.14em] text-[#A1A1AA] uppercase tabular-nums">
+                                MOUSE DECK · {releaseMeta.version}
+                              </span>
+                              <span className="text-sm font-medium text-[#D4D4D8]">
+                                {slideLabel}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
+                  </div>
                 ) : (
                   <>
+                    {/* Interactive 6-Image Slide Viewport (Mouse Drag / Touch Swipe / Horizontal Wheel / Edge Arrows) */}
                     <div
-                      data-testid="landing-carousel-counter"
-                      className="text-xs font-semibold tabular-nums text-[#A1A1AA] whitespace-nowrap shrink-0"
+                      ref={carouselViewportRef}
+                      data-testid="landing-carousel-viewport"
+                      onPointerDown={handleCarouselPointerDown}
+                      onPointerMove={handleCarouselPointerMove}
+                      onPointerUp={finishCarouselDrag}
+                      onPointerCancel={finishCarouselDrag}
+                      className="relative w-full bg-[#111113] overflow-hidden touch-pan-y select-none cursor-grab active:cursor-grabbing"
                     >
-                      <span className="text-[#F4F4F6]">{activeSlide + 1}</span>
-                      <span> / {slideCount}</span>
-                    </div>
-
-                    <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
-                  </>
-                )}
-
-                <button
-                  type="button"
-                  data-testid="landing-carousel-fullscreen-btn"
-                  title={t.webLanding.carouselFullscreenOpen}
-                  aria-label={t.webLanding.carouselFullscreenOpen}
-                  onClick={openLightbox}
-                  className="w-6 h-6 flex items-center justify-center text-[#A1A1AA] hover:text-[#FF5500] transition-[color,transform] duration-150 active:scale-[0.94] cursor-pointer shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    aria-hidden="true"
-                    className="shrink-0"
-                  >
-                    <path
-                      d="M10 2.5H13.5V6M13.5 2.5L9.5 6.5M6 13.5H2.5V10M2.5 13.5L6.5 9.5"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="square"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            {/* Preview Frame */}
-            <div
-              role="region"
-              aria-roledescription={isVideoMode ? undefined : 'carousel'}
-              aria-label={t.webLanding.carouselAria}
-              tabIndex={0}
-              data-testid="landing-screenshot-carousel"
-              onKeyDown={handleCarouselKeyDown}
-              className="border border-white/[0.1] bg-[#18181B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
-            >
-              {isVideoMode ? (
-                /* Dedicated Video View (no slide arrows, no dots, no horizontal swipe) */
-                <div
-                  data-testid="landing-carousel-viewport"
-                  className="relative w-full bg-[#111113] overflow-hidden select-none"
-                >
-                  {(() => {
-                    const slideKey = `${lang}:${VIDEO_SLIDE.id}`;
-                    const slideLabel = getSlideLabel(VIDEO_SLIDE);
-                    const slideSrc = getSlideSrc(lang, VIDEO_SLIDE);
-                    const isFailed = Boolean(failedSlides[slideKey]);
-                    return (
                       <div
-                        data-testid={`landing-carousel-slide-${VIDEO_SLIDE.id}`}
-                        className="w-full bg-[#111113]"
+                        style={{
+                          transform: `translate3d(${dragOffsetPx}px, 0, 0)`,
+                          transition: isDragging
+                            ? 'none'
+                            : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                        }}
+                        className="w-full will-change-transform"
                       >
-                        {!isFailed ? (
-                          <video
-                            key={slideSrc}
-                            ref={inlineVideoRef}
-                            src={slideSrc}
-                            poster={videoPosterSrc}
-                            muted
-                            loop
-                            playsInline
-                            autoPlay={!isLightboxOpen && isVideoPlaying}
-                            preload="auto"
-                            aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
-                            onError={() =>
-                              setFailedSlides((prev) =>
-                                prev[slideKey] ? prev : { ...prev, [slideKey]: true }
-                              )
-                            }
-                            className="w-full h-auto block object-cover pointer-events-none select-none"
-                          />
-                        ) : (
-                          <div
-                            data-testid={`landing-screenshot-fallback-${VIDEO_SLIDE.id}`}
-                            aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
-                            className="w-full aspect-[16/10] bg-[#111113] flex flex-col items-center justify-center gap-2 px-6 text-center select-none"
-                          >
-                            <span className="text-xs font-semibold tracking-[0.14em] text-[#A1A1AA] uppercase tabular-nums">
-                              MOUSE DECK · {releaseMeta.version}
-                            </span>
-                            <span className="text-sm font-medium text-[#D4D4D8]">
-                              {slideLabel}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })()}
-                </div>
-              ) : (
-                <>
-                  {/* Interactive 6-Image Slide Viewport (Mouse Drag / Touch Swipe / Horizontal Wheel / Edge Arrows) */}
-                  <div
-                    ref={carouselViewportRef}
-                    data-testid="landing-carousel-viewport"
-                    onPointerDown={handleCarouselPointerDown}
-                    onPointerMove={handleCarouselPointerMove}
-                    onPointerUp={finishCarouselDrag}
-                    onPointerCancel={finishCarouselDrag}
-                    className="relative w-full bg-[#111113] overflow-hidden touch-pan-y select-none cursor-grab active:cursor-grabbing"
-                  >
-                    <div
-                      style={{
-                        transform: `translate3d(${dragOffsetPx}px, 0, 0)`,
-                        transition: isDragging
-                          ? 'none'
-                          : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-                      }}
-                      className="w-full will-change-transform"
-                    >
-                      <motion.div
-                        className="flex w-full will-change-transform"
-                        animate={{ x: `${-activeSlide * 100}%` }}
-                        transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-                      >
-                        {IMAGE_SLIDES.map((slide) => {
-                          const slideKey = `${lang}:${slide.id}`;
-                          const slideLabel = getSlideLabel(slide);
-                          const slideSrc = getSlideSrc(lang, slide);
-                          const isFailed = Boolean(failedSlides[slideKey]);
-
-                          return (
-                            <div
-                              key={slide.id}
-                              data-testid={`landing-carousel-slide-${slide.id}`}
-                              aria-hidden={IMAGE_SLIDES[activeSlide]?.id !== slide.id}
-                              className="w-full shrink-0 bg-[#111113]"
-                            >
-                              {!isFailed ? (
-                                <img
-                                  key={slideSrc}
-                                  src={slideSrc}
-                                  alt={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
-                                  draggable={false}
-                                  onError={() =>
-                                    setFailedSlides((prev) =>
-                                      prev[slideKey] ? prev : { ...prev, [slideKey]: true }
-                                    )
-                                  }
-                                  className="w-full h-auto block object-cover pointer-events-none select-none"
-                                />
-                              ) : (
-                                <div
-                                  data-testid={`landing-screenshot-fallback-${slide.id}`}
-                                  aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
-                                  className="w-full aspect-[16/10] bg-[#111113] flex flex-col items-center justify-center gap-2 px-6 text-center select-none"
-                                >
-                                  <span className="text-xs font-semibold tracking-[0.14em] text-[#A1A1AA] uppercase tabular-nums">
-                                    MOUSE DECK · {releaseMeta.version}
-                                  </span>
-                                  <span className="text-sm font-medium text-[#D4D4D8]">
-                                    {slideLabel}
-                                  </span>
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </motion.div>
-                    </div>
-
-                    {/* Left Edge Arrow */}
-                    <button
-                      type="button"
-                      data-testid="landing-carousel-prev"
-                      aria-label={t.webLanding.carouselPrevAria}
-                      onClick={goPrevSlide}
-                      className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center text-[#D4D4D8]/80 hover:text-[#FF5500] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] transition-[color,transform] duration-150 hover:scale-110 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
-                    >
-                      <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        aria-hidden="true"
-                        className="shrink-0"
-                      >
-                        <path
-                          d="M10 3.5L5.5 8L10 12.5"
-                          stroke="currentColor"
-                          strokeWidth="1.75"
-                          strokeLinecap="square"
-                        />
-                      </svg>
-                    </button>
-
-                    {/* Right Edge Arrow */}
-                    <button
-                      type="button"
-                      data-testid="landing-carousel-next"
-                      aria-label={t.webLanding.carouselNextAria}
-                      onClick={goNextSlide}
-                      className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center text-[#D4D4D8]/80 hover:text-[#FF5500] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] transition-[color,transform] duration-150 hover:scale-110 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
-                    >
-                      <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        aria-hidden="true"
-                        className="shrink-0"
-                      >
-                        <path
-                          d="M6 3.5L10.5 8L6 12.5"
-                          stroke="currentColor"
-                          strokeWidth="1.75"
-                          strokeLinecap="square"
-                        />
-                      </svg>
-                    </button>
-                  </div>
-
-                  {/* Bottom Dot Indicators */}
-                  <div className="h-10 px-4 border-t border-white/[0.08] bg-[#141417] flex items-center justify-center gap-1.5">
-                    {IMAGE_SLIDES.map((slide, idx) => {
-                      const isActive = idx === activeSlide;
-                      const slideLabel = getSlideLabel(slide);
-                      return (
-                        <button
-                          key={slide.id}
-                          type="button"
-                          data-testid={`landing-carousel-dot-${idx}`}
-                          aria-label={t.webLanding.carouselDotAria(idx + 1, slideCount, slideLabel)}
-                          aria-current={isActive ? 'true' : undefined}
-                          onClick={() => goToSlide(idx)}
-                          className="group py-2 px-1 flex items-center justify-center cursor-pointer focus-visible:outline-none"
+                        <motion.div
+                          className="flex w-full will-change-transform"
+                          animate={{ x: `${-activeSlide * 100}%` }}
+                          transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
                         >
-                          <span
-                            className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 ${
-                              isActive
-                                ? 'w-6 bg-[#FF5500]'
-                                : 'w-1.5 bg-white/25 group-hover:bg-white/50 group-focus-visible:bg-white/75'
-                            }`}
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-            </div>
-            </div>
-          </motion.div>
-        </section>
+                          {IMAGE_SLIDES.map((slide) => {
+                            const slideKey = `${lang}:${slide.id}`;
+                            const slideLabel = getSlideLabel(slide);
+                            const slideSrc = getSlideSrc(lang, slide);
+                            const isFailed = Boolean(failedSlides[slideKey]);
 
-        {/* Core Features (Open Borderless 2-Column Editorial Layout) */}
-        <section className="w-full border-t border-white/[0.08]">
-          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-16 lg:py-22">
-            <div className="mb-12">
-              <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#F4F4F6]">
-                {t.webLanding.featuresSectionTitle}
-              </h2>
-            </div>
+                            return (
+                              <div
+                                key={slide.id}
+                                data-testid={`landing-carousel-slide-${slide.id}`}
+                                aria-hidden={IMAGE_SLIDES[activeSlide]?.id !== slide.id}
+                                className="w-full shrink-0 bg-[#111113]"
+                              >
+                                {!isFailed ? (
+                                  <img
+                                    key={slideSrc}
+                                    src={slideSrc}
+                                    alt={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                                    draggable={false}
+                                    onError={() =>
+                                      setFailedSlides((prev) =>
+                                        prev[slideKey] ? prev : { ...prev, [slideKey]: true }
+                                      )
+                                    }
+                                    className="w-full h-auto block object-cover pointer-events-none select-none"
+                                  />
+                                ) : (
+                                  <div
+                                    data-testid={`landing-screenshot-fallback-${slide.id}`}
+                                    aria-label={`${t.webLanding.screenshotAlt} — ${slideLabel}`}
+                                    className="w-full aspect-[16/10] bg-[#111113] flex flex-col items-center justify-center gap-2 px-6 text-center select-none"
+                                  >
+                                    <span className="text-xs font-semibold tracking-[0.14em] text-[#A1A1AA] uppercase tabular-nums">
+                                      MOUSE DECK · {releaseMeta.version}
+                                    </span>
+                                    <span className="text-sm font-medium text-[#D4D4D8]">
+                                      {slideLabel}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </motion.div>
+                      </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-10 lg:gap-y-12">
-              {t.webLanding.features.map((feat) => (
-                <div
-                  key={feat.id}
-                  className="flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-3">
-                      <span className="text-[#FF5500] shrink-0">
-                        <FeatureIcon id={feat.id} />
-                      </span>
-                      <h3 className="text-base sm:text-[17px] font-semibold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">
-                        {feat.title}
-                      </h3>
-                    </div>
-
-                    <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed [word-break:auto-phrase]">
-                      {feat.body.split('\n').map((line, lineIdx) => (
-                        <React.Fragment key={lineIdx}>
-                          {lineIdx > 0 && <br className="hidden sm:inline" />}
-                          {lineIdx > 0 && lang === 'en' && <span className="sm:hidden"> </span>}
-                          {line}
-                        </React.Fragment>
-                      ))}
-                    </p>
-                  </div>
-
-                  {feat.id === 'multi-mouse' && (
-                    <div className="pt-0.5">
-                      <a
-                        href={devicesHref}
-                        data-testid="landing-feature-devices-link"
-                        onClick={handleDevicesClick}
-                        className="group inline-flex items-center gap-1.5 text-xs font-medium text-[#D4D4D8] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                      {/* Left Edge Arrow */}
+                      <button
+                        type="button"
+                        data-testid="landing-carousel-prev"
+                        aria-label={t.webLanding.carouselPrevAria}
+                        onClick={goPrevSlide}
+                        className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center text-[#D4D4D8]/80 hover:text-[#FF5500] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] transition-[color,transform] duration-150 hover:scale-110 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                       >
-                        <span>{t.webLanding.viewSupportedDevicesLink}</span>
                         <svg
-                          width="12"
-                          height="12"
-                          viewBox="0 0 14 14"
+                          width="20"
+                          height="20"
+                          viewBox="0 0 16 16"
                           fill="none"
                           aria-hidden="true"
-                          className="shrink-0 text-[#8E8E96] group-hover:text-[#FF5500] group-hover:translate-x-0.5 transition-[color,transform] duration-150"
+                          className="shrink-0"
                         >
                           <path
-                            d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5"
+                            d="M10 3.5L5.5 8L10 12.5"
                             stroke="currentColor"
-                            strokeWidth="1.4"
+                            strokeWidth="1.75"
                             strokeLinecap="square"
                           />
                         </svg>
-                      </a>
+                      </button>
+
+                      {/* Right Edge Arrow */}
+                      <button
+                        type="button"
+                        data-testid="landing-carousel-next"
+                        aria-label={t.webLanding.carouselNextAria}
+                        onClick={goNextSlide}
+                        className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 flex items-center justify-center text-[#D4D4D8]/80 hover:text-[#FF5500] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] transition-[color,transform] duration-150 hover:scale-110 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                      >
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          aria-hidden="true"
+                          className="shrink-0"
+                        >
+                          <path
+                            d="M6 3.5L10.5 8L6 12.5"
+                            stroke="currentColor"
+                            strokeWidth="1.75"
+                            strokeLinecap="square"
+                          />
+                        </svg>
+                      </button>
                     </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
+
+                    {/* Bottom Dot Indicators */}
+                    <div className="h-10 px-4 border-t border-white/[0.08] bg-[#141417] flex items-center justify-center gap-1.5">
+                      {IMAGE_SLIDES.map((slide, idx) => {
+                        const isActive = idx === activeSlide;
+                        const slideLabel = getSlideLabel(slide);
+                        return (
+                          <button
+                            key={slide.id}
+                            type="button"
+                            data-testid={`landing-carousel-dot-${idx}`}
+                            aria-label={t.webLanding.carouselDotAria(idx + 1, slideCount, slideLabel)}
+                            aria-current={isActive ? 'true' : undefined}
+                            onClick={() => goToSlide(idx)}
+                            className="group py-2 px-1 flex items-center justify-center cursor-pointer focus-visible:outline-none"
+                          >
+                            <span
+                              className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 ${
+                                isActive
+                                  ? 'w-6 bg-[#FF5500]'
+                                  : 'w-1.5 bg-white/25 group-hover:bg-white/50 group-focus-visible:bg-white/75'
+                              }`}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </div>
+            </motion.div>
+
+            {/* Core Features: Right column beside compact preview on desktop; Full-width 2-col below in large mode */}
+            <motion.div
+              layout="position"
+              transition={{ duration: 0.32, ease: EASE_OUT_EXPO }}
+              data-testid="landing-features-section"
+              className={
+                previewSize === 'compact'
+                  ? 'lg:col-span-5 pt-8 border-t border-white/[0.08] lg:pt-7 lg:border-t-0'
+                  : 'lg:col-span-12 pt-12 lg:pt-14 border-t border-white/[0.08]'
+              }
+            >
+              <div className={previewSize === 'compact' ? 'mb-6' : 'mb-10'}>
+                <h2
+                  className={`font-bold tracking-[-0.02em] text-[#F4F4F6] [word-break:auto-phrase] ${
+                    previewSize === 'compact' ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'
+                  }`}
+                >
+                  {t.webLanding.featuresSectionTitle}
+                </h2>
+              </div>
+
+              <div
+                className={
+                  previewSize === 'compact'
+                    ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-x-10 gap-y-6 xl:gap-y-7'
+                    : 'grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-10 lg:gap-y-12'
+                }
+              >
+                {t.webLanding.features.map((feat) => (
+                  <div
+                    key={feat.id}
+                    className="flex flex-col justify-between gap-3"
+                  >
+                    <div className={previewSize === 'compact' ? 'space-y-1.5' : 'space-y-3'}>
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-[#FF5500] shrink-0">
+                          <FeatureIcon id={feat.id} />
+                        </span>
+                        <h3
+                          className={`font-semibold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase] ${
+                            previewSize === 'compact'
+                              ? 'text-[15px] sm:text-base'
+                              : 'text-base sm:text-[17px]'
+                          }`}
+                        >
+                          {feat.title}
+                        </h3>
+                      </div>
+
+                      <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed [word-break:auto-phrase]">
+                        {feat.body.split('\n').map((line, lineIdx) => (
+                          <React.Fragment key={lineIdx}>
+                            {lineIdx > 0 && <br className="hidden sm:inline" />}
+                            {lineIdx > 0 && lang === 'en' && <span className="sm:hidden"> </span>}
+                            {line}
+                          </React.Fragment>
+                        ))}
+                      </p>
+                    </div>
+
+                    {feat.id === 'multi-mouse' && (
+                      <div className="pt-0.5">
+                        <a
+                          href={devicesHref}
+                          data-testid="landing-feature-devices-link"
+                          onClick={handleDevicesClick}
+                          className="group inline-flex items-center gap-1.5 text-xs font-medium text-[#D4D4D8] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                        >
+                          <span>{t.webLanding.viewSupportedDevicesLink}</span>
+                          <svg
+                            width="12"
+                            height="12"
+                            viewBox="0 0 14 14"
+                            fill="none"
+                            aria-hidden="true"
+                            className="shrink-0 text-[#8E8E96] group-hover:text-[#FF5500] group-hover:translate-x-0.5 transition-[color,transform] duration-150"
+                          >
+                            <path
+                              d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5"
+                              stroke="currentColor"
+                              strokeWidth="1.4"
+                              strokeLinecap="square"
+                            />
+                          </svg>
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
         </section>
 
         {/* Announcements / News Section (auto-hides when 0 items) */}

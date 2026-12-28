@@ -133,6 +133,379 @@ const FLAGSHIP_QUICK_PATTERNS: RegExp[] = [
   /viper\s*mini/i,
 ];
 
+interface CachedOuterContour {
+  width: number;
+  height: number;
+  alpha: Uint8ClampedArray;
+}
+
+const OUTLINE_ALPHA_CACHE = new Map<string, CachedOuterContour>();
+const OUTLINE_ALPHA_PROMISES = new Map<string, Promise<CachedOuterContour | null>>();
+const OUTLINE_DATA_URL_CACHE = new Map<string, string>();
+
+function parseHexColorRgb(hex: string): [number, number, number] {
+  const clean = hex.trim().replace(/^#/, '');
+  if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+    return [
+      Number.parseInt(clean.slice(0, 2), 16),
+      Number.parseInt(clean.slice(2, 4), 16),
+      Number.parseInt(clean.slice(4, 6), 16),
+    ];
+  }
+  if (/^[0-9a-fA-F]{3}$/.test(clean)) {
+    return [
+      Number.parseInt(clean[0] + clean[0], 16),
+      Number.parseInt(clean[1] + clean[1], 16),
+      Number.parseInt(clean[2] + clean[2], 16),
+    ];
+  }
+  return [255, 85, 0];
+}
+
+function tintOuterContourToDataUrl(
+  imageUrl: string,
+  contour: CachedOuterContour,
+  tintColor: string
+): string | null {
+  const cacheKey = `${imageUrl}|${tintColor.toLowerCase()}`;
+  const cached = OUTLINE_DATA_URL_CACHE.get(cacheKey);
+  if (cached) return cached;
+
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = contour.width;
+  canvas.height = contour.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const [r, g, b] = parseHexColorRgb(tintColor);
+  const out = ctx.createImageData(contour.width, contour.height);
+  const dst = out.data;
+  const srcAlpha = contour.alpha;
+  for (let i = 0; i < srcAlpha.length; i++) {
+    const a = srcAlpha[i];
+    if (a === 0) continue;
+    const o = i * 4;
+    dst[o] = r;
+    dst[o + 1] = g;
+    dst[o + 2] = b;
+    dst[o + 3] = a;
+  }
+  ctx.putImageData(out, 0, 0);
+
+  try {
+    const dataUrl = canvas.toDataURL('image/png');
+    OUTLINE_DATA_URL_CACHE.set(cacheKey, dataUrl);
+    return dataUrl;
+  } catch {
+    return null;
+  }
+}
+
+function computeOuterContourAlpha(imageUrl: string): Promise<CachedOuterContour | null> {
+  const existing = OUTLINE_ALPHA_CACHE.get(imageUrl);
+  if (existing) return Promise.resolve(existing);
+
+  const inflight = OUTLINE_ALPHA_PROMISES.get(imageUrl);
+  if (inflight) return inflight;
+
+  const promise = new Promise<CachedOuterContour | null>((resolve) => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      resolve(null);
+      return;
+    }
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.referrerPolicy = 'no-referrer';
+
+    img.onload = () => {
+      try {
+        const natW = img.naturalWidth || img.width;
+        const natH = img.naturalHeight || img.height;
+        if (natW <= 0 || natH <= 0) {
+          resolve(null);
+          return;
+        }
+
+        const maxDim = 512;
+        const scale = Math.min(1, maxDim / Math.max(natW, natH));
+        const w = Math.max(1, Math.round(natW * scale));
+        const h = Math.max(1, Math.round(natH * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) {
+          resolve(null);
+          return;
+        }
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const pixels = ctx.getImageData(0, 0, w, h).data;
+
+        // 1. Build 1px-padded binary foreground mask (alpha >= 24)
+        const gw = w + 2;
+        const gh = h + 2;
+        const fg = new Uint8Array(gw * gh);
+        for (let y = 0; y < h; y++) {
+          const rowOff = y * w;
+          const padRow = (y + 1) * gw + 1;
+          for (let x = 0; x < w; x++) {
+            if (pixels[(rowOff + x) * 4 + 3] >= 24) {
+              fg[padRow + x] = 1;
+            }
+          }
+        }
+
+        // 2. Flood-fill exterior transparent region from padded border (0, 0)
+        const exterior = new Uint8Array(gw * gh);
+        const queue = new Int32Array(gw * gh);
+        exterior[0] = 1;
+        queue[0] = 0;
+        let head = 0;
+        let tail = 1;
+
+        while (head < tail) {
+          const idx = queue[head++];
+          const qx = idx % gw;
+          const qy = (idx - qx) / gw;
+
+          if (qx > 0) {
+            const n = idx - 1;
+            if (!exterior[n] && !fg[n]) {
+              exterior[n] = 1;
+              queue[tail++] = n;
+            }
+          }
+          if (qx + 1 < gw) {
+            const n = idx + 1;
+            if (!exterior[n] && !fg[n]) {
+              exterior[n] = 1;
+              queue[tail++] = n;
+            }
+          }
+          if (qy > 0) {
+            const n = idx - gw;
+            if (!exterior[n] && !fg[n]) {
+              exterior[n] = 1;
+              queue[tail++] = n;
+            }
+          }
+          if (qy + 1 < gh) {
+            const n = idx + gw;
+            if (!exterior[n] && !fg[n]) {
+              exterior[n] = 1;
+              queue[tail++] = n;
+            }
+          }
+        }
+
+        // 3. Build hole-free solid silhouette (all non-exterior pixels)
+        const solid = new Uint8Array(w * h);
+        for (let y = 0; y < h; y++) {
+          const rowOff = y * w;
+          const padRow = (y + 1) * gw + 1;
+          for (let x = 0; x < w; x++) {
+            solid[rowOff + x] = exterior[padRow + x] === 1 ? 0 : 1;
+          }
+        }
+
+        // 4. Identify outer perimeter pixels and expand narrow ±3px evaluation band
+        const isEdge = new Uint8Array(w * h);
+        for (let y = 0; y < h; y++) {
+          const rowOff = y * w;
+          for (let x = 0; x < w; x++) {
+            const i = rowOff + x;
+            if (solid[i] === 0) continue;
+            if (
+              x === 0 ||
+              x === w - 1 ||
+              y === 0 ||
+              y === h - 1 ||
+              solid[i - 1] === 0 ||
+              solid[i + 1] === 0 ||
+              solid[i - w] === 0 ||
+              solid[i + w] === 0
+            ) {
+              isEdge[i] = 1;
+            }
+          }
+        }
+
+        const radius = 3;
+        const nearX = new Uint8Array(w * h);
+        for (let y = 0; y < h; y++) {
+          const rowOff = y * w;
+          for (let x = 0; x < w; x++) {
+            if (isEdge[rowOff + x] === 0) continue;
+            const x0 = Math.max(0, x - radius);
+            const x1 = Math.min(w - 1, x + radius);
+            for (let nx = x0; nx <= x1; nx++) {
+              nearX[rowOff + nx] = 1;
+            }
+          }
+        }
+
+        const nearBand = new Uint8Array(w * h);
+        for (let y = 0; y < h; y++) {
+          const rowOff = y * w;
+          for (let x = 0; x < w; x++) {
+            if (nearX[rowOff + x] === 0) continue;
+            const y0 = Math.max(0, y - radius);
+            const y1 = Math.min(h - 1, y + radius);
+            for (let ny = y0; ny <= y1; ny++) {
+              nearBand[ny * w + x] = 1;
+            }
+          }
+        }
+
+        // 5. Render smooth anti-aliased ~2.0px outer-only contour via Euclidean signed distance
+        const contourAlpha = new Uint8ClampedArray(w * h);
+        const strokeCenter = 1.0;
+        const halfWidth = 1.0;
+        const feather = 0.65;
+
+        for (let y = 0; y < h; y++) {
+          const rowOff = y * w;
+          for (let x = 0; x < w; x++) {
+            const i = rowOff + x;
+            if (nearBand[i] === 0) continue;
+            const myVal = solid[i];
+            let minDistSq = 1000;
+
+            for (let dy = -radius; dy <= radius; dy++) {
+              const ny = y + dy;
+              for (let dx = -radius; dx <= radius; dx++) {
+                const nx = x + dx;
+                const nVal =
+                  nx < 0 || nx >= w || ny < 0 || ny >= h ? 0 : solid[ny * w + nx];
+                if (nVal !== myVal) {
+                  const d2 = dx * dx + dy * dy;
+                  if (d2 < minDistSq) minDistSq = d2;
+                }
+              }
+            }
+
+            if (minDistSq >= 1000) continue;
+            const edgeDist = Math.sqrt(minDistSq) - 0.5;
+            const sd = myVal === 1 ? edgeDist : -edgeDist;
+            const distFromCenter = Math.abs(sd - strokeCenter);
+            const rawT = (halfWidth + feather * 0.5 - distFromCenter) / feather;
+            if (rawT <= 0) continue;
+            const t = rawT >= 1 ? 1 : rawT;
+            const smooth = t * t * (3 - 2 * t);
+            contourAlpha[i] = Math.round(smooth * 255);
+          }
+        }
+
+        const result: CachedOuterContour = { width: w, height: h, alpha: contourAlpha };
+        OUTLINE_ALPHA_CACHE.set(imageUrl, result);
+        resolve(result);
+      } catch {
+        resolve(null);
+      }
+    };
+
+    img.onerror = () => {
+      resolve(null);
+    };
+
+    img.src = imageUrl;
+  }).finally(() => {
+    OUTLINE_ALPHA_PROMISES.delete(imageUrl);
+  });
+
+  OUTLINE_ALPHA_PROMISES.set(imageUrl, promise);
+  return promise;
+}
+
+function getSyncOuterOutlineUrl(imageUrl: string, tintColor: string): string | null {
+  const cacheKey = `${imageUrl}|${tintColor.toLowerCase()}`;
+  const cachedUrl = OUTLINE_DATA_URL_CACHE.get(cacheKey);
+  if (cachedUrl) return cachedUrl;
+  const contour = OUTLINE_ALPHA_CACHE.get(imageUrl);
+  if (contour) {
+    return tintOuterContourToDataUrl(imageUrl, contour, tintColor);
+  }
+  return null;
+}
+
+const CompareOuterOutlineImage: React.FC<{
+  src: string;
+  alt: string;
+  tintColor: string;
+}> = ({ src, alt, tintColor }) => {
+  const syncUrl = getSyncOuterOutlineUrl(src, tintColor);
+  const [asyncState, setAsyncState] = useState<{
+    key: string;
+    url: string | null;
+    failed: boolean;
+  }>({ key: '', url: null, failed: false });
+
+  const targetKey = `${src}|${tintColor.toLowerCase()}`;
+  const resolvedUrl = syncUrl ?? (asyncState.key === targetKey ? asyncState.url : null);
+  const isFailed = !syncUrl && asyncState.key === targetKey && asyncState.failed;
+
+  useEffect(() => {
+    if (syncUrl) return;
+    let cancelled = false;
+
+    void computeOuterContourAlpha(src).then((contour) => {
+      if (cancelled) return;
+      if (!contour) {
+        setAsyncState({ key: targetKey, url: null, failed: true });
+        return;
+      }
+      const nextUrl = tintOuterContourToDataUrl(src, contour, tintColor);
+      setAsyncState({
+        key: targetKey,
+        url: nextUrl,
+        failed: !nextUrl,
+      });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [src, tintColor, syncUrl, targetKey]);
+
+  if (resolvedUrl) {
+    return (
+      <img
+        src={resolvedUrl}
+        alt={alt}
+        draggable={false}
+        className="w-full h-full object-contain"
+      />
+    );
+  }
+
+  if (isFailed) {
+    return (
+      <div
+        aria-label={alt}
+        className="w-full h-full opacity-55"
+        style={{
+          backgroundColor: tintColor,
+          WebkitMaskImage: `url(${src})`,
+          maskImage: `url(${src})`,
+          WebkitMaskSize: 'contain',
+          maskSize: 'contain',
+          WebkitMaskRepeat: 'no-repeat',
+          maskRepeat: 'no-repeat',
+          WebkitMaskPosition: 'center',
+          maskPosition: 'center',
+        }}
+      />
+    );
+  }
+
+  return null;
+};
+
 function computeCssPxPerMm(resW: number, resH: number, diagonalInches: number, dpr: number): number {
   if (resW <= 0 || resH <= 0 || diagonalInches <= 0 || dpr <= 0) return 3.78;
   const physicalPpi = Math.hypot(resW, resH) / diagonalInches;
@@ -1312,56 +1685,6 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
               ) : (
                 /* Active Slimmed True-Scale Overlay Canvas (auto-detected / saved true-size scale) */
                 <div className="flex flex-col items-center justify-center">
-                  {/* SVG Filters for EloShapes-style Outer Contour Outline Mode */}
-                  <svg
-                    aria-hidden="true"
-                    width="0"
-                    height="0"
-                    className="absolute pointer-events-none overflow-hidden"
-                  >
-                    <defs>
-                      {resolvedSlots.map(({ slot }) => {
-                        const fid = `compare-outline-${slot.uid.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
-                        return (
-                          <filter
-                            key={fid}
-                            id={fid}
-                            x="-6%"
-                            y="-6%"
-                            width="112%"
-                            height="112%"
-                            colorInterpolationFilters="sRGB"
-                          >
-                            <feMorphology
-                              in="SourceAlpha"
-                              operator="dilate"
-                              radius="0.7"
-                              result="outer"
-                            />
-                            <feMorphology
-                              in="SourceAlpha"
-                              operator="erode"
-                              radius="1.1"
-                              result="inner"
-                            />
-                            <feComposite
-                              in="outer"
-                              in2="inner"
-                              operator="out"
-                              result="contour"
-                            />
-                            <feFlood
-                              floodColor={slot.tintColor}
-                              floodOpacity="1"
-                              result="color"
-                            />
-                            <feComposite in="color" in2="contour" operator="in" />
-                          </filter>
-                        );
-                      })}
-                    </defs>
-                  </svg>
-
                   <div
                     data-testid="compare-overlay-canvas"
                     className="relative shrink-0 select-none overflow-hidden"
@@ -1403,7 +1726,6 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                         } else if (alignMode === 'front') {
                           translateYPct = -((refLengthMm - devLen) / 2) * PCT_PER_MM;
                         }
-                        const outlineFilterId = `compare-outline-${slot.uid.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
 
                         return (
                           <div
@@ -1416,13 +1738,10 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                           >
                             {imgUrl ? (
                               slot.renderMode === 'outline' ? (
-                                <img
+                                <CompareOuterOutlineImage
                                   src={imgUrl}
                                   alt={device.displayName}
-                                  referrerPolicy="no-referrer"
-                                  draggable={false}
-                                  className="w-full h-full object-contain"
-                                  style={{ filter: `url(#${outlineFilterId})` }}
+                                  tintColor={slot.tintColor}
                                 />
                               ) : slot.renderMode === 'tint' ? (
                                 <div
@@ -1757,26 +2076,35 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
 
                             {(() => {
                               const pctVal = Math.round(slot.opacity * 100);
-                              const ratioPct = Math.max(
+                              const ratio = Math.max(
                                 0,
-                                Math.min(100, ((pctVal - 15) / (100 - 15)) * 100)
+                                Math.min(1, (pctVal - 15) / (100 - 15))
                               );
                               return (
                                 <div className="flex items-center gap-2.5 flex-1 min-w-0">
                                   <div className="group/slider relative flex-1 h-5 flex items-center">
-                                    {/* Quiet base track */}
-                                    <div className="w-full h-[2px] bg-white/[0.12] rounded-full overflow-hidden pointer-events-none">
-                                      <div
-                                        className="h-full bg-[#71717A] group-hover/slider:bg-[#FF5500] group-focus-within/slider:bg-[#FF5500] transition-colors duration-150"
-                                        style={{ width: `${ratioPct}%` }}
-                                      />
-                                    </div>
+                                    {/* Left filled track segment (stops cleanly before symbol edge) */}
+                                    <div
+                                      aria-hidden="true"
+                                      className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 h-[2px] rounded-full bg-[#71717A] group-hover/slider:bg-[#FF5500] group-focus-within/slider:bg-[#FF5500] transition-colors duration-150"
+                                      style={{
+                                        width: `max(0px, calc((100% - 14px) * ${ratio} - 2px))`,
+                                      }}
+                                    />
+                                    {/* Right unfilled track segment (starts cleanly after symbol edge) */}
+                                    <div
+                                      aria-hidden="true"
+                                      className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 h-[2px] rounded-full bg-white/[0.12]"
+                                      style={{
+                                        left: `min(100%, calc((100% - 14px) * ${ratio} + 16px))`,
+                                      }}
+                                    />
                                     {/* Custom MOUSE DECK symbol thumb */}
                                     <span
                                       aria-hidden="true"
                                       className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-[#A1A1AA] group-hover/slider:bg-[#FF5500] group-focus-within/slider:bg-[#FF5500] group-hover/slider:scale-110 transition-[background-color,transform] duration-150"
                                       style={{
-                                        left: `${ratioPct}%`,
+                                        left: `calc(7px + (100% - 14px) * ${ratio})`,
                                         maskImage: 'url(/brand/mouse-deck-symbol.svg)',
                                         WebkitMaskImage: 'url(/brand/mouse-deck-symbol.svg)',
                                         maskSize: 'contain',
