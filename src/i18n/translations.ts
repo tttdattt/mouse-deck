@@ -2513,8 +2513,8 @@ export const translations: Record<Language, Translations> = {
         {
           id: 'oss',
           tag: 'LIGHTWEIGHT & TOOLS',
-          title: '単体 .exe で軽快に起動、マウス選びのツールも内蔵',
-          body: 'ダウンロードした実行ファイル（.exe）からすぐ起動できる省メモリ設計。800 機種の検索・実寸比較や、手持ちマウスの画像書き出しにも対応しています。',
+          title: '実寸比較と診断で、次のマウス選びも迷わない',
+          body: '800 機種の形状を実寸で重ねて比べられる「マウス比較」と、手の大きさや持ち方に合う機種を探す「マウスファインダー」を搭載。アプリ本体がなくても Web 上からそのまま使えます。',
         },
       ],
       smartScreenNote:
@@ -4242,8 +4242,8 @@ export const translations: Record<Language, Translations> = {
         {
           id: 'oss',
           tag: 'LIGHTWEIGHT & TOOLS',
-          title: 'Lightweight Single .exe & Built-In Mouse Tools',
-          body: 'Launch straight from the downloaded executable (.exe) with minimal memory usage. Includes an 800-model Mouse Finder, 1:1 shape compare, and collection export.',
+          title: 'Compare Shapes at True Scale & Find Your Next Mouse',
+          body: 'Overlay 800 mouse shapes at true physical scale with Mouse Compare, or use Mouse Finder to match your grip and hand size—available right on the web.',
         },
       ],
       smartScreenNote:

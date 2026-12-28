@@ -1596,7 +1596,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               data-testid="landing-features-section"
               className={
                 previewSize === 'compact'
-                  ? 'lg:col-span-6 lg:order-1 pt-8 border-t border-white/[0.08] lg:pt-0 lg:border-t-0 flex flex-col justify-between gap-7 xl:gap-8'
+                  ? 'lg:col-span-6 lg:order-1 pt-8 border-t border-white/[0.08] lg:pt-0 lg:border-t-0 flex flex-col justify-center gap-7 xl:gap-8'
                   : 'lg:col-span-12 lg:order-2 pt-12 lg:pt-14 border-t border-white/[0.08] space-y-10'
               }
             >
@@ -1621,7 +1621,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                   </a>
                 </div>
 
-                <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-[1.75] break-keep [word-break:auto-phrase]">
+                <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-[1.75] [word-break:auto-phrase]">
                   {t.webLanding.featuresSectionIntro}
                 </p>
               </div>
@@ -1629,14 +1629,14 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               <div
                 className={
                   previewSize === 'compact'
-                    ? 'flex-1 grid grid-cols-1 md:grid-cols-2 gap-x-7 xl:gap-x-9 gap-y-7 xl:gap-y-8 content-between'
+                    ? 'grid grid-cols-1 md:grid-cols-2 gap-x-7 xl:gap-x-9 gap-y-7 xl:gap-y-8'
                     : 'grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-10 lg:gap-y-12'
                 }
               >
                 {t.webLanding.features.map((feat) => (
                   <div
                     key={feat.id}
-                    className="flex flex-col justify-between gap-3.5"
+                    className="min-w-0 flex flex-col justify-between gap-3.5"
                   >
                     <div className={previewSize === 'compact' ? 'space-y-2' : 'space-y-2.5'}>
                       <div className="flex items-start gap-2.5">
@@ -1654,7 +1654,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                         </h3>
                       </div>
 
-                      <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-[1.72] break-keep [word-break:auto-phrase]">
+                      <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-[1.72] [word-break:auto-phrase]">
                         {feat.body.split('\n').map((line, lineIdx) => (
                           <React.Fragment key={lineIdx}>
                             {lineIdx > 0 && <br className="hidden sm:inline" />}
