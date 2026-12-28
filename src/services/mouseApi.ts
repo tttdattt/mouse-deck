@@ -1952,6 +1952,21 @@ export const mouseApi = {
     demoCollectionState.inCollectionView = false;
     return { ok: true, snapshot: cloneDemoCollectionSnapshot() };
   },
+
+  async uninstallApp(options: {
+    removeSettings: boolean;
+    removeBatteryLogs: boolean;
+  }): Promise<void> {
+    if (isTauriRuntime()) {
+      await invoke<void>('uninstall_app', {
+        removeSettings: Boolean(options.removeSettings),
+        removeBatteryLogs: Boolean(options.removeBatteryLogs),
+      });
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 200));
+    void options;
+  },
 };
 
 export async function getHidDiagnosticSnapshot(): Promise<HidDiagnosticSnapshot | null> {

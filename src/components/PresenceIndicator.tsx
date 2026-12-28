@@ -44,13 +44,13 @@ export const PresenceIndicator: React.FC<PresenceIndicatorProps> = ({
   const tooltipTitleOnline = lang === 'ja' ? 'オンライン' : 'Online';
   const tooltipDescOnline =
     lang === 'ja'
-      ? '現在アプリを起動して利用中のユーザー'
-      : 'Users currently running the app';
+      ? '現在アプリを利用中のユーザー'
+      : 'Users currently using the app';
   const tooltipTitleOffline = lang === 'ja' ? 'オフライン' : 'Offline';
   const tooltipDescOffline =
     lang === 'ja'
-      ? '直近でアプリを利用したオフライン中のユーザー'
-      : 'Recent app users currently offline';
+      ? '現在オフラインのユーザー'
+      : 'Users currently offline';
 
   return (
     <div
@@ -70,7 +70,7 @@ export const PresenceIndicator: React.FC<PresenceIndicatorProps> = ({
       <div
         role="tooltip"
         data-testid={`${testId}-tooltip`}
-        className={`pointer-events-none opacity-0 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-[opacity,transform] duration-150 absolute z-50 w-64 px-3.5 py-2.5 bg-[#16161A] border border-white/[0.12] shadow-[0_12px_32px_rgba(0,0,0,0.65)] text-left whitespace-normal ${
+        className={`pointer-events-none opacity-0 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-[opacity,transform] duration-150 absolute z-50 w-60 px-3.5 py-2.5 bg-[#16161A]/95 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.68)] text-left whitespace-normal ${
           placement === 'top'
             ? 'bottom-full mb-2 -translate-y-1'
             : 'top-full mt-2 translate-y-1'

@@ -4778,6 +4778,538 @@ pub fn get_hid_diagnostic_snapshot() -> crate::hid_diagnostics::HidDiagnosticSna
     crate::hid_diagnostics::collect_anonymous_hid_snapshot()
 }
 
+const UNINSTALL_BMS_LOG_DIR_CONFIG: &str = "bms_log_dir.txt";
+const UNINSTALL_BMS_MARKER_FILE: &str = "フォルダ追従用マーカー（消さないで）.txt";
+const UNINSTALL_BMS_LEGACY_MARKER_FILE: &str = ".mayadeck_log_dir";
+const UNINSTALL_BMS_LOG_SUBDIRS: &[&str] = &["battery_logs", "charge_logs", "charge_snapshots"];
+const UNINSTALL_BMS_LOG_PATTERNS: &[&str] = &["bms_events*.csv", "bms_ticks*.csv*"];
+const UNINSTALL_BMS_APP_DATA_FILES: &[&str] = &["bms_log_dir.txt"];
+const UNINSTALL_BMS_APP_DATA_PATTERNS: &[&str] = &[
+    "bms_state*.json",
+    "charge_eta*.json",
+    "daily_usage*.json",
+];
+const UNINSTALL_SETTINGS_APP_DATA_FILES: &[&str] = &[
+    "settings.json",
+    "collection.json",
+    "macros.json",
+    "wireless_polling_rates.json",
+    "bottom_dpi_overrides.json",
+    "dongle_overrides.json",
+    "mouse-deck-toast-icon.png",
+];
+const UNINSTALL_SETTINGS_APP_DATA_DIRS: &[&str] = &["custom_images"];
+const UNINSTALL_APP_IDENTIFIER: &str = "com.lamzu.maya.hub";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct UninstallPlan {
+    pid: u32,
+    app_data_dir: Option<PathBuf>,
+    log_dir: Option<PathBuf>,
+    local_app_data_dir: Option<PathBuf>,
+    exe_path: Option<PathBuf>,
+    aumid_key: Option<String>,
+    remove_settings: bool,
+    remove_battery_logs: bool,
+}
+
+fn normalize_windows_path_for_compare(path: &std::path::Path) -> String {
+    let raw = path.to_string_lossy().replace('/', "\\");
+    let stripped = raw.trim().trim_end_matches('\\');
+    stripped.to_ascii_lowercase()
+}
+
+fn has_parent_dir_component(path: &std::path::Path) -> bool {
+    path.components()
+        .any(|c| matches!(c, std::path::Component::ParentDir))
+}
+
+fn normal_component_count(path: &std::path::Path) -> usize {
+    path.components()
+        .filter(|c| matches!(c, std::path::Component::Normal(_)))
+        .count()
+}
+
+fn is_windows_system_or_root_path(
+    path: &std::path::Path,
+    user_profile: Option<&std::path::Path>,
+    app_data_root: Option<&std::path::Path>,
+    local_app_data_root: Option<&std::path::Path>,
+) -> bool {
+    if !path.is_absolute() || has_parent_dir_component(path) {
+        return true;
+    }
+    if normal_component_count(path) == 0 {
+        return true;
+    }
+    let norm = normalize_windows_path_for_compare(path);
+    if norm.is_empty() || (norm.len() == 2 && norm.ends_with(':')) {
+        return true;
+    }
+
+    // Refuse Windows system roots and top-level Program Files / Users directories.
+    let system_roots = [
+        r"c:\windows",
+        r"c:\program files",
+        r"c:\program files (x86)",
+        r"c:\programdata",
+        r"c:\users",
+    ];
+    for root in system_roots {
+        if norm == root {
+            return true;
+        }
+    }
+    if norm.starts_with(r"c:\windows\") {
+        return true;
+    }
+    if let Ok(sys_root) = std::env::var("SystemRoot") {
+        let sys_norm = normalize_windows_path_for_compare(std::path::Path::new(&sys_root));
+        if !sys_norm.is_empty()
+            && (norm == sys_norm || norm.starts_with(&format!("{sys_norm}\\")))
+        {
+            return true;
+        }
+    }
+
+    if let Some(root) = app_data_root {
+        let root_norm = normalize_windows_path_for_compare(root);
+        if !root_norm.is_empty() && norm == root_norm {
+            return true;
+        }
+    }
+    if let Some(root) = local_app_data_root {
+        let root_norm = normalize_windows_path_for_compare(root);
+        if !root_norm.is_empty() && norm == root_norm {
+            return true;
+        }
+    }
+    if let Some(profile) = user_profile {
+        let prof_norm = normalize_windows_path_for_compare(profile);
+        if !prof_norm.is_empty() {
+            if norm == prof_norm {
+                return true;
+            }
+            for protected_sub in [
+                "desktop",
+                "documents",
+                "downloads",
+                "pictures",
+                "videos",
+                "music",
+                "onedrive",
+            ] {
+                if norm == format!("{prof_norm}\\{protected_sub}") {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+fn is_safe_cleanup_dir(
+    path: &std::path::Path,
+    user_profile: Option<&std::path::Path>,
+    app_data_root: Option<&std::path::Path>,
+    local_app_data_root: Option<&std::path::Path>,
+) -> bool {
+    !is_windows_system_or_root_path(path, user_profile, app_data_root, local_app_data_root)
+}
+
+fn is_safe_local_app_data_dir(
+    path: &std::path::Path,
+    user_profile: Option<&std::path::Path>,
+    app_data_root: Option<&std::path::Path>,
+    local_app_data_root: Option<&std::path::Path>,
+) -> bool {
+    if is_windows_system_or_root_path(path, user_profile, app_data_root, local_app_data_root) {
+        return false;
+    }
+    if normal_component_count(path) < 2 {
+        return false;
+    }
+    path.file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(|n| n.eq_ignore_ascii_case(UNINSTALL_APP_IDENTIFIER))
+}
+
+fn should_delete_exe(exe_path: &std::path::Path, is_debug_build: bool) -> bool {
+    if is_debug_build {
+        return false;
+    }
+    if !exe_path.is_absolute() || has_parent_dir_component(exe_path) {
+        return false;
+    }
+    let is_exe = exe_path
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("exe"));
+    if !is_exe {
+        return false;
+    }
+    let norm = normalize_windows_path_for_compare(exe_path);
+    if norm.starts_with(r"c:\windows\") {
+        return false;
+    }
+    if let Ok(sys_root) = std::env::var("SystemRoot") {
+        let sys_norm = normalize_windows_path_for_compare(std::path::Path::new(&sys_root));
+        if !sys_norm.is_empty() && norm.starts_with(&format!("{sys_norm}\\")) {
+            return false;
+        }
+    }
+    for ancestor in exe_path.ancestors().skip(1) {
+        if ancestor.join("Cargo.toml").exists() {
+            return false;
+        }
+    }
+    true
+}
+
+fn resolve_uninstall_log_dir(app_data_dir: &std::path::Path) -> PathBuf {
+    let cfg_path = app_data_dir.join(UNINSTALL_BMS_LOG_DIR_CONFIG);
+    if let Ok(raw) = fs::read_to_string(&cfg_path) {
+        let trimmed = raw.trim_start_matches('\u{FEFF}').trim();
+        if !trimmed.is_empty() {
+            return PathBuf::from(trimmed);
+        }
+    }
+    app_data_dir.join("MOUSE_DECK_Logs")
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_uninstall_plan(
+    pid: u32,
+    app_data_dir: &std::path::Path,
+    configured_log_dir: &std::path::Path,
+    local_app_data_root: Option<&std::path::Path>,
+    app_data_root: Option<&std::path::Path>,
+    user_profile: Option<&std::path::Path>,
+    exe_path: Option<&std::path::Path>,
+    is_debug_build: bool,
+    remove_settings: bool,
+    remove_battery_logs: bool,
+) -> UninstallPlan {
+    let safe_app_data_dir =
+        is_safe_cleanup_dir(app_data_dir, user_profile, app_data_root, local_app_data_root)
+            .then(|| app_data_dir.to_path_buf());
+
+    let safe_log_dir = if remove_battery_logs
+        && is_safe_cleanup_dir(
+            configured_log_dir,
+            user_profile,
+            app_data_root,
+            local_app_data_root,
+        ) {
+        Some(configured_log_dir.to_path_buf())
+    } else {
+        None
+    };
+
+    let safe_local_dir = if remove_settings {
+        local_app_data_root
+            .map(|root| root.join(UNINSTALL_APP_IDENTIFIER))
+            .filter(|dir| {
+                is_safe_local_app_data_dir(dir, user_profile, app_data_root, local_app_data_root)
+            })
+    } else {
+        None
+    };
+
+    let safe_exe_path = exe_path
+        .filter(|p| should_delete_exe(p, is_debug_build))
+        .map(|p| p.to_path_buf());
+
+    let aumid_key = if remove_settings {
+        #[cfg(windows)]
+        {
+            Some(format!(
+                r"HKCU\Software\Classes\AppUserModelId\{}",
+                crate::APP_AUMID
+            ))
+        }
+        #[cfg(not(windows))]
+        {
+            Some(format!(
+                r"HKCU\Software\Classes\AppUserModelId\{}",
+                UNINSTALL_APP_IDENTIFIER
+            ))
+        }
+    } else {
+        None
+    };
+
+    UninstallPlan {
+        pid,
+        app_data_dir: safe_app_data_dir,
+        log_dir: safe_log_dir,
+        local_app_data_dir: safe_local_dir,
+        exe_path: safe_exe_path,
+        aumid_key,
+        remove_settings,
+        remove_battery_logs,
+    }
+}
+
+#[cfg(windows)]
+const UNINSTALL_PS_SCRIPT: &str = r#"
+$ErrorActionPreference = 'SilentlyContinue'
+$pidToWait = 0
+if ([int]::TryParse($env:MD_UNINSTALL_PID, [ref]$pidToWait) -and $pidToWait -gt 0) {
+  Wait-Process -Id $pidToWait -Timeout 20 -ErrorAction SilentlyContinue
+}
+Start-Sleep -Milliseconds 400
+
+function Remove-IfEmpty([string]$dir) {
+  if ([string]::IsNullOrWhiteSpace($dir)) { return }
+  if (Test-Path -LiteralPath $dir -PathType Container) {
+    $items = @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)
+    if ($items.Count -eq 0) {
+      Remove-Item -LiteralPath $dir -Force -ErrorAction SilentlyContinue
+    }
+  }
+}
+
+function Remove-ChildDirSafely([string]$parent, [string]$childName) {
+  if ([string]::IsNullOrWhiteSpace($parent) -or [string]::IsNullOrWhiteSpace($childName)) { return }
+  $childPath = Join-Path -Path $parent -ChildPath $childName
+  if (Test-Path -LiteralPath $childPath -PathType Container) {
+    $item = Get-Item -LiteralPath $childPath -Force -ErrorAction SilentlyContinue
+    if ($null -ne $item -and -not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+      Remove-Item -LiteralPath $childPath -Recurse -Force -ErrorAction SilentlyContinue
+    }
+  }
+}
+
+function Remove-MatchingFiles([string]$dir, [string[]]$patterns, [string[]]$exactNames) {
+  if ([string]::IsNullOrWhiteSpace($dir) -or -not (Test-Path -LiteralPath $dir -PathType Container)) { return }
+  foreach ($name in $exactNames) {
+    if ([string]::IsNullOrWhiteSpace($name)) { continue }
+    $p = Join-Path -Path $dir -ChildPath $name
+    if (Test-Path -LiteralPath $p -PathType Leaf) {
+      Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue
+    }
+  }
+  if ($patterns.Count -gt 0) {
+    Get-ChildItem -LiteralPath $dir -File -Force -ErrorAction SilentlyContinue | ForEach-Object {
+      foreach ($pat in $patterns) {
+        if ($_.Name -like $pat) {
+          Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+          break
+        }
+      }
+    }
+  }
+}
+
+$appData = $env:MD_APP_DATA_DIR
+$splitChar = [char]124
+
+if ($env:MD_REMOVE_BMS_LOGS -eq '1') {
+  $logDir = $env:MD_LOG_DIR
+  if (-not [string]::IsNullOrWhiteSpace($logDir) -and (Test-Path -LiteralPath $logDir -PathType Container)) {
+    $exactLogFiles = @($env:MD_BMS_MARKER_FILE, $env:MD_BMS_LEGACY_MARKER_FILE)
+    $logPatterns = @($env:MD_BMS_LOG_PATTERNS.Split($splitChar) | Where-Object { $_ })
+    Remove-MatchingFiles -dir $logDir -patterns $logPatterns -exactNames $exactLogFiles
+    $subDirs = @($env:MD_BMS_LOG_SUBDIRS.Split($splitChar) | Where-Object { $_ })
+    foreach ($sub in $subDirs) {
+      Remove-ChildDirSafely -parent $logDir -childName $sub
+    }
+    Remove-IfEmpty -dir $logDir
+  }
+  if (-not [string]::IsNullOrWhiteSpace($appData)) {
+    $bmsFiles = @($env:MD_BMS_APP_DATA_FILES.Split($splitChar) | Where-Object { $_ })
+    $bmsPatterns = @($env:MD_BMS_APP_DATA_PATTERNS.Split($splitChar) | Where-Object { $_ })
+    Remove-MatchingFiles -dir $appData -patterns $bmsPatterns -exactNames $bmsFiles
+  }
+}
+
+if ($env:MD_REMOVE_SETTINGS -eq '1') {
+  if (-not [string]::IsNullOrWhiteSpace($appData)) {
+    $settingsFiles = @($env:MD_SETTINGS_APP_DATA_FILES.Split($splitChar) | Where-Object { $_ })
+    Remove-MatchingFiles -dir $appData -patterns @() -exactNames $settingsFiles
+    $settingsDirs = @($env:MD_SETTINGS_APP_DATA_DIRS.Split($splitChar) | Where-Object { $_ })
+    foreach ($sub in $settingsDirs) {
+      Remove-ChildDirSafely -parent $appData -childName $sub
+    }
+  }
+  $localDir = $env:MD_LOCAL_APP_DATA_DIR
+  if (-not [string]::IsNullOrWhiteSpace($localDir) -and (Test-Path -LiteralPath $localDir -PathType Container)) {
+    $item = Get-Item -LiteralPath $localDir -Force -ErrorAction SilentlyContinue
+    if ($null -ne $item -and -not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+      Remove-Item -LiteralPath $localDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+  }
+  $aumidKey = $env:MD_AUMID_KEY
+  if (-not [string]::IsNullOrWhiteSpace($aumidKey)) {
+    & reg.exe delete $aumidKey /f *> $null
+  }
+}
+
+Remove-IfEmpty -dir $appData
+
+$exe = $env:MD_EXE_PATH
+if (-not [string]::IsNullOrWhiteSpace($exe)) {
+  try {
+    $shell = New-Object -ComObject WScript.Shell
+    $shortcutDirs = @(
+      [Environment]::GetFolderPath('Desktop'),
+      [Environment]::GetFolderPath('CommonDesktopDirectory'),
+      [Environment]::GetFolderPath('StartMenu'),
+      [Environment]::GetFolderPath('Programs')
+    ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique
+    foreach ($d in $shortcutDirs) {
+      if (Test-Path -LiteralPath $d -PathType Container) {
+        Get-ChildItem -LiteralPath $d -Filter '*.lnk' -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
+          try {
+            $sc = $shell.CreateShortcut($_.FullName)
+            if ($sc.TargetPath -and [string]::Equals($sc.TargetPath, $exe, [System.StringComparison]::OrdinalIgnoreCase)) {
+              Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+            }
+          } catch {}
+        }
+      }
+    }
+  } catch {}
+
+  for ($i = 0; $i -lt 6; $i++) {
+    if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { break }
+    Remove-Item -LiteralPath $exe -Force -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $exe -PathType Leaf) { Start-Sleep -Milliseconds 500 }
+  }
+}
+"#;
+
+#[cfg(windows)]
+fn spawn_uninstall_cleanup_helper(plan: &UninstallPlan) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+    use std::process::Stdio;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
+
+    let mut cmd = std::process::Command::new("powershell.exe");
+    cmd.args([
+        "-NoProfile",
+        "-NonInteractive",
+        "-WindowStyle",
+        "Hidden",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        UNINSTALL_PS_SCRIPT,
+    ])
+    .stdin(Stdio::null())
+    .stdout(Stdio::null())
+    .stderr(Stdio::null())
+    .creation_flags(CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP)
+    .env("MD_UNINSTALL_PID", plan.pid.to_string())
+    .env(
+        "MD_REMOVE_SETTINGS",
+        if plan.remove_settings { "1" } else { "0" },
+    )
+    .env(
+        "MD_REMOVE_BMS_LOGS",
+        if plan.remove_battery_logs { "1" } else { "0" },
+    )
+    .env(
+        "MD_APP_DATA_DIR",
+        plan.app_data_dir
+            .as_ref()
+            .map(|p| p.to_string_lossy().into_owned())
+            .unwrap_or_default(),
+    )
+    .env(
+        "MD_LOG_DIR",
+        plan.log_dir
+            .as_ref()
+            .map(|p| p.to_string_lossy().into_owned())
+            .unwrap_or_default(),
+    )
+    .env(
+        "MD_LOCAL_APP_DATA_DIR",
+        plan.local_app_data_dir
+            .as_ref()
+            .map(|p| p.to_string_lossy().into_owned())
+            .unwrap_or_default(),
+    )
+    .env(
+        "MD_EXE_PATH",
+        plan.exe_path
+            .as_ref()
+            .map(|p| p.to_string_lossy().into_owned())
+            .unwrap_or_default(),
+    )
+    .env("MD_AUMID_KEY", plan.aumid_key.clone().unwrap_or_default())
+    .env("MD_BMS_MARKER_FILE", UNINSTALL_BMS_MARKER_FILE)
+    .env("MD_BMS_LEGACY_MARKER_FILE", UNINSTALL_BMS_LEGACY_MARKER_FILE)
+    .env("MD_BMS_LOG_SUBDIRS", UNINSTALL_BMS_LOG_SUBDIRS.join("|"))
+    .env("MD_BMS_LOG_PATTERNS", UNINSTALL_BMS_LOG_PATTERNS.join("|"))
+    .env(
+        "MD_BMS_APP_DATA_FILES",
+        UNINSTALL_BMS_APP_DATA_FILES.join("|"),
+    )
+    .env(
+        "MD_BMS_APP_DATA_PATTERNS",
+        UNINSTALL_BMS_APP_DATA_PATTERNS.join("|"),
+    )
+    .env(
+        "MD_SETTINGS_APP_DATA_FILES",
+        UNINSTALL_SETTINGS_APP_DATA_FILES.join("|"),
+    )
+    .env(
+        "MD_SETTINGS_APP_DATA_DIRS",
+        UNINSTALL_SETTINGS_APP_DATA_DIRS.join("|"),
+    );
+
+    cmd.spawn()
+        .map_err(|e| format!("Failed to spawn uninstall cleanup helper: {e}"))?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn uninstall_app(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    remove_settings: bool,
+    remove_battery_logs: bool,
+) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        sync_windows_autostart(false, "tray");
+        crate::bms::shutdown_bms();
+
+        let app_data_dir = state.app_data_dir.clone();
+        let configured_log_dir = resolve_uninstall_log_dir(&app_data_dir);
+        let user_profile = std::env::var_os("USERPROFILE").map(PathBuf::from);
+        let app_data_root = std::env::var_os("APPDATA").map(PathBuf::from);
+        let local_app_data_root = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
+        let exe_path = std::env::current_exe().ok();
+
+        let plan = build_uninstall_plan(
+            std::process::id(),
+            &app_data_dir,
+            &configured_log_dir,
+            local_app_data_root.as_deref(),
+            app_data_root.as_deref(),
+            user_profile.as_deref(),
+            exe_path.as_deref(),
+            cfg!(debug_assertions),
+            remove_settings,
+            remove_battery_logs,
+        );
+
+        spawn_uninstall_cleanup_helper(&plan)?;
+        app.exit(0);
+        Ok(())
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = (app, state, remove_settings, remove_battery_logs);
+        Err("Uninstall is only supported on Windows.".to_string())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -5008,5 +5540,175 @@ mod tests {
         }
         assert!(state.has_active_monitor_target());
         let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn uninstall_safety_guards_reject_roots_system_dirs_and_dev_exe() {
+        let profile = PathBuf::from(r"C:\Users\Alice");
+        let app_data = PathBuf::from(r"C:\Users\Alice\AppData\Roaming");
+        let local_data = PathBuf::from(r"C:\Users\Alice\AppData\Local");
+
+        // Unsafe cleanup directories must be refused
+        for unsafe_dir in [
+            r"C:\",
+            r"C:/",
+            r"C:\Windows",
+            r"C:\Windows\System32",
+            r"C:\Program Files",
+            r"C:\Program Files (x86)",
+            r"C:\ProgramData",
+            r"C:\Users",
+            r"C:\Users\Alice",
+            r"C:\Users\Alice\Desktop",
+            r"C:\Users\Alice\Documents",
+            r"C:\Users\Alice\Downloads",
+            r"C:\Users\Alice\AppData\Roaming",
+            r"C:\Users\Alice\AppData\Local",
+            r"C:\Users\Alice\AppData\Roaming\..\Desktop",
+            r"relative\path",
+        ] {
+            assert!(
+                !is_safe_cleanup_dir(
+                    std::path::Path::new(unsafe_dir),
+                    Some(&profile),
+                    Some(&app_data),
+                    Some(&local_data),
+                ),
+                "expected unsafe dir to be rejected: {unsafe_dir}"
+            );
+        }
+
+        // Valid app data & custom log dirs are accepted for selective cleanup
+        assert!(is_safe_cleanup_dir(
+            std::path::Path::new(r"C:\Users\Alice\AppData\Roaming\com.lamzu.maya.hub"),
+            Some(&profile),
+            Some(&app_data),
+            Some(&local_data),
+        ));
+        assert!(is_safe_cleanup_dir(
+            std::path::Path::new(r"D:\マウスログ\MOUSE_DECK_Logs"),
+            Some(&profile),
+            Some(&app_data),
+            Some(&local_data),
+        ));
+
+        // LocalAppData target must end with exact identifier
+        assert!(is_safe_local_app_data_dir(
+            std::path::Path::new(r"C:\Users\Alice\AppData\Local\com.lamzu.maya.hub"),
+            Some(&profile),
+            Some(&app_data),
+            Some(&local_data),
+        ));
+        assert!(!is_safe_local_app_data_dir(
+            std::path::Path::new(r"C:\Users\Alice\AppData\Local\OtherApp"),
+            Some(&profile),
+            Some(&app_data),
+            Some(&local_data),
+        ));
+
+        // Debug builds never delete exe
+        let prod_exe = PathBuf::from(r"C:\Users\Alice\AppData\Local\MOUSE DECK\MOUSE-DECK.exe");
+        assert!(!should_delete_exe(&prod_exe, true));
+        assert!(should_delete_exe(&prod_exe, false));
+
+        // Exe inside a Cargo workspace (any ancestor has Cargo.toml) is refused even in release mode
+        let dev_tmp = std::env::temp_dir().join("mouse_deck_test_dev_exe_guard");
+        let _ = fs::remove_dir_all(&dev_tmp);
+        let target_release = dev_tmp.join("target").join("release");
+        fs::create_dir_all(&target_release).unwrap();
+        fs::write(dev_tmp.join("Cargo.toml"), "[package]\nname = \"dummy\"\n").unwrap();
+        let dev_exe = target_release.join("lamzu-maya-hub.exe");
+        assert!(!should_delete_exe(&dev_exe, false));
+        let _ = fs::remove_dir_all(&dev_tmp);
+    }
+
+    #[test]
+    fn uninstall_plan_and_log_dir_resolution() {
+        let tmp = std::env::temp_dir().join("mouse_deck_test_uninstall_plan");
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(&tmp).unwrap();
+
+        // Default fallback when bms_log_dir.txt is absent
+        assert_eq!(resolve_uninstall_log_dir(&tmp), tmp.join("MOUSE_DECK_Logs"));
+
+        // BOM-prefixed custom path with whitespace/Japanese characters
+        let custom_dir = r"D:\テスト ログ\MOUSE_DECK_Logs";
+        fs::write(
+            tmp.join(UNINSTALL_BMS_LOG_DIR_CONFIG),
+            format!("\u{FEFF}  {custom_dir}  \r\n"),
+        )
+        .unwrap();
+        assert_eq!(resolve_uninstall_log_dir(&tmp), PathBuf::from(custom_dir));
+
+        let profile = PathBuf::from(r"C:\Users\Alice");
+        let app_data = PathBuf::from(r"C:\Users\Alice\AppData\Roaming");
+        let local_data = PathBuf::from(r"C:\Users\Alice\AppData\Local");
+        let app_dir = app_data.join("com.lamzu.maya.hub");
+        let exe = PathBuf::from(r"C:\Tools\MOUSE-DECK.exe");
+
+        // Both flags false: keep logs, local app data, and AUMID; still schedule exe deletion in release
+        let plan_none = build_uninstall_plan(
+            42,
+            &app_dir,
+            std::path::Path::new(custom_dir),
+            Some(&local_data),
+            Some(&app_data),
+            Some(&profile),
+            Some(&exe),
+            false,
+            false,
+            false,
+        );
+        assert_eq!(plan_none.log_dir, None);
+        assert_eq!(plan_none.local_app_data_dir, None);
+        assert_eq!(plan_none.aumid_key, None);
+        assert_eq!(plan_none.exe_path, Some(exe.clone()));
+
+        // Both flags true with unsafe log dir: refuse unsafe log_dir while keeping safe targets
+        let plan_unsafe_log = build_uninstall_plan(
+            42,
+            &app_dir,
+            std::path::Path::new(r"C:\Users\Alice\Documents"),
+            Some(&local_data),
+            Some(&app_data),
+            Some(&profile),
+            Some(&exe),
+            false,
+            true,
+            true,
+        );
+        assert_eq!(plan_unsafe_log.log_dir, None);
+        assert_eq!(
+            plan_unsafe_log.local_app_data_dir,
+            Some(local_data.join("com.lamzu.maya.hub"))
+        );
+        assert!(plan_unsafe_log.aumid_key.is_some());
+
+        // Safe custom log dir included when remove_battery_logs = true
+        let plan_all = build_uninstall_plan(
+            42,
+            &app_dir,
+            std::path::Path::new(custom_dir),
+            Some(&local_data),
+            Some(&app_data),
+            Some(&profile),
+            Some(&exe),
+            false,
+            true,
+            true,
+        );
+        assert_eq!(plan_all.log_dir, Some(PathBuf::from(custom_dir)));
+
+        // Exact allowlists match spec
+        assert!(UNINSTALL_BMS_LOG_SUBDIRS.contains(&"battery_logs"));
+        assert!(UNINSTALL_BMS_LOG_SUBDIRS.contains(&"charge_logs"));
+        assert!(UNINSTALL_BMS_LOG_SUBDIRS.contains(&"charge_snapshots"));
+        assert!(UNINSTALL_BMS_APP_DATA_FILES.contains(&"bms_log_dir.txt"));
+        assert!(UNINSTALL_SETTINGS_APP_DATA_FILES.contains(&"settings.json"));
+        assert!(UNINSTALL_SETTINGS_APP_DATA_FILES.contains(&"collection.json"));
+        assert!(UNINSTALL_SETTINGS_APP_DATA_FILES.contains(&"mouse-deck-toast-icon.png"));
+        assert!(UNINSTALL_SETTINGS_APP_DATA_DIRS.contains(&"custom_images"));
+
+        let _ = fs::remove_dir_all(&tmp);
     }
 }

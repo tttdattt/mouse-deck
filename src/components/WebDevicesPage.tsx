@@ -42,6 +42,7 @@ export interface WebDevicesPageProps {
   onBack?: () => void;
   onOpenFinder?: () => void;
   onOpenCompare?: (deviceIds?: string[]) => void;
+  onOpenGuide?: () => void;
   onEnterDemo?: () => void;
   onOpenAbout?: () => void;
   onOpenCommunity?: () => void;
@@ -1266,6 +1267,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   onBack,
   onOpenFinder,
   onOpenCompare,
+  onOpenGuide,
   onEnterDemo,
   onOpenAbout,
   onOpenCommunity,
@@ -1316,6 +1318,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>(initialUrlState.searchQuery);
   const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<DeviceSortOption>(initialUrlState.sortBy);
+  const [sortMenuOpen, setSortMenuOpen] = useState<boolean>(false);
+  const sortMenuRef = useRef<HTMLDivElement | null>(null);
   const [appliedFilters, setAppliedFilters] = useState<DrawerFilterState>(initialUrlState.filters);
   const [draftFilters, setDraftFilters] = useState<DrawerFilterState>(initialUrlState.filters);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState<boolean>(false);
@@ -1352,6 +1356,26 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   const mountedRef = useRef<boolean>(true);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const brandScrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!sortMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (sortMenuRef.current && !sortMenuRef.current.contains(e.target as Node)) {
+        setSortMenuOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSortMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [sortMenuOpen]);
   const brandMarqueePrimarySetRef = useRef<HTMLDivElement | null>(null);
   const brandScrollPosRef = useRef<number>(0);
   const brandMarqueePausedRef = useRef<boolean>(false);
@@ -2420,6 +2444,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
           onBackToHome={onBackToHome}
           onOpenFinder={onOpenFinder}
           onOpenCompare={() => onOpenCompare?.()}
+          onOpenGuide={onOpenGuide}
           onEnterDemo={onEnterDemo}
           onOpenAbout={onOpenAbout}
           onSelectLang={onSelectLang}
@@ -2746,6 +2771,49 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                       );
                     })()}
                   </div>
+
+                  {/* Selected Brand Full Logo Right-Edge Overlay */}
+                  <AnimatePresence>
+                    {selectedBrand !== null && (() => {
+                      const fullLogoSrc = getBrandLogoPath(selectedBrand, 'full');
+                      const showFullLogo =
+                        Boolean(fullLogoSrc) && !failedBrandLogos[fullLogoSrc!];
+                      const fullLogoScale = getBrandLogoScale(selectedBrand, 'full');
+                      const fullLogoHeightPx = Math.min(24, Math.round(16 * fullLogoScale));
+
+                      return (
+                        <motion.div
+                          key={`selected-brand-full-${selectedBrand}`}
+                          data-testid="devices-selected-brand-logo"
+                          initial={{ opacity: 0, x: 8 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: 6 }}
+                          transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                          className="pointer-events-none absolute right-0 inset-y-0 z-10 flex items-center pl-12 pr-1 bg-gradient-to-l from-[#111113] via-[#111113]/95 via-65% to-transparent"
+                        >
+                          {showFullLogo && fullLogoSrc ? (
+                            <img
+                              src={fullLogoSrc}
+                              alt={selectedBrand}
+                              draggable={false}
+                              style={{ height: `${fullLogoHeightPx}px`, maxHeight: '24px' }}
+                              onError={() =>
+                                setFailedBrandLogos((prev) => ({
+                                  ...prev,
+                                  [fullLogoSrc]: true,
+                                }))
+                              }
+                              className="w-auto max-w-[148px] object-contain select-none opacity-95"
+                            />
+                          ) : (
+                            <span className="text-xs font-semibold tracking-wide text-[#F4F4F6] whitespace-nowrap">
+                              {selectedBrand}
+                            </span>
+                          )}
+                        </motion.div>
+                      );
+                    })()}
+                  </AnimatePresence>
                 </div>
               </div>
             )}
@@ -2781,46 +2849,98 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 </AnimatePresence>
               </div>
 
-              {/* Borderless Sort Selector + Optional Recommended Reshuffle Icon */}
+              {/* Borderless Custom Sort Dropdown + Optional Recommended Reshuffle Icon */}
               <div className="inline-flex items-center gap-1 shrink-0">
-                <div className="relative inline-flex items-center text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 shrink-0">
-                  <ArrowUpDown
-                    className="w-3.5 h-3.5 text-[#8E8E96] absolute left-1.5 pointer-events-none shrink-0"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  <select
-                    data-testid="devices-sort-select"
-                    aria-label={t.webDevices.sortLabel}
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as DeviceSortOption)}
-                    className="appearance-none bg-transparent pl-7 pr-6 h-8 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] focus:outline-none cursor-pointer"
-                  >
-                    <option value="recommended" className="bg-[#141417] text-[#F4F4F6]">
-                      {t.webDevices.sortRecommended}
-                    </option>
-                    <option value="release_desc" className="bg-[#141417] text-[#F4F4F6]">
-                      {t.webDevices.sortReleaseDesc}
-                    </option>
-                    <option value="release_asc" className="bg-[#141417] text-[#F4F4F6]">
-                      {t.webDevices.sortReleaseAsc}
-                    </option>
-                    <option value="weight_asc" className="bg-[#141417] text-[#F4F4F6]">
-                      {t.webDevices.sortWeightAsc}
-                    </option>
-                    <option value="weight_desc" className="bg-[#141417] text-[#F4F4F6]">
-                      {t.webDevices.sortWeightDesc}
-                    </option>
-                    <option value="name_asc" className="bg-[#141417] text-[#F4F4F6]">
-                      {t.webDevices.sortNameAsc}
-                    </option>
-                  </select>
-                  <ChevronDown
-                    className="w-3.5 h-3.5 text-[#8E8E96] absolute right-1 pointer-events-none shrink-0"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                </div>
+                {(() => {
+                  const sortOptions: Array<{ value: DeviceSortOption; label: string }> = [
+                    { value: 'recommended', label: t.webDevices.sortRecommended },
+                    { value: 'release_desc', label: t.webDevices.sortReleaseDesc },
+                    { value: 'release_asc', label: t.webDevices.sortReleaseAsc },
+                    { value: 'weight_asc', label: t.webDevices.sortWeightAsc },
+                    { value: 'weight_desc', label: t.webDevices.sortWeightDesc },
+                    { value: 'name_asc', label: t.webDevices.sortNameAsc },
+                  ];
+                  const activeSortLabel =
+                    sortOptions.find((o) => o.value === sortBy)?.label ??
+                    t.webDevices.sortRecommended;
+
+                  return (
+                    <div ref={sortMenuRef} className="relative shrink-0">
+                      <button
+                        type="button"
+                        data-testid="devices-sort-select"
+                        aria-label={t.webDevices.sortLabel}
+                        aria-haspopup="listbox"
+                        aria-expanded={sortMenuOpen}
+                        onClick={() => setSortMenuOpen((prev) => !prev)}
+                        className="inline-flex items-center gap-1.5 h-8 px-1.5 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                      >
+                        <ArrowUpDown
+                          className="w-3.5 h-3.5 text-[#8E8E96] shrink-0"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        <span className="whitespace-nowrap">{activeSortLabel}</span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-150 shrink-0 ${
+                            sortMenuOpen ? 'rotate-180 text-[#FF5500]' : 'text-[#8E8E96]'
+                          }`}
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      <AnimatePresence>
+                        {sortMenuOpen && (
+                          <motion.div
+                            key="devices-sort-dropdown"
+                            role="listbox"
+                            data-testid="devices-sort-dropdown"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.14, ease: 'easeOut' }}
+                            className="absolute right-0 top-full pt-1.5 z-40"
+                          >
+                            <div className="min-w-[172px] bg-[#16161A]/95 backdrop-blur-md py-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.65)] flex flex-col">
+                              {sortOptions.map((opt, idx) => {
+                                const isActive = sortBy === opt.value;
+                                return (
+                                  <motion.button
+                                    key={opt.value}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={isActive}
+                                    data-testid={`devices-sort-option-${opt.value}`}
+                                    initial={{ opacity: 0, y: -6 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -4 }}
+                                    transition={{
+                                      duration: 0.16,
+                                      delay: idx * 0.028,
+                                      ease: 'easeOut',
+                                    }}
+                                    onClick={() => {
+                                      setSortBy(opt.value);
+                                      setSortMenuOpen(false);
+                                    }}
+                                    className={`w-full text-left px-3.5 py-2 text-xs whitespace-nowrap transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
+                                      isActive
+                                        ? 'text-[#FF5500] font-semibold'
+                                        : 'text-[#D4D4D8] hover:text-[#F4F4F6] hover:bg-white/[0.04] font-medium'
+                                    }`}
+                                  >
+                                    {opt.label}
+                                  </motion.button>
+                                );
+                              })}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                })()}
 
                 <AnimatePresence initial={false}>
                   {sortBy === 'recommended' && (
@@ -2990,15 +3110,34 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                       .startsWith(dev.brand.trim().toLowerCase());
                   const wtVal = finiteWeightGrams(dev);
                   const weightPart = wtVal !== null ? `${Number(wtVal.toFixed(1))}g` : null;
+                  const cardSizeKey = getObjectiveSizeKey(dev.dimensionsMm, dev.sizeClass);
+                  const sizePart = cardSizeKey
+                    ? lang === 'ja'
+                      ? cardSizeKey === 'xs'
+                        ? '超小型'
+                        : cardSizeKey === 's'
+                          ? '小型'
+                          : cardSizeKey === 'm'
+                            ? '中型'
+                            : '大型'
+                      : cardSizeKey === 'xs'
+                        ? 'Mini'
+                        : cardSizeKey === 's'
+                          ? 'Small'
+                          : cardSizeKey === 'm'
+                            ? 'Medium'
+                            : 'Large'
+                    : null;
                   const pollingPart =
                     dev.maxPollingHzWireless > 0
-                      ? `${lang === 'ja' ? '無線' : 'Wireless'} ${formatHzCompact(dev.maxPollingHzWireless)}`
+                      ? formatHzCompact(dev.maxPollingHzWireless)
                       : dev.maxPollingHzWired && dev.maxPollingHzWired > 0
-                        ? `${lang === 'ja' ? '有線' : 'Wired'} ${formatHzCompact(dev.maxPollingHzWired)}`
+                        ? formatHzCompact(dev.maxPollingHzWired)
                         : null;
                   const metaLine = [
                     !brandPrefixAlreadyInName && dev.brand ? dev.brand : null,
                     weightPart,
+                    sizePart,
                     pollingPart,
                   ]
                     .filter(Boolean)
@@ -3064,7 +3203,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                         </div>
                       </div>
 
-                      {/* Gallery Footer: Model Name + Minimal Inline Meta + Subtle Color Dots */}
+                      {/* Gallery Footer: Model Name + Minimal Inline Meta + Subtle Edition/Color Dots */}
                       <div className="relative z-10 mt-auto pt-[206px] sm:pt-[216px]">
                         <div className="bg-gradient-to-t from-[#0D0D10] via-[#0D0D10]/85 via-72% to-transparent px-4 sm:px-5 pt-7 pb-4 space-y-1.5">
                           <h2
@@ -3084,18 +3223,29 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                               </p>
                             )}
 
-                            {swatchColors.length > 0 && (
-                              <div
-                                className="flex items-center -space-x-0.5 shrink-0"
-                                aria-hidden="true"
-                              >
-                                {swatchColors.map((v) => (
-                                  <span
-                                    key={v.id}
-                                    className="w-2.5 h-2.5 rounded-full border border-[#0D0D10] ring-1 ring-white/25"
-                                    style={{ backgroundColor: v.colorHex || '#52525B' }}
-                                  />
-                                ))}
+                            {(hasMultipleEditions || swatchColors.length > 0) && (
+                              <div className="flex items-center gap-2 shrink-0">
+                                {hasMultipleEditions && (
+                                  <span className="text-[11px] text-[#8E8E96] tabular-nums whitespace-nowrap">
+                                    {lang === 'ja'
+                                      ? `${editions.length}エディション`
+                                      : `${editions.length} editions`}
+                                  </span>
+                                )}
+                                {swatchColors.length > 0 && (
+                                  <div
+                                    className="flex items-center -space-x-0.5 shrink-0"
+                                    aria-hidden="true"
+                                  >
+                                    {swatchColors.map((v) => (
+                                      <span
+                                        key={v.id}
+                                        className="w-2.5 h-2.5 rounded-full border border-[#0D0D10] ring-1 ring-white/25"
+                                        style={{ backgroundColor: v.colorHex || '#52525B' }}
+                                      />
+                                    ))}
+                                  </div>
+                                )}
                               </div>
                             )}
                           </div>

@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { Bell, Compass, Sliders } from 'lucide-react';
 import { DeviceKind, MouseSpec } from '../types/mouse';
 import { resolveDeviceSpec } from '../services/mouseApi';
-import { Language, translations, useI18n } from '../i18n';
+import { Language, useI18n } from '../i18n';
 
 export const ONBOARDED_STORAGE_KEY = 'maya_deck_onboarded';
 
@@ -35,196 +36,6 @@ interface WelcomeModalProps {
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-interface WelcomeCopy {
-  title: string;
-  highlights: Array<{
-    key: 'device' | 'bms-tooltips' | 'tray-taskbar';
-    title: string;
-    body: string;
-  }>;
-  footerNote: string;
-  openFullGuide: string;
-  cta: string;
-}
-
-function buildWelcomeCopy(
-  lang: Language,
-  spec: MouseSpec | null,
-  isDisconnected?: boolean
-): WelcomeCopy {
-  const g = translations[lang].guide;
-  const w = g.welcome;
-  const isUnconnected = Boolean(isDisconnected || !spec);
-
-  const deviceHighlight = isUnconnected
-    ? {
-        key: 'device' as const,
-        title: w.unconnectedTitle,
-        body: w.unconnectedBody,
-      }
-    : (() => {
-        const deviceName = spec!.displayName || 'MOUSE DECK';
-        const minDpi = spec!.minDpi ?? 50;
-        const summaryParts: string[] = [];
-        if (spec!.sensor) summaryParts.push(spec!.sensor);
-        summaryParts.push(
-          `${minDpi.toLocaleString('en-US')}–${spec!.maxDpi.toLocaleString('en-US')} DPI`
-        );
-        summaryParts.push(
-          lang === 'ja'
-            ? `無線最大 ${spec!.maxPollingHzWireless.toLocaleString('en-US')} Hz`
-            : `Up to ${spec!.maxPollingHzWireless.toLocaleString('en-US')} Hz`
-        );
-        if (typeof spec!.batteryCapacityMah === 'number' && spec!.batteryCapacityMah > 0) {
-          summaryParts.push(`${spec!.batteryCapacityMah} mAh`);
-        }
-        const bmsTier =
-          spec!.bmsCalibrationTier === 'empirical'
-            ? g.bmsTier.empirical
-            : g.bmsTier.specBaseline;
-
-        return {
-          key: 'device' as const,
-          title: w.connectedTitle(deviceName),
-          body: w.connectedBody({
-            deviceName,
-            specSummary: summaryParts.join(' · '),
-            bmsTier,
-          }),
-        };
-      })();
-
-  return {
-    title: w.title,
-    highlights: [
-      deviceHighlight,
-      {
-        key: 'bms-tooltips',
-        title: w.bmsHighlightTitle,
-        body: w.bmsHighlightBody,
-      },
-      {
-        key: 'tray-taskbar',
-        title: w.trayHighlightTitle,
-        body: w.trayHighlightBody,
-      },
-    ],
-    footerNote: w.footerNote,
-    openFullGuide: w.openFullGuide,
-    cta: w.cta,
-  };
-}
-
-const HIGHLIGHT_ICONS: Record<'device' | 'bms-tooltips' | 'tray-taskbar', React.ReactNode> = {
-  device: (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 20 20"
-      fill="none"
-      aria-hidden="true"
-      className="text-[#FF5500] shrink-0"
-    >
-      <rect
-        x="5.5"
-        y="2.25"
-        width="9"
-        height="15.5"
-        rx="4.5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <line
-        x1="10"
-        y1="5.2"
-        x2="10"
-        y2="8.4"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M2.5 7.5C1.9 8.7 1.9 11.3 2.5 12.5M17.5 7.5C18.1 8.7 18.1 11.3 17.5 12.5"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-      />
-    </svg>
-  ),
-  'bms-tooltips': (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 20 20"
-      fill="none"
-      aria-hidden="true"
-      className="text-[#FF5500] shrink-0"
-    >
-      <rect
-        x="2.25"
-        y="5.25"
-        width="13.5"
-        height="9.5"
-        rx="2"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <path
-        d="M17.5 8.2V11.8"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M5.2 10H7.3L8.5 7.7L10.1 12.3L11.4 10H12.9"
-        stroke="currentColor"
-        strokeWidth="1.35"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  ),
-  'tray-taskbar': (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 20 20"
-      fill="none"
-      aria-hidden="true"
-      className="text-[#FF5500] shrink-0"
-    >
-      <rect
-        x="2.25"
-        y="3.25"
-        width="15.5"
-        height="13.5"
-        rx="1.75"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <line
-        x1="2.5"
-        y1="13"
-        x2="17.5"
-        y2="13"
-        stroke="currentColor"
-        strokeWidth="1.3"
-      />
-      <circle cx="14.75" cy="14.85" r="0.85" fill="currentColor" />
-      <circle cx="12.25" cy="14.85" r="0.85" fill="currentColor" />
-      <line
-        x1="5"
-        y1="14.85"
-        x2="8.5"
-        y2="14.85"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-      />
-    </svg>
-  ),
-};
-
 export const WelcomeModal: React.FC<WelcomeModalProps> = ({
   open,
   onClose,
@@ -233,7 +44,8 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
   deviceSpec,
   isDisconnected = false,
 }) => {
-  const { lang: appLang } = useI18n();
+  const { lang } = useI18n();
+  const isJa = lang === 'ja';
 
   useEffect(() => {
     if (!open) return;
@@ -254,7 +66,41 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
         )
       : null;
 
-  const copy = buildWelcomeCopy(appLang, resolvedSpec, isDisconnected);
+  const isUnconnected = Boolean(isDisconnected || !resolvedSpec);
+  const deviceName = resolvedSpec?.displayName || 'MOUSE DECK';
+
+  const highlights = [
+    {
+      key: 'device' as const,
+      icon: <Sliders className="w-[18px] h-[18px] text-[#FF5500] shrink-0" strokeWidth={1.75} />,
+      title: isUnconnected
+        ? isJa
+          ? 'マウス未接続'
+          : 'No Mouse Connected'
+        : isJa
+          ? `接続中 : ${deviceName}`
+          : `Connected : ${deviceName}`,
+      body: isJa
+        ? '公式ドライバでできる設定はすべてここで完結します。バッテリー学習機能付きで。'
+        : 'Every setting from the official driver is right here. Complete with adaptive battery learning.',
+    },
+    {
+      key: 'tools' as const,
+      icon: <Compass className="w-[18px] h-[18px] text-[#FF5500] shrink-0" strokeWidth={1.75} />,
+      title: isJa ? 'マウス探し・サイズ比較などの内蔵ツール' : 'Built-In Mouse Tools',
+      body: isJa
+        ? 'メニューから800機種の対応一覧・マウスファインダー・実寸マウス比較・コレクション画像書き出しをすぐ使えます。'
+        : 'Open the 800-model directory, Mouse Finder, true-scale Compare, and collection image export straight from the menu.',
+    },
+    {
+      key: 'tray' as const,
+      icon: <Bell className="w-[18px] h-[18px] text-[#FF5500] shrink-0" strokeWidth={1.75} />,
+      title: isJa ? '閉じたあともトレイでバッテリーを見守り' : 'Background Battery Alerts & Updates',
+      body: isJa
+        ? 'ウィンドウを閉じても通知領域に常駐し、低残量や充電目標を通知。アップデートもワンクリックで完了します。'
+        : 'Stays quietly in the system tray for low-battery and charge-target alerts, with one-click app updates.',
+    },
+  ];
 
   return (
     <AnimatePresence>
@@ -270,34 +116,34 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 sm:p-6"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 10 }}
+            initial={{ opacity: 0, scale: 0.97, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-            className="w-full max-w-[540px] bg-[#141417] border border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden"
+            className="w-full max-w-[520px] bg-[#141417] shadow-[0_24px_64px_rgba(0,0,0,0.78)] overflow-hidden"
           >
             {/* Header */}
-            <div className="px-6 py-5 border-b border-white/[0.08] flex items-center justify-between gap-4">
+            <div className="px-6 py-5 border-b border-white/[0.08]">
               <h2
                 id="welcome-modal-title"
-                className="text-lg font-semibold tracking-tight text-[#F4F4F6] leading-tight"
+                className="text-base sm:text-lg font-semibold tracking-tight text-[#F4F4F6] leading-tight"
               >
-                {copy.title}
+                {isJa ? 'MOUSE DECK へようこそ' : 'Welcome to MOUSE DECK'}
               </h2>
             </div>
 
-            {/* Body: 3 compact single-language points separated by crisp 1px rules */}
-            <div className="px-6 py-2 divide-y divide-white/[0.07]">
-              {copy.highlights.map((item) => (
-                <div key={item.key} className="py-4 flex items-start gap-4">
-                  <div className="mt-0.5 w-9 h-9 border border-white/10 bg-white/[0.02] flex items-center justify-center shrink-0">
-                    {HIGHLIGHT_ICONS[item.key]}
+            {/* Body: 3 concise highlights without icon box borders */}
+            <div className="px-6 py-2 divide-y divide-white/[0.06]">
+              {highlights.map((item) => (
+                <div key={item.key} className="py-4 flex items-start gap-3.5">
+                  <div className="mt-0.5 shrink-0" aria-hidden="true">
+                    {item.icon}
                   </div>
                   <div className="min-w-0 flex-1 space-y-1">
-                    <h3 className="text-sm font-medium text-[#F4F4F6]">
+                    <h3 className="text-sm font-medium text-[#F4F4F6] [word-break:auto-phrase]">
                       {item.title}
                     </h3>
-                    <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                    <p className="text-xs text-[#A1A1AA] leading-relaxed break-keep [word-break:auto-phrase]">
                       {item.body}
                     </p>
                   </div>
@@ -305,31 +151,26 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
               ))}
             </div>
 
-            {/* Footer: Settings language & Quick Guide note + Open Full Guide + single-language CTA */}
-            <div className="px-6 py-4 border-t border-white/[0.08] bg-[#111113]/60 space-y-3.5">
-              <p className="text-[11px] text-[#8E8E96] leading-relaxed">
-                {copy.footerNote}
-              </p>
-              <div className="flex items-center justify-between gap-4">
-                {onOpenFullGuide ? (
-                  <button
-                    type="button"
-                    onClick={() => onOpenFullGuide(appLang)}
-                    className="text-xs text-[#D4D4D8] hover:text-[#FF5500] underline underline-offset-4 decoration-white/25 hover:decoration-[#FF5500] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
-                  >
-                    {copy.openFullGuide} →
-                  </button>
-                ) : (
-                  <span />
-                )}
+            {/* Footer */}
+            <div className="px-6 py-4 border-t border-white/[0.08] bg-[#111113]/60 flex items-center justify-between gap-4">
+              {onOpenFullGuide ? (
                 <button
                   type="button"
-                  onClick={onClose}
-                  className="px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF6B22] active:scale-[0.98] text-[#111113] text-xs font-semibold tracking-tight transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#141417]"
+                  onClick={() => onOpenFullGuide(lang)}
+                  className="text-xs text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                 >
-                  {copy.cta}
+                  {isJa ? '詳しい使い方ガイドを見る' : 'Open User Guide'} →
                 </button>
-              </div>
+              ) : (
+                <span />
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-5 py-2 bg-[#FF5500] hover:bg-[#FF6B22] active:scale-[0.98] text-[#111113] text-xs font-semibold tracking-tight transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none"
+              >
+                {isJa ? 'はじめる' : 'Get Started'}
+              </button>
             </div>
           </motion.div>
         </motion.div>

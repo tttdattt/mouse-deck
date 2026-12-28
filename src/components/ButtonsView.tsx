@@ -25,6 +25,7 @@ import { HelpTooltip } from './HelpTooltip';
 interface ButtonsViewProps {
   telemetry?: MouseTelemetry;
   deviceSpec?: MouseSpec;
+  mouseImageUrl?: string | null;
   profile: ProfileConfig;
   macros: MacroSlot[];
   onUpdateProfile: (updater: (prev: ProfileConfig) => ProfileConfig) => void;
@@ -134,6 +135,7 @@ export function formatAssignmentSummary(
 export const ButtonsView: React.FC<ButtonsViewProps> = ({
   telemetry,
   deviceSpec,
+  mouseImageUrl,
   profile,
   macros,
   onUpdateProfile,
@@ -166,31 +168,10 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
           return true;
         });
 
-  const svgDeviceLabel = (
-    deviceSpec?.shortDisplayName ||
-    deviceSpec?.displayName ||
-    (telemetry ? spec.shortDisplayName || spec.displayName || telemetry.deviceName : '') ||
-    'MOUSE DECK'
-  )
-    .trim()
-    .toUpperCase();
-  const svgLabelFontSize =
-    svgDeviceLabel.length > 24
-      ? '6.6'
-      : svgDeviceLabel.length > 18
-        ? '7.4'
-        : svgDeviceLabel.length > 12
-          ? '8.5'
-          : '10';
-  const svgLabelLetterSpacing =
-    svgDeviceLabel.length > 24
-      ? '0.5'
-      : svgDeviceLabel.length > 18
-        ? '1.0'
-        : svgDeviceLabel.length > 12
-          ? '1.8'
-          : '3.2';
-  const svgLabelMaxWidth = svgDeviceLabel.length > 18 ? 124 : undefined;
+  const resolvedMouseImage = mouseImageUrl || spec.imageUrl || null;
+  const [failedImageSrc, setFailedImageSrc] = useState<string | null>(null);
+  const showMousePhoto = Boolean(resolvedMouseImage) && failedImageSrc !== resolvedMouseImage;
+
   const [selectedTarget, setSelectedTarget] = useState<MainButtonId | 'btnDPI'>('btnLeft');
   const [mouseViewSide, setMouseViewSide] = useState<'top' | 'bottom'>('top');
   const [hasConstraintError, setHasConstraintError] = useState<boolean>(false);
@@ -345,502 +326,286 @@ export const ButtonsView: React.FC<ButtonsViewProps> = ({
           <div className="py-2 flex flex-col items-center">
             <AnimatePresence mode="wait" initial={false}>
               {effectiveMouseViewSide === 'top' ? (
-                <motion.svg
-                  key="mouse-top-svg"
+                <motion.div
+                  key="mouse-top-visual"
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  viewBox="0 0 380 390"
-                  className="w-full max-w-[370px] xl:max-w-[430px] h-auto select-none"
-                  role="img"
-                  aria-label={t.buttons.topSvgAria}
+                  className="relative w-full max-w-[380px] xl:max-w-[430px] aspect-[380/390] select-none flex items-center justify-center"
                 >
-                  {/*
-                    LAMZU MAYA 実機上面アウトライン（添付シルエットから23点計測した精密 Catmull-Rom ベジェ曲線）：
-                    - 中心 X = 190, 上端 Y = 40.0, 下端 Y = 346.2
-                    - フロントの丸み → 中央のゆるやかなくびれ (X=113.5 / 266.5) → リア側のふくよかな膨らみ (Y=258.1 で X=109.8 / 270.2) と丸みのあるボトム
-                  */}
-                  <path
-                    d="M 190.0 40.3
-                       C 192.8 40.3, 196.8 40.3, 198.5 40.3
-                       C 200.3 40.3, 198.0 39.8, 200.5 40.0
-                       C 203.0 40.3, 209.8 41.0, 213.7 41.8
-                       C 217.6 42.6, 220.2 43.7, 224.1 44.9
-                       C 228.0 46.1, 232.6 47.5, 237.0 49.2
-                       C 241.4 51.0, 246.8 52.8, 250.6 55.4
-                       C 254.4 58.0, 257.4 61.0, 259.8 64.6
-                       C 262.2 68.2, 263.6 71.8, 264.7 76.9
-                       C 265.8 82.0, 266.1 88.1, 266.5 95.3
-                       C 266.9 102.5, 267.2 111.2, 267.2 119.9
-                       C 267.2 128.6, 266.6 138.3, 266.5 147.5
-                       C 266.4 156.7, 266.5 166.0, 266.5 175.2
-                       C 266.5 184.4, 266.1 193.6, 266.5 202.8
-                       C 266.9 212.0, 268.4 221.3, 269.0 230.5
-                       C 269.6 239.7, 270.5 249.4, 270.2 258.1
-                       C 269.9 266.8, 268.8 275.5, 267.2 282.7
-                       C 265.6 289.9, 263.3 295.5, 260.4 301.1
-                       C 257.5 306.7, 253.9 311.9, 250.0 316.5
-                       C 246.1 321.1, 241.6 325.2, 237.0 328.8
-                       C 232.4 332.4, 227.1 335.6, 222.3 338.0
-                       C 217.5 340.4, 213.6 342.1, 208.2 343.5
-                       C 202.8 344.9, 196.1 346.2, 190.0 346.2
-                       C 183.9 346.2, 177.2 344.9, 171.8 343.5
-                       C 166.4 342.1, 162.5 340.4, 157.7 338.0
-                       C 152.9 335.6, 147.6 332.4, 143.0 328.8
-                       C 138.4 325.2, 133.9 321.1, 130.0 316.5
-                       C 126.1 311.9, 122.5 306.7, 119.6 301.1
-                       C 116.7 295.5, 114.4 289.9, 112.8 282.7
-                       C 111.2 275.5, 110.1 266.8, 109.8 258.1
-                       C 109.5 249.4, 110.4 239.7, 111.0 230.5
-                       C 111.6 221.3, 113.1 212.0, 113.5 202.8
-                       C 113.9 193.6, 113.5 184.4, 113.5 175.2
-                       C 113.5 166.0, 113.6 156.7, 113.5 147.5
-                       C 113.4 138.3, 112.8 128.6, 112.8 119.9
-                       C 112.8 111.2, 113.1 102.5, 113.5 95.3
-                       C 113.9 88.1, 114.2 82.0, 115.3 76.9
-                       C 116.4 71.8, 117.8 68.2, 120.2 64.6
-                       C 122.5 61.0, 125.6 58.0, 129.4 55.4
-                       C 133.2 52.8, 138.6 51.0, 143.0 49.2
-                       C 147.4 47.5, 152.0 46.1, 155.9 44.9
-                       C 159.8 43.7, 162.4 42.6, 166.3 41.8
-                       C 170.2 41.0, 177.0 40.3, 179.5 40.0
-                       C 182.0 39.8, 179.8 40.3, 181.5 40.3
-                       C 183.3 40.3, 188.6 40.3, 190.0 40.3
-                       Z"
-                    fill="#16161A"
-                    stroke="rgba(255,255,255,0.44)"
-                    strokeWidth="1.75"
-                  />
+                  {/* 実機透過マウス画像（未取得時は薄い MOUSE DECK シンボルロゴ） */}
+                  {showMousePhoto && resolvedMouseImage ? (
+                    <img
+                      src={resolvedMouseImage}
+                      alt={spec.displayName || telemetry?.deviceName || 'Mouse'}
+                      referrerPolicy="no-referrer"
+                      draggable={false}
+                      onError={() => setFailedImageSrc(resolvedMouseImage)}
+                      className="w-[50%] h-[78%] object-contain pointer-events-none select-none drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)]"
+                    />
+                  ) : (
+                    <img
+                      src="/brand/mouse-deck-symbol.svg"
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                      className="w-24 h-24 object-contain opacity-20 pointer-events-none select-none"
+                    />
+                  )}
 
-                  {/* 上部サイドシェルの薄い外縁リムライン */}
-                  <path
-                    d="M 117.5 69 C 115.2 88, 115.0 122, 115.5 156"
-                    fill="none"
-                    stroke="rgba(255,255,255,0.16)"
-                    strokeWidth="1"
-                  />
-                  <path
-                    d="M 262.5 69 C 264.8 88, 265.0 122, 264.5 156"
-                    fill="none"
-                    stroke="rgba(255,255,255,0.16)"
-                    strokeWidth="1"
-                  />
-
-                  {/* 左右クリックプレートと後部シェルのU字型分割ライン */}
-                  <path
-                    d="M 113.5 156.5 C 138 172, 164 179, 190 179 C 216 179, 242 172, 266.5 156.5"
-                    fill="none"
-                    stroke="rgba(255,255,255,0.28)"
-                    strokeWidth="1.35"
-                  />
-
-                  {/* 左右クリック間の細くシャープなスリット ＆ ホイール開口部 */}
-                  <path
-                    d="M 188.5 40.3 L 188.5 66
-                       M 191.5 40.3 L 191.5 66
-                       M 178 75 C 178 69, 183 66, 190 66 C 197 66, 202 69, 202 75 L 202 121 C 202 127, 197 130, 190 130 C 183 130, 178 127, 178 121 Z"
-                    fill="#111113"
-                    stroke="rgba(255,255,255,0.26)"
-                    strokeWidth="1.15"
-                  />
-                  {/* ホイール下からU字境界線の中央までのシャープな単一スリット線 */}
-                  <line
-                    x1="190"
-                    y1="130"
-                    x2="190"
-                    y2="179"
-                    stroke="rgba(255,255,255,0.32)"
-                    strokeWidth="1.3"
-                  />
-
-                  {/* 01: 左クリック領域（新しい外枠パスに100%完全一致） */}
-                  <g
-                    onClick={() => handleSelectTargetButton('btnLeft')}
-                    className="cursor-pointer"
+                  {/* コールアウトドット ＋ 水平引き出し線 ＋ ラベル */}
+                  <svg
+                    viewBox="0 0 380 390"
+                    className="absolute inset-0 w-full h-full"
+                    role="img"
+                    aria-label={t.buttons.topSvgAria}
                   >
-                    <path
-                      d="M 188.5 40.3
-                         L 181.5 40.3
-                         C 179.8 40.3, 182.0 39.8, 179.5 40.0
-                         C 177.0 40.3, 170.2 41.0, 166.3 41.8
-                         C 162.4 42.6, 159.8 43.7, 155.9 44.9
-                         C 152.0 46.1, 147.4 47.5, 143.0 49.2
-                         C 138.6 51.0, 133.2 52.8, 129.4 55.4
-                         C 125.6 58.0, 122.5 61.0, 120.2 64.6
-                         C 117.8 68.2, 116.4 71.8, 115.3 76.9
-                         C 114.2 82.0, 113.9 88.1, 113.5 95.3
-                         C 113.1 102.5, 112.8 111.2, 112.8 119.9
-                         C 112.8 128.6, 113.4 138.3, 113.5 147.5
-                         L 113.5 156.5
-                         C 138 172, 164 178.8, 189 179
-                         L 189 130
-                         C 182.5 129.5, 178 126.5, 178 121
-                         L 178 75
-                         C 178 69.5, 182.5 66.5, 188.5 66
-                         Z"
-                      fill={effectiveTarget === 'btnLeft' ? 'rgba(255,85,0,0.16)' : 'transparent'}
-                      stroke={effectiveTarget === 'btnLeft' ? '#FF5500' : 'transparent'}
-                      strokeWidth="1.3"
-                    />
-                    <circle
-                      cx="146"
-                      cy="106"
-                      r="4.5"
-                      fill={effectiveTarget === 'btnLeft' ? '#FF5500' : '#111113'}
-                      stroke={effectiveTarget === 'btnLeft' ? '#FF5500' : 'rgba(255,255,255,0.65)'}
-                      strokeWidth="1.4"
-                    />
-                    <line
-                      x1="141"
-                      y1="106"
-                      x2="82"
-                      y2="106"
-                      stroke={effectiveTarget === 'btnLeft' ? '#FF5500' : 'rgba(255,255,255,0.22)'}
-                      strokeWidth="1"
-                    />
-                    <text
-                      x="12"
-                      y="110"
-                      fill={effectiveTarget === 'btnLeft' ? '#FF5500' : '#A1A1AA'}
-                      fontSize="11"
+                    {/* 01: 左クリック */}
+                    <g
+                      onClick={() => handleSelectTargetButton('btnLeft')}
+                      className="cursor-pointer group"
                     >
-                      {t.buttons.svgLabels.btnLeft}
-                    </text>
-                  </g>
+                      <rect x="0" y="92" width="166" height="32" fill="transparent" />
+                      <line
+                        x1="152"
+                        y1="108"
+                        x2="82"
+                        y2="108"
+                        stroke={effectiveTarget === 'btnLeft' ? '#FF5500' : 'rgba(255,255,255,0.28)'}
+                        strokeWidth="1"
+                      />
+                      <circle
+                        cx="154"
+                        cy="108"
+                        r="4.5"
+                        fill={effectiveTarget === 'btnLeft' ? '#FF5500' : '#111113'}
+                        stroke={effectiveTarget === 'btnLeft' ? '#FF5500' : 'rgba(255,255,255,0.75)'}
+                        strokeWidth="1.4"
+                      />
+                      <text
+                        x="6"
+                        y="112"
+                        fill={effectiveTarget === 'btnLeft' ? '#FF5500' : '#A1A1AA'}
+                        fontSize="11"
+                        fontWeight={effectiveTarget === 'btnLeft' ? '600' : '500'}
+                      >
+                        {t.buttons.svgLabels.btnLeft}
+                      </text>
+                    </g>
 
-                  {/* 02: 右クリック領域（新しい外枠パスに100%完全一致） */}
-                  <g
-                    onClick={() => handleSelectTargetButton('btnRight')}
-                    className="cursor-pointer"
-                  >
-                    <path
-                      d="M 191.5 40.3
-                         L 198.5 40.3
-                         C 200.3 40.3, 198.0 39.8, 200.5 40.0
-                         C 203.0 40.3, 209.8 41.0, 213.7 41.8
-                         C 217.6 42.6, 220.2 43.7, 224.1 44.9
-                         C 228.0 46.1, 232.6 47.5, 237.0 49.2
-                         C 241.4 51.0, 246.8 52.8, 250.6 55.4
-                         C 254.4 58.0, 257.4 61.0, 259.8 64.6
-                         C 262.2 68.2, 263.6 71.8, 264.7 76.9
-                         C 265.8 82.0, 266.1 88.1, 266.5 95.3
-                         C 266.9 102.5, 267.2 111.2, 267.2 119.9
-                         C 267.2 128.6, 266.6 138.3, 266.5 147.5
-                         L 266.5 156.5
-                         C 242 172, 216 178.8, 191 179
-                         L 191 130
-                         C 197.5 129.5, 202 126.5, 202 121
-                         L 202 75
-                         C 202 69.5, 197.5 66.5, 191.5 66
-                         Z"
-                      fill={effectiveTarget === 'btnRight' ? 'rgba(255,85,0,0.16)' : 'transparent'}
-                      stroke={effectiveTarget === 'btnRight' ? '#FF5500' : 'transparent'}
-                      strokeWidth="1.3"
-                    />
-                    <circle
-                      cx="234"
-                      cy="106"
-                      r="4.5"
-                      fill={effectiveTarget === 'btnRight' ? '#FF5500' : '#111113'}
-                      stroke={effectiveTarget === 'btnRight' ? '#FF5500' : 'rgba(255,255,255,0.65)'}
-                      strokeWidth="1.4"
-                    />
-                    <line
-                      x1="239"
-                      y1="106"
-                      x2="294"
-                      y2="106"
-                      stroke={effectiveTarget === 'btnRight' ? '#FF5500' : 'rgba(255,255,255,0.22)'}
-                      strokeWidth="1"
-                    />
-                    <text
-                      x="300"
-                      y="110"
-                      fill={effectiveTarget === 'btnRight' ? '#FF5500' : '#A1A1AA'}
-                      fontSize="11"
+                    {/* 02: 右クリック */}
+                    <g
+                      onClick={() => handleSelectTargetButton('btnRight')}
+                      className="cursor-pointer group"
                     >
-                      {t.buttons.svgLabels.btnRight}
-                    </text>
-                  </g>
+                      <rect x="214" y="92" width="166" height="32" fill="transparent" />
+                      <line
+                        x1="228"
+                        y1="108"
+                        x2="294"
+                        y2="108"
+                        stroke={effectiveTarget === 'btnRight' ? '#FF5500' : 'rgba(255,255,255,0.28)'}
+                        strokeWidth="1"
+                      />
+                      <circle
+                        cx="226"
+                        cy="108"
+                        r="4.5"
+                        fill={effectiveTarget === 'btnRight' ? '#FF5500' : '#111113'}
+                        stroke={effectiveTarget === 'btnRight' ? '#FF5500' : 'rgba(255,255,255,0.75)'}
+                        strokeWidth="1.4"
+                      />
+                      <text
+                        x="300"
+                        y="112"
+                        fill={effectiveTarget === 'btnRight' ? '#FF5500' : '#A1A1AA'}
+                        fontSize="11"
+                        fontWeight={effectiveTarget === 'btnRight' ? '600' : '500'}
+                      >
+                        {t.buttons.svgLabels.btnRight}
+                      </text>
+                    </g>
 
-                  {/* 03: スリムでコンパクトなスクロールホイール */}
-                  <g
-                    onClick={() => handleSelectTargetButton('btnMiddle')}
-                    className="cursor-pointer"
-                  >
-                    <rect
-                      x="180.5"
-                      y="69"
-                      width="19"
-                      height="57"
-                      rx="6.5"
-                      fill={effectiveTarget === 'btnMiddle' ? 'rgba(255,85,0,0.24)' : '#202026'}
-                      stroke={effectiveTarget === 'btnMiddle' ? '#FF5500' : 'rgba(255,255,255,0.72)'}
-                      strokeWidth="1.35"
-                    />
-                    {/* 実機ラバーホイールの緩やかなトレッドパターン */}
-                    <path d="M 183.5 79 Q 190 81, 196.5 79" fill="none" stroke="rgba(255,255,255,0.26)" strokeWidth="1" />
-                    <path d="M 183.5 88 Q 190 90, 196.5 88" fill="none" stroke="rgba(255,255,255,0.26)" strokeWidth="1" />
-                    <path d="M 183.5 97 Q 190 99, 196.5 97" fill="none" stroke="rgba(255,255,255,0.26)" strokeWidth="1" />
-                    <path d="M 183.5 106 Q 190 108, 196.5 106" fill="none" stroke="rgba(255,255,255,0.26)" strokeWidth="1" />
-                    <path d="M 183.5 115 Q 190 117, 196.5 115" fill="none" stroke="rgba(255,255,255,0.26)" strokeWidth="1" />
-                    <line
-                      x1="199.5"
-                      y1="82"
-                      x2="294"
-                      y2="60"
-                      stroke={effectiveTarget === 'btnMiddle' ? '#FF5500' : 'rgba(255,255,255,0.22)'}
-                      strokeWidth="1"
-                    />
-                    <text
-                      x="300"
-                      y="64"
-                      fill={effectiveTarget === 'btnMiddle' ? '#FF5500' : '#A1A1AA'}
-                      fontSize="11"
+                    {/* 03: ホイールクリック */}
+                    <g
+                      onClick={() => handleSelectTargetButton('btnMiddle')}
+                      className="cursor-pointer group"
                     >
-                      {t.buttons.svgLabels.btnMiddle}
-                    </text>
-                  </g>
+                      <rect x="176" y="48" width="204" height="34" fill="transparent" />
+                      <line
+                        x1="194"
+                        y1="72"
+                        x2="294"
+                        y2="72"
+                        stroke={effectiveTarget === 'btnMiddle' ? '#FF5500' : 'rgba(255,255,255,0.28)'}
+                        strokeWidth="1"
+                      />
+                      <circle
+                        cx="190"
+                        cy="72"
+                        r="4.5"
+                        fill={effectiveTarget === 'btnMiddle' ? '#FF5500' : '#111113'}
+                        stroke={effectiveTarget === 'btnMiddle' ? '#FF5500' : 'rgba(255,255,255,0.75)'}
+                        strokeWidth="1.4"
+                      />
+                      <text
+                        x="300"
+                        y="76"
+                        fill={effectiveTarget === 'btnMiddle' ? '#FF5500' : '#A1A1AA'}
+                        fontSize="11"
+                        fontWeight={effectiveTarget === 'btnMiddle' ? '600' : '500'}
+                      >
+                        {t.buttons.svgLabels.btnMiddle}
+                      </text>
+                    </g>
 
-                  {/* 04: 進むボタン（添付シルエットの左サイド Y=131.5〜174.5 の突起に完全一致） */}
-                  <g
-                    onClick={() => handleSelectTargetButton('btnForward')}
-                    className="cursor-pointer"
-                  >
-                    <path
-                      d="M 113.1 131.5
-                         L 110.2 132.8
-                         C 109.4 134.5, 109.4 148, 109.8 161
-                         C 110.0 168, 110.4 172, 111.3 173.4
-                         L 113.5 174.5
-                         Z"
-                      fill={effectiveTarget === 'btnForward' ? '#FF5500' : '#A1A1AA'}
-                      stroke={effectiveTarget === 'btnForward' ? '#FF5500' : 'rgba(255,255,255,0.6)'}
-                      strokeWidth="1"
-                      strokeLinejoin="round"
-                    />
-                    <line
-                      x1="109.5"
-                      y1="153"
-                      x2="82"
-                      y2="168"
-                      stroke={effectiveTarget === 'btnForward' ? '#FF5500' : 'rgba(255,255,255,0.22)'}
-                      strokeWidth="1"
-                    />
-                    <text
-                      x="12"
-                      y="172"
-                      fill={effectiveTarget === 'btnForward' ? '#FF5500' : '#A1A1AA'}
-                      fontSize="11"
+                    {/* 04: 進むボタン */}
+                    <g
+                      onClick={() => handleSelectTargetButton('btnForward')}
+                      className="cursor-pointer group"
                     >
-                      {t.buttons.svgLabels.btnForward}
-                    </text>
-                  </g>
+                      <rect x="0" y="146" width="140" height="32" fill="transparent" />
+                      <line
+                        x1="120"
+                        y1="162"
+                        x2="82"
+                        y2="162"
+                        stroke={effectiveTarget === 'btnForward' ? '#FF5500' : 'rgba(255,255,255,0.28)'}
+                        strokeWidth="1"
+                      />
+                      <circle
+                        cx="124"
+                        cy="162"
+                        r="4.5"
+                        fill={effectiveTarget === 'btnForward' ? '#FF5500' : '#111113'}
+                        stroke={effectiveTarget === 'btnForward' ? '#FF5500' : 'rgba(255,255,255,0.75)'}
+                        strokeWidth="1.4"
+                      />
+                      <text
+                        x="6"
+                        y="166"
+                        fill={effectiveTarget === 'btnForward' ? '#FF5500' : '#A1A1AA'}
+                        fontSize="11"
+                        fontWeight={effectiveTarget === 'btnForward' ? '600' : '500'}
+                      >
+                        {t.buttons.svgLabels.btnForward}
+                      </text>
+                    </g>
 
-                  {/* 05: 戻るボタン（添付シルエットの左サイド Y=179〜216.5 の突起に完全一致） */}
-                  <g
-                    onClick={() => handleSelectTargetButton('btnBack')}
-                    className="cursor-pointer"
-                  >
-                    <path
-                      d="M 113.5 179.0
-                         L 111.2 180.5
-                         C 110.7 183, 110.7 196, 111.0 207
-                         C 111.2 212, 111.5 214.5, 112.1 215.6
-                         L 113.1 216.8
-                         Z"
-                      fill={effectiveTarget === 'btnBack' ? '#FF5500' : '#A1A1AA'}
-                      stroke={effectiveTarget === 'btnBack' ? '#FF5500' : 'rgba(255,255,255,0.6)'}
-                      strokeWidth="1"
-                      strokeLinejoin="round"
-                    />
-                    <line
-                      x1="110.8"
-                      y1="198"
-                      x2="82"
-                      y2="212"
-                      stroke={effectiveTarget === 'btnBack' ? '#FF5500' : 'rgba(255,255,255,0.22)'}
-                      strokeWidth="1"
-                    />
-                    <text
-                      x="12"
-                      y="216"
-                      fill={effectiveTarget === 'btnBack' ? '#FF5500' : '#A1A1AA'}
-                      fontSize="11"
+                    {/* 05: 戻るボタン */}
+                    <g
+                      onClick={() => handleSelectTargetButton('btnBack')}
+                      className="cursor-pointer group"
                     >
-                      {t.buttons.svgLabels.btnBack}
-                    </text>
-                  </g>
-
-                  <text
-                    x="190"
-                    y="302"
-                    textAnchor="middle"
-                    fill="rgba(255,255,255,0.16)"
-                    fontSize={svgLabelFontSize}
-                    letterSpacing={svgLabelLetterSpacing}
-                    textLength={svgLabelMaxWidth}
-                    lengthAdjust={svgLabelMaxWidth ? 'spacingAndGlyphs' : undefined}
-                    fontFamily="'Plus Jakarta Sans', 'Noto Sans JP', sans-serif"
-                    fontWeight="600"
-                    data-testid="buttons-svg-device-label"
-                  >
-                    {svgDeviceLabel}
-                  </text>
-                </motion.svg>
+                      <rect x="0" y="192" width="140" height="32" fill="transparent" />
+                      <line
+                        x1="120"
+                        y1="208"
+                        x2="82"
+                        y2="208"
+                        stroke={effectiveTarget === 'btnBack' ? '#FF5500' : 'rgba(255,255,255,0.28)'}
+                        strokeWidth="1"
+                      />
+                      <circle
+                        cx="124"
+                        cy="208"
+                        r="4.5"
+                        fill={effectiveTarget === 'btnBack' ? '#FF5500' : '#111113'}
+                        stroke={effectiveTarget === 'btnBack' ? '#FF5500' : 'rgba(255,255,255,0.75)'}
+                        strokeWidth="1.4"
+                      />
+                      <text
+                        x="6"
+                        y="212"
+                        fill={effectiveTarget === 'btnBack' ? '#FF5500' : '#A1A1AA'}
+                        fontSize="11"
+                        fontWeight={effectiveTarget === 'btnBack' ? '600' : '500'}
+                      >
+                        {t.buttons.svgLabels.btnBack}
+                      </text>
+                    </g>
+                  </svg>
+                </motion.div>
               ) : (
-                <motion.svg
-                  key="mouse-bottom-svg"
+                <motion.div
+                  key="mouse-bottom-visual"
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  viewBox="0 0 380 390"
-                  className="w-full max-w-[370px] xl:max-w-[430px] h-auto select-none"
-                  role="img"
-                  aria-label={t.buttons.bottomSvgAria}
+                  className="relative w-full max-w-[380px] xl:max-w-[430px] aspect-[380/390] select-none flex items-center justify-center"
                 >
-                  {/* 底面ビュー：表面と完全一致する実機シルエット */}
-                  <path
-                    d="M 190.0 40.3
-                       C 192.8 40.3, 196.8 40.3, 198.5 40.3
-                       C 200.3 40.3, 198.0 39.8, 200.5 40.0
-                       C 203.0 40.3, 209.8 41.0, 213.7 41.8
-                       C 217.6 42.6, 220.2 43.7, 224.1 44.9
-                       C 228.0 46.1, 232.6 47.5, 237.0 49.2
-                       C 241.4 51.0, 246.8 52.8, 250.6 55.4
-                       C 254.4 58.0, 257.4 61.0, 259.8 64.6
-                       C 262.2 68.2, 263.6 71.8, 264.7 76.9
-                       C 265.8 82.0, 266.1 88.1, 266.5 95.3
-                       C 266.9 102.5, 267.2 111.2, 267.2 119.9
-                       C 267.2 128.6, 266.6 138.3, 266.5 147.5
-                       C 266.4 156.7, 266.5 166.0, 266.5 175.2
-                       C 266.5 184.4, 266.1 193.6, 266.5 202.8
-                       C 266.9 212.0, 268.4 221.3, 269.0 230.5
-                       C 269.6 239.7, 270.5 249.4, 270.2 258.1
-                       C 269.9 266.8, 268.8 275.5, 267.2 282.7
-                       C 265.6 289.9, 263.3 295.5, 260.4 301.1
-                       C 257.5 306.7, 253.9 311.9, 250.0 316.5
-                       C 246.1 321.1, 241.6 325.2, 237.0 328.8
-                       C 232.4 332.4, 227.1 335.6, 222.3 338.0
-                       C 217.5 340.4, 213.6 342.1, 208.2 343.5
-                       C 202.8 344.9, 196.1 346.2, 190.0 346.2
-                       C 183.9 346.2, 177.2 344.9, 171.8 343.5
-                       C 166.4 342.1, 162.5 340.4, 157.7 338.0
-                       C 152.9 335.6, 147.6 332.4, 143.0 328.8
-                       C 138.4 325.2, 133.9 321.1, 130.0 316.5
-                       C 126.1 311.9, 122.5 306.7, 119.6 301.1
-                       C 116.7 295.5, 114.4 289.9, 112.8 282.7
-                       C 111.2 275.5, 110.1 266.8, 109.8 258.1
-                       C 109.5 249.4, 110.4 239.7, 111.0 230.5
-                       C 111.6 221.3, 113.1 212.0, 113.5 202.8
-                       C 113.9 193.6, 113.5 184.4, 113.5 175.2
-                       C 113.5 166.0, 113.6 156.7, 113.5 147.5
-                       C 113.4 138.3, 112.8 128.6, 112.8 119.9
-                       C 112.8 111.2, 113.1 102.5, 113.5 95.3
-                       C 113.9 88.1, 114.2 82.0, 115.3 76.9
-                       C 116.4 71.8, 117.8 68.2, 120.2 64.6
-                       C 122.5 61.0, 125.6 58.0, 129.4 55.4
-                       C 133.2 52.8, 138.6 51.0, 143.0 49.2
-                       C 147.4 47.5, 152.0 46.1, 155.9 44.9
-                       C 159.8 43.7, 162.4 42.6, 166.3 41.8
-                       C 170.2 41.0, 177.0 40.3, 179.5 40.0
-                       C 182.0 39.8, 179.8 40.3, 181.5 40.3
-                       C 183.3 40.3, 188.6 40.3, 190.0 40.3
-                       Z"
-                    fill="#16161A"
-                    stroke="rgba(255,255,255,0.44)"
-                    strokeWidth="1.75"
-                  />
+                  {/* 裏面：同一実機透過画像を CSS mask-image で濃いグレー単色シルエット化 ＋ 左右反転 */}
+                  {showMousePhoto && resolvedMouseImage ? (
+                    <div
+                      aria-hidden="true"
+                      className="w-[50%] h-[78%] pointer-events-none select-none"
+                      style={{
+                        backgroundColor: '#2C2C33',
+                        transform: 'scaleX(-1)',
+                        WebkitMaskImage: `url("${resolvedMouseImage}")`,
+                        maskImage: `url("${resolvedMouseImage}")`,
+                        WebkitMaskRepeat: 'no-repeat',
+                        maskRepeat: 'no-repeat',
+                        WebkitMaskPosition: 'center',
+                        maskPosition: 'center',
+                        WebkitMaskSize: 'contain',
+                        maskSize: 'contain',
+                      }}
+                    />
+                  ) : (
+                    <img
+                      src="/brand/mouse-deck-symbol.svg"
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                      className="w-24 h-24 object-contain opacity-15 pointer-events-none select-none"
+                      style={{ transform: 'scaleX(-1)' }}
+                    />
+                  )}
 
-                  {/* 上部 PTFE ソール */}
-                  <path
-                    d="M 126 68 C 144 48, 236 48, 254 68 C 257 76, 251 85, 237 85 L 143 85 C 129 85, 123 76, 126 68 Z"
-                    fill="rgba(255,255,255,0.06)"
-                    stroke="rgba(255,255,255,0.22)"
-                    strokeWidth="1.1"
-                  />
-
-                  {/* 下部 PTFE ソール */}
-                  <path
-                    d="M 131 294 L 249 294 C 250 314, 228 335, 190 335 C 152 335, 130 314, 131 294 Z"
-                    fill="rgba(255,255,255,0.06)"
-                    stroke="rgba(255,255,255,0.22)"
-                    strokeWidth="1.1"
-                  />
-
-                  {/* 中央センサーリング (PAW3950) */}
-                  <rect
-                    x="171"
-                    y="168"
-                    width="38"
-                    height="50"
-                    rx="19"
-                    fill="#111113"
-                    stroke="rgba(255,255,255,0.28)"
-                    strokeWidth="1.2"
-                  />
-                  <rect
-                    x="182"
-                    y="181"
-                    width="16"
-                    height="24"
-                    rx="3"
-                    fill="none"
-                    stroke="rgba(255,255,255,0.24)"
-                    strokeWidth="1"
-                  />
-
-                  {/* 電源スイッチ */}
-                  <rect
-                    x="224"
-                    y="181"
-                    width="11"
-                    height="24"
-                    rx="3"
-                    fill="#111113"
-                    stroke="rgba(255,255,255,0.22)"
-                    strokeWidth="1"
-                  />
-
-                  {/* 底面 DPI ボタン */}
-                  <g
-                    onClick={() => handleSelectTargetButton('btnDPI')}
-                    className="cursor-pointer"
+                  {/* 底面 DPI ボタン コールアウト */}
+                  <svg
+                    viewBox="0 0 380 390"
+                    className="absolute inset-0 w-full h-full"
+                    role="img"
+                    aria-label={t.buttons.bottomSvgAria}
                   >
-                    <circle
-                      cx="190"
-                      cy="132"
-                      r="9.5"
-                      fill={effectiveTarget === 'btnDPI' ? 'rgba(255,85,0,0.24)' : '#202026'}
-                      stroke={effectiveTarget === 'btnDPI' ? '#FF5500' : 'rgba(255,255,255,0.7)'}
-                      strokeWidth="1.6"
-                    />
-                    <circle
-                      cx="190"
-                      cy="132"
-                      r="3.2"
-                      fill={effectiveTarget === 'btnDPI' ? '#FF5500' : '#A1A1AA'}
-                    />
-                    <line
-                      x1="200"
-                      y1="132"
-                      x2="285"
-                      y2="132"
-                      stroke="#FF5500"
-                      strokeWidth="1.1"
-                    />
-                    <text
-                      x="292"
-                      y="136"
-                      fill="#FF5500"
-                      fontSize="11"
+                    <g
+                      onClick={() => handleSelectTargetButton('btnDPI')}
+                      className="cursor-pointer"
                     >
-                      {t.buttons.svgLabels.btnDPI}
-                    </text>
-                  </g>
-                </motion.svg>
+                      <rect x="172" y="116" width="208" height="36" fill="transparent" />
+                      <line
+                        x1="199"
+                        y1="134"
+                        x2="286"
+                        y2="134"
+                        stroke="#FF5500"
+                        strokeWidth="1.1"
+                      />
+                      <circle
+                        cx="190"
+                        cy="134"
+                        r="6.5"
+                        fill={effectiveTarget === 'btnDPI' ? 'rgba(255,85,0,0.22)' : '#18181B'}
+                        stroke="#FF5500"
+                        strokeWidth="1.5"
+                      />
+                      <circle cx="190" cy="134" r="2.6" fill="#FF5500" />
+                      <text
+                        x="292"
+                        y="138"
+                        fill="#FF5500"
+                        fontSize="11"
+                        fontWeight="600"
+                      >
+                        {t.buttons.svgLabels.btnDPI}
+                      </text>
+                    </g>
+                  </svg>
+                </motion.div>
               )}
             </AnimatePresence>
           </div>

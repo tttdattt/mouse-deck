@@ -10,6 +10,7 @@ export interface WebCommunityPageProps {
   onOpenDevices?: () => void;
   onOpenFinder?: () => void;
   onOpenCompare?: () => void;
+  onOpenGuide?: () => void;
   onEnterDemo?: () => void;
   onOpenAbout?: () => void;
   onOpenContact?: () => void;
@@ -60,6 +61,7 @@ export const WebCommunityPage: React.FC<WebCommunityPageProps> = ({
   onOpenDevices,
   onOpenFinder,
   onOpenCompare,
+  onOpenGuide,
   onEnterDemo,
   onOpenAbout,
   onOpenContact,
@@ -157,6 +159,7 @@ export const WebCommunityPage: React.FC<WebCommunityPageProps> = ({
         onOpenDevices={onOpenDevices}
         onOpenFinder={onOpenFinder}
         onOpenCompare={onOpenCompare}
+        onOpenGuide={onOpenGuide}
         onEnterDemo={onEnterDemo}
         onOpenAbout={onOpenAbout}
         onSelectLang={onSelectLang}

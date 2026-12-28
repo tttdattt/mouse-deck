@@ -13,6 +13,7 @@ export interface WebLandingPageProps {
   onOpenDevices: () => void;
   onOpenFinder?: () => void;
   onOpenCompare?: () => void;
+  onOpenGuide?: () => void;
   onOpenAbout?: () => void;
   onOpenCommunity?: () => void;
   onOpenContact?: () => void;
@@ -226,6 +227,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   onOpenDevices,
   onOpenFinder,
   onOpenCompare,
+  onOpenGuide,
   onOpenAbout,
   onOpenCommunity,
   onOpenContact,
@@ -302,6 +304,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
   });
   const videoPosterSrc = `/screenshots/${lang}/collection.png`;
   const [previewMediaMode, setPreviewMediaMode] = useState<'images' | 'video'>('images');
+  const [previewSize, setPreviewSize] = useState<'compact' | 'large'>('compact');
   const [activeSlide, setActiveSlide] = useState<number>(0);
   const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(true);
   const [failedSlides, setFailedSlides] = useState<Record<string, boolean>>({});
@@ -1090,6 +1093,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
         onOpenDevices={onOpenDevices}
         onOpenFinder={onOpenFinder}
         onOpenCompare={onOpenCompare}
+        onOpenGuide={onOpenGuide}
         onEnterDemo={onEnterDemo}
         onOpenAbout={onOpenAbout}
         onSelectLang={onSelectLang}
@@ -1181,15 +1185,22 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
             </div>
           </motion.div>
 
-          {/* Language-Synced App Preview (Images / Video separated) */}
+          {/* Language-Synced App Preview (Images / Video separated, 2-stage Compact / Large size) */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, delay: 0.06, ease: EASE_OUT_EXPO }}
             className="mt-12"
           >
+            <div
+              data-testid="landing-preview-size-container"
+              data-preview-size={previewSize}
+              className={`w-full mx-auto transition-[max-width] duration-300 ease-out ${
+                previewSize === 'compact' ? 'max-w-[800px]' : 'max-w-[1920px]'
+              }`}
+            >
             {/* Clean Borderless Row Directly Above Preview Frame */}
-            <div className="mb-2.5 flex items-center justify-between gap-3 select-none">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-3 select-none">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="w-1.5 h-1.5 bg-[#FF5500] shrink-0" aria-hidden="true" />
                 <AnimatePresence mode="wait" initial={false}>
@@ -1241,6 +1252,42 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                     }`}
                   >
                     {lang === 'ja' ? '動画' : 'Video'}
+                  </button>
+                </div>
+
+                <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
+
+                {/* Quiet Borderless Compact / Large Size Toggle */}
+                <div
+                  role="group"
+                  aria-label={lang === 'ja' ? '表示サイズ切替' : 'Preview size'}
+                  className="inline-flex items-center gap-2.5 text-xs shrink-0"
+                >
+                  <button
+                    type="button"
+                    data-testid="landing-preview-size-compact"
+                    aria-pressed={previewSize === 'compact'}
+                    onClick={() => setPreviewSize('compact')}
+                    className={`pb-0.5 border-b transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none ${
+                      previewSize === 'compact'
+                        ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                        : 'border-transparent text-[#8E8E96] hover:text-[#D4D4D8] font-medium'
+                    }`}
+                  >
+                    {lang === 'ja' ? '小' : 'Compact'}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="landing-preview-size-large"
+                    aria-pressed={previewSize === 'large'}
+                    onClick={() => setPreviewSize('large')}
+                    className={`pb-0.5 border-b transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none ${
+                      previewSize === 'large'
+                        ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                        : 'border-transparent text-[#8E8E96] hover:text-[#D4D4D8] font-medium'
+                    }`}
+                  >
+                    {lang === 'ja' ? '大' : 'Large'}
                   </button>
                 </div>
 
@@ -1537,6 +1584,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                   </div>
                 </>
               )}
+            </div>
             </div>
           </motion.div>
         </section>

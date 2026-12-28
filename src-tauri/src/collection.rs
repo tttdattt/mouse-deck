@@ -863,6 +863,20 @@ pub fn record_device_eid(
     true
 }
 
+/// Returns true when hardware uniquely identifies the edition / colorway
+/// (e.g. a resolved `spec.editions` entry or a known WLMOUSE EID shell variant).
+pub fn is_edition_locked_by_hardware(
+    spec: &crate::mouse_specs::MouseSpec,
+    eid: Option<u16>,
+) -> bool {
+    let Some(id) = eid else {
+        return false;
+    };
+    let is_known_shell_variant =
+        (65281..=65284).contains(&id) && spec.device_kind.starts_with("wlmouse-");
+    spec.edition_label_for_eid(Some(id)).is_some() || is_known_shell_variant
+}
+
 /// Resolves edition-specific official WebP URL when a known EID image exists,
 /// falling back to the model's default official WebP URL.
 pub fn resolve_edition_image_url(
@@ -870,9 +884,7 @@ pub fn resolve_edition_image_url(
     eid: Option<u16>,
 ) -> String {
     if let Some(id) = eid {
-        let is_known_shell_variant = (65281..=65284).contains(&id)
-            && spec.device_kind.starts_with("wlmouse-");
-        if spec.edition_label_for_eid(Some(id)).is_some() || is_known_shell_variant {
+        if is_edition_locked_by_hardware(spec, Some(id)) {
             return format!("/mouse-images/{}-eid{}.webp", spec.device_kind, id);
         }
     }
@@ -1113,6 +1125,7 @@ pub fn build_snapshot(
             let edition_label = spec
                 .resolve_edition_label(entry.eid, entry.preset_label.as_deref())
                 .map(|s| s.to_string());
+            let edition_locked_by_hardware = is_edition_locked_by_hardware(&spec, entry.eid);
             let display_name = spec.format_full_display_name(edition_label.as_deref());
 
             CollectionDeviceView {
@@ -1121,6 +1134,7 @@ pub fn build_snapshot(
                 brand: spec.brand_name().to_string(),
                 eid: entry.eid,
                 edition_label,
+                edition_locked_by_hardware,
                 image_url,
                 preset_image_url: entry.preset_image_url.clone(),
                 custom_image_data_url: custom_data_url,
@@ -1402,6 +1416,11 @@ mod tests {
             resolve_edition_image_url(&atlantis, Some(1)),
             atlantis.effective_image_url()
         );
+        assert!(is_edition_locked_by_hardware(&maya_x, Some(255)));
+        assert!(is_edition_locked_by_hardware(&beast_max, Some(0xFF01)));
+        assert!(!is_edition_locked_by_hardware(&beast_max, None));
+        assert!(!is_edition_locked_by_hardware(&atlantis, Some(1)));
+        assert!(snap.devices.iter().all(|d| d.edition_locked_by_hardware));
     }
 
     #[test]

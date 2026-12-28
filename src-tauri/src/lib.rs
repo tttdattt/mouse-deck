@@ -40,7 +40,7 @@ use taskbar_widget::{TaskbarClickAction, TaskbarHoverEvent};
 use tray_ui::{refresh_tray_appearance, TrayMenuHandles};
 
 #[cfg(windows)]
-const APP_AUMID: &str = "com.lamzu.maya.hub";
+pub(crate) const APP_AUMID: &str = "com.lamzu.maya.hub";
 
 #[cfg(windows)]
 fn register_windows_toast_aumid(app_data_dir: &std::path::Path) {
@@ -2039,6 +2039,7 @@ pub fn run() {
             commands::rescan_collection_devices,
             commands::scan_unregistered_devices,
             commands::register_detected_device,
+            commands::uninstall_app,
             commands::is_dev_build,
             commands::dev_add_all_models_to_collection,
             commands::dev_reset_collection,

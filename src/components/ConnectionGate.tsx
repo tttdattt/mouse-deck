@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
-  Image as ImageIcon,
   Info,
   LayoutGrid,
   MoreVertical,
@@ -41,7 +40,6 @@ import { TopDownMouseSilhouette } from './MouseSilhouette';
 import { DeviceSpecsModal, HardwareSpecData } from './HardwareSpecsView';
 import { GalleryCard3D } from './GalleryCard3D';
 import { BrandLockup } from './BrandLockup';
-import { CollectionExportModal } from './CollectionExportModal';
 import { PresenceIndicator } from './PresenceIndicator';
 import { getBrandLogoPath, getBrandLogoScale } from '../utils/brandLogos';
 import { normalizeFlatPresetsMap } from '../utils/expandDevices';
@@ -57,6 +55,7 @@ export interface ConnectionGateProps {
   onOpenSupportedDevices?: () => void;
   onOpenFinder?: () => void;
   onOpenCompare?: () => void;
+  onOpenExport?: () => void;
   onNavigateLanding?: () => void;
   onUpdateSettings?: (patch: Partial<DeviceSettings>) => void;
   onSelectDevice: (deviceKind: string) => Promise<void>;
@@ -64,8 +63,8 @@ export interface ConnectionGateProps {
   onSetFavorite: (deviceKind: string | null) => Promise<void>;
   onAddDevice?: (deviceKind: string) => Promise<void>;
   onRemoveDevice: (deviceKind: string) => Promise<void>;
-  onPickImage: (deviceKind: string) => Promise<void>;
-  onClearImage: (deviceKind: string) => Promise<void>;
+  onPickImage?: (deviceKind: string) => Promise<void>;
+  onClearImage?: (deviceKind: string) => Promise<void>;
   onSetPresetImage?: (
     deviceKind: string,
     eid: number | null | undefined,
@@ -176,15 +175,17 @@ function splitDisplayName(displayName: string): { model: string; edition: string
 
 /**
  * Show Color / Variation preset picker only when the model has multiple presets
- * and the hardware did not auto-detect a locked edition via EID.
+ * and the hardware did not uniquely identify a locked edition.
  */
 function canChooseColorPreset(
   device: CollectionDeviceView,
   presetsMap: Record<string, ColorPresetItem[]>
 ): boolean {
+  if (device.editionLockedByHardware === true) return false;
+  if (device.eid != null) return false;
   const presets = presetsMap[device.deviceKind];
   if (!presets || presets.length < 2) return false;
-  return device.eid == null;
+  return true;
 }
 
 function resolveMatchedPresetForCollectionDevice(
@@ -287,12 +288,12 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   onOpenSupportedDevices,
   onOpenFinder,
   onOpenCompare,
+  onOpenExport,
   onNavigateLanding,
   onUpdateSettings,
   onSelectDevice,
   onSetFavorite,
   onRemoveDevice,
-  onPickImage,
   onClearImage,
   onSetPresetImage,
   onScanUnregisteredDevices,
@@ -326,7 +327,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   const [presetSearch, setPresetSearch] = useState<string>('');
   const [isApplyingPreset, setIsApplyingPreset] = useState<boolean>(false);
   const [specsModalTarget, setSpecsModalTarget] = useState<SpecsModalTarget | null>(null);
-  const [showExportModal, setShowExportModal] = useState<boolean>(false);
 
   // 2-Step Add Device Wizard Modal
   const [showAddModal, setShowAddModal] = useState(false);
@@ -640,7 +640,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   const handleResetDeviceImage = async (device: CollectionDeviceView) => {
     const hasCustom = Boolean(device.customImageDataUrl || device.hasCustomImage);
     const hasPreset = Boolean(device.presetImageUrl);
-    if (hasCustom) {
+    if (hasCustom && onClearImage) {
       await onClearImage(device.deviceKind);
     }
     if (hasPreset) {
@@ -881,100 +881,86 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   key="collection-tools-menu-dropdown"
                   role="menu"
                   data-testid="collection-tools-menu-dropdown"
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                  style={{ transformOrigin: 'top right' }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.14, ease: 'easeOut' }}
                   onMouseEnter={handleOpenToolsMenu}
                   onMouseLeave={handleScheduleCloseToolsMenu}
                   className="absolute right-0 top-full pt-2 z-40"
                 >
-                  <div className="min-w-[192px] bg-[#16161A] border border-white/[0.1] py-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.5)]">
-                    {onOpenFinder && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        data-testid="collection-menu-finder"
-                        onClick={() => {
-                          setToolsMenuOpen(false);
-                          onOpenFinder();
-                        }}
-                        className="group/item w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-[#F4F4F6] focus-visible:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"
-                      >
-                        <span className="relative inline-block pb-0.5">
-                          {lang === 'ja' ? 'マウスを探す' : 'Find a Mouse'}
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out"
-                          />
-                        </span>
-                      </button>
-                    )}
-
-                    {onOpenCompare && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        data-testid="collection-menu-compare"
-                        onClick={() => {
-                          setToolsMenuOpen(false);
-                          onOpenCompare();
-                        }}
-                        className="group/item w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-[#F4F4F6] focus-visible:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"
-                      >
-                        <span className="relative inline-block pb-0.5">
-                          {lang === 'ja' ? 'マウスを比較する' : 'Compare Mice'}
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out"
-                          />
-                        </span>
-                      </button>
-                    )}
-
-                    {onOpenSupportedDevices && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        data-testid="collection-menu-devices"
-                        onClick={() => {
-                          setToolsMenuOpen(false);
-                          onOpenSupportedDevices();
-                        }}
-                        className="group/item w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] hover:text-[#F4F4F6] focus-visible:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"
-                      >
-                        <span className="relative inline-block pb-0.5">
-                          {t.webLanding.navDevices}
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out"
-                          />
-                        </span>
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      role="menuitem"
-                      data-testid="collection-export-btn"
-                      disabled={allDevices.length === 0}
-                      onClick={() => {
-                        setToolsMenuOpen(false);
-                        setShowExportModal(true);
-                      }}
-                      className="group/item w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] enabled:hover:text-[#F4F4F6] enabled:focus-visible:text-[#F4F4F6] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"
-                    >
-                      <span className="relative inline-block pb-0.5">
-                        {t.collection.exportBtn}
-                        {allDevices.length > 0 && (
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out"
-                          />
-                        )}
-                      </span>
-                    </button>
+                  <div className="min-w-[192px] py-1 flex flex-col gap-0.5 bg-[#141417]/95 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
+                    {[
+                      onOpenFinder
+                        ? {
+                            id: 'finder',
+                            testId: 'collection-menu-finder',
+                            label: lang === 'ja' ? 'マウスを探す' : 'Find a Mouse',
+                            disabled: false,
+                            onClick: onOpenFinder,
+                          }
+                        : null,
+                      onOpenCompare
+                        ? {
+                            id: 'compare',
+                            testId: 'collection-menu-compare',
+                            label: lang === 'ja' ? 'マウスを比較する' : 'Compare Mice',
+                            disabled: false,
+                            onClick: onOpenCompare,
+                          }
+                        : null,
+                      onOpenSupportedDevices
+                        ? {
+                            id: 'devices',
+                            testId: 'collection-menu-devices',
+                            label: t.webLanding.navDevices,
+                            disabled: false,
+                            onClick: onOpenSupportedDevices,
+                          }
+                        : null,
+                      onOpenExport
+                        ? {
+                            id: 'export',
+                            testId: 'collection-export-btn',
+                            label: t.collection.exportBtn,
+                            disabled: allDevices.length === 0,
+                            onClick: onOpenExport,
+                          }
+                        : null,
+                    ]
+                      .filter((item): item is NonNullable<typeof item> => item !== null)
+                      .map((item, idx) => (
+                        <motion.button
+                          key={item.id}
+                          type="button"
+                          role="menuitem"
+                          data-testid={item.testId}
+                          disabled={item.disabled}
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{
+                            duration: 0.18,
+                            delay: idx * 0.03,
+                            ease: 'easeOut',
+                          }}
+                          onClick={() => {
+                            setToolsMenuOpen(false);
+                            item.onClick();
+                          }}
+                          className="group/item w-full px-4 py-2 text-left text-xs sm:text-[13px] font-medium text-[#D4D4D8] enabled:hover:text-[#F4F4F6] enabled:hover:bg-white/[0.04] enabled:focus-visible:text-[#F4F4F6] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"
+                        >
+                          <span className="relative inline-block pb-0.5">
+                            {item.label}
+                            {!item.disabled && (
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out"
+                              />
+                            )}
+                          </span>
+                        </motion.button>
+                      ))}
                   </div>
                 </motion.div>
               )}
@@ -1126,9 +1112,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               const isMenuOpen = openMenuKey === cardKey;
               const applyOfflineMute = !device.online && grayOffline;
               const showPresetOption = canChooseColorPreset(device, colorPresetsMap);
-              const hasResettableImage = Boolean(
-                device.customImageDataUrl || device.hasCustomImage || device.presetImageUrl
-              );
+              const showFavoriteOption = allDevices.length >= 2;
 
               return (
                 <GalleryCard3D key={cardKey} enabled={galleryMode}>
@@ -1234,110 +1218,115 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                 <motion.div
                                   role="menu"
                                   data-testid={`collection-menu-${device.deviceKind}`}
-                                  initial={{ opacity: 0, scale: 0.96, y: -4 }}
-                                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                                  exit={{ opacity: 0, scale: 0.96, y: -4 }}
-                                  transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                                  style={{ transformOrigin: 'top right' }}
-                                  className="absolute right-0 top-full mt-1 z-30 w-56 bg-[#141417] border border-white/[0.14] py-1 shadow-2xl"
+                                  initial={{ opacity: 0 }}
+                                  animate={{ opacity: 1 }}
+                                  exit={{ opacity: 0 }}
+                                  transition={{ duration: 0.14, ease: 'easeOut' }}
+                                  className="absolute right-0 top-full mt-1.5 z-30 w-52 py-1 flex flex-col gap-0.5 bg-[#141417]/95 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.68)]"
                                 >
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    data-testid={`collection-specs-menu-item-${device.deviceKind}`}
-                                    onClick={() => {
-                                      setOpenMenuKey(null);
-                                      setSpecsModalTarget(
-                                        buildSpecsTargetFromCollectionDevice(device, colorPresetsMap)
-                                      );
-                                    }}
-                                    className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
-                                  >
-                                    <Info className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />
-                                    <span>{t.collection.menuViewSpecs}</span>
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuKey(null);
-                                      void onSetFavorite(device.isFavorite ? null : device.deviceKind);
-                                    }}
-                                    className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
-                                  >
-                                    <Star
-                                      className={`w-3.5 h-3.5 shrink-0 ${
-                                        device.isFavorite ? 'text-[#FF5500] fill-[#FF5500]' : ''
-                                      }`}
-                                      strokeWidth={1.75}
-                                    />
-                                    <span>
-                                      {device.isFavorite
-                                        ? t.collection.menuUnsetFavorite
-                                        : t.collection.menuSetFavorite}
-                                    </span>
-                                  </button>
-
-                                  {showPresetOption && (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      data-testid={`collection-preset-menu-item-${device.deviceKind}`}
-                                      onClick={() => {
+                                  {[
+                                    {
+                                      id: 'specs',
+                                      testId: `collection-specs-menu-item-${device.deviceKind}`,
+                                      danger: false,
+                                      icon: <Info className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />,
+                                      label: t.collection.menuViewSpecs,
+                                      onClick: () => {
                                         setOpenMenuKey(null);
-                                        setPresetSearch('');
-                                        setPresetPickerDeviceKey(cardKey);
-                                      }}
-                                      className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] hover:text-[#FF5500] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
-                                    >
-                                      <Palette className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />
-                                      <span>{t.collection.menuChooseColorPreset}</span>
-                                    </button>
-                                  )}
-
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuKey(null);
-                                      void onPickImage(device.deviceKind);
-                                    }}
-                                    className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
-                                  >
-                                    <ImageIcon className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]" strokeWidth={1.75} />
-                                    <span>{t.collection.menuChangeImage}</span>
-                                  </button>
-
-                                  {hasResettableImage && (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      onClick={() => {
+                                        setSpecsModalTarget(
+                                          buildSpecsTargetFromCollectionDevice(device, colorPresetsMap)
+                                        );
+                                      },
+                                    },
+                                    ...(showFavoriteOption
+                                      ? [
+                                          {
+                                            id: 'favorite',
+                                            testId: undefined,
+                                            danger: false,
+                                            icon: (
+                                              <Star
+                                                className={`w-3.5 h-3.5 shrink-0 ${
+                                                  device.isFavorite
+                                                    ? 'text-[#FF5500] fill-[#FF5500]'
+                                                    : 'text-[#A1A1AA]'
+                                                }`}
+                                                strokeWidth={1.75}
+                                              />
+                                            ),
+                                            label: device.isFavorite
+                                              ? t.collection.menuUnsetFavorite
+                                              : t.collection.menuSetFavorite,
+                                            onClick: () => {
+                                              setOpenMenuKey(null);
+                                              void onSetFavorite(
+                                                device.isFavorite ? null : device.deviceKind
+                                              );
+                                            },
+                                          },
+                                        ]
+                                      : []),
+                                    ...(showPresetOption
+                                      ? [
+                                          {
+                                            id: 'preset',
+                                            testId: `collection-preset-menu-item-${device.deviceKind}`,
+                                            danger: false,
+                                            icon: (
+                                              <Palette
+                                                className="w-3.5 h-3.5 shrink-0 text-[#A1A1AA]"
+                                                strokeWidth={1.75}
+                                              />
+                                            ),
+                                            label: t.collection.menuChooseColorPreset,
+                                            onClick: () => {
+                                              setOpenMenuKey(null);
+                                              setPresetSearch('');
+                                              setPresetPickerDeviceKey(cardKey);
+                                            },
+                                          },
+                                        ]
+                                      : []),
+                                    {
+                                      id: 'remove',
+                                      testId: `collection-remove-menu-item-${device.deviceKind}`,
+                                      danger: true,
+                                      icon: <Trash2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />,
+                                      label: lang === 'ja' ? 'マウスを削除する' : 'Remove Mouse',
+                                      onClick: () => {
                                         setOpenMenuKey(null);
-                                        void handleResetDeviceImage(device);
-                                      }}
-                                      className="w-full px-3.5 py-2 text-left text-xs text-[#A1A1AA] hover:bg-white/[0.06] hover:text-[#F4F4F6] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
-                                    >
-                                      <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                                      <span>{t.collection.menuResetImage}</span>
-                                    </button>
-                                  )}
-
-                                  <div className="my-1 border-t border-white/[0.08]" />
-
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuKey(null);
-                                      setConfirmRemoveDevice(device);
-                                    }}
-                                    className="w-full px-3.5 py-2 text-left text-xs text-[#F87171] hover:bg-[#EF4444]/10 flex items-center gap-2.5 transition-colors duration-150 cursor-pointer"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                                    <span>{t.collection.menuRemove}</span>
-                                  </button>
+                                        setConfirmRemoveDevice(device);
+                                      },
+                                    },
+                                  ].map((menuItem, itemIdx) => (
+                                    <React.Fragment key={menuItem.id}>
+                                      {menuItem.danger && (
+                                        <div className="my-1 border-t border-white/[0.06]" />
+                                      )}
+                                      <motion.button
+                                        type="button"
+                                        role="menuitem"
+                                        data-testid={menuItem.testId}
+                                        initial={{ opacity: 0, y: -6 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: -4 }}
+                                        transition={{
+                                          duration: 0.16,
+                                          delay: itemIdx * 0.028,
+                                          ease: 'easeOut',
+                                        }}
+                                        onClick={menuItem.onClick}
+                                        className={`w-full px-3.5 py-2 text-left text-xs flex items-center gap-2.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
+                                          menuItem.danger
+                                            ? 'text-[#F87171] hover:bg-[#EF4444]/10'
+                                            : 'text-[#E4E4E7] hover:bg-white/[0.05] hover:text-[#F4F4F6]'
+                                        }`}
+                                      >
+                                        {menuItem.icon}
+                                        <span>{menuItem.label}</span>
+                                      </motion.button>
+                                    </React.Fragment>
+                                  ))}
                                 </motion.div>
                               )}
                             </AnimatePresence>
@@ -1837,7 +1826,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Remove from Collection Confirmation Modal */}
+      {/* Remove Mouse Confirmation Modal */}
       <AnimatePresence>
         {confirmRemoveDevice && (
           <motion.div
@@ -1854,31 +1843,29 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
           >
             <motion.div
               data-testid="collection-remove-modal"
-              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              initial={{ opacity: 0, scale: 0.97, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 6 }}
+              exit={{ opacity: 0, scale: 0.97, y: 6 }}
               transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[420px] bg-[#18181B] border border-white/[0.12] overflow-hidden"
+              className="w-full max-w-[410px] bg-[#18181B] shadow-[0_24px_60px_rgba(0,0,0,0.75)] overflow-hidden"
             >
-              <div className="h-[2px] w-full bg-[#EF4444]" aria-hidden="true" />
               <div className="p-6 space-y-5">
-                <div className="space-y-2">
-                  <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[#F87171]">
-                    {t.collection.removeDialog.kicker}
-                  </div>
+                <div className="space-y-2.5">
                   <h3
                     id="collection-remove-title"
-                    className="text-base font-semibold tracking-[-0.015em] text-[#F4F4F6]"
+                    className="text-base font-semibold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]"
                   >
-                    {t.collection.removeDialog.title}
+                    {lang === 'ja' ? 'マウスを削除しますか？' : 'Remove this mouse?'}
                   </h3>
-                  <p className="text-xs text-[#A1A1AA] leading-relaxed">
-                    {t.collection.removeDialog.body(confirmRemoveDevice.displayName)}
+                  <p className="text-xs text-[#A1A1AA] leading-relaxed break-keep [word-break:auto-phrase]">
+                    {lang === 'ja'
+                      ? `「${confirmRemoveDevice.displayName}」をコレクションから削除します。再び接続すると自動で再登録されます。`
+                      : `Remove "${confirmRemoveDevice.displayName}" from your collection. Reconnecting it will register it again automatically.`}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-end gap-4 pt-3 border-t border-white/[0.08]">
+                <div className="flex items-center justify-end gap-5 pt-4 border-t border-white/[0.06]">
                   <button
                     type="button"
                     onClick={() => setConfirmRemoveDevice(null)}
@@ -2569,13 +2556,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Collection Image Export Modal */}
-      <CollectionExportModal
-        open={showExportModal}
-        devices={allDevices}
-        onClose={() => setShowExportModal(false)}
-      />
 
       {/* Shared Hardware Specs Modal (stacks above wizard if opened from read-only catalog) */}
       <DeviceSpecsModal

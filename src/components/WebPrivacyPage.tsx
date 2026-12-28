@@ -8,6 +8,7 @@ export interface WebPrivacyPageProps {
   onOpenDevices?: () => void;
   onOpenFinder?: () => void;
   onOpenCompare?: () => void;
+  onOpenGuide?: () => void;
   onEnterDemo?: () => void;
   onOpenAbout?: () => void;
   onOpenCommunity?: () => void;
@@ -24,6 +25,7 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
   onOpenDevices,
   onOpenFinder,
   onOpenCompare,
+  onOpenGuide,
   onEnterDemo,
   onOpenAbout,
   onOpenCommunity,
@@ -70,6 +72,7 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
       onOpenDevices={onOpenDevices}
       onOpenFinder={onOpenFinder}
       onOpenCompare={onOpenCompare}
+      onOpenGuide={onOpenGuide}
       onEnterDemo={onEnterDemo}
       onOpenAbout={onOpenAbout}
       onOpenCommunity={onOpenCommunity}

@@ -564,6 +564,8 @@ pub struct CollectionDeviceView {
     pub eid: Option<u16>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub edition_label: Option<String>,
+    #[serde(default)]
+    pub edition_locked_by_hardware: bool,
     pub image_url: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub preset_image_url: Option<String>,

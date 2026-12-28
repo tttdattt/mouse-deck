@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { LayoutGrid } from 'lucide-react';
+import { ChevronDown, LayoutGrid } from 'lucide-react';
 import { MouseSpec, MouseTelemetry, ProfileId, SaveStatus, TabId } from '../types/mouse';
 import { isTauriRuntime, isWiredOnlySpec, resolveDeviceSpec } from '../services/mouseApi';
 import { formatRemainingHours } from '../utils/formatTime';
@@ -11,12 +11,16 @@ interface HeaderProps {
   deviceSpec?: MouseSpec;
   lowBatteryThreshold: number;
   activeTab: TabId;
-  activeProfileId: ProfileId;
+  activeProfileId?: ProfileId;
   saveStatus: SaveStatus;
   savePulseKey: number;
   onSelectTab: (tab: TabId) => void;
-  onSelectProfile: (profileId: ProfileId) => void;
+  onSelectProfile?: (profileId: ProfileId) => void;
   onReturnToCollection?: () => void;
+  onOpenFinder?: () => void;
+  onOpenCompare?: () => void;
+  onOpenDevices?: () => void;
+  onOpenExport?: () => void;
   onToggleDongleConnected?: () => void;
   onCycleSaveStatusPreview?: () => void;
   hasUpdateAvailable?: boolean;
@@ -31,8 +35,6 @@ interface HeaderProps {
 }
 
 const TAB_IDS: TabId[] = ['Home', 'Buttons', 'Macro', 'Battery', 'Settings'];
-
-const PROFILES: ProfileId[] = [1, 2, 3];
 
 const SAVE_STATUS_COLORS: Record<SaveStatus, { dotColor: string; ringColor: string }> = {
   saved: {
@@ -54,12 +56,14 @@ export const Header: React.FC<HeaderProps> = ({
   deviceSpec,
   lowBatteryThreshold,
   activeTab,
-  activeProfileId,
   saveStatus,
   savePulseKey,
   onSelectTab,
-  onSelectProfile,
   onReturnToCollection,
+  onOpenFinder,
+  onOpenCompare,
+  onOpenDevices,
+  onOpenExport,
   onToggleDongleConnected,
   onCycleSaveStatusPreview,
   hasUpdateAvailable = false,
@@ -71,15 +75,14 @@ export const Header: React.FC<HeaderProps> = ({
   onCorrectMouseModel,
 }) => {
   const { lang, t } = useI18n();
-  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [isToolsMenuOpen, setIsToolsMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const menuCloseTimerRef = useRef<number | null>(null);
 
   const isTauri = isTauriRuntime();
   const spec = resolveDeviceSpec(telemetry, deviceSpec);
   const wiredOnly = isWiredOnlySpec(spec);
   const visibleTabIds = wiredOnly ? TAB_IDS.filter((id) => id !== 'Battery') : TAB_IDS;
-  const profileCount = Math.min(3, Math.max(1, spec.profileCount ?? 3));
-  const availableProfiles = PROFILES.slice(0, profileCount);
 
   const statusMeta = {
     ...SAVE_STATUS_COLORS[saveStatus],
@@ -155,21 +158,42 @@ export const Header: React.FC<HeaderProps> = ({
   const canToggleDongle = !isTauri && typeof onToggleDongleConnected === 'function';
   const canCycleSaveStatus = !isTauri && typeof onCycleSaveStatusPreview === 'function';
 
-  useEffect(() => {
-    if (profileCount <= 1 && isProfileMenuOpen) {
-      setIsProfileMenuOpen(false);
+  const clearMenuCloseTimer = () => {
+    if (menuCloseTimerRef.current !== null) {
+      window.clearTimeout(menuCloseTimerRef.current);
+      menuCloseTimerRef.current = null;
     }
-  }, [profileCount, isProfileMenuOpen]);
+  };
+
+  const handleOpenToolsMenu = () => {
+    clearMenuCloseTimer();
+    setIsToolsMenuOpen(true);
+  };
+
+  const handleScheduleCloseToolsMenu = () => {
+    clearMenuCloseTimer();
+    menuCloseTimerRef.current = window.setTimeout(() => {
+      menuCloseTimerRef.current = null;
+      setIsToolsMenuOpen(false);
+    }, 120);
+  };
 
   useEffect(() => {
+    return () => {
+      clearMenuCloseTimer();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isToolsMenuOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setIsProfileMenuOpen(false);
+        setIsToolsMenuOpen(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setIsProfileMenuOpen(false);
+        setIsToolsMenuOpen(false);
       }
     };
     window.addEventListener('mousedown', handleClickOutside);
@@ -178,7 +202,42 @@ export const Header: React.FC<HeaderProps> = ({
       window.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [isToolsMenuOpen]);
+
+  const menuItems = [
+    onOpenFinder
+      ? {
+          id: 'finder',
+          label: lang === 'ja' ? 'マウスを探す' : 'Find a Mouse',
+          testId: 'header-menu-finder',
+          onClick: onOpenFinder,
+        }
+      : null,
+    onOpenCompare
+      ? {
+          id: 'compare',
+          label: lang === 'ja' ? 'マウスを比較する' : 'Compare Mice',
+          testId: 'header-menu-compare',
+          onClick: onOpenCompare,
+        }
+      : null,
+    onOpenDevices
+      ? {
+          id: 'devices',
+          label: t.webLanding.navDevices,
+          testId: 'header-menu-devices',
+          onClick: onOpenDevices,
+        }
+      : null,
+    onOpenExport
+      ? {
+          id: 'export',
+          label: t.collection.exportBtn,
+          testId: 'header-menu-export',
+          onClick: onOpenExport,
+        }
+      : null,
+  ].filter((item): item is NonNullable<typeof item> => item !== null);
 
   return (
     <header className="w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm sticky top-0 z-30">
@@ -519,80 +578,83 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           )}
 
-          {/* プロファイル切替プルダウン（単一プロファイル機種は静的ラベル表示） */}
-          {profileCount <= 1 ? (
-            <div className="w-[116px] flex items-center justify-end py-1.5 px-2 text-xs font-medium text-[#8E8E96] select-none cursor-default">
-              <span className="tabular-nums">{t.header.profile.label(activeProfileId)}</span>
-            </div>
-          ) : (
-            <div className="relative">
+          {/* 枠なし順送りメニュー（マウスを探す / マウスを比較する / 対応デバイス一覧 / 画像として書き出し） */}
+          {menuItems.length > 0 && (
+            <div
+              className="relative ml-1"
+              onMouseEnter={handleOpenToolsMenu}
+              onMouseLeave={handleScheduleCloseToolsMenu}
+            >
               <button
                 type="button"
-                aria-haspopup="listbox"
-                aria-expanded={isProfileMenuOpen}
-                aria-label={t.header.profile.menuAriaLabel}
-                onClick={() => setIsProfileMenuOpen((prev) => !prev)}
-                className="w-[116px] flex items-center justify-between gap-2 py-1.5 px-2 text-xs font-semibold text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer focus-visible:outline-none"
+                data-testid="header-tools-menu-trigger"
+                aria-haspopup="menu"
+                aria-expanded={isToolsMenuOpen}
+                onClick={() => {
+                  clearMenuCloseTimer();
+                  setIsToolsMenuOpen((prev) => !prev);
+                }}
+                className={`inline-flex items-center gap-1 py-1.5 px-1 text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500] ${
+                  isToolsMenuOpen
+                    ? 'text-[#F4F4F6]'
+                    : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
+                }`}
               >
-                <span className="tabular-nums">{t.header.profile.label(activeProfileId)}</span>
-                <motion.svg
-                  animate={{ rotate: isProfileMenuOpen ? 180 : 0 }}
-                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  width="10"
-                  height="10"
-                  viewBox="0 0 10 10"
-                  fill="none"
+                <span>{lang === 'ja' ? 'メニュー' : 'Menu'}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                    isToolsMenuOpen ? 'rotate-180 text-[#FF5500]' : 'text-[#71717A]'
+                  }`}
+                  strokeWidth={1.75}
                   aria-hidden="true"
-                  className="text-[#8E8E96] shrink-0"
-                >
-                  <path
-                    d="M2 3.5L5 6.5L8 3.5"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                    strokeLinecap="square"
-                  />
-                </motion.svg>
+                />
               </button>
 
               <AnimatePresence>
-                {isProfileMenuOpen && (
+                {isToolsMenuOpen && (
                   <motion.div
-                    role="listbox"
-                    aria-label={t.header.profile.listAriaLabel}
-                    initial={{ opacity: 0, scale: 0.96, y: -6, height: 0 }}
-                    animate={{ opacity: 1, scale: 1, y: 0, height: 'auto' }}
-                    exit={{ opacity: 0, scale: 0.96, y: -6, height: 0 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    style={{ transformOrigin: 'top right' }}
-                    className="absolute right-0 mt-2 w-40 overflow-hidden bg-[#161619] border border-white/15 shadow-2xl z-50 divide-y divide-white/[0.06]"
+                    key="header-tools-menu-dropdown"
+                    role="menu"
+                    data-testid="header-tools-menu-dropdown"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.14, ease: 'easeOut' }}
+                    onMouseEnter={handleOpenToolsMenu}
+                    onMouseLeave={handleScheduleCloseToolsMenu}
+                    className="absolute right-0 top-full pt-2 z-50"
                   >
-                    {availableProfiles.map((pid) => {
-                      const isSelected = activeProfileId === pid;
-                      return (
-                        <button
-                          key={pid}
+                    <div className="min-w-[184px] py-1 flex flex-col gap-0.5 bg-[#141417]/95 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
+                      {menuItems.map((item, idx) => (
+                        <motion.button
+                          key={item.id}
                           type="button"
-                          role="option"
-                          aria-selected={isSelected}
-                          onClick={() => {
-                            onSelectProfile(pid);
-                            setIsProfileMenuOpen(false);
+                          role="menuitem"
+                          data-testid={item.testId}
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{
+                            duration: 0.18,
+                            delay: idx * 0.03,
+                            ease: 'easeOut',
                           }}
-                          className={`w-full px-4 py-2.5 flex items-center justify-between text-left text-xs font-medium transition-colors cursor-pointer ${
-                            isSelected
-                              ? 'text-[#FF5500] bg-white/[0.03]'
-                              : 'text-[#8E8E96] hover:text-[#F4F4F6] hover:bg-white/[0.03]'
-                          }`}
+                          onClick={() => {
+                            setIsToolsMenuOpen(false);
+                            item.onClick();
+                          }}
+                          className="group/item w-full px-4 py-2 text-left text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] hover:bg-white/[0.04] focus-visible:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none"
                         >
-                          <span className="tabular-nums">{t.header.profile.label(pid)}</span>
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full transition-opacity ${
-                              isSelected ? 'bg-[#FF5500] opacity-100' : 'opacity-0'
-                            }`}
-                          />
-                        </button>
-                      );
-                    })}
+                          <span className="relative inline-block pb-0.5">
+                            {item.label}
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out"
+                            />
+                          </span>
+                        </motion.button>
+                      ))}
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>

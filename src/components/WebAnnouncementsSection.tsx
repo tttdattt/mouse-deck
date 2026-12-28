@@ -254,111 +254,75 @@ export const WebAnnouncementsSection: React.FC<WebAnnouncementsSectionProps> = (
             </div>
           </div>
 
-          {/* Right Column: Featured Preview Panel */}
+          {/* Right Column: Flat Editorial Detail Panel */}
           <div className="lg:col-span-5 flex flex-col min-w-0">
             <div
               data-testid="web-news-preview-panel"
-              className="relative flex flex-col flex-1 min-h-[280px] lg:min-h-[340px] max-h-[420px] bg-[#141418] border border-white/[0.14] rounded-none rounded-tr-2xl overflow-hidden"
+              className="flex flex-col flex-1 min-h-[240px] lg:min-h-[300px] max-h-[420px] pt-6 border-t border-white/[0.08] lg:pt-1 lg:border-t-0 lg:border-l lg:border-white/[0.08] lg:pl-10"
             >
-              {/* Subtle Top-Left Geometric Accent Hairline */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-0 w-16 h-[2px] bg-[#FF5500]"
-              />
-
               {activeItem ? (
-                <>
-                  <div className="flex-1 min-h-0 flex flex-col p-6">
-                    <AnimatePresence mode="wait" initial={false}>
-                      <motion.div
-                        key={activeItem.id}
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                        className="flex flex-col flex-1 min-h-0"
-                      >
-                        {/* Top Meta Row */}
-                        <div className="flex items-center justify-between gap-3 shrink-0">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <AnnouncementCategoryBadge
-                              category={activeItem.category}
-                              label={t.announcements.categories[activeItem.category]}
-                              isLatest={
-                                activeItem.category !== 'changelog' ||
-                                activeItem.id === latestChangelogId
-                              }
-                            />
-                            {activeItem.pinned && (
-                              <AnnouncementPinBadge title={t.announcements.pinnedLabel} />
-                            )}
-                          </div>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={activeItem.id}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                    className="flex flex-col flex-1 min-h-0"
+                  >
+                    {/* Top Meta Row */}
+                    <div className="flex items-center justify-between gap-3 shrink-0">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <AnnouncementCategoryBadge
+                          category={activeItem.category}
+                          label={t.announcements.categories[activeItem.category]}
+                          isLatest={
+                            activeItem.category !== 'changelog' ||
+                            activeItem.id === latestChangelogId
+                          }
+                        />
+                        {activeItem.pinned && (
+                          <AnnouncementPinBadge title={t.announcements.pinnedLabel} />
+                        )}
+                      </div>
 
-                          {activeDate && (
-                            <time className="tabular-nums text-xs font-medium text-[#A1A1AA] shrink-0 whitespace-nowrap">
-                              {activeDate}
-                            </time>
-                          )}
-                        </div>
-
-                        {/* Title */}
-                        <h3 className="mt-4 text-base sm:text-[17px] font-bold tracking-[-0.015em] text-[#F4F4F6] leading-snug shrink-0 [text-wrap:balance]">
-                          {activeTitle}
-                        </h3>
-
-                        {/* Scrollable Body */}
-                        <div className="mt-3.5 flex-1 min-h-0 overflow-y-auto subtle-scrollbar pr-1">
-                          <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed whitespace-pre-line">
-                            {activeBody}
-                          </p>
-                        </div>
-                      </motion.div>
-                    </AnimatePresence>
-                  </div>
-
-                  {/* Preview Footer: Slide Indicator Dots (Left) + External Link (Right) */}
-                  <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#111114]/60 flex items-center justify-between gap-4 shrink-0">
-                    <div
-                      className="flex items-center gap-1.5"
-                      role="tablist"
-                      aria-label={t.announcements.sectionTitle}
-                    >
-                      {filteredItems.map((dotItem, idx) => {
-                        const isCurrent = dotItem.id === activeItem.id;
-                        const dotTitle = lang === 'ja' ? dotItem.titleJa : dotItem.titleEn;
-                        return (
-                          <button
-                            key={dotItem.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={isCurrent}
-                            aria-label={`${idx + 1}: ${dotTitle}`}
-                            onClick={() => setActiveItemId(dotItem.id)}
-                            className={`h-1.5 rounded-full transition-[width,background-color] duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                              isCurrent
-                                ? 'w-5 bg-[#FF5500]'
-                                : 'w-1.5 bg-white/25 hover:bg-white/50'
-                            }`}
-                          />
-                        );
-                      })}
+                      {activeDate && (
+                        <time className="tabular-nums text-xs font-medium text-[#A1A1AA] shrink-0 whitespace-nowrap">
+                          {activeDate}
+                        </time>
+                      )}
                     </div>
 
+                    {/* Title */}
+                    <h3 className="mt-4 text-base sm:text-lg font-bold tracking-[-0.015em] text-[#F4F4F6] leading-snug shrink-0 [word-break:auto-phrase]">
+                      {activeTitle}
+                    </h3>
+
+                    {/* Scrollable Body */}
+                    <div className="mt-4 flex-1 min-h-0 overflow-y-auto subtle-scrollbar pr-1">
+                      <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-[1.85] whitespace-pre-line [word-break:auto-phrase]">
+                        {activeBody}
+                      </p>
+                    </div>
+
+                    {/* External Link (only when present) */}
                     {activeHasLink && (
-                      <a
-                        href={activeItem.linkUrl!}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#FF5500] hover:text-[#ff7029] hover:underline underline-offset-4 whitespace-nowrap transition-colors shrink-0"
-                      >
-                        <span>{t.announcements.openLink}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
-                      </a>
+                      <div className="pt-5 shrink-0">
+                        <a
+                          href={activeItem.linkUrl!}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#FF5500] hover:text-[#ff7029] hover:underline underline-offset-4 whitespace-nowrap transition-colors"
+                        >
+                          <span>{t.announcements.openLink}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
+                        </a>
+                      </div>
                     )}
-                  </div>
-                </>
+                  </motion.div>
+                </AnimatePresence>
               ) : (
-                <div className="flex-1 flex items-center justify-center p-6 text-xs text-[#8E8E96]">
+                <div className="flex-1 flex items-center justify-center py-8 text-xs text-[#8E8E96]">
                   {t.announcements.emptyCategory}
                 </div>
               )}

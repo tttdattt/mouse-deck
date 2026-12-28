@@ -53,11 +53,13 @@ import { WebLandingPage } from './components/WebLandingPage';
 import { WebDevicesPage } from './components/WebDevicesPage';
 import { MouseFinderPage } from './components/MouseFinderPage';
 import { WebComparePage } from './components/WebComparePage';
+import { WebGuidePage } from './components/WebGuidePage';
 import { WebAboutPage } from './components/WebAboutPage';
 import { WebCommunityPage } from './components/WebCommunityPage';
 import { WebTermsPage } from './components/WebTermsPage';
 import { WebPrivacyPage } from './components/WebPrivacyPage';
 import { WebContactPage } from './components/WebContactPage';
+import { CollectionExportPage } from './components/CollectionExportPage';
 import { DemoGuidedTour } from './components/DemoGuidedTour';
 import { Language, useI18n } from './i18n';
 import { buildAppDiagnostics } from './utils/diagnostics';
@@ -134,6 +136,7 @@ type WebRoute =
   | 'devices'
   | 'finder'
   | 'compare'
+  | 'guide'
   | 'about'
   | 'community'
   | 'contact'
@@ -165,6 +168,7 @@ function buildWebPath(language: Language, route: WebRoute, brandSlug?: string | 
     const normalizedSlug = brandSlug ? toBrandSlug(brandSlug) : '';
     return normalizedSlug ? `/${seg}/devices/${normalizedSlug}` : `/${seg}/devices`;
   }
+  if (route === 'guide') return `/${seg}/guide`;
   if (route === 'about') return `/${seg}/about`;
   if (route === 'community') return `/${seg}/community`;
   if (route === 'contact') return `/${seg}/contact`;
@@ -239,6 +243,9 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
         canonicalNeeded: changed || parts.length > 3,
       };
     }
+    if (second === 'guide') {
+      return { route: 'guide', lang: urlLang, canonicalNeeded: false };
+    }
     if (second === 'about') {
       return { route: 'about', lang: urlLang, canonicalNeeded: false };
     }
@@ -277,6 +284,10 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
     }
     const { slug } = parseBrandSlugSegment(parts[1]);
     return { route: 'devices', lang: null, brandSlug: slug, canonicalNeeded: true };
+  }
+
+  if (first === 'guide') {
+    return { route: 'guide', lang: null, canonicalNeeded: true };
   }
 
   if (first === 'about') {
@@ -404,9 +415,10 @@ export default function App(props: AppProps = {}) {
   const [showAppDevicesScreen, setShowAppDevicesScreen] = useState<boolean>(false);
   const [showAppFinderScreen, setShowAppFinderScreen] = useState<boolean>(false);
   const [showAppCompareScreen, setShowAppCompareScreen] = useState<boolean>(false);
+  const [showAppExportScreen, setShowAppExportScreen] = useState<boolean>(false);
   const [appCompareInitialIds, setAppCompareInitialIds] = useState<string[] | undefined>(undefined);
-  const [appFinderReturnTo, setAppFinderReturnTo] = useState<'collection' | 'devices'>('devices');
-  const [appCompareReturnTo, setAppCompareReturnTo] = useState<'collection' | 'devices' | 'finder'>('devices');
+  const [appFinderReturnTo, setAppFinderReturnTo] = useState<'collection' | 'devices' | 'hub'>('devices');
+  const [appCompareReturnTo, setAppCompareReturnTo] = useState<'collection' | 'devices' | 'finder' | 'hub'>('devices');
   const [webCompareInitialIds, setWebCompareInitialIds] = useState<string[] | undefined>(undefined);
   const [showAppContactScreen, setShowAppContactScreen] = useState<boolean>(false);
   const [pendingDonglePrompt, setPendingDonglePrompt] = useState<AmbiguousDonglePrompt | null>(null);
@@ -599,6 +611,17 @@ export default function App(props: AppProps = {}) {
     },
     [isTauri, lang]
   );
+
+  const navigateToWebGuide = useCallback(() => {
+    if (isTauri) return;
+    const targetPath = buildWebPath(lang, 'guide');
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setWebDevicesBrandSlug(null);
+    setWebRoute('guide');
+    window.scrollTo(0, 0);
+  }, [isTauri, lang]);
 
   const navigateToWebAbout = useCallback(() => {
     if (isTauri) return;
@@ -1959,12 +1982,24 @@ export default function App(props: AppProps = {}) {
   const isWebDevices = !isTauri && webRoute === 'devices';
   const isWebFinder = !isTauri && webRoute === 'finder';
   const isWebCompare = !isTauri && webRoute === 'compare';
+  const isWebGuide = !isTauri && webRoute === 'guide';
   const isWebAbout = !isTauri && webRoute === 'about';
   const isWebCommunity = !isTauri && webRoute === 'community';
   const isWebContact = !isTauri && webRoute === 'contact';
   const isWebTerms = !isTauri && webRoute === 'terms';
   const isWebPrivacy = !isTauri && webRoute === 'privacy';
   const isWebDemo = !isTauri && webRoute === 'demo';
+  const isAnyPublicWebPage =
+    isWebLanding ||
+    isWebDevices ||
+    isWebFinder ||
+    isWebCompare ||
+    isWebGuide ||
+    isWebAbout ||
+    isWebCommunity ||
+    isWebContact ||
+    isWebTerms ||
+    isWebPrivacy;
   const effectiveDemoMode = isWebDemo;
 
   const showInitialHydrationLoading =
@@ -1974,15 +2009,7 @@ export default function App(props: AppProps = {}) {
     (isWebDemo && !collectionLoaded);
 
   const showConnectionGate =
-    !isWebLanding &&
-    !isWebDevices &&
-    !isWebFinder &&
-    !isWebCompare &&
-    !isWebAbout &&
-    !isWebCommunity &&
-    !isWebContact &&
-    !isWebTerms &&
-    !isWebPrivacy &&
+    !isAnyPublicWebPage &&
     !showInitialHydrationLoading &&
     Boolean(collectionSnapshot?.inCollectionView);
 
@@ -2003,42 +2030,20 @@ export default function App(props: AppProps = {}) {
   );
 
   useEffect(() => {
-    if (
-      !showConnectionGate &&
-      (showAppDevicesScreen || showAppFinderScreen || showAppCompareScreen)
-    ) {
-      setShowAppDevicesScreen(false);
-      setShowAppFinderScreen(false);
-      setShowAppCompareScreen(false);
-    }
-  }, [showConnectionGate, showAppDevicesScreen, showAppFinderScreen, showAppCompareScreen]);
-
-  useEffect(() => {
-    if (
-      (isWebLanding ||
-        isWebDevices ||
-        isWebFinder ||
-        isWebCompare ||
-        isWebAbout ||
-        isWebCommunity ||
-        isWebContact ||
-        isWebTerms ||
-        isWebPrivacy) &&
-      showAppContactScreen
-    ) {
-      setShowAppContactScreen(false);
+    if (isAnyPublicWebPage) {
+      if (showAppContactScreen) setShowAppContactScreen(false);
+      if (showAppDevicesScreen) setShowAppDevicesScreen(false);
+      if (showAppFinderScreen) setShowAppFinderScreen(false);
+      if (showAppCompareScreen) setShowAppCompareScreen(false);
+      if (showAppExportScreen) setShowAppExportScreen(false);
     }
   }, [
-    isWebLanding,
-    isWebDevices,
-    isWebFinder,
-    isWebCompare,
-    isWebAbout,
-    isWebCommunity,
-    isWebContact,
-    isWebTerms,
-    isWebPrivacy,
+    isAnyPublicWebPage,
     showAppContactScreen,
+    showAppDevicesScreen,
+    showAppFinderScreen,
+    showAppCompareScreen,
+    showAppExportScreen,
   ]);
 
   // Auto-open candidate picker when telemetry reports an unresolved shared dongle
@@ -2271,6 +2276,17 @@ export default function App(props: AppProps = {}) {
         }
       : hubState.telemetry;
 
+  const activeMouseImageUrl = useMemo(() => {
+    const match = collectionSnapshot?.devices.find((d) => d.deviceKind === activeDeviceKind);
+    return (
+      match?.customImageDataUrl ||
+      match?.presetImageUrl ||
+      match?.imageUrl ||
+      deviceSpec?.imageUrl ||
+      null
+    );
+  }, [collectionSnapshot, activeDeviceKind, deviceSpec?.imageUrl]);
+
   return (
     <div className="min-h-screen bg-[#111113] text-[#F4F4F6] flex flex-col">
       <AnimatePresence mode="wait" initial={false}>
@@ -2288,6 +2304,7 @@ export default function App(props: AppProps = {}) {
               onOpenDevices={navigateToWebDevices}
               onOpenFinder={navigateToWebFinder}
               onOpenCompare={() => navigateToWebCompare()}
+              onOpenGuide={navigateToWebGuide}
               onOpenAbout={navigateToWebAbout}
               onOpenCommunity={navigateToWebCommunity}
               onOpenContact={navigateToWebContact}
@@ -2314,6 +2331,7 @@ export default function App(props: AppProps = {}) {
               onBackToHome={navigateToWebLanding}
               onOpenFinder={navigateToWebFinder}
               onOpenCompare={navigateToWebCompare}
+              onOpenGuide={navigateToWebGuide}
               onEnterDemo={navigateToWebDemo}
               onOpenAbout={navigateToWebAbout}
               onOpenCommunity={navigateToWebCommunity}
@@ -2340,6 +2358,7 @@ export default function App(props: AppProps = {}) {
               onBackToHome={navigateToWebLanding}
               onOpenDevices={navigateToWebDevices}
               onOpenCompare={navigateToWebCompare}
+              onOpenGuide={navigateToWebGuide}
               onEnterDemo={navigateToWebDemo}
               onOpenAbout={navigateToWebAbout}
               onOpenCommunity={navigateToWebCommunity}
@@ -2366,6 +2385,32 @@ export default function App(props: AppProps = {}) {
               onBackToHome={navigateToWebLanding}
               onOpenDevices={navigateToWebDevices}
               onOpenFinder={navigateToWebFinder}
+              onOpenGuide={navigateToWebGuide}
+              onEnterDemo={navigateToWebDemo}
+              onOpenAbout={navigateToWebAbout}
+              onOpenCommunity={navigateToWebCommunity}
+              onOpenContact={navigateToWebContact}
+              onOpenTerms={navigateToWebTerms}
+              onOpenPrivacy={navigateToWebPrivacy}
+              onSelectLang={handleSelectWebLang}
+              onlineCount={onlineCount}
+              offlineCount={offlineCount}
+            />
+          </motion.div>
+        ) : isWebGuide ? (
+          <motion.div
+            key="web-guide-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebGuidePage
+              onBackToHome={navigateToWebLanding}
+              onOpenDevices={navigateToWebDevices}
+              onOpenFinder={navigateToWebFinder}
+              onOpenCompare={() => navigateToWebCompare()}
               onEnterDemo={navigateToWebDemo}
               onOpenAbout={navigateToWebAbout}
               onOpenCommunity={navigateToWebCommunity}
@@ -2391,6 +2436,7 @@ export default function App(props: AppProps = {}) {
               onOpenDevices={navigateToWebDevices}
               onOpenFinder={navigateToWebFinder}
               onOpenCompare={() => navigateToWebCompare()}
+              onOpenGuide={navigateToWebGuide}
               onEnterDemo={navigateToWebDemo}
               onOpenCommunity={navigateToWebCommunity}
               onOpenContact={navigateToWebContact}
@@ -2415,6 +2461,7 @@ export default function App(props: AppProps = {}) {
               onOpenDevices={navigateToWebDevices}
               onOpenFinder={navigateToWebFinder}
               onOpenCompare={() => navigateToWebCompare()}
+              onOpenGuide={navigateToWebGuide}
               onEnterDemo={navigateToWebDemo}
               onOpenAbout={navigateToWebAbout}
               onOpenContact={navigateToWebContact}
@@ -2440,6 +2487,7 @@ export default function App(props: AppProps = {}) {
               onOpenDevices={navigateToWebDevices}
               onOpenFinder={navigateToWebFinder}
               onOpenCompare={() => navigateToWebCompare()}
+              onOpenGuide={navigateToWebGuide}
               onEnterDemo={navigateToWebDemo}
               onOpenAbout={navigateToWebAbout}
               onOpenCommunity={navigateToWebCommunity}
@@ -2465,6 +2513,7 @@ export default function App(props: AppProps = {}) {
               onOpenDevices={navigateToWebDevices}
               onOpenFinder={navigateToWebFinder}
               onOpenCompare={() => navigateToWebCompare()}
+              onOpenGuide={navigateToWebGuide}
               onEnterDemo={navigateToWebDemo}
               onOpenAbout={navigateToWebAbout}
               onOpenCommunity={navigateToWebCommunity}
@@ -2490,6 +2539,7 @@ export default function App(props: AppProps = {}) {
               onOpenDevices={navigateToWebDevices}
               onOpenFinder={navigateToWebFinder}
               onOpenCompare={() => navigateToWebCompare()}
+              onOpenGuide={navigateToWebGuide}
               onEnterDemo={navigateToWebDemo}
               onOpenAbout={navigateToWebAbout}
               onOpenCommunity={navigateToWebCommunity}
@@ -2532,7 +2582,21 @@ export default function App(props: AppProps = {}) {
               onBack={() => setShowAppContactScreen(false)}
             />
           </motion.div>
-        ) : showConnectionGate && collectionSnapshot && showAppCompareScreen ? (
+        ) : showAppExportScreen ? (
+          <motion.div
+            key="app-export-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <CollectionExportPage
+              devices={collectionSnapshot?.devices ?? []}
+              onBack={() => setShowAppExportScreen(false)}
+            />
+          </motion.div>
+        ) : showAppCompareScreen ? (
           <motion.div
             key="app-compare-screen"
             initial={{ opacity: 0 }}
@@ -2544,7 +2608,7 @@ export default function App(props: AppProps = {}) {
             <WebComparePage
               mode="app"
               initialModelIds={appCompareInitialIds}
-              appCatalogItems={collectionSnapshot.catalog ?? []}
+              appCatalogItems={collectionSnapshot?.catalog ?? []}
               onBack={() => {
                 setShowAppCompareScreen(false);
                 if (appCompareReturnTo === 'finder') {
@@ -2555,7 +2619,7 @@ export default function App(props: AppProps = {}) {
               }}
             />
           </motion.div>
-        ) : showConnectionGate && collectionSnapshot && showAppFinderScreen ? (
+        ) : showAppFinderScreen ? (
           <motion.div
             key="app-finder-screen"
             initial={{ opacity: 0 }}
@@ -2566,7 +2630,7 @@ export default function App(props: AppProps = {}) {
           >
             <MouseFinderPage
               mode="app"
-              appCatalogItems={collectionSnapshot.catalog ?? []}
+              appCatalogItems={collectionSnapshot?.catalog ?? []}
               onBack={() => {
                 setShowAppFinderScreen(false);
                 if (appFinderReturnTo === 'devices') {
@@ -2580,7 +2644,7 @@ export default function App(props: AppProps = {}) {
               }}
             />
           </motion.div>
-        ) : showConnectionGate && collectionSnapshot && showAppDevicesScreen ? (
+        ) : showAppDevicesScreen ? (
           <motion.div
             key="app-devices-screen"
             initial={{ opacity: 0 }}
@@ -2591,7 +2655,7 @@ export default function App(props: AppProps = {}) {
           >
             <WebDevicesPage
               mode="app"
-              appCatalogItems={collectionSnapshot.catalog ?? []}
+              appCatalogItems={collectionSnapshot?.catalog ?? []}
               onBack={() => setShowAppDevicesScreen(false)}
               onOpenFinder={() => {
                 setAppFinderReturnTo('devices');
@@ -2629,6 +2693,7 @@ export default function App(props: AppProps = {}) {
                 setAppCompareInitialIds(undefined);
                 setShowAppCompareScreen(true);
               }}
+              onOpenExport={() => setShowAppExportScreen(true)}
               onNavigateLanding={isWebDemo ? navigateToWebLanding : undefined}
               onUpdateSettings={handleUpdateSettings}
               onSelectDevice={handleSelectCollectionDevice}
@@ -2717,6 +2782,17 @@ export default function App(props: AppProps = {}) {
               onReturnToCollection={
                 collectionSnapshot ? handleRequestReturnToCollection : undefined
               }
+              onOpenFinder={() => {
+                setAppFinderReturnTo('hub');
+                setShowAppFinderScreen(true);
+              }}
+              onOpenCompare={() => {
+                setAppCompareReturnTo('hub');
+                setAppCompareInitialIds(undefined);
+                setShowAppCompareScreen(true);
+              }}
+              onOpenDevices={() => setShowAppDevicesScreen(true)}
+              onOpenExport={() => setShowAppExportScreen(true)}
               unreadAnnouncementCount={unreadAnnouncementCount}
               onOpenAnnouncements={() => setShowAnnouncementsModal(true)}
               onCorrectMouseModel={showWrongMouseLink ? handleOpenWrongMouseModal : undefined}
@@ -2737,6 +2813,8 @@ export default function App(props: AppProps = {}) {
                       deviceSpec={deviceSpec}
                       settings={hubState.settings}
                       profile={activeProfile}
+                      activeProfileId={hubState.activeProfileId}
+                      onSelectProfile={handleSelectProfile}
                       onUpdateProfile={handleUpdateProfile}
                       onNavigateBattery={() => setActiveTab('Battery')}
                     />
@@ -2757,6 +2835,7 @@ export default function App(props: AppProps = {}) {
                       macros={hubState.macros}
                       telemetry={viewTelemetry}
                       deviceSpec={deviceSpec}
+                      mouseImageUrl={activeMouseImageUrl}
                       onUpdateProfile={handleUpdateProfile}
                     />
                   )}
@@ -2806,6 +2885,7 @@ export default function App(props: AppProps = {}) {
         !showAppDevicesScreen &&
         !showAppFinderScreen &&
         !showAppCompareScreen &&
+        !showAppExportScreen &&
         !showAppContactScreen && (
           <DemoGuidedTour
             onSelectTab={handleDemoTourSelectTab}
@@ -2816,7 +2896,7 @@ export default function App(props: AppProps = {}) {
       <LanguageWelcomeModal
         open={
           showLanguageWelcomeModal &&
-          !isWebLanding &&
+          !isAnyPublicWebPage &&
           !showInitialHydrationLoading
         }
         onSelectLanguage={handleSelectInitialLanguage}
@@ -2827,9 +2907,10 @@ export default function App(props: AppProps = {}) {
         open={
           showWelcomeModal &&
           !showLanguageWelcomeModal &&
-          !isWebLanding &&
+          !isAnyPublicWebPage &&
           !showInitialHydrationLoading &&
           !showConnectionGate &&
+          !showAppExportScreen &&
           !showAppContactScreen
         }
         deviceKind={activeDeviceKind}
@@ -2877,15 +2958,7 @@ export default function App(props: AppProps = {}) {
       <DongleCandidateModal
         open={
           dongleModal.open &&
-          !isWebLanding &&
-          !isWebDevices &&
-          !isWebFinder &&
-          !isWebCompare &&
-          !isWebAbout &&
-          !isWebCommunity &&
-          !isWebContact &&
-          !isWebTerms &&
-          !isWebPrivacy &&
+          !isAnyPublicWebPage &&
           !showLanguageWelcomeModal
         }
         mode={dongleModal.mode}

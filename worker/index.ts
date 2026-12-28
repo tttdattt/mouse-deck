@@ -28,6 +28,9 @@ interface Env {
   WEB3FORMS_ACCESS_KEY?: string;
   CONTACT_GAS_URL?: string;
   CONTACT_GAS_SECRET?: string;
+  DISCORD_BOT_TOKEN?: string;
+  DISCORD_CONTACT_CHANNEL_ID?: string;
+  DISCORD_CONTACT_WEBHOOK_URL?: string;
   ASSETS: {
     fetch(request: Request): Promise<Response>;
   };
@@ -708,14 +711,27 @@ async function rewriteHtmlOgp(
 
   const finderMatch = /^\/(?:(?:jp|en)\/)?(?:devices\/)?finder\/?$/i.test(pathname);
   const compareMatch = !finderMatch && /^\/(?:(?:jp|en)\/)?compare\/?$/i.test(pathname);
+  const guideMatch =
+    !finderMatch && !compareMatch && /^\/(?:(?:jp|en)\/)?guide\/?$/i.test(pathname);
   const brandMatch =
-    !finderMatch && !compareMatch
+    !finderMatch && !compareMatch && !guideMatch
       ? pathname.match(/^\/(?:(?:jp|en)\/)?devices\/([a-z0-9-]+)\/?$/i)
       : null;
   const devicesRootMatch =
-    !finderMatch && !compareMatch && !brandMatch && /^\/(?:(?:jp|en)\/)?devices\/?$/i.test(pathname);
+    !finderMatch &&
+    !compareMatch &&
+    !guideMatch &&
+    !brandMatch &&
+    /^\/(?:(?:jp|en)\/)?devices\/?$/i.test(pathname);
 
-  if (finderMatch) {
+  if (guideMatch) {
+    title = isJa
+      ? '使い方ガイド — MOUSE DECK'
+      : 'User Guide — MOUSE DECK';
+    description = isJa
+      ? 'ダウンロードから初回起動、設定・バッテリー管理・コレクション出力まで、MOUSE DECK の使い方をわかりやすく解説します。'
+      : 'Learn how to get started with MOUSE DECK — from download and first launch to tuning, battery learning, and collection export.';
+  } else if (finderMatch) {
     ogImage = `${origin}/og/finder.png`;
     const snapshot = await fetchSupportedDevicesSnapshot(env, ctx);
     const total = snapshot?.summary.total ?? 0;
@@ -811,6 +827,7 @@ const VALID_ANNOUNCEMENT_CATEGORIES = new Set([
 
 interface AnnouncementRow {
   id: string;
+  seq_no: number | null;
   category: string;
   title_ja: string;
   title_en: string;
@@ -825,31 +842,66 @@ interface AnnouncementRow {
 let announcementsTableEnsured = false;
 
 async function ensureAnnouncementsTable(db: D1DatabaseBinding): Promise<void> {
-  if (announcementsTableEnsured) return;
-  await db
-    .prepare(
-      `CREATE TABLE IF NOT EXISTS announcements (
-        id TEXT PRIMARY KEY,
-        category TEXT NOT NULL CHECK (category IN ('upcoming_update', 'upcoming_device', 'changelog')),
-        title_ja TEXT NOT NULL,
-        title_en TEXT NOT NULL,
-        body_ja TEXT NOT NULL,
-        body_en TEXT NOT NULL,
-        link_url TEXT,
-        pinned INTEGER NOT NULL DEFAULT 0,
-        published INTEGER NOT NULL DEFAULT 1,
-        published_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-      )`
-    )
-    .run();
-  await db
-    .prepare(
-      `CREATE INDEX IF NOT EXISTS idx_announcements_pub
-       ON announcements (published, pinned DESC, published_at DESC)`
-    )
-    .run();
-  announcementsTableEnsured = true;
+  if (!announcementsTableEnsured) {
+    await db
+      .prepare(
+        `CREATE TABLE IF NOT EXISTS announcements (
+          id TEXT PRIMARY KEY,
+          seq_no INTEGER,
+          category TEXT NOT NULL CHECK (category IN ('upcoming_update', 'upcoming_device', 'changelog')),
+          title_ja TEXT NOT NULL,
+          title_en TEXT NOT NULL,
+          body_ja TEXT NOT NULL,
+          body_en TEXT NOT NULL,
+          link_url TEXT,
+          pinned INTEGER NOT NULL DEFAULT 0,
+          published INTEGER NOT NULL DEFAULT 1,
+          published_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        )`
+      )
+      .run();
+    try {
+      await db.prepare('ALTER TABLE announcements ADD COLUMN seq_no INTEGER').run();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!/duplicate column/i.test(msg)) {
+        throw err;
+      }
+    }
+    await db
+      .prepare(
+        `CREATE INDEX IF NOT EXISTS idx_announcements_pub
+         ON announcements (published, pinned DESC, published_at DESC)`
+      )
+      .run();
+    announcementsTableEnsured = true;
+  }
+
+  // Safely backfill any NULL seq_no rows sequentially ordered by published_at ASC, id ASC
+  const nullCheck = await db
+    .prepare('SELECT COUNT(*) AS cnt FROM announcements WHERE seq_no IS NULL')
+    .first<{ cnt?: number }>();
+  if (Number(nullCheck?.cnt ?? 0) > 0) {
+    const allRows = await db
+      .prepare('SELECT id, seq_no FROM announcements ORDER BY published_at ASC, id ASC')
+      .all<{ id: string; seq_no: number | null }>();
+    let nextSeq = 0;
+    for (const r of allRows.results ?? []) {
+      if (typeof r.seq_no === 'number' && Number.isFinite(r.seq_no) && r.seq_no > nextSeq) {
+        nextSeq = Math.trunc(r.seq_no);
+      }
+    }
+    for (const r of allRows.results ?? []) {
+      if (r.seq_no === null || r.seq_no === undefined) {
+        nextSeq += 1;
+        await db
+          .prepare('UPDATE announcements SET seq_no = ? WHERE id = ? AND seq_no IS NULL')
+          .bind(nextSeq, r.id)
+          .run();
+      }
+    }
+  }
 }
 
 async function handleAnnouncementsRequest(
@@ -891,37 +943,45 @@ async function handleAnnouncementsRequest(
     const result =
       rawCat && VALID_ANNOUNCEMENT_CATEGORIES.has(rawCat)
         ? await env.DB.prepare(
-            `SELECT id, category, title_ja, title_en, body_ja, body_en, link_url, pinned, published_at, updated_at
+            `SELECT id, seq_no, category, title_ja, title_en, body_ja, body_en, link_url, pinned, published_at, updated_at
              FROM announcements
              WHERE published = 1 AND category = ?
-             ORDER BY pinned DESC, published_at DESC, updated_at DESC, id DESC
+             ORDER BY pinned DESC, published_at DESC, COALESCE(seq_no, 0) DESC, updated_at DESC, id DESC
              LIMIT ?`
           )
             .bind(rawCat, limit)
             .all<AnnouncementRow>()
         : await env.DB.prepare(
-            `SELECT id, category, title_ja, title_en, body_ja, body_en, link_url, pinned, published_at, updated_at
+            `SELECT id, seq_no, category, title_ja, title_en, body_ja, body_en, link_url, pinned, published_at, updated_at
              FROM announcements
              WHERE published = 1
-             ORDER BY pinned DESC, published_at DESC, updated_at DESC, id DESC
+             ORDER BY pinned DESC, published_at DESC, COALESCE(seq_no, 0) DESC, updated_at DESC, id DESC
              LIMIT ?`
           )
             .bind(limit)
             .all<AnnouncementRow>();
 
     const rows = result?.results ?? [];
-    const announcements = rows.map((row) => ({
-      id: row.id,
-      category: row.category,
-      titleJa: row.title_ja,
-      titleEn: row.title_en,
-      bodyJa: row.body_ja,
-      bodyEn: row.body_en,
-      linkUrl: row.link_url || null,
-      pinned: Boolean(row.pinned),
-      publishedAt: row.published_at,
-      updatedAt: row.updated_at || null,
-    }));
+    const announcements = rows.map((row) => {
+      const seqNo =
+        typeof row.seq_no === 'number' && Number.isFinite(row.seq_no) && row.seq_no > 0
+          ? Math.trunc(row.seq_no)
+          : 0;
+      return {
+        id: row.id,
+        seqNo,
+        code: String(seqNo).padStart(3, '0'),
+        category: row.category,
+        titleJa: row.title_ja,
+        titleEn: row.title_en,
+        bodyJa: row.body_ja,
+        bodyEn: row.body_en,
+        linkUrl: row.link_url || null,
+        pinned: Boolean(row.pinned),
+        publishedAt: row.published_at,
+        updatedAt: row.updated_at || null,
+      };
+    });
 
     return new Response(JSON.stringify({ announcements }), {
       status: 200,
@@ -1099,6 +1159,107 @@ const CONTACT_CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
 };
+
+const DISCORD_API_BASE = 'https://discord.com/api/v10';
+const DISCORD_SNOWFLAKE_RE = /^\d{5,30}$/;
+
+async function forwardContactToDiscord(
+  env: Env,
+  params: {
+    category: string;
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+    diagnostics: string;
+    source: string;
+    lang: string;
+    country: string;
+    nowIso: string;
+  }
+): Promise<void> {
+  const token = env.DISCORD_BOT_TOKEN?.trim() ?? '';
+  const webhookUrl = env.DISCORD_CONTACT_WEBHOOK_URL?.trim() ?? '';
+  let targetChannelId = env.DISCORD_CONTACT_CHANNEL_ID?.trim() ?? '';
+
+  if (token && !targetChannelId && env.DB) {
+    try {
+      const row = await env.DB.prepare(
+        `SELECT value FROM discord_settings WHERE key = 'contact_channel_id'`
+      ).first<{ value?: string }>();
+      targetChannelId = (row?.value ?? '').trim();
+    } catch {
+      targetChannelId = '';
+    }
+  }
+
+  const useBot = Boolean(token && DISCORD_SNOWFLAKE_RE.test(targetChannelId));
+  const useWebhook = Boolean(!useBot && webhookUrl && /^https:\/\/discord\.com\/api\/webhooks\//i.test(webhookUrl));
+  if (!useBot && !useWebhook) return;
+
+  const categoryLabel = CONTACT_CATEGORY_LABELS_JA[params.category] ?? 'その他';
+  const color =
+    params.category === 'bug'
+      ? 0xef4444
+      : params.category === 'device'
+        ? 0x3b82f6
+        : 0xff5500;
+  const title = params.subject
+    ? `[お問い合わせ] ${categoryLabel}：${params.subject}`.slice(0, 256)
+    : `[お問い合わせ] ${categoryLabel}`.slice(0, 256);
+
+  const fields: Array<{ name: string; value: string; inline?: boolean }> = [
+    { name: 'お名前', value: (params.name || '未入力').slice(0, 256), inline: true },
+    { name: '送信元 / 言語', value: `${params.source} / ${params.lang} (${params.country})`.slice(0, 256), inline: true },
+    { name: 'メールアドレス', value: params.email.slice(0, 256), inline: false },
+  ];
+  if (params.diagnostics) {
+    fields.push({
+      name: '診断情報',
+      value: `\`\`\`\n${params.diagnostics.slice(0, 950)}\n\`\`\``,
+      inline: false,
+    });
+  }
+
+  const payload = {
+    embeds: [
+      {
+        title,
+        description: params.message.slice(0, 3800),
+        color,
+        fields,
+        timestamp: params.nowIso,
+      },
+    ],
+  };
+
+  try {
+    const res = useBot
+      ? await fetch(`${DISCORD_API_BASE}/channels/${targetChannelId}/messages`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bot ${token}`,
+            'Content-Type': 'application/json',
+            'User-Agent': 'MOUSE-DECK-Site/1.0',
+          },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(5000),
+        })
+      : await fetch(webhookUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(5000),
+        });
+    if (!res.ok) {
+      console.error(`[contact-discord] forward failed with HTTP ${res.status}`);
+    }
+  } catch (err) {
+    console.error('[contact-discord] forward error:', err instanceof Error ? err.message : String(err));
+  }
+}
 
 function jsonError(status: number, code: string, message: string): Response {
   return new Response(JSON.stringify({ ok: false, code, error: message }), {
@@ -1341,6 +1502,19 @@ async function handleContactRequest(env: Env, request: Request): Promise<Respons
   if (!hasEmailProvider && !savedToDb) {
     return jsonError(500, 'storage_unavailable', 'Contact service is temporarily unavailable.');
   }
+
+  await forwardContactToDiscord(env, {
+    category,
+    name,
+    email,
+    subject,
+    message,
+    diagnostics,
+    source,
+    lang,
+    country,
+    nowIso,
+  });
 
   return new Response(JSON.stringify({ ok: true }), {
     status: 200,

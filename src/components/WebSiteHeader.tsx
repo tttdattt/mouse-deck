@@ -10,6 +10,7 @@ export type WebHeaderActivePage =
   | 'devices'
   | 'finder'
   | 'compare'
+  | 'guide'
   | 'about'
   | 'community'
   | 'contact'
@@ -24,6 +25,7 @@ export interface WebSiteHeaderProps {
   onOpenDevices?: () => void;
   onOpenFinder?: () => void;
   onOpenCompare?: () => void;
+  onOpenGuide?: () => void;
   onEnterDemo?: () => void;
   onOpenNews?: () => void;
   onOpenAbout?: () => void;
@@ -46,6 +48,7 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
   onOpenDevices,
   onOpenFinder,
   onOpenCompare,
+  onOpenGuide,
   onSelectLang,
   onlineCount = null,
   offlineCount = null,
@@ -60,6 +63,7 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
   const devicesHref = `${prefix}/devices`;
   const finderHref = `${prefix}/finder`;
   const compareHref = `${prefix}/compare`;
+  const guideHref = `${prefix}/guide`;
 
   const clearCloseTimer = useCallback(() => {
     if (closeTimerRef.current !== null) {
@@ -130,7 +134,7 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
   );
 
   const menuItems: Array<{
-    id: 'devices' | 'finder' | 'compare';
+    id: 'devices' | 'finder' | 'compare' | 'guide';
     label: string;
     href: string;
     active: boolean;
@@ -161,10 +165,21 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
       onClick: interceptClick(onOpenDevices),
       testId: 'web-header-nav-devices',
     },
+    {
+      id: 'guide',
+      label: lang === 'ja' ? '使い方ガイド' : 'User Guide',
+      href: guideHref,
+      active: activePage === 'guide',
+      onClick: interceptClick(onOpenGuide),
+      testId: 'web-header-nav-guide',
+    },
   ];
 
   const isMenuPageActive =
-    activePage === 'devices' || activePage === 'finder' || activePage === 'compare';
+    activePage === 'devices' ||
+    activePage === 'finder' ||
+    activePage === 'compare' ||
+    activePage === 'guide';
 
   return (
     <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm">
@@ -225,23 +240,30 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
                       key="web-header-menu-dropdown"
                       role="menu"
                       data-testid="web-header-menu-dropdown"
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                      style={{ transformOrigin: 'top right' }}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.14, ease: 'easeOut' }}
                       onMouseEnter={handleOpenMenu}
                       onMouseLeave={handleScheduleCloseMenu}
                       className="absolute right-0 top-full pt-2 z-40"
                     >
-                      <div className="min-w-[184px] bg-[#16161A] border border-white/[0.1] py-1.5 shadow-[0_14px_32px_rgba(0,0,0,0.5)]">
-                        {menuItems.map((item) => (
-                          <a
+                      <div className="min-w-[184px] bg-[#16161A]/95 backdrop-blur-md py-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.6)] flex flex-col">
+                        {menuItems.map((item, idx) => (
+                          <motion.a
                             key={item.id}
                             href={item.href}
                             role="menuitem"
                             data-testid={item.testId}
                             aria-current={item.active ? 'page' : undefined}
+                            initial={{ opacity: 0, y: -6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -4 }}
+                            transition={{
+                              duration: 0.16,
+                              delay: idx * 0.03,
+                              ease: 'easeOut',
+                            }}
                             onClick={item.onClick}
                             className={`group/item block px-4 py-2 text-xs sm:text-[13px] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none ${
                               item.active
@@ -258,7 +280,7 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
                                 }`}
                               />
                             </span>
-                          </a>
+                          </motion.a>
                         ))}
                       </div>
                     </motion.div>

@@ -37,6 +37,7 @@ export interface WebComparePageProps {
   onBack?: () => void;
   onOpenDevices?: () => void;
   onOpenFinder?: () => void;
+  onOpenGuide?: () => void;
   onEnterDemo?: () => void;
   onOpenAbout?: () => void;
   onOpenCommunity?: () => void;
@@ -414,6 +415,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
   onBack,
   onOpenDevices,
   onOpenFinder,
+  onOpenGuide,
   onEnterDemo,
   onOpenAbout,
   onOpenCommunity,
@@ -600,7 +602,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
         editionId: defaults.editionId,
         colorId: defaults.colorId,
         visible: true,
-        renderMode: 'original',
+        renderMode: 'outline',
         lastSilhouetteMode: 'outline',
         tintColor: preset.hex,
         opacity: 0.9,
@@ -1139,6 +1141,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
           onBackToHome={onBackToHome}
           onOpenDevices={onOpenDevices}
           onOpenFinder={onOpenFinder}
+          onOpenGuide={onOpenGuide}
           onEnterDemo={onEnterDemo}
           onOpenAbout={onOpenAbout}
           onSelectLang={onSelectLang}
@@ -1521,8 +1524,8 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                 {resolvedSlots.length >= 2 && (
                   <span className="text-xs text-[#71717A]">
                     {lang === 'ja'
-                      ? 'ドラッグで重なり順を変更（1 が最前面）'
-                      : 'Drag to reorder stacking (1 is frontmost)'}
+                      ? 'ドラッグで重なり順を変更'
+                      : 'Drag to reorder stacking'}
                   </span>
                 )}
               </div>
@@ -1652,25 +1655,11 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                             </div>
                           </div>
 
-                          {/* Row 2: Borderless Photo/Silhouette Toggle (+ Quiet Hover Style Menu) + Muted Strength Slider */}
+                          {/* Row 2: Borderless Silhouette/Photo Toggle (+ Quiet Hover Style Menu) + Custom Symbol Strength Slider */}
                           <div className="flex items-center justify-between gap-4">
                             <div className="inline-flex items-center gap-3 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleUpdateSlot(slot.uid, { renderMode: 'original' })
-                                }
-                                className={`pb-0.5 text-xs transition-colors cursor-pointer border-b ${
-                                  slot.renderMode === 'original'
-                                    ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
-                                    : 'border-transparent text-[#71717A] hover:text-[#D4D4D8] font-medium'
-                                }`}
-                              >
-                                {lang === 'ja' ? '実像' : 'Photo'}
-                              </button>
-
                               <div
-                                className="relative"
+                                className="relative inline-flex items-center"
                                 onMouseEnter={() => setHoveredSilhouetteUid(slot.uid)}
                                 onMouseLeave={() =>
                                   setHoveredSilhouetteUid((cur) =>
@@ -1686,7 +1675,7 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                                       renderMode: slot.lastSilhouetteMode,
                                     })
                                   }
-                                  className={`pb-0.5 text-xs transition-colors cursor-pointer border-b ${
+                                  className={`pb-0.5 text-xs leading-none transition-colors cursor-pointer border-b ${
                                     slot.renderMode !== 'original'
                                       ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
                                       : 'border-transparent text-[#71717A] hover:text-[#D4D4D8] font-medium'
@@ -1695,160 +1684,237 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                                   {lang === 'ja' ? 'シルエット' : 'Silhouette'}
                                 </button>
 
-                                {hoveredSilhouetteUid === slot.uid && (
-                                  <div
-                                    data-testid={`compare-silhouette-menu-${dev.id}`}
-                                    className="absolute left-0 top-full pt-1.5 z-30"
-                                  >
-                                    <div className="bg-[#16161A]/95 backdrop-blur-sm shadow-[0_12px_28px_rgba(0,0,0,0.65)] py-1.5 px-3 min-w-[92px] flex flex-col gap-1">
-                                      {(
-                                        [
-                                          { id: 'outline', ja: '輪郭', en: 'Outline' },
-                                          { id: 'tint', ja: 'ティント', en: 'Tint' },
-                                          { id: 'fill', ja: '塗りつぶし', en: 'Fill' },
-                                        ] as const
-                                      ).map((styleOpt) => {
-                                        const isActiveStyle =
-                                          slot.renderMode === styleOpt.id;
-                                        return (
-                                          <button
-                                            key={styleOpt.id}
-                                            type="button"
-                                            data-testid={`compare-silhouette-opt-${styleOpt.id}-${dev.id}`}
-                                            onClick={() =>
-                                              handleUpdateSlot(slot.uid, {
-                                                renderMode: styleOpt.id,
-                                                lastSilhouetteMode: styleOpt.id,
-                                              })
-                                            }
-                                            className={`py-0.5 text-left text-xs whitespace-nowrap transition-colors cursor-pointer ${
-                                              isActiveStyle
-                                                ? 'text-[#FF5500] font-semibold'
-                                                : 'text-[#A1A1AA] hover:text-[#F4F4F6] font-medium'
-                                            }`}
-                                          >
-                                            {lang === 'ja' ? styleOpt.ja : styleOpt.en}
-                                          </button>
-                                        );
-                                      })}
+                                <AnimatePresence>
+                                  {hoveredSilhouetteUid === slot.uid && (
+                                    <motion.div
+                                      key={`compare-sil-menu-${slot.uid}`}
+                                      data-testid={`compare-silhouette-menu-${dev.id}`}
+                                      initial={{ opacity: 0 }}
+                                      animate={{ opacity: 1 }}
+                                      exit={{ opacity: 0 }}
+                                      transition={{ duration: 0.14, ease: 'easeOut' }}
+                                      className="absolute left-0 top-full pt-1.5 z-30"
+                                    >
+                                      <div className="bg-[#16161A]/95 backdrop-blur-md shadow-[0_12px_28px_rgba(0,0,0,0.65)] py-1.5 px-3 min-w-[92px] flex flex-col gap-0.5">
+                                        {(
+                                          [
+                                            { id: 'outline', ja: '輪郭', en: 'Outline' },
+                                            { id: 'tint', ja: 'ティント', en: 'Tint' },
+                                            { id: 'fill', ja: '塗りつぶし', en: 'Fill' },
+                                          ] as const
+                                        ).map((styleOpt, optIdx) => {
+                                          const isActiveStyle =
+                                            slot.renderMode === styleOpt.id;
+                                          return (
+                                            <motion.button
+                                              key={styleOpt.id}
+                                              type="button"
+                                              data-testid={`compare-silhouette-opt-${styleOpt.id}-${dev.id}`}
+                                              initial={{ opacity: 0, y: -5 }}
+                                              animate={{ opacity: 1, y: 0 }}
+                                              exit={{ opacity: 0, y: -3 }}
+                                              transition={{
+                                                duration: 0.15,
+                                                delay: optIdx * 0.028,
+                                                ease: 'easeOut',
+                                              }}
+                                              onClick={() =>
+                                                handleUpdateSlot(slot.uid, {
+                                                  renderMode: styleOpt.id,
+                                                  lastSilhouetteMode: styleOpt.id,
+                                                })
+                                              }
+                                              className={`py-1 text-left text-xs whitespace-nowrap transition-colors cursor-pointer ${
+                                                isActiveStyle
+                                                  ? 'text-[#FF5500] font-semibold'
+                                                  : 'text-[#A1A1AA] hover:text-[#F4F4F6] font-medium'
+                                              }`}
+                                            >
+                                              {lang === 'ja' ? styleOpt.ja : styleOpt.en}
+                                            </motion.button>
+                                          );
+                                        })}
+                                      </div>
+                                    </motion.div>
+                                  )}
+                                </AnimatePresence>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleUpdateSlot(slot.uid, { renderMode: 'original' })
+                                }
+                                className={`pb-0.5 text-xs leading-none transition-colors cursor-pointer border-b ${
+                                  slot.renderMode === 'original'
+                                    ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
+                                    : 'border-transparent text-[#71717A] hover:text-[#D4D4D8] font-medium'
+                                }`}
+                              >
+                                {lang === 'ja' ? '実像' : 'Photo'}
+                              </button>
+                            </div>
+
+                            {(() => {
+                              const pctVal = Math.round(slot.opacity * 100);
+                              const ratioPct = Math.max(
+                                0,
+                                Math.min(100, ((pctVal - 15) / (100 - 15)) * 100)
+                              );
+                              return (
+                                <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                                  <div className="group/slider relative flex-1 h-5 flex items-center">
+                                    {/* Quiet base track */}
+                                    <div className="w-full h-[2px] bg-white/[0.12] rounded-full overflow-hidden pointer-events-none">
+                                      <div
+                                        className="h-full bg-[#71717A] group-hover/slider:bg-[#FF5500] group-focus-within/slider:bg-[#FF5500] transition-colors duration-150"
+                                        style={{ width: `${ratioPct}%` }}
+                                      />
                                     </div>
+                                    {/* Custom MOUSE DECK symbol thumb */}
+                                    <span
+                                      aria-hidden="true"
+                                      className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-[#A1A1AA] group-hover/slider:bg-[#FF5500] group-focus-within/slider:bg-[#FF5500] group-hover/slider:scale-110 transition-[background-color,transform] duration-150"
+                                      style={{
+                                        left: `${ratioPct}%`,
+                                        maskImage: 'url(/brand/mouse-deck-symbol.svg)',
+                                        WebkitMaskImage: 'url(/brand/mouse-deck-symbol.svg)',
+                                        maskSize: 'contain',
+                                        WebkitMaskSize: 'contain',
+                                        maskRepeat: 'no-repeat',
+                                        WebkitMaskRepeat: 'no-repeat',
+                                        maskPosition: 'center',
+                                        WebkitMaskPosition: 'center',
+                                      }}
+                                    />
+                                    <input
+                                      type="range"
+                                      min={15}
+                                      max={100}
+                                      step={5}
+                                      value={pctVal}
+                                      aria-label={lang === 'ja' ? '濃さ' : 'Strength'}
+                                      onChange={(e) =>
+                                        handleUpdateSlot(slot.uid, {
+                                          opacity: Number(e.target.value) / 100,
+                                        })
+                                      }
+                                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 m-0 focus:outline-none"
+                                    />
+                                  </div>
+                                  <span className="text-xs tabular-nums text-[#8E8E96] w-9 text-right shrink-0">
+                                    {pctVal}%
+                                  </span>
+                                </div>
+                              );
+                            })()}
+                          </div>
+
+                          {/* Row 3: Consistent minimum height footer so 2-column neighbor cards stay visually aligned */}
+                          <div className="pt-1 min-h-[26px] flex flex-col justify-center">
+                            {/* Row 3a: Minimal Borderless Edition & Color Switcher (Original mode) */}
+                            {slot.renderMode === 'original' && (hasEditions || hasColors) && (
+                              <div className="space-y-2">
+                                {hasEditions && (
+                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                    {editions.map((ed) => {
+                                      const active = (activeEdition?.id ?? '') === ed.id;
+                                      return (
+                                        <button
+                                          key={ed.id}
+                                          type="button"
+                                          onClick={() =>
+                                            handleUpdateSlot(slot.uid, {
+                                              editionId: ed.id,
+                                              colorId: ed.colors[0]?.id ?? null,
+                                            })
+                                          }
+                                          className={`text-xs transition-colors cursor-pointer ${
+                                            active
+                                              ? 'text-[#FF5500] font-semibold'
+                                              : 'text-[#8E8E96] hover:text-[#F4F4F6]'
+                                          }`}
+                                        >
+                                          {ed.label}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+
+                                {hasColors && (
+                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                                    {activeColors.map((col) => {
+                                      const active =
+                                        (slot.colorId ?? activeColors[0]?.id) === col.id;
+                                      return (
+                                        <button
+                                          key={col.id}
+                                          type="button"
+                                          title={col.label}
+                                          aria-label={col.label}
+                                          onClick={() =>
+                                            handleUpdateSlot(slot.uid, { colorId: col.id })
+                                          }
+                                          className={`inline-flex items-center gap-1.5 text-xs transition-colors cursor-pointer ${
+                                            active
+                                              ? 'text-[#F4F4F6] font-medium'
+                                              : 'text-[#71717A] hover:text-[#D4D4D8]'
+                                          }`}
+                                        >
+                                          <span
+                                            className={`w-2.5 h-2.5 rounded-full shrink-0 transition-transform ${
+                                              active ? 'scale-115 opacity-100' : 'opacity-65'
+                                            }`}
+                                            style={{ backgroundColor: col.colorHex || '#52525B' }}
+                                          />
+                                          <span className="max-w-[110px] truncate">{col.label}</span>
+                                        </button>
+                                      );
+                                    })}
                                   </div>
                                 )}
                               </div>
-                            </div>
+                            )}
 
-                            <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                              <input
-                                type="range"
-                                min={15}
-                                max={100}
-                                step={5}
-                                value={Math.round(slot.opacity * 100)}
-                                aria-label={lang === 'ja' ? '濃さ' : 'Strength'}
-                                onChange={(e) =>
-                                  handleUpdateSlot(slot.uid, {
-                                    opacity: Number(e.target.value) / 100,
-                                  })
-                                }
-                                className="w-full h-1 cursor-pointer accent-[#52525B] hover:accent-[#FF5500] focus:accent-[#FF5500] active:accent-[#FF5500] opacity-65 hover:opacity-100 focus:opacity-100 transition-opacity"
-                              />
-                              <span className="text-xs tabular-nums text-[#8E8E96] w-9 text-right shrink-0">
-                                {Math.round(slot.opacity * 100)}%
-                              </span>
-                            </div>
+                            {/* Row 3b: Minimal Borderless Color Swatches (Silhouette modes: outline / tint / fill) */}
+                            {slot.renderMode !== 'original' && (
+                              <div className="flex items-center gap-3">
+                                {SLOT_TINT_PRESETS.map((preset) => {
+                                  const active = slot.tintColor === preset.hex;
+                                  return (
+                                    <button
+                                      key={preset.hex}
+                                      type="button"
+                                      title={lang === 'ja' ? preset.nameJa : preset.nameEn}
+                                      aria-label={lang === 'ja' ? preset.nameJa : preset.nameEn}
+                                      aria-pressed={active}
+                                      onClick={() =>
+                                        handleUpdateSlot(slot.uid, { tintColor: preset.hex })
+                                      }
+                                      className="group/swatch relative flex flex-col items-center cursor-pointer py-0.5 focus-visible:outline-none"
+                                    >
+                                      <span
+                                        className={`w-3.5 h-3.5 rounded-full transition-[transform,opacity] duration-150 ${
+                                          active
+                                            ? 'scale-120 opacity-100'
+                                            : 'opacity-45 group-hover/swatch:opacity-90 group-hover/swatch:scale-105'
+                                        }`}
+                                        style={{ backgroundColor: preset.hex }}
+                                      />
+                                      <span
+                                        aria-hidden="true"
+                                        className={`mt-1 w-1 h-1 rounded-full transition-opacity duration-150 ${
+                                          active ? 'opacity-90' : 'opacity-0'
+                                        }`}
+                                        style={{ backgroundColor: preset.hex }}
+                                      />
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
                           </div>
-
-                          {/* Row 3a: Minimal Borderless Edition & Color Switcher (Original mode) */}
-                          {slot.renderMode === 'original' && (hasEditions || hasColors) && (
-                            <div className="pt-1.5 space-y-2">
-                              {hasEditions && (
-                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                  {editions.map((ed) => {
-                                    const active = (activeEdition?.id ?? '') === ed.id;
-                                    return (
-                                      <button
-                                        key={ed.id}
-                                        type="button"
-                                        onClick={() =>
-                                          handleUpdateSlot(slot.uid, {
-                                            editionId: ed.id,
-                                            colorId: ed.colors[0]?.id ?? null,
-                                          })
-                                        }
-                                        className={`text-xs transition-colors cursor-pointer ${
-                                          active
-                                            ? 'text-[#FF5500] font-semibold'
-                                            : 'text-[#8E8E96] hover:text-[#F4F4F6]'
-                                        }`}
-                                      >
-                                        {ed.label}
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              )}
-
-                              {hasColors && (
-                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                                  {activeColors.map((col) => {
-                                    const active =
-                                      (slot.colorId ?? activeColors[0]?.id) === col.id;
-                                    return (
-                                      <button
-                                        key={col.id}
-                                        type="button"
-                                        title={col.label}
-                                        aria-label={col.label}
-                                        onClick={() =>
-                                          handleUpdateSlot(slot.uid, { colorId: col.id })
-                                        }
-                                        className={`inline-flex items-center gap-1.5 text-xs transition-colors cursor-pointer ${
-                                          active
-                                            ? 'text-[#F4F4F6] font-medium'
-                                            : 'text-[#71717A] hover:text-[#D4D4D8]'
-                                        }`}
-                                      >
-                                        <span
-                                          className={`w-2.5 h-2.5 rounded-full shrink-0 border border-[#0B0B0D] ${
-                                            active
-                                              ? 'ring-2 ring-[#FF5500]'
-                                              : 'ring-1 ring-white/25'
-                                          }`}
-                                          style={{ backgroundColor: col.colorHex || '#52525B' }}
-                                        />
-                                        <span className="max-w-[110px] truncate">{col.label}</span>
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              )}
-                            </div>
-                          )}
-
-                          {/* Row 3b: Minimal Color Swatches (Silhouette modes only: outline / tint / fill) */}
-                          {slot.renderMode !== 'original' && (
-                            <div className="pt-1.5 flex items-center gap-2.5">
-                              {SLOT_TINT_PRESETS.map((preset) => {
-                                const active = slot.tintColor === preset.hex;
-                                return (
-                                  <button
-                                    key={preset.hex}
-                                    type="button"
-                                    title={lang === 'ja' ? preset.nameJa : preset.nameEn}
-                                    onClick={() =>
-                                      handleUpdateSlot(slot.uid, { tintColor: preset.hex })
-                                    }
-                                    className={`w-3.5 h-3.5 rounded-full cursor-pointer transition-transform ${
-                                      active
-                                        ? 'ring-2 ring-white scale-110'
-                                        : 'opacity-70 hover:opacity-100'
-                                    }`}
-                                    style={{ backgroundColor: preset.hex }}
-                                  />
-                                );
-                              })}
-                            </div>
-                          )}
                         </div>
                       )}
                     </motion.div>

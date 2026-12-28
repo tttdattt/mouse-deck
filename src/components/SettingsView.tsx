@@ -196,7 +196,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   // Maintenance modals & inline confirmation
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
+  const [showUninstallModal, setShowUninstallModal] = useState<boolean>(false);
+  const [uninstallRemoveSettings, setUninstallRemoveSettings] = useState<boolean>(false);
+  const [uninstallRemoveBatteryLogs, setUninstallRemoveBatteryLogs] = useState<boolean>(false);
+  const [isUninstalling, setIsUninstalling] = useState<boolean>(false);
   const [lockedFeatureName, setLockedFeatureName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!showUninstallModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isUninstalling) {
+        setShowUninstallModal(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showUninstallModal, isUninstalling]);
 
   useEffect(() => {
     if (!lockedFeatureName) return;
@@ -358,6 +375,37 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const handleConfirmReset = async () => {
     await onFactoryReset();
     setShowResetModal(false);
+  };
+
+  const handleOpenUninstall = () => {
+    const label = lang === 'ja' ? 'アプリのアンインストール' : 'Uninstall App';
+    if (webLocked) {
+      openWindowsOnlyModal(label);
+      return;
+    }
+    setUninstallRemoveSettings(false);
+    setUninstallRemoveBatteryLogs(false);
+    setShowUninstallModal(true);
+  };
+
+  const handleConfirmUninstall = async () => {
+    if (isUninstalling) return;
+    setIsUninstalling(true);
+    try {
+      await mouseApi.uninstallApp({
+        removeSettings: uninstallRemoveSettings,
+        removeBatteryLogs: uninstallRemoveBatteryLogs,
+      });
+      if (supportMountedRef.current) {
+        setShowUninstallModal(false);
+      }
+    } catch {
+      // Allow user to retry or dismiss if backend command is unavailable
+    } finally {
+      if (supportMountedRef.current) {
+        setIsUninstalling(false);
+      }
+    }
   };
 
   const updateNotifyEnabled = settings.updateNotify !== false;
@@ -1729,9 +1777,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
                   className="overflow-hidden"
                 >
-                  <div className="mt-4 pl-4 border-l border-white/[0.1]">
+                  <div className="mt-4 pl-4 border-l border-white/[0.1] divide-y divide-white/[0.06]">
                     {/* 工場出荷時リセット */}
-                    <div className="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium text-[#F4F4F6]">
                           {t.settings.factoryResetTitle}
@@ -1747,6 +1795,27 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         className="w-[144px] py-2 text-center border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-xs text-[#8E8E96] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer"
                       >
                         {t.settings.factoryResetButton}
+                      </button>
+                    </div>
+
+                    {/* アプリのアンインストール */}
+                    <div
+                      data-testid="settings-uninstall-row"
+                      className="pt-3 pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium text-[#F4F4F6]">
+                          {lang === 'ja' ? 'アプリのアンインストール' : 'Uninstall App'}
+                        </span>
+                        {renderWindowsLockBadge()}
+                      </div>
+                      <button
+                        type="button"
+                        data-testid="settings-uninstall-btn"
+                        onClick={handleOpenUninstall}
+                        className="w-[144px] py-2 text-center border border-white/25 hover:border-[#EF4444]/80 hover:text-[#F87171] active:scale-[0.98] text-xs text-[#8E8E96] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#EF4444]"
+                      >
+                        {lang === 'ja' ? 'アンインストール' : 'Uninstall'}
                       </button>
                     </div>
                   </div>
@@ -1812,6 +1881,144 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   className="py-2 px-5 bg-[#FF5500] text-[#111113] font-semibold hover:bg-[#FF6B22] active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
                 >
                   {t.settings.resetDialog.confirm}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* アプリのアンインストール確認モーダル */}
+      <AnimatePresence>
+        {showUninstallModal && (
+          <motion.div
+            key="uninstall-app-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="uninstall-dialog-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+            onClick={() => !isUninstalling && setShowUninstallModal(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 py-6"
+          >
+            <motion.div
+              data-testid="uninstall-app-modal"
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 6 }}
+              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[460px] bg-[#18181B] shadow-2xl p-6 sm:p-7 space-y-6"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-2 min-w-0">
+                  <h3
+                    id="uninstall-dialog-title"
+                    className="text-base sm:text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6] break-keep [word-break:auto-phrase]"
+                  >
+                    {lang === 'ja'
+                      ? 'MOUSE DECK をアンインストールしますか？'
+                      : 'Uninstall MOUSE DECK?'}
+                  </h3>
+                  <p className="text-xs text-[#A1A1AA] leading-relaxed [word-break:auto-phrase]">
+                    {lang === 'ja'
+                      ? 'アプリ本体と自動起動の登録を削除します。保存データもあわせて消去する場合は以下を選択してください。'
+                      : 'This removes the app and its startup entry. Choose any saved data below if you also want to delete it.'}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  aria-label={t.common.close}
+                  disabled={isUninstalling}
+                  onClick={() => setShowUninstallModal(false)}
+                  className="w-7 h-7 flex items-center justify-center text-[#8E8E96] hover:text-[#F4F4F6] hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0 disabled:opacity-40 focus-visible:outline-none"
+                >
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path
+                      d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="square"
+                    />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="space-y-4 pt-1">
+                <label className="flex items-start gap-3 cursor-pointer group select-none">
+                  <input
+                    type="checkbox"
+                    data-testid="uninstall-remove-settings-checkbox"
+                    checked={uninstallRemoveSettings}
+                    disabled={isUninstalling}
+                    onChange={(e) => setUninstallRemoveSettings(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-[#EF4444] cursor-pointer shrink-0"
+                  />
+                  <span className="space-y-0.5 min-w-0">
+                    <span className="block text-xs sm:text-[13px] font-medium text-[#E4E4E7] group-hover:text-white transition-colors [word-break:auto-phrase]">
+                      {lang === 'ja'
+                        ? 'アプリやマウスの設定・コレクションデータも削除する'
+                        : 'Also delete app settings, mouse configs & collection data'}
+                    </span>
+                    <span className="block text-[11px] text-[#8E8E96] leading-relaxed [word-break:auto-phrase]">
+                      {lang === 'ja'
+                        ? '登録マウス一覧・マクロ・自動起動などの保存設定を消去します'
+                        : 'Clears your registered mice, macros, startup settings, and preferences.'}
+                    </span>
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-3 cursor-pointer group select-none">
+                  <input
+                    type="checkbox"
+                    data-testid="uninstall-remove-battery-logs-checkbox"
+                    checked={uninstallRemoveBatteryLogs}
+                    disabled={isUninstalling}
+                    onChange={(e) => setUninstallRemoveBatteryLogs(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-[#EF4444] cursor-pointer shrink-0"
+                  />
+                  <span className="space-y-0.5 min-w-0">
+                    <span className="block text-xs sm:text-[13px] font-medium text-[#E4E4E7] group-hover:text-white transition-colors [word-break:auto-phrase]">
+                      {lang === 'ja'
+                        ? 'バッテリー学習のログも削除する'
+                        : 'Also delete battery learning logs'}
+                    </span>
+                    <span className="block text-[11px] text-[#8E8E96] leading-relaxed [word-break:auto-phrase]">
+                      {lang === 'ja'
+                        ? 'これまでのバッテリー残量・充電時間の学習履歴とCSVログを消去します'
+                        : 'Clears battery discharge/charge learning history and CSV logs.'}
+                    </span>
+                  </span>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-end gap-5 pt-4 border-t border-white/[0.08] text-xs">
+                <button
+                  type="button"
+                  data-testid="uninstall-cancel-btn"
+                  disabled={isUninstalling}
+                  onClick={() => setShowUninstallModal(false)}
+                  className="py-2 px-2 text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer disabled:opacity-40 focus-visible:outline-none"
+                >
+                  {t.common.cancel}
+                </button>
+                <button
+                  type="button"
+                  data-testid="uninstall-confirm-btn"
+                  disabled={isUninstalling}
+                  onClick={() => void handleConfirmUninstall()}
+                  className="py-2 px-5 bg-[#DC2626] hover:bg-[#EF4444] text-white font-semibold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer disabled:opacity-60 focus-visible:outline-none"
+                >
+                  {isUninstalling
+                    ? lang === 'ja'
+                      ? 'アンインストール中...'
+                      : 'Uninstalling...'
+                    : lang === 'ja'
+                      ? 'アンインストールする'
+                      : 'Uninstall'}
                 </button>
               </div>
             </motion.div>

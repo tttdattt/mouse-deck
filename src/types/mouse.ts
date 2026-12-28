@@ -510,6 +510,7 @@ export interface CollectionDeviceView {
   displayName: string;
   brand?: string | null;
   editionLabel?: string | null;
+  editionLockedByHardware?: boolean;
   imageUrl?: string | null;
   presetImageUrl?: string | null;
   customImageDataUrl?: string | null;

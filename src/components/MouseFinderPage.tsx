@@ -89,6 +89,7 @@ export interface MouseFinderPageProps {
   onBackToHome?: () => void;
   onOpenDevices?: () => void;
   onOpenCompare?: (deviceIds?: string[]) => void;
+  onOpenGuide?: () => void;
   onEnterDemo?: () => void;
   onOpenAbout?: () => void;
   onOpenCommunity?: () => void;
@@ -705,6 +706,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   onBackToHome,
   onOpenDevices,
   onOpenCompare,
+  onOpenGuide,
   onEnterDemo,
   onOpenAbout,
   onOpenCommunity,
@@ -1683,6 +1685,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
           onBackToHome={onBackToHome}
           onOpenDevices={onOpenDevices ?? onBack}
           onOpenCompare={() => onOpenCompare?.()}
+          onOpenGuide={onOpenGuide}
           onEnterDemo={onEnterDemo}
           onOpenAbout={onOpenAbout}
           onSelectLang={onSelectLang}

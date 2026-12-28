@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Check, Code2, Copy, Crosshair, ExternalLink, Feather, LayoutGrid } from 'lucide-react';
+import { ArrowRight, Check, Code2, Copy, Crosshair, ExternalLink, Feather, LayoutGrid } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { WebSiteHeader } from './WebSiteHeader';
 
@@ -9,6 +9,7 @@ export interface WebAboutPageProps {
   onOpenDevices?: () => void;
   onOpenFinder?: () => void;
   onOpenCompare?: () => void;
+  onOpenGuide?: () => void;
   onEnterDemo?: () => void;
   onOpenCommunity?: () => void;
   onOpenContact?: () => void;
@@ -69,6 +70,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
   onOpenDevices,
   onOpenFinder,
   onOpenCompare,
+  onOpenGuide,
   onEnterDemo,
   onOpenCommunity,
   onOpenContact,
@@ -106,10 +108,21 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
     }, 2200);
   }, []);
 
+  const guideHref = lang === 'ja' ? '/jp/guide' : '/en/guide';
   const communityHref = lang === 'ja' ? '/jp/community' : '/en/community';
   const contactHref = lang === 'ja' ? '/jp/contact' : '/en/contact';
   const termsHref = lang === 'ja' ? '/jp/terms' : '/en/terms';
   const privacyHref = lang === 'ja' ? '/jp/privacy' : '/en/privacy';
+
+  const handleGuideLinkClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenGuide) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      onOpenGuide();
+    },
+    [onOpenGuide]
+  );
 
   const handleCommunityLinkClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -162,6 +175,7 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
         onOpenDevices={onOpenDevices}
         onOpenFinder={onOpenFinder}
         onOpenCompare={onOpenCompare}
+        onOpenGuide={onOpenGuide}
         onEnterDemo={onEnterDemo}
         onSelectLang={onSelectLang}
         onlineCount={onlineCount}
@@ -320,6 +334,43 @@ export const WebAboutPage: React.FC<WebAboutPageProps> = ({
                 <span>{lang === 'ja' ? 'URL をコピー' : 'Copy URL'}</span>
               </button>
             </div>
+          </div>
+        </section>
+
+        {/* 5. 使い方ガイド / User Guide */}
+        <section className="w-full border-t border-white/[0.08]">
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-12 lg:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div className="min-w-0 max-w-2xl space-y-2.5">
+              <div>
+                <div className="text-xs font-semibold tabular-nums text-[#A1A1AA] tracking-[0.1em] uppercase">
+                  05
+                </div>
+                <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6]">
+                  {lang === 'ja' ? '使い方ガイド' : 'User Guide'}
+                </h2>
+              </div>
+              <p className="text-sm sm:text-[15px] text-[#D4D4D8] leading-[1.85] break-keep [word-break:auto-phrase]">
+                {lang === 'ja'
+                  ? '初回起動から基本設定・バッテリー学習・便利ツールの使い方をまとめています。'
+                  : 'Read the step-by-step guide for first launch, tuning, battery learning, and built-in tools.'}
+              </p>
+            </div>
+
+            <a
+              href={guideHref}
+              onClick={handleGuideLinkClick}
+              data-testid="about-link-guide"
+              className="w-fit inline-flex items-center gap-2 text-sm font-semibold text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 group shrink-0 focus-visible:outline-none focus-visible:text-[#FF5500]"
+            >
+              <span className="border-b border-white/25 group-hover:border-[#FF5500] pb-0.5 transition-colors">
+                {lang === 'ja' ? '使い方ガイドを見る' : 'Open User Guide'}
+              </span>
+              <ArrowRight
+                className="w-3.5 h-3.5 shrink-0 text-[#8E8E96] group-hover:text-[#FF5500] transition-colors"
+                strokeWidth={1.85}
+                aria-hidden="true"
+              />
+            </a>
           </div>
         </section>
       </main>
