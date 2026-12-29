@@ -398,6 +398,8 @@ pub struct DeviceSettings {
     #[serde(default = "default_true", rename = "updateNotify", alias = "updateNotifyEnabled")]
     pub update_notify_enabled: bool,
     #[serde(default = "default_true")]
+    pub support_desktop_notify: bool,
+    #[serde(default = "default_true")]
     pub telemetry_opt_in: bool,
     #[serde(default = "generate_anon_id")]
     pub anon_id: String,
@@ -437,6 +439,7 @@ impl Default for DeviceSettings {
             charge_target_enabled: false,
             charge_target_pct: default_charge_target_pct(),
             update_notify_enabled: true,
+            support_desktop_notify: true,
             telemetry_opt_in: true,
             anon_id: generate_anon_id(),
             previous_anon_id: None,

@@ -1728,45 +1728,60 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
               data-testid="landing-footer-about-link"
               aria-label={t.webLanding.footerAboutLinkAria}
               onClick={handleAboutLinkClick}
-              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+              className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              {t.webLanding.footerAboutLinkLabel}
+              <span className="relative inline-block pb-0.5">
+                {t.webLanding.footerAboutLinkLabel}
+                <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+              </span>
             </a>
 
             <a
               href={contactHref}
               data-testid="landing-footer-contact-link"
               onClick={handleContactLinkClick}
-              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+              className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              {t.webLanding.footerContact}
+              <span className="relative inline-block pb-0.5">
+                {t.webLanding.footerContact}
+                <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+              </span>
             </a>
 
             <a
               href={communityHref}
               data-testid="landing-footer-discord-link"
               onClick={handleCommunityLinkClick}
-              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+              className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              {t.webLanding.footerDiscord}
+              <span className="relative inline-block pb-0.5">
+                {t.webLanding.footerDiscord}
+                <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+              </span>
             </a>
 
             <a
               href={termsHref}
               data-testid="landing-footer-terms-link"
               onClick={handleTermsLinkClick}
-              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+              className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              {t.webLanding.footerTerms}
+              <span className="relative inline-block pb-0.5">
+                {t.webLanding.footerTerms}
+                <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+              </span>
             </a>
 
             <a
               href={privacyHref}
               data-testid="landing-footer-privacy-link"
               onClick={handlePrivacyLinkClick}
-              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+              className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              {t.webLanding.footerPrivacy}
+              <span className="relative inline-block pb-0.5">
+                {t.webLanding.footerPrivacy}
+                <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+              </span>
             </a>
           </div>
         </div>

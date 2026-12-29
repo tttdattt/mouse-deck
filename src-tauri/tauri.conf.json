@@ -1,29 +1,18 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "MOUSE DECK",
-  "version": "1.16.5",
+  "version": "1.17.0",
   "identifier": "com.lamzu.maya.hub",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:3000",
     "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build"
+    "beforeBuildCommand": "npm run build:desktop"
   },
   "app": {
-    "windows": [
-      {
-        "title": "MOUSE DECK",
-        "width": 1120,
-        "height": 760,
-        "minWidth": 960,
-        "minHeight": 640,
-        "resizable": true,
-        "fullscreen": false,
-        "visible": false
-      }
-    ],
+    "windows": [],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://mouse-deck.dr3ko.workers.dev; connect-src 'self' ipc: http://ipc.localhost https://mouse-deck.dr3ko.workers.dev"
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: http://mdasset.localhost https://mdasset.localhost https://mouse-deck.dr3ko.workers.dev; connect-src 'self' ipc: http://ipc.localhost http://mdasset.localhost https://mdasset.localhost https://mouse-deck.dr3ko.workers.dev"
     }
   },
   "bundle": {

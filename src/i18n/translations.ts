@@ -1623,7 +1623,7 @@ export const translations: Record<Language, Translations> = {
         specWeight: '重量',
         specMaxPolling: '最大ポーリング',
       },
-      devAddAllModelsBtn: '全モデル追加',
+      devAddAllModelsBtn: 'モデル追加',
       devResetBtn: 'リセット',
       exportBtn: '画像を書き出す',
       exportDialog: {
@@ -2956,12 +2956,12 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）のご利用条件、免責事項、および禁止事項について定めています。',
       lastUpdatedLabel: '最終更新日',
-      lastUpdatedDate: '2026年12月25日',
+      lastUpdatedDate: '2026年12月28日',
       backToHome: 'トップへ戻る',
       navAria: 'ページ内ナビゲーション',
       section1Nav: '位置づけ・商標',
       section2Nav: '免責事項',
-      section3Nav: 'ライセンス・禁止事項',
+      section3Nav: 'ライセンス・アカウント・禁止事項',
       section4Nav: '規約の変更・お問い合わせ',
       section1Heading: '本アプリの位置づけ・商標について',
       section1Paragraphs: [
@@ -2978,14 +2978,16 @@ export const translations: Record<Language, Translations> = {
       section2AntiCheatTitle: 'ゲームおよびアンチチート規約上の注意',
       section2AntiCheatBody:
         'マクロ機能やボタン割り当て変更機能は、プレイするオンラインゲーム・大会レギュレーション・アンチチートシステムの方針により制限または禁止されている場合があります。各ゲームの利用規約およびルールを事前に確認し、利用者自身の責任で適切にご利用ください。',
-      section3Heading: 'ライセンス・禁止事項',
-      section3LicenseTitle: '利用許諾・ライセンス',
+      section3Heading: 'ライセンス・アカウント・禁止事項',
+      section3LicenseTitle: '利用許諾・MOUSE DECK アカウントおよびサポートチケット',
       section3LicenseBody:
-        '本ソフトウェアは個人利用において無料でご利用いただけます。ソースコードの閲覧・改変・再配布等の条件は、GitHub リポジトリに掲載されているオープンソースライセンスに準拠します。',
-      section3ProhibitedTitle: '禁止事項',
+        '本ソフトウェアは個人利用において無料でご利用いただけます。ソースコードの閲覧・改変・再配布等の条件は、GitHub リポジトリに掲載されているオープンソースライセンスに準拠します。Web・アプリ共通の MOUSE DECK アカウントはメールアドレス認証（6桁コード）または Google / Discord 連携により作成でき、ユーザーID・表示名および変更履歴を適切に管理のうえ、サポートチケットの作成（1日5件まで）や運営からの個別通知の受け取りにご利用いただけます。',
+      section3ProhibitedTitle: '禁止事項および利用制限',
       section3ProhibitedItems: [
         '本ソフトウェアのバイナリに対する悪意ある改変、および公式配布物や開発者になりすました不正な再配布行為',
-        '公開 API・ダウンロード配信経路・匿名計測エンドポイントに対する過度な負荷送信、不正アクセス、改ざん、その他運営を妨害する行為',
+        '公式サポート・運営・第三者へのなりすまし（予約語・誤認を招くユーザーIDや表示名の設定を含む）',
+        'サポートチケット機能の乱用、スパム送信、1日5件の上限回避を目的とした複数アカウントの不正取得、その他運営を妨害する行為（違反が確認された場合、事前通知なくチケット利用制限やアカウント停止を行うことがあります）',
+        '公開 API・ダウンロード配信経路・匿名計測エンドポイントに対する過度な負荷送信、不正アクセス、改ざん',
         'セキュリティ機構の回避や悪用を目的としたリバースエンジニアリング、解析、その他法令・公序良俗または第三者の権利を侵害する行為',
       ],
       section4Heading: '規約の変更・お問い合わせ',
@@ -3003,16 +3005,16 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）における情報の取り扱い、オプトアウト手順、および外部通信先について定めています。',
       lastUpdatedLabel: '最終更新日',
-      lastUpdatedDate: '2026年12月25日',
+      lastUpdatedDate: '2026年12月28日',
       backToHome: 'トップへ戻る',
       navAria: 'ページ内ナビゲーション',
       section1Nav: '取得する情報と利用目的',
-      section2Nav: 'データの管理とオプトアウト',
+      section2Nav: 'データの管理・削除とオプトアウト',
       section3Nav: '外部サービスとの通信先',
       section4Nav: '変更・お問い合わせ',
       section1Heading: '取得する情報と利用目的',
       section1Lead:
-        '本ソフトウェアは透明性を重視し、機能改善に必要な最小限の匿名データ以外の取得・外部送信を行いません。',
+        '本ソフトウェアは透明性を重視し、機能改善に必要な最小限の匿名データおよび利用者が任意に作成・送信したアカウント・サポート情報以外の取得を行いません。',
       section1TelemetryTitle: 'デスクトップアプリの匿名利用状況テレメトリ',
       section1TelemetryBadge: '設定からいつでもオフ可能',
       section1TelemetryBody:
@@ -3024,20 +3026,20 @@ export const translations: Record<Language, Translations> = {
         'ファームウェアバージョン、アプリバージョン、OS 大区分（Windows 10 / 11 等）',
         '起動・終了時の匿名ハートビート（オンライン／オフライン総数の集計に使用）および HID 通信エラー回数',
       ],
-      section1WebsiteTitle: '公式サイトのダウンロード計測・ブラウザ内ローカル保存',
+      section1WebsiteTitle: 'MOUSE DECK アカウント・サポートチケット・公式サイト保存情報',
       section1WebsiteBody:
-        '公式サイトから Windows 版バイナリをダウンロードする際、配布状況の把握を目的として、バージョン、ファイル名、表示言語、国・地域の区分、参照元ドメイン、およびブラウザ・OS 種別を集計記録しています。また、マウス比較の画面設定（モニター解像度・インチ・微調整値）、表示言語、お問い合わせフォームの下書きは利用者のブラウザ内（localStorage / sessionStorage）にのみ保存され、サーバーへ送信されません。IP アドレスや個人を特定できる情報は記録・保存しません。',
+        'MOUSE DECK アカウントを作成した場合、メールアドレスまたは Google / Discord の外部 OAuth 連携識別子、ユーザーID（変更履歴を含む）、および表示名を認証・なりすまし防止・サポート提供のために保存します。サポートチケット作成時には、本文・添付画像・任意で添付された MOUSE DECK Diagnostics（アプリ・接続環境情報）を対応目的で保存し、返信や認証コード等の自動通知メールを mousedeck.app@gmail.com から送信します。公式サイトのダウンロード計測ではバージョン・ファイル名・表示言語・国地域区分・参照元・ブラウザ／OS種別のみを集計し、マウス比較の画面設定や言語設定はブラウザ内（localStorage / sessionStorage）にのみ保存されます。',
       section1NeverTitle: '一切収集・送信しない情報',
       section1NeverBody:
-        '個人情報や入力操作に関するデータは、本ソフトウェアのどの機能においても収集・外部送信・サーバー保存を行いません。',
+        '以下のデータは、本ソフトウェアのどの機能においても収集・外部送信・サーバー保存を行いません。',
       section1NeverItems: [
-        'PC 名、OS ユーザー名、メールアドレス等の個人を特定できる情報（お問い合わせフォームで自ら送信した場合を除く）',
-        'IP アドレス（サーバー側にも一切保存しません）',
+        'PC 名、OS ユーザー名、または利用者がアカウント登録・お問い合わせで自ら提供していない個人情報',
+        'IP アドレス（サーバー側にも永続保存しません）',
         'デバイスのハードウェアシリアル番号',
         'キー入力履歴、ボタン割り当て・マクロの具体的な内容',
-        'マウスカーソル座標、画面内容、アクティブウィンドウ情報',
+        'マウスカーソル座標、画面内容、アクティブウィンドウ情報、およびマイマウスコレクションのクラウド自動同期データ',
       ],
-      section2Heading: 'データの管理とオプトアウト',
+      section2Heading: 'データの管理・削除とオプトアウト',
       section2OptOutTitle: 'テレメトリ送信のオプトアウト手順',
       section2OptOutBody:
         'デスクトップアプリからの匿名テレメトリ送信は、アプリ内の設定画面からいつでもオフにできます。無効化した時点から計測データの外部送信は直ちに停止されます。',
@@ -3045,11 +3047,11 @@ export const translations: Record<Language, Translations> = {
         'MOUSE DECK アプリを開き、上部タブから「設定（Settings）」を選択する',
         '「プライバシー / 匿名テレメトリ」項目のトグルスイッチを OFF に切り替える',
       ],
-      section2LocalTitle: 'ローカル設定データ（アプリ・Web）の保存場所と削除方法',
+      section2LocalTitle: 'アカウント削除とローカル設定データの管理',
       section2LocalBody:
-        'デスクトップアプリのプロファイル設定、マイマウスコレクション、カスタム画像、およびバッテリー使用履歴ログは、利用者の PC 内のローカルデータフォルダ（例：%APPDATA%\\MOUSE DECK\\ または実行ファイルと同一フォルダ内の設定ファイル）にのみ保存されます。また、Web サイトのマウス比較の画面設定（モニター解像度・インチ・微調整値）や言語設定はブラウザの localStorage にのみ保存され、クラウドへ自動アップロードされることはありません。',
+        'MOUSE DECK アカウントは「アカウント設定」からいつでも削除できます。アカウントを削除した場合、メールアドレスや外部連携トークン等の個人情報は完全に削除されます。なお、不正利用防止およびサポート品質維持のため、統計データおよび過去のサポート対応履歴は個人を特定できない匿名化した状態で保持されます。また、デスクトップアプリのプロファイル設定、マイマウスコレクション、カスタム画像、バッテリーログは利用者の PC 内にのみ保存されます。',
       section2LocalDeleteNote:
-        'データを完全に削除したい場合は、アプリを終了したうえで上記ローカルデータフォルダまたはアプリ本体の実行ファイルを削除してください。Web 側の保存設定はブラウザのサイトデータ削除からいつでも消去できます。',
+        'ローカルデータを完全に削除したい場合は、アプリを終了したうえでローカルデータフォルダ（例：%APPDATA%\\MOUSE DECK\\）または実行ファイルを削除してください。Web 側の保存設定はブラウザのサイトデータ削除からいつでも消去できます。',
       section3Heading: '外部サービスとの通信先',
       section3Lead:
         '本ソフトウェアおよび公式サイトが行う外部ネットワーク通信は、以下のサービスのみに限定されています。',
@@ -3067,7 +3069,12 @@ export const translations: Record<Language, Translations> = {
         {
           service: 'Cloudflare Workers',
           purpose:
-            '公式サイトの配信、お知らせの配信・オンライン人数表示、ダウンロード統計集計、およびオプトアウト可能な匿名テレメトリの受信',
+            '公式サイト配信、お知らせ・個別通知・サポートチケット管理、アカウント認証、ダウンロード統計集計、およびオプトアウト可能な匿名テレメトリ受信',
+        },
+        {
+          service: 'Google / Discord OAuth・メール配信',
+          purpose:
+            '利用者が選択した外部アカウントでのログイン連携、および mousedeck.app@gmail.com からの認証コード・チケット更新通知メール送信',
         },
       ],
       section4Heading: 'ポリシーの変更・お問い合わせ',
@@ -3352,7 +3359,7 @@ export const translations: Record<Language, Translations> = {
         specWeight: 'Weight',
         specMaxPolling: 'Max Polling',
       },
-      devAddAllModelsBtn: 'Add All Models',
+      devAddAllModelsBtn: 'Add Models (Dev)',
       devResetBtn: 'Reset',
       exportBtn: 'Export Image',
       exportDialog: {
@@ -4684,12 +4691,12 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'Governs the terms of use, disclaimers, license scope, and prohibited acts for the MOUSE DECK Windows desktop application and official website.',
       lastUpdatedLabel: 'Last updated',
-      lastUpdatedDate: 'December 25, 2026',
+      lastUpdatedDate: 'December 28, 2026',
       backToHome: 'Back to Home',
       navAria: 'On-page navigation',
       section1Nav: 'Positioning & Trademarks',
       section2Nav: 'Disclaimer',
-      section3Nav: 'License & Prohibited Acts',
+      section3Nav: 'License, Accounts & Prohibited Acts',
       section4Nav: 'Amendments & Contact',
       section1Heading: 'Positioning & Trademarks',
       section1Paragraphs: [
@@ -4706,13 +4713,15 @@ export const translations: Record<Language, Translations> = {
       section2AntiCheatTitle: 'Notice on Games & Anti-Cheat Policies',
       section2AntiCheatBody:
         'Macro execution and button remapping features may be restricted or prohibited under the terms of service, tournament regulations, or anti-cheat policies of certain games. Users are solely responsible for verifying and complying with applicable game rules before using these features.',
-      section3Heading: 'License & Prohibited Acts',
-      section3LicenseTitle: 'License & Personal Use',
+      section3Heading: 'License, Accounts & Prohibited Acts',
+      section3LicenseTitle: 'License, MOUSE DECK Accounts & Support Tickets',
       section3LicenseBody:
-        'The Software is free for personal use. Viewing, modifying, and redistributing the source code are governed by the open-source license published in the official GitHub repository.',
-      section3ProhibitedTitle: 'Prohibited Acts',
+        'The Software is free for personal use, and source code usage is governed by the open-source license published in our GitHub repository. Users may optionally create a shared Web & App MOUSE DECK Account via Email (6-digit code) or Google or Discord OAuth to manage their User ID and display name, create support tickets (up to 5 per day), and receive direct notifications.',
+      section3ProhibitedTitle: 'Prohibited Acts & Restrictions',
       section3ProhibitedItems: [
         'Maliciously modifying binaries of the Software, or redistributing altered builds while impersonating the official distribution or developer',
+        'Impersonating official support, staff, or third parties, including using reserved or misleading User IDs or display names',
+        'Abusing the support ticket system, spamming, or creating multiple accounts to bypass the 5-ticket daily limit (violations may result in ticket or account restrictions without prior notice)',
         'Sending excessive traffic, attempting unauthorized access, tampering, or otherwise disrupting public APIs, download routes, or telemetry endpoints',
         'Reverse engineering for abuse or bypassing security controls, using the Software for unlawful purposes, or infringing upon third-party rights',
       ],
@@ -4731,16 +4740,16 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'Explains what data MOUSE DECK (Windows desktop application and official website) collects, how to opt out or delete local data, and which external services are contacted.',
       lastUpdatedLabel: 'Last updated',
-      lastUpdatedDate: 'December 25, 2026',
+      lastUpdatedDate: 'December 28, 2026',
       backToHome: 'Back to Home',
       navAria: 'On-page navigation',
       section1Nav: 'Data Collected & Purpose',
-      section2Nav: 'Data Control & Opt-Out',
+      section2Nav: 'Data Control, Deletion & Opt-Out',
       section3Nav: 'External Services',
       section4Nav: 'Changes & Contact',
       section1Heading: 'Information Collected & Purpose',
       section1Lead:
-        'MOUSE DECK is built with transparency in mind and strictly limits external communication to minimal, non-identifying technical data.',
+        'MOUSE DECK is built with transparency in mind and strictly limits external communication to minimal technical telemetry plus account and support data you voluntarily submit.',
       section1TelemetryTitle: 'Anonymous Desktop App Telemetry',
       section1TelemetryBadge: 'Opt-out anytime in Settings',
       section1TelemetryBody:
@@ -4752,20 +4761,20 @@ export const translations: Record<Language, Translations> = {
         'Firmware version, app version, and major OS category (e.g., Windows 10 / 11)',
         'Anonymous launch and exit heartbeats (used for aggregate online/offline counts) and HID communication error counts',
       ],
-      section1WebsiteTitle: 'Official Website Download Stats & Local Browser Storage',
+      section1WebsiteTitle: 'MOUSE DECK Accounts, Support Tickets & Website Storage',
       section1WebsiteBody:
-        'When downloading release binaries from the official website, aggregate metrics—version, filename, display language, country/region bucket, referrer domain, and browser/OS type—are recorded solely to understand release adoption. In addition, Mouse Compare Display Settings (monitor resolution, diagonal inches, fine-tune scale), display language, and contact form drafts are stored strictly locally in your browser (localStorage / sessionStorage) and are never uploaded to a server. IP addresses and personally identifiable information are never stored.',
+        'When you create a MOUSE DECK Account, we store your notification email address or linked Google / Discord OAuth identifier, User ID (including change history), and display name for authentication, anti-impersonation, and support delivery. When you submit a support ticket, your messages, attached images, and optional MOUSE DECK Diagnostics are stored to resolve your request, and automated verification codes or ticket update emails are sent from mousedeck.app@gmail.com. Website download stats record only aggregate release metrics, while Display Settings and UI preferences stay strictly in your browser localStorage / sessionStorage.',
       section1NeverTitle: 'Information Never Collected or Transmitted',
       section1NeverBody:
-        'Personal data and user input contents are strictly never collected, transmitted, or stored by the Software or its backend:',
+        'The following data is never collected, transmitted, or stored by the Software or its backend:',
       section1NeverItems: [
-        'PC name, OS username, email address, or any personally identifiable information (except when voluntarily submitted via the Contact form)',
+        'PC name, OS username, or any personal information not voluntarily submitted via account registration or support inquiries',
         'IP addresses (never persisted on the server)',
         'Hardware serial numbers',
         'Keystroke history, button bindings, or macro definitions',
-        'Cursor coordinates, screen contents, or active window details',
+        'Cursor coordinates, screen contents, active window details, or automatic cloud sync of your mouse collection/profiles',
       ],
-      section2Heading: 'Data Management & Opt-Out',
+      section2Heading: 'Data Control, Deletion & Opt-Out',
       section2OptOutTitle: 'How to Opt Out of Telemetry',
       section2OptOutBody:
         'You can disable anonymous desktop app telemetry at any time from Settings. Telemetry transmission stops immediately once turned off.',
@@ -4773,11 +4782,11 @@ export const translations: Record<Language, Translations> = {
         'Open MOUSE DECK and navigate to the "Settings" tab in the top bar',
         'Toggle off the "Privacy / Anonymous Telemetry" option',
       ],
-      section2LocalTitle: 'Local Storage Location & Deletion (App & Web)',
+      section2LocalTitle: 'Account Deletion & Local Data Storage',
       section2LocalBody:
-        'Your desktop app profiles, My Mouse Collection entries, custom images, and battery usage logs are stored exclusively in your local PC data folder (e.g., %APPDATA%\\MOUSE DECK\\ or alongside the standalone executable). On the website, Mouse Compare Display Settings (monitor resolution, diagonal inches, fine-tune scale) and UI preferences are stored solely in your browser localStorage and are never uploaded to the cloud.',
+        'You may delete your MOUSE DECK Account anytime from Account Settings. Upon deletion, personal information such as your email address and OAuth tokens is permanently removed, while anonymized statistics and past support response history are retained for service integrity and abuse prevention. Desktop profiles, My Mouse Collection entries, custom images, and battery logs remain exclusively on your local PC.',
       section2LocalDeleteNote:
-        'To permanently remove desktop data, close the application and delete the local data folder and standalone executable. Website Display Settings and preference data can be cleared anytime via your browser site-data settings.',
+        'To permanently remove desktop data, close the application and delete the local data folder (e.g., %APPDATA%\\MOUSE DECK\\) and standalone executable. Website Display Settings and preference data can be cleared anytime via your browser site-data settings.',
       section3Heading: 'External Services & Endpoints',
       section3Lead:
         'All external network communication made by the desktop app and official website is strictly limited to the following services:',
@@ -4795,7 +4804,12 @@ export const translations: Record<Language, Translations> = {
         {
           service: 'Cloudflare Workers',
           purpose:
-            'Hosting the official website, announcements, live online user counts, aggregate download stats, and opt-out anonymous telemetry ingestion',
+            'Hosting the official website, announcements, personal notifications, support tickets, account authentication, download stats, and opt-out anonymous telemetry',
+        },
+        {
+          service: 'Google / Discord OAuth & Email Delivery',
+          purpose:
+            'Optional third-party sign-in authentication and automated verification/ticket notification emails sent from mousedeck.app@gmail.com',
         },
       ],
       section4Heading: 'Policy Changes & Contact',

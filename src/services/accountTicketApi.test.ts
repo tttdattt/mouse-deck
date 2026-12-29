@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  computeEffectiveTicketStatus,
+  generateTicketId,
+  getReopenDaysRemaining,
+  getUserIdCooldownDaysRemaining,
+} from './accountTicketApi';
+import type { AccountUser, SupportTicket } from '../types/accountTicket';
+
+function makeTicket(overrides: Partial<SupportTicket> = {}): SupportTicket {
+  return {
+    id: 'MD-BUG-202612-ABCDEF',
+    category: 'bug',
+    subject: 'Test',
+    status: 'open',
+    createdAt: '2026-12-01T00:00:00.000Z',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+    resolvedAt: null,
+    unreadByUser: false,
+    messages: [],
+    events: [],
+    ...overrides,
+  };
+}
+
+test('generateTicketId builds MD-<CAT>-<YYYYMM>-<6CHARS> format', () => {
+  const d = new Date('2026-12-29T00:00:00.000Z');
+  assert.match(generateTicketId('bug', d), /^MD-BUG-202612-[A-HJ-NP-Z2-9]{6}$/);
+  assert.match(generateTicketId('device', d), /^MD-DEV-202612-[A-HJ-NP-Z2-9]{6}$/);
+  assert.match(generateTicketId('feature', d), /^MD-REQ-202612-[A-HJ-NP-Z2-9]{6}$/);
+  assert.match(generateTicketId('legal', d), /^MD-LGL-202612-[A-HJ-NP-Z2-9]{6}$/);
+  assert.match(generateTicketId('other', d), /^MD-SUP-202612-[A-HJ-NP-Z2-9]{6}$/);
+  assert.match(generateTicketId('admin', d), /^MD-ADM-202612-[A-HJ-NP-Z2-9]{6}$/);
+});
+
+test('computeEffectiveTicketStatus enforces 7-day reopen window and adminLocked', () => {
+  const nowMs = Date.parse('2026-12-29T00:00:00.000Z');
+  assert.equal(computeEffectiveTicketStatus(makeTicket({ status: 'open' }), nowMs), 'open');
+
+  const twoDaysAgo = new Date(nowMs - 2 * 24 * 60 * 60 * 1000).toISOString();
+  const reopenable = makeTicket({ status: 'resolved_reopenable', resolvedAt: twoDaysAgo });
+  assert.equal(computeEffectiveTicketStatus(reopenable, nowMs), 'resolved_reopenable');
+  assert.equal(getReopenDaysRemaining(reopenable, nowMs), 5);
+
+  const locked = makeTicket({
+    status: 'resolved_reopenable',
+    resolvedAt: twoDaysAgo,
+    adminLocked: true,
+  });
+  assert.equal(computeEffectiveTicketStatus(locked, nowMs), 'resolved_final');
+  assert.equal(getReopenDaysRemaining(locked, nowMs), 0);
+
+  const eightDaysAgo = new Date(nowMs - 8 * 24 * 60 * 60 * 1000).toISOString();
+  const expired = makeTicket({ status: 'resolved_reopenable', resolvedAt: eightDaysAgo });
+  assert.equal(computeEffectiveTicketStatus(expired, nowMs), 'resolved_final');
+  assert.equal(getReopenDaysRemaining(expired, nowMs), 0);
+});
+
+test('getUserIdCooldownDaysRemaining computes remaining 7-day cooldown accurately', () => {
+  const nowMs = Date.parse('2026-12-29T00:00:00.000Z');
+  const baseUser: AccountUser = {
+    id: 'usr_1',
+    userId: 'md_test',
+    displayName: '',
+    email: 'a@example.com',
+    linkedProviders: ['email'],
+    userIdLastChangedAt: null,
+    createdAt: '2026-12-01T00:00:00.000Z',
+  };
+  assert.equal(getUserIdCooldownDaysRemaining(baseUser, nowMs), 0);
+
+  const threeDaysAgo = new Date(nowMs - 3 * 24 * 60 * 60 * 1000).toISOString();
+  assert.equal(getUserIdCooldownDaysRemaining({ ...baseUser, userIdLastChangedAt: threeDaysAgo }, nowMs), 4);
+
+  const tenDaysAgo = new Date(nowMs - 10 * 24 * 60 * 60 * 1000).toISOString();
+  assert.equal(getUserIdCooldownDaysRemaining({ ...baseUser, userIdLastChangedAt: tenDaysAgo }, nowMs), 0);
+});

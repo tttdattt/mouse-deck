@@ -1,3 +1,4 @@
+pub mod account_notify;
 pub mod bms;
 pub mod bms_core;
 pub mod bms_logger;
@@ -5,6 +6,7 @@ pub mod charge_eta;
 pub mod collection;
 pub mod commands;
 pub mod hid_diagnostics;
+pub mod image_cache;
 pub mod models;
 pub mod mouse_specs;
 pub mod osd_overlay;
@@ -24,10 +26,10 @@ pub use protocols::{
 };
 
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{Emitter, Manager, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_notification::NotificationExt;
 
 use commands::{
@@ -234,15 +236,87 @@ struct ActiveDpiChangedPayload {
     active_stage_index: usize,
 }
 
+const TRAY_WEBVIEW_RELEASE_AFTER_SECS: u64 = 180;
+
+fn create_main_window(app: &AppHandle, show: bool, minimized: bool) {
+    let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+        .title("MOUSE DECK")
+        .inner_size(1120.0, 760.0)
+        .min_inner_size(960.0, 640.0)
+        .resizable(true)
+        .fullscreen(false)
+        .visible(false)
+        .initialization_script(image_cache::MDASSET_INIT_SCRIPT);
+    if let Ok(win) = builder.build() {
+        if show {
+            let _ = win.show();
+            if minimized {
+                let _ = win.minimize();
+            } else {
+                let _ = win.set_focus();
+            }
+        }
+    }
+}
+
+fn ensure_main_window_visible(app: &AppHandle) {
+    if let Some(st) = app.try_state::<AppState>() {
+        if let Ok(mut hidden) = st.main_window_hidden_since.lock() {
+            *hidden = None;
+        }
+    }
+    if let Some(win) = app.get_webview_window("main") {
+        let _ = win.show();
+        let _ = win.unminimize();
+        let _ = win.set_focus();
+    } else {
+        create_main_window(app, true, false);
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .register_asynchronous_uri_scheme_protocol("mdasset", |ctx, request, responder| {
+            let app_data_dir = ctx
+                .app_handle()
+                .try_state::<AppState>()
+                .map(|st| st.app_data_dir.clone());
+            let path = request.uri().path().to_string();
+            thread::spawn(move || {
+                let Some(dir) = app_data_dir else {
+                    let resp = tauri::http::Response::builder()
+                        .status(503)
+                        .header("Access-Control-Allow-Origin", "*")
+                        .body(Vec::new())
+                        .unwrap();
+                    responder.respond(resp);
+                    return;
+                };
+                match image_cache::resolve_or_fetch_mouse_image(&dir, &path) {
+                    Some(bytes) => {
+                        let resp = tauri::http::Response::builder()
+                            .status(200)
+                            .header("Content-Type", "image/webp")
+                            .header("Access-Control-Allow-Origin", "*")
+                            .header("Cache-Control", "public, max-age=31536000")
+                            .body(bytes)
+                            .unwrap();
+                        responder.respond(resp);
+                    }
+                    None => {
+                        let resp = tauri::http::Response::builder()
+                            .status(404)
+                            .header("Access-Control-Allow-Origin", "*")
+                            .body(Vec::new())
+                            .unwrap();
+                        responder.respond(resp);
+                    }
+                }
+            });
+        })
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(win) = app.get_webview_window("main") {
-                let _ = win.show();
-                let _ = win.unminimize();
-                let _ = win.set_focus();
-            }
+            ensure_main_window_visible(app);
         }))
         .plugin(tauri_plugin_notification::init())
         .setup(|app| {
@@ -254,24 +328,56 @@ pub fn run() {
                 )?;
             }
 
+            let data_folder_name = if cfg!(debug_assertions) {
+                "app_data_dev"
+            } else {
+                "app_data"
+            };
             let project_data_dir = std::env::current_exe().ok().and_then(|exe| {
                 let mut cur = exe.parent();
                 while let Some(dir) = cur {
                     if dir.join("package.json").exists() && dir.join("src-tauri").exists() {
-                        return Some(dir.join("app_data"));
+                        return Some(dir.join(data_folder_name));
                     }
                     cur = dir.parent();
                 }
                 None
             });
             let app_data_dir = project_data_dir.unwrap_or_else(|| {
+                let fallback_name = if cfg!(debug_assertions) {
+                    "mouse-deck-dev"
+                } else {
+                    "mouse-deck"
+                };
                 app.path()
                     .app_data_dir()
-                    .unwrap_or_else(|_| std::env::temp_dir().join("mouse-deck"))
+                    .map(|p| {
+                        if cfg!(debug_assertions) {
+                            p.join("dev")
+                        } else {
+                            p
+                        }
+                    })
+                    .unwrap_or_else(|_| std::env::temp_dir().join(fallback_name))
             });
             #[cfg(windows)]
             register_windows_toast_aumid(&app_data_dir);
             let state = AppState::new(app_data_dir.clone());
+            // Background prefetch registered collection mice so they work 100% offline.
+            if let Ok(col) = state.collection.lock() {
+                let urls: Vec<String> = col
+                    .persisted
+                    .devices
+                    .iter()
+                    .map(|d| {
+                        d.preset_image_url.clone().unwrap_or_else(|| {
+                            let spec = crate::mouse_specs::get_spec_for_device(&d.device_kind);
+                            crate::collection::resolve_edition_image_url(&spec, d.eid)
+                        })
+                    })
+                    .collect();
+                image_cache::prefetch_mouse_images_bg(app_data_dir.clone(), urls);
+            }
             crate::collection::init_dongle_overrides(&app_data_dir);
             let initial_settings = state.settings.lock().map(|s| s.clone()).unwrap_or_default();
             commands::sync_windows_autostart(
@@ -327,17 +433,68 @@ pub fn run() {
                 });
             }
 
-            // Handle autostart launch flags (--tray / --minimized); window starts hidden in tauri.conf.json
+            // Handle autostart launch flags (--tray / --minimized); create main window via unified helper
+            // so mdasset init script is attached on both initial launch and post-tray recreation.
             let launch_args: Vec<String> = std::env::args().collect();
-            if let Some(win) = app.get_webview_window("main") {
-                if launch_args.iter().any(|a| a == "--tray") {
-                    let _ = win.hide();
-                } else if launch_args.iter().any(|a| a == "--minimized") {
-                    let _ = win.show();
-                    let _ = win.minimize();
-                } else {
-                    let _ = win.show();
+            if launch_args.iter().any(|a| a == "--tray") {
+                create_main_window(app.handle(), false, false);
+                if let Ok(mut hidden) = app.state::<AppState>().main_window_hidden_since.lock() {
+                    *hidden = Some(Instant::now());
                 }
+            } else if launch_args.iter().any(|a| a == "--minimized") {
+                create_main_window(app.handle(), true, true);
+            } else {
+                create_main_window(app.handle(), true, false);
+            }
+
+            // Background personal notification & ticket toast poller (every 45s when signed in).
+            {
+                let notif_handle = app.handle().clone();
+                thread::spawn(move || {
+                    thread::sleep(Duration::from_secs(12));
+                    loop {
+                        if let Some(st) = notif_handle.try_state::<AppState>() {
+                            let token_opt = st
+                                .account_session_token
+                                .lock()
+                                .ok()
+                                .and_then(|g| g.clone());
+                            if let Some(token) = token_opt {
+                                if let Some(items) =
+                                    account_notify::fetch_personal_notifications(&token)
+                                {
+                                    let fresh =
+                                        account_notify::diff_new_unread(&st.app_data_dir, &items);
+                                    if !fresh.is_empty() {
+                                        let _ = notif_handle
+                                            .emit("personal-notifications-updated", &items);
+                                        let (enabled, is_ja) = st
+                                            .settings
+                                            .lock()
+                                            .map(|s| (s.support_desktop_notify, s.language == "ja"))
+                                            .unwrap_or((true, true));
+                                        if enabled {
+                                            for n in fresh.iter().take(3) {
+                                                let title = if is_ja {
+                                                    &n.title_ja
+                                                } else {
+                                                    &n.title_en
+                                                };
+                                                let body = if is_ja {
+                                                    &n.body_ja
+                                                } else {
+                                                    &n.body_en
+                                                };
+                                                send_app_notification(&notif_handle, title, body);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        thread::sleep(Duration::from_secs(45));
+                    }
+                });
             }
 
             let init_ja = initial_settings.language == "ja";
@@ -426,11 +583,7 @@ pub fn run() {
                 .tooltip("MOUSE DECK")
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => {
-                        if let Some(win) = app.get_webview_window("main") {
-                            let _ = win.show();
-                            let _ = win.unminimize();
-                            let _ = win.set_focus();
-                        }
+                        ensure_main_window_visible(app);
                     }
                     "toggle_tray_battery_icon"
                     | "toggle_low_battery_notify"
@@ -483,11 +636,7 @@ pub fn run() {
                     } = event
                     {
                         let app = tray.app_handle();
-                        if let Some(win) = app.get_webview_window("main") {
-                            let _ = win.show();
-                            let _ = win.unminimize();
-                            let _ = win.set_focus();
-                        }
+                        ensure_main_window_visible(app);
                     }
                 });
 
@@ -589,6 +738,8 @@ pub fn run() {
                 let mut was_ever_wired = false;
                 let mut need_profile_sync = true;
                 let mut profile_sync_wait_ticks: u32 = 0;
+                let mut cached_hw_state: Option<(Option<&'static str>, bool, bool)> = None;
+                let mut cached_hw_active_kind: Option<String> = None;
                 let mut tick: u32 = 0;
 
                 loop {
@@ -598,6 +749,45 @@ pub fn run() {
                     battery_retry_wait_ticks = battery_retry_wait_ticks.saturating_sub(1);
                     pr_restore_wait_ticks = pr_restore_wait_ticks.saturating_sub(1);
                     profile_sync_wait_ticks = profile_sync_wait_ticks.saturating_sub(1);
+
+                    // Release WebView2 RAM after 3 minutes hidden in tray residency mode.
+                    if tick % 50 == 0 {
+                        let should_destroy = if let Some(st) = app_handle.try_state::<AppState>() {
+                            let tray_on = st
+                                .settings
+                                .lock()
+                                .map(|s| s.tray_resident_mode)
+                                .unwrap_or(true);
+                            if tray_on {
+                                st.main_window_hidden_since
+                                    .lock()
+                                    .ok()
+                                    .and_then(|g| *g)
+                                    .map(|since| {
+                                        since.elapsed()
+                                            >= Duration::from_secs(TRAY_WEBVIEW_RELEASE_AFTER_SECS)
+                                    })
+                                    .unwrap_or(false)
+                            } else {
+                                false
+                            }
+                        } else {
+                            false
+                        };
+                        if should_destroy {
+                            if let Some(win) = app_handle.get_webview_window("main") {
+                                let is_visible = win.is_visible().unwrap_or(true);
+                                if !is_visible {
+                                    let _ = win.destroy();
+                                    if let Some(st) = app_handle.try_state::<AppState>() {
+                                        if let Ok(mut hidden) = st.main_window_hidden_since.lock() {
+                                            *hidden = None;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
 
                     // Respect explicit user disconnect latch until the user clicks Connect (get_hub_state).
                     if app_handle.state::<AppState>().is_user_disconnected() {
@@ -641,8 +831,21 @@ pub fn run() {
                     }
 
                     let active_kind_opt = app_handle.state::<AppState>().active_device_kind();
-                    let (dev_kind, any_dongle, any_wired) =
-                        commands::detect_any_connected_hardware_for_active(active_kind_opt.as_deref());
+                    let need_full_usb_scan = tick == 1
+                        || tick % 5 == 0
+                        || battery_fail_streak > 0
+                        || cached_hw_active_kind != active_kind_opt
+                        || cached_hw_state.is_none();
+                    let (dev_kind, any_dongle, any_wired) = if need_full_usb_scan {
+                        let res = commands::detect_any_connected_hardware_for_active(
+                            active_kind_opt.as_deref(),
+                        );
+                        cached_hw_state = Some(res);
+                        cached_hw_active_kind = active_kind_opt.clone();
+                        res
+                    } else {
+                        cached_hw_state.unwrap()
+                    };
                     let curr_device_kind = dev_kind.map(|s| s.to_string());
                     let device_swapped = curr_device_kind != prev_device_kind
                         && (curr_device_kind.is_some() || prev_device_kind.is_some());
@@ -1993,6 +2196,9 @@ pub fn run() {
                         .unwrap_or(true);
                     if tray_mode {
                         let _ = window.hide();
+                        if let Ok(mut hidden) = state.main_window_hidden_since.lock() {
+                            *hidden = Some(Instant::now());
+                        }
                         api.prevent_close();
                     } else if let Some(ov) = window
                         .app_handle()
@@ -2041,24 +2247,34 @@ pub fn run() {
             commands::register_detected_device,
             commands::uninstall_app,
             commands::is_dev_build,
+            commands::set_account_session_token,
+            commands::dev_add_models_to_collection,
             commands::dev_add_all_models_to_collection,
             commands::dev_reset_collection,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
         .run(|app, event| {
-            if let tauri::RunEvent::Exit = event {
-                bms::shutdown_bms();
-                if let Some(st) = app.try_state::<AppState>() {
-                    let exit_hb = st
-                        .settings
-                        .lock()
-                        .ok()
-                        .map(|s| (s.telemetry_opt_in, s.anon_id.clone()));
-                    if let Some((opt_in, anon_id)) = exit_hb {
-                        telemetry_upload::send_offline_heartbeat_sync(opt_in, &anon_id);
+            match event {
+                tauri::RunEvent::ExitRequested { api, code, .. } => {
+                    if code.is_none() {
+                        api.prevent_exit();
                     }
                 }
+                tauri::RunEvent::Exit => {
+                    bms::shutdown_bms();
+                    if let Some(st) = app.try_state::<AppState>() {
+                        let exit_hb = st
+                            .settings
+                            .lock()
+                            .ok()
+                            .map(|s| (s.telemetry_opt_in, s.anon_id.clone()));
+                        if let Some((opt_in, anon_id)) = exit_hb {
+                            telemetry_upload::send_offline_heartbeat_sync(opt_in, &anon_id);
+                        }
+                    }
+                }
+                _ => {}
             }
         });
 }

@@ -62,6 +62,9 @@ import { WebPrivacyPage } from './components/WebPrivacyPage';
 import { WebContactPage } from './components/WebContactPage';
 import { CollectionExportPage } from './components/CollectionExportPage';
 import { DemoGuidedTour } from './components/DemoGuidedTour';
+import { AccountProvider, useAccount } from './context/AccountContext';
+import { AccountAuthModal } from './components/AccountAuthModal';
+import { AccountSettingsModal } from './components/AccountSettingsModal';
 import { Language, useI18n } from './i18n';
 import { buildAppDiagnostics } from './utils/diagnostics';
 import { toBrandSlug } from './utils/brandLogos';
@@ -376,9 +379,15 @@ function enrichDongleCandidates(
   return result;
 }
 
-export default function App(props: AppProps = {}) {
-  const { onDongleCandidateSelected, onDongleCorrectionSubmitted } = props;
+function AppContent(
+  props: AppProps & {
+    registerTicketNavigator: (fn: (ticketId?: string | null) => void) => void;
+  }
+) {
+  const { onDongleCandidateSelected, onDongleCorrectionSubmitted, registerTicketNavigator } = props;
   const { lang, setLang, t } = useI18n();
+  const { unreadPersonalCount } = useAccount();
+  const [activeSupportTicketId, setActiveSupportTicketId] = useState<string | null>(null);
   const isTauri = isTauriRuntime();
   const { onlineCount, offlineCount } = usePresenceCounts();
   const [webRoute, setWebRoute] = useState<WebRoute>(() =>
@@ -759,6 +768,7 @@ export default function App(props: AppProps = {}) {
     unreadCount: unreadAnnouncementCount,
     markAllRead: markAllAnnouncementsRead,
   } = useAnnouncements();
+  const totalUnreadNotificationCount = unreadAnnouncementCount + unreadPersonalCount;
   const appUpdateInfoRef = useRef<AppUpdateInfo | null>(null);
   const runAppUpdateCheckRef = useRef<((options?: { manual?: boolean }) => Promise<void>) | null>(
     null
@@ -1966,6 +1976,13 @@ export default function App(props: AppProps = {}) {
     []
   );
 
+  const handleDevAddModels = useCallback(async (deviceKinds: string[]) => {
+    const nextSnap = await mouseApi.devAddModelsToCollection(deviceKinds);
+    if (!mountedRef.current) return;
+    prevInCollectionRef.current = nextSnap.inCollectionView;
+    setCollectionSnapshot(nextSnap);
+  }, []);
+
   const handleDevAddAllModels = useCallback(async () => {
     const nextSnap = await mouseApi.devAddAllModelsToCollection();
     if (!mountedRef.current) return;
@@ -2003,6 +2020,27 @@ export default function App(props: AppProps = {}) {
     isWebTerms ||
     isWebPrivacy;
   const effectiveDemoMode = isWebDemo;
+
+  const handleOpenSupportTicket = useCallback(
+    (ticketId?: string | null) => {
+      setActiveSupportTicketId(ticketId ?? null);
+      if (isAnyPublicWebPage && !isTauri) {
+        navigateToWebContact();
+      } else {
+        setShowAppSettingsScreen(false);
+        setShowAppDevicesScreen(false);
+        setShowAppFinderScreen(false);
+        setShowAppCompareScreen(false);
+        setShowAppExportScreen(false);
+        setShowAppContactScreen(true);
+      }
+    },
+    [isAnyPublicWebPage, isTauri, navigateToWebContact]
+  );
+
+  useEffect(() => {
+    registerTicketNavigator(handleOpenSupportTicket);
+  }, [registerTicketNavigator, handleOpenSupportTicket]);
 
   const showInitialHydrationLoading =
     (isTauri &&
@@ -2487,6 +2525,7 @@ export default function App(props: AppProps = {}) {
           >
             <WebContactPage
               mode="web"
+              initialTicketId={activeSupportTicketId}
               onBackToHome={navigateToWebLanding}
               onOpenDevices={navigateToWebDevices}
               onOpenFinder={navigateToWebFinder}
@@ -2582,8 +2621,12 @@ export default function App(props: AppProps = {}) {
           >
             <WebContactPage
               mode="app"
+              initialTicketId={activeSupportTicketId}
               appDiagnosticsText={buildAppDiagnostics(viewTelemetry, hubState.settings)}
-              onBack={() => setShowAppContactScreen(false)}
+              onBack={() => {
+                setActiveSupportTicketId(null);
+                setShowAppContactScreen(false);
+              }}
             />
           </motion.div>
         ) : showAppSettingsScreen ? (
@@ -2624,6 +2667,7 @@ export default function App(props: AppProps = {}) {
                 onUpdateSettings={handleUpdateSettings}
                 onUpdateTelemetryHardware={handleUpdateTelemetryHardware}
                 onFactoryReset={handleFactoryReset}
+                onOpenWelcome={() => setShowWelcomeModal(true)}
                 onOpenGuide={() => {
                   setGuideInitialLang(undefined);
                   setShowGuideModal(true);
@@ -2759,9 +2803,10 @@ export default function App(props: AppProps = {}) {
               onSetPresetImage={handleSetPresetImage}
               onScanUnregisteredDevices={handleScanUnregisteredDevices}
               onRegisterDetectedDevice={handleRegisterDetectedDevice}
-              unreadAnnouncementCount={unreadAnnouncementCount}
+              unreadAnnouncementCount={totalUnreadNotificationCount}
               onOpenAnnouncements={() => setShowAnnouncementsModal(true)}
               onOpenSettings={() => setShowAppSettingsScreen(true)}
+              onDevAddModels={handleDevAddModels}
               onDevAddAllModels={handleDevAddAllModels}
               onDevResetCollection={handleDevResetCollection}
               onlineCount={onlineCount}
@@ -2847,7 +2892,7 @@ export default function App(props: AppProps = {}) {
               }}
               onOpenDevices={() => setShowAppDevicesScreen(true)}
               onOpenExport={() => setShowAppExportScreen(true)}
-              unreadAnnouncementCount={unreadAnnouncementCount}
+              unreadAnnouncementCount={totalUnreadNotificationCount}
               onOpenAnnouncements={() => setShowAnnouncementsModal(true)}
               onCorrectMouseModel={showWrongMouseLink ? handleOpenWrongMouseModal : undefined}
             />
@@ -2964,9 +3009,8 @@ export default function App(props: AppProps = {}) {
           !showLanguageWelcomeModal &&
           !isAnyPublicWebPage &&
           !showInitialHydrationLoading &&
-          !showConnectionGate &&
+          (!showConnectionGate || showAppSettingsScreen) &&
           !showAppExportScreen &&
-          !showAppSettingsScreen &&
           !showAppContactScreen
         }
         deviceKind={activeDeviceKind}
@@ -3007,9 +3051,17 @@ export default function App(props: AppProps = {}) {
       <AnnouncementsModal
         open={showAnnouncementsModal}
         items={announcementItems}
+        globalUnreadCount={unreadAnnouncementCount}
         onClose={() => setShowAnnouncementsModal(false)}
         onMarkAllRead={markAllAnnouncementsRead}
+        onOpenTicket={(ticketId) => {
+          setShowAnnouncementsModal(false);
+          handleOpenSupportTicket(ticketId);
+        }}
       />
+
+      <AccountAuthModal />
+      <AccountSettingsModal />
 
       <DongleCandidateModal
         open={
@@ -3094,5 +3146,26 @@ export default function App(props: AppProps = {}) {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+export default function App(props: AppProps = {}) {
+  const ticketNavRef = useRef<((ticketId?: string | null) => void) | null>(null);
+
+  const handleNavigateToTickets = useCallback((ticketId?: string | null) => {
+    ticketNavRef.current?.(ticketId);
+  }, []);
+
+  const registerTicketNavigator = useCallback(
+    (fn: (ticketId?: string | null) => void) => {
+      ticketNavRef.current = fn;
+    },
+    []
+  );
+
+  return (
+    <AccountProvider onNavigateToTickets={handleNavigateToTickets}>
+      <AppContent {...props} registerTicketNavigator={registerTicketNavigator} />
+    </AccountProvider>
   );
 }

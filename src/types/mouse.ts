@@ -308,6 +308,7 @@ export interface DeviceSettings {
   autoStart: boolean;
   autoStartMode: AutoStartMode; // 'normal' = 通常起動, 'tray' = 裏(トレイ)で起動, 'minimized' = 最小化して起動
   updateNotify?: boolean; // default: true
+  supportDesktopNotify?: boolean; // default: true
   lowBatteryNotify: boolean;
   lowBatteryThreshold: number; // 1..99
   fullBatteryNotify: boolean;
@@ -323,6 +324,7 @@ export interface DeviceSettings {
   mouseFwVersion: string;
   dongleFwVersion: string;
   telemetryOptIn?: boolean; // default: true
+  userId?: string;
   anonId?: string;
   startupBehavior?: StartupBehavior; // default: 'last_active'
   collectionGrayOffline?: boolean; // default: false

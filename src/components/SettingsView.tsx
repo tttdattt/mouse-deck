@@ -20,6 +20,8 @@ import { buildAppDiagnostics } from '../utils/diagnostics';
 import { HelpTooltip } from './HelpTooltip';
 import { OverlaySettingsSection } from './OverlaySettingsSection';
 import { HardwareSpecsList } from './HardwareSpecsView';
+import { useAccount } from '../context/AccountContext';
+import { getUserDisplayLabel } from '../services/accountTicketApi';
 export type { AppUpdateUiStatus, AppUpdateViewState } from './UpdateConfirmModal';
 
 interface SettingsViewProps {
@@ -177,7 +179,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onCorrectMouseModel,
 }) => {
   const { lang, setLang, t } = useI18n();
+  const { user: accountUser, openAuthModal, openSettingsModal, openTicketsView } = useAccount();
   const isTauri = isTauriRuntime();
+  const supportDesktopNotifyEnabled = settings.supportDesktopNotify !== false;
   const webLocked = isWebDemo && !isTauri;
 
   // Unified expandable accordions — all collapsed by default
@@ -1145,6 +1149,45 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               }}
             />
           </div>
+
+          {/* サポート・個別通知のデスクトップ通知 */}
+          <div className="py-5 flex items-center justify-between gap-8" data-testid="settings-support-desktop-notify-row">
+            <div className="min-w-0">
+              <div className="text-base font-medium text-[#F4F4F6]">
+                {lang === 'ja'
+                  ? 'サポート・個別通知のデスクトップ通知'
+                  : 'Support & Personal Desktop Notifications'}
+              </div>
+              <p className="mt-0.5 text-xs text-[#8E8E96]">
+                {lang === 'ja'
+                  ? 'チケットへの返信や運営からの個別通知をデスクトップでお知らせします。'
+                  : 'Show desktop alerts for support ticket replies and direct notices.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={supportDesktopNotifyEnabled}
+              data-testid="support-desktop-notify-switch"
+              aria-label={
+                lang === 'ja'
+                  ? 'サポート・個別通知のデスクトップ通知'
+                  : 'Support & Personal Desktop Notifications'
+              }
+              onClick={() =>
+                onUpdateSettings({ supportDesktopNotify: !supportDesktopNotifyEnabled })
+              }
+              className={`relative inline-flex items-center w-10 h-5 rounded-full transition-colors duration-150 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+                supportDesktopNotifyEnabled ? 'bg-[#FF5500]' : 'bg-white/[0.16]'
+              }`}
+            >
+              <span
+                className={`inline-block w-3.5 h-3.5 rounded-full bg-white shadow-sm transition-transform duration-150 ${
+                  supportDesktopNotifyEnabled ? 'translate-x-[22px]' : 'translate-x-[3px]'
+                }`}
+              />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1289,8 +1332,55 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <div className="lg:col-span-8 xl:col-span-9">
           <div className="divide-y divide-white/[0.08]">
+          {/* MOUSE DECK アカウント */}
+          <div className="pt-1 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-testid="settings-account-row">
+            <div className="min-w-0">
+              <div className="text-base font-medium text-[#F4F4F6]">
+                {lang === 'ja' ? 'MOUSE DECK アカウント' : 'MOUSE DECK Account'}
+              </div>
+              <p className="mt-0.5 text-xs text-[#8E8E96] truncate">
+                {accountUser
+                  ? `${getUserDisplayLabel(accountUser)} (@${accountUser.userId}) · ${accountUser.email}`
+                  : lang === 'ja'
+                    ? '未ログイン（ログインするとサポートチケットや個別通知を利用できます）'
+                    : 'Not signed in (sign in to use support tickets and personal notices)'}
+              </p>
+            </div>
+            <div className="flex items-center gap-4 shrink-0 text-xs font-medium">
+              {accountUser ? (
+                <>
+                  <button
+                    type="button"
+                    data-testid="settings-open-my-tickets"
+                    onClick={() => openTicketsView(null)}
+                    className="text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                  >
+                    {lang === 'ja' ? 'マイチケット' : 'My Tickets'}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="settings-open-account-settings"
+                    onClick={openSettingsModal}
+                    className="text-[#FF5500] hover:text-[#FF7733] font-semibold transition-colors cursor-pointer"
+                  >
+                    {lang === 'ja' ? 'アカウント設定' : 'Account Settings'}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  data-testid="settings-account-login"
+                  onClick={openAuthModal}
+                  className="text-[#FF5500] hover:text-[#FF7733] font-semibold transition-colors cursor-pointer"
+                >
+                  {lang === 'ja' ? 'ログイン' : 'Sign In'}
+                </button>
+              )}
+            </div>
+          </div>
+
           {/* 匿名バッテリーデータの提供（デフォルト ON） */}
-          <div className="pt-1 pb-5 flex items-center justify-between gap-8">
+          <div className="py-5 flex items-center justify-between gap-8">
             <div className="flex items-center gap-2">
               <span className="text-base font-medium text-[#F4F4F6]">
                 {t.settings.telemetryOptInTitle}

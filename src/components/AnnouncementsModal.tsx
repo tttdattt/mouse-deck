@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, X } from 'lucide-react';
+import { ArrowUpRight, CheckCheck, ChevronRight, X } from 'lucide-react';
 import { AnnouncementCategory, AnnouncementItem } from '../types/mouse';
 import { mouseApi } from '../services/mouseApi';
 import { useI18n } from '../i18n';
+import { useAccount } from '../context/AccountContext';
+import { PersonalNotification } from '../types/accountTicket';
 
 type MouseApiWithExternalUrl = typeof mouseApi & {
   openExternalUrl?: (url: string) => Promise<void> | void;
@@ -13,6 +15,7 @@ const READ_STORAGE_KEY = 'mouse_deck_read_announcements_v1';
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export type AnnouncementFilter = 'all' | AnnouncementCategory;
+type NotificationTopTab = 'global' | 'personal';
 
 const FILTER_OPTIONS: AnnouncementFilter[] = [
   'changelog',
@@ -90,7 +93,6 @@ function parseAnnouncementTimestamp(raw: string | null | undefined): number {
   if (typeof raw !== 'string') return 0;
   const trimmed = raw.trim();
   if (!trimmed) return 0;
-  // Normalize "YYYY-MM-DD HH:MM:SS" to ISO-like "YYYY-MM-DDTHH:MM:SS"
   const normalized = trimmed.replace(/^(\d{4}-\d{2}-\d{2})\s+/, '$1T');
   const parsed = Date.parse(normalized);
   return Number.isFinite(parsed) ? parsed : 0;
@@ -218,6 +220,8 @@ export interface AnnouncementsModalProps {
   onClose: () => void;
   onMarkAllRead?: () => void;
   initialCategory?: AnnouncementFilter;
+  globalUnreadCount?: number;
+  onOpenTicket?: (ticketId: string) => void;
 }
 
 export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
@@ -226,8 +230,22 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
   onClose,
   onMarkAllRead,
   initialCategory = 'all',
+  globalUnreadCount = 0,
+  onOpenTicket,
 }) => {
   const { lang, t } = useI18n();
+  const isJa = lang === 'ja';
+  const {
+    user,
+    personalNotifications,
+    unreadPersonalCount,
+    openAuthModal,
+    openTicketsView,
+    markPersonalNotificationRead,
+    markAllPersonalNotificationsRead,
+  } = useAccount();
+
+  const [topTab, setTopTab] = useState<NotificationTopTab>('global');
   const [activeCategory, setActiveCategory] = useState<AnnouncementFilter>(initialCategory);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -244,8 +262,19 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
       return;
     }
     setActiveCategory(initialCategory);
-    onMarkAllReadRef.current?.();
-  }, [open, initialCategory]);
+    if (globalUnreadCount === 0 && unreadPersonalCount > 0) {
+      setTopTab('personal');
+    } else {
+      setTopTab('global');
+      onMarkAllReadRef.current?.();
+    }
+  }, [open, initialCategory, globalUnreadCount, unreadPersonalCount]);
+
+  useEffect(() => {
+    if (open && topTab === 'global') {
+      onMarkAllReadRef.current?.();
+    }
+  }, [open, topTab]);
 
   useEffect(() => {
     if (!open) return;
@@ -271,6 +300,17 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
     }));
   };
 
+  const handlePersonalNotifClick = async (notif: PersonalNotification) => {
+    if (!notif.read) {
+      await markPersonalNotificationRead(notif.id);
+    }
+    if (notif.ticketId) {
+      onClose();
+      if (onOpenTicket) onOpenTicket(notif.ticketId);
+      else openTicketsView(notif.ticketId);
+    }
+  };
+
   const sortedItems = useMemo(() => sortAnnouncements(items), [items]);
   const latestChangelogId = useMemo(
     () => sortedItems.find((item) => item.category === 'changelog')?.id ?? null,
@@ -283,6 +323,21 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
         : sortedItems.filter((item) => item.category === activeCategory),
     [sortedItems, activeCategory]
   );
+
+  const getPersonalKindLabel = (kind: PersonalNotification['kind']) => {
+    switch (kind) {
+      case 'direct_notice':
+        return isJa ? '個別通知' : 'Direct';
+      case 'admin_ticket':
+        return isJa ? '運営チケット' : 'Admin Ticket';
+      case 'ticket_reply':
+        return isJa ? 'チケット返信' : 'Ticket Reply';
+      case 'ticket_auto_resolved':
+        return isJa ? '自動解決' : 'Auto-Resolved';
+      case 'admin_new_ticket':
+        return isJa ? '新規チケット' : 'New Ticket';
+    }
+  };
 
   return (
     <AnimatePresence>
@@ -308,19 +363,58 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-[720px] max-h-[84vh] flex flex-col bg-[#141418] border border-white/[0.14] rounded-none rounded-tr-2xl overflow-hidden shadow-2xl"
           >
-            {/* Header */}
-            <div className="px-6 pt-5 pb-4 border-b border-white/[0.1] flex items-center justify-between gap-4 shrink-0">
-              <div className="flex items-baseline gap-3 min-w-0">
-                <span className="font-['Plus_Jakarta_Sans','Noto_Sans_JP',sans-serif] text-lg font-extrabold tracking-[0.14em] text-[#FF5500] leading-none shrink-0">
-                  NEWS
-                </span>
-                <h3
-                  id="announcements-modal-title"
-                  className="text-xs sm:text-[13px] font-medium tracking-[0.06em] text-[#A1A1AA] truncate"
+            {/* Header — top-right X only */}
+            <div className="px-6 pt-5 pb-3.5 border-b border-white/[0.08] flex items-center justify-between gap-4 shrink-0">
+              <div className="flex items-center gap-6 min-w-0">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={topTab === 'global'}
+                  data-testid="notifications-tab-global"
+                  onClick={() => setTopTab('global')}
+                  className={`relative pb-1 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                    topTab === 'global' ? 'text-[#F4F4F6]' : 'text-[#8E8E96] hover:text-[#D4D4D8]'
+                  }`}
                 >
-                  {t.announcements.modalTitle}
-                </h3>
+                  <span id="announcements-modal-title">
+                    {isJa ? '全体のお知らせ' : 'Global News'}
+                  </span>
+                  {globalUnreadCount > 0 && topTab !== 'global' && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF5500]" />
+                  )}
+                  {topTab === 'global' && (
+                    <motion.span
+                      layoutId="notifications-top-tab-bar"
+                      className="absolute left-0 right-0 -bottom-[15px] h-[2px] bg-[#FF5500]"
+                      transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                    />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={topTab === 'personal'}
+                  data-testid="notifications-tab-personal"
+                  onClick={() => setTopTab('personal')}
+                  className={`relative pb-1 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                    topTab === 'personal' ? 'text-[#F4F4F6]' : 'text-[#8E8E96] hover:text-[#D4D4D8]'
+                  }`}
+                >
+                  <span>{isJa ? '個人通知・チケット' : 'Personal & Tickets'}</span>
+                  {unreadPersonalCount > 0 && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF5500]" />
+                  )}
+                  {topTab === 'personal' && (
+                    <motion.span
+                      layoutId="notifications-top-tab-bar"
+                      className="absolute left-0 right-0 -bottom-[15px] h-[2px] bg-[#FF5500]"
+                      transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                    />
+                  )}
+                </button>
               </div>
+
               <button
                 type="button"
                 aria-label={t.announcements.closeBtn}
@@ -331,161 +425,275 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
               </button>
             </div>
 
-            {/* Category Underline Tabs */}
-            <div className="px-6 border-b border-white/[0.08] bg-[#111114]/70 flex items-center gap-5 sm:gap-7 overflow-x-auto shrink-0">
-              {FILTER_OPTIONS.map((cat) => {
-                const active = activeCategory === cat;
-                const label =
-                  cat === 'all' ? t.announcements.filterAll : t.announcements.categories[cat];
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => handleSelectCategory(cat)}
-                    className={`relative py-3 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none ${
-                      active ? 'text-[#F4F4F6]' : 'text-[#71717A] hover:text-[#D4D4D8]'
-                    }`}
-                  >
-                    <span>{label}</span>
-                    {active && (
-                      <motion.span
-                        layoutId="announcements-modal-tab-underline"
-                        transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                        className="absolute inset-x-0 bottom-0 h-[2px] bg-[#FF5500] shadow-[0_0_8px_rgba(255,85,0,0.5)]"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Announcement List */}
-            <div
-              onMouseLeave={() => setHoveredId(null)}
-              className="flex-1 overflow-y-auto subtle-scrollbar divide-y divide-white/[0.08]"
-            >
-              {filteredItems.length === 0 ? (
-                <div className="py-14 px-6 text-center text-xs text-[#8E8E96]">
-                  {items.length === 0 ? t.announcements.emptyAll : t.announcements.emptyCategory}
-                </div>
-              ) : (
-                filteredItems.map((item) => {
-                  const title = lang === 'ja' ? item.titleJa : item.titleEn;
-                  const body = lang === 'ja' ? item.bodyJa : item.bodyEn;
-                  const dateLabel = formatAnnouncementDate(item.publishedAt);
-                  const isOpen = Boolean(expandedIds[item.id]);
-                  const isHovered = hoveredId === item.id;
-                  const hasLink = isSafeHttpUrl(item.linkUrl);
-
-                  return (
-                    <article key={item.id} className="relative bg-transparent">
+            {topTab === 'global' ? (
+              <>
+                {/* Category Underline Tabs */}
+                <div className="px-6 border-b border-white/[0.08] bg-[#111114]/70 flex items-center gap-5 sm:gap-7 overflow-x-auto shrink-0">
+                  {FILTER_OPTIONS.map((cat) => {
+                    const active = activeCategory === cat;
+                    const label =
+                      cat === 'all' ? t.announcements.filterAll : t.announcements.categories[cat];
+                    return (
                       <button
+                        key={cat}
                         type="button"
-                        aria-expanded={isOpen}
-                        onMouseEnter={() => setHoveredId(item.id)}
-                        onFocus={() => setHoveredId(item.id)}
-                        onClick={() => toggleItem(item.id)}
-                        className="group relative w-full px-6 py-4 text-left flex items-center justify-between gap-3 hover:bg-white/[0.025] focus-visible:outline-none focus-visible:bg-white/[0.04] transition-colors duration-150 cursor-pointer"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => handleSelectCategory(cat)}
+                        className={`relative py-3 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none ${
+                          active ? 'text-[#F4F4F6]' : 'text-[#71717A] hover:text-[#D4D4D8]'
+                        }`}
                       >
-                        <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 min-w-0 flex-1">
-                          <AnnouncementCategoryBadge
-                            category={item.category}
-                            label={t.announcements.categories[item.category]}
-                            isLatest={
-                              item.category !== 'changelog' || item.id === latestChangelogId
-                            }
-                          />
-
-                          <span
-                            className={`text-[13px] sm:text-sm font-medium leading-snug min-w-0 basis-full sm:basis-auto sm:flex-1 break-words transition-colors ${
-                              item.pinned
-                                ? 'text-[#FF5500]'
-                                : isOpen
-                                  ? 'text-white'
-                                  : 'text-[#F4F4F6] group-hover:text-white'
-                            }`}
-                          >
-                            {title}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2 shrink-0">
-                          {item.pinned && <AnnouncementPinBadge title={t.announcements.pinnedLabel} />}
-                          {dateLabel && (
-                            <time className="tabular-nums text-xs font-medium text-[#A1A1AA] whitespace-nowrap">
-                              {dateLabel}
-                            </time>
-                          )}
-                        </div>
-
-                        {isHovered ? (
+                        <span>{label}</span>
+                        {active && (
                           <motion.span
-                            layoutId="announcements-modal-hover-row-bar"
+                            layoutId="announcements-modal-tab-underline"
                             transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#FF5500] shadow-[0_0_10px_rgba(255,85,0,0.65)]"
-                          >
-                            <span className="absolute left-0 bottom-0 w-[3px] h-2.5 bg-[#FF5500]" />
-                          </motion.span>
-                        ) : (
-                          isOpen && (
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#FF5500]/90 shadow-[0_0_10px_rgba(255,85,0,0.5)]"
-                            >
-                              <span className="absolute left-0 bottom-0 w-[3px] h-2.5 bg-[#FF5500]" />
-                            </span>
-                          )
+                            className="absolute inset-x-0 bottom-0 h-[2px] bg-[#FF5500] shadow-[0_0_8px_rgba(255,85,0,0.5)]"
+                          />
                         )}
                       </button>
+                    );
+                  })}
+                </div>
 
-                      <AnimatePresence initial={false}>
-                        {isOpen && (
-                          <motion.div
-                            key={`modal-announcement-body-${item.id}`}
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                            className="overflow-hidden"
+                {/* Global Announcement List with Smooth Stagger */}
+                <div
+                  onMouseLeave={() => setHoveredId(null)}
+                  className="flex-1 overflow-y-auto subtle-scrollbar divide-y divide-white/[0.08]"
+                >
+                  {filteredItems.length === 0 ? (
+                    <div className="py-14 px-6 text-center text-xs text-[#8E8E96]">
+                      {items.length === 0 ? t.announcements.emptyAll : t.announcements.emptyCategory}
+                    </div>
+                  ) : (
+                    filteredItems.map((item, idx) => {
+                      const title = lang === 'ja' ? item.titleJa : item.titleEn;
+                      const body = lang === 'ja' ? item.bodyJa : item.bodyEn;
+                      const dateLabel = formatAnnouncementDate(item.publishedAt);
+                      const isOpen = Boolean(expandedIds[item.id]);
+                      const isHovered = hoveredId === item.id;
+                      const hasLink = isSafeHttpUrl(item.linkUrl);
+
+                      return (
+                        <motion.article
+                          key={item.id}
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            duration: 0.16,
+                            delay: Math.min(idx * 0.025, 0.2),
+                            ease: 'easeOut',
+                          }}
+                          className="relative bg-transparent"
+                        >
+                          <button
+                            type="button"
+                            aria-expanded={isOpen}
+                            onMouseEnter={() => setHoveredId(item.id)}
+                            onFocus={() => setHoveredId(item.id)}
+                            onClick={() => toggleItem(item.id)}
+                            className="group relative w-full px-6 py-4 text-left flex items-center justify-between gap-3 hover:bg-white/[0.025] focus-visible:outline-none focus-visible:bg-white/[0.04] transition-colors duration-150 cursor-pointer"
                           >
-                            <div className="px-6 py-4 space-y-3 bg-[#111114]/70 border-t border-white/[0.04]">
-                              <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed whitespace-pre-line">
-                                {body}
-                              </p>
+                            <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 min-w-0 flex-1">
+                              <AnnouncementCategoryBadge
+                                category={item.category}
+                                label={t.announcements.categories[item.category]}
+                                isLatest={
+                                  item.category !== 'changelog' || item.id === latestChangelogId
+                                }
+                              />
 
-                              {hasLink && (
-                                <div className="pt-0.5">
-                                  <a
-                                    href={item.linkUrl!}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={(e) => {
-                                      const api = mouseApi as MouseApiWithExternalUrl;
-                                      if (typeof api.openExternalUrl === 'function') {
-                                        e.preventDefault();
-                                        void api.openExternalUrl(item.linkUrl!);
-                                      }
-                                    }}
-                                    className="inline-flex items-center gap-1 text-xs font-medium text-[#FF5500] hover:text-[#ff7029] hover:underline underline-offset-4 whitespace-nowrap transition-colors"
-                                  >
-                                    <span>{t.announcements.openLink}</span>
-                                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
-                                  </a>
-                                </div>
+                              <span
+                                className={`text-[13px] sm:text-sm font-medium leading-snug min-w-0 basis-full sm:basis-auto sm:flex-1 break-words transition-colors ${
+                                  item.pinned
+                                    ? 'text-[#FF5500]'
+                                    : isOpen
+                                      ? 'text-white'
+                                      : 'text-[#F4F4F6] group-hover:text-white'
+                                }`}
+                              >
+                                {title}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                              {item.pinned && <AnnouncementPinBadge title={t.announcements.pinnedLabel} />}
+                              {dateLabel && (
+                                <time className="tabular-nums text-xs font-medium text-[#A1A1AA] whitespace-nowrap">
+                                  {dateLabel}
+                                </time>
                               )}
                             </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </article>
-                  );
-                })
-              )}
-            </div>
 
+                            {isHovered ? (
+                              <motion.span
+                                layoutId="announcements-modal-hover-row-bar"
+                                transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#FF5500] shadow-[0_0_10px_rgba(255,85,0,0.65)]"
+                              >
+                                <span className="absolute left-0 bottom-0 w-[3px] h-2.5 bg-[#FF5500]" />
+                              </motion.span>
+                            ) : (
+                              isOpen && (
+                                <span
+                                  aria-hidden="true"
+                                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#FF5500]/90 shadow-[0_0_10px_rgba(255,85,0,0.5)]"
+                                >
+                                  <span className="absolute left-0 bottom-0 w-[3px] h-2.5 bg-[#FF5500]" />
+                                </span>
+                              )
+                            )}
+                          </button>
+
+                          <AnimatePresence initial={false}>
+                            {isOpen && (
+                              <motion.div
+                                key={`modal-announcement-body-${item.id}`}
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                                className="overflow-hidden"
+                              >
+                                <div className="px-6 py-4 space-y-3 bg-[#111114]/70 border-t border-white/[0.04]">
+                                  <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed whitespace-pre-line">
+                                    {body}
+                                  </p>
+
+                                  {hasLink && (
+                                    <div className="pt-0.5">
+                                      <a
+                                        href={item.linkUrl!}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={(e) => {
+                                          const api = mouseApi as MouseApiWithExternalUrl;
+                                          if (typeof api.openExternalUrl === 'function') {
+                                            e.preventDefault();
+                                            void api.openExternalUrl(item.linkUrl!);
+                                          }
+                                        }}
+                                        className="inline-flex items-center gap-1 text-xs font-medium text-[#FF5500] hover:text-[#ff7029] hover:underline underline-offset-4 whitespace-nowrap transition-colors"
+                                      >
+                                        <span>{t.announcements.openLink}</span>
+                                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
+                                      </a>
+                                    </div>
+                                  )}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </motion.article>
+                      );
+                    })
+                  )}
+                </div>
+              </>
+            ) : (
+              /* PERSONAL & TICKETS TAB */
+              <div className="flex-1 overflow-y-auto subtle-scrollbar flex flex-col">
+                {!user ? (
+                  <div className="py-16 px-6 text-center space-y-4">
+                    <p className="text-xs sm:text-sm text-[#A1A1AA]">
+                      {isJa
+                        ? 'ログインするとサポートチケットの返信や運営からの個別通知を確認できます。'
+                        : 'Sign in to view support ticket replies and direct notifications.'}
+                    </p>
+                    <button
+                      type="button"
+                      data-testid="personal-notifs-login-btn"
+                      onClick={() => {
+                        onClose();
+                        openAuthModal();
+                      }}
+                      className="px-4 py-2 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      {isJa ? 'ログイン' : 'Sign In'}
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    {unreadPersonalCount > 0 && (
+                      <div className="px-6 py-2.5 border-b border-white/[0.06] flex items-center justify-end">
+                        <button
+                          type="button"
+                          onClick={() => void markAllPersonalNotificationsRead()}
+                          className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                        >
+                          <CheckCheck className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          <span>{isJa ? 'すべて既読にする' : 'Mark all as read'}</span>
+                        </button>
+                      </div>
+                    )}
+
+                    {personalNotifications.length === 0 ? (
+                      <div className="py-14 px-6 text-center text-xs text-[#8E8E96]">
+                        {isJa ? '個人通知やチケット更新はまだありません。' : 'No personal notifications yet.'}
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-white/[0.08]">
+                        {personalNotifications.map((notif, idx) => {
+                          const hasTicket = Boolean(notif.ticketId);
+                          return (
+                            <motion.div
+                              key={notif.id}
+                              initial={{ opacity: 0, y: -6 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{
+                                duration: 0.16,
+                                delay: Math.min(idx * 0.025, 0.2),
+                                ease: 'easeOut',
+                              }}
+                            >
+                              <button
+                                type="button"
+                                data-testid={`personal-notif-${notif.id}`}
+                                onClick={() => void handlePersonalNotifClick(notif)}
+                                className="w-full px-6 py-4 text-left hover:bg-white/[0.025] transition-colors cursor-pointer flex items-start justify-between gap-4"
+                              >
+                                <div className="min-w-0 space-y-1 flex-1">
+                                  <div className="flex items-center gap-2 text-[11px]">
+                                    {!notif.read && (
+                                      <span className="w-1.5 h-1.5 rounded-full bg-[#FF5500] shrink-0" />
+                                    )}
+                                    <span className="font-semibold text-[#FF5500]">
+                                      {getPersonalKindLabel(notif.kind)}
+                                    </span>
+                                    {notif.ticketId && (
+                                      <span className="font-semibold tabular-nums text-[#8E8E96]">
+                                        {notif.ticketId}
+                                      </span>
+                                    )}
+                                    <time className="tabular-nums text-[#71717A] ml-auto sm:ml-0">
+                                      {formatAnnouncementDate(notif.createdAt)}
+                                    </time>
+                                  </div>
+                                  <div className="text-[13px] sm:text-sm font-medium text-[#F4F4F6]">
+                                    {isJa ? notif.titleJa : notif.titleEn}
+                                  </div>
+                                  <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                                    {isJa ? notif.bodyJa : notif.bodyEn}
+                                  </p>
+                                </div>
+                                {hasTicket && (
+                                  <ChevronRight
+                                    className="w-4 h-4 text-[#71717A] shrink-0 mt-1"
+                                    strokeWidth={1.75}
+                                  />
+                                )}
+                              </button>
+                            </motion.div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}

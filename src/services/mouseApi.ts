@@ -1633,6 +1633,21 @@ export const mouseApi = {
     return Boolean((import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV);
   },
 
+  async devAddModelsToCollection(deviceKinds: string[]): Promise<CollectionSnapshot> {
+    const uniqueKinds = Array.from(
+      new Set(deviceKinds.filter((k) => typeof k === 'string' && k.trim().length > 0))
+    );
+    if (uniqueKinds.length === 0) {
+      return await this.getCollectionState();
+    }
+    if (isTauriRuntime()) {
+      return await invoke<CollectionSnapshot>('dev_add_models_to_collection', {
+        deviceKinds: uniqueKinds,
+      });
+    }
+    throw new Error('Developer mode is only available in Tauri dev builds');
+  },
+
   async devAddAllModelsToCollection(): Promise<CollectionSnapshot> {
     if (isTauriRuntime()) {
       return await invoke<CollectionSnapshot>('dev_add_all_models_to_collection');

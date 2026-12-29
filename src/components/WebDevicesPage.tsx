@@ -2925,13 +2925,21 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                                       setSortBy(opt.value);
                                       setSortMenuOpen(false);
                                     }}
-                                    className={`w-full text-left px-3.5 py-2 text-xs whitespace-nowrap transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
+                                    className={`group/item w-full text-left px-3.5 py-2 text-xs whitespace-nowrap transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
                                       isActive
                                         ? 'text-[#FF5500] font-semibold'
-                                        : 'text-[#D4D4D8] hover:text-[#F4F4F6] hover:bg-white/[0.04] font-medium'
+                                        : 'text-[#D4D4D8] hover:text-[#F4F4F6] focus-visible:text-[#F4F4F6] font-medium'
                                     }`}
                                   >
-                                    {opt.label}
+                                    <span className="relative inline-block pb-0.5">
+                                      {opt.label}
+                                      <span
+                                        aria-hidden="true"
+                                        className={`pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out ${
+                                          isActive ? 'bg-[#FF5500]' : 'bg-[#F4F4F6]/80'
+                                        }`}
+                                      />
+                                    </span>
                                   </motion.button>
                                 );
                               })}
@@ -3295,36 +3303,48 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 data-testid="devices-footer-about-link"
                 aria-label={t.webLanding.footerAboutLinkAria}
                 onClick={handleAboutLinkClick}
-                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerAboutLinkLabel}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerAboutLinkLabel}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
 
               <a
                 href={communityHref}
                 data-testid="devices-footer-discord-link"
                 onClick={handleCommunityLinkClick}
-                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerDiscord}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerDiscord}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
 
               <a
                 href={termsHref}
                 data-testid="devices-footer-terms-link"
                 onClick={handleTermsLinkClick}
-                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerTerms}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerTerms}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
 
               <a
                 href={privacyHref}
                 data-testid="devices-footer-privacy-link"
                 onClick={handlePrivacyLinkClick}
-                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerPrivacy}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerPrivacy}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
             </div>
           </div>

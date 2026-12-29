@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { BrandLockup } from './BrandLockup';
+import { AccountMenuButton } from './AccountMenuButton';
 
 export type WebHeaderActivePage =
   | 'landing'
@@ -283,6 +284,10 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
                   )}
                 </AnimatePresence>
               </div>
+
+              <span className="h-3.5 w-px bg-white/[0.12] shrink-0" aria-hidden="true" />
+
+              <AccountMenuButton testIdPrefix="web-header-account" />
 
               <span className="h-3.5 w-px bg-white/[0.12] shrink-0" aria-hidden="true" />
 

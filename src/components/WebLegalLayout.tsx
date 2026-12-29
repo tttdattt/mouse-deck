@@ -217,22 +217,28 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
               data-testid={`${pageId}-footer-contact-link`}
               aria-current={pageId === 'contact' ? 'page' : undefined}
               onClick={handleContactLinkClick}
-              className={`transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500] ${
+              className={`group/link transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500] ${
                 pageId === 'contact'
                   ? 'text-[#F4F4F6] font-medium'
                   : 'text-[#8E8E96] hover:text-[#F4F4F6]'
               }`}
             >
-              {t.webLanding.footerContact}
+              <span className="relative inline-block pb-0.5">
+                {t.webLanding.footerContact}
+                <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+              </span>
             </a>
 
             <a
               href={communityHref}
               data-testid={`${pageId}-footer-discord-link`}
               onClick={handleCommunityLinkClick}
-              className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+              className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              {t.webLanding.footerDiscord}
+              <span className="relative inline-block pb-0.5">
+                {t.webLanding.footerDiscord}
+                <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+              </span>
             </a>
 
             <a
@@ -240,13 +246,16 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
               data-testid={`${pageId}-footer-terms-link`}
               aria-current={pageId === 'terms' ? 'page' : undefined}
               onClick={handleTermsLinkClick}
-              className={`transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500] ${
+              className={`group/link transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500] ${
                 pageId === 'terms'
                   ? 'text-[#F4F4F6] font-medium'
                   : 'text-[#8E8E96] hover:text-[#F4F4F6]'
               }`}
             >
-              {t.webLanding.footerTerms}
+              <span className="relative inline-block pb-0.5">
+                {t.webLanding.footerTerms}
+                <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+              </span>
             </a>
 
             <a
@@ -254,13 +263,16 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
               data-testid={`${pageId}-footer-privacy-link`}
               aria-current={pageId === 'privacy' ? 'page' : undefined}
               onClick={handlePrivacyLinkClick}
-              className={`transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500] ${
+              className={`group/link transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500] ${
                 pageId === 'privacy'
                   ? 'text-[#F4F4F6] font-medium'
                   : 'text-[#8E8E96] hover:text-[#F4F4F6]'
               }`}
             >
-              {t.webLanding.footerPrivacy}
+              <span className="relative inline-block pb-0.5">
+                {t.webLanding.footerPrivacy}
+                <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+              </span>
             </a>
           </div>
         </div>

@@ -2223,11 +2223,11 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                                               key={styleOpt.id}
                                               type="button"
                                               data-testid={`compare-silhouette-opt-${styleOpt.id}-${dev.id}`}
-                                              initial={{ opacity: 0, y: -5 }}
+                                              initial={{ opacity: 0, y: -6 }}
                                               animate={{ opacity: 1, y: 0 }}
-                                              exit={{ opacity: 0, y: -3 }}
+                                              exit={{ opacity: 0, y: -4 }}
                                               transition={{
-                                                duration: 0.15,
+                                                duration: 0.16,
                                                 delay: optIdx * 0.028,
                                                 ease: 'easeOut',
                                               }}
@@ -2237,13 +2237,21 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                                                   lastSilhouetteMode: styleOpt.id,
                                                 })
                                               }
-                                              className={`py-1 text-left text-xs whitespace-nowrap transition-colors cursor-pointer ${
+                                              className={`group/item py-1 text-left text-xs whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none ${
                                                 isActiveStyle
                                                   ? 'text-[#FF5500] font-semibold'
-                                                  : 'text-[#A1A1AA] hover:text-[#F4F4F6] font-medium'
+                                                  : 'text-[#A1A1AA] hover:text-[#F4F4F6] focus-visible:text-[#F4F4F6] font-medium'
                                               }`}
                                             >
-                                              {lang === 'ja' ? styleOpt.ja : styleOpt.en}
+                                              <span className="relative inline-block pb-0.5">
+                                                {lang === 'ja' ? styleOpt.ja : styleOpt.en}
+                                                <span
+                                                  aria-hidden="true"
+                                                  className={`pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/item:scale-x-100 group-focus-visible/item:scale-x-100 transition-transform duration-200 ease-out ${
+                                                    isActiveStyle ? 'bg-[#FF5500]' : 'bg-[#F4F4F6]/80'
+                                                  }`}
+                                                />
+                                              </span>
                                             </motion.button>
                                           );
                                         })}
@@ -2702,9 +2710,12 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                   e.preventDefault();
                   onOpenAbout();
                 }}
-                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerAboutLinkLabel}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerAboutLinkLabel}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
               <a
                 href={contactHref}
@@ -2713,9 +2724,12 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                   e.preventDefault();
                   onOpenContact();
                 }}
-                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerContact}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerContact}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
               <a
                 href={communityHref}
@@ -2725,9 +2739,12 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                   e.preventDefault();
                   onOpenCommunity();
                 }}
-                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerDiscord}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerDiscord}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
               <a
                 href={termsHref}
@@ -2736,9 +2753,12 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                   e.preventDefault();
                   onOpenTerms();
                 }}
-                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerTerms}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerTerms}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
               <a
                 href={privacyHref}
@@ -2747,9 +2767,12 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
                   e.preventDefault();
                   onOpenPrivacy();
                 }}
-                className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap"
+                className="group/link text-[#8E8E96] hover:text-[#F4F4F6] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
               >
-                {t.webLanding.footerPrivacy}
+                <span className="relative inline-block pb-0.5">
+                  {t.webLanding.footerPrivacy}
+                  <span aria-hidden="true" className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left scale-x-0 group-hover/link:scale-x-100 group-focus-visible/link:scale-x-100 transition-transform duration-200 ease-out bg-[#F4F4F6]/80" />
+                </span>
               </a>
             </div>
           </div>

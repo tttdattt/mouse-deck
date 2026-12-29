@@ -77,7 +77,17 @@ export default defineConfig(() => {
               },
               {
                 name: 'app-devices',
-                test: /src[\\/]components[\\/](WebDevicesPage|HardwareSpecsView|CollectionExportModal)/,
+                test: /src[\\/](components[\\/](WebDevicesPage|HardwareSpecsView))/,
+                priority: 10,
+              },
+              {
+                name: 'app-compare',
+                test: /src[\\/]components[\\/]WebComparePage/,
+                priority: 10,
+              },
+              {
+                name: 'app-export',
+                test: /src[\\/](components[\\/]CollectionExportPage|utils[\\/]collectionExportRenderer)/,
                 priority: 10,
               },
             ],

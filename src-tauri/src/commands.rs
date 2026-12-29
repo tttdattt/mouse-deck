@@ -37,6 +37,8 @@ pub struct AppState {
     pub shared_active_stage: Mutex<Option<(u8, u8)>>,
     pub last_telemetry: Mutex<Option<MouseTelemetry>>,
     pub collection: Mutex<crate::collection::CollectionRuntime>,
+    pub main_window_hidden_since: Mutex<Option<Instant>>,
+    pub account_session_token: Mutex<Option<String>>,
     pub app_data_dir: PathBuf,
 }
 
@@ -59,6 +61,7 @@ impl AppState {
             &settings.startup_behavior,
         );
         crate::collection::save_collection_to_disk(&app_data_dir, &persisted_collection);
+        let account_session_token = crate::account_notify::load_session_token(&app_data_dir);
         let collection_runtime = crate::collection::CollectionRuntime {
             persisted: persisted_collection,
             live_batteries: HashMap::new(),
@@ -82,6 +85,8 @@ impl AppState {
             shared_active_stage: Mutex::new(None),
             last_telemetry: Mutex::new(None),
             collection: Mutex::new(collection_runtime),
+            main_window_hidden_since: Mutex::new(None),
+            account_session_token: Mutex::new(account_session_token),
             app_data_dir,
         }
     }
@@ -4376,6 +4381,11 @@ pub async fn add_collection_device(
         crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
         crate::collection::build_snapshot(&col, &connected)
     };
+    let spec = crate::mouse_specs::get_spec_for_device(&device_kind);
+    crate::image_cache::prefetch_mouse_images_bg(
+        state.app_data_dir.clone(),
+        vec![spec.effective_image_url()],
+    );
     let _ = app.emit("collection-updated", &snapshot);
     Ok(snapshot)
 }
@@ -4650,6 +4660,52 @@ pub fn is_dev_build() -> bool {
 }
 
 #[tauri::command]
+pub fn set_account_session_token(
+    state: State<'_, AppState>,
+    token: Option<String>,
+) -> Result<(), String> {
+    let cleaned = token
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty() && s.len() <= 512);
+    crate::account_notify::save_session_token(&state.app_data_dir, cleaned.as_deref());
+    if let Ok(mut guard) = state.account_session_token.lock() {
+        *guard = cleaned;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn dev_add_models_to_collection(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    device_kinds: Vec<String>,
+) -> Result<crate::models::CollectionSnapshot, String> {
+    #[cfg(not(debug_assertions))]
+    {
+        let _ = (app, state, device_kinds);
+        return Err("Developer mode is disabled in release builds".to_string());
+    }
+    #[cfg(debug_assertions)]
+    {
+        let connected = crate::collection::enumerate_all_connected_devices();
+        let now = crate::collection::now_unix_secs();
+        let snapshot = {
+            let mut col = state.collection.lock().map_err(|e| e.to_string())?;
+            for kind in &device_kinds {
+                let trimmed = kind.trim();
+                if !trimmed.is_empty() {
+                    let _ = crate::collection::add_device_manually(&mut col.persisted, trimmed, now);
+                }
+            }
+            crate::collection::save_collection_to_disk(&state.app_data_dir, &col.persisted);
+            crate::collection::build_snapshot(&col, &connected)
+        };
+        let _ = app.emit("collection-updated", &snapshot);
+        Ok(snapshot)
+    }
+}
+
+#[tauri::command]
 pub async fn dev_add_all_models_to_collection(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
@@ -4725,6 +4781,7 @@ pub async fn set_collection_device_preset_image(
     preset_label: Option<String>,
 ) -> Result<crate::models::CollectionSnapshot, String> {
     let connected = crate::collection::enumerate_all_connected_devices();
+    let prefetch_url = preset_image_url.clone();
     let snapshot = {
         let mut col = state.collection.lock().map_err(|e| e.to_string())?;
         let changed = crate::collection::set_preset_image_url(
@@ -4739,6 +4796,9 @@ pub async fn set_collection_device_preset_image(
         }
         crate::collection::build_snapshot(&col, &connected)
     };
+    if let Some(url) = prefetch_url {
+        crate::image_cache::prefetch_mouse_images_bg(state.app_data_dir.clone(), vec![url]);
+    }
     let _ = app.emit("collection-updated", &snapshot);
     Ok(snapshot)
 }

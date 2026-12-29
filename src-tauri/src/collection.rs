@@ -1050,21 +1050,28 @@ pub fn load_custom_image_data_url(path_str: &str) -> Option<String> {
 }
 
 pub fn build_catalog() -> Vec<SupportedDeviceCatalogItem> {
-    ALL_SUPPORTED_DEVICE_KINDS
-        .iter()
-        .map(|kind| {
-            let spec = get_spec_for_device(kind);
-            SupportedDeviceCatalogItem {
-                device_kind: spec.device_kind.clone(),
-                display_name: spec.display_name.clone(),
-                brand: spec.brand_name().to_string(),
-                sensor: spec.sensor.clone(),
-                max_polling_hz_wireless: spec.max_polling_hz_wireless,
-                image_url: spec.effective_image_url(),
-                spec,
-            }
+    static CATALOG_CACHE: OnceLock<Vec<SupportedDeviceCatalogItem>> = OnceLock::new();
+    CATALOG_CACHE
+        .get_or_init(|| {
+            ALL_SUPPORTED_DEVICE_KINDS
+                .iter()
+                .map(|kind| {
+                    let spec = crate::mouse_specs::builtin_spec_ref(kind)
+                        .cloned()
+                        .unwrap_or_else(|| get_spec_for_device(kind));
+                    SupportedDeviceCatalogItem {
+                        device_kind: spec.device_kind.clone(),
+                        display_name: spec.display_name.clone(),
+                        brand: spec.brand_name().to_string(),
+                        sensor: spec.sensor.clone(),
+                        max_polling_hz_wireless: spec.max_polling_hz_wireless,
+                        image_url: spec.effective_image_url(),
+                        spec,
+                    }
+                })
+                .collect()
         })
-        .collect()
+        .clone()
 }
 
 pub fn build_snapshot(

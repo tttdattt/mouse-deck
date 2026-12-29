@@ -42,6 +42,7 @@ import { DeviceSpecsModal, HardwareSpecData } from './HardwareSpecsView';
 import { GalleryCard3D } from './GalleryCard3D';
 import { BrandLockup } from './BrandLockup';
 import { PresenceIndicator } from './PresenceIndicator';
+import { AccountMenuButton } from './AccountMenuButton';
 import { getBrandLogoPath, getBrandLogoScale } from '../utils/brandLogos';
 import { normalizeFlatPresetsMap } from '../utils/expandDevices';
 
@@ -82,6 +83,7 @@ export interface ConnectionGateProps {
   unreadAnnouncementCount?: number;
   onOpenAnnouncements?: () => void;
   onOpenSettings?: () => void;
+  onDevAddModels?: (deviceKinds: string[]) => Promise<void>;
   onDevAddAllModels?: () => Promise<void>;
   onDevResetCollection?: () => Promise<void>;
   onlineCount?: number | null;
@@ -303,6 +305,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
   unreadAnnouncementCount = 0,
   onOpenAnnouncements,
   onOpenSettings,
+  onDevAddModels,
   onDevAddAllModels,
   onDevResetCollection,
   onlineCount = null,
@@ -313,6 +316,10 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
 
   const [isSelecting, setIsSelecting] = useState(false);
   const [isDevBusy, setIsDevBusy] = useState(false);
+  const [devModalOpen, setDevModalOpen] = useState(false);
+  const [devSearch, setDevSearch] = useState('');
+  const [devBrandFilter, setDevBrandFilter] = useState('all');
+  const [devSelectedKinds, setDevSelectedKinds] = useState<string[]>([]);
   const [openMenuKey, setOpenMenuKey] = useState<string | null>(null);
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
   const toolsMenuRef = useRef<HTMLDivElement | null>(null);
@@ -813,15 +820,16 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             )}
           </AnimatePresence>
 
-          {isDevBuild && onDevAddAllModels && (
+          {isDevBuild && (onDevAddModels || onDevAddAllModels) && (
             <button
               type="button"
               data-testid="collection-dev-add-all-btn"
               disabled={isDevBusy}
               onClick={() => {
-                if (isDevBusy) return;
-                setIsDevBusy(true);
-                void onDevAddAllModels().finally(() => setIsDevBusy(false));
+                setDevSearch('');
+                setDevBrandFilter('all');
+                setDevSelectedKinds([]);
+                setDevModalOpen(true);
               }}
               className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer disabled:opacity-50"
             >
@@ -845,6 +853,8 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               <span>{t.collection.devResetBtn}</span>
             </button>
           )}
+
+          <AccountMenuButton testIdPrefix="collection-account" />
 
           {/* Unified Hover + Click Tool Dropdown Menu (Export / Devices / Find a Mouse / Compare Mice) */}
           <div
@@ -2567,6 +2577,275 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             </motion.div>
           </motion.div>
         )}
+      </AnimatePresence>
+
+      {/* Developer Add Models Modal (Dev Build Only) */}
+      <AnimatePresence>
+        {isDevBuild && devModalOpen && (() => {
+          const registeredKindSet = new Set(snapshot.devices.map((d) => d.deviceKind));
+          const catalogItems = snapshot.catalog ?? [];
+          const brandSet = new Set<string>();
+          for (const item of catalogItems) {
+            if (item.brand?.trim()) brandSet.add(item.brand.trim());
+          }
+          const sortedBrands = Array.from(brandSet).sort((a, b) => a.localeCompare(b));
+          const query = devSearch.trim().toLowerCase();
+          const filteredCatalog = catalogItems.filter((item) => {
+            if (devBrandFilter !== 'all' && (item.brand ?? '').trim() !== devBrandFilter) {
+              return false;
+            }
+            if (!query) return true;
+            return (
+              item.displayName.toLowerCase().includes(query) ||
+              (item.brand ?? '').toLowerCase().includes(query) ||
+              item.deviceKind.toLowerCase().includes(query)
+            );
+          });
+          const selectedSet = new Set(devSelectedKinds);
+          const selectableVisible = filteredCatalog.filter(
+            (item) => !registeredKindSet.has(item.deviceKind)
+          );
+
+          const toggleKind = (kind: string) => {
+            if (registeredKindSet.has(kind)) return;
+            setDevSelectedKinds((prev) =>
+              prev.includes(kind) ? prev.filter((k) => k !== kind) : [...prev, kind]
+            );
+          };
+
+          const handleAddSelected = async () => {
+            if (isDevBusy || devSelectedKinds.length === 0) return;
+            setIsDevBusy(true);
+            try {
+              if (onDevAddModels) {
+                await onDevAddModels(devSelectedKinds);
+              }
+              setDevSelectedKinds([]);
+              setDevModalOpen(false);
+            } finally {
+              setIsDevBusy(false);
+            }
+          };
+
+          const handleAddAll = async () => {
+            if (isDevBusy || !onDevAddAllModels) return;
+            setIsDevBusy(true);
+            try {
+              await onDevAddAllModels();
+              setDevSelectedKinds([]);
+              setDevModalOpen(false);
+            } finally {
+              setIsDevBusy(false);
+            }
+          };
+
+          return (
+            <motion.div
+              key="dev-add-models-backdrop"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="dev-add-models-title"
+              data-testid="dev-add-models-modal"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              onClick={() => !isDevBusy && setDevModalOpen(false)}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 sm:p-6"
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.97, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.97, y: 8 }}
+                transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-[640px] max-h-[82vh] bg-[#141417] border border-white/[0.1] shadow-[0_28px_72px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden"
+              >
+                {/* Header: Title + Top-Right × Only */}
+                <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4 shrink-0">
+                  <div className="min-w-0">
+                    <h2
+                      id="dev-add-models-title"
+                      className="text-base font-semibold tracking-tight text-[#F4F4F6] truncate"
+                    >
+                      {lang === 'ja' ? '開発者用モデル追加' : 'Add Models (Dev)'}
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={t.common.close}
+                    disabled={isDevBusy}
+                    onClick={() => setDevModalOpen(false)}
+                    className="p-1.5 -mr-1.5 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                  >
+                    <X className="w-4 h-4" strokeWidth={1.75} />
+                  </button>
+                </div>
+
+                {/* Search & Brand Filter */}
+                <div className="px-6 py-3.5 border-b border-white/[0.08] flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                  <div className="relative flex-1 min-w-0">
+                    <Search
+                      className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="text"
+                      data-testid="dev-add-models-search"
+                      value={devSearch}
+                      onChange={(e) => setDevSearch(e.target.value)}
+                      placeholder={
+                        lang === 'ja'
+                          ? 'モデル名・メーカーで検索...'
+                          : 'Search model or brand...'
+                      }
+                      className="w-full h-9 pl-9 pr-3 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] focus:outline-none text-xs text-[#F4F4F6] placeholder:text-[#71717A]"
+                    />
+                  </div>
+                  <select
+                    data-testid="dev-add-models-brand"
+                    value={devBrandFilter}
+                    onChange={(e) => setDevBrandFilter(e.target.value)}
+                    aria-label={lang === 'ja' ? 'メーカー絞り込み' : 'Filter by brand'}
+                    className="h-9 px-3 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] focus:outline-none text-xs text-[#F4F4F6] cursor-pointer sm:w-44 shrink-0"
+                  >
+                    <option value="all">
+                      {lang === 'ja' ? 'すべてのメーカー' : 'All Brands'}
+                    </option>
+                    {sortedBrands.map((brand) => (
+                      <option key={brand} value={brand}>
+                        {brand}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Selection Status Strip */}
+                <div className="px-6 py-2 border-b border-white/[0.06] flex items-center justify-between gap-3 text-[11px] text-[#8E8E96] shrink-0">
+                  <span className="tabular-nums">
+                    {lang === 'ja'
+                      ? `${filteredCatalog.length} 機種表示 ／ 選択中 ${devSelectedKinds.length} 台`
+                      : `${filteredCatalog.length} shown · ${devSelectedKinds.length} selected`}
+                  </span>
+                  <div className="flex items-center gap-3">
+                    {selectableVisible.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDevSelectedKinds((prev) =>
+                            Array.from(
+                              new Set([
+                                ...prev,
+                                ...selectableVisible.map((item) => item.deviceKind),
+                              ])
+                            )
+                          )
+                        }
+                        className="text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                      >
+                        {lang === 'ja' ? '表示中を全選択' : 'Select visible'}
+                      </button>
+                    )}
+                    {devSelectedKinds.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setDevSelectedKinds([])}
+                        className="text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                      >
+                        {lang === 'ja' ? '選択解除' : 'Clear'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Catalog Checkbox List */}
+                <div className="flex-1 min-h-0 overflow-y-auto subtle-scrollbar divide-y divide-white/[0.06]">
+                  {filteredCatalog.length === 0 ? (
+                    <div className="py-12 px-6 text-center text-xs text-[#71717A]">
+                      {lang === 'ja'
+                        ? '条件に一致するモデルが見つかりません。'
+                        : 'No matching models found.'}
+                    </div>
+                  ) : (
+                    filteredCatalog.map((item) => {
+                      const alreadyAdded = registeredKindSet.has(item.deviceKind);
+                      const checked = selectedSet.has(item.deviceKind);
+                      return (
+                        <label
+                          key={item.deviceKind}
+                          className={`px-6 py-2.5 flex items-center justify-between gap-3 text-xs transition-colors ${
+                            alreadyAdded
+                              ? 'opacity-50 cursor-default'
+                              : checked
+                                ? 'bg-[#FF5500]/[0.06] cursor-pointer'
+                                : 'hover:bg-white/[0.025] cursor-pointer'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <input
+                              type="checkbox"
+                              disabled={alreadyAdded || isDevBusy}
+                              checked={alreadyAdded || checked}
+                              onChange={() => toggleKind(item.deviceKind)}
+                              className="w-3.5 h-3.5 accent-[#FF5500] shrink-0 cursor-pointer disabled:cursor-default"
+                            />
+                            <div className="min-w-0">
+                              <div className="font-medium text-[#F4F4F6] truncate">
+                                {item.displayName}
+                              </div>
+                              {item.brand && (
+                                <div className="text-[11px] text-[#71717A] truncate">
+                                  {item.brand}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          {alreadyAdded && (
+                            <span className="text-[11px] text-[#71717A] whitespace-nowrap shrink-0">
+                              {lang === 'ja' ? '追加済み' : 'Added'}
+                            </span>
+                          )}
+                        </label>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* Footer Actions */}
+                <div className="px-6 py-4 border-t border-white/[0.08] bg-[#111113]/80 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                  {onDevAddAllModels ? (
+                    <button
+                      type="button"
+                      data-testid="dev-add-all-bulk-btn"
+                      disabled={isDevBusy}
+                      onClick={() => void handleAddAll()}
+                      className="text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                    >
+                      {lang === 'ja'
+                        ? `全モデルを一括追加（${catalogItems.length}台）`
+                        : `Add All Models (${catalogItems.length})`}
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+
+                  <button
+                    type="button"
+                    data-testid="dev-add-selected-btn"
+                    disabled={isDevBusy || devSelectedKinds.length === 0}
+                    onClick={() => void handleAddSelected()}
+                    className="px-4 py-2 bg-[#FF5500] hover:bg-[#ff661a] disabled:opacity-35 disabled:cursor-not-allowed text-xs font-semibold text-[#111113] active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
+                  >
+                    {lang === 'ja'
+                      ? `選択したモデルを追加（${devSelectedKinds.length}台）`
+                      : `Add Selected Models (${devSelectedKinds.length})`}
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          );
+        })()}
       </AnimatePresence>
 
       {/* Shared Hardware Specs Modal (stacks above wizard if opened from read-only catalog) */}

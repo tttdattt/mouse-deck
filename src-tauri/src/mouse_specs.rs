@@ -2059,6 +2059,38 @@ fn builtin_spec_cache() -> &'static HashMap<String, MouseSpec> {
     })
 }
 
+/// Zero-clone reference to a built-in `MouseSpec` cached once for the lifetime of the process.
+pub fn builtin_spec_ref(device_kind: &str) -> Option<&'static MouseSpec> {
+    builtin_spec_cache().get(device_kind)
+}
+
+/// Precomputed O(1) lookup index from `(vid, pid)` to matching `(&'static str, is_wired, &'static MouseSpec)`.
+fn usb_vid_pid_index() -> &'static HashMap<(u16, u16), Vec<(&'static str, bool, &'static MouseSpec)>> {
+    static USB_INDEX: OnceLock<HashMap<(u16, u16), Vec<(&'static str, bool, &'static MouseSpec)>>> =
+        OnceLock::new();
+    USB_INDEX.get_or_init(|| {
+        let mut map: HashMap<(u16, u16), Vec<(&'static str, bool, &'static MouseSpec)>> =
+            HashMap::new();
+        for &kind in ALL_SUPPORTED_DEVICE_KINDS {
+            let Some(spec) = builtin_spec_ref(kind) else {
+                continue;
+            };
+            let Some(vid) = spec.vendor_id_u16() else {
+                continue;
+            };
+            for pid in spec.wired_pids_u16() {
+                map.entry((vid, pid)).or_default().push((kind, true, spec));
+            }
+            for pid in spec.wireless_pids_u16() {
+                if !spec.wired_pids_u16().contains(&pid) {
+                    map.entry((vid, pid)).or_default().push((kind, false, spec));
+                }
+            }
+        }
+        map
+    })
+}
+
 #[derive(Debug, Clone, Copy)]
 struct WirelessOwner {
     device_kind: &'static str,
@@ -2086,7 +2118,9 @@ fn wireless_receiver_index() -> &'static WirelessReceiverIndex {
             std::collections::HashSet::new();
 
         for &kind in ALL_SUPPORTED_DEVICE_KINDS {
-            let spec = builtin_spec(kind);
+            let Some(spec) = builtin_spec_ref(kind) else {
+                continue;
+            };
             let Some(vid) = spec.vendor_id_u16() else {
                 continue;
             };
@@ -2479,25 +2513,21 @@ pub fn find_spec_for_usb_device(
         )
         .map(|k| (k, false));
     }
-    let mut matches: Vec<(&'static str, bool, MouseSpec)> = Vec::new();
-    for &kind in ALL_SUPPORTED_DEVICE_KINDS {
-        if kind == "mchose-g3-a"
-            && vid == 0x3837
-            && pid == 0x4042
-            && !crate::protocols::mchose_protocol::is_mchose_product_name(product_name)
-        {
-            continue;
-        }
-        let spec = get_spec_for_device(kind);
-        if spec.vendor_id_u16() != Some(vid) {
-            continue;
-        }
-        if spec.wired_pids_u16().contains(&pid) {
-            matches.push((kind, true, spec));
-        } else if spec.wireless_pids_u16().contains(&pid) {
-            matches.push((kind, false, spec));
-        }
-    }
+    let matches: Vec<(&'static str, bool, &'static MouseSpec)> = usb_vid_pid_index()
+        .get(&(vid, pid))
+        .map(|entries| {
+            entries
+                .iter()
+                .copied()
+                .filter(|(kind, _, _)| {
+                    !(*kind == "mchose-g3-a"
+                        && vid == 0x3837
+                        && pid == 0x4042
+                        && !crate::protocols::mchose_protocol::is_mchose_product_name(product_name))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
     if matches.is_empty() {
         // Fallback for multi-VID VGN native & CompX hardware revisions
         if let Some(entry) = crate::protocols::vgn_protocol::lookup_vgn_entry_by_vid_pid(vid, pid) {
@@ -2639,13 +2669,10 @@ pub fn list_candidates_for_usb_device(vid: u16, pid: u16) -> Vec<MouseSpec> {
     }
     let mut out = Vec::new();
     let mut seen = std::collections::HashSet::new();
-    for &kind in ALL_SUPPORTED_DEVICE_KINDS {
-        let spec = get_spec_for_device(kind);
-        if spec.vendor_id_u16() == Some(vid)
-            && (spec.wired_pids_u16().contains(&pid) || spec.wireless_pids_u16().contains(&pid))
-        {
+    if let Some(entries) = usb_vid_pid_index().get(&(vid, pid)) {
+        for &(_, _, spec) in entries {
             if seen.insert(spec.device_kind.clone()) {
-                out.push(spec);
+                out.push(spec.clone());
             }
         }
     }
@@ -2719,7 +2746,9 @@ pub fn find_spec_for_bluetooth_device(product_name: &str) -> Option<&'static str
     }
     let mut best: Option<(&'static str, usize)> = None;
     for &kind in ALL_SUPPORTED_DEVICE_KINDS {
-        let spec = get_spec_for_device(kind);
+        let Some(spec) = builtin_spec_ref(kind) else {
+            continue;
+        };
         if !spec.supports_bluetooth {
             continue;
         }
@@ -3322,7 +3351,9 @@ mod tests {
         let mut detect_only_count = 0usize;
 
         for &kind in ALL_SUPPORTED_DEVICE_KINDS {
-            let spec = builtin_spec(kind);
+            let Some(spec) = builtin_spec_ref(kind) else {
+                continue;
+            };
             assert!(
                 spec.vendor_id_u16().is_some(),
                 "{kind} must have non-zero hex vendorId (got {})",
@@ -3907,7 +3938,9 @@ mod tests {
 
         let mut unreachable: Vec<String> = Vec::new();
         for &kind in ALL_SUPPORTED_DEVICE_KINDS {
-            let spec = builtin_spec(kind);
+            let Some(spec) = builtin_spec_ref(kind) else {
+                continue;
+            };
             if spec.support_level != "full_hid" {
                 continue;
             }

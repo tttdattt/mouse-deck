@@ -16,9 +16,12 @@ import {
 import { Language, useI18n } from '../i18n';
 import { isTauriRuntime } from '../services/mouseApi';
 import { WebLegalLayout } from './WebLegalLayout';
+import { useAccount } from '../context/AccountContext';
+import { SupportTicketWorkspace } from './SupportTicketWorkspace';
 
 export interface WebContactPageProps {
   mode?: 'web' | 'app';
+  initialTicketId?: string | null;
   onBackToHome?: () => void;
   onBack?: () => void;
   onOpenDevices?: () => void;
@@ -248,6 +251,7 @@ function normalizeServerErrorCode(rawCode: unknown, status: number): ContactErro
 
 export const WebContactPage: React.FC<WebContactPageProps> = ({
   mode = 'web',
+  initialTicketId = null,
   onBackToHome,
   onBack,
   onOpenDevices,
@@ -266,8 +270,16 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
   appDiagnosticsText = '',
 }) => {
   const { lang, t } = useI18n();
+  const { user: accountUser, openAuthModal } = useAccount();
+  const [legacyEmailOpen, setLegacyEmailOpen] = useState(false);
   const contact = t.webContact;
   const isAppMode = mode === 'app';
+
+  const resolvedDiagnosticsPreview =
+    appDiagnosticsText?.trim() ||
+    `App: MOUSE DECK (${isTauriRuntime() ? 'Desktop' : 'Web'})\nLang: ${lang}\nUA: ${
+      typeof navigator !== 'undefined' ? navigator.userAgent : 'Unknown'
+    }`;
 
   const [initialDraft] = useState<ContactDraft>(() => loadDraft(mode));
   const [category, setCategory] = useState<ContactCategory>(initialDraft.category);
@@ -1303,7 +1315,54 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
               </p>
             </motion.div>
 
-            {formContent}
+            {accountUser ? (
+              <div className="space-y-8">
+                <SupportTicketWorkspace
+                  initialTicketId={initialTicketId}
+                  diagnosticsPreviewText={resolvedDiagnosticsPreview}
+                />
+                <div className="pt-4 border-t border-white/[0.08]">
+                  <button
+                    type="button"
+                    onClick={() => setLegacyEmailOpen((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                  >
+                    <span>
+                      {lang === 'ja' ? 'メールで問い合わせる場合' : 'Or contact via email'}
+                    </span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                        legacyEmailOpen ? 'rotate-180 text-[#FF5500]' : ''
+                      }`}
+                      strokeWidth={1.75}
+                    />
+                  </button>
+                  {legacyEmailOpen && <div className="mt-5">{formContent}</div>}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                <div
+                  data-testid="contact-login-ticket-banner"
+                  className="py-3 border-y border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs"
+                >
+                  <span className="text-[#A1A1AA]">
+                    {lang === 'ja'
+                      ? 'ログインするとサポートチケットの作成・返信履歴の管理や画像添付が利用できます。'
+                      : 'Sign in to create support tickets, attach screenshots, and track reply history.'}
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="contact-login-for-ticket-btn"
+                    onClick={openAuthModal}
+                    className="font-semibold text-[#FF5500] hover:text-[#FF7733] transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    {lang === 'ja' ? 'ログインしてチケットを作成' : 'Sign in to create a ticket'}
+                  </button>
+                </div>
+                {formContent}
+              </div>
+            )}
           </section>
         </main>
 
@@ -1419,9 +1478,57 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
       onlineCount={onlineCount}
       offlineCount={offlineCount}
     >
-      {/* Contact Form (Collapsed by default) */}
+      {/* Support Ticket Workspace or Logged-out Email Form */}
       <section id="form" className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 pb-12 space-y-6">
-        {formContent}
+        {accountUser ? (
+          <div className="space-y-8">
+            <SupportTicketWorkspace
+              initialTicketId={initialTicketId}
+              diagnosticsPreviewText={resolvedDiagnosticsPreview}
+            />
+            <div className="pt-4 border-t border-white/[0.08]">
+              <button
+                type="button"
+                data-testid="contact-legacy-email-toggle"
+                onClick={() => setLegacyEmailOpen((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+              >
+                <span>
+                  {lang === 'ja' ? 'メールで問い合わせる場合' : 'Or contact via email'}
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                    legacyEmailOpen ? 'rotate-180 text-[#FF5500]' : ''
+                  }`}
+                  strokeWidth={1.75}
+                />
+              </button>
+              {legacyEmailOpen && <div className="mt-5">{formContent}</div>}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            <div
+              data-testid="contact-login-ticket-banner"
+              className="py-3 border-y border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs"
+            >
+              <span className="text-[#A1A1AA]">
+                {lang === 'ja'
+                  ? 'ログインするとサポートチケットの作成・返信履歴の管理や画像添付が利用できます。'
+                  : 'Sign in to create support tickets, attach screenshots, and track reply history.'}
+              </span>
+              <button
+                type="button"
+                data-testid="contact-login-for-ticket-btn"
+                onClick={openAuthModal}
+                className="font-semibold text-[#FF5500] hover:text-[#FF7733] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {lang === 'ja' ? 'ログインしてチケットを作成' : 'Sign in to create a ticket'}
+              </button>
+            </div>
+            {formContent}
+          </div>
+        )}
       </section>
 
       {/* Direct Channels (Web Mode Only: X / Discord / Email) */}

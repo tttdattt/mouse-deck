@@ -1,3 +1,9 @@
+import {
+  handleAccountTicketRequest,
+  isAccountTicketPath,
+  runTicketLifecycleSweep,
+} from './accountTickets';
+
 interface WorkerExecutionContext {
   waitUntil(promise: Promise<unknown>): void;
 }
@@ -31,6 +37,12 @@ interface Env {
   DISCORD_BOT_TOKEN?: string;
   DISCORD_CONTACT_CHANNEL_ID?: string;
   DISCORD_CONTACT_WEBHOOK_URL?: string;
+  MAIL_GAS_URL?: string;
+  MAIL_GAS_SECRET?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  DISCORD_CLIENT_ID?: string;
+  DISCORD_CLIENT_SECRET?: string;
   ASSETS: {
     fetch(request: Request): Promise<Response>;
   };
@@ -579,6 +591,10 @@ export default {
       return withSecurityHeaders(await handleAnnouncementsRequest(env, request, url));
     }
 
+    if (isAccountTicketPath(url.pathname)) {
+      return await handleAccountTicketRequest(env, request, url);
+    }
+
     if (url.pathname === '/api/contact') {
       return withSecurityHeaders(await handleContactRequest(env, request));
     }
@@ -610,6 +626,15 @@ export default {
       return withSecurityHeaders(rewritten);
     }
     return withSecurityHeaders(assetRes);
+  },
+
+  async scheduled(_event: unknown, env: Env): Promise<void> {
+    if (!env.DB) return;
+    try {
+      await runTicketLifecycleSweep(env.DB, env, true);
+    } catch (err) {
+      console.error('[scheduled ticket-sweep]', err);
+    }
   },
 };
 
