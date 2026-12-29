@@ -55,6 +55,7 @@ test('generateTicketId builds MD-<CAT>-<YYYYMM>-<6CHARS> format', () => {
   assert.match(generateTicketId('bug', d), /^MD-BUG-202612-[A-HJ-NP-Z2-9]{6}$/);
   assert.match(generateTicketId('device', d), /^MD-DEV-202612-[A-HJ-NP-Z2-9]{6}$/);
   assert.match(generateTicketId('feature', d), /^MD-REQ-202612-[A-HJ-NP-Z2-9]{6}$/);
+  assert.match(generateTicketId('account', d), /^MD-ACC-202612-[A-HJ-NP-Z2-9]{6}$/);
   assert.match(generateTicketId('legal', d), /^MD-LGL-202612-[A-HJ-NP-Z2-9]{6}$/);
   assert.match(generateTicketId('other', d), /^MD-SUP-202612-[A-HJ-NP-Z2-9]{6}$/);
   assert.match(generateTicketId('admin', d), /^MD-ADM-202612-[A-HJ-NP-Z2-9]{6}$/);

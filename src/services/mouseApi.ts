@@ -1849,6 +1849,26 @@ export const mouseApi = {
     }
   },
 
+  async syncAccountUserId(userId: string): Promise<string | null> {
+    if (!isTauriRuntime()) return null;
+    try {
+      const prev = await invoke<string | null>('sync_account_user_id', { userId });
+      return prev ?? null;
+    } catch {
+      return null;
+    }
+  },
+
+  async rotateLoggedOutAnonId(): Promise<string | null> {
+    if (!isTauriRuntime()) return null;
+    try {
+      const next = await invoke<string>('rotate_logged_out_anon_id');
+      return next ?? null;
+    } catch {
+      return null;
+    }
+  },
+
   async disconnectDevice(): Promise<void> {
     if (isTauriRuntime()) {
       try {

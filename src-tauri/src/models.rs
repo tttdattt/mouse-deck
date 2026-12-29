@@ -93,7 +93,7 @@ pub fn resolve_persistent_anon_id() -> Option<String> {
     read_windows_machine_guid().map(|guid| derive_anon_id_from_machine_guid(&guid))
 }
 
-fn generate_random_anon_id() -> String {
+pub fn generate_random_anon_id() -> String {
     use std::collections::hash_map::RandomState;
     use std::hash::{BuildHasher, Hasher};
     use std::time::{SystemTime, UNIX_EPOCH};
@@ -405,6 +405,8 @@ pub struct DeviceSettings {
     pub anon_id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous_anon_id: Option<String>,
+    #[serde(default)]
+    pub anon_id_custom: bool,
     #[serde(default = "default_language")]
     pub language: String,
     #[serde(default = "default_startup_behavior")]
@@ -443,6 +445,7 @@ impl Default for DeviceSettings {
             telemetry_opt_in: true,
             anon_id: generate_anon_id(),
             previous_anon_id: None,
+            anon_id_custom: false,
             language: default_language(),
             startup_behavior: default_startup_behavior(),
             collection_gray_offline: false,

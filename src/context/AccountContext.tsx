@@ -12,7 +12,7 @@ import {
   TicketAttachment,
 } from '../types/accountTicket';
 import { accountTicketApi } from '../services/accountTicketApi';
-import { isTauriRuntime, listenTauriEvent } from '../services/mouseApi';
+import { isTauriRuntime, listenTauriEvent, mouseApi } from '../services/mouseApi';
 
 export interface AccountContextValue {
   user: AccountUser | null;
@@ -125,6 +125,22 @@ export const AccountProvider: React.FC<{
     };
   }, [user, loadUserData]);
 
+  useEffect(() => {
+    if (!isTauriRuntime() || !user?.userId) return;
+    let active = true;
+    void (async () => {
+      const oldId = await mouseApi.syncAccountUserId(user.userId);
+      if (!active) return;
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('md-anon-id-updated', { detail: { anonId: user.userId } }));
+      }
+      await accountTicketApi.claimAppIdentity(oldId);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [user?.userId]);
+
   const setAuthenticatedUser = useCallback(
     async (nextUser: AccountUser | null) => {
       setUser(nextUser);
@@ -150,6 +166,12 @@ export const AccountProvider: React.FC<{
 
   const logout = useCallback(async () => {
     await accountTicketApi.logout();
+    if (isTauriRuntime()) {
+      const nextAnon = await mouseApi.rotateLoggedOutAnonId();
+      if (nextAnon && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('md-anon-id-updated', { detail: { anonId: nextAnon } }));
+      }
+    }
     setUser(null);
     setTickets([]);
     setPersonalNotifications([]);

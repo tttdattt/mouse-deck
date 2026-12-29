@@ -1376,6 +1376,7 @@ export interface Translations {
       bug: string;
       device: string;
       feature: string;
+      account: string;
       legal: string;
       other: string;
     };
@@ -3107,6 +3108,7 @@ export const translations: Record<Language, Translations> = {
         bug: '不具合報告',
         device: '対応デバイスの追加要望',
         feature: '機能要望',
+        account: 'アカウント・ログイン',
         legal: '規約・プライバシー',
         other: 'その他',
       },
@@ -4842,6 +4844,7 @@ export const translations: Record<Language, Translations> = {
         bug: 'Bug Report',
         device: 'Device Support Request',
         feature: 'Feature Request',
+        account: 'Account & Sign-In',
         legal: 'Terms & Privacy',
         other: 'Other',
       },

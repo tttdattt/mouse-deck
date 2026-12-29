@@ -151,13 +151,175 @@ export async function syncDiscordHardwareRoleForAccount(
   }
 }
 
-function ephemeralReply(content: string): Response {
+function base64UrlEncode(bytes: Uint8Array): string {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64UrlDecode(str: string): Uint8Array | null {
+  try {
+    const padded = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
+    const bin = atob(padded);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+export async function createDiscordVerifyToken(
+  secret: string,
+  payload: { discordUserId: string; guildId: string },
+  ttlMs = 15 * 60 * 1000
+): Promise<string> {
+  const cleanSecret = secret.trim();
+  const data = JSON.stringify({
+    u: payload.discordUserId,
+    g: payload.guildId,
+    e: Date.now() + ttlMs,
+  });
+  const encoded = base64UrlEncode(new TextEncoder().encode(data));
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(cleanSecret) as unknown as BufferSource,
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = new Uint8Array(
+    await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(encoded) as unknown as BufferSource)
+  );
+  return `${encoded}.${base64UrlEncode(sig)}`;
+}
+
+export async function verifyDiscordVerifyToken(
+  secret: string,
+  token: string
+): Promise<{ discordUserId: string; guildId: string } | null> {
+  const cleanSecret = secret.trim();
+  if (!cleanSecret || !token || !token.includes('.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [encoded, sigB64] = parts;
+  const sigBytes = base64UrlDecode(sigB64);
+  if (!sigBytes) return null;
+  try {
+    const key = await crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(cleanSecret) as unknown as BufferSource,
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['verify']
+    );
+    const ok = await crypto.subtle.verify(
+      'HMAC',
+      key,
+      sigBytes as unknown as BufferSource,
+      new TextEncoder().encode(encoded) as unknown as BufferSource
+    );
+    if (!ok) return null;
+    const raw = base64UrlDecode(encoded);
+    if (!raw) return null;
+    const parsed = JSON.parse(new TextDecoder().decode(raw)) as { u?: string; g?: string; e?: number };
+    if (!parsed.u || !parsed.e || Date.now() > Number(parsed.e)) return null;
+    return { discordUserId: String(parsed.u), guildId: String(parsed.g ?? '') };
+  } catch {
+    return null;
+  }
+}
+
+async function resolveGuildId(env: DiscordVerifyEnv, cfg: DiscordVerifyConfig, explicit?: string | null): Promise<string> {
+  let gid = String(explicit ?? env.DISCORD_GUILD_ID ?? cfg.guildId ?? '').trim();
+  if (!gid && env.DISCORD_BOT_TOKEN) {
+    try {
+      const guildsRes = await fetch('https://discord.com/api/v10/users/@me/guilds', {
+        headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` },
+      });
+      if (guildsRes.ok) {
+        const guilds = (await guildsRes.json()) as Array<{ id?: string }>;
+        gid = String(guilds[0]?.id ?? '').trim();
+      }
+    } catch {
+      return '';
+    }
+  }
+  return gid;
+}
+
+async function putDiscordMemberRole(
+  botToken: string,
+  guildId: string,
+  discordUserId: string,
+  roleId: string
+): Promise<'ok' | 'not_in_guild' | 'failed'> {
+  try {
+    const res = await fetch(
+      `https://discord.com/api/v10/guilds/${guildId}/members/${discordUserId}/roles/${roleId}`,
+      {
+        method: 'PUT',
+        headers: { Authorization: `Bot ${botToken}`, 'Content-Length': '0' },
+      }
+    );
+    if (res.status === 204 || res.ok) return 'ok';
+    if (res.status === 404) return 'not_in_guild';
+    return 'failed';
+  } catch {
+    return 'failed';
+  }
+}
+
+export async function grantDiscordVerifyRolesForAccount(
+  db: D1Like,
+  env: DiscordVerifyEnv,
+  accountId: string,
+  discordUserId: string,
+  explicitGuildId?: string | null
+): Promise<{ ok: boolean; roles: string[]; error?: 'disabled' | 'not_in_guild' | 'role_grant_failed' }> {
+  const cfg = await loadDiscordVerifyConfig(db);
+  if (!cfg.enabled) {
+    return { ok: false, roles: [], error: 'disabled' };
+  }
+  const botToken = (env.DISCORD_BOT_TOKEN ?? '').trim();
+  if (!botToken) {
+    return { ok: false, roles: [], error: 'role_grant_failed' };
+  }
+  const guildId = await resolveGuildId(env, cfg, explicitGuildId);
+  if (!guildId) {
+    return { ok: false, roles: [], error: 'role_grant_failed' };
+  }
+
+  const acc = await db
+    .prepare(`SELECT anon_id FROM accounts WHERE id = ? LIMIT 1`)
+    .bind(accountId)
+    .first<{ anon_id: string | null }>();
+  const roles: string[] = [];
+  if (cfg.memberRoleId) {
+    const st = await putDiscordMemberRole(botToken, guildId, discordUserId, cfg.memberRoleId);
+    if (st === 'not_in_guild') return { ok: false, roles: [], error: 'not_in_guild' };
+    if (st === 'ok') roles.push('DECK MEMBER');
+  }
+  const hasHw = await accountHasVerifiedHardware(db, accountId, acc?.anon_id);
+  if (hasHw && cfg.userRoleId) {
+    const st = await putDiscordMemberRole(botToken, guildId, discordUserId, cfg.userRoleId);
+    if (st === 'not_in_guild') return { ok: false, roles, error: 'not_in_guild' };
+    if (st === 'ok') roles.push('DECK USER');
+  }
+  if (roles.length === 0) {
+    return { ok: false, roles: [], error: 'role_grant_failed' };
+  }
+  return { ok: true, roles };
+}
+
+function ephemeralReply(content: string, components?: unknown[]): Response {
   return new Response(
     JSON.stringify({
       type: 4, // CHANNEL_MESSAGE_WITH_SOURCE
       data: {
         content,
         flags: 64, // EPHEMERAL: visible ONLY to clicking user
+        ...(components ? { components } : {}),
       },
     }),
     {
@@ -229,39 +391,43 @@ export async function handleDiscordInteraction(
       .first<{ id: string; user_id: string; anon_id: string | null; banned_at: string | null }>();
 
     if (!account) {
-      return ephemeralReply(
-        'まだ MOUSE DECK アカウントと Discord が連携されていません。\n\n以下の公式サイト（またはアプリ設定）からログインまたは Discord 連携を行い、もう一度このボタンを押してください。\nhttps://mouse-deck.dr3ko.workers.dev/jp'
-      );
+      const signingSecret = (env.DISCORD_PUBLIC_KEY || env.DISCORD_BOT_TOKEN || '').trim();
+      const guildId = String(body.guild_id ?? env.DISCORD_GUILD_ID ?? cfg.guildId ?? '');
+      const verifyToken = signingSecret
+        ? await createDiscordVerifyToken(signingSecret, { discordUserId, guildId })
+        : '';
+      const verifyUrl = verifyToken
+        ? `https://mouse-deck.dr3ko.workers.dev/jp/discord-verify?verify_token=${encodeURIComponent(verifyToken)}`
+        : 'https://mouse-deck.dr3ko.workers.dev/jp/discord-verify';
+      return ephemeralReply('下のボタンから Discord 連携ページへ進んで認証を完了してください。', [
+        {
+          type: 1,
+          components: [
+            {
+              type: 2,
+              style: 5,
+              label: 'Discord 連携ページへ進む',
+              url: verifyUrl,
+            },
+          ],
+        },
+      ]);
     }
 
     if (account.banned_at) {
-      return ephemeralReply('このアカウントは現在利用制限（凍結）中のため認証できません。');
+      return ephemeralReply('このアカウントは現在利用制限中のため認証できません。');
     }
 
-    const guildId = String(body.guild_id ?? env.DISCORD_GUILD_ID ?? '');
-    const granted: string[] = [];
-    if (cfg.memberRoleId) {
-      const ok = await grantDiscordRole(env.DISCORD_BOT_TOKEN, guildId, discordUserId, cfg.memberRoleId);
-      if (ok) granted.push('`DECK MEMBER`');
-    }
-
-    const hasHw = await accountHasVerifiedHardware(env.DB, account.id, account.anon_id);
-    if (hasHw && cfg.userRoleId) {
-      const ok = await grantDiscordRole(env.DISCORD_BOT_TOKEN, guildId, discordUserId, cfg.userRoleId);
-      if (ok) granted.push('`DECK USER`');
-    }
-
-    if (granted.length === 0) {
+    const guildId = String(body.guild_id ?? env.DISCORD_GUILD_ID ?? cfg.guildId ?? '');
+    const res = await grantDiscordVerifyRolesForAccount(env.DB, env, account.id, discordUserId, guildId);
+    if (!res.ok) {
       return ephemeralReply(
-        `MOUSE DECK アカウント（\`${account.user_id}\`）の確認は完了しましたが、ロール付与に失敗しました。運営側で Bot のロール位置・権限設定を確認中です。`
+        `アカウント（\`${account.user_id}\`）の確認はできましたが、ロール付与に失敗しました。時間をおいてお試しください。`
       );
     }
 
-    const hwNote = !hasHw && cfg.userRoleId
-      ? '\n\n※Windows アプリでログインして実機マウスを接続すると、`DECK USER` ロールも自動で追加付与されます。'
-      : '';
     return ephemeralReply(
-      `✅ アカウント認証が完了しました！（ID: \`${account.user_id}\`）\n付与されたロール: ${granted.join(' / ')}${hwNote}`
+      `認証が完了しました（ID: \`${account.user_id}\`）\n付与ロール: ${res.roles.map((r) => `\`${r}\``).join(' / ')}`
     );
   }
 

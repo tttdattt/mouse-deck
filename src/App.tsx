@@ -86,6 +86,12 @@ const WebPrivacyPage = lazy(() =>
 const WebContactPage = lazy(() =>
   import('./components/WebContactPage').then((m) => ({ default: m.WebContactPage }))
 );
+const WebTicketsPage = lazy(() =>
+  import('./components/WebTicketsPage').then((m) => ({ default: m.WebTicketsPage }))
+);
+const WebDiscordVerifyPage = lazy(() =>
+  import('./components/WebDiscordVerifyPage').then((m) => ({ default: m.WebDiscordVerifyPage }))
+);
 const WebCollectionPage = lazy(() =>
   import('./components/WebCollectionPage').then((m) => ({ default: m.WebCollectionPage }))
 );
@@ -174,6 +180,8 @@ type WebRoute =
   | 'about'
   | 'community'
   | 'contact'
+  | 'tickets'
+  | 'discord-verify'
   | 'collection'
   | 'terms'
   | 'privacy'
@@ -191,7 +199,13 @@ function langToUrlSegment(language: Language): 'jp' | 'en' {
 }
 
 function routePreservesSearch(route: WebRoute): boolean {
-  return route === 'devices' || route === 'finder' || route === 'compare';
+  return (
+    route === 'devices' ||
+    route === 'finder' ||
+    route === 'compare' ||
+    route === 'tickets' ||
+    route === 'discord-verify'
+  );
 }
 
 function buildWebPath(language: Language, route: WebRoute, brandSlug?: string | null): string {
@@ -207,6 +221,8 @@ function buildWebPath(language: Language, route: WebRoute, brandSlug?: string | 
   if (route === 'about') return `/${seg}/about`;
   if (route === 'community') return `/${seg}/community`;
   if (route === 'contact') return `/${seg}/contact`;
+  if (route === 'tickets') return `/${seg}/tickets`;
+  if (route === 'discord-verify') return `/${seg}/discord-verify`;
   if (route === 'collection') return `/${seg}/collection`;
   if (route === 'terms') return `/${seg}/terms`;
   if (route === 'privacy') return `/${seg}/privacy`;
@@ -291,6 +307,12 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
     if (second === 'contact') {
       return { route: 'contact', lang: urlLang, canonicalNeeded: false };
     }
+    if (second === 'tickets') {
+      return { route: 'tickets', lang: urlLang, canonicalNeeded: parts.length > 2 };
+    }
+    if (second === 'discord-verify') {
+      return { route: 'discord-verify', lang: urlLang, canonicalNeeded: parts.length > 2 };
+    }
     if (second === 'collection') {
       return { route: 'collection', lang: urlLang, canonicalNeeded: false };
     }
@@ -339,6 +361,14 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
 
   if (first === 'contact') {
     return { route: 'contact', lang: null, canonicalNeeded: true };
+  }
+
+  if (first === 'tickets') {
+    return { route: 'tickets', lang: null, canonicalNeeded: true };
+  }
+
+  if (first === 'discord-verify') {
+    return { route: 'discord-verify', lang: null, canonicalNeeded: true };
   }
 
   if (first === 'collection') {
@@ -479,6 +509,7 @@ function AppContent(
   const [appCompareReturnTo, setAppCompareReturnTo] = useState<'collection' | 'devices' | 'finder' | 'hub'>('devices');
   const [webCompareInitialIds, setWebCompareInitialIds] = useState<string[] | undefined>(undefined);
   const [showAppContactScreen, setShowAppContactScreen] = useState<boolean>(false);
+  const [showAppTicketsScreen, setShowAppTicketsScreen] = useState<boolean>(false);
   const [showAppSettingsScreen, setShowAppSettingsScreen] = useState<boolean>(false);
   const [pendingDonglePrompt, setPendingDonglePrompt] = useState<AmbiguousDonglePrompt | null>(null);
   const [dongleModal, setDongleModal] = useState<DongleModalState>({
@@ -737,6 +768,17 @@ function AppContent(
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
 
+  const navigateToWebTickets = useCallback(() => {
+    if (isTauri) return;
+    const targetPath = buildWebPath(lang, 'tickets');
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setWebDevicesBrandSlug(null);
+    setWebRoute('tickets');
+    window.scrollTo(0, 0);
+  }, [isTauri, lang]);
+
   const navigateToWebCollection = useCallback(() => {
     if (isTauri) return;
     const targetPath = buildWebPath(lang, 'collection');
@@ -933,6 +975,23 @@ function AppContent(
         window.clearTimeout(retryTimerRef.current);
       }
     };
+  }, []);
+
+  useEffect(() => {
+    const onAnonUpdated = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ anonId?: string }>).detail;
+      const nextId = detail?.anonId?.trim();
+      if (!nextId) return;
+      setHubState((prev) => ({
+        ...prev,
+        settings: {
+          ...prev.settings,
+          anonId: nextId,
+        },
+      }));
+    };
+    window.addEventListener('md-anon-id-updated', onAnonUpdated);
+    return () => window.removeEventListener('md-anon-id-updated', onAnonUpdated);
   }, []);
 
   const hydrateFromDevice = useCallback(
@@ -2064,6 +2123,8 @@ function AppContent(
   const isWebAbout = !isTauri && webRoute === 'about';
   const isWebCommunity = !isTauri && webRoute === 'community';
   const isWebContact = !isTauri && webRoute === 'contact';
+  const isWebTickets = !isTauri && webRoute === 'tickets';
+  const isWebDiscordVerify = !isTauri && webRoute === 'discord-verify';
   const isWebCollection = !isTauri && webRoute === 'collection';
   const isWebTerms = !isTauri && webRoute === 'terms';
   const isWebPrivacy = !isTauri && webRoute === 'privacy';
@@ -2077,6 +2138,8 @@ function AppContent(
     isWebAbout ||
     isWebCommunity ||
     isWebContact ||
+    isWebTickets ||
+    isWebDiscordVerify ||
     isWebCollection ||
     isWebTerms ||
     isWebPrivacy;
@@ -2107,17 +2170,18 @@ function AppContent(
     (ticketId?: string | null) => {
       setActiveSupportTicketId(ticketId ?? null);
       if (isAnyPublicWebPage && !isTauri) {
-        navigateToWebContact();
+        navigateToWebTickets();
       } else {
+        setShowAppContactScreen(false);
         setShowAppSettingsScreen(false);
         setShowAppDevicesScreen(false);
         setShowAppFinderScreen(false);
         setShowAppCompareScreen(false);
         setShowAppExportScreen(false);
-        setShowAppContactScreen(true);
+        setShowAppTicketsScreen(true);
       }
     },
-    [isAnyPublicWebPage, isTauri, navigateToWebContact]
+    [isAnyPublicWebPage, isTauri, navigateToWebTickets]
   );
 
   const handleOpenContactFromAccount = useCallback(
@@ -2129,6 +2193,7 @@ function AppContent(
       if (isAnyPublicWebPage && !isTauri) {
         navigateToWebContact();
       } else {
+        setShowAppTicketsScreen(false);
         setShowAppSettingsScreen(false);
         setShowAppDevicesScreen(false);
         setShowAppFinderScreen(false);
@@ -2144,6 +2209,7 @@ function AppContent(
     if (!isTauri) {
       navigateToWebCollection();
     } else {
+      setShowAppTicketsScreen(false);
       setShowAppContactScreen(false);
       setShowAppSettingsScreen(false);
       setShowAppDevicesScreen(false);
@@ -2195,6 +2261,7 @@ function AppContent(
   useEffect(() => {
     if (isAnyPublicWebPage) {
       if (showAppContactScreen) setShowAppContactScreen(false);
+      if (showAppTicketsScreen) setShowAppTicketsScreen(false);
       if (showAppSettingsScreen) setShowAppSettingsScreen(false);
       if (showAppDevicesScreen) setShowAppDevicesScreen(false);
       if (showAppFinderScreen) setShowAppFinderScreen(false);
@@ -2204,6 +2271,7 @@ function AppContent(
   }, [
     isAnyPublicWebPage,
     showAppContactScreen,
+    showAppTicketsScreen,
     showAppSettingsScreen,
     showAppDevicesScreen,
     showAppFinderScreen,
@@ -2649,9 +2717,62 @@ function AppContent(
           >
             <WebContactPage
               mode="web"
-              initialTicketId={activeSupportTicketId}
               initialOpenEmailForm={contactAutoOpenEmailForm}
               onConsumedInitialOpenEmailForm={() => setContactAutoOpenEmailForm(false)}
+              onBackToHome={navigateToWebLanding}
+              onOpenDevices={navigateToWebDevices}
+              onOpenFinder={navigateToWebFinder}
+              onOpenCompare={() => navigateToWebCompare()}
+              onOpenGuide={navigateToWebGuide}
+              onEnterDemo={navigateToWebDemo}
+              onOpenAbout={navigateToWebAbout}
+              onOpenCommunity={navigateToWebCommunity}
+              onOpenContact={navigateToWebContact}
+              onOpenTerms={navigateToWebTerms}
+              onOpenPrivacy={navigateToWebPrivacy}
+              onSelectLang={handleSelectWebLang}
+              onlineCount={onlineCount}
+              offlineCount={offlineCount}
+            />
+          </motion.div>
+        ) : isWebTickets ? (
+          <motion.div
+            key="web-tickets-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebTicketsPage
+              mode="web"
+              initialTicketId={activeSupportTicketId}
+              onBackToHome={navigateToWebLanding}
+              onOpenDevices={navigateToWebDevices}
+              onOpenFinder={navigateToWebFinder}
+              onOpenCompare={() => navigateToWebCompare()}
+              onOpenGuide={navigateToWebGuide}
+              onEnterDemo={navigateToWebDemo}
+              onOpenAbout={navigateToWebAbout}
+              onOpenCommunity={navigateToWebCommunity}
+              onOpenContact={navigateToWebContact}
+              onOpenTerms={navigateToWebTerms}
+              onOpenPrivacy={navigateToWebPrivacy}
+              onSelectLang={handleSelectWebLang}
+              onlineCount={onlineCount}
+              offlineCount={offlineCount}
+            />
+          </motion.div>
+        ) : isWebDiscordVerify ? (
+          <motion.div
+            key="web-discord-verify-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebDiscordVerifyPage
               onBackToHome={navigateToWebLanding}
               onOpenDevices={navigateToWebDevices}
               onOpenFinder={navigateToWebFinder}
@@ -2762,6 +2883,25 @@ function AppContent(
               {t.app.loadingSub}
             </p>
           </motion.div>
+        ) : showAppTicketsScreen ? (
+          <motion.div
+            key="app-tickets-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebTicketsPage
+              mode="app"
+              initialTicketId={activeSupportTicketId}
+              appDiagnosticsText={buildAppDiagnostics(viewTelemetry, hubState.settings)}
+              onBack={() => {
+                setActiveSupportTicketId(null);
+                setShowAppTicketsScreen(false);
+              }}
+            />
+          </motion.div>
         ) : showAppContactScreen ? (
           <motion.div
             key="app-contact-screen"
@@ -2773,7 +2913,6 @@ function AppContent(
           >
             <WebContactPage
               mode="app"
-              initialTicketId={activeSupportTicketId}
               initialOpenEmailForm={contactAutoOpenEmailForm}
               onConsumedInitialOpenEmailForm={() => setContactAutoOpenEmailForm(false)}
               appDiagnosticsText={buildAppDiagnostics(viewTelemetry, hubState.settings)}
@@ -3141,7 +3280,8 @@ function AppContent(
         !showAppCompareScreen &&
         !showAppExportScreen &&
         !showAppSettingsScreen &&
-        !showAppContactScreen && (
+        !showAppContactScreen &&
+        !showAppTicketsScreen && (
           <DemoGuidedTour
             onSelectTab={handleDemoTourSelectTab}
             onExitDemo={navigateToWebLanding}
@@ -3166,7 +3306,8 @@ function AppContent(
           !showInitialHydrationLoading &&
           (!showConnectionGate || showAppSettingsScreen) &&
           !showAppExportScreen &&
-          !showAppContactScreen
+          !showAppContactScreen &&
+          !showAppTicketsScreen
         }
         deviceKind={activeDeviceKind}
         deviceSpec={deviceSpec}

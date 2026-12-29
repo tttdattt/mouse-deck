@@ -2274,6 +2274,8 @@ pub fn run() {
             commands::uninstall_app,
             commands::is_dev_build,
             commands::set_account_session_token,
+            commands::sync_account_user_id,
+            commands::rotate_logged_out_anon_id,
             commands::dev_add_models_to_collection,
             commands::dev_add_all_models_to_collection,
             commands::dev_reset_collection,

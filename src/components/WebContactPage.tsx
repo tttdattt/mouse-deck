@@ -17,7 +17,7 @@ import { Language, useI18n } from '../i18n';
 import { isTauriRuntime } from '../services/mouseApi';
 import { WebLegalLayout } from './WebLegalLayout';
 import { useAccount } from '../context/AccountContext';
-import { SupportTicketWorkspace } from './SupportTicketWorkspace';
+import { CreateTicketModal } from './CreateTicketModal';
 import { DISCORD_INVITE_URL } from '../constants/links';
 
 export interface WebContactPageProps {
@@ -43,7 +43,7 @@ export interface WebContactPageProps {
   appDiagnosticsText?: string;
 }
 
-type ContactCategory = 'bug' | 'device' | 'feature' | 'legal' | 'other';
+type ContactCategory = 'bug' | 'device' | 'feature' | 'account' | 'legal' | 'other';
 type DeviceConnectivityChoice = '' | '2.4ghz' | 'bluetooth' | 'wired' | 'trimode';
 type ContactErrorCode =
   | 'invalid_email'
@@ -90,6 +90,7 @@ const CATEGORY_KEYS: readonly ContactCategory[] = [
   'bug',
   'device',
   'feature',
+  'account',
   'legal',
   'other',
 ] as const;
@@ -275,9 +276,18 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
 }) => {
   const { lang, t } = useI18n();
   const isJa = lang === 'ja';
-  const { user: accountUser, openAuthModal } = useAccount();
+  const {
+    user: accountUser,
+    tickets,
+    quota,
+    openAuthModal,
+    openTicketsView,
+  } = useAccount();
   const contact = t.webContact;
   const isAppMode = mode === 'app';
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const hasUnreadTickets = tickets.some((tk) => tk.unreadByUser);
+  void initialTicketId;
 
   const resolvedDiagnosticsPreview =
     appDiagnosticsText?.trim() ||
@@ -1170,22 +1180,66 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
   );
 
   const topTicketSection = accountUser ? (
-    <SupportTicketWorkspace
-      initialTicketId={initialTicketId}
-      diagnosticsPreviewText={resolvedDiagnosticsPreview}
-    />
+    <div className="space-y-2.5" data-testid="contact-ticket-actions">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button
+          type="button"
+          data-testid="contact-create-ticket-btn"
+          onClick={() => setCreateModalOpen(true)}
+          className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
+        >
+          <Plus className="w-3.5 h-3.5" strokeWidth={2.3} aria-hidden="true" />
+          <span>{isJa ? '新しいチケットを作成' : 'New Ticket'}</span>
+        </button>
+
+        <button
+          type="button"
+          data-testid="contact-open-my-tickets-btn"
+          onClick={() => openTicketsView()}
+          className="inline-flex items-center gap-2 py-1 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+        >
+          <span>{isJa ? 'マイチケットを見る' : 'View My Tickets'}</span>
+          <span className="text-[#8E8E96] tabular-nums">({tickets.length})</span>
+          {hasUnreadTickets && (
+            <span
+              data-testid="contact-my-tickets-unread-dot"
+              aria-label={isJa ? '未読あり' : 'Unread'}
+              className="w-1.5 h-1.5 rounded-full bg-[#FF5500] shrink-0"
+            />
+          )}
+        </button>
+      </div>
+
+      <p className="text-[11px] text-[#71717A] tabular-nums">
+        {isJa
+          ? `1日${quota.limit}件まで作成可能（本日残り ${quota.remainingToday} 件）`
+          : `Up to ${quota.limit} tickets per day (${quota.remainingToday} remaining today)`}
+      </p>
+    </div>
   ) : (
     <div className="py-2">
       <button
         type="button"
         data-testid="contact-login-for-ticket-btn"
         onClick={() => openAuthModal('login')}
-        className="inline-flex items-center justify-center px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+        className="inline-flex items-center justify-center px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer whitespace-nowrap"
       >
         {isJa ? 'ログインしてチケットを作成' : 'Sign in to create a ticket'}
       </button>
     </div>
   );
+
+  const createTicketModalNode = accountUser ? (
+    <CreateTicketModal
+      open={createModalOpen}
+      onClose={() => setCreateModalOpen(false)}
+      diagnosticsPreviewText={resolvedDiagnosticsPreview}
+      onCreated={(created) => {
+        setCreateModalOpen(false);
+        openTicketsView(created.id);
+      }}
+    />
+  ) : null;
 
   const otherChannelsSection = (
     <div className="border-t border-white/[0.08] pt-10 space-y-4">
@@ -1205,14 +1259,12 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
           data-testid="contact-direct-discord-server"
           className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-white/[0.03] transition-colors duration-150 group focus-visible:outline-none focus-visible:bg-white/[0.04]"
         >
-          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             <span className="font-medium text-[#A1A1AA] sm:w-36 shrink-0">
               {isJa ? '公式 Discord サーバー' : 'Official Discord Server'}
             </span>
             <span className="font-semibold text-[#F4F4F6] group-hover:text-[#FF5500] transition-colors truncate">
-              {isJa
-                ? 'お問い合わせ・チケット対応、アカウント認証ロール（DECK MEMBER / DECK USER）付与に対応'
-                : 'Support, tickets, and account verification roles (DECK MEMBER / DECK USER)'}
+              MOUSE DECK
             </span>
           </div>
           <svg
@@ -1350,14 +1402,14 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
         className="min-h-screen w-full bg-[#111113] text-[#F4F4F6] flex flex-col selection:bg-[#FF5500]/30 selection:text-white"
       >
         <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm">
-          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 h-16 flex items-center justify-between gap-4">
+          <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 h-14 flex items-center justify-between gap-4">
             <button
               type="button"
               data-testid="app-contact-back-btn"
               onClick={handleRequestAppBack}
-              className="inline-flex items-center gap-2 px-3 py-1.5 border border-white/[0.12] hover:border-[#FF5500] text-xs sm:text-[13px] font-medium text-[#E4E4E7] hover:text-[#FF5500] active:scale-[0.97] transition-[border-color,color,transform] duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+              className="inline-flex items-center gap-2 py-1 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
             >
-              <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+              <ArrowLeft className="w-4 h-4 shrink-0" strokeWidth={1.75} />
               <span>{contact.backToSettings}</span>
             </button>
           </div>
@@ -1374,6 +1426,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
           </section>
         </main>
 
+        {createTicketModalNode}
         {emailFormModal}
 
         {/* Unsent Draft Leave Confirmation Modal */}
@@ -1484,6 +1537,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
         {otherChannelsSection}
       </section>
 
+      {createTicketModalNode}
       {emailFormModal}
     </WebLegalLayout>
   );

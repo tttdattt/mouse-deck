@@ -745,18 +745,38 @@ async function rewriteHtmlOgp(
   const compareMatch = !finderMatch && /^\/(?:(?:jp|en)\/)?compare\/?$/i.test(pathname);
   const guideMatch =
     !finderMatch && !compareMatch && /^\/(?:(?:jp|en)\/)?guide\/?$/i.test(pathname);
+  const ticketsMatch =
+    !finderMatch && !compareMatch && !guideMatch && /^\/(?:(?:jp|en)\/)?tickets\/?$/i.test(pathname);
+  const discordVerifyMatch =
+    !finderMatch &&
+    !compareMatch &&
+    !guideMatch &&
+    !ticketsMatch &&
+    /^\/(?:(?:jp|en)\/)?discord-verify\/?$/i.test(pathname);
   const brandMatch =
-    !finderMatch && !compareMatch && !guideMatch
+    !finderMatch && !compareMatch && !guideMatch && !ticketsMatch && !discordVerifyMatch
       ? pathname.match(/^\/(?:(?:jp|en)\/)?devices\/([a-z0-9-]+)\/?$/i)
       : null;
   const devicesRootMatch =
     !finderMatch &&
     !compareMatch &&
     !guideMatch &&
+    !ticketsMatch &&
+    !discordVerifyMatch &&
     !brandMatch &&
     /^\/(?:(?:jp|en)\/)?devices\/?$/i.test(pathname);
 
-  if (guideMatch) {
+  if (discordVerifyMatch) {
+    title = isJa ? 'Discord アカウント連携 — MOUSE DECK' : 'Link Discord Account — MOUSE DECK';
+    description = isJa
+      ? 'MOUSE DECK アカウントと Discord を連携してサーバーロール認証を完了できます。'
+      : 'Link your Discord account with MOUSE DECK to complete server role verification.';
+  } else if (ticketsMatch) {
+    title = isJa ? 'マイチケット — MOUSE DECK' : 'My Tickets — MOUSE DECK';
+    description = isJa
+      ? 'MOUSE DECK のサポートチケット一覧とチャット履歴を確認できます。'
+      : 'View your MOUSE DECK support tickets and conversation history.';
+  } else if (guideMatch) {
     title = isJa
       ? 'アプリガイド — MOUSE DECK'
       : 'App Guide — MOUSE DECK';
@@ -1045,6 +1065,7 @@ const CONTACT_CATEGORY_LABELS_JA: Record<string, string> = {
   bug: '不具合報告',
   feature: '機能要望',
   device: '対応デバイスの追加要望',
+  account: 'アカウント・ログイン',
   legal: '規約・プライバシー',
   other: 'その他',
 };
@@ -1053,6 +1074,7 @@ const CONTACT_CATEGORY_LABELS_EN: Record<string, string> = {
   bug: 'Bug Report',
   feature: 'Feature Request',
   device: 'Device Support Request',
+  account: 'Account & Sign-In',
   legal: 'Terms & Privacy',
   other: 'Other',
 };

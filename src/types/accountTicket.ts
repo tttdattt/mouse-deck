@@ -115,7 +115,7 @@ export type OAuthSignInResult =
       status: 'cancelled';
     };
 
-export type TicketCategory = 'bug' | 'device' | 'feature' | 'legal' | 'other' | 'admin';
+export type TicketCategory = 'bug' | 'device' | 'feature' | 'account' | 'legal' | 'other' | 'admin';
 
 /** Strict 3-state model (no "Closed" state) */
 export type TicketStatus = 'open' | 'resolved_reopenable' | 'resolved_final';

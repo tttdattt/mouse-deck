@@ -15,6 +15,8 @@ export type WebHeaderActivePage =
   | 'about'
   | 'community'
   | 'contact'
+  | 'tickets'
+  | 'discord-verify'
   | 'collection'
   | 'terms'
   | 'privacy';

@@ -225,6 +225,7 @@ export function getTicketCategoryPrefix(category: TicketCategory): string {
     case 'bug': return 'BUG';
     case 'device': return 'DEV';
     case 'feature': return 'REQ';
+    case 'account': return 'ACC';
     case 'legal': return 'LGL';
     case 'admin': return 'ADM';
     default: return 'SUP';
@@ -961,6 +962,40 @@ export const accountTicketApi = {
         method: 'PUT',
         body: JSON.stringify({ items }),
       });
+    }
+  },
+
+  startDiscordVerifyOAuth(params: {
+    mode: 'discord_verify' | 'link';
+    lang: 'ja' | 'en';
+    verifyToken?: string | null;
+  }): void {
+    const base = resolveApiBase();
+    const qs = new URLSearchParams();
+    qs.set('mode', params.mode);
+    qs.set('lang', params.lang);
+    qs.set('return_to', 'discord_verify');
+    if (params.verifyToken && params.verifyToken.trim()) {
+      qs.set('verify_token', params.verifyToken.trim());
+    }
+    if (params.mode === 'link') {
+      const token = getStoredToken(TOKEN_KEY);
+      if (token) qs.set('token', token);
+    }
+    if (typeof window !== 'undefined') {
+      window.location.assign(`${base}/api/auth/oauth/discord/start?${qs.toString()}`);
+    }
+  },
+
+  async claimAppIdentity(oldAnonId?: string | null): Promise<void> {
+    if (isDemoRoute()) return;
+    try {
+      await remoteJson('/api/auth/claim-app-identity', {
+        method: 'POST',
+        body: JSON.stringify({ oldAnonId: oldAnonId?.trim() || null }),
+      });
+    } catch {
+      // ignore network failures cleanly
     }
   },
 };

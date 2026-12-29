@@ -8,7 +8,11 @@ import {
   sendMailViaGas,
   sendTemplatedEmail,
 } from './mailer';
-import { syncDiscordHardwareRoleForAccount } from './discordVerify';
+import {
+  grantDiscordVerifyRolesForAccount,
+  syncDiscordHardwareRoleForAccount,
+  verifyDiscordVerifyToken,
+} from './discordVerify';
 
 export { sendMailViaGas };
 
@@ -35,10 +39,11 @@ export interface AccountTicketEnv {
   DISCORD_CLIENT_SECRET?: string;
   DISCORD_BOT_TOKEN?: string;
   DISCORD_GUILD_ID?: string;
+  DISCORD_PUBLIC_KEY?: string;
 }
 
 type AuthProviderId = 'email' | 'google' | 'discord';
-type TicketCategory = 'bug' | 'device' | 'feature' | 'legal' | 'other' | 'admin';
+type TicketCategory = 'bug' | 'device' | 'feature' | 'account' | 'legal' | 'other' | 'admin';
 type TicketStatus = 'open' | 'resolved_reopenable' | 'resolved_final';
 
 const ADMIN_USER_ID = 'md_db407c53fb0e';
@@ -94,6 +99,7 @@ const CATEGORY_PREFIX: Record<TicketCategory, string> = {
   bug: 'BUG',
   device: 'DEV',
   feature: 'REQ',
+  account: 'ACC',
   legal: 'LGL',
   other: 'SUP',
   admin: 'ADM',
@@ -227,6 +233,7 @@ export async function ensureAccountTicketSchema(db: D1Like): Promise<void> {
       status TEXT NOT NULL DEFAULT 'pending',
       result_token TEXT,
       result_error TEXT,
+      extra_json TEXT,
       expires_at TEXT NOT NULL,
       created_at TEXT NOT NULL
     )`,
@@ -243,7 +250,7 @@ export async function ensureAccountTicketSchema(db: D1Like): Promise<void> {
       id TEXT PRIMARY KEY,
       seq_no INTEGER NOT NULL UNIQUE,
       account_id TEXT NOT NULL,
-      category TEXT NOT NULL CHECK (category IN ('bug', 'device', 'feature', 'legal', 'other', 'admin')),
+      category TEXT NOT NULL CHECK (category IN ('bug', 'device', 'feature', 'account', 'legal', 'other', 'admin')),
       subject TEXT NOT NULL,
       language TEXT NOT NULL DEFAULT 'ja',
       status TEXT NOT NULL CHECK (status IN ('open', 'resolved_reopenable', 'resolved_final')) DEFAULT 'open',
@@ -333,11 +340,97 @@ export async function ensureAccountTicketSchema(db: D1Like): Promise<void> {
     `ALTER TABLE support_tickets ADD COLUMN read_by_admin_at TEXT`,
     `ALTER TABLE support_ticket_messages ADD COLUMN read_by_user_at TEXT`,
     `ALTER TABLE support_ticket_messages ADD COLUMN read_by_admin_at TEXT`,
+    `ALTER TABLE account_oauth_states ADD COLUMN extra_json TEXT`,
   ];
   for (const sql of alters) {
     await tryAlter(db, sql);
   }
   schemaReady = true;
+}
+
+async function mergeAndWipeOldAnonId(
+  db: D1Like,
+  targetUserId: string,
+  oldAnonId: string | null | undefined,
+  accountId: string
+): Promise<void> {
+  const oldId = String(oldAnonId ?? '').trim();
+  const targetId = String(targetUserId ?? '').trim();
+  if (!oldId || !targetId || oldId === targetId || oldId.length < 3 || oldId.length > 64) {
+    return;
+  }
+  // Never wipe an ID that belongs to another active account
+  const otherAcc = await db
+    .prepare(`SELECT id FROM accounts WHERE LOWER(user_id) = LOWER(?) AND id != ? AND deleted_at IS NULL LIMIT 1`)
+    .bind(oldId, accountId)
+    .first();
+  if (otherAcc) return;
+
+  try {
+    // Copy/merge users metadata row into targetUserId if oldId existed
+    const oldUserRow = await db
+      .prepare(`SELECT first_seen_at, last_seen_at, app_version, os_major, language, low_battery_threshold, charge_target_enabled, overlay_enabled, taskbar_enabled, last_device_kind, is_online FROM users WHERE anon_id = ? LIMIT 1`)
+      .bind(oldId)
+      .first<Record<string, any>>();
+    if (oldUserRow) {
+      await db
+        .prepare(
+          `INSERT INTO users (anon_id, first_seen_at, last_seen_at, app_version, os_major, language, low_battery_threshold, charge_target_enabled, overlay_enabled, taskbar_enabled, last_device_kind, is_online)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(anon_id) DO UPDATE SET
+             first_seen_at = MIN(users.first_seen_at, excluded.first_seen_at),
+             last_seen_at = MAX(users.last_seen_at, excluded.last_seen_at),
+             last_device_kind = COALESCE(users.last_device_kind, excluded.last_device_kind)`
+        )
+        .bind(
+          targetId,
+          oldUserRow.first_seen_at,
+          oldUserRow.last_seen_at,
+          oldUserRow.app_version,
+          oldUserRow.os_major,
+          oldUserRow.language,
+          oldUserRow.low_battery_threshold,
+          oldUserRow.charge_target_enabled,
+          oldUserRow.overlay_enabled,
+          oldUserRow.taskbar_enabled,
+          oldUserRow.last_device_kind,
+          oldUserRow.is_online
+        )
+        .run();
+    }
+  } catch { /* users table optional in minimal test env */ }
+
+  try {
+    await db
+      .prepare(
+        `INSERT INTO user_devices (anon_id, device_kind, connection_mode, last_used_at, sample_count)
+         SELECT ?, device_kind, connection_mode, last_used_at, sample_count
+         FROM user_devices WHERE anon_id = ?
+         ON CONFLICT(anon_id, device_kind) DO UPDATE SET
+           connection_mode = COALESCE(user_devices.connection_mode, excluded.connection_mode),
+           last_used_at = MAX(user_devices.last_used_at, excluded.last_used_at),
+           sample_count = user_devices.sample_count + excluded.sample_count`
+      )
+      .bind(targetId, oldId)
+      .run();
+    await db.prepare(`DELETE FROM user_devices WHERE anon_id = ?`).bind(oldId).run();
+  } catch { /* ignore */ }
+
+  try {
+    await db.prepare(`UPDATE samples SET anon_id = ? WHERE anon_id = ?`).bind(targetId, oldId).run();
+  } catch { /* ignore */ }
+  try {
+    await db.prepare(`UPDATE shared_dongle_claims SET anon_id = ? WHERE anon_id = ?`).bind(targetId, oldId).run();
+  } catch { /* ignore */ }
+  try {
+    await db.prepare(`UPDATE shared_dongle_corrections SET anon_id = ? WHERE anon_id = ?`).bind(targetId, oldId).run();
+  } catch { /* ignore */ }
+  try {
+    await db.prepare(`DELETE FROM users WHERE anon_id = ?`).bind(oldId).run();
+  } catch { /* ignore */ }
+  try {
+    await db.prepare(`UPDATE accounts SET anon_id = ?, updated_at = ? WHERE id = ?`).bind(targetId, new Date().toISOString(), accountId).run();
+  } catch { /* ignore */ }
 }
 
 function buildCorsHeaders(request: Request): Record<string, string> {
@@ -1425,8 +1518,15 @@ export async function handleAccountTicketRequest(
     if (!cfg.clientId || !cfg.clientSecret) {
       return oauthHtmlResult(false, `${provider} ログインの環境設定が完了していません。`);
     }
-    const clientType = url.searchParams.get('client') === 'app' ? 'app' : 'web';
-    const mode = url.searchParams.get('mode') === 'link' ? 'link' : 'login';
+    const rawClient = url.searchParams.get('client');
+    const clientType = rawClient === 'app' ? 'app' : 'web';
+    const rawMode = url.searchParams.get('mode') || 'login';
+    const isDiscordVerify =
+      rawMode === 'discord_verify' || url.searchParams.get('return_to') === 'discord_verify';
+    const reqLang = url.searchParams.get('lang') === 'en' ? 'en' : 'ja';
+    const verifyPrefix = `/${reqLang === 'en' ? 'en' : 'jp'}/discord-verify`;
+    const verifyToken = (url.searchParams.get('verify_token') || '').trim();
+    const mode = rawMode === 'link' ? 'link' : 'login';
     const confirmMerge = url.searchParams.get('confirmMerge') === '1';
     const pollId = (url.searchParams.get('pollId') || randomHex(12)).slice(0, 64);
     const anonId = (url.searchParams.get('anonId') || '').trim() || null;
@@ -1442,19 +1542,27 @@ export async function handleAccountTicketRequest(
         const auth = await getAuthenticatedAccount(db, request);
         linkAccountId = auth ? String(auth.row.id) : null;
       }
-      if (!linkAccountId) return oauthHtmlResult(false, '連携前にログインしてください。');
+      if (!linkAccountId) {
+        if (isDiscordVerify) {
+          return Response.redirect(`${url.origin}${verifyPrefix}?discord_error=access_denied`, 302);
+        }
+        return oauthHtmlResult(false, '連携前にログインしてください。');
+      }
     }
 
     const state = randomHex(20);
     const nowIso = new Date().toISOString();
     const expiresIso = new Date(Date.now() + OAUTH_STATE_TTL_MS).toISOString();
-    const langField = confirmMerge ? 'merge' : 'ja';
+    const langField = confirmMerge ? 'merge' : reqLang;
+    const extraJson = isDiscordVerify
+      ? JSON.stringify({ discordVerify: true, lang: reqLang, verifyToken: verifyToken || null })
+      : null;
     await db
       .prepare(
-        `INSERT INTO account_oauth_states (state, poll_id, provider, mode, client_type, account_id, anon_id, lang, status, expires_at, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`
+        `INSERT INTO account_oauth_states (state, poll_id, provider, mode, client_type, account_id, anon_id, lang, status, extra_json, expires_at, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)`
       )
-      .bind(state, pollId, provider, mode, clientType, linkAccountId, anonId, langField, expiresIso, nowIso)
+      .bind(state, pollId, provider, mode, clientType, linkAccountId, anonId, langField, extraJson, expiresIso, nowIso)
       .run();
 
     const redirectUri = `${url.origin}/api/auth/oauth/${provider}/callback`;
@@ -1474,13 +1582,45 @@ export async function handleAccountTicketRequest(
     const provider = oauthCbMatch[1] as Exclude<AuthProviderId, 'email'>;
     const code = url.searchParams.get('code') || '';
     const state = url.searchParams.get('state') || '';
-    if (!code || !state) return oauthHtmlResult(false, '認証情報が不足しています。');
+    const oauthError = url.searchParams.get('error') || '';
+    if (!state) return oauthHtmlResult(false, '認証情報が不足しています。');
 
     const stRow = await db
       .prepare(`SELECT * FROM account_oauth_states WHERE state = ? AND provider = ? AND status = 'pending' AND expires_at > ?`)
       .bind(state, provider, new Date().toISOString())
       .first<Record<string, any>>();
     if (!stRow) return oauthHtmlResult(false, '認証セッションの有効期限が切れました。もう一度お試しください。');
+
+    let extra: { discordVerify?: boolean; lang?: string; verifyToken?: string | null } | null = null;
+    if (stRow.extra_json) {
+      try {
+        extra = JSON.parse(String(stRow.extra_json));
+      } catch {
+        extra = null;
+      }
+    }
+    const isDiscordVerify = Boolean(extra?.discordVerify && provider === 'discord');
+    const vLang = extra?.lang === 'en' ? 'en' : 'ja';
+    const vPrefix = `/${vLang === 'en' ? 'en' : 'jp'}/discord-verify`;
+    const redirectVerifyErr = (errCode: string) =>
+      Response.redirect(`${url.origin}${vPrefix}?discord_error=${encodeURIComponent(errCode)}`, 302);
+
+    if (oauthError || !code) {
+      await db.prepare(`UPDATE account_oauth_states SET status = 'error', result_error = ? WHERE state = ?`).bind(oauthError || 'access_denied', state).run();
+      if (isDiscordVerify) return redirectVerifyErr('access_denied');
+      return oauthHtmlResult(false, '認証がキャンセルされたか、認証情報が不足しています。');
+    }
+
+    let verifyGuildId: string | null = null;
+    if (isDiscordVerify && extra?.verifyToken) {
+      const secret = (env.DISCORD_PUBLIC_KEY || env.DISCORD_BOT_TOKEN || '').trim();
+      const verifiedTok = await verifyDiscordVerifyToken(secret, extra.verifyToken);
+      if (!verifiedTok) {
+        await db.prepare(`UPDATE account_oauth_states SET status = 'error', result_error = 'expired_token' WHERE state = ?`).bind(state).run();
+        return redirectVerifyErr('expired_token');
+      }
+      verifyGuildId = verifiedTok.guildId || null;
+    }
 
     const cfg = getOAuthClientConfig(env, provider);
     const redirectUri = `${url.origin}/api/auth/oauth/${provider}/callback`;
@@ -1505,6 +1645,7 @@ export async function handleAccountTicketRequest(
     }
     if (!accessToken) {
       await db.prepare(`UPDATE account_oauth_states SET status = 'error', result_error = 'token_exchange_failed' WHERE state = ?`).bind(state).run();
+      if (isDiscordVerify) return redirectVerifyErr('oauth_failed');
       return oauthHtmlResult(false, '外部サービスとの認証確認に失敗しました。');
     }
 
@@ -1555,6 +1696,7 @@ export async function handleAccountTicketRequest(
       const targetId = String(stRow.account_id);
       if (existingProv && existingProv.account_id !== targetId) {
         await db.prepare(`UPDATE account_oauth_states SET status = 'error', result_error = 'provider_already_used' WHERE state = ?`).bind(state).run();
+        if (isDiscordVerify) return redirectVerifyErr('discord_already_linked');
         return oauthHtmlResult(false, 'この外部アカウントはすでに別のアカウントに連携されています。');
       }
       // If linking OAuth whose email matches the account's own 'email' slot, prompt merge confirmation!
@@ -1564,7 +1706,7 @@ export async function handleAccountTicketRequest(
             .bind(targetId, email)
             .first()
         : null;
-      if (sameEmailSlot && !confirmMerge) {
+      if (sameEmailSlot && !confirmMerge && !isDiscordVerify) {
         const acc = await db.prepare(`SELECT user_id FROM accounts WHERE id = ?`).bind(targetId).first<{ user_id: string }>();
         const payload = JSON.stringify({ mergeRequired: true, provider, email, existingUserId: acc?.user_id ?? '' });
         await db.prepare(`UPDATE account_oauth_states SET status = 'merge_required', result_error = ? WHERE state = ?`).bind(payload, state).run();
@@ -1606,25 +1748,27 @@ export async function handleAccountTicketRequest(
             .bind(email)
             .first<{ id: string; user_id: string; email: string | null }>()
         : null;
-      if (emailOwner && !confirmMerge) {
+      if (emailOwner && !confirmMerge && !isDiscordVerify) {
         const payload = JSON.stringify({ mergeRequired: true, provider, email, existingUserId: emailOwner.user_id });
         await db.prepare(`UPDATE account_oauth_states SET status = 'merge_required', result_error = ? WHERE state = ?`).bind(payload, state).run();
         return oauthHtmlResult(true, '同じメールアドレスのアカウントが見つかりました。元の画面で統合を確認してください。', { status: 'merge_required', provider, email });
       }
-      if (emailOwner && confirmMerge) {
+      if (emailOwner && (confirmMerge || isDiscordVerify)) {
         accountId = emailOwner.id;
-        await db.prepare(`DELETE FROM account_providers WHERE account_id = ? AND provider = 'email'`).bind(accountId).run();
-        await db
-          .prepare(`UPDATE accounts SET password_hash = NULL, password_salt = NULL, two_factor_enabled = 0, passwordless_login_enabled = 0, updated_at = ? WHERE id = ?`)
-          .bind(nowIso, accountId)
-          .run();
+        if (confirmMerge) {
+          await db.prepare(`DELETE FROM account_providers WHERE account_id = ? AND provider = 'email'`).bind(accountId).run();
+          await db
+            .prepare(`UPDATE accounts SET password_hash = NULL, password_salt = NULL, two_factor_enabled = 0, passwordless_login_enabled = 0, updated_at = ? WHERE id = ?`)
+            .bind(nowIso, accountId)
+            .run();
+        }
         await db
           .prepare(`INSERT OR REPLACE INTO account_providers (account_id, provider, provider_subject, provider_email, created_at) VALUES (?, ?, ?, ?, ?)`)
           .bind(accountId, provider, subject, email, nowIso)
           .run();
-        await logSecurityEvent(db, accountId, 'provider_linked', `${provider === 'google' ? 'Google' : 'Discord'} へ統合しました`, `Merged into ${provider}`, devInfo.label);
+        await logSecurityEvent(db, accountId, 'provider_linked', `${provider === 'google' ? 'Google' : 'Discord'} へ${confirmMerge ? '統合' : '連携'}しました`, `${confirmMerge ? 'Merged into' : 'Linked'} ${provider}`, devInfo.label);
         if (email) {
-          await sendTemplatedEmail(env, email, buildSecurityAlertEmail('provider_merged', { provider: provider === 'google' ? 'Google' : 'Discord' }, 'ja'), 'ja');
+          await sendTemplatedEmail(env, email, buildSecurityAlertEmail(confirmMerge ? 'provider_merged' : 'provider_linked', { provider: provider === 'google' ? 'Google' : 'Discord' }, 'ja'), 'ja');
         }
       } else {
         // Brand-new external account -> NO password required, needs_onboarding = 1
@@ -1647,6 +1791,20 @@ export async function handleAccountTicketRequest(
 
     const { token } = await createSessionToken(db, accountId, devInfo);
     await db.prepare(`UPDATE account_oauth_states SET status = 'complete', result_token = ? WHERE state = ?`).bind(token, state).run();
+    if (isDiscordVerify) {
+      const roleRes = await grantDiscordVerifyRolesForAccount(db, env, accountId, subject, verifyGuildId);
+      const targetUrl =
+        roleRes.error === 'not_in_guild'
+          ? `${url.origin}${vPrefix}?discord_error=not_in_guild`
+          : `${url.origin}${vPrefix}?discord_verified=1&roles=${encodeURIComponent(roleRes.roles.join(','))}`;
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: targetUrl,
+          'Set-Cookie': makeSessionCookie(token),
+        },
+      });
+    }
     return oauthHtmlResult(
       true,
       stRow.client_type === 'app' ? 'このタブを閉じて MOUSE DECK アプリへお戻りください。' : 'ログインしました。',
@@ -1849,11 +2007,15 @@ export async function handleAccountTicketRequest(
     const existing = await db.prepare(`SELECT id FROM accounts WHERE LOWER(user_id) = LOWER(?)`).bind(nextUserId).first<{ id: string }>();
     if (existing && existing.id !== accId) return jsonResp(request, { error: 'user_id_taken' }, 409);
 
+    const oldUserId = String(auth.row.user_id);
     const nowIso = new Date().toISOString();
     await db
       .prepare(`UPDATE accounts SET user_id = ?, display_name = ?, needs_onboarding = 0, updated_at = ? WHERE id = ?`)
       .bind(nextUserId, nextDisplay, nowIso, accId)
       .run();
+    if (oldUserId !== nextUserId) {
+      await mergeAndWipeOldAnonId(db, nextUserId, oldUserId, accId);
+    }
     const updated = await db.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(accId).first<Record<string, any>>();
     if (updated?.email) {
       await sendTemplatedEmail(env, String(updated.email), buildWelcomeEmail(nextUserId, nextDisplay, 'ja'), 'ja');
@@ -1899,13 +2061,33 @@ export async function handleAccountTicketRequest(
       nextChangedAt = nowIso;
     }
 
+    const prevUserId = String(auth.row.user_id);
     const nextDisplay = typeof body.displayName === 'string' ? body.displayName.trim().slice(0, 32) : String(auth.row.display_name ?? '');
     await db
       .prepare(`UPDATE accounts SET user_id = ?, display_name = ?, user_id_last_changed_at = ?, updated_at = ? WHERE id = ?`)
       .bind(nextUserId, nextDisplay, nextChangedAt, nowIso, accId)
       .run();
+    if (prevUserId !== nextUserId) {
+      await mergeAndWipeOldAnonId(db, nextUserId, prevUserId, accId);
+    }
     const updated = await db.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(accId).first<Record<string, any>>();
     return jsonResp(request, { user: await formatAccountUser(db, updated!, auth.row.reauthenticated_at) });
+  }
+
+  // --- Claim app identity (merge & permanently wipe pre-login temp anon ID into account user_id) ---
+  if (method === 'POST' && path === '/api/auth/claim-app-identity') {
+    const body = (await request.json().catch(() => ({}))) as { oldAnonId?: string | null };
+    const targetUserId = String(auth.row.user_id);
+    const oldAnonId = String(body.oldAnonId ?? '').trim();
+    const storedAnonId = auth.row.anon_id ? String(auth.row.anon_id).trim() : '';
+    if (oldAnonId && oldAnonId !== targetUserId) {
+      await mergeAndWipeOldAnonId(db, targetUserId, oldAnonId, accId);
+    }
+    if (storedAnonId && storedAnonId !== targetUserId) {
+      await mergeAndWipeOldAnonId(db, targetUserId, storedAnonId, accId);
+    }
+    await db.prepare(`UPDATE accounts SET anon_id = ?, updated_at = ? WHERE id = ?`).bind(targetUserId, new Date().toISOString(), accId).run();
+    return jsonResp(request, { ok: true, userId: targetUserId });
   }
 
   // --- Update synced notification preferences ---
@@ -2317,7 +2499,7 @@ export async function handleAccountTicketRequest(
       diagnosticsText?: string;
       lang?: string;
     };
-    const allowedCats: TicketCategory[] = ['bug', 'device', 'feature', 'legal', 'other'];
+    const allowedCats: TicketCategory[] = ['bug', 'device', 'feature', 'account', 'legal', 'other'];
     const category: TicketCategory = allowedCats.includes(body.category as TicketCategory) ? (body.category as TicketCategory) : 'other';
     const subject = String(body.subject ?? '').trim().slice(0, 120);
     const messageBody = String(body.body ?? '').trim().slice(0, 4000);

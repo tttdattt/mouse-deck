@@ -613,7 +613,11 @@ fn load_settings_from_disk(dir: &PathBuf) -> Option<DeviceSettings> {
     let mut settings: DeviceSettings = serde_json::from_str(&raw).ok()?;
     settings.low_battery_threshold = settings.low_battery_threshold.clamp(1, 99);
     settings.charge_target_pct = settings.charge_target_pct.clamp(50, 99);
-    let stable_anon_id = crate::models::resolve_persistent_anon_id();
+    let stable_anon_id = if settings.anon_id_custom {
+        None
+    } else {
+        crate::models::resolve_persistent_anon_id()
+    };
     let mut needs_anon_persist =
         !raw.contains("\"anonId\"") || settings.anon_id.trim().len() < 6;
     if let Some(stable) = stable_anon_id {
@@ -626,7 +630,11 @@ fn load_settings_from_disk(dir: &PathBuf) -> Option<DeviceSettings> {
             needs_anon_persist = true;
         }
     } else if settings.anon_id.trim().len() < 6 {
-        settings.anon_id = crate::models::generate_anon_id();
+        settings.anon_id = if settings.anon_id_custom {
+            crate::models::generate_random_anon_id()
+        } else {
+            crate::models::generate_anon_id()
+        };
         needs_anon_persist = true;
     }
     if needs_anon_persist {
@@ -4707,6 +4715,58 @@ pub fn set_account_session_token(
     Ok(())
 }
 
+fn apply_sync_account_user_id(settings: &mut DeviceSettings, user_id: &str) -> Result<Option<String>, String> {
+    let clean = user_id.trim();
+    if clean.len() < 3 || clean.len() > 32 || !clean.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') {
+        return Err("invalid_user_id".to_string());
+    }
+    let old = settings.anon_id.trim().to_string();
+    let prev_to_return = if !old.is_empty() && old != clean {
+        settings.previous_anon_id = Some(old.clone());
+        Some(old)
+    } else {
+        None
+    };
+    settings.anon_id = clean.to_string();
+    settings.anon_id_custom = true;
+    Ok(prev_to_return)
+}
+
+fn apply_rotate_logged_out_anon_id(settings: &mut DeviceSettings) -> String {
+    let prev = settings.anon_id.trim().to_string();
+    let mut next = crate::models::generate_random_anon_id();
+    let mut guard_iter = 0;
+    while next == prev && guard_iter < 5 {
+        next = crate::models::generate_random_anon_id();
+        guard_iter += 1;
+    }
+    settings.anon_id = next.clone();
+    settings.anon_id_custom = true;
+    settings.previous_anon_id = None;
+    next
+}
+
+#[tauri::command]
+pub fn sync_account_user_id(
+    state: State<'_, AppState>,
+    user_id: String,
+) -> Result<Option<String>, String> {
+    let mut guard = state.settings.lock().map_err(|_| "settings lock poisoned".to_string())?;
+    let prev = apply_sync_account_user_id(&mut guard, &user_id)?;
+    save_settings_to_disk(&state.app_data_dir, &guard);
+    Ok(prev)
+}
+
+#[tauri::command]
+pub fn rotate_logged_out_anon_id(
+    state: State<'_, AppState>,
+) -> Result<String, String> {
+    let mut guard = state.settings.lock().map_err(|_| "settings lock poisoned".to_string())?;
+    let next = apply_rotate_logged_out_anon_id(&mut guard);
+    save_settings_to_disk(&state.app_data_dir, &guard);
+    Ok(next)
+}
+
 #[tauri::command]
 pub async fn dev_add_models_to_collection(
     app: tauri::AppHandle,
@@ -6385,6 +6445,34 @@ mod tests {
             );
         }
 
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn sync_and_rotate_anon_id_prevents_old_id_resurrection() {
+        let mut s = DeviceSettings::default();
+        s.anon_id = "md_temp_prelogin".to_string();
+        s.anon_id_custom = false;
+
+        let prev = apply_sync_account_user_id(&mut s, "my_account_id").expect("valid id");
+        assert_eq!(prev.as_deref(), Some("md_temp_prelogin"));
+        assert_eq!(s.anon_id, "my_account_id");
+        assert!(s.anon_id_custom);
+        assert_eq!(s.previous_anon_id.as_deref(), Some("md_temp_prelogin"));
+
+        let rotated = apply_rotate_logged_out_anon_id(&mut s);
+        assert_ne!(rotated, "my_account_id");
+        assert_ne!(rotated, "md_temp_prelogin");
+        assert!(rotated.starts_with("md_"));
+        assert!(s.anon_id_custom);
+        assert!(s.previous_anon_id.is_none());
+
+        let tmp = std::env::temp_dir().join(format!("md_anon_persist_{}", std::process::id()));
+        let _ = fs::create_dir_all(&tmp);
+        save_settings_to_disk(&tmp, &s);
+        let reloaded = load_settings_from_disk(&tmp).expect("reloaded settings");
+        assert_eq!(reloaded.anon_id, rotated);
+        assert!(reloaded.anon_id_custom);
         let _ = fs::remove_dir_all(&tmp);
     }
 }
