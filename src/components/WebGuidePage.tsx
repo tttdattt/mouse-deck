@@ -128,11 +128,11 @@ export const WebGuidePage: React.FC<WebGuidePageProps> = ({
     {
       id: 'overlay',
       title: isJa
-        ? 'ゲーム中も邪魔にならないミニ表示・トレイ常駐'
-        : 'Click-Through Overlay & Quiet Tray Residency',
+        ? 'ゲーム中も邪魔にならないミニ表示・トレイ常駐・通知'
+        : 'Click-Through Overlay, Tray Residency & Notifications',
       body: isJa
-        ? 'ゲーム画面上の好きな位置へ透過配置できるミニオーバーレイと、Windows タスクバー・システムトレイ表示に対応。ウィンドウを閉じても省メモリで静かに常駐し、残量や DPI をいつでも確認できます。'
-        : 'Pin a subtle click-through HUD anywhere over games, or check status right from the Windows taskbar and tray. Close the main window anytime while notifications and live readings keep working quietly.',
+        ? 'ゲーム画面上の好きな位置へ透過配置できるミニオーバーレイと、Windows タスクバー・システムトレイ表示に対応。ウィンドウを閉じても省メモリで静かに常駐し、右上の通知ベルから重要なお知らせやサポートチケットの返信も確認できます。'
+        : 'Pin a subtle click-through HUD anywhere over games, or check status right from the Windows taskbar and tray. Close the main window anytime while live readings, announcements, and support ticket replies stay within reach.',
       screenshots: [
         {
           src: `${shotBase}/guide-overlay.png`,
@@ -143,11 +143,11 @@ export const WebGuidePage: React.FC<WebGuidePageProps> = ({
     {
       id: 'ecosystem',
       title: isJa
-        ? 'マウス探し・実寸比較・コレクション画像書き出し'
-        : 'Mouse Finder, True-Scale Compare & Collection Export',
+        ? 'マウス探し・実寸比較・スタジオ画像書き出し'
+        : 'Mouse Finder, True-Scale Compare & Export Studio',
       body: isJa
-        ? '800 機種から重さや形状で絞り込める「マウスを探す」、1:1 実寸で輪郭を重ねて比べられる「マウスを比較する」、手持ちのマウスを 1 枚にまとめられる画像書き出しまで内蔵しています。'
-        : 'Search 800+ models in Mouse Finder, overlay shapes at 1:1 true scale in Mouse Compare, and export clean showcase images of your mouse lineup—built right into both the app and the web.',
+        ? '31 メーカー・800 機種から重さや形状で絞り込める「マウスを探す」、1:1 実寸で輪郭を重ねて比べられる「マウスを比較する」、比率・背景・ライティング・マイプリセットまで自由に整えられるコレクション画像書き出しを搭載。さらに MOUSE DECK アカウントでログインすると、Web 上でのマイコレクション閲覧・画像書き出し、OFFICIAL バッジ・既読・履歴保存付きのチャットサポートチケット、公式 Discord サーバーのロール認証（DECK MEMBER / DECK USER）まで利用できます。'
+        : 'Search 800 models across 31 brands in Mouse Finder, overlay shapes at 1:1 true scale in Mouse Compare, and customize showcase images with ratios, lighting, patterns, and My Presets. Sign in with a shared MOUSE DECK Account to view and export your synced My Collection on the web, use chat support tickets (with OFFICIAL badge, read receipts, and .txt export), and unlock official Discord verification roles (DECK MEMBER / DECK USER).',
       screenshots: [
         {
           src: `${shotBase}/guide-compare.png`,

@@ -117,35 +117,35 @@ export const WebCommunityPage: React.FC<WebCommunityPageProps> = ({
       ? [
           {
             num: '01',
-            title: '質問・相談',
-            body: '設定や使い方で迷ったこと、マウス選びの相談などを気軽に聞けます。',
+            title: '質問・相談・チケット',
+            body: '設定やマウス選びの相談ができるほか、サーバー内チケットやアカウント連携によるサポート返信の Discord DM 通知にも対応しています。',
           },
           {
             num: '02',
-            title: '不具合報告・要望',
-            body: '動作の不具合報告や、対応してほしいマウスの追加リクエストを受け付けています。',
+            title: 'アカウント連携ロール',
+            body: 'MOUSE DECK アカウントを Discord と連携すると、実機利用・登録状況に応じて DECK MEMBER / DECK USER などの専用ロールが付与されます。',
           },
           {
             num: '03',
-            title: '設定・コレクション共有',
-            body: '普段の DPI やバッテリー運用、お気に入りのマウスコレクションを共有できます。',
+            title: '不具合報告・コレクション共有',
+            body: '対応マウスの追加要望や不具合報告のほか、書き出したマイマウスコレクション画像や DPI・バッテリー運用を気軽に共有できます。',
           },
         ]
       : [
           {
             num: '01',
-            title: 'Questions & Help',
-            body: 'Ask about settings, troubleshooting, or choosing a mouse that fits your grip.',
+            title: 'Questions & Tickets',
+            body: 'Ask about settings or mouse picks, use server tickets, or link Discord in Account Settings to receive support ticket replies via Discord DM.',
           },
           {
             num: '02',
-            title: 'Bug Reports & Requests',
-            body: 'Report issues or request support for new mouse models and features.',
+            title: 'Account Verification Roles',
+            body: 'Link your MOUSE DECK Account with Discord to unlock server roles such as DECK MEMBER and DECK USER based on your account and verified mice.',
           },
           {
             num: '03',
-            title: 'Setups & Collections',
-            body: 'Share your DPI and battery workflows or show off your mouse collection.',
+            title: 'Requests & Collections',
+            body: 'Submit bug reports and new mouse requests, or share your exported collection showcase images, DPI setups, and battery workflows.',
           },
         ];
 
@@ -193,12 +193,12 @@ export const WebCommunityPage: React.FC<WebCommunityPageProps> = ({
               <p className="mt-6 text-sm sm:text-base text-[#A1A1AA] leading-[1.9] max-w-2xl [word-break:auto-phrase]">
                 {lang === 'ja' ? (
                   <>
-                    質問や不具合報告、対応マウスのリクエスト、設定やバッテリー情報の共有などができる公式 Discord サーバーです。
+                    質問・チケットサポート・対応マウスのリクエスト・コレクション共有に加え、アカウント連携によるロール認証（DECK MEMBER / DECK USER）も利用できる公式 Discord サーバーです。
                     <br className="hidden sm:inline" />
                     どなたでも気軽にご参加いただけます。
                   </>
                 ) : (
-                  'Our official Discord server for questions, bug reports, supported mouse requests, and sharing setups or battery tips. Everyone is welcome to join.'
+                  'Our official Discord server for questions, ticket support, mouse requests, collection sharing, and MOUSE DECK Account role verification (DECK MEMBER / DECK USER). Everyone is welcome to join.'
                 )}
               </p>
 

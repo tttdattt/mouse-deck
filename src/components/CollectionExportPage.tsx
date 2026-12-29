@@ -171,6 +171,7 @@ export const CollectionExportPage: React.FC<CollectionExportPageProps> = ({ devi
   );
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [showAddPicker, setShowAddPicker] = useState(false);
+  const [detailPanelOpen, setDetailPanelOpen] = useState(false);
   const [hexDraft, setHexDraft] = useState(DEFAULT_EXPORT_CONFIG.bgHex);
 
   // My Presets dropdown
@@ -678,19 +679,21 @@ export const CollectionExportPage: React.FC<CollectionExportPageProps> = ({ devi
                       </span>
                     </h2>
                     <div className="flex items-center gap-3 text-[11px]">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSelectedKinds(
-                            devices
-                              .slice(0, Math.min(INITIAL_SELECTED_MICE, devices.length))
-                              .map((d) => d.deviceKind)
-                          )
-                        }
-                        className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
-                      >
-                        {isJa ? '先頭12台に戻す' : 'First 12'}
-                      </button>
+                      {devices.length >= 13 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedKinds(
+                              devices
+                                .slice(0, Math.min(INITIAL_SELECTED_MICE, devices.length))
+                                .map((d) => d.deviceKind)
+                            )
+                          }
+                          className="text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                        >
+                          {isJa ? '先頭12台に戻す' : 'First 12'}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => setSelectedKinds([])}
@@ -803,25 +806,55 @@ export const CollectionExportPage: React.FC<CollectionExportPageProps> = ({ devi
                     }}
                   />
 
-                  <button
-                    type="button"
-                    data-testid="export-detail-toggle"
-                    onClick={() => updateConfig('detailUnlocked', !config.detailUnlocked)}
-                    className="w-full flex items-center justify-between text-xs text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer pt-1"
-                  >
-                    <span>
-                      {isJa ? '詳細カスタム（連動を解除）' : 'Fine-Tune (Unlink Scales)'}
-                    </span>
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                        config.detailUnlocked ? 'rotate-180 text-[#FF5500]' : ''
-                      }`}
-                      strokeWidth={1.75}
-                    />
-                  </button>
+                  <div className="flex items-center justify-between gap-3 pt-1">
+                    <button
+                      type="button"
+                      data-testid="export-detail-expand-label"
+                      aria-expanded={detailPanelOpen}
+                      onClick={() => setDetailPanelOpen((prev) => !prev)}
+                      className="text-left text-xs text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                    >
+                      {isJa ? '詳細カスタム' : 'Fine-Tune'}
+                    </button>
+
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <SolidToggle
+                        checked={config.detailUnlocked}
+                        onChange={(v) =>
+                          setConfig((prev) => ({
+                            ...prev,
+                            detailUnlocked: v,
+                            ...(v
+                              ? {}
+                              : {
+                                  mouseScale: prev.overallScale,
+                                  logoScale: prev.overallScale,
+                                  labelScale: prev.overallScale,
+                                }),
+                          }))
+                        }
+                        label={isJa ? '詳細カスタム' : 'Fine-Tune'}
+                      />
+                      <button
+                        type="button"
+                        data-testid="export-detail-toggle"
+                        aria-expanded={detailPanelOpen}
+                        aria-label={isJa ? '詳細カスタムを展開' : 'Expand Fine-Tune'}
+                        onClick={() => setDetailPanelOpen((prev) => !prev)}
+                        className="p-0.5 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                      >
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                            detailPanelOpen ? 'rotate-180 text-[#FF5500]' : ''
+                          }`}
+                          strokeWidth={1.75}
+                        />
+                      </button>
+                    </div>
+                  </div>
 
                   <AnimatePresence initial={false}>
-                    {config.detailUnlocked && (
+                    {detailPanelOpen && (
                       <motion.div
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
@@ -835,7 +868,13 @@ export const CollectionExportPage: React.FC<CollectionExportPageProps> = ({ devi
                           min={65}
                           max={135}
                           displayValue={`${Math.round(config.mouseScale * 100)}%`}
-                          onChange={(v) => updateConfig('mouseScale', v / 100)}
+                          onChange={(v) =>
+                            setConfig((prev) => ({
+                              ...prev,
+                              detailUnlocked: true,
+                              mouseScale: v / 100,
+                            }))
+                          }
                         />
 
                         <div className="flex items-center justify-between gap-2">
@@ -856,7 +895,13 @@ export const CollectionExportPage: React.FC<CollectionExportPageProps> = ({ devi
                             min={65}
                             max={140}
                             displayValue={`${Math.round(config.logoScale * 100)}%`}
-                            onChange={(v) => updateConfig('logoScale', v / 100)}
+                            onChange={(v) =>
+                              setConfig((prev) => ({
+                                ...prev,
+                                detailUnlocked: true,
+                                logoScale: v / 100,
+                              }))
+                            }
                           />
                         )}
 
@@ -878,7 +923,13 @@ export const CollectionExportPage: React.FC<CollectionExportPageProps> = ({ devi
                             min={70}
                             max={135}
                             displayValue={`${Math.round(config.labelScale * 100)}%`}
-                            onChange={(v) => updateConfig('labelScale', v / 100)}
+                            onChange={(v) =>
+                              setConfig((prev) => ({
+                                ...prev,
+                                detailUnlocked: true,
+                                labelScale: v / 100,
+                              }))
+                            }
                           />
                         )}
 
@@ -1422,7 +1473,18 @@ export const CollectionExportPage: React.FC<CollectionExportPageProps> = ({ devi
                         <button
                           key={opt.id}
                           type="button"
-                          onClick={() => updateConfig('patternId', opt.id)}
+                          onClick={() =>
+                            setConfig((prev) => ({
+                              ...prev,
+                              patternId: opt.id,
+                              patternAngle:
+                                opt.id === 'symbol'
+                                  ? 0
+                                  : prev.patternId === 'symbol' && prev.patternAngle === 0
+                                    ? -18
+                                    : prev.patternAngle,
+                            }))
+                          }
                           className={`text-left py-1.5 text-xs border-b transition-colors cursor-pointer ${
                             active
                               ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'

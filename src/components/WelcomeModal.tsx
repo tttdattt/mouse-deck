@@ -89,8 +89,8 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
       icon: <Compass className="w-[18px] h-[18px] text-[#FF5500] shrink-0" strokeWidth={1.75} />,
       title: isJa ? 'マウス探し・サイズ比較などの内蔵ツール' : 'Built-In Mouse Tools',
       body: isJa
-        ? 'メニューから800機種の対応一覧・マウスファインダー・実寸マウス比較・コレクション画像書き出しをすぐ使えます。'
-        : 'Open the 800-model directory, Mouse Finder, true-scale Compare, and collection image export straight from the menu.',
+        ? 'メニューから 31 メーカー・800 機種の対応一覧・マウスファインダー・実寸マウス比較・コレクション画像書き出しをすぐ使え、ログインすれば Web でも閲覧・書き出しできます。'
+        : 'Open the 31-brand, 800-model directory, Mouse Finder, true-scale Compare, and collection image export straight from the menu—plus view and export on the web when signed in.',
     },
     {
       key: 'tray' as const,

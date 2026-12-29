@@ -1,9 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
+  AccountAuthInitialMode,
+  AccountSettingsTab,
   AccountUser,
   AuthProviderId,
   CreateTicketPayload,
   DailyTicketQuota,
+  OAuthSignInResult,
   PersonalNotification,
   SupportTicket,
   TicketAttachment,
@@ -20,41 +23,59 @@ export interface AccountContextValue {
   unreadPersonalCount: number;
 
   authModalOpen: boolean;
+  authModalInitialMode: AccountAuthInitialMode;
   settingsModalOpen: boolean;
-  openAuthModal: () => void;
+  settingsModalInitialTab: AccountSettingsTab;
+  openAuthModal: (initialMode?: AccountAuthInitialMode) => void;
   closeAuthModal: () => void;
-  openSettingsModal: () => void;
+  openSettingsModal: (initialTab?: AccountSettingsTab) => void;
   closeSettingsModal: () => void;
 
+  /** Trigger navigating to My Collection (wired by App.tsx) */
+  openCollectionView: () => void;
   /** Trigger navigating to My Tickets / specific Ticket ID (wired by App.tsx) */
   openTicketsView: (ticketId?: string | null) => void;
+  /** Trigger navigating to Contact page (optionally opening the Email Form Modal directly) */
+  openContactView: (options?: { openEmailForm?: boolean }) => void;
 
   refreshAll: () => Promise<void>;
   setAuthenticatedUser: (user: AccountUser | null) => Promise<void>;
   logout: () => Promise<void>;
   createTicket: (payload: CreateTicketPayload) => Promise<{ ticket?: SupportTicket; error?: string }>;
-  replyToTicket: (ticketId: string, body: string, attachments: TicketAttachment[]) => Promise<SupportTicket | null>;
+  replyToTicket: (
+    ticketId: string,
+    body: string,
+    attachments: TicketAttachment[]
+  ) => Promise<{ ticket?: SupportTicket; error?: string }>;
   markTicketResolved: (ticketId: string) => Promise<SupportTicket | null>;
   reopenTicket: (ticketId: string) => Promise<SupportTicket | null>;
   markTicketRead: (ticketId: string) => Promise<void>;
   markPersonalNotificationRead: (id: string) => Promise<void>;
   markAllPersonalNotificationsRead: () => Promise<void>;
-  signInWithProvider: (provider: Exclude<AuthProviderId, 'email'>) => Promise<AccountUser>;
+  signInWithProvider: (
+    provider: Exclude<AuthProviderId, 'email'>,
+    options?: { signal?: AbortSignal; confirmMerge?: boolean; oauthEmailHint?: string }
+  ) => Promise<OAuthSignInResult>;
 }
 
 const AccountContext = createContext<AccountContextValue | null>(null);
 
 export const AccountProvider: React.FC<{
   children: React.ReactNode;
+  onNavigateToCollection?: () => void;
   onNavigateToTickets?: (ticketId?: string | null) => void;
-}> = ({ children, onNavigateToTickets }) => {
+  onNavigateToContact?: (options?: { openEmailForm?: boolean }) => void;
+}> = ({ children, onNavigateToCollection, onNavigateToTickets, onNavigateToContact }) => {
   const [user, setUser] = useState<AccountUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [quota, setQuota] = useState<DailyTicketQuota>({ limit: 5, usedToday: 0, remainingToday: 5 });
   const [personalNotifications, setPersonalNotifications] = useState<PersonalNotification[]>([]);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalInitialMode, setAuthModalInitialMode] = useState<AccountAuthInitialMode>('login');
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [settingsModalInitialTab, setSettingsModalInitialTab] =
+    useState<AccountSettingsTab>('settings');
 
   const loadUserData = useCallback(async (activeUser: AccountUser | null) => {
     if (!activeUser) {
@@ -113,11 +134,16 @@ export const AccountProvider: React.FC<{
   );
 
   const signInWithProvider = useCallback(
-    async (provider: Exclude<AuthProviderId, 'email'>) => {
-      const nextUser = await accountTicketApi.signInWithProvider(provider);
-      setUser(nextUser);
-      await loadUserData(nextUser);
-      return nextUser;
+    async (
+      provider: Exclude<AuthProviderId, 'email'>,
+      options?: { signal?: AbortSignal; confirmMerge?: boolean; oauthEmailHint?: string }
+    ) => {
+      const res = await accountTicketApi.signInWithProvider(provider, options);
+      if (res.status === 'authenticated') {
+        setUser(res.user);
+        await loadUserData(res.user);
+      }
+      return res;
     },
     [loadUserData]
   );
@@ -145,11 +171,12 @@ export const AccountProvider: React.FC<{
 
   const replyToTicket = useCallback(
     async (ticketId: string, body: string, attachments: TicketAttachment[]) => {
-      const updated = await accountTicketApi.replyToTicket(ticketId, body, attachments);
-      if (updated) {
+      const res = await accountTicketApi.replyToTicket(ticketId, body, attachments);
+      if (res.ticket) {
+        const updated = res.ticket;
         setTickets((prev) => prev.map((t) => (t.id === ticketId ? updated : t)));
       }
-      return updated;
+      return res;
     },
     []
   );
@@ -190,11 +217,40 @@ export const AccountProvider: React.FC<{
     [personalNotifications]
   );
 
+  const openAuthModal = useCallback((initialMode: AccountAuthInitialMode = 'login') => {
+    setAuthModalInitialMode(initialMode);
+    setAuthModalOpen(true);
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    setAuthModalOpen(false);
+  }, []);
+
+  const openSettingsModal = useCallback((initialTab: AccountSettingsTab = 'settings') => {
+    setSettingsModalInitialTab(initialTab);
+    setSettingsModalOpen(true);
+  }, []);
+
+  const closeSettingsModal = useCallback(() => {
+    setSettingsModalOpen(false);
+  }, []);
+
+  const openCollectionView = useCallback(() => {
+    onNavigateToCollection?.();
+  }, [onNavigateToCollection]);
+
   const openTicketsView = useCallback(
     (ticketId?: string | null) => {
       onNavigateToTickets?.(ticketId);
     },
     [onNavigateToTickets]
+  );
+
+  const openContactView = useCallback(
+    (options?: { openEmailForm?: boolean }) => {
+      onNavigateToContact?.(options);
+    },
+    [onNavigateToContact]
   );
 
   const value = useMemo<AccountContextValue>(
@@ -206,12 +262,16 @@ export const AccountProvider: React.FC<{
       personalNotifications,
       unreadPersonalCount,
       authModalOpen,
+      authModalInitialMode,
       settingsModalOpen,
-      openAuthModal: () => setAuthModalOpen(true),
-      closeAuthModal: () => setAuthModalOpen(false),
-      openSettingsModal: () => setSettingsModalOpen(true),
-      closeSettingsModal: () => setSettingsModalOpen(false),
+      settingsModalInitialTab,
+      openAuthModal,
+      closeAuthModal,
+      openSettingsModal,
+      closeSettingsModal,
+      openCollectionView,
       openTicketsView,
+      openContactView,
       refreshAll,
       setAuthenticatedUser,
       logout,
@@ -232,8 +292,16 @@ export const AccountProvider: React.FC<{
       personalNotifications,
       unreadPersonalCount,
       authModalOpen,
+      authModalInitialMode,
       settingsModalOpen,
+      settingsModalInitialTab,
+      openAuthModal,
+      closeAuthModal,
+      openSettingsModal,
+      closeSettingsModal,
+      openCollectionView,
       openTicketsView,
+      openContactView,
       refreshAll,
       setAuthenticatedUser,
       logout,

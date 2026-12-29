@@ -16,7 +16,7 @@ export interface WebLegalLayoutProps {
   pageId: 'terms' | 'privacy' | 'contact';
   kicker: string;
   title: string;
-  subtitle: React.ReactNode;
+  subtitle?: React.ReactNode;
   subtitleClassName?: string;
   lastUpdatedLabel?: string;
   lastUpdatedDate?: string;
@@ -169,9 +169,11 @@ export const WebLegalLayout: React.FC<WebLegalLayoutProps> = ({
               )}
             </div>
 
-            <p className={`mt-4 text-sm sm:text-[15px] text-[#A1A1AA] leading-relaxed ${subtitleClassName}`}>
-              {subtitle}
-            </p>
+            {subtitle && (
+              <p className={`mt-4 text-sm sm:text-[15px] text-[#A1A1AA] leading-relaxed ${subtitleClassName}`}>
+                {subtitle}
+              </p>
+            )}
 
             {anchors && anchors.length > 0 && (
               <nav

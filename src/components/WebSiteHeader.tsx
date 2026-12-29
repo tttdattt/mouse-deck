@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { BrandLockup } from './BrandLockup';
 import { AccountMenuButton } from './AccountMenuButton';
+import { useAccount } from '../context/AccountContext';
 
 export type WebHeaderActivePage =
   | 'landing'
@@ -14,6 +15,7 @@ export type WebHeaderActivePage =
   | 'about'
   | 'community'
   | 'contact'
+  | 'collection'
   | 'terms'
   | 'privacy';
 
@@ -52,6 +54,7 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
   onSelectLang,
 }) => {
   const { lang, setLang, t } = useI18n();
+  const { user } = useAccount();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuWrapperRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -289,38 +292,42 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
 
               <AccountMenuButton testIdPrefix="web-header-account" />
 
-              <span className="h-3.5 w-px bg-white/[0.12] shrink-0" aria-hidden="true" />
+              {!user && (
+                <>
+                  <span className="h-3.5 w-px bg-white/[0.12] shrink-0" aria-hidden="true" />
 
-              <div
-                role="group"
-                aria-label={t.webLanding.langSwitchAria}
-                className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide shrink-0"
-              >
-                {LANG_OPTIONS.map((opt, idx) => {
-                  const active = lang === opt.value;
-                  return (
-                    <React.Fragment key={opt.value}>
-                      {idx > 0 && (
-                        <span className="text-white/25 select-none" aria-hidden="true">
-                          /
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => handleChangeLang(opt.value)}
-                        className={`px-0.5 py-0.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
-                          active
-                            ? 'text-[#F4F4F6] font-semibold'
-                            : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    </React.Fragment>
-                  );
-                })}
-              </div>
+                  <div
+                    role="group"
+                    aria-label={t.webLanding.langSwitchAria}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide shrink-0"
+                  >
+                    {LANG_OPTIONS.map((opt, idx) => {
+                      const active = lang === opt.value;
+                      return (
+                        <React.Fragment key={opt.value}>
+                          {idx > 0 && (
+                            <span className="text-white/25 select-none" aria-hidden="true">
+                              /
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => handleChangeLang(opt.value)}
+                            className={`px-0.5 py-0.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
+                              active
+                                ? 'text-[#F4F4F6] font-semibold'
+                                : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
           </div>
         </div>
       </div>

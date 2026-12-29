@@ -2299,7 +2299,7 @@ export const translations: Record<Language, Translations> = {
         langSwitchAria: 'ガイドの表示言語',
         unconnectedTitle: 'マイマウスコレクション（自動判別）',
         unconnectedBody:
-          '26 メーカー・675 機種の対応マウスをコレクションで一括管理し、複数台の接続状態やバッテリー残量をひと目で確認しながらワンクリックで切り替えられます。',
+          '31 メーカー・800 機種の対応マウスをコレクションで一括管理し、複数台の接続状態やバッテリー残量をひと目で確認しながらワンクリックで切り替えられます。',
         connectedTitle: (deviceName) => `接続中：${deviceName}`,
         connectedBody: ({ deviceName, specSummary, bmsTier }) =>
           `${deviceName}（${specSummary}）を検出しました。${bmsTier} による Virtual BMS と機種仕様に合わせた設定項目を利用できます。`,
@@ -2325,9 +2325,9 @@ export const translations: Record<Language, Translations> = {
         overviewNav: 'アプリ概要',
         overviewTitle: 'アプリ概要・基本操作',
         overviewLead: (deviceName) =>
-          `MOUSE DECK は、接続中の ${deviceName} をはじめ 26 メーカー・675 機種の対応マウスを一括管理できる軽量デスクトップハブです。`,
+          `MOUSE DECK は、接続中の ${deviceName} をはじめ 31 メーカー・800 機種の対応マウスを一括管理できる軽量デスクトップハブです。`,
         overviewAutoDetectHeading: 'マイマウスコレクション・マウスファインダー・マウス比較',
-        overviewAutoDetectTag: '26 メーカー · 675 機種対応',
+        overviewAutoDetectTag: '31 メーカー · 800 機種対応',
         overviewAutoDetectBody:
           '「+ デバイスを追加」の 2 ステップウィザード（USB 有線・2.4GHz レシーバー・Bluetooth での検出 → エディション／カラー選択）で簡単にコレクションへ登録でき、複数台の接続状態やバッテリー残量を一覧で確認できます。対応デバイス一覧から手のサイズや持ち方に合う候補を探すマウスファインダーや、最大 6 台のエディション／カラー実像を 1:1 実寸キャリブレーション付きで重ねられる独立したマウス比較ページも利用できます。',
         overviewTabsHeading: '5 タブ構成と統合ホーム画面',
@@ -2922,7 +2922,7 @@ export const translations: Record<Language, Translations> = {
         '専門知識のない個人が、趣味で AI を使いながら開発しています。プロの開発ではないので至らない点もありますが、自分が普段使いする道具として気になるところをコツコツ直しながら作っています。',
       backgroundHeading: '作った経緯',
       backgroundBody:
-        'もともとは自分が使っていた LAMZU MAYA 専用（旧名：MAYA DECK）として作り始めました。公式ソフトが重かったり、メーカーごとに別々のアプリを入れるのが面倒だったり、バッテリー残量が大雑把で「あとどれくらい使えるか」分かりにくいのが気になっていたのがきっかけです。実機での計測をもとにバッテリーの残り時間を推定する仕組みを作り、そのあと「他のマウスもまとめて 1 つで管理できたほうが楽だな」と思って名前を MOUSE DECK に変更。現在は 26 メーカー・675 機種に対応し、Web・アプリの両方でマウスファインダーや最大 6 台のマウス比較も行える形に広がっています。',
+        'もともとは自分が使っていた LAMZU MAYA 専用（旧名：MAYA DECK）として作り始めました。公式ソフトが重かったり、メーカーごとに別々のアプリを入れるのが面倒だったり、バッテリー残量が大雑把で「あとどれくらい使えるか」分かりにくいのが気になっていたのがきっかけです。実機での計測をもとにバッテリーの残り時間を推定する仕組みを作り、そのあと「他のマウスもまとめて 1 つで管理できたほうが楽だな」と思って名前を MOUSE DECK に変更。現在は 31 メーカー・800 機種に対応し、Web・アプリの両方でマウスファインダー・最大 6 台のマウス比較・コレクション画像書き出し、さらに共通アカウントによる Web コレクション閲覧やチャット形式サポートまで利用できるようになっています。',
       valuesHeading: '意識していること',
       values: [
         {
@@ -2938,12 +2938,12 @@ export const translations: Record<Language, Translations> = {
         {
           id: 'accurate',
           title: 'できるだけ正確に',
-          body: '26 メーカー・675 機種のスペック・寸法・エディション写真などを公式情報をもとに揃え、マウス比較や診断でもアプリと Web で同じ体験にすること。',
+          body: '31 メーカー・800 機種のスペック・寸法・エディション写真などを公式情報をもとに揃え、マウス比較や診断でもアプリと Web で同じ体験にすること。',
         },
         {
           id: 'transparent',
           title: 'オープンで透明に',
-          body: 'コードは GitHub で公開しており、匿名バッテリー計測も個人情報は含めず設定からいつでもオフにできます。実寸キャリブレーション等の設定も端末内のみに保存されます。',
+          body: 'コードは GitHub で公開しており、匿名バッテリー計測も個人情報は含めず設定からいつでもオフにできます。プロファイル・マクロ・バッテリーログや画面キャリブレーションも端末内のみに保存されます。',
         },
       ],
       linksHeading: 'GitHub',
@@ -2956,7 +2956,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）のご利用条件、免責事項、および禁止事項について定めています。',
       lastUpdatedLabel: '最終更新日',
-      lastUpdatedDate: '2026年12月28日',
+      lastUpdatedDate: '2026年12月29日',
       backToHome: 'トップへ戻る',
       navAria: 'ページ内ナビゲーション',
       section1Nav: '位置づけ・商標',
@@ -2966,7 +2966,7 @@ export const translations: Record<Language, Translations> = {
       section1Heading: '本アプリの位置づけ・商標について',
       section1Paragraphs: [
         'MOUSE DECK（以下「本ソフトウェア」）は、個人が無償で開発・公開している非公式のオープンソースソフトウェアです。',
-        '本ソフトウェアおよび公式サイトは、対応一覧に掲載されている 26 メーカー・675 機種その他いかなるハードウェアメーカー・ブランドとも提携、公認、または後援関係にありません。',
+        '本ソフトウェアおよび公式サイトは、対応一覧に掲載されている各メーカー・機種その他いかなるハードウェアメーカー・ブランドとも提携、公認、または後援関係にありません。',
         '本ソフトウェアおよび公式サイト上に記載されている各メーカー名、製品名、ロゴマーク等の商標権・知的財産権は、すべて各権利者に帰属します。',
       ],
       section2Heading: '免責事項',
@@ -2981,13 +2981,13 @@ export const translations: Record<Language, Translations> = {
       section3Heading: 'ライセンス・アカウント・禁止事項',
       section3LicenseTitle: '利用許諾・MOUSE DECK アカウントおよびサポートチケット',
       section3LicenseBody:
-        '本ソフトウェアは個人利用において無料でご利用いただけます。ソースコードの閲覧・改変・再配布等の条件は、GitHub リポジトリに掲載されているオープンソースライセンスに準拠します。Web・アプリ共通の MOUSE DECK アカウントはメールアドレス認証（6桁コード）または Google / Discord 連携により作成でき、ユーザーID・表示名および変更履歴を適切に管理のうえ、サポートチケットの作成（1日5件まで）や運営からの個別通知の受け取りにご利用いただけます。',
+        '本ソフトウェアは個人利用において無料でご利用いただけます。ソースコードの閲覧・改変・再配布等の条件は、GitHub リポジトリに掲載されているオープンソースライセンスに準拠します。Web・アプリ共通の MOUSE DECK アカウントはメールアドレス認証（6桁コード／8文字以上のパスワード・任意のパスワードレス設定・メール2段階認証・30日間信頼済みデバイス・緊急バックアップコード）または Google / Discord 連携により作成できます。ログインすると、登録済みマイマウスコレクションおよび実機接続の認証状態（VERIFIED）の Web 閲覧・画像書き出し、チャット形式のサポートチケット（OFFICIAL 公式返信表示・既読表示・履歴保存・1日5件／1分5通まで・最終更新から7日で自動解決・解決後7日以内の再開可）、アプリ・メール・Discord DM による通知設定の同期、および公式 Discord サーバーでのアカウント認証ロール付与（DECK MEMBER / DECK USER）をご利用いただけます。なお、アカウント削除操作後は7日間の復旧猶予期間（再ログインで復元可能）を経て個人情報を完全削除します。',
       section3ProhibitedTitle: '禁止事項および利用制限',
       section3ProhibitedItems: [
         '本ソフトウェアのバイナリに対する悪意ある改変、および公式配布物や開発者になりすました不正な再配布行為',
         '公式サポート・運営・第三者へのなりすまし（予約語・誤認を招くユーザーIDや表示名の設定を含む）',
-        'サポートチケット機能の乱用、スパム送信、1日5件の上限回避を目的とした複数アカウントの不正取得、その他運営を妨害する行為（違反が確認された場合、事前通知なくチケット利用制限やアカウント停止を行うことがあります）',
-        '公開 API・ダウンロード配信経路・匿名計測エンドポイントに対する過度な負荷送信、不正アクセス、改ざん',
+        'サポートチケット機能の乱用、スパム送信、1日5件・1分5通の送信上限回避を目的とした複数アカウントの不正取得、その他運営を妨害する行為（違反が確認された場合、事前通知なくチケット利用制限やアカウント停止を行うことがあります。停止対象となったアカウントは専用画面から1回限り異議申し立てを送信できます）',
+        '公開 API・ダウンロード配信経路・匿名計測エンドポイントに対する過度な負荷送信、不正アクセス、改ざん（ログイン連続失敗時の自動ロックアウトや重要操作時の再認証を含むセキュリティ機構の回避行為を含む）',
         'セキュリティ機構の回避や悪用を目的としたリバースエンジニアリング、解析、その他法令・公序良俗または第三者の権利を侵害する行為',
       ],
       section4Heading: '規約の変更・お問い合わせ',
@@ -3005,7 +3005,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）における情報の取り扱い、オプトアウト手順、および外部通信先について定めています。',
       lastUpdatedLabel: '最終更新日',
-      lastUpdatedDate: '2026年12月28日',
+      lastUpdatedDate: '2026年12月29日',
       backToHome: 'トップへ戻る',
       navAria: 'ページ内ナビゲーション',
       section1Nav: '取得する情報と利用目的',
@@ -3026,9 +3026,9 @@ export const translations: Record<Language, Translations> = {
         'ファームウェアバージョン、アプリバージョン、OS 大区分（Windows 10 / 11 等）',
         '起動・終了時の匿名ハートビート（オンライン／オフライン総数の集計に使用）および HID 通信エラー回数',
       ],
-      section1WebsiteTitle: 'MOUSE DECK アカウント・サポートチケット・公式サイト保存情報',
+      section1WebsiteTitle: 'MOUSE DECK アカウント・マイコレクション同期・サポートチケット',
       section1WebsiteBody:
-        'MOUSE DECK アカウントを作成した場合、メールアドレスまたは Google / Discord の外部 OAuth 連携識別子、ユーザーID（変更履歴を含む）、および表示名を認証・なりすまし防止・サポート提供のために保存します。サポートチケット作成時には、本文・添付画像・任意で添付された MOUSE DECK Diagnostics（アプリ・接続環境情報）を対応目的で保存し、返信や認証コード等の自動通知メールを mousedeck.app@gmail.com から送信します。公式サイトのダウンロード計測ではバージョン・ファイル名・表示言語・国地域区分・参照元・ブラウザ／OS種別のみを集計し、マウス比較の画面設定や言語設定はブラウザ内（localStorage / sessionStorage）にのみ保存されます。',
+        'MOUSE DECK アカウントを作成した場合、メールアドレス、ハッシュ化されたパスワード（設定時）、2段階認証・パスワードレス・30日間信頼済みデバイス・緊急バックアップコード（ハッシュ）設定、ログイン中デバイス一覧およびセキュリティ履歴、同期された言語・通知設定（アプリ通知・メール通知・Discord 連携時の Discord DM 通知）、Google / Discord の外部 OAuth 連携識別子、ユーザーID（7日間クールダウンおよび変更履歴を含む）、表示名、および停止・異議申し立て履歴を認証・不正防止・アカウント復旧・サポート提供のために保存します。また、ログイン中のアカウントでは、Windows アプリに登録されたマイマウスコレクション（機種・お気に入り状態）および実機接続による認証状態（VERIFIED）を同期し、Web 版マイコレクション閲覧・画像書き出しや公式 Discord サーバーでのロール認証（DECK MEMBER / DECK USER）に利用します。チャット形式のサポートチケットでは、メッセージ本文・既読日時・添付画像・任意添付の MOUSE DECK Diagnostics を対応目的で保存し、認証コード・アカウント復旧・チケット更新の通知メールを mousedeck.app@gmail.com から送信します。公式サイトのダウンロード計測ではバージョン・ファイル名・表示言語・国地域区分・参照元・ブラウザ／OS 種別のみを集計し、マウス比較の画面設定・コレクション画像書き出しのマイプリセットはブラウザまたはローカル環境（localStorage / sessionStorage）にのみ保存されます。',
       section1NeverTitle: '一切収集・送信しない情報',
       section1NeverBody:
         '以下のデータは、本ソフトウェアのどの機能においても収集・外部送信・サーバー保存を行いません。',
@@ -3036,20 +3036,20 @@ export const translations: Record<Language, Translations> = {
         'PC 名、OS ユーザー名、または利用者がアカウント登録・お問い合わせで自ら提供していない個人情報',
         'IP アドレス（サーバー側にも永続保存しません）',
         'デバイスのハードウェアシリアル番号',
-        'キー入力履歴、ボタン割り当て・マクロの具体的な内容',
-        'マウスカーソル座標、画面内容、アクティブウィンドウ情報、およびマイマウスコレクションのクラウド自動同期データ',
+        'キー入力履歴、DPI・プロファイル設定、ボタン割り当て・マクロの具体的な内容',
+        'マウスカーソル座標、画面内容、アクティブウィンドウ情報、バッテリー学習ログ、および書き出し画像のクラウド自動保存',
       ],
       section2Heading: 'データの管理・削除とオプトアウト',
       section2OptOutTitle: 'テレメトリ送信のオプトアウト手順',
       section2OptOutBody:
         'デスクトップアプリからの匿名テレメトリ送信は、アプリ内の設定画面からいつでもオフにできます。無効化した時点から計測データの外部送信は直ちに停止されます。',
       section2OptOutSteps: [
-        'MOUSE DECK アプリを開き、上部タブから「設定（Settings）」を選択する',
+        'MOUSE DECK アプリを開き、上部タブまたは右上の歯車アイコンから「設定」を開く',
         '「プライバシー / 匿名テレメトリ」項目のトグルスイッチを OFF に切り替える',
       ],
-      section2LocalTitle: 'アカウント削除とローカル設定データの管理',
+      section2LocalTitle: 'アカウント削除（7日間の猶予期間）とローカル設定データの管理',
       section2LocalBody:
-        'MOUSE DECK アカウントは「アカウント設定」からいつでも削除できます。アカウントを削除した場合、メールアドレスや外部連携トークン等の個人情報は完全に削除されます。なお、不正利用防止およびサポート品質維持のため、統計データおよび過去のサポート対応履歴は個人を特定できない匿名化した状態で保持されます。また、デスクトップアプリのプロファイル設定、マイマウスコレクション、カスタム画像、バッテリーログは利用者の PC 内にのみ保存されます。',
+        'MOUSE DECK アカウントは「アカウント設定」からいつでも削除を予約できます。削除操作から7日間は復旧猶予期間となり、期間内に再ログインすることでアカウントを復元できます。7日間が経過すると、メールアドレス・パスワード情報・外部連携トークン・同期済みコレクション・ログインセッション等の個人情報は完全に削除されます。なお、不正利用防止およびサポート品質維持のため、統計データおよび過去のサポート対応履歴は個人を特定できない匿名化した状態で保持されます。また、デスクトップアプリのプロファイル設定、ボタン割り当て・マクロ、カスタム画像、書き出しマイプリセット、バッテリー学習ログは利用者の PC 内にのみ保存されます。',
       section2LocalDeleteNote:
         'ローカルデータを完全に削除したい場合は、アプリを終了したうえでローカルデータフォルダ（例：%APPDATA%\\MOUSE DECK\\）または実行ファイルを削除してください。Web 側の保存設定はブラウザのサイトデータ削除からいつでも消去できます。',
       section3Heading: '外部サービスとの通信先',
@@ -3069,12 +3069,12 @@ export const translations: Record<Language, Translations> = {
         {
           service: 'Cloudflare Workers',
           purpose:
-            '公式サイト配信、お知らせ・個別通知・サポートチケット管理、アカウント認証、ダウンロード統計集計、およびオプトアウト可能な匿名テレメトリ受信',
+            '公式サイト配信、お知らせ・個別通知・サポートチケット管理、アカウント認証・セッション／セキュリティ管理・マイコレクション同期、ダウンロード統計集計、およびオプトアウト可能な匿名テレメトリ受信',
         },
         {
-          service: 'Google / Discord OAuth・メール配信',
+          service: 'Google / Discord OAuth・Discord 連携・メール配信',
           purpose:
-            '利用者が選択した外部アカウントでのログイン連携、および mousedeck.app@gmail.com からの認証コード・チケット更新通知メール送信',
+            '利用者が選択した外部アカウントでのログイン連携、Discord DM 通知・公式サーバーロール認証（DECK MEMBER / DECK USER）、および mousedeck.app@gmail.com からの認証コード・アカウント復旧・チケット更新通知メール送信',
         },
       ],
       section4Heading: 'ポリシーの変更・お問い合わせ',
@@ -4034,7 +4034,7 @@ export const translations: Record<Language, Translations> = {
         langSwitchAria: 'Guide display language',
         unconnectedTitle: 'My Mouse Collection (Auto-Detect)',
         unconnectedBody:
-          'Manage 26 brands and 675 supported mice together in one collection—monitor battery levels side by side and switch with a single click.',
+          'Manage 31 brands and 800 supported mice together in one collection—monitor battery levels side by side and switch with a single click.',
         connectedTitle: (deviceName) => `Connected: ${deviceName}`,
         connectedBody: ({ deviceName, specSummary, bmsTier }) =>
           `Detected ${deviceName} (${specSummary}). Controls and Virtual BMS (${bmsTier}) are automatically tailored to your mouse.`,
@@ -4060,9 +4060,9 @@ export const translations: Record<Language, Translations> = {
         overviewNav: 'App Overview',
         overviewTitle: 'App Overview & Setup',
         overviewLead: (deviceName) =>
-          `MOUSE DECK is a lightweight desktop hub for managing your ${deviceName} and 675 supported mice across 26 brands in one place.`,
+          `MOUSE DECK is a lightweight desktop hub for managing your ${deviceName} and 800 supported mice across 31 brands in one place.`,
         overviewAutoDetectHeading: 'My Mouse Collection, MOUSE FINDER & Mouse Compare',
-        overviewAutoDetectTag: '26 Brands · 675 Models',
+        overviewAutoDetectTag: '31 Brands · 800 Models',
         overviewAutoDetectBody:
           'Register new mice in two steps via "+ Add Device" (detect over USB Wired, 2.4GHz Receiver, or Bluetooth, then choose your edition or color) and monitor online status and battery levels side by side. From the Supported Devices view you can also launch MOUSE FINDER to narrow down candidates by hand size and grip, or open the standalone Mouse Compare page to overlay up to 6 models with edition/color photos and 1:1 physical screen calibration.',
         overviewTabsHeading: '5-Tab Layout & Unified Home',
@@ -4657,7 +4657,7 @@ export const translations: Record<Language, Translations> = {
         'Built as a hobby by an independent developer without a formal programming background, working alongside AI. It may have rough edges here and there, so I keep refining the little details that matter to me as an everyday tool.',
       backgroundHeading: 'Background',
       backgroundBody:
-        'MOUSE DECK originally started as "MAYA DECK", a small personal tool built just for my own LAMZU MAYA. Official drivers felt heavy, juggling separate apps per brand was tedious, and rough battery percentages never really told me how many hours were left. After building a hardware-calibrated battery estimator to solve that, I wanted to manage my other mice in the same lightweight app — so it became MOUSE DECK. Today it supports 675 models across 26 brands, along with MOUSE FINDER recommendations and Mouse Compare for up to 6 mice on both desktop and web.',
+        'MOUSE DECK originally started as "MAYA DECK", a small personal tool built just for my own LAMZU MAYA. Official drivers felt heavy, juggling separate apps per brand was tedious, and rough battery percentages never really told me how many hours were left. After building a hardware-calibrated battery estimator to solve that, I wanted to manage my other mice in the same lightweight app — so it became MOUSE DECK. Today it supports 800 models across 31 brands, along with MOUSE FINDER recommendations, true-scale Mouse Compare for up to 6 mice, Collection Export Studio, and a shared Web & App account for Web collection viewing and chat-style support tickets.',
       valuesHeading: 'What I Care About',
       values: [
         {
@@ -4673,12 +4673,12 @@ export const translations: Record<Language, Translations> = {
         {
           id: 'accurate',
           title: 'Accurate & consistent',
-          body: 'Specs, dimensions, editions, and photos across 26 brands and 675 models are aligned with official data for consistent comparison and diagnostics across app and web.',
+          body: 'Specs, dimensions, editions, and photos across 31 brands and 800 models are aligned with official data for consistent comparison and diagnostics across app and web.',
         },
         {
           id: 'transparent',
           title: 'Open & transparent',
-          body: 'Source code is open on GitHub, anonymous telemetry never includes personal data and can be turned off anytime in Settings, and web calibration stays local in your browser.',
+          body: 'Source code is open on GitHub, anonymous telemetry never includes personal data and can be turned off anytime in Settings, and profiles, macros, battery logs, and display calibration stay local on your device.',
         },
       ],
       linksHeading: 'GitHub',
@@ -4691,7 +4691,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'Governs the terms of use, disclaimers, license scope, and prohibited acts for the MOUSE DECK Windows desktop application and official website.',
       lastUpdatedLabel: 'Last updated',
-      lastUpdatedDate: 'December 28, 2026',
+      lastUpdatedDate: 'December 29, 2026',
       backToHome: 'Back to Home',
       navAria: 'On-page navigation',
       section1Nav: 'Positioning & Trademarks',
@@ -4701,7 +4701,7 @@ export const translations: Record<Language, Translations> = {
       section1Heading: 'Positioning & Trademarks',
       section1Paragraphs: [
         'MOUSE DECK ("the Software") is free, unofficial, open-source software developed and published independently by an individual developer.',
-        'Neither the Software nor this website is affiliated with, endorsed by, or sponsored by any of the 26 hardware brands (675 models) or any other manufacturer listed.',
+        'Neither the Software nor this website is affiliated with, endorsed by, or sponsored by any hardware brand, model, or manufacturer listed.',
         'All brand names, product names, and logos appearing in the Software or on this website are trademarks or registered trademarks of their respective owners.',
       ],
       section2Heading: 'Disclaimer',
@@ -4716,13 +4716,13 @@ export const translations: Record<Language, Translations> = {
       section3Heading: 'License, Accounts & Prohibited Acts',
       section3LicenseTitle: 'License, MOUSE DECK Accounts & Support Tickets',
       section3LicenseBody:
-        'The Software is free for personal use, and source code usage is governed by the open-source license published in our GitHub repository. Users may optionally create a shared Web & App MOUSE DECK Account via Email (6-digit code) or Google or Discord OAuth to manage their User ID and display name, create support tickets (up to 5 per day), and receive direct notifications.',
+        'The Software is free for personal use, and source code usage is governed by the open-source license published in our GitHub repository. Users may optionally create a shared Web & App MOUSE DECK Account via Email (6-digit code, optional 8+ character password, passwordless sign-in, Email 2FA, 30-day trusted devices, and single-use emergency backup codes) or Google / Discord OAuth. Signed-in users can view and export their synced My Mouse Collection with hardware VERIFIED status on the web, use chat-style support tickets (OFFICIAL support badges, read receipts, .txt transcript export, up to 5 tickets/day and 5 messages/minute; auto-resolved after 7 inactive days and reopenable within 7 days), sync app/email/Discord DM notification preferences, and receive verification roles (DECK MEMBER / DECK USER) on the official Discord server. Requested account deletions enter a 7-day grace period (restorable by signing back in) before personal data is permanently removed.',
       section3ProhibitedTitle: 'Prohibited Acts & Restrictions',
       section3ProhibitedItems: [
         'Maliciously modifying binaries of the Software, or redistributing altered builds while impersonating the official distribution or developer',
         'Impersonating official support, staff, or third parties, including using reserved or misleading User IDs or display names',
-        'Abusing the support ticket system, spamming, or creating multiple accounts to bypass the 5-ticket daily limit (violations may result in ticket or account restrictions without prior notice)',
-        'Sending excessive traffic, attempting unauthorized access, tampering, or otherwise disrupting public APIs, download routes, or telemetry endpoints',
+        'Abusing the support ticket system, spamming, or creating multiple accounts to bypass the 5-ticket/day or 5-message/minute limits (violations may result in ticket or account suspension without prior notice; suspended accounts may submit one appeal from the suspension screen)',
+        'Sending excessive traffic, attempting unauthorized access, tampering, or bypassing security controls (including login lockouts or re-authentication checks) on public APIs, download routes, or telemetry endpoints',
         'Reverse engineering for abuse or bypassing security controls, using the Software for unlawful purposes, or infringing upon third-party rights',
       ],
       section4Heading: 'Amendments & Contact',
@@ -4740,7 +4740,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'Explains what data MOUSE DECK (Windows desktop application and official website) collects, how to opt out or delete local data, and which external services are contacted.',
       lastUpdatedLabel: 'Last updated',
-      lastUpdatedDate: 'December 28, 2026',
+      lastUpdatedDate: 'December 29, 2026',
       backToHome: 'Back to Home',
       navAria: 'On-page navigation',
       section1Nav: 'Data Collected & Purpose',
@@ -4761,9 +4761,9 @@ export const translations: Record<Language, Translations> = {
         'Firmware version, app version, and major OS category (e.g., Windows 10 / 11)',
         'Anonymous launch and exit heartbeats (used for aggregate online/offline counts) and HID communication error counts',
       ],
-      section1WebsiteTitle: 'MOUSE DECK Accounts, Support Tickets & Website Storage',
+      section1WebsiteTitle: 'MOUSE DECK Accounts, Synced My Collection & Support Tickets',
       section1WebsiteBody:
-        'When you create a MOUSE DECK Account, we store your notification email address or linked Google / Discord OAuth identifier, User ID (including change history), and display name for authentication, anti-impersonation, and support delivery. When you submit a support ticket, your messages, attached images, and optional MOUSE DECK Diagnostics are stored to resolve your request, and automated verification codes or ticket update emails are sent from mousedeck.app@gmail.com. Website download stats record only aggregate release metrics, while Display Settings and UI preferences stay strictly in your browser localStorage / sessionStorage.',
+        'When you create a MOUSE DECK Account, we store your email address, hashed password (if set), 2FA, passwordless, 30-day trusted device, and single-use backup code hashes, active device sessions and security activity history, synced language and notification preferences (app, email, and optional Discord DM notifications when Discord is linked), linked Google / Discord OAuth identifiers, User ID (including 7-day cooldown history), display name, and any suspension/appeal records for authentication, security, recovery, and support delivery. For signed-in accounts, registered My Mouse Collection metadata (models, favorites) and hardware VERIFIED connection status sync so you can view and export your collection on the web and verify official Discord server roles (DECK MEMBER / DECK USER). In chat-style support tickets, messages, read-receipt timestamps, attached images, and optional MOUSE DECK Diagnostics are stored to resolve your request, and automated verification, recovery, or ticket update emails are sent from mousedeck.app@gmail.com. Website download stats record only aggregate release metrics, while Display Settings calibration and Collection Export My Presets stay strictly in your browser or local storage.',
       section1NeverTitle: 'Information Never Collected or Transmitted',
       section1NeverBody:
         'The following data is never collected, transmitted, or stored by the Software or its backend:',
@@ -4771,20 +4771,20 @@ export const translations: Record<Language, Translations> = {
         'PC name, OS username, or any personal information not voluntarily submitted via account registration or support inquiries',
         'IP addresses (never persisted on the server)',
         'Hardware serial numbers',
-        'Keystroke history, button bindings, or macro definitions',
-        'Cursor coordinates, screen contents, active window details, or automatic cloud sync of your mouse collection/profiles',
+        'Keystroke history, DPI/profile settings, button bindings, or macro definitions',
+        'Cursor coordinates, screen contents, active window details, battery telemetry logs, or automatic cloud storage of exported images',
       ],
       section2Heading: 'Data Control, Deletion & Opt-Out',
       section2OptOutTitle: 'How to Opt Out of Telemetry',
       section2OptOutBody:
         'You can disable anonymous desktop app telemetry at any time from Settings. Telemetry transmission stops immediately once turned off.',
       section2OptOutSteps: [
-        'Open MOUSE DECK and navigate to the "Settings" tab in the top bar',
+        'Open MOUSE DECK and open "Settings" from the top tab or the top-right gear icon',
         'Toggle off the "Privacy / Anonymous Telemetry" option',
       ],
-      section2LocalTitle: 'Account Deletion & Local Data Storage',
+      section2LocalTitle: 'Account Deletion (7-Day Grace Period) & Local Data Storage',
       section2LocalBody:
-        'You may delete your MOUSE DECK Account anytime from Account Settings. Upon deletion, personal information such as your email address and OAuth tokens is permanently removed, while anonymized statistics and past support response history are retained for service integrity and abuse prevention. Desktop profiles, My Mouse Collection entries, custom images, and battery logs remain exclusively on your local PC.',
+        'You may request deletion of your MOUSE DECK Account anytime from Account Settings. Scheduled deletions enter a 7-day grace period during which signing back in restores your account; after 7 days, personal data including your email address, password hash, OAuth tokens, synced collection, and active sessions is permanently removed, while anonymized statistics and support records are retained for service integrity and abuse prevention. Desktop device profiles, button remaps, macros, custom images, Collection Export My Presets, and battery learning logs remain exclusively on your local PC.',
       section2LocalDeleteNote:
         'To permanently remove desktop data, close the application and delete the local data folder (e.g., %APPDATA%\\MOUSE DECK\\) and standalone executable. Website Display Settings and preference data can be cleared anytime via your browser site-data settings.',
       section3Heading: 'External Services & Endpoints',
@@ -4804,12 +4804,12 @@ export const translations: Record<Language, Translations> = {
         {
           service: 'Cloudflare Workers',
           purpose:
-            'Hosting the official website, announcements, personal notifications, support tickets, account authentication, download stats, and opt-out anonymous telemetry',
+            'Hosting the official website, announcements, personal notifications, support tickets, account authentication, security sessions, synced My Collection, download stats, and opt-out anonymous telemetry',
         },
         {
-          service: 'Google / Discord OAuth & Email Delivery',
+          service: 'Google / Discord OAuth, Discord Integration & Email Delivery',
           purpose:
-            'Optional third-party sign-in authentication and automated verification/ticket notification emails sent from mousedeck.app@gmail.com',
+            'Optional third-party sign-in authentication, optional Discord DM ticket notifications and official server verification roles (DECK MEMBER / DECK USER), and automated verification, recovery, and ticket emails sent from mousedeck.app@gmail.com',
         },
       ],
       section4Heading: 'Policy Changes & Contact',

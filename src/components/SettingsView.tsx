@@ -1340,10 +1340,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
               <p className="mt-0.5 text-xs text-[#8E8E96] truncate">
                 {accountUser
-                  ? `${getUserDisplayLabel(accountUser)} (@${accountUser.userId}) · ${accountUser.email}`
+                  ? `${getUserDisplayLabel(accountUser)} (@${accountUser.userId})`
                   : lang === 'ja'
-                    ? '未ログイン（ログインするとサポートチケットや個別通知を利用できます）'
-                    : 'Not signed in (sign in to use support tickets and personal notices)'}
+                    ? '未ログイン'
+                    : 'Not signed in'}
               </p>
             </div>
             <div className="flex items-center gap-4 shrink-0 text-xs font-medium">
@@ -1360,7 +1360,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <button
                     type="button"
                     data-testid="settings-open-account-settings"
-                    onClick={openSettingsModal}
+                    onClick={() => openSettingsModal('account')}
                     className="text-[#FF5500] hover:text-[#FF7733] font-semibold transition-colors cursor-pointer"
                   >
                     {lang === 'ja' ? 'アカウント設定' : 'Account Settings'}
@@ -1370,7 +1370,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <button
                   type="button"
                   data-testid="settings-account-login"
-                  onClick={openAuthModal}
+                  onClick={() => openAuthModal('login')}
                   className="text-[#FF5500] hover:text-[#FF7733] font-semibold transition-colors cursor-pointer"
                 >
                   {lang === 'ja' ? 'ログイン' : 'Sign In'}

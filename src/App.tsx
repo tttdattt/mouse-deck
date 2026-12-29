@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft } from 'lucide-react';
 import {
@@ -50,21 +50,51 @@ import {
 import { UserGuideModal } from './components/UserGuideModal';
 import { DongleCandidateModal } from './components/DongleCandidateModal';
 import { ConnectionGate } from './components/ConnectionGate';
-import { WebLandingPage } from './components/WebLandingPage';
-import { WebDevicesPage } from './components/WebDevicesPage';
-import { MouseFinderPage } from './components/MouseFinderPage';
-import { WebComparePage } from './components/WebComparePage';
-import { WebGuidePage } from './components/WebGuidePage';
-import { WebAboutPage } from './components/WebAboutPage';
-import { WebCommunityPage } from './components/WebCommunityPage';
-import { WebTermsPage } from './components/WebTermsPage';
-import { WebPrivacyPage } from './components/WebPrivacyPage';
-import { WebContactPage } from './components/WebContactPage';
-import { CollectionExportPage } from './components/CollectionExportPage';
-import { DemoGuidedTour } from './components/DemoGuidedTour';
 import { AccountProvider, useAccount } from './context/AccountContext';
 import { AccountAuthModal } from './components/AccountAuthModal';
 import { AccountSettingsModal } from './components/AccountSettingsModal';
+import { AccountSuspensionScreen } from './components/AccountSuspensionScreen';
+import { accountTicketApi } from './services/accountTicketApi';
+
+const WebLandingPage = lazy(() =>
+  import('./components/WebLandingPage').then((m) => ({ default: m.WebLandingPage }))
+);
+const WebDevicesPage = lazy(() =>
+  import('./components/WebDevicesPage').then((m) => ({ default: m.WebDevicesPage }))
+);
+const MouseFinderPage = lazy(() =>
+  import('./components/MouseFinderPage').then((m) => ({ default: m.MouseFinderPage }))
+);
+const WebComparePage = lazy(() =>
+  import('./components/WebComparePage').then((m) => ({ default: m.WebComparePage }))
+);
+const WebGuidePage = lazy(() =>
+  import('./components/WebGuidePage').then((m) => ({ default: m.WebGuidePage }))
+);
+const WebAboutPage = lazy(() =>
+  import('./components/WebAboutPage').then((m) => ({ default: m.WebAboutPage }))
+);
+const WebCommunityPage = lazy(() =>
+  import('./components/WebCommunityPage').then((m) => ({ default: m.WebCommunityPage }))
+);
+const WebTermsPage = lazy(() =>
+  import('./components/WebTermsPage').then((m) => ({ default: m.WebTermsPage }))
+);
+const WebPrivacyPage = lazy(() =>
+  import('./components/WebPrivacyPage').then((m) => ({ default: m.WebPrivacyPage }))
+);
+const WebContactPage = lazy(() =>
+  import('./components/WebContactPage').then((m) => ({ default: m.WebContactPage }))
+);
+const WebCollectionPage = lazy(() =>
+  import('./components/WebCollectionPage').then((m) => ({ default: m.WebCollectionPage }))
+);
+const CollectionExportPage = lazy(() =>
+  import('./components/CollectionExportPage').then((m) => ({ default: m.CollectionExportPage }))
+);
+const DemoGuidedTour = lazy(() =>
+  import('./components/DemoGuidedTour').then((m) => ({ default: m.DemoGuidedTour }))
+);
 import { Language, useI18n } from './i18n';
 import { buildAppDiagnostics } from './utils/diagnostics';
 import { toBrandSlug } from './utils/brandLogos';
@@ -144,6 +174,7 @@ type WebRoute =
   | 'about'
   | 'community'
   | 'contact'
+  | 'collection'
   | 'terms'
   | 'privacy'
   | 'demo';
@@ -176,6 +207,7 @@ function buildWebPath(language: Language, route: WebRoute, brandSlug?: string | 
   if (route === 'about') return `/${seg}/about`;
   if (route === 'community') return `/${seg}/community`;
   if (route === 'contact') return `/${seg}/contact`;
+  if (route === 'collection') return `/${seg}/collection`;
   if (route === 'terms') return `/${seg}/terms`;
   if (route === 'privacy') return `/${seg}/privacy`;
   return `/${seg}`;
@@ -259,6 +291,9 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
     if (second === 'contact') {
       return { route: 'contact', lang: urlLang, canonicalNeeded: false };
     }
+    if (second === 'collection') {
+      return { route: 'collection', lang: urlLang, canonicalNeeded: false };
+    }
     if (second === 'terms') {
       return { route: 'terms', lang: urlLang, canonicalNeeded: false };
     }
@@ -304,6 +339,10 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
 
   if (first === 'contact') {
     return { route: 'contact', lang: null, canonicalNeeded: true };
+  }
+
+  if (first === 'collection') {
+    return { route: 'collection', lang: null, canonicalNeeded: true };
   }
 
   if (first === 'terms' || first === 'legal') {
@@ -382,12 +421,21 @@ function enrichDongleCandidates(
 function AppContent(
   props: AppProps & {
     registerTicketNavigator: (fn: (ticketId?: string | null) => void) => void;
+    registerContactNavigator: (fn: (opts?: { openEmailForm?: boolean }) => void) => void;
+    registerCollectionNavigator: (fn: () => void) => void;
   }
 ) {
-  const { onDongleCandidateSelected, onDongleCorrectionSubmitted, registerTicketNavigator } = props;
+  const {
+    onDongleCandidateSelected,
+    onDongleCorrectionSubmitted,
+    registerTicketNavigator,
+    registerContactNavigator,
+    registerCollectionNavigator,
+  } = props;
   const { lang, setLang, t } = useI18n();
-  const { unreadPersonalCount } = useAccount();
+  const { unreadPersonalCount, user: accountUser } = useAccount();
   const [activeSupportTicketId, setActiveSupportTicketId] = useState<string | null>(null);
+  const [contactAutoOpenEmailForm, setContactAutoOpenEmailForm] = useState<boolean>(false);
   const isTauri = isTauriRuntime();
   const { onlineCount, offlineCount } = usePresenceCounts();
   const [webRoute, setWebRoute] = useState<WebRoute>(() =>
@@ -686,6 +734,17 @@ function AppContent(
     }
     setWebDevicesBrandSlug(null);
     setWebRoute('privacy');
+    window.scrollTo(0, 0);
+  }, [isTauri, lang]);
+
+  const navigateToWebCollection = useCallback(() => {
+    if (isTauri) return;
+    const targetPath = buildWebPath(lang, 'collection');
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setWebDevicesBrandSlug(null);
+    setWebRoute('collection');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
@@ -2005,6 +2064,7 @@ function AppContent(
   const isWebAbout = !isTauri && webRoute === 'about';
   const isWebCommunity = !isTauri && webRoute === 'community';
   const isWebContact = !isTauri && webRoute === 'contact';
+  const isWebCollection = !isTauri && webRoute === 'collection';
   const isWebTerms = !isTauri && webRoute === 'terms';
   const isWebPrivacy = !isTauri && webRoute === 'privacy';
   const isWebDemo = !isTauri && webRoute === 'demo';
@@ -2017,9 +2077,31 @@ function AppContent(
     isWebAbout ||
     isWebCommunity ||
     isWebContact ||
+    isWebCollection ||
     isWebTerms ||
     isWebPrivacy;
   const effectiveDemoMode = isWebDemo;
+
+  // Sync desktop collection metadata & VERIFIED status to signed-in MOUSE DECK Account
+  useEffect(() => {
+    if (!accountUser || !collectionSnapshot?.devices || collectionSnapshot.devices.length === 0) {
+      return;
+    }
+    if (!isTauri && !isWebDemo) return;
+    void accountTicketApi.syncCollectionSnapshot(
+      collectionSnapshot.devices.map((d) => ({
+        deviceKind: d.deviceKind,
+        displayName: d.displayName,
+        brand: d.brand ?? '',
+        editionLabel: d.editionLabel ?? null,
+        imageUrl: d.imageUrl ?? null,
+        verifiedHardware: Boolean(d.online || d.lastSeenAt),
+        verifiedAt: d.lastSeenAt ?? null,
+        isFavorite: Boolean(d.isFavorite),
+        lastConnectedAt: d.lastSeenAt ?? null,
+      }))
+    );
+  }, [accountUser, collectionSnapshot?.devices, isTauri, isWebDemo]);
 
   const handleOpenSupportTicket = useCallback(
     (ticketId?: string | null) => {
@@ -2038,9 +2120,50 @@ function AppContent(
     [isAnyPublicWebPage, isTauri, navigateToWebContact]
   );
 
+  const handleOpenContactFromAccount = useCallback(
+    (opts?: { openEmailForm?: boolean }) => {
+      setActiveSupportTicketId(null);
+      if (opts?.openEmailForm) {
+        setContactAutoOpenEmailForm(true);
+      }
+      if (isAnyPublicWebPage && !isTauri) {
+        navigateToWebContact();
+      } else {
+        setShowAppSettingsScreen(false);
+        setShowAppDevicesScreen(false);
+        setShowAppFinderScreen(false);
+        setShowAppCompareScreen(false);
+        setShowAppExportScreen(false);
+        setShowAppContactScreen(true);
+      }
+    },
+    [isAnyPublicWebPage, isTauri, navigateToWebContact]
+  );
+
+  const handleOpenCollectionFromAccount = useCallback(() => {
+    if (!isTauri) {
+      navigateToWebCollection();
+    } else {
+      setShowAppContactScreen(false);
+      setShowAppSettingsScreen(false);
+      setShowAppDevicesScreen(false);
+      setShowAppFinderScreen(false);
+      setShowAppCompareScreen(false);
+      setShowAppExportScreen(false);
+    }
+  }, [isTauri, navigateToWebCollection]);
+
   useEffect(() => {
     registerTicketNavigator(handleOpenSupportTicket);
   }, [registerTicketNavigator, handleOpenSupportTicket]);
+
+  useEffect(() => {
+    registerContactNavigator(handleOpenContactFromAccount);
+  }, [registerContactNavigator, handleOpenContactFromAccount]);
+
+  useEffect(() => {
+    registerCollectionNavigator(handleOpenCollectionFromAccount);
+  }, [registerCollectionNavigator, handleOpenCollectionFromAccount]);
 
   const showInitialHydrationLoading =
     (isTauri &&
@@ -2331,6 +2454,7 @@ function AppContent(
 
   return (
     <div className="min-h-screen bg-[#111113] text-[#F4F4F6] flex flex-col">
+      <Suspense fallback={<div className="min-h-screen w-full bg-[#111113]" />}>
       <AnimatePresence mode="wait" initial={false}>
         {isWebLanding ? (
           <motion.div
@@ -2526,6 +2650,34 @@ function AppContent(
             <WebContactPage
               mode="web"
               initialTicketId={activeSupportTicketId}
+              initialOpenEmailForm={contactAutoOpenEmailForm}
+              onConsumedInitialOpenEmailForm={() => setContactAutoOpenEmailForm(false)}
+              onBackToHome={navigateToWebLanding}
+              onOpenDevices={navigateToWebDevices}
+              onOpenFinder={navigateToWebFinder}
+              onOpenCompare={() => navigateToWebCompare()}
+              onOpenGuide={navigateToWebGuide}
+              onEnterDemo={navigateToWebDemo}
+              onOpenAbout={navigateToWebAbout}
+              onOpenCommunity={navigateToWebCommunity}
+              onOpenContact={navigateToWebContact}
+              onOpenTerms={navigateToWebTerms}
+              onOpenPrivacy={navigateToWebPrivacy}
+              onSelectLang={handleSelectWebLang}
+              onlineCount={onlineCount}
+              offlineCount={offlineCount}
+            />
+          </motion.div>
+        ) : isWebCollection ? (
+          <motion.div
+            key="web-collection-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebCollectionPage
               onBackToHome={navigateToWebLanding}
               onOpenDevices={navigateToWebDevices}
               onOpenFinder={navigateToWebFinder}
@@ -2622,9 +2774,12 @@ function AppContent(
             <WebContactPage
               mode="app"
               initialTicketId={activeSupportTicketId}
+              initialOpenEmailForm={contactAutoOpenEmailForm}
+              onConsumedInitialOpenEmailForm={() => setContactAutoOpenEmailForm(false)}
               appDiagnosticsText={buildAppDiagnostics(viewTelemetry, hubState.settings)}
               onBack={() => {
                 setActiveSupportTicketId(null);
+                setContactAutoOpenEmailForm(false);
                 setShowAppContactScreen(false);
               }}
             />
@@ -3062,6 +3217,7 @@ function AppContent(
 
       <AccountAuthModal />
       <AccountSettingsModal />
+      <AccountSuspensionScreen />
 
       <DongleCandidateModal
         open={
@@ -3145,15 +3301,26 @@ function AppContent(
           </motion.div>
         )}
       </AnimatePresence>
+      </Suspense>
     </div>
   );
 }
 
 export default function App(props: AppProps = {}) {
   const ticketNavRef = useRef<((ticketId?: string | null) => void) | null>(null);
+  const contactNavRef = useRef<((opts?: { openEmailForm?: boolean }) => void) | null>(null);
+  const collectionNavRef = useRef<(() => void) | null>(null);
 
   const handleNavigateToTickets = useCallback((ticketId?: string | null) => {
     ticketNavRef.current?.(ticketId);
+  }, []);
+
+  const handleNavigateToContact = useCallback((opts?: { openEmailForm?: boolean }) => {
+    contactNavRef.current?.(opts);
+  }, []);
+
+  const handleNavigateToCollection = useCallback(() => {
+    collectionNavRef.current?.();
   }, []);
 
   const registerTicketNavigator = useCallback(
@@ -3163,9 +3330,29 @@ export default function App(props: AppProps = {}) {
     []
   );
 
+  const registerContactNavigator = useCallback(
+    (fn: (opts?: { openEmailForm?: boolean }) => void) => {
+      contactNavRef.current = fn;
+    },
+    []
+  );
+
+  const registerCollectionNavigator = useCallback((fn: () => void) => {
+    collectionNavRef.current = fn;
+  }, []);
+
   return (
-    <AccountProvider onNavigateToTickets={handleNavigateToTickets}>
-      <AppContent {...props} registerTicketNavigator={registerTicketNavigator} />
+    <AccountProvider
+      onNavigateToTickets={handleNavigateToTickets}
+      onNavigateToContact={handleNavigateToContact}
+      onNavigateToCollection={handleNavigateToCollection}
+    >
+      <AppContent
+        {...props}
+        registerTicketNavigator={registerTicketNavigator}
+        registerContactNavigator={registerContactNavigator}
+        registerCollectionNavigator={registerCollectionNavigator}
+      />
     </AccountProvider>
   );
 }

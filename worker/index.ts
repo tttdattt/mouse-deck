@@ -3,6 +3,7 @@ import {
   isAccountTicketPath,
   runTicketLifecycleSweep,
 } from './accountTickets';
+import { handleDiscordInteraction } from './discordVerify';
 
 interface WorkerExecutionContext {
   waitUntil(promise: Promise<unknown>): void;
@@ -35,6 +36,8 @@ interface Env {
   CONTACT_GAS_URL?: string;
   CONTACT_GAS_SECRET?: string;
   DISCORD_BOT_TOKEN?: string;
+  DISCORD_PUBLIC_KEY?: string;
+  DISCORD_GUILD_ID?: string;
   DISCORD_CONTACT_CHANNEL_ID?: string;
   DISCORD_CONTACT_WEBHOOK_URL?: string;
   MAIL_GAS_URL?: string;
@@ -589,6 +592,10 @@ export default {
 
     if (url.pathname === '/api/announcements') {
       return withSecurityHeaders(await handleAnnouncementsRequest(env, request, url));
+    }
+
+    if (url.pathname === '/api/discord/interactions') {
+      return await handleDiscordInteraction(env, request);
     }
 
     if (isAccountTicketPath(url.pathname)) {

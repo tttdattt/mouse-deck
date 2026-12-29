@@ -37,7 +37,6 @@ mod win_rgn {
     const SWP_NOACTIVATE: u32 = 0x0010;
     const SWP_FRAMECHANGED: u32 = 0x0020;
     const SWP_SHOWWINDOW: u32 = 0x0040;
-    const SW_HIDE: i32 = 0;
 
     #[link(name = "gdi32")]
     unsafe extern "system" {
@@ -56,7 +55,6 @@ mod win_rgn {
         fn SetWindowRgn(hwnd: *mut c_void, hrgn: *mut c_void, b_redraw: i32) -> i32;
         fn GetWindowLongW(hwnd: *mut c_void, n_index: i32) -> i32;
         fn SetWindowLongW(hwnd: *mut c_void, n_index: i32, dw_new_long: i32) -> i32;
-        fn ShowWindow(hwnd: isize, n_cmd_show: i32) -> i32;
         fn SetWindowPos(
             hwnd: isize,
             hwnd_insert_after: isize,
@@ -94,14 +92,6 @@ mod win_rgn {
             desired_ex_style |= WS_EX_TRANSPARENT | WS_EX_LAYERED;
         }
         (desired_style, desired_ex_style)
-    }
-
-    /// Hide the overlay window directly via Win32 `ShowWindow(SW_HIDE)` without
-    /// going through `tao`'s `apply_diff` (which re-injects `WS_CAPTION`).
-    pub fn hide_window(hwnd: *mut c_void) {
-        unsafe {
-            let _ = ShowWindow(hwnd as isize, SW_HIDE);
-        }
     }
 
     /// Force pure `WS_POPUP` style (no `WS_CAPTION`, no `WS_THICKFRAME`, no `WS_BORDER`),
@@ -236,23 +226,6 @@ pub fn sync_overlay_window(app: &tauri::AppHandle, cfg: &OverlayConfig) {
     sync_overlay_window_with_hover(app, cfg, false);
 }
 
-fn hide_overlay_window(app: &tauri::AppHandle, win: &tauri::WebviewWindow) {
-    #[cfg(windows)]
-    {
-        let win_for_main = win.clone();
-        let _ = app.run_on_main_thread(move || {
-            if let Ok(hwnd) = win_for_main.hwnd() {
-                win_rgn::hide_window(hwnd.0 as *mut core::ffi::c_void);
-            }
-        });
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = app;
-        let _ = win.hide();
-    }
-}
-
 /// Synchronize the `"overlay"` WebviewWindow, optionally expanding the Win32 region for the battery hover card.
 pub fn sync_overlay_window_with_hover(
     app: &tauri::AppHandle,
@@ -261,7 +234,7 @@ pub fn sync_overlay_window_with_hover(
 ) {
     if !cfg.enabled {
         if let Some(win) = app.get_webview_window(OVERLAY_WINDOW_LABEL) {
-            hide_overlay_window(app, &win);
+            let _ = win.destroy();
         }
         return;
     }
@@ -271,7 +244,7 @@ pub fn sync_overlay_window_with_hover(
     let enabled_tiles: Vec<_> = cfg.tiles.iter().filter(|t| t.enabled).collect();
     if enabled_tiles.is_empty() {
         if let Some(win) = app.get_webview_window(OVERLAY_WINDOW_LABEL) {
-            hide_overlay_window(app, &win);
+            let _ = win.destroy();
         }
         return;
     }
@@ -323,6 +296,7 @@ pub fn sync_overlay_window_with_hover(
         .visible(false)
         .inner_size(mon_w, mon_h)
         .position(mon_x, mon_y)
+        .initialization_script(crate::image_cache::MDASSET_INIT_SCRIPT)
         .build()
         {
             Ok(w) => w,

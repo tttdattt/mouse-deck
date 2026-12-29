@@ -259,6 +259,27 @@ fn create_main_window(app: &AppHandle, show: bool, minimized: bool) {
     }
 }
 
+static LAST_UPDATE_TRIGGER_SECS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+fn trigger_throttled_update_check(app: &AppHandle) {
+    let now_secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let prev = LAST_UPDATE_TRIGGER_SECS.load(std::sync::atomic::Ordering::Relaxed);
+    if now_secs.saturating_sub(prev) < 300 {
+        return;
+    }
+    LAST_UPDATE_TRIGGER_SECS.store(now_secs, std::sync::atomic::Ordering::Relaxed);
+    let upd_app = app.clone();
+    thread::spawn(move || {
+        let info = updater::check_github_latest_release();
+        if info.update_available {
+            let _ = upd_app.emit("app-update-available", &info);
+        }
+    });
+}
+
 fn ensure_main_window_visible(app: &AppHandle) {
     if let Some(st) = app.try_state::<AppState>() {
         if let Ok(mut hidden) = st.main_window_hidden_since.lock() {
@@ -272,6 +293,7 @@ fn ensure_main_window_visible(app: &AppHandle) {
     } else {
         create_main_window(app, true, false);
     }
+    trigger_throttled_update_check(app);
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -293,11 +315,11 @@ pub fn run() {
                     responder.respond(resp);
                     return;
                 };
-                match image_cache::resolve_or_fetch_mouse_image(&dir, &path) {
-                    Some(bytes) => {
+                match image_cache::resolve_or_fetch_cached_asset(&dir, &path) {
+                    Some((bytes, mime)) => {
                         let resp = tauri::http::Response::builder()
                             .status(200)
-                            .header("Content-Type", "image/webp")
+                            .header("Content-Type", mime)
                             .header("Access-Control-Allow-Origin", "*")
                             .header("Cache-Control", "public, max-age=31536000")
                             .body(bytes)
@@ -674,7 +696,7 @@ pub fn run() {
                 thread::spawn(move || {
                     const INITIAL_DELAY_SECS: u64 = 6;
                     const RETRY_ON_ERROR_SECS: u64 = 300; // 5 minutes
-                    const PERIODIC_CHECK_SECS: u64 = 6 * 60 * 60; // 6 hours
+                    const PERIODIC_CHECK_SECS: u64 = 30 * 60; // 30 minutes (no restart required)
 
                     thread::sleep(Duration::from_secs(INITIAL_DELAY_SECS));
                     let mut last_notified_tag: Option<String> = None;
@@ -2186,8 +2208,11 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            if let WindowEvent::CloseRequested { api, .. } = event {
-                if window.label() == "main" {
+            match event {
+                WindowEvent::Focused(true) if window.label() == "main" => {
+                    trigger_throttled_update_check(window.app_handle());
+                }
+                WindowEvent::CloseRequested { api, .. } if window.label() == "main" => {
                     let state = window.state::<AppState>();
                     let tray_mode = state
                         .settings
@@ -2204,9 +2229,10 @@ pub fn run() {
                         .app_handle()
                         .get_webview_window(overlay_window::OVERLAY_WINDOW_LABEL)
                     {
-                        let _ = ov.close();
+                        let _ = ov.destroy();
                     }
                 }
+                _ => {}
             }
         })
         .invoke_handler(tauri::generate_handler![

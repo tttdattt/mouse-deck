@@ -2047,6 +2047,39 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
     recommendPrefs,
   ]);
 
+  const INITIAL_VISIBLE_DEVICES = 54;
+  const VISIBLE_DEVICES_BATCH = 54;
+  const [visibleCount, setVisibleCount] = useState<number>(INITIAL_VISIBLE_DEVICES);
+  const loadMoreSentinelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setVisibleCount(INITIAL_VISIBLE_DEVICES);
+  }, [filteredDevices]);
+
+  const visibleDevices = useMemo(
+    () => filteredDevices.slice(0, visibleCount),
+    [filteredDevices, visibleCount]
+  );
+  const hasMoreDevices = visibleCount < filteredDevices.length;
+
+  useEffect(() => {
+    if (!hasMoreDevices) return;
+    const node = loadMoreSentinelRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((prev) =>
+            Math.min(filteredDevices.length, prev + VISIBLE_DEVICES_BATCH)
+          );
+        }
+      },
+      { rootMargin: '420px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMoreDevices, filteredDevices.length]);
+
   const handleReshuffleRecommended = useCallback(() => {
     setRecommendSeed((prev) => {
       let next = generateRandomSeed();
@@ -2731,6 +2764,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                               <img
                                 src={wordmarkSrc}
                                 alt={brand}
+                                loading="lazy"
+                                decoding="async"
                                 draggable={false}
                                 style={{ height: `${wordmarkHeightPx}px`, maxHeight: '22px' }}
                                 onError={() =>
@@ -2796,6 +2831,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                             <img
                               src={fullLogoSrc}
                               alt={selectedBrand}
+                              loading="lazy"
+                              decoding="async"
                               draggable={false}
                               style={{ height: `${fullLogoHeightPx}px` }}
                               onError={() =>
@@ -3106,7 +3143,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
                 className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3"
               >
-                {filteredDevices.map((dev, index) => {
+                {visibleDevices.map((dev, index) => {
                   const imageKey = `${dev.id}:${dev.imageUrl ?? ''}`;
                   const showImage = Boolean(dev.imageUrl) && !failedImages[imageKey];
 
@@ -3196,6 +3233,8 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                             <img
                               src={dev.imageUrl}
                               alt={dev.displayName}
+                              loading="lazy"
+                              decoding="async"
                               referrerPolicy="no-referrer"
                               draggable={false}
                               onError={() =>
@@ -3263,6 +3302,14 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                     </motion.article>
                   );
                 })}
+                {hasMoreDevices && (
+                  <div
+                    ref={loadMoreSentinelRef}
+                    aria-hidden="true"
+                    data-testid="devices-load-more-sentinel"
+                    className="col-span-full h-4 w-full"
+                  />
+                )}
               </motion.div>
             )}
           </AnimatePresence>

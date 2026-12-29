@@ -3802,18 +3802,51 @@ pub async fn disconnect_device(state: State<'_, AppState>) -> Result<(), String>
     Ok(())
 }
 
+fn is_valid_external_https_url(url: &str) -> bool {
+    let trimmed = url.trim();
+    trimmed.starts_with("https://")
+        && trimmed.len() > 8
+        && !trimmed.chars().any(|c| c.is_control() || c.is_whitespace())
+}
+
 #[tauri::command]
 pub async fn open_external_url(url: String) -> Result<(), String> {
     let trimmed = url.trim();
-    if !trimmed.starts_with("https://") || trimmed.chars().any(|c| c.is_control() || c.is_whitespace()) {
+    if !is_valid_external_https_url(trimmed) {
         return Err("Only valid https:// URLs are allowed".to_string());
     }
     #[cfg(target_os = "windows")]
     {
-        std::process::Command::new("explorer")
-            .arg(trimmed)
-            .spawn()
-            .map_err(|e| format!("Failed to open browser: {e}"))?;
+        #[link(name = "shell32")]
+        unsafe extern "system" {
+            fn ShellExecuteW(
+                hwnd: isize,
+                lp_operation: *const u16,
+                lp_file: *const u16,
+                lp_parameters: *const u16,
+                lp_directory: *const u16,
+                n_show_cmd: i32,
+            ) -> isize;
+        }
+        use std::ffi::OsStr;
+        use std::os::windows::ffi::OsStrExt;
+        let op: Vec<u16> = OsStr::new("open").encode_wide().chain(Some(0)).collect();
+        let target: Vec<u16> = OsStr::new(trimmed).encode_wide().chain(Some(0)).collect();
+        // ShellExecuteW passes URLs directly to the default browser handler, preserving `?` and `&` query strings
+        // that `explorer.exe` strips or mishandles during OAuth sign-in.
+        let rc = unsafe {
+            ShellExecuteW(
+                0,
+                op.as_ptr(),
+                target.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                1,
+            )
+        };
+        if rc <= 32 {
+            return Err(format!("Failed to open browser (ShellExecuteW code {rc})"));
+        }
         Ok(())
     }
     #[cfg(not(target_os = "windows"))]

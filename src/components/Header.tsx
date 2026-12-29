@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown, LayoutGrid } from 'lucide-react';
+import { Bell, ChevronDown, LayoutGrid } from 'lucide-react';
 import { MouseSpec, MouseTelemetry, ProfileId, SaveStatus, TabId } from '../types/mouse';
 import { isTauriRuntime, isWiredOnlySpec, resolveDeviceSpec } from '../services/mouseApi';
 import { formatRemainingHours } from '../utils/formatTime';
@@ -72,6 +72,8 @@ export const Header: React.FC<HeaderProps> = ({
   onExitDemo,
   isWebDemo = false,
   onNavigateDownload,
+  unreadAnnouncementCount = 0,
+  onOpenAnnouncements,
   onCorrectMouseModel,
 }) => {
   const { lang, t } = useI18n();
@@ -659,6 +661,26 @@ export const Header: React.FC<HeaderProps> = ({
                 )}
               </AnimatePresence>
             </div>
+          )}
+
+          {typeof onOpenAnnouncements === 'function' && (
+            <button
+              type="button"
+              data-testid="header-announcements-btn"
+              aria-label={t.announcements.bellAria(unreadAnnouncementCount)}
+              onClick={onOpenAnnouncements}
+              className="relative inline-flex items-center justify-center p-1.5 text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.96] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+            >
+              <Bell className="w-4 h-4" strokeWidth={1.75} />
+              {unreadAnnouncementCount > 0 && (
+                <span
+                  data-testid="header-announcements-unread-dot"
+                  className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-1 bg-[#FF5500] text-[#111113] tabular-nums text-[10px] font-bold leading-[14px] text-center"
+                >
+                  {unreadAnnouncementCount > 9 ? '9+' : unreadAnnouncementCount}
+                </span>
+              )}
+            </button>
           )}
         </div>
       </div>

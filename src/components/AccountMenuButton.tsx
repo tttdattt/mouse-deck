@@ -8,7 +8,8 @@ import { getUserDisplayLabel } from '../services/accountTicketApi';
 export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdPrefix = 'account-menu' }) => {
   const { lang } = useI18n();
   const isJa = lang === 'ja';
-  const { user, openAuthModal, openSettingsModal, openTicketsView, logout } = useAccount();
+  const { user, openAuthModal, openSettingsModal, openTicketsView, openCollectionView, logout } =
+    useAccount();
 
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -56,7 +57,7 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
       <button
         type="button"
         data-testid={`${testIdPrefix}-login`}
-        onClick={openAuthModal}
+        onClick={() => openAuthModal('login')}
         className="group/item py-1 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
       >
         <span className="relative inline-block pb-0.5">
@@ -73,6 +74,14 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
   const label = getUserDisplayLabel(user);
   const actions: Array<{ id: string; label: string; onClick: () => void; danger?: boolean }> = [
     {
+      id: 'collection',
+      label: isJa ? 'マイコレクション' : 'My Collection',
+      onClick: () => {
+        setOpen(false);
+        openCollectionView();
+      },
+    },
+    {
       id: 'tickets',
       label: isJa ? 'マイチケット' : 'My Tickets',
       onClick: () => {
@@ -82,10 +91,10 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
     },
     {
       id: 'settings',
-      label: isJa ? 'アカウント設定' : 'Account Settings',
+      label: isJa ? '設定' : 'Settings',
       onClick: () => {
         setOpen(false);
-        openSettingsModal();
+        openSettingsModal('settings');
       },
     },
     {

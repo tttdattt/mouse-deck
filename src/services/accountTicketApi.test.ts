@@ -3,8 +3,11 @@ import test from 'node:test';
 import {
   computeEffectiveTicketStatus,
   generateTicketId,
+  getDeletionDaysRemaining,
+  getPasswordCooldownHoursRemaining,
   getReopenDaysRemaining,
   getUserIdCooldownDaysRemaining,
+  maskEmailAddress,
 } from './accountTicketApi';
 import type { AccountUser, SupportTicket } from '../types/accountTicket';
 
@@ -20,6 +23,29 @@ function makeTicket(overrides: Partial<SupportTicket> = {}): SupportTicket {
     unreadByUser: false,
     messages: [],
     events: [],
+    ...overrides,
+  };
+}
+
+function makeUser(overrides: Partial<AccountUser> = {}): AccountUser {
+  return {
+    id: 'usr_1',
+    userId: 'md_test',
+    displayName: '',
+    email: 'a@example.com',
+    linkedProviders: ['email'],
+    hasPassword: true,
+    passwordLastChangedAt: null,
+    twoFactorEnabled: false,
+    passwordlessLoginEnabled: false,
+    emailNewsNotificationsEnabled: true,
+    preferences: {
+      emailNewsNotificationsEnabled: true,
+      discordTicketDmEnabled: true,
+      newDeviceLoginAlertEnabled: true,
+    },
+    userIdLastChangedAt: null,
+    createdAt: '2026-12-01T00:00:00.000Z',
     ...overrides,
   };
 }
@@ -59,20 +85,35 @@ test('computeEffectiveTicketStatus enforces 7-day reopen window and adminLocked'
 
 test('getUserIdCooldownDaysRemaining computes remaining 7-day cooldown accurately', () => {
   const nowMs = Date.parse('2026-12-29T00:00:00.000Z');
-  const baseUser: AccountUser = {
-    id: 'usr_1',
-    userId: 'md_test',
-    displayName: '',
-    email: 'a@example.com',
-    linkedProviders: ['email'],
-    userIdLastChangedAt: null,
-    createdAt: '2026-12-01T00:00:00.000Z',
-  };
-  assert.equal(getUserIdCooldownDaysRemaining(baseUser, nowMs), 0);
+  assert.equal(getUserIdCooldownDaysRemaining(makeUser(), nowMs), 0);
 
   const threeDaysAgo = new Date(nowMs - 3 * 24 * 60 * 60 * 1000).toISOString();
-  assert.equal(getUserIdCooldownDaysRemaining({ ...baseUser, userIdLastChangedAt: threeDaysAgo }, nowMs), 4);
+  assert.equal(getUserIdCooldownDaysRemaining(makeUser({ userIdLastChangedAt: threeDaysAgo }), nowMs), 4);
 
   const tenDaysAgo = new Date(nowMs - 10 * 24 * 60 * 60 * 1000).toISOString();
-  assert.equal(getUserIdCooldownDaysRemaining({ ...baseUser, userIdLastChangedAt: tenDaysAgo }, nowMs), 0);
+  assert.equal(getUserIdCooldownDaysRemaining(makeUser({ userIdLastChangedAt: tenDaysAgo }), nowMs), 0);
+});
+
+test('maskEmailAddress, password cooldown, and deletion countdown helpers work accurately', () => {
+  assert.equal(maskEmailAddress('datto0318@icloud.com'), 'd***@icloud.com');
+  assert.equal(maskEmailAddress('invalid'), '***');
+
+  const nowMs = Date.parse('2026-12-29T12:00:00.000Z');
+  const fiveHoursAgo = new Date(nowMs - 5 * 60 * 60 * 1000).toISOString();
+  assert.equal(getPasswordCooldownHoursRemaining(makeUser({ passwordLastChangedAt: fiveHoursAgo }), nowMs), 19);
+
+  const purgeInFourDays = new Date(nowMs + 4 * 24 * 60 * 60 * 1000).toISOString();
+  assert.equal(
+    getDeletionDaysRemaining(
+      makeUser({
+        deletion: {
+          pendingDeletion: true,
+          requestedAt: new Date(nowMs - 3 * 24 * 60 * 60 * 1000).toISOString(),
+          scheduledPurgeAt: purgeInFourDays,
+        },
+      }),
+      nowMs
+    ),
+    4
+  );
 });

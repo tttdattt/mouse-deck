@@ -1,15 +1,119 @@
 export type AuthProviderId = 'email' | 'google' | 'discord';
 
+export type AccountSettingsTab = 'settings' | 'account';
+export type AccountAuthInitialMode = 'login' | 'signup' | 'recovery';
+export type RecoveryTab = 'password' | 'userId' | 'email';
+
+export interface AccountPreferences {
+  emailNewsNotificationsEnabled: boolean;
+  discordTicketDmEnabled: boolean;
+  newDeviceLoginAlertEnabled: boolean;
+}
+
+export interface AccountSuspensionInfo {
+  suspended: boolean;
+  reason: string;
+  suspendedAt: string;
+  appealSubmitted: boolean;
+  appealSubmittedAt?: string | null;
+  appealText?: string | null;
+}
+
+export interface AccountDeletionInfo {
+  pendingDeletion: boolean;
+  requestedAt: string;
+  scheduledPurgeAt: string;
+}
+
+export interface AccountSessionDevice {
+  id: string;
+  deviceLabel: string;
+  platform: 'app' | 'web';
+  isCurrent: boolean;
+  lastActiveAt: string;
+  trustedUntil?: string | null;
+}
+
+export type SecurityActivityKind =
+  | 'login'
+  | 'password_changed'
+  | '2fa_enabled'
+  | '2fa_disabled'
+  | 'backup_codes_regenerated'
+  | 'provider_linked'
+  | 'provider_unlinked'
+  | 'email_changed'
+  | 'sessions_revoked'
+  | 'deletion_requested'
+  | 'deletion_cancelled';
+
+export interface SecurityActivityItem {
+  id: string;
+  kind: SecurityActivityKind;
+  labelJa: string;
+  labelEn: string;
+  deviceLabel: string;
+  createdAt: string;
+}
+
 export interface AccountUser {
   id: string;
   userId: string; // e.g. md_xxxx (3-20 chars, [a-zA-Z0-9_-])
   displayName: string; // Japanese allowed; empty falls back to userId
-  email: string; // Notification & ticket email
+  email: string; // Active notification & ticket email
   linkedProviders: AuthProviderId[];
+  /** Distinct email address per linked provider (Google / Discord / Email slot kept separate) */
+  providerEmails?: Partial<Record<AuthProviderId, string>>;
+  hasPassword: boolean;
+  passwordLastChangedAt: string | null;
+  twoFactorEnabled: boolean;
+  passwordlessLoginEnabled: boolean;
+  emailNewsNotificationsEnabled: boolean;
+  preferences: AccountPreferences;
   userIdLastChangedAt: string | null;
   createdAt: string;
+  lastAuthenticatedAt?: string | null;
+  hasBackupCodes?: boolean;
+  suspension?: AccountSuspensionInfo | null;
+  deletion?: AccountDeletionInfo | null;
   isAdmin?: boolean;
 }
+
+export interface LoginIdentifierLookupResult {
+  exists: boolean;
+  identifierKind: 'email' | 'userId';
+  resolvedEmail?: string | null;
+  maskedEmail?: string | null;
+  linkedProviders: AuthProviderId[];
+  hasEmailLinked: boolean;
+  hasPassword: boolean;
+  twoFactorEnabled: boolean;
+  passwordlessLoginEnabled: boolean;
+  isTrustedDevice?: boolean;
+  hasBackupCodes?: boolean;
+  lockedMinutesRemaining?: number;
+}
+
+export type OAuthSignInResult =
+  | {
+      status: 'authenticated';
+      user: AccountUser;
+      needsOnboarding?: boolean;
+    }
+  | {
+      status: 'pending_deletion';
+      user: AccountUser;
+      daysRemaining: number;
+    }
+  | {
+      status: 'merge_required';
+      provider: Exclude<AuthProviderId, 'email'>;
+      email: string;
+      existingUserId: string;
+    }
+  | {
+      status: 'cancelled';
+    };
 
 export type TicketCategory = 'bug' | 'device' | 'feature' | 'legal' | 'other' | 'admin';
 
@@ -23,6 +127,18 @@ export interface TicketAttachment {
   sizeBytes: number;
 }
 
+export interface AccountSyncedCollectionItem {
+  deviceKind: string;
+  displayName: string;
+  brand: string;
+  editionLabel?: string | null;
+  imageUrl?: string | null;
+  verifiedHardware: boolean;
+  verifiedAt?: string | null;
+  isFavorite?: boolean;
+  lastConnectedAt?: string | null;
+}
+
 export interface TicketMessage {
   id: string;
   sender: 'user' | 'support';
@@ -30,6 +146,7 @@ export interface TicketMessage {
   body: string;
   attachments: TicketAttachment[];
   createdAt: string;
+  readByAdminAt?: string | null;
 }
 
 export type TicketSystemEventKind =

@@ -607,7 +607,7 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                       data-testid="personal-notifs-login-btn"
                       onClick={() => {
                         onClose();
-                        openAuthModal();
+                        openAuthModal('login');
                       }}
                       className="px-4 py-2 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold transition-colors cursor-pointer"
                     >

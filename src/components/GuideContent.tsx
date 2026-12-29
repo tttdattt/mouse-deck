@@ -44,12 +44,12 @@ export function getGuideSections(lang: Language): GuideSectionMeta[] {
         : 'Plug in your mouse or USB receiver to auto-detect it and open its settings in one click.',
       points: isJa
         ? [
-            '共有ドングルで複数候補が出た場合は、一覧から自分の機種を 1 クリックで確定できます。',
-            'カード右上の ⋮ メニューからカラー切替や仕様確認、買い足したマウスの管理もできます。',
+            '共有ドングルで複数候補が出た場合は、一覧から自分の機種を 1 クリックで確定でき、実機接続済みのマウスには VERIFIED 認証バッジが付与されます。',
+            'カード右上の ⋮ メニューからカラー切替や仕様確認ができるほか、コレクション画像書き出しや、アカウントログインによる Web 版マイコレクション閲覧・書き出しにも対応しています。',
           ]
         : [
-            'If a shared dongle shows multiple candidates, pick your model in one click.',
-            'Use the card ⋮ menu to switch colors, view specs, or manage additional mice later.',
+            'If a shared dongle shows multiple candidates, pick your model in one click; hardware-connected mice receive a VERIFIED badge.',
+            'Use the card ⋮ menu to switch colors or view specs, export your lineup image, or sign in to view and export your synced collection on the web.',
           ],
       screenshots: [
         {
@@ -135,19 +135,21 @@ export function getGuideSections(lang: Language): GuideSectionMeta[] {
     },
     {
       id: 'tools',
-      navLabel: isJa ? '常駐・オーバーレイ・保守' : 'Tray, Overlay & Care',
-      title: isJa ? '常駐・オーバーレイ・メンテナンス' : 'Tray Residency, Overlay & Care',
+      navLabel: isJa ? '常駐・オーバーレイ・アカウント' : 'Tray, Overlay & Account',
+      title: isJa ? '常駐・オーバーレイ・アカウント・保守' : 'Tray Residency, Overlay, Account & Care',
       summary: isJa
-        ? '画面を閉じてもトレイで静かに常駐し、ゲーム中のミニオーバーレイやアプリ更新まで設定画面で完結します。'
-        : 'Close the window anytime to stay quietly in the tray, with HUD overlay and one-click updates in Settings.',
+        ? '画面を閉じてもトレイで静かに常駐し、ゲーム中のミニオーバーレイから Web 共通アカウント・通知・アプリ更新まで設定画面で完結します。'
+        : 'Close the window anytime to stay quietly in the tray, with HUD overlay, shared account controls, notifications, and updates in Settings.',
       points: isJa
         ? [
             'クリック透過のミニオーバーレイや Windows タスクバー表示で、残量や DPI をいつでも確認できます。',
-            '言語切替・自動アップデート・不要時の完全アンインストールも設定から行えます。',
+            'MOUSE DECK アカウント（メール／Google／Discord・2段階認証・緊急バックアップコード・ログイン中デバイス管理対応）でログインすると、右上の通知ベルやメール／Discord DM でお知らせやチャット形式のサポートチケット返信（OFFICIAL 表示・既読・履歴保存対応）を受け取れます。',
+            '言語・通知設定のアカウント同期、自動アップデート、不要時の完全アンインストールも設定から行えます。',
           ]
         : [
             'Show live battery and DPI via a click-through overlay or directly in the Windows taskbar.',
-            'Switch languages, run in-app updates, or cleanly uninstall from the Settings view.',
+            'Sign in with a MOUSE DECK Account (Email, Google, or Discord with 2FA, emergency backup codes, and active device management) to receive announcements and chat support replies (with OFFICIAL badge, read receipts, and .txt export) via the top-right bell, email, or Discord DM.',
+            'Sync language and notification settings across devices, run in-app updates, or cleanly uninstall from Settings.',
           ],
       screenshots: [
         {
@@ -213,6 +215,7 @@ export const GuideScreenshotFrame: React.FC<GuideScreenshotFrameProps> = ({
           src={image.src}
           alt={image.alt}
           loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
           className="block w-full h-auto object-cover transition-transform duration-200 ease-out group-hover:scale-[1.01]"

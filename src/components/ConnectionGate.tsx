@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
+  BadgeCheck,
   Bell,
   Check,
   ChevronDown,
@@ -39,12 +40,14 @@ import {
 import { useI18n } from '../i18n';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
 import { DeviceSpecsModal, HardwareSpecData } from './HardwareSpecsView';
-import { GalleryCard3D } from './GalleryCard3D';
 import { BrandLockup } from './BrandLockup';
 import { PresenceIndicator } from './PresenceIndicator';
-import { AccountMenuButton } from './AccountMenuButton';
 import { getBrandLogoPath, getBrandLogoScale } from '../utils/brandLogos';
 import { normalizeFlatPresetsMap } from '../utils/expandDevices';
+
+const LazyGalleryCard3D = React.lazy(() =>
+  import('./GalleryCard3D').then((m) => ({ default: m.GalleryCard3D }))
+);
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -854,8 +857,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
             </button>
           )}
 
-          <AccountMenuButton testIdPrefix="collection-account" />
-
           {/* Unified Hover + Click Tool Dropdown Menu (Export / Devices / Find a Mouse / Compare Mice) */}
           <div
             ref={toolsMenuRef}
@@ -1136,8 +1137,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               const showPresetOption = canChooseColorPreset(device, colorPresetsMap);
               const showFavoriteOption = allDevices.length >= 2;
 
-              return (
-                <GalleryCard3D key={cardKey} enabled={galleryMode}>
+              const cardElement = (
                   <motion.div
                     data-testid={`collection-card-${device.deviceKind}`}
                     initial={{ opacity: 0, y: 10 }}
@@ -1209,6 +1209,15 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                         {!galleryMode && device.isActive && device.online && (
                           <span className="text-[11px] font-semibold tracking-[0.04em] uppercase text-[#FF5500] shrink-0">
                             · {t.collection.activeLabel}
+                          </span>
+                        )}
+                        {!galleryMode && (device.online || device.batteryPercent !== null) && (
+                          <span
+                            title={lang === 'ja' ? '実機接続認証済み' : 'Hardware Verified'}
+                            className="inline-flex items-center gap-0.5 text-[10px] font-semibold tracking-[0.06em] uppercase text-[#8E8E96] shrink-0"
+                          >
+                            <BadgeCheck className="w-3 h-3 text-[#22C55E] shrink-0" strokeWidth={2.1} />
+                            <span>VERIFIED</span>
                           </span>
                         )}
                       </div>
@@ -1483,7 +1492,19 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                       )}
                     </div>
                   </motion.div>
-                </GalleryCard3D>
+              );
+
+              return galleryMode ? (
+                <React.Suspense
+                  key={cardKey}
+                  fallback={<div className="h-full">{cardElement}</div>}
+                >
+                  <LazyGalleryCard3D enabled={true}>{cardElement}</LazyGalleryCard3D>
+                </React.Suspense>
+              ) : (
+                <div key={cardKey} className="h-full">
+                  {cardElement}
+                </div>
               );
             })}
           </div>

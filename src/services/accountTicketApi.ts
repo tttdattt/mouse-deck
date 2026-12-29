@@ -1,10 +1,16 @@
 import { invoke } from '@tauri-apps/api/core';
 import {
+  AccountPreferences,
+  AccountSessionDevice,
+  AccountSyncedCollectionItem,
   AccountUser,
   AuthProviderId,
   CreateTicketPayload,
   DailyTicketQuota,
+  LoginIdentifierLookupResult,
+  OAuthSignInResult,
   PersonalNotification,
+  SecurityActivityItem,
   SupportTicket,
   TicketAttachment,
   TicketCategory,
@@ -13,52 +19,29 @@ import {
 } from '../types/accountTicket';
 import { isTauriRuntime } from './mouseApi';
 
-const SESSION_KEY = 'mouse_deck_account_session_v1';
+const SESSION_KEY = 'mouse_deck_account_session_v2';
 const TOKEN_KEY = 'mouse_deck_account_token_v1';
+const TRUSTED_TOKEN_KEY = 'mouse_deck_trusted_device_token_v1';
+const SYNCED_COLLECTION_KEY = 'mouse_deck_synced_collection_v1';
 const TICKETS_KEY = 'mouse_deck_support_tickets_v1';
 const NOTIFS_KEY = 'mouse_deck_personal_notifs_v1';
-const QUOTA_KEY = 'mouse_deck_ticket_quota_v1';
 
-const ADMIN_USER_ID = 'md_db407c53fb0e';
 const DAILY_TICKET_LIMIT = 5;
 const REOPEN_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 const USER_ID_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+const PASSWORD_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+export const RECENT_AUTH_WINDOW_MS = 15 * 60 * 1000;
+export const SIMPLE_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const PROD_ACCOUNT_API_BASE = 'https://mouse-deck.dr3ko.workers.dev';
-
-const RESERVED_USER_IDS = new Set([
-  'admin',
-  'administrator',
-  'official',
-  'support',
-  'mousedeck',
-  'mouse_deck',
-  'mouse-deck',
-  'staff',
-  'moderator',
-  'mod',
-  'system',
-  'root',
-  'help',
-  'security',
-  'owner',
-  'developer',
-  'dev',
-]);
-
-const TAKEN_DEMO_USER_IDS = new Set(['md_demo_taken', 'mousedeck_fan', 'pro_aim_01']);
 
 function resolveApiBase(): string {
   const envBase =
     typeof import.meta !== 'undefined'
-      ? (import.meta as unknown as { env?: Record<string, string | undefined> }).env
-          ?.VITE_ACCOUNT_API_BASE
+      ? (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_ACCOUNT_API_BASE
       : undefined;
-  if (envBase && envBase.trim()) {
-    return envBase.trim().replace(/\/$/, '');
-  }
-  if (isTauriRuntime()) {
-    return PROD_ACCOUNT_API_BASE;
-  }
+  if (envBase && envBase.trim()) return envBase.trim().replace(/\/$/, '');
+  if (isTauriRuntime()) return PROD_ACCOUNT_API_BASE;
   return '';
 }
 
@@ -67,9 +50,9 @@ function isDemoRoute(): boolean {
   return /\/demo(\/|$)/.test(window.location.pathname);
 }
 
-function getStoredToken(): string | null {
+function getStoredToken(key = TOKEN_KEY): string | null {
   try {
-    const val = window.localStorage.getItem(TOKEN_KEY);
+    const val = window.localStorage.getItem(key);
     return val && val.trim() ? val.trim() : null;
   } catch {
     return null;
@@ -78,20 +61,25 @@ function getStoredToken(): string | null {
 
 async function setStoredToken(token: string | null): Promise<void> {
   try {
-    if (token && token.trim()) {
-      window.localStorage.setItem(TOKEN_KEY, token.trim());
-    } else {
-      window.localStorage.removeItem(TOKEN_KEY);
-    }
+    if (token && token.trim()) window.localStorage.setItem(TOKEN_KEY, token.trim());
+    else window.localStorage.removeItem(TOKEN_KEY);
   } catch {
-    // ignore storage errors
+    // ignore
   }
   if (isTauriRuntime()) {
     try {
       await invoke('set_account_session_token', { token: token ? token.trim() : null });
     } catch {
-      // ignore if older backend
+      // ignore
     }
+  }
+}
+
+function setTrustedToken(token: string | null | undefined) {
+  try {
+    if (token && token.trim()) window.localStorage.setItem(TRUSTED_TOKEN_KEY, token.trim());
+  } catch {
+    // ignore
   }
 }
 
@@ -106,19 +94,19 @@ async function readLocalAnonId(): Promise<string | null> {
   }
 }
 
-const pendingEmailCodes = new Map<string, { code: string; expiresAt: number }>();
-
 type RemoteResult<T> =
   | { ok: true; status: number; data: T }
-  | { ok: false; status: number; error?: string };
+  | { ok: false; status: number; error?: string; data?: Record<string, unknown> };
 
 async function remoteJson<T>(path: string, init?: RequestInit): Promise<RemoteResult<T>> {
   const base = resolveApiBase();
-  const token = getStoredToken();
+  const token = getStoredToken(TOKEN_KEY);
+  const trusted = getStoredToken(TRUSTED_TOKEN_KEY);
   const headers: Record<string, string> = {
     Accept: 'application/json',
     ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(trusted ? { 'X-MD-Trusted-Device': trusted } : {}),
     ...((init?.headers as Record<string, string> | undefined) ?? {}),
   };
   try {
@@ -135,11 +123,13 @@ async function remoteJson<T>(path: string, init?: RequestInit): Promise<RemoteRe
       parsed = null;
     }
     if (!res.ok) {
-      const errCode =
-        parsed && typeof parsed === 'object' && 'error' in parsed
-          ? String((parsed as { error?: unknown }).error ?? '')
-          : undefined;
-      return { ok: false, status: res.status, error: errCode };
+      const obj = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : undefined;
+      return {
+        ok: false,
+        status: res.status,
+        error: obj && 'error' in obj ? String(obj.error ?? '') : undefined,
+        data: obj,
+      };
     }
     return { ok: true, status: res.status, data: (parsed ?? {}) as T };
   } catch {
@@ -150,8 +140,7 @@ async function remoteJson<T>(path: string, init?: RequestInit): Promise<RemoteRe
 function readJson<T>(key: string, fallback: T): T {
   try {
     const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
+    return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
   }
@@ -161,42 +150,84 @@ function writeJson<T>(key: string, value: T) {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Ignore storage errors
+    // ignore
   }
 }
 
 function randomHex(len: number): string {
   const chars = '0123456789abcdef';
   let out = '';
-  for (let i = 0; i < len; i++) {
-    out += chars[Math.floor(Math.random() * chars.length)];
-  }
+  for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
   return out;
 }
 
 function randomAlnumUpper(len: number): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let out = '';
-  for (let i = 0; i < len; i++) {
-    out += chars[Math.floor(Math.random() * chars.length)];
-  }
+  for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
   return out;
+}
+
+export function maskEmailAddress(email: string): string {
+  const trimmed = email.trim();
+  const atIdx = trimmed.indexOf('@');
+  if (atIdx <= 0) return '***';
+  const local = trimmed.slice(0, atIdx);
+  const domain = trimmed.slice(atIdx + 1);
+  return `${local.slice(0, 1)}***@${domain}`;
+}
+
+export function formatPasswordUpdatedAt(iso: string | null | undefined): string {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const min = String(d.getMinutes()).padStart(2, '0');
+    return `${yyyy}/${mm}/${dd} ${hh}:${min}`;
+  } catch {
+    return iso;
+  }
+}
+
+export function getPasswordCooldownHoursRemaining(
+  user: AccountUser | null,
+  nowMs = Date.now()
+): number {
+  if (!user?.passwordLastChangedAt) return 0;
+  const elapsed = nowMs - new Date(user.passwordLastChangedAt).getTime();
+  if (elapsed >= PASSWORD_COOLDOWN_MS) return 0;
+  return Math.max(1, Math.ceil((PASSWORD_COOLDOWN_MS - elapsed) / (60 * 60 * 1000)));
+}
+
+export function getDeletionDaysRemaining(
+  user: AccountUser | null,
+  nowMs = Date.now()
+): number {
+  if (!user?.deletion?.pendingDeletion || !user.deletion.scheduledPurgeAt) return 0;
+  const remainMs = new Date(user.deletion.scheduledPurgeAt).getTime() - nowMs;
+  if (remainMs <= 0) return 0;
+  return Math.max(1, Math.ceil(remainMs / (24 * 60 * 60 * 1000)));
+}
+
+export function isRecentAuthValid(
+  user: AccountUser | null,
+  nowMs = Date.now()
+): boolean {
+  if (!user?.lastAuthenticatedAt) return false;
+  return nowMs - new Date(user.lastAuthenticatedAt).getTime() < RECENT_AUTH_WINDOW_MS;
 }
 
 export function getTicketCategoryPrefix(category: TicketCategory): string {
   switch (category) {
-    case 'bug':
-      return 'BUG';
-    case 'device':
-      return 'DEV';
-    case 'feature':
-      return 'REQ';
-    case 'legal':
-      return 'LGL';
-    case 'admin':
-      return 'ADM';
-    default:
-      return 'SUP';
+    case 'bug': return 'BUG';
+    case 'device': return 'DEV';
+    case 'feature': return 'REQ';
+    case 'legal': return 'LGL';
+    case 'admin': return 'ADM';
+    default: return 'SUP';
   }
 }
 
@@ -215,9 +246,7 @@ export function computeEffectiveTicketStatus(ticket: SupportTicket, nowMs = Date
 }
 
 export function getReopenDaysRemaining(ticket: SupportTicket, nowMs = Date.now()): number {
-  if (computeEffectiveTicketStatus(ticket, nowMs) !== 'resolved_reopenable' || !ticket.resolvedAt) {
-    return 0;
-  }
+  if (computeEffectiveTicketStatus(ticket, nowMs) !== 'resolved_reopenable' || !ticket.resolvedAt) return 0;
   const remainMs = REOPEN_WINDOW_MS - (nowMs - new Date(ticket.resolvedAt).getTime());
   return Math.max(1, Math.ceil(remainMs / (24 * 60 * 60 * 1000)));
 }
@@ -234,124 +263,101 @@ export function getUserIdCooldownDaysRemaining(user: AccountUser | null, nowMs =
   return Math.max(1, Math.ceil((USER_ID_COOLDOWN_MS - elapsed) / (24 * 60 * 60 * 1000)));
 }
 
-function seedDemoTicketsIfEmpty(): SupportTicket[] {
-  const existing = readJson<SupportTicket[] | null>(TICKETS_KEY, null);
-  if (existing && Array.isArray(existing)) {
-    return existing.map((t) => ({ ...t, status: computeEffectiveTicketStatus(t) }));
+export function getLinkedNotificationEmailChoices(user: AccountUser): string[] {
+  const set = new Set<string>();
+  if (user.email) set.add(user.email.toLowerCase());
+  const pe = user.providerEmails ?? {};
+  for (const val of Object.values(pe)) {
+    if (val && SIMPLE_EMAIL_REGEX.test(val)) set.add(val.toLowerCase());
   }
-  const now = Date.now();
-  const twoHoursAgo = new Date(now - 2 * 60 * 60 * 1000).toISOString();
-  const sixHoursAgo = new Date(now - 6 * 60 * 60 * 1000).toISOString();
-  const seeded: SupportTicket[] = [
-    {
-      id: 'MD-BUG-202612-8K4P2M',
-      category: 'bug',
-      subject: '8000Hz 切り替え後のバッテリー残量更新について',
-      status: 'open',
-      createdAt: sixHoursAgo,
-      updatedAt: twoHoursAgo,
-      resolvedAt: null,
-      unreadByUser: true,
-      diagnosticsText: 'App: MOUSE DECK Demo',
-      messages: [
-        {
-          id: 'msg_seed_1',
-          sender: 'user',
-          senderLabel: 'あなた',
-          body: 'ポーリングレートを 8000Hz に切り替えた直後、バッテリー残量の表示が数十秒間更新されないことがあります。',
-          attachments: [],
-          createdAt: sixHoursAgo,
-        },
-        {
-          id: 'msg_seed_2',
-          sender: 'support',
-          senderLabel: 'MOUSE DECK Support',
-          body: 'ご報告ありがとうございます。8000Hz 切替直後の応答待機タイムアウトを確認中です。',
-          attachments: [],
-          createdAt: twoHoursAgo,
-        },
-      ],
-      events: [
-        { id: 'ev_seed_1', kind: 'created', labelJa: 'チケットを作成しました', labelEn: 'Ticket created', createdAt: sixHoursAgo },
-        { id: 'ev_seed_2', kind: 'support_replied', labelJa: '運営が返信しました', labelEn: 'Support replied', createdAt: twoHoursAgo },
-      ],
-    },
-  ];
-  writeJson(TICKETS_KEY, seeded);
-  return seeded;
+  return Array.from(set);
 }
 
-function seedDemoPersonalNotificationsIfEmpty(user: AccountUser): PersonalNotification[] {
-  const existing = readJson<PersonalNotification[] | null>(NOTIFS_KEY, null);
-  if (existing && Array.isArray(existing)) return existing;
-  const items: PersonalNotification[] = [
-    {
-      id: 'pnotif_demo_1',
-      kind: 'direct_notice',
-      titleJa: 'MOUSE DECK アカウントへようこそ',
-      titleEn: 'Welcome to MOUSE DECK Account',
-      bodyJa: 'お問い合わせチケットの履歴管理や運営からの個別連絡を、Webとアプリの両方から確認できます。',
-      bodyEn: 'You can track support tickets and receive direct updates across Web and App.',
-      ticketId: null,
-      createdAt: new Date().toISOString(),
-      read: user.userId !== ADMIN_USER_ID,
-    },
-  ];
-  writeJson(NOTIFS_KEY, items);
-  return items;
-}
-
-function getTodayDateKey(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function getOrCreateCachedSession(): AccountUser | null {
+  return readJson<AccountUser | null>(SESSION_KEY, null);
 }
 
 async function runOAuthFlow(
   provider: Exclude<AuthProviderId, 'email'>,
-  mode: 'login' | 'link'
-): Promise<{ user?: AccountUser; error?: string }> {
+  mode: 'login' | 'link',
+  options?: { signal?: AbortSignal; confirmMerge?: boolean }
+): Promise<OAuthSignInResult | { status: 'error'; error: string }> {
   const base = resolveApiBase() || (typeof window !== 'undefined' ? window.location.origin : PROD_ACCOUNT_API_BASE);
   const pollId = `poll_${randomHex(16)}`;
   const anonId = await readLocalAnonId();
-  const token = getStoredToken();
+  const token = getStoredToken(TOKEN_KEY);
   const params = new URLSearchParams({
     client: isTauriRuntime() ? 'app' : 'web',
     mode,
     pollId,
   });
   if (anonId) params.set('anonId', anonId);
+  if (options?.confirmMerge) params.set('confirmMerge', '1');
   if (mode === 'link' && token) params.set('token', token);
 
   const startUrl = `${base}/api/auth/oauth/${provider}/start?${params.toString()}`;
-
   if (isTauriRuntime()) {
-    await invoke('open_external_url', { url: startUrl });
+    try {
+      await invoke('open_external_url', { url: startUrl });
+    } catch (err) {
+      return { status: 'error', error: String(err || 'browser_open_failed') };
+    }
   } else if (typeof window !== 'undefined') {
     window.open(startUrl, 'md_oauth', 'width=520,height=680,menubar=no,toolbar=no,status=no');
   }
 
   const deadline = Date.now() + 2 * 60 * 1000;
   while (Date.now() < deadline) {
-    await new Promise((r) => window.setTimeout(r, 1500));
+    if (options?.signal?.aborted) return { status: 'cancelled' };
+    await new Promise<void>((resolve) => {
+      const t = window.setTimeout(resolve, 1500);
+      options?.signal?.addEventListener(
+        'abort',
+        () => {
+          window.clearTimeout(t);
+          resolve();
+        },
+        { once: true }
+      );
+    });
+    if (options?.signal?.aborted) return { status: 'cancelled' };
+
     const poll = await remoteJson<{
       status: string;
       sessionToken?: string;
       user?: AccountUser;
+      needsOnboarding?: boolean;
+      daysRemaining?: number;
+      provider?: Exclude<AuthProviderId, 'email'>;
+      email?: string;
+      existingUserId?: string;
       error?: string;
     }>(`/api/auth/oauth/poll?pollId=${encodeURIComponent(pollId)}`);
     if (!poll.ok) continue;
-    if (poll.data.status === 'complete' && poll.data.user) {
-      if (poll.data.sessionToken) {
-        await setStoredToken(poll.data.sessionToken);
-      }
+
+    if (poll.data.status === 'merge_required' && poll.data.email && poll.data.provider) {
+      return {
+        status: 'merge_required',
+        provider: poll.data.provider,
+        email: poll.data.email,
+        existingUserId: poll.data.existingUserId ?? '',
+      };
+    }
+    if (poll.data.status === 'pending_deletion' && poll.data.user) {
+      if (poll.data.sessionToken) await setStoredToken(poll.data.sessionToken);
       writeJson(SESSION_KEY, poll.data.user);
-      return { user: poll.data.user };
+      return { status: 'pending_deletion', user: poll.data.user, daysRemaining: poll.data.daysRemaining ?? 7 };
+    }
+    if (poll.data.status === 'complete' && poll.data.user) {
+      if (poll.data.sessionToken) await setStoredToken(poll.data.sessionToken);
+      writeJson(SESSION_KEY, poll.data.user);
+      return { status: 'authenticated', user: poll.data.user, needsOnboarding: Boolean(poll.data.needsOnboarding) };
     }
     if (poll.data.status === 'error') {
-      return { error: poll.data.error || 'oauth_failed' };
+      return { status: 'error', error: poll.data.error || 'oauth_failed' };
     }
   }
-  return { error: 'oauth_timeout' };
+  return { status: 'cancelled' };
 }
 
 export const accountTicketApi = {
@@ -361,106 +367,220 @@ export const accountTicketApi = {
       if (res.ok) {
         if (res.data.user) {
           writeJson(SESSION_KEY, res.data.user);
-          const storedToken = getStoredToken();
-          if (storedToken && isTauriRuntime()) {
-            void invoke('set_account_session_token', { token: storedToken }).catch(() => {});
-          }
+          const tok = getStoredToken(TOKEN_KEY);
+          if (tok && isTauriRuntime()) void invoke('set_account_session_token', { token: tok }).catch(() => {});
         } else {
           try { window.localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
         }
         return res.data.user;
       }
-      if (res.status !== 0 && res.status !== 404) {
-        return null;
-      }
+      if (res.status !== 0 && res.status !== 404) return null;
     }
-    return readJson<AccountUser | null>(SESSION_KEY, null);
+    return getOrCreateCachedSession();
   },
 
-  async sendEmailCode(email: string): Promise<{ ok: boolean; demoCode?: string; error?: string }> {
-    const normalized = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
-      return { ok: false, error: 'invalid_email' };
-    }
-    if (!isDemoRoute()) {
-      const res = await remoteJson<{ ok: boolean; error?: string }>('/api/auth/email/send-code', {
-        method: 'POST',
-        body: JSON.stringify({ email: normalized, purpose: 'login' }),
-      });
-      if (res.ok && res.data.ok) return { ok: true };
-      if (res.status !== 0 && res.status !== 404) {
-        return { ok: false, error: (!res.ok ? res.error : res.data.error) || 'mail_not_configured' };
-      }
-    }
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    pendingEmailCodes.set(normalized, { code, expiresAt: Date.now() + 10 * 60 * 1000 });
-    return { ok: true, demoCode: code };
-  },
-
-  async verifyEmailCode(email: string, code: string): Promise<{ user?: AccountUser; error?: string }> {
-    const normalized = email.trim().toLowerCase();
-    const cleanedCode = code.trim();
-    if (!isDemoRoute()) {
-      const anonId = await readLocalAnonId();
-      const res = await remoteJson<{ user: AccountUser; sessionToken?: string }>(
-        '/api/auth/email/verify-code',
-        {
-          method: 'POST',
-          body: JSON.stringify({ email: normalized, code: cleanedCode, anonId }),
-        }
-      );
-      if (res.ok && res.data.user) {
-        if (res.data.sessionToken) {
-          await setStoredToken(res.data.sessionToken);
-        }
-        writeJson(SESSION_KEY, res.data.user);
-        return { user: res.data.user };
-      }
-      if (res.status !== 0 && res.status !== 404) {
-        return { error: (!res.ok ? res.error : undefined) || 'invalid_code' };
-      }
-    }
-
-    const entry = pendingEmailCodes.get(normalized);
-    if (!entry || entry.expiresAt < Date.now() || entry.code !== cleanedCode) {
-      return { error: 'invalid_code' };
-    }
-    pendingEmailCodes.delete(normalized);
-    const user: AccountUser = {
-      id: `usr_${randomHex(12)}`,
-      userId: `md_${randomHex(8)}`,
-      displayName: '',
-      email: normalized,
-      linkedProviders: ['email'],
-      userIdLastChangedAt: null,
-      createdAt: new Date().toISOString(),
+  async lookupLoginIdentifier(identifier: string): Promise<LoginIdentifierLookupResult> {
+    const clean = identifier.trim();
+    const res = await remoteJson<LoginIdentifierLookupResult>('/api/auth/lookup-identifier', {
+      method: 'POST',
+      body: JSON.stringify({ identifier: clean }),
+    });
+    if (res.ok) return res.data;
+    return {
+      exists: false,
+      identifierKind: clean.includes('@') ? 'email' : 'userId',
+      linkedProviders: [],
+      hasEmailLinked: false,
+      hasPassword: false,
+      twoFactorEnabled: false,
+      passwordlessLoginEnabled: false,
     };
-    writeJson(SESSION_KEY, user);
-    seedDemoTicketsIfEmpty();
-    seedDemoPersonalNotificationsIfEmpty(user);
-    return { user };
   },
 
-  async signInWithProvider(provider: Exclude<AuthProviderId, 'email'>): Promise<AccountUser> {
-    if (!isDemoRoute()) {
-      const result = await runOAuthFlow(provider, 'login');
-      if (result.user) return result.user;
-      throw new Error(result.error || 'oauth_failed');
+  async sendEmailCode(email: string, purpose = 'login'): Promise<{ ok: boolean; demoCode?: string; error?: string }> {
+    const clean = email.trim().toLowerCase();
+    if (!clean) return { ok: false, error: 'invalid_email' };
+    const res = await remoteJson<{ ok: boolean; error?: string }>('/api/auth/email/send-code', {
+      method: 'POST',
+      body: JSON.stringify({ email: clean, purpose }),
+    });
+    if (res.ok && res.data.ok) return { ok: true };
+    return { ok: false, error: (!res.ok ? res.error : res.data.error) || 'send_failed' };
+  },
+
+  async verifyCodeOnly(email: string, code: string): Promise<{ ok: boolean; error?: string }> {
+    const res = await remoteJson<{ ok: boolean; error?: string }>('/api/auth/email/verify-code-only', {
+      method: 'POST',
+      body: JSON.stringify({ email: email.trim().toLowerCase(), code: code.trim() }),
+    });
+    if (res.ok && res.data.ok) return { ok: true };
+    return { ok: false, error: (!res.ok ? res.error : res.data.error) || 'invalid_code' };
+  },
+
+  async registerWithEmail(payload: {
+    email: string;
+    code: string;
+    password: string;
+  }): Promise<{ user?: AccountUser; error?: string; lockedMinutesRemaining?: number }> {
+    const anonId = await readLocalAnonId();
+    const res = await remoteJson<{ user: AccountUser; sessionToken?: string }>('/api/auth/register-email', {
+      method: 'POST',
+      body: JSON.stringify({ ...payload, anonId }),
+    });
+    if (res.ok && res.data.user) {
+      if (res.data.sessionToken) await setStoredToken(res.data.sessionToken);
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user };
     }
-    const providerLabel = provider === 'google' ? 'Google' : 'Discord';
-    const user: AccountUser = {
-      id: `usr_${randomHex(12)}`,
-      userId: `md_${randomHex(8)}`,
-      displayName: `${providerLabel} User`,
-      email: `user.${provider}@example.com`,
-      linkedProviders: [provider],
-      userIdLastChangedAt: null,
-      createdAt: new Date().toISOString(),
+    return {
+      error: (!res.ok ? res.error : undefined) || 'register_failed',
+      lockedMinutesRemaining: !res.ok && res.data?.lockedMinutesRemaining ? Number(res.data.lockedMinutesRemaining) : undefined,
     };
-    writeJson(SESSION_KEY, user);
-    seedDemoTicketsIfEmpty();
-    seedDemoPersonalNotificationsIfEmpty(user);
-    return user;
+  },
+
+  async loginWithPassword(
+    identifier: string,
+    password: string
+  ): Promise<{
+    user?: AccountUser;
+    requires2FA?: boolean;
+    resolvedEmail?: string;
+    pendingDeletion?: boolean;
+    daysRemaining?: number;
+    error?: string;
+    lockedMinutesRemaining?: number;
+  }> {
+    const res = await remoteJson<{
+      user?: AccountUser;
+      sessionToken?: string;
+      requires2FA?: boolean;
+      resolvedEmail?: string;
+      pendingDeletion?: boolean;
+      daysRemaining?: number;
+    }>('/api/auth/login-password', {
+      method: 'POST',
+      body: JSON.stringify({ identifier: identifier.trim(), password }),
+    });
+    if (res.ok) {
+      if (res.data.sessionToken) await setStoredToken(res.data.sessionToken);
+      if (res.data.user) writeJson(SESSION_KEY, res.data.user);
+      return res.data;
+    }
+    return {
+      error: res.error || 'invalid_credentials',
+      lockedMinutesRemaining: res.data?.lockedMinutesRemaining ? Number(res.data.lockedMinutesRemaining) : undefined,
+    };
+  },
+
+  async loginWithEmailCode(
+    email: string,
+    code: string,
+    options?: { trustDevice?: boolean }
+  ): Promise<{
+    user?: AccountUser;
+    pendingDeletion?: boolean;
+    daysRemaining?: number;
+    error?: string;
+    lockedMinutesRemaining?: number;
+  }> {
+    const res = await remoteJson<{
+      user: AccountUser;
+      sessionToken?: string;
+      trustedDeviceToken?: string;
+      pendingDeletion?: boolean;
+      daysRemaining?: number;
+    }>('/api/auth/login-code', {
+      method: 'POST',
+      body: JSON.stringify({ email: email.trim().toLowerCase(), code: code.trim(), trustDevice: Boolean(options?.trustDevice) }),
+    });
+    if (res.ok && res.data.user) {
+      if (res.data.sessionToken) await setStoredToken(res.data.sessionToken);
+      setTrustedToken(res.data.trustedDeviceToken);
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user, pendingDeletion: res.data.pendingDeletion, daysRemaining: res.data.daysRemaining };
+    }
+    return {
+      error: (!res.ok ? res.error : undefined) || 'invalid_code',
+      lockedMinutesRemaining: !res.ok && res.data?.lockedMinutesRemaining ? Number(res.data.lockedMinutesRemaining) : undefined,
+    };
+  },
+
+  async loginWithBackupCode(
+    email: string,
+    backupCode: string,
+    options?: { trustDevice?: boolean }
+  ): Promise<{
+    user?: AccountUser;
+    pendingDeletion?: boolean;
+    daysRemaining?: number;
+    error?: string;
+    lockedMinutesRemaining?: number;
+  }> {
+    const res = await remoteJson<{
+      user: AccountUser;
+      sessionToken?: string;
+      trustedDeviceToken?: string;
+      pendingDeletion?: boolean;
+      daysRemaining?: number;
+    }>('/api/auth/login-backup-code', {
+      method: 'POST',
+      body: JSON.stringify({ email: email.trim().toLowerCase(), backupCode: backupCode.trim(), trustDevice: Boolean(options?.trustDevice) }),
+    });
+    if (res.ok && res.data.user) {
+      if (res.data.sessionToken) await setStoredToken(res.data.sessionToken);
+      setTrustedToken(res.data.trustedDeviceToken);
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user, pendingDeletion: res.data.pendingDeletion, daysRemaining: res.data.daysRemaining };
+    }
+    return {
+      error: (!res.ok ? res.error : undefined) || 'invalid_backup_code',
+      lockedMinutesRemaining: !res.ok && res.data?.lockedMinutesRemaining ? Number(res.data.lockedMinutesRemaining) : undefined,
+    };
+  },
+
+  async signInWithProvider(
+    provider: Exclude<AuthProviderId, 'email'>,
+    options?: { signal?: AbortSignal; confirmMerge?: boolean; oauthEmailHint?: string }
+  ): Promise<OAuthSignInResult> {
+    const res = await runOAuthFlow(provider, 'login', options);
+    if (res.status === 'error') return { status: 'cancelled' };
+    return res;
+  },
+
+  async cancelAccountDeletion(_userIdOrId: string): Promise<{ user?: AccountUser; error?: string }> {
+    const res = await remoteJson<{ user: AccountUser }>('/api/auth/cancel-deletion', { method: 'POST' });
+    if (res.ok && res.data.user) {
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user };
+    }
+    return { error: (!res.ok ? res.error : undefined) || 'cancel_failed' };
+  },
+
+  async submitSuspensionAppeal(appealText: string): Promise<{ user?: AccountUser; error?: string }> {
+    const res = await remoteJson<{ user: AccountUser }>('/api/auth/suspension-appeal', {
+      method: 'POST',
+      body: JSON.stringify({ appealText }),
+    });
+    if (res.ok && res.data.user) {
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user };
+    }
+    return { error: (!res.ok ? res.error : undefined) || 'appeal_failed' };
+  },
+
+  async completeInitialOnboarding(payload: {
+    displayName: string;
+    userId: string;
+  }): Promise<{ user?: AccountUser; error?: string }> {
+    const res = await remoteJson<{ user: AccountUser }>('/api/auth/onboarding', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    if (res.ok && res.data.user) {
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user };
+    }
+    return { error: (!res.ok ? res.error : undefined) || 'onboarding_failed' };
   },
 
   async logout(): Promise<void> {
@@ -470,154 +590,278 @@ export const accountTicketApi = {
     await setStoredToken(null);
     try {
       window.localStorage.removeItem(SESSION_KEY);
+      window.localStorage.removeItem(TICKETS_KEY);
+      window.localStorage.removeItem(NOTIFS_KEY);
     } catch {
       // ignore
     }
   },
 
-  async checkUserIdAvailability(candidate: string, currentUser: AccountUser | null): Promise<UserIdCheckResult> {
-    const trimmed = candidate.trim();
-    if (currentUser && trimmed === currentUser.userId) {
-      return { valid: true, available: true };
+  async reauthenticate(verification: {
+    password?: string;
+    code?: string;
+  }): Promise<{ user?: AccountUser; error?: string; lockedMinutesRemaining?: number }> {
+    const res = await remoteJson<{ user: AccountUser }>('/api/auth/reauthenticate', {
+      method: 'POST',
+      body: JSON.stringify(verification),
+    });
+    if (res.ok && res.data.user) {
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user };
     }
-    if (!/^[a-zA-Z0-9_-]{3,20}$/.test(trimmed)) {
-      return { valid: false, available: false, reason: 'format' };
-    }
-    const lower = trimmed.toLowerCase();
-    if (RESERVED_USER_IDS.has(lower) || lower.startsWith('admin_') || lower.startsWith('official_')) {
-      return { valid: false, available: false, reason: 'reserved' };
-    }
-    const cooldownDays = getUserIdCooldownDaysRemaining(currentUser);
-    if (cooldownDays > 0) {
-      return { valid: false, available: false, reason: 'cooldown', cooldownDaysRemaining: cooldownDays };
-    }
-    if (!isDemoRoute()) {
-      const res = await remoteJson<UserIdCheckResult>(
-        `/api/auth/check-user-id?userId=${encodeURIComponent(trimmed)}`
-      );
-      if (res.ok) return res.data;
-    }
-    if (TAKEN_DEMO_USER_IDS.has(lower)) {
-      return { valid: true, available: false, reason: 'taken' };
-    }
-    return { valid: true, available: true };
+    return { error: (!res.ok ? res.error : undefined) || 'invalid_verification' };
   },
 
-  async updateProfile(updates: { userId?: string; displayName?: string }): Promise<{ user?: AccountUser; error?: string }> {
-    if (!isDemoRoute()) {
-      const res = await remoteJson<{ user: AccountUser }>('/api/auth/profile', {
-        method: 'PATCH',
-        body: JSON.stringify(updates),
-      });
-      if (res.ok && res.data.user) {
-        writeJson(SESSION_KEY, res.data.user);
-        return { user: res.data.user };
-      }
-      if (res.status !== 0 && res.status !== 404) {
-        return { error: (!res.ok ? res.error : undefined) || 'update_failed' };
-      }
+  async checkUserIdAvailability(candidate: string, _currentUser: AccountUser | null): Promise<UserIdCheckResult> {
+    const res = await remoteJson<UserIdCheckResult>(
+      `/api/auth/check-user-id?userId=${encodeURIComponent(candidate.trim())}`
+    );
+    if (res.ok) return res.data;
+    return { valid: false, available: false, reason: 'format' };
+  },
+
+  async updateProfile(updates: {
+    userId?: string;
+    displayName?: string;
+  }): Promise<{ user?: AccountUser; error?: string }> {
+    const res = await remoteJson<{ user: AccountUser }>('/api/auth/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(updates),
+    });
+    if (res.ok && res.data.user) {
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user };
     }
-    const current = readJson<AccountUser | null>(SESSION_KEY, null);
-    if (!current) return { error: 'not_authenticated' };
-    const nextUser: AccountUser = { ...current };
-    if (typeof updates.displayName === 'string') nextUser.displayName = updates.displayName.trim().slice(0, 32);
-    if (typeof updates.userId === 'string' && updates.userId.trim() !== current.userId) {
-      const check = await this.checkUserIdAvailability(updates.userId, current);
-      if (!check.valid || !check.available) return { error: check.reason || 'invalid_user_id' };
-      nextUser.userId = updates.userId.trim();
-      nextUser.userIdLastChangedAt = new Date().toISOString();
+    return { error: (!res.ok ? res.error : undefined) || 'update_failed' };
+  },
+
+  async updatePreferences(patch: Partial<AccountPreferences>): Promise<{ user?: AccountUser; error?: string }> {
+    const res = await remoteJson<{ user: AccountUser }>('/api/auth/preferences', {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    });
+    if (res.ok && res.data.user) {
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user };
     }
-    writeJson(SESSION_KEY, nextUser);
-    return { user: nextUser };
+    return { error: (!res.ok ? res.error : undefined) || 'update_failed' };
+  },
+
+  async setNotificationEmailFromLinked(email: string): Promise<{ user?: AccountUser; error?: string }> {
+    const res = await remoteJson<{ user: AccountUser }>('/api/auth/email/set-from-linked', {
+      method: 'POST',
+      body: JSON.stringify({ email: email.trim().toLowerCase() }),
+    });
+    if (res.ok && res.data.user) {
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user };
+    }
+    return { error: (!res.ok ? res.error : undefined) || 'update_failed' };
   },
 
   async requestEmailChangeCode(newEmail: string): Promise<{ ok: boolean; demoCode?: string; error?: string }> {
-    const normalized = newEmail.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
-      return { ok: false, error: 'invalid_email' };
-    }
-    if (!isDemoRoute()) {
-      const res = await remoteJson<{ ok: boolean; error?: string }>('/api/auth/email/send-code', {
-        method: 'POST',
-        body: JSON.stringify({ email: normalized, purpose: 'email_change' }),
-      });
-      if (res.ok && res.data.ok) return { ok: true };
-      if (res.status !== 0 && res.status !== 404) {
-        return { ok: false, error: (!res.ok ? res.error : res.data.error) || 'mail_not_configured' };
-      }
-    }
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    pendingEmailCodes.set(normalized, { code, expiresAt: Date.now() + 10 * 60 * 1000 });
-    return { ok: true, demoCode: code };
+    return this.sendEmailCode(newEmail, 'email_change');
   },
 
-  async confirmEmailChange(newEmail: string, code: string): Promise<{ user?: AccountUser; error?: string }> {
-    const normalized = newEmail.trim().toLowerCase();
-    const cleaned = code.trim();
-    if (!isDemoRoute()) {
-      const res = await remoteJson<{ user: AccountUser }>('/api/auth/email/change-confirm', {
-        method: 'POST',
-        body: JSON.stringify({ email: normalized, code: cleaned }),
-      });
-      if (res.ok && res.data.user) {
-        writeJson(SESSION_KEY, res.data.user);
-        return { user: res.data.user };
-      }
-      if (res.status !== 0 && res.status !== 404) {
-        return { error: (!res.ok ? res.error : undefined) || 'invalid_code' };
-      }
+  async confirmEmailChange(
+    newEmail: string,
+    code: string
+  ): Promise<{ user?: AccountUser; error?: string; lockedMinutesRemaining?: number }> {
+    const res = await remoteJson<{ user: AccountUser }>('/api/auth/email/change-confirm', {
+      method: 'POST',
+      body: JSON.stringify({ email: newEmail.trim().toLowerCase(), code: code.trim() }),
+    });
+    if (res.ok && res.data.user) {
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user };
     }
-    const entry = pendingEmailCodes.get(normalized);
-    if (!entry || entry.expiresAt < Date.now() || entry.code !== cleaned) return { error: 'invalid_code' };
-    pendingEmailCodes.delete(normalized);
-    const current = readJson<AccountUser | null>(SESSION_KEY, null);
-    if (!current) return { error: 'not_authenticated' };
-    const nextUser: AccountUser = { ...current, email: normalized };
-    writeJson(SESSION_KEY, nextUser);
-    return { user: nextUser };
+    return { error: (!res.ok ? res.error : undefined) || 'invalid_code' };
   },
 
-  async linkProvider(provider: AuthProviderId): Promise<AccountUser | null> {
-    if (!isDemoRoute() && provider !== 'email') {
-      const res = await runOAuthFlow(provider, 'link');
-      return res.user ?? null;
+  async linkEmailProvider(
+    email: string,
+    code: string
+  ): Promise<{ user?: AccountUser; error?: string; lockedMinutesRemaining?: number }> {
+    const res = await remoteJson<{ user: AccountUser }>('/api/auth/providers/email/link', {
+      method: 'POST',
+      body: JSON.stringify({ email: email.trim().toLowerCase(), code: code.trim() }),
+    });
+    if (res.ok && res.data.user) {
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user };
     }
-    const current = readJson<AccountUser | null>(SESSION_KEY, null);
-    if (!current) return null;
-    if (current.linkedProviders.includes(provider)) return current;
-    const next: AccountUser = { ...current, linkedProviders: [...current.linkedProviders, provider] };
-    writeJson(SESSION_KEY, next);
-    return next;
+    return { error: (!res.ok ? res.error : undefined) || 'link_failed' };
+  },
+
+  async linkOAuthProvider(
+    provider: Exclude<AuthProviderId, 'email'>,
+    options?: { confirmMerge?: boolean; oauthEmailHint?: string }
+  ): Promise<
+    | { status: 'linked'; user: AccountUser }
+    | { status: 'merge_required'; provider: Exclude<AuthProviderId, 'email'>; email: string }
+    | { status: 'cancelled' }
+  > {
+    const res = await runOAuthFlow(provider, 'link', { confirmMerge: options?.confirmMerge });
+    if (res.status === 'merge_required') {
+      return { status: 'merge_required', provider: res.provider, email: res.email };
+    }
+    if (res.status === 'authenticated') {
+      return { status: 'linked', user: res.user };
+    }
+    return { status: 'cancelled' };
   },
 
   async unlinkProvider(provider: AuthProviderId): Promise<{ user?: AccountUser; error?: string }> {
-    if (!isDemoRoute()) {
-      const res = await remoteJson<{ user: AccountUser }>(`/api/auth/providers/${provider}/unlink`, {
-        method: 'POST',
-      });
-      if (res.ok && res.data.user) {
-        writeJson(SESSION_KEY, res.data.user);
-        return { user: res.data.user };
-      }
-      if (res.status !== 0 && res.status !== 404) {
-        return { error: (!res.ok ? res.error : undefined) || 'unlink_failed' };
-      }
+    const res = await remoteJson<{ user: AccountUser }>(`/api/auth/providers/${provider}/unlink`, {
+      method: 'POST',
+    });
+    if (res.ok && res.data.user) {
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user };
     }
-    const current = readJson<AccountUser | null>(SESSION_KEY, null);
-    if (!current) return { error: 'not_authenticated' };
-    if (current.linkedProviders.length <= 1) return { error: 'min_one_provider' };
-    const next: AccountUser = { ...current, linkedProviders: current.linkedProviders.filter((p) => p !== provider) };
-    writeJson(SESSION_KEY, next);
-    return { user: next };
+    return { error: (!res.ok ? res.error : undefined) || 'unlink_failed' };
+  },
+
+  async setOrChangePassword(payload: {
+    code: string;
+    newPassword: string;
+    targetEmail?: string;
+  }): Promise<{ user?: AccountUser; error?: string; cooldownHours?: number; lockedMinutesRemaining?: number }> {
+    const res = await remoteJson<{ user: AccountUser }>('/api/auth/password/set-or-change', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    if (res.ok && res.data.user) {
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user };
+    }
+    return {
+      error: (!res.ok ? res.error : undefined) || 'password_update_failed',
+      cooldownHours: !res.ok && res.data?.cooldownHours ? Number(res.data.cooldownHours) : undefined,
+    };
+  },
+
+  async setTwoFactorEnabled(
+    enabled: boolean,
+    verification: { password?: string; code?: string }
+  ): Promise<{ user?: AccountUser; error?: string; lockedMinutesRemaining?: number }> {
+    const res = await remoteJson<{ user: AccountUser }>('/api/auth/2fa/toggle', {
+      method: 'POST',
+      body: JSON.stringify({ enabled, verification }),
+    });
+    if (res.ok && res.data.user) {
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user };
+    }
+    return { error: (!res.ok ? res.error : undefined) || 'invalid_verification' };
+  },
+
+  async setPasswordlessLoginEnabled(enabled: boolean): Promise<{ user?: AccountUser; error?: string }> {
+    const res = await remoteJson<{ user: AccountUser }>('/api/auth/2fa/passwordless', {
+      method: 'POST',
+      body: JSON.stringify({ enabled }),
+    });
+    if (res.ok && res.data.user) {
+      writeJson(SESSION_KEY, res.data.user);
+      return { user: res.data.user };
+    }
+    return { error: (!res.ok ? res.error : undefined) || 'update_failed' };
+  },
+
+  async setEmailNewsNotificationsEnabled(enabled: boolean): Promise<{ user?: AccountUser; error?: string }> {
+    return this.updatePreferences({ emailNewsNotificationsEnabled: enabled });
+  },
+
+  async getBackupCodes(): Promise<string[]> {
+    const res = await remoteJson<{ codes: string[] }>('/api/auth/backup-codes');
+    return res.ok && Array.isArray(res.data.codes) ? res.data.codes : [];
+  },
+
+  async regenerateBackupCodes(): Promise<{ codes: string[]; user?: AccountUser }> {
+    const res = await remoteJson<{ codes: string[]; user?: AccountUser }>('/api/auth/backup-codes/regenerate', {
+      method: 'POST',
+    });
+    if (res.ok) {
+      if (res.data.user) writeJson(SESSION_KEY, res.data.user);
+      return { codes: res.data.codes ?? [], user: res.data.user };
+    }
+    return { codes: [] };
+  },
+
+  async listSessions(): Promise<AccountSessionDevice[]> {
+    const res = await remoteJson<{ sessions: AccountSessionDevice[] }>('/api/auth/sessions');
+    return res.ok && Array.isArray(res.data.sessions) ? res.data.sessions : [];
+  },
+
+  async revokeSession(sessionId: string): Promise<AccountSessionDevice[]> {
+    const res = await remoteJson<{ sessions: AccountSessionDevice[] }>(`/api/auth/sessions/${encodeURIComponent(sessionId)}`, {
+      method: 'DELETE',
+    });
+    return res.ok && Array.isArray(res.data.sessions) ? res.data.sessions : [];
+  },
+
+  async revokeOtherSessions(): Promise<AccountSessionDevice[]> {
+    const res = await remoteJson<{ sessions: AccountSessionDevice[] }>('/api/auth/sessions/revoke-others', {
+      method: 'POST',
+    });
+    return res.ok && Array.isArray(res.data.sessions) ? res.data.sessions : [];
+  },
+
+  async listSecurityHistory(): Promise<SecurityActivityItem[]> {
+    const res = await remoteJson<{ items: SecurityActivityItem[] }>('/api/auth/security-history');
+    return res.ok && Array.isArray(res.data.items) ? res.data.items : [];
+  },
+
+  async resetPasswordWithCode(
+    identifier: string,
+    code: string,
+    newPassword: string
+  ): Promise<{ ok?: boolean; error?: string; cooldownHours?: number; lockedMinutesRemaining?: number }> {
+    const res = await remoteJson<{ ok: boolean }>('/api/auth/recovery/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ identifier: identifier.trim(), code: code.trim(), newPassword }),
+    });
+    if (res.ok) return { ok: true };
+    return {
+      error: res.error || 'reset_failed',
+      cooldownHours: res.data?.cooldownHours ? Number(res.data.cooldownHours) : undefined,
+    };
+  },
+
+  async recoverUserIdByEmail(
+    email: string,
+    code: string
+  ): Promise<{ userId?: string; error?: string; lockedMinutesRemaining?: number }> {
+    const res = await remoteJson<{ userId: string }>('/api/auth/recovery/user-id', {
+      method: 'POST',
+      body: JSON.stringify({ email: email.trim().toLowerCase(), code: code.trim() }),
+    });
+    if (res.ok && res.data.userId) return { userId: res.data.userId };
+    return { error: (!res.ok ? res.error : undefined) || 'invalid_code' };
+  },
+
+  async lookupEmailHintByUserId(userId: string): Promise<{
+    found: boolean;
+    maskedEmail?: string;
+    oauthProviders?: Exclude<AuthProviderId, 'email'>[];
+  }> {
+    const res = await remoteJson<{
+      found: boolean;
+      maskedEmail?: string;
+      oauthProviders?: Exclude<AuthProviderId, 'email'>[];
+    }>('/api/auth/recovery/email-hint', {
+      method: 'POST',
+      body: JSON.stringify({ userId: userId.trim() }),
+    });
+    return res.ok ? res.data : { found: false };
   },
 
   async deleteAccount(): Promise<void> {
-    if (!isDemoRoute()) {
-      await remoteJson('/api/auth/account', { method: 'DELETE' });
-    }
+    await remoteJson('/api/auth/account', { method: 'DELETE' });
     await setStoredToken(null);
     try {
       window.localStorage.removeItem(SESSION_KEY);
+      window.localStorage.removeItem(TICKETS_KEY);
       window.localStorage.removeItem(NOTIFS_KEY);
     } catch {
       // ignore
@@ -625,178 +869,98 @@ export const accountTicketApi = {
   },
 
   async getDailyTicketQuota(): Promise<DailyTicketQuota> {
-    if (!isDemoRoute()) {
-      const res = await remoteJson<DailyTicketQuota>('/api/tickets/quota');
-      if (res.ok) return res.data;
-    }
-    const today = getTodayDateKey();
-    const record = readJson<{ date: string; count: number }>(QUOTA_KEY, { date: today, count: 0 });
-    const usedToday = record.date === today ? record.count : 0;
-    return { limit: DAILY_TICKET_LIMIT, usedToday, remainingToday: Math.max(0, DAILY_TICKET_LIMIT - usedToday) };
+    const res = await remoteJson<{ quota: DailyTicketQuota }>('/api/tickets');
+    if (res.ok && res.data.quota) return res.data.quota;
+    return { limit: DAILY_TICKET_LIMIT, usedToday: 0, remainingToday: DAILY_TICKET_LIMIT };
   },
 
   async listTickets(): Promise<SupportTicket[]> {
-    if (!isDemoRoute()) {
-      const res = await remoteJson<{ tickets: SupportTicket[] }>('/api/tickets');
-      if (res.ok && Array.isArray(res.data.tickets)) {
-        return res.data.tickets.map((t) => ({ ...t, status: computeEffectiveTicketStatus(t) }));
-      }
+    const res = await remoteJson<{ tickets: SupportTicket[] }>('/api/tickets');
+    if (res.ok && Array.isArray(res.data.tickets)) {
+      writeJson(TICKETS_KEY, res.data.tickets);
+      return res.data.tickets;
     }
-    const list = seedDemoTicketsIfEmpty();
-    return [...list].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+    return readJson<SupportTicket[]>(TICKETS_KEY, []);
   },
 
   async createTicket(payload: CreateTicketPayload): Promise<{ ticket?: SupportTicket; error?: string }> {
-    if (!isDemoRoute()) {
-      const res = await remoteJson<{ ticket: SupportTicket }>('/api/tickets', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
-      if (res.ok && res.data.ticket) return { ticket: res.data.ticket };
-      if (res.status !== 0 && res.status !== 404) {
-        return { error: (!res.ok ? res.error : undefined) || 'create_failed' };
-      }
-    }
-    const quota = await this.getDailyTicketQuota();
-    if (quota.remainingToday <= 0) return { error: 'daily_limit_reached' };
-    const nowIso = new Date().toISOString();
-    const id = generateTicketId(payload.category);
-    const ticket: SupportTicket = {
-      id,
-      category: payload.category,
-      subject: payload.subject.trim(),
-      status: 'open',
-      createdAt: nowIso,
-      updatedAt: nowIso,
-      resolvedAt: null,
-      unreadByUser: false,
-      diagnosticsText: payload.includeDiagnostics ? payload.diagnosticsText ?? null : null,
-      messages: [
-        { id: `msg_${randomHex(8)}`, sender: 'user', senderLabel: 'あなた', body: payload.body.trim(), attachments: payload.attachments.slice(0, 3), createdAt: nowIso },
-      ],
-      events: [{ id: `ev_${randomHex(8)}`, kind: 'created', labelJa: 'チケットを作成しました', labelEn: 'Ticket created', createdAt: nowIso }],
-    };
-    writeJson(TICKETS_KEY, [ticket, ...seedDemoTicketsIfEmpty()]);
-    writeJson(QUOTA_KEY, { date: getTodayDateKey(), count: quota.usedToday + 1 });
-    return { ticket };
+    const res = await remoteJson<{ ticket: SupportTicket }>('/api/tickets', {
+      method: 'POST',
+      body: JSON.stringify({
+        ...payload,
+        lang: typeof navigator !== 'undefined' && navigator.language?.startsWith('en') ? 'en' : 'ja',
+      }),
+    });
+    if (res.ok && res.data.ticket) return { ticket: res.data.ticket };
+    return { error: (!res.ok ? res.error : undefined) || 'create_failed' };
   },
 
-  async replyToTicket(ticketId: string, body: string, attachments: TicketAttachment[]): Promise<SupportTicket | null> {
-    if (!isDemoRoute()) {
-      const res = await remoteJson<{ ticket: SupportTicket }>(`/api/tickets/${encodeURIComponent(ticketId)}/messages`, {
-        method: 'POST',
-        body: JSON.stringify({ body, attachments }),
-      });
-      if (res.ok && res.data.ticket) return res.data.ticket;
-      if (res.status !== 0 && res.status !== 404) return null;
-    }
-    const list = seedDemoTicketsIfEmpty();
-    const nowIso = new Date().toISOString();
-    let updatedTicket: SupportTicket | null = null;
-    const nextList = list.map((t) => {
-      if (t.id !== ticketId) return t;
-      const eff = computeEffectiveTicketStatus(t);
-      if (eff === 'resolved_final') return t;
-      const nextEvents = [...t.events];
-      if (eff === 'resolved_reopenable') {
-        nextEvents.push({ id: `ev_${randomHex(8)}`, kind: 'reopened', labelJa: 'チケットを再開しました', labelEn: 'Ticket reopened', createdAt: nowIso });
-      }
-      updatedTicket = {
-        ...t,
-        status: 'open',
-        resolvedAt: null,
-        updatedAt: nowIso,
-        unreadByUser: false,
-        messages: [...t.messages, { id: `msg_${randomHex(8)}`, sender: 'user', senderLabel: 'あなた', body: body.trim(), attachments: attachments.slice(0, 3), createdAt: nowIso }],
-        events: nextEvents,
-      };
-      return updatedTicket;
+  async replyToTicket(
+    ticketId: string,
+    body: string,
+    attachments: TicketAttachment[]
+  ): Promise<{ ticket?: SupportTicket; error?: string }> {
+    const res = await remoteJson<{ ticket: SupportTicket }>(`/api/tickets/${encodeURIComponent(ticketId)}/reply`, {
+      method: 'POST',
+      body: JSON.stringify({ body, attachments }),
     });
-    writeJson(TICKETS_KEY, nextList);
-    return updatedTicket;
+    if (res.ok && res.data.ticket) return { ticket: res.data.ticket };
+    return { error: (!res.ok ? res.error : undefined) || 'reply_failed' };
   },
 
   async markTicketResolved(ticketId: string): Promise<SupportTicket | null> {
-    if (!isDemoRoute()) {
-      const res = await remoteJson<{ ticket: SupportTicket }>(`/api/tickets/${encodeURIComponent(ticketId)}/resolve`, { method: 'POST' });
-      if (res.ok && res.data.ticket) return res.data.ticket;
-      if (res.status !== 0 && res.status !== 404) return null;
-    }
-    const list = seedDemoTicketsIfEmpty();
-    const nowIso = new Date().toISOString();
-    let updatedTicket: SupportTicket | null = null;
-    writeJson(
-      TICKETS_KEY,
-      list.map((t) => {
-        if (t.id !== ticketId) return t;
-        updatedTicket = {
-          ...t,
-          status: 'resolved_reopenable',
-          resolvedAt: nowIso,
-          updatedAt: nowIso,
-          unreadByUser: false,
-          events: [...t.events, { id: `ev_${randomHex(8)}`, kind: 'user_resolved', labelJa: '解決済みに変更しました', labelEn: 'Marked as resolved', createdAt: nowIso }],
-        };
-        return updatedTicket;
-      })
-    );
-    return updatedTicket;
+    const res = await remoteJson<{ ticket: SupportTicket }>(`/api/tickets/${encodeURIComponent(ticketId)}/resolve`, {
+      method: 'POST',
+    });
+    return res.ok ? res.data.ticket : null;
   },
 
   async reopenTicket(ticketId: string): Promise<SupportTicket | null> {
-    if (!isDemoRoute()) {
-      const res = await remoteJson<{ ticket: SupportTicket }>(`/api/tickets/${encodeURIComponent(ticketId)}/reopen`, { method: 'POST' });
-      if (res.ok && res.data.ticket) return res.data.ticket;
-      if (res.status !== 0 && res.status !== 404) return null;
-    }
-    const list = seedDemoTicketsIfEmpty();
-    const nowIso = new Date().toISOString();
-    let updatedTicket: SupportTicket | null = null;
-    writeJson(
-      TICKETS_KEY,
-      list.map((t) => {
-        if (t.id !== ticketId || computeEffectiveTicketStatus(t) !== 'resolved_reopenable') return t;
-        updatedTicket = {
-          ...t,
-          status: 'open',
-          resolvedAt: null,
-          updatedAt: nowIso,
-          unreadByUser: false,
-          events: [...t.events, { id: `ev_${randomHex(8)}`, kind: 'reopened', labelJa: 'チケットを再開しました', labelEn: 'Ticket reopened', createdAt: nowIso }],
-        };
-        return updatedTicket;
-      })
-    );
-    return updatedTicket;
+    const res = await remoteJson<{ ticket: SupportTicket }>(`/api/tickets/${encodeURIComponent(ticketId)}/reopen`, {
+      method: 'POST',
+    });
+    return res.ok ? res.data.ticket : null;
   },
 
   async markTicketRead(ticketId: string): Promise<void> {
-    if (!isDemoRoute()) {
-      await remoteJson(`/api/tickets/${encodeURIComponent(ticketId)}/read`, { method: 'POST' });
-    }
-    writeJson(TICKETS_KEY, seedDemoTicketsIfEmpty().map((t) => (t.id === ticketId ? { ...t, unreadByUser: false } : t)));
+    await remoteJson(`/api/tickets/${encodeURIComponent(ticketId)}/read`, { method: 'POST' });
   },
 
   async listPersonalNotifications(user: AccountUser | null): Promise<PersonalNotification[]> {
     if (!user) return [];
-    if (!isDemoRoute()) {
-      const res = await remoteJson<{ notifications: PersonalNotification[] }>('/api/notifications/personal');
-      if (res.ok && Array.isArray(res.data.notifications)) return res.data.notifications;
+    const res = await remoteJson<{ notifications: PersonalNotification[] }>('/api/notifications/personal');
+    if (res.ok && Array.isArray(res.data.notifications)) {
+      writeJson(NOTIFS_KEY, res.data.notifications);
+      return res.data.notifications;
     }
-    return seedDemoPersonalNotificationsIfEmpty(user);
+    return readJson<PersonalNotification[]>(NOTIFS_KEY, []);
   },
 
   async markPersonalNotificationRead(id: string): Promise<void> {
-    if (!isDemoRoute()) {
-      await remoteJson(`/api/notifications/personal/${encodeURIComponent(id)}/read`, { method: 'POST' });
-    }
-    writeJson(NOTIFS_KEY, readJson<PersonalNotification[]>(NOTIFS_KEY, []).map((n) => (n.id === id ? { ...n, read: true } : n)));
+    await remoteJson(`/api/notifications/personal/${encodeURIComponent(id)}/read`, { method: 'POST' });
   },
 
   async markAllPersonalNotificationsRead(): Promise<void> {
-    if (!isDemoRoute()) {
-      await remoteJson('/api/notifications/personal/read-all', { method: 'POST' });
+    await remoteJson('/api/notifications/personal/read-all', { method: 'POST' });
+  },
+
+  async listSyncedCollection(user: AccountUser | null): Promise<AccountSyncedCollectionItem[]> {
+    if (!user) return [];
+    const res = await remoteJson<{ items: AccountSyncedCollectionItem[] }>('/api/account/collection');
+    if (res.ok && Array.isArray(res.data.items)) {
+      writeJson(SYNCED_COLLECTION_KEY, res.data.items);
+      return res.data.items;
     }
-    writeJson(NOTIFS_KEY, readJson<PersonalNotification[]>(NOTIFS_KEY, []).map((n) => ({ ...n, read: true })));
+    return readJson<AccountSyncedCollectionItem[]>(SYNCED_COLLECTION_KEY, []);
+  },
+
+  async syncCollectionSnapshot(items: AccountSyncedCollectionItem[]): Promise<void> {
+    writeJson(SYNCED_COLLECTION_KEY, items);
+    if (!isDemoRoute()) {
+      await remoteJson('/api/account/collection', {
+        method: 'PUT',
+        body: JSON.stringify({ items }),
+      });
+    }
   },
 };
