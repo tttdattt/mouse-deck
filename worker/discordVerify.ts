@@ -270,24 +270,159 @@ async function putDiscordMemberRole(
   }
 }
 
+async function getDiscordMemberRoleIds(
+  botToken: string,
+  guildId: string,
+  discordUserId: string
+): Promise<{ status: 'ok'; roleIds: string[] } | { status: 'not_in_guild' } | { status: 'failed' }> {
+  try {
+    const res = await fetch(
+      `https://discord.com/api/v10/guilds/${guildId}/members/${discordUserId}`,
+      {
+        method: 'GET',
+        headers: { Authorization: `Bot ${botToken}` },
+      }
+    );
+    if (res.status === 404) return { status: 'not_in_guild' };
+    if (!res.ok) return { status: 'failed' };
+    const member = (await res.json().catch(() => null)) as { roles?: unknown } | null;
+    const roleIds = Array.isArray(member?.roles)
+      ? member.roles.map((r) => String(r))
+      : [];
+    return { status: 'ok', roleIds };
+  } catch {
+    return { status: 'failed' };
+  }
+}
+
+export async function postDiscordVerifyPublicNotice(
+  env: DiscordVerifyEnv,
+  channelId: string,
+  discordUserId: string,
+  roles: string[]
+): Promise<boolean> {
+  const botToken = (env.DISCORD_BOT_TOKEN ?? '').trim();
+  const cleanChannelId = channelId.trim();
+  const cleanUserId = discordUserId.trim();
+  if (!botToken || !cleanChannelId || !cleanUserId || roles.length === 0) {
+    return false;
+  }
+  const roleText = roles.map((r) => `\`${r}\``).join(' / ');
+  try {
+    const res = await fetch(`https://discord.com/api/v10/channels/${cleanChannelId}/messages`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bot ${botToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        content: `<@${cleanUserId}> さんのアカウント認証が完了しました！\n付与ロール: ${roleText}`,
+        allowed_mentions: {
+          users: [cleanUserId],
+        },
+      }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export function formatDiscordVerifyReplyMessage(params: {
+  userId: string;
+  roles: string[];
+  newlyAddedRoles: string[];
+  hasHardware: boolean;
+  hasUserRoleConfigured: boolean;
+}): string {
+  const { userId, roles, newlyAddedRoles, hasHardware, hasUserRoleConfigured } = params;
+  const roleText = roles.map((r) => `\`${r}\``).join(' / ');
+  if (newlyAddedRoles.length === 0) {
+    const base = `すでにロールが付与されており、認証は完了しています（ID: \`${userId}\`）\n現在のロール: ${roleText}`;
+    if (!hasHardware && hasUserRoleConfigured) {
+      return `${base}\n※Windows アプリで実機マウスを接続したあとに再度押すと \`DECK USER\` ロールが追加されます。`;
+    }
+    return base;
+  }
+  const base = `認証が完了しました（ID: \`${userId}\`）\n付与ロール: ${roleText}`;
+  if (!hasHardware && hasUserRoleConfigured) {
+    return `${base}\n※Windows アプリで実機マウスを接続すると \`DECK USER\` ロールも付与されます。`;
+  }
+  return base;
+}
+
 export async function grantDiscordVerifyRolesForAccount(
   db: D1Like,
   env: DiscordVerifyEnv,
   accountId: string,
   discordUserId: string,
-  explicitGuildId?: string | null
-): Promise<{ ok: boolean; roles: string[]; error?: 'disabled' | 'not_in_guild' | 'role_grant_failed' }> {
+  explicitGuildId?: string | null,
+  knownExistingRoleIds?: string[] | null
+): Promise<{
+  ok: boolean;
+  roles: string[];
+  newlyAddedRoles: string[];
+  hasHardware: boolean;
+  hasUserRoleConfigured: boolean;
+  channelId: string;
+  error?: 'disabled' | 'not_in_guild' | 'role_grant_failed';
+}> {
   const cfg = await loadDiscordVerifyConfig(db);
   if (!cfg.enabled) {
-    return { ok: false, roles: [], error: 'disabled' };
+    return {
+      ok: false,
+      roles: [],
+      newlyAddedRoles: [],
+      hasHardware: false,
+      hasUserRoleConfigured: Boolean(cfg.userRoleId),
+      channelId: cfg.channelId,
+      error: 'disabled',
+    };
   }
   const botToken = (env.DISCORD_BOT_TOKEN ?? '').trim();
   if (!botToken) {
-    return { ok: false, roles: [], error: 'role_grant_failed' };
+    return {
+      ok: false,
+      roles: [],
+      newlyAddedRoles: [],
+      hasHardware: false,
+      hasUserRoleConfigured: Boolean(cfg.userRoleId),
+      channelId: cfg.channelId,
+      error: 'role_grant_failed',
+    };
   }
   const guildId = await resolveGuildId(env, cfg, explicitGuildId);
   if (!guildId) {
-    return { ok: false, roles: [], error: 'role_grant_failed' };
+    return {
+      ok: false,
+      roles: [],
+      newlyAddedRoles: [],
+      hasHardware: false,
+      hasUserRoleConfigured: Boolean(cfg.userRoleId),
+      channelId: cfg.channelId,
+      error: 'role_grant_failed',
+    };
+  }
+
+  let existingRoleSet: Set<string> | null = null;
+  if (Array.isArray(knownExistingRoleIds)) {
+    existingRoleSet = new Set(knownExistingRoleIds.map((r) => String(r)));
+  } else {
+    const memberRes = await getDiscordMemberRoleIds(botToken, guildId, discordUserId);
+    if (memberRes.status === 'not_in_guild') {
+      return {
+        ok: false,
+        roles: [],
+        newlyAddedRoles: [],
+        hasHardware: false,
+        hasUserRoleConfigured: Boolean(cfg.userRoleId),
+        channelId: cfg.channelId,
+        error: 'not_in_guild',
+      };
+    }
+    if (memberRes.status === 'ok') {
+      existingRoleSet = new Set(memberRes.roleIds);
+    }
   }
 
   const acc = await db
@@ -295,21 +430,73 @@ export async function grantDiscordVerifyRolesForAccount(
     .bind(accountId)
     .first<{ anon_id: string | null }>();
   const roles: string[] = [];
+  const newlyAddedRoles: string[] = [];
   if (cfg.memberRoleId) {
-    const st = await putDiscordMemberRole(botToken, guildId, discordUserId, cfg.memberRoleId);
-    if (st === 'not_in_guild') return { ok: false, roles: [], error: 'not_in_guild' };
-    if (st === 'ok') roles.push('DECK MEMBER');
+    const alreadyHad = existingRoleSet ? existingRoleSet.has(cfg.memberRoleId) : false;
+    if (alreadyHad) {
+      roles.push('DECK MEMBER');
+    } else {
+      const st = await putDiscordMemberRole(botToken, guildId, discordUserId, cfg.memberRoleId);
+      if (st === 'not_in_guild') {
+        return {
+          ok: false,
+          roles: [],
+          newlyAddedRoles: [],
+          hasHardware: false,
+          hasUserRoleConfigured: Boolean(cfg.userRoleId),
+          channelId: cfg.channelId,
+          error: 'not_in_guild',
+        };
+      }
+      if (st === 'ok') {
+        roles.push('DECK MEMBER');
+        if (existingRoleSet) newlyAddedRoles.push('DECK MEMBER');
+      }
+    }
   }
   const hasHw = await accountHasVerifiedHardware(db, accountId, acc?.anon_id);
   if (hasHw && cfg.userRoleId) {
-    const st = await putDiscordMemberRole(botToken, guildId, discordUserId, cfg.userRoleId);
-    if (st === 'not_in_guild') return { ok: false, roles, error: 'not_in_guild' };
-    if (st === 'ok') roles.push('DECK USER');
+    const alreadyHad = existingRoleSet ? existingRoleSet.has(cfg.userRoleId) : false;
+    if (alreadyHad) {
+      roles.push('DECK USER');
+    } else {
+      const st = await putDiscordMemberRole(botToken, guildId, discordUserId, cfg.userRoleId);
+      if (st === 'not_in_guild') {
+        return {
+          ok: false,
+          roles,
+          newlyAddedRoles,
+          hasHardware: hasHw,
+          hasUserRoleConfigured: Boolean(cfg.userRoleId),
+          channelId: cfg.channelId,
+          error: 'not_in_guild',
+        };
+      }
+      if (st === 'ok') {
+        roles.push('DECK USER');
+        if (existingRoleSet) newlyAddedRoles.push('DECK USER');
+      }
+    }
   }
   if (roles.length === 0) {
-    return { ok: false, roles: [], error: 'role_grant_failed' };
+    return {
+      ok: false,
+      roles: [],
+      newlyAddedRoles: [],
+      hasHardware: hasHw,
+      hasUserRoleConfigured: Boolean(cfg.userRoleId),
+      channelId: cfg.channelId,
+      error: 'role_grant_failed',
+    };
   }
-  return { ok: true, roles };
+  return {
+    ok: true,
+    roles,
+    newlyAddedRoles,
+    hasHardware: hasHw,
+    hasUserRoleConfigured: Boolean(cfg.userRoleId),
+    channelId: cfg.channelId,
+  };
 }
 
 function ephemeralReply(content: string, components?: unknown[]): Response {
@@ -419,15 +606,36 @@ export async function handleDiscordInteraction(
     }
 
     const guildId = String(body.guild_id ?? env.DISCORD_GUILD_ID ?? cfg.guildId ?? '');
-    const res = await grantDiscordVerifyRolesForAccount(env.DB, env, account.id, discordUserId, guildId);
+    const interactionChannelId = String(body.channel_id ?? cfg.channelId ?? '').trim();
+    const knownExistingRoleIds = Array.isArray(body.member?.roles)
+      ? body.member.roles.map((r: unknown) => String(r))
+      : null;
+    const res = await grantDiscordVerifyRolesForAccount(
+      env.DB,
+      env,
+      account.id,
+      discordUserId,
+      guildId,
+      knownExistingRoleIds
+    );
     if (!res.ok) {
       return ephemeralReply(
         `アカウント（\`${account.user_id}\`）の確認はできましたが、ロール付与に失敗しました。時間をおいてお試しください。`
       );
     }
 
+    if (res.newlyAddedRoles.length > 0 && interactionChannelId) {
+      await postDiscordVerifyPublicNotice(env, interactionChannelId, discordUserId, res.newlyAddedRoles);
+    }
+
     return ephemeralReply(
-      `認証が完了しました（ID: \`${account.user_id}\`）\n付与ロール: ${res.roles.map((r) => `\`${r}\``).join(' / ')}`
+      formatDiscordVerifyReplyMessage({
+        userId: account.user_id,
+        roles: res.roles,
+        newlyAddedRoles: res.newlyAddedRoles,
+        hasHardware: res.hasHardware,
+        hasUserRoleConfigured: res.hasUserRoleConfigured,
+      })
     );
   }
 

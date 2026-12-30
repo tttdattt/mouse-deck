@@ -753,8 +753,15 @@ async function rewriteHtmlOgp(
     !guideMatch &&
     !ticketsMatch &&
     /^\/(?:(?:jp|en)\/)?discord-verify\/?$/i.test(pathname);
+  const accountMatch =
+    !finderMatch &&
+    !compareMatch &&
+    !guideMatch &&
+    !ticketsMatch &&
+    !discordVerifyMatch &&
+    /^\/(?:(?:jp|en)\/)?account\/?$/i.test(pathname);
   const brandMatch =
-    !finderMatch && !compareMatch && !guideMatch && !ticketsMatch && !discordVerifyMatch
+    !finderMatch && !compareMatch && !guideMatch && !ticketsMatch && !discordVerifyMatch && !accountMatch
       ? pathname.match(/^\/(?:(?:jp|en)\/)?devices\/([a-z0-9-]+)\/?$/i)
       : null;
   const devicesRootMatch =
@@ -763,10 +770,16 @@ async function rewriteHtmlOgp(
     !guideMatch &&
     !ticketsMatch &&
     !discordVerifyMatch &&
+    !accountMatch &&
     !brandMatch &&
     /^\/(?:(?:jp|en)\/)?devices\/?$/i.test(pathname);
 
-  if (discordVerifyMatch) {
+  if (accountMatch) {
+    title = isJa ? 'アカウント設定 — MOUSE DECK' : 'Account Settings — MOUSE DECK';
+    description = isJa
+      ? 'MOUSE DECK アカウントの設定・連携・セキュリティ管理を行えます。'
+      : 'Manage your MOUSE DECK account settings, linked providers, and security.';
+  } else if (discordVerifyMatch) {
     title = isJa ? 'Discord アカウント連携 — MOUSE DECK' : 'Link Discord Account — MOUSE DECK';
     description = isJa
       ? 'MOUSE DECK アカウントと Discord を連携してサーバーロール認証を完了できます。'

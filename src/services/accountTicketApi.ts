@@ -34,7 +34,6 @@ export const CLOUD_SAFE_SETTING_KEYS = [
   'lowBatteryThreshold',
   'fullBatteryNotify',
   'trayResidentMode',
-  'trayBatteryIcon',
   'taskbarShowBattery',
   'taskbarShowDpi',
   'taskbarShowPolling',
@@ -56,13 +55,14 @@ export const CLOUD_SAFE_SETTING_KEYS = [
 ] as const;
 
 export function buildCloudSafeAppSettings(
-  raw: Record<string, unknown> | null | undefined
+  raw: object | null | undefined
 ): Record<string, unknown> {
   if (!raw || typeof raw !== 'object') return {};
+  const rec = raw as Record<string, unknown>;
   const out: Record<string, unknown> = {};
   for (const key of CLOUD_SAFE_SETTING_KEYS) {
-    if (Object.prototype.hasOwnProperty.call(raw, key) && raw[key] !== undefined) {
-      out[key] = raw[key];
+    if (Object.prototype.hasOwnProperty.call(rec, key) && rec[key] !== undefined) {
+      out[key] = rec[key];
     }
   }
   return out;

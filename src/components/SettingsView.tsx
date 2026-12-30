@@ -21,7 +21,12 @@ import { HelpTooltip } from './HelpTooltip';
 import { OverlaySettingsSection } from './OverlaySettingsSection';
 import { HardwareSpecsList } from './HardwareSpecsView';
 import { useAccount } from '../context/AccountContext';
-import { accountTicketApi, getUserDisplayLabel } from '../services/accountTicketApi';
+import {
+  accountTicketApi,
+  buildCloudSafeAppSettings,
+  getUserDisplayLabel,
+  readLocalExportPresets,
+} from '../services/accountTicketApi';
 export type { AppUpdateUiStatus, AppUpdateViewState } from './UpdateConfirmModal';
 
 interface SettingsViewProps {
@@ -49,7 +54,6 @@ interface SettingsViewProps {
 }
 
 interface TaskbarSnapshot {
-  trayBatteryIcon: boolean;
   taskbarShowBattery: boolean;
   taskbarShowDpi: boolean;
   taskbarShowPolling: boolean;
@@ -178,7 +182,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const {
     user: accountUser,
     openAuthModal,
-    openSettingsModal,
+    openAccountSettings,
     logout,
     updatePreferences,
   } = useAccount();
@@ -194,9 +198,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [deviceInfoOpen, setDeviceInfoOpen] = useState<boolean>(false);
   const [maintenanceOpen, setMaintenanceOpen] = useState<boolean>(false);
 
-  // Taskbar Display Master switch remembers previous 4-item selection when toggled OFF -> ON
+  // Taskbar Display Master switch remembers previous 3-item selection when toggled OFF -> ON
   const lastTaskbarSnapshotRef = useRef<TaskbarSnapshot>({
-    trayBatteryIcon: settings.trayBatteryIcon,
     taskbarShowBattery: settings.taskbarShowBattery,
     taskbarShowDpi: settings.taskbarShowDpi,
     taskbarShowPolling: settings.taskbarShowPolling,
@@ -286,7 +289,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       await accountTicketApi.syncAppSettings({
         version: 1,
         updatedAt: new Date().toISOString(),
-        settings: settings as unknown as Record<string, unknown>,
+        settings: buildCloudSafeAppSettings(settings) as Record<string, unknown>,
+        exportPresets: readLocalExportPresets(),
       });
     }
   };
@@ -295,7 +299,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const wiredOnly = isWiredOnlySpec(resolvedSpec);
 
   const taskbarItemsState: TaskbarSnapshot = {
-    trayBatteryIcon: wiredOnly ? false : Boolean(settings.trayBatteryIcon),
     taskbarShowBattery: wiredOnly ? false : Boolean(settings.taskbarShowBattery),
     taskbarShowDpi: Boolean(settings.taskbarShowDpi),
     taskbarShowPolling: Boolean(settings.taskbarShowPolling),
@@ -308,7 +311,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   useEffect(() => {
     if (taskbarMasterEnabled) {
       lastTaskbarSnapshotRef.current = {
-        trayBatteryIcon: Boolean(settings.trayBatteryIcon),
         taskbarShowBattery: Boolean(settings.taskbarShowBattery),
         taskbarShowDpi: Boolean(settings.taskbarShowDpi),
         taskbarShowPolling: Boolean(settings.taskbarShowPolling),
@@ -316,7 +318,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     }
   }, [
     taskbarMasterEnabled,
-    settings.trayBatteryIcon,
     settings.taskbarShowBattery,
     settings.taskbarShowDpi,
     settings.taskbarShowPolling,
@@ -348,7 +349,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       lastTaskbarSnapshotRef.current = { ...taskbarItemsState };
       setTaskbarOpen(false);
       onUpdateSettings({
-        trayBatteryIcon: false,
         taskbarShowBattery: false,
         taskbarShowDpi: false,
         taskbarShowPolling: false,
@@ -356,20 +356,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     } else {
       const snap = lastTaskbarSnapshotRef.current;
       const hasAnySaved =
-        snap.trayBatteryIcon ||
         snap.taskbarShowBattery ||
         snap.taskbarShowDpi ||
         snap.taskbarShowPolling;
       onUpdateSettings(
         hasAnySaved
           ? {
-              trayBatteryIcon: snap.trayBatteryIcon,
               taskbarShowBattery: snap.taskbarShowBattery,
               taskbarShowDpi: snap.taskbarShowDpi,
               taskbarShowPolling: snap.taskbarShowPolling,
             }
           : {
-              trayBatteryIcon: true,
               taskbarShowBattery: true,
               taskbarShowDpi: true,
               taskbarShowPolling: true,
@@ -691,7 +688,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         <div className="lg:col-span-8 xl:col-span-9 divide-y divide-white/[0.08]">
-          {/* タスクバー表示（マスター ON/OFF ＋ 展開式アコーディオン・トレイ残量アイコン統合） */}
+          {/* タスクバー表示（マスター ON/OFF ＋ 展開式アコーディオン） */}
           <div className="pt-1 pb-5">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-8">
@@ -771,31 +768,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   className="overflow-hidden"
                 >
                   <div className="mt-4 pl-4 border-l border-white/[0.1] divide-y divide-white/[0.06]">
-                    {/* トレイ残量アイコン（有線専用モデルでは非表示） */}
-                    {!wiredOnly && (
-                      <div className="py-3 flex items-center justify-between gap-8">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-[#F4F4F6]">
-                            {t.settings.trayBatteryIconTitle}
-                          </span>
-                          <HelpTooltip
-                            text={t.settings.help.trayBatteryIcon}
-                            label={t.settings.trayBatteryIconTitle}
-                          />
-                        </div>
-                        <SwitchControl
-                          checked={settings.trayBatteryIcon}
-                          label={t.settings.trayBatteryIconTitle}
-                          onLabel={t.common.on}
-                          offLabel={t.common.off}
-                          onToggle={() =>
-                            onUpdateSettings({ trayBatteryIcon: !settings.trayBatteryIcon })
-                          }
-                          testId="taskbar-item-tray-battery"
-                        />
-                      </div>
-                    )}
-
                     {/* バッテリー残量（有線専用では除外） / DPI / ポーリングレート */}
                     {(wiredOnly
                       ? (['taskbarShowDpi', 'taskbarShowPolling'] as const)
@@ -1743,7 +1715,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <button
                       type="button"
                       data-testid="settings-open-account-settings"
-                      onClick={() => openSettingsModal('account')}
+                      onClick={() => openAccountSettings('account')}
                       className="text-[#FF5500] hover:text-[#FF7733] font-semibold transition-colors cursor-pointer"
                     >
                       {lang === 'ja' ? 'アカウント設定' : 'Account Settings'}

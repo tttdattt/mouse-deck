@@ -85,6 +85,7 @@ function loadSavedPresets(): SavedExportPreset[] {
 function persistSavedPresets(presets: SavedExportPreset[]) {
   try {
     window.localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
+    window.dispatchEvent(new CustomEvent('md-export-presets-local-updated'));
   } catch {
     // Ignore storage quota errors
   }

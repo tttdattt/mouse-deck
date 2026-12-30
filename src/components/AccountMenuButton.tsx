@@ -8,7 +8,7 @@ import { getUserDisplayLabel } from '../services/accountTicketApi';
 export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdPrefix = 'account-menu' }) => {
   const { lang } = useI18n();
   const isJa = lang === 'ja';
-  const { user, openAuthModal, openSettingsModal, openTicketsView, openCollectionView, logout } =
+  const { user, openAuthModal, openAccountSettings, openTicketsView, openCollectionView, logout } =
     useAccount();
 
   const [open, setOpen] = useState(false);
@@ -94,7 +94,7 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
       label: isJa ? '設定' : 'Settings',
       onClick: () => {
         setOpen(false);
-        openSettingsModal('settings');
+        openAccountSettings('settings');
       },
     },
     {
@@ -155,10 +155,10 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
             onMouseLeave={scheduleClose}
             className="absolute right-0 top-full pt-2 z-50"
           >
-            <div className="min-w-[172px] bg-[#16161A]/95 backdrop-blur-md py-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.65)] flex flex-col">
+            <div className="min-w-[172px] bg-[#16161A] border border-white/[0.08] py-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.65)] flex flex-col">
               <div className="px-4 py-1.5 border-b border-white/[0.06] mb-1">
-                <div className="text-[11px] font-semibold text-[#F4F4F6] truncate">{label}</div>
-                <div className="text-[10px] text-[#71717A] truncate">@{user.userId}</div>
+                <div className="text-xs font-semibold text-[#F4F4F6] truncate">{label}</div>
+                <div className="text-xs text-[#8E8E96] truncate">@{user.userId}</div>
               </div>
               {actions.map((item, idx) => (
                 <motion.button

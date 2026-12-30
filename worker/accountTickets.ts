@@ -10,6 +10,7 @@ import {
 } from './mailer';
 import {
   grantDiscordVerifyRolesForAccount,
+  postDiscordVerifyPublicNotice,
   syncDiscordHardwareRoleForAccount,
   verifyDiscordVerifyToken,
 } from './discordVerify';
@@ -113,7 +114,6 @@ const CLOUD_SAFE_SETTING_KEYS = new Set([
   'lowBatteryThreshold',
   'fullBatteryNotify',
   'trayResidentMode',
-  'trayBatteryIcon',
   'taskbarShowBattery',
   'taskbarShowDpi',
   'taskbarShowPolling',
@@ -1878,6 +1878,9 @@ export async function handleAccountTicketRequest(
     await db.prepare(`UPDATE account_oauth_states SET status = 'complete', result_token = ? WHERE state = ?`).bind(token, state).run();
     if (isDiscordVerify) {
       const roleRes = await grantDiscordVerifyRolesForAccount(db, env, accountId, subject, verifyGuildId);
+      if (roleRes.ok && roleRes.newlyAddedRoles.length > 0 && roleRes.channelId) {
+        await postDiscordVerifyPublicNotice(env, roleRes.channelId, subject, roleRes.newlyAddedRoles);
+      }
       const targetUrl =
         roleRes.error === 'not_in_guild'
           ? `${url.origin}${vPrefix}?discord_error=not_in_guild`

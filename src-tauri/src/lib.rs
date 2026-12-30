@@ -423,8 +423,7 @@ pub fn run() {
                             let snap = st.settings.lock().ok().map(|s| s.clone());
                             if let Some(s) = snap {
                                 let overlay_on = s.overlay.as_ref().map(|o| o.enabled).unwrap_or(false);
-                                let taskbar_on = s.tray_battery_icon
-                                    || s.taskbar_show_battery
+                                let taskbar_on = s.taskbar_show_battery
                                     || s.taskbar_show_dpi
                                     || s.taskbar_show_polling;
                                 let on_hb_success: Option<Box<dyn FnOnce() + Send + 'static>> =
@@ -535,14 +534,6 @@ pub fn run() {
                 None::<&str>,
             )?;
             let sep1 = PredefinedMenuItem::separator(app)?;
-            let tray_battery_icon_item = CheckMenuItem::with_id(
-                app,
-                "toggle_tray_battery_icon",
-                if init_ja { "トレイアイコンに残量表示" } else { "Show Battery in Tray Icon" },
-                true,
-                initial_settings.tray_battery_icon,
-                None::<&str>,
-            )?;
             let low_battery_notify_item = CheckMenuItem::with_id(
                 app,
                 "toggle_low_battery_notify",
@@ -581,7 +572,6 @@ pub fn run() {
                     &show_item,
                     &battery_item,
                     &sep1,
-                    &tray_battery_icon_item,
                     &low_battery_notify_item,
                     &full_battery_notify_item,
                     &tray_resident_mode_item,
@@ -593,7 +583,6 @@ pub fn run() {
             app.manage(TrayMenuHandles {
                 show_item,
                 battery_item: battery_item.clone(),
-                tray_battery_icon_item,
                 low_battery_notify_item,
                 full_battery_notify_item,
                 tray_resident_mode_item,
@@ -607,16 +596,12 @@ pub fn run() {
                     "show" => {
                         ensure_main_window_visible(app);
                     }
-                    "toggle_tray_battery_icon"
-                    | "toggle_low_battery_notify"
+                    "toggle_low_battery_notify"
                     | "toggle_full_battery_notify"
                     | "toggle_tray_resident_mode" => {
                         let state = app.state::<AppState>();
                         let updated_opt = if let Ok(mut guard) = state.settings.lock() {
                             match event.id.as_ref() {
-                                "toggle_tray_battery_icon" => {
-                                    guard.tray_battery_icon = !guard.tray_battery_icon;
-                                }
                                 "toggle_low_battery_notify" => {
                                     guard.low_battery_notify = !guard.low_battery_notify;
                                 }
@@ -1176,8 +1161,7 @@ pub fn run() {
                                     telemetry_upload::record_sensor_tick(st == "RUN");
                                 }
                                 let overlay_on = s.overlay.as_ref().map(|o| o.enabled).unwrap_or(false);
-                                let taskbar_on = s.tray_battery_icon
-                                    || s.taskbar_show_battery
+                                let taskbar_on = s.taskbar_show_battery
                                     || s.taskbar_show_dpi
                                     || s.taskbar_show_polling;
                                 let t_ctx = telemetry_upload::TelemetryContext {
@@ -2129,8 +2113,7 @@ pub fn run() {
                                     telemetry_upload::record_sensor_tick(st == "RUN");
                                 }
                                 let overlay_on = s.overlay.as_ref().map(|o| o.enabled).unwrap_or(false);
-                                let taskbar_on = s.tray_battery_icon
-                                    || s.taskbar_show_battery
+                                let taskbar_on = s.taskbar_show_battery
                                     || s.taskbar_show_dpi
                                     || s.taskbar_show_polling;
                                 let t_ctx = telemetry_upload::TelemetryContext {

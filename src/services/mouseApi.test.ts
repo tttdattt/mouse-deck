@@ -110,7 +110,6 @@ test('getInitialHubState includes 8K receiver detection flags, Virtual BMS telem
   assert.equal(initial.settings.fullBatteryNotify, true);
   assert.equal(initial.settings.chargeTargetEnabled, false);
   assert.equal(initial.settings.chargeTargetPct, 80);
-  assert.equal(initial.settings.trayBatteryIcon, true);
   assert.equal(initial.settings.taskbarShowBattery, true);
   assert.equal(initial.settings.taskbarShowDpi, true);
   assert.equal(initial.settings.taskbarShowPolling, true);

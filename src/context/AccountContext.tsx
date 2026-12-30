@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccountAuthInitialMode,
   AccountPreferences,
@@ -25,13 +25,11 @@ export interface AccountContextValue {
 
   authModalOpen: boolean;
   authModalInitialMode: AccountAuthInitialMode;
-  settingsModalOpen: boolean;
-  settingsModalInitialTab: AccountSettingsTab;
   openAuthModal: (initialMode?: AccountAuthInitialMode) => void;
   closeAuthModal: () => void;
-  openSettingsModal: (initialTab?: AccountSettingsTab) => void;
-  closeSettingsModal: () => void;
 
+  /** Trigger navigating to dedicated Account & Settings view (wired by App.tsx) */
+  openAccountSettings: (initialTab?: AccountSettingsTab) => void;
   /** Trigger navigating to My Collection (wired by App.tsx) */
   openCollectionView: () => void;
   /** Trigger navigating to My Tickets / specific Ticket ID (wired by App.tsx) */
@@ -64,10 +62,17 @@ const AccountContext = createContext<AccountContextValue | null>(null);
 
 export const AccountProvider: React.FC<{
   children: React.ReactNode;
+  onNavigateToAccount?: (initialTab?: AccountSettingsTab) => void;
   onNavigateToCollection?: () => void;
   onNavigateToTickets?: (ticketId?: string | null) => void;
   onNavigateToContact?: (options?: { openEmailForm?: boolean }) => void;
-}> = ({ children, onNavigateToCollection, onNavigateToTickets, onNavigateToContact }) => {
+}> = ({
+  children,
+  onNavigateToAccount,
+  onNavigateToCollection,
+  onNavigateToTickets,
+  onNavigateToContact,
+}) => {
   const [user, setUser] = useState<AccountUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
@@ -75,9 +80,28 @@ export const AccountProvider: React.FC<{
   const [personalNotifications, setPersonalNotifications] = useState<PersonalNotification[]>([]);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalInitialMode, setAuthModalInitialMode] = useState<AccountAuthInitialMode>('login');
-  const [settingsModalOpen, setSettingsModalOpen] = useState(false);
-  const [settingsModalInitialTab, setSettingsModalInitialTab] =
-    useState<AccountSettingsTab>('settings');
+  const lastSyncedUserIdRef = useRef<string | null>(null);
+
+  const syncSignedInAppIdentity = useCallback(async (activeUser: AccountUser | null) => {
+    if (!activeUser?.userId) return;
+    if (lastSyncedUserIdRef.current === activeUser.userId) return;
+    lastSyncedUserIdRef.current = activeUser.userId;
+    try {
+      const oldId = await mouseApi.syncAccountUserId(activeUser.userId);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('md-anon-id-updated', {
+            detail: { anonId: activeUser.userId },
+          })
+        );
+      }
+      if (oldId !== null && oldId !== undefined) {
+        await accountTicketApi.claimAppIdentity(oldId);
+      }
+    } catch {
+      // Keep auth state resilient if IPC or remote claim fails
+    }
+  }, []);
 
   const loadUserData = useCallback(async (activeUser: AccountUser | null) => {
     if (!activeUser) {
@@ -99,69 +123,66 @@ export const AccountProvider: React.FC<{
   const refreshAll = useCallback(async () => {
     const session = await accountTicketApi.getSession();
     setUser(session);
+    if (session) {
+      void syncSignedInAppIdentity(session);
+    } else {
+      lastSyncedUserIdRef.current = null;
+    }
     await loadUserData(session);
     setLoading(false);
-  }, [loadUserData]);
+  }, [loadUserData, syncSignedInAppIdentity]);
 
   useEffect(() => {
     void refreshAll();
   }, [refreshAll]);
 
   useEffect(() => {
-    if (!user) return;
-    const handleFocus = () => {
-      void loadUserData(user);
-    };
-    window.addEventListener('focus', handleFocus);
-    let unlisten: (() => void) | null = null;
-    if (isTauriRuntime()) {
-      void listenTauriEvent('personal-notifications-updated', () => {
-        void loadUserData(user);
-      }).then((fn) => {
-        unlisten = fn;
-      });
-    }
-    return () => {
-      window.removeEventListener('focus', handleFocus);
-      if (unlisten) unlisten();
-    };
-  }, [user, loadUserData]);
-
-  useEffect(() => {
-    if (!isTauriRuntime() || !user?.userId) return;
+    if (!isTauriRuntime()) return;
     let active = true;
-    void (async () => {
-      const oldId = await mouseApi.syncAccountUserId(user.userId);
+    let unlisten: (() => void) | null = null;
+
+    void listenTauriEvent<unknown>('personal-notifications-updated', () => {
       if (!active) return;
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('md-anon-id-updated', { detail: { anonId: user.userId } }));
-      }
-      await accountTicketApi.claimAppIdentity(oldId);
-    })();
+      void refreshAll();
+    })
+      .then((fn) => {
+        if (active) {
+          unlisten = fn;
+        } else {
+          fn();
+        }
+      })
+      .catch(() => {
+        // Ignore Tauri event subscription errors
+      });
+
     return () => {
       active = false;
+      unlisten?.();
     };
-  }, [user?.userId]);
+  }, [refreshAll]);
 
   const setAuthenticatedUser = useCallback(
     async (nextUser: AccountUser | null) => {
       setUser(nextUser);
+      if (nextUser) {
+        void syncSignedInAppIdentity(nextUser);
+      } else {
+        lastSyncedUserIdRef.current = null;
+      }
       await loadUserData(nextUser);
     },
-    [loadUserData]
+    [loadUserData, syncSignedInAppIdentity]
   );
 
-  const updatePreferences = useCallback(
-    async (patch: Partial<AccountPreferences>): Promise<AccountUser | null> => {
-      const res = await accountTicketApi.updatePreferences(patch);
-      if (res.user) {
-        setUser(res.user);
-        return res.user;
-      }
-      return null;
-    },
-    []
-  );
+  const updatePreferences = useCallback(async (patch: Partial<AccountPreferences>) => {
+    const res = await accountTicketApi.updatePreferences(patch);
+    if (res.user) {
+      setUser(res.user);
+      return res.user;
+    }
+    return null;
+  }, []);
 
   const signInWithProvider = useCallback(
     async (
@@ -171,25 +192,32 @@ export const AccountProvider: React.FC<{
       const res = await accountTicketApi.signInWithProvider(provider, options);
       if (res.status === 'authenticated') {
         setUser(res.user);
+        void syncSignedInAppIdentity(res.user);
         await loadUserData(res.user);
       }
       return res;
     },
-    [loadUserData]
+    [loadUserData, syncSignedInAppIdentity]
   );
 
   const logout = useCallback(async () => {
+    lastSyncedUserIdRef.current = null;
     await accountTicketApi.logout();
-    if (isTauriRuntime()) {
-      const nextAnon = await mouseApi.rotateLoggedOutAnonId();
-      if (nextAnon && typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('md-anon-id-updated', { detail: { anonId: nextAnon } }));
+    try {
+      const nextAnonId = await mouseApi.rotateLoggedOutAnonId();
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('md-anon-id-updated', {
+            detail: { anonId: nextAnonId },
+          })
+        );
       }
+    } catch {
+      // Ignore identity rotation errors on logout
     }
     setUser(null);
     setTickets([]);
     setPersonalNotifications([]);
-    setSettingsModalOpen(false);
   }, []);
 
   const createTicket = useCallback(async (payload: CreateTicketPayload) => {
@@ -262,14 +290,12 @@ export const AccountProvider: React.FC<{
     setAuthModalOpen(false);
   }, []);
 
-  const openSettingsModal = useCallback((initialTab: AccountSettingsTab = 'settings') => {
-    setSettingsModalInitialTab(initialTab);
-    setSettingsModalOpen(true);
-  }, []);
-
-  const closeSettingsModal = useCallback(() => {
-    setSettingsModalOpen(false);
-  }, []);
+  const openAccountSettings = useCallback(
+    (initialTab: AccountSettingsTab = 'settings') => {
+      onNavigateToAccount?.(initialTab);
+    },
+    [onNavigateToAccount]
+  );
 
   const openCollectionView = useCallback(() => {
     onNavigateToCollection?.();
@@ -299,12 +325,9 @@ export const AccountProvider: React.FC<{
       unreadPersonalCount,
       authModalOpen,
       authModalInitialMode,
-      settingsModalOpen,
-      settingsModalInitialTab,
       openAuthModal,
       closeAuthModal,
-      openSettingsModal,
-      closeSettingsModal,
+      openAccountSettings,
       openCollectionView,
       openTicketsView,
       openContactView,
@@ -330,12 +353,9 @@ export const AccountProvider: React.FC<{
       unreadPersonalCount,
       authModalOpen,
       authModalInitialMode,
-      settingsModalOpen,
-      settingsModalInitialTab,
       openAuthModal,
       closeAuthModal,
-      openSettingsModal,
-      closeSettingsModal,
+      openAccountSettings,
       openCollectionView,
       openTicketsView,
       openContactView,

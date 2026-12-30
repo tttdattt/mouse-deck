@@ -15,10 +15,7 @@ import {
 } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useAccount } from '../context/AccountContext';
-import {
-  computeEffectiveTicketStatus,
-  getReopenDaysRemaining,
-} from '../services/accountTicketApi';
+import { computeEffectiveTicketStatus } from '../services/accountTicketApi';
 import {
   SupportTicket,
   TicketAttachment,
@@ -32,6 +29,7 @@ import {
 } from './CreateTicketModal';
 
 const MAX_ATTACHMENTS = 3;
+const REOPEN_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export interface SupportTicketWorkspaceProps {
@@ -58,6 +56,23 @@ function formatDateTime(iso: string, isJa: boolean): string {
   }
 }
 
+function formatReopenDeadlineNotice(resolvedAtIso: string, isJa: boolean): string | null {
+  const resolvedMs = new Date(resolvedAtIso).getTime();
+  if (!Number.isFinite(resolvedMs)) return null;
+  const deadlineMs = resolvedMs + REOPEN_WINDOW_MS;
+  if (Date.now() > deadlineMs) return null;
+
+  const d = new Date(deadlineMs);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+
+  if (isJa) {
+    return `${d.getMonth() + 1}月${d.getDate()}日 ${hh}:${mm} まではチケットを再開することができます`;
+  }
+  const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'short' }).format(d);
+  return `You can reopen this ticket until ${monthLabel} ${d.getDate()}, ${hh}:${mm}`;
+}
+
 export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
   initialTicketId = null,
   diagnosticsPreviewText,
@@ -79,7 +94,7 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(
     () => initialTicketId ?? null
   );
-  const [mobileDetailOpen, setMobileDetailOpen] = useState<boolean>(() => Boolean(initialTicketId));
+  const [pendingOpenTicket, setPendingOpenTicket] = useState<SupportTicket | null>(null);
   const [uncontrolledCreateOpen, setUncontrolledCreateOpen] = useState(false);
 
   const isCreateControlled = typeof controlledCreateModalOpen === 'boolean';
@@ -117,23 +132,22 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
   // Sync deep-linked initialTicketId
   useEffect(() => {
     if (initialTicketId) {
+      setPendingOpenTicket(null);
       setSelectedTicketId(initialTicketId);
-      setMobileDetailOpen(true);
       setDiagPopoverOpen(false);
       void markTicketRead(initialTicketId);
     }
   }, [initialTicketId, markTicketRead]);
 
-  // Clear selection only if the currently selected ticket no longer exists
+  // Clear selection if the currently selected ticket no longer exists
   useEffect(() => {
     if (tickets.length === 0) {
       setSelectedTicketId(null);
-      setMobileDetailOpen(false);
+      setPendingOpenTicket(null);
       return;
     }
     if (selectedTicketId && !tickets.some((t) => t.id === selectedTicketId)) {
       setSelectedTicketId(null);
-      setMobileDetailOpen(false);
     }
   }, [tickets, selectedTicketId]);
 
@@ -166,22 +180,25 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
     };
   }, [replyPlusOpen, diagPopoverOpen]);
 
-  // Escape closes lightbox
+  // Escape closes lightbox or open-confirm modal
   useEffect(() => {
-    if (!lightboxSrc) return;
+    if (!lightboxSrc && !pendingOpenTicket) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLightboxSrc(null);
+      if (e.key === 'Escape') {
+        if (lightboxSrc) setLightboxSrc(null);
+        else if (pendingOpenTicket) setPendingOpenTicket(null);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [lightboxSrc]);
+  }, [lightboxSrc, pendingOpenTicket]);
 
   const activeTicket: SupportTicket | null = useMemo(() => {
     if (!selectedTicketId) return null;
     return tickets.find((t) => t.id === selectedTicketId) ?? null;
   }, [tickets, selectedTicketId]);
 
-  // Auto-scroll chat to bottom when switching tickets or receiving new messages
+  // Auto-scroll chat to bottom when opening a ticket or receiving new messages
   const activeMessageCount = activeTicket
     ? activeTicket.messages.length + activeTicket.events.length
     : 0;
@@ -204,35 +221,22 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
     return <span className="w-2 h-2 rounded-full bg-[#71717A] shrink-0" />;
   };
 
-  const renderStatusBadge = (ticket: SupportTicket) => {
-    const eff = computeEffectiveTicketStatus(ticket);
-    if (eff === 'open') {
-      return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F4F4F6] whitespace-nowrap">
-          <span className="w-2 h-2 rounded-full bg-[#FF5500] shrink-0" />
-          <span>{isJa ? '対応中' : 'Open'}</span>
-        </span>
-      );
-    }
-    if (eff === 'resolved_reopenable') {
-      const days = getReopenDaysRemaining(ticket);
-      return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#D4D4D8] whitespace-nowrap">
-          <span className="w-2 h-2 rounded-full bg-[#22C55E] shrink-0" />
-          <span>{isJa ? '解決済み' : 'Resolved'}</span>
-          <span className="text-[11px] font-semibold tabular-nums text-[#8E8E96]">
-            {isJa ? `あと ${days} 日再開可能` : `${days}d left`}
-          </span>
-        </span>
-      );
-    }
-    return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8E8E96] whitespace-nowrap">
-        <span className="w-2 h-2 rounded-full bg-[#71717A] shrink-0" />
-        <span>{isJa ? '解決済み（完了）' : 'Resolved'}</span>
-      </span>
-    );
-  };
+  const handleConfirmOpenTicket = useCallback(() => {
+    if (!pendingOpenTicket) return;
+    const targetId = pendingOpenTicket.id;
+    setPendingOpenTicket(null);
+    setSelectedTicketId(targetId);
+    setDiagPopoverOpen(false);
+    setReplyError(null);
+    void markTicketRead(targetId);
+  }, [pendingOpenTicket, markTicketRead]);
+
+  const handleBackToList = useCallback(() => {
+    setSelectedTicketId(null);
+    setDiagPopoverOpen(false);
+    setReplyPlusOpen(false);
+    setReplyError(null);
+  }, []);
 
   const handleCopyTicketId = useCallback(async (id: string) => {
     try {
@@ -357,7 +361,7 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
     <div data-testid="support-ticket-workspace" className="space-y-5">
       {tickets.length === 0 ? (
         hideHeaderBar ? (
-          <div className="py-12 text-xs text-[#71717A]">
+          <div className="py-12 text-xs text-[#8E8E96]">
             {isJa ? 'チケットはありません' : 'No tickets yet'}
           </div>
         ) : (
@@ -366,7 +370,7 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
               type="button"
               data-testid="ticket-open-create-modal-btn"
               onClick={() => setCreateModalOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] active:scale-[0.97] text-[#09090B] text-xs font-bold transition-[background-color,transform] duration-150 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
               <span>{isJa ? '新しいチケットを作成' : 'New Ticket'}</span>
@@ -375,7 +379,7 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
         )
       ) : (
         <>
-          {!hideHeaderBar && (
+          {!hideHeaderBar && !activeTicket && (
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-semibold text-[#F4F4F6]">
@@ -390,7 +394,7 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                 type="button"
                 data-testid="ticket-open-create-modal-btn"
                 onClick={() => setCreateModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FF5500] hover:bg-[#FF661A] active:scale-[0.97] text-[#09090B] text-xs font-bold transition-[background-color,transform] duration-150 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
                 <span>{isJa ? '新しいチケットを作成' : 'New Ticket'}</span>
@@ -398,56 +402,39 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
             </div>
           )}
 
-          {/* List-Only Initially; 2-Pane Ticket List + Chat Bubble View when a ticket is selected */}
-          <div
-            className={
-              activeTicket
-                ? 'border border-white/[0.09] bg-[#141417]/75 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:h-[620px] overflow-hidden'
-                : 'border border-white/[0.09] bg-[#141417]/75 overflow-hidden'
-            }
-          >
-            {/* LEFT PANE: Ticket List */}
-            <div
-              className={`${
-                activeTicket && mobileDetailOpen ? 'hidden lg:flex' : 'flex'
-              } flex-col ${
-                activeTicket ? 'lg:border-r border-white/[0.08]' : ''
-              } overflow-y-auto subtle-scrollbar divide-y divide-white/[0.08]`}
-            >
-              {tickets.map((ticket) => {
-                const isSelected = activeTicket?.id === ticket.id;
-                return (
+          <AnimatePresence mode="wait" initial={false}>
+            {!activeTicket ? (
+              /* LIST VIEW */
+              <motion.div
+                key="ticket-list-view"
+                data-testid="ticket-list-view"
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -12 }}
+                transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                className="border border-white/[0.09] bg-[#141417]/75 overflow-hidden divide-y divide-white/[0.08]"
+              >
+                {tickets.map((ticket) => (
                   <button
                     key={ticket.id}
                     type="button"
                     data-testid={`ticket-row-${ticket.id}`}
-                    onClick={() => {
-                      setSelectedTicketId(ticket.id);
-                      setMobileDetailOpen(true);
-                      setDiagPopoverOpen(false);
-                      setReplyError(null);
-                      void markTicketRead(ticket.id);
-                    }}
-                    className={`group/ticket relative w-full px-4 py-3.5 text-left transition-colors duration-150 cursor-pointer border-l-2 ${
-                      isSelected
-                        ? 'border-l-[#FF5500] bg-white/[0.045]'
-                        : 'border-l-transparent hover:bg-white/[0.03]'
-                    }`}
+                    onClick={() => setPendingOpenTicket(ticket)}
+                    className="group/ticket relative w-full px-5 py-4 text-left transition-colors duration-150 cursor-pointer hover:bg-white/[0.03]"
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-between gap-3">
                       <span className="relative inline-block pb-0.5 text-sm font-semibold tabular-nums text-[#F4F4F6]">
                         {ticket.id}
                         <span
                           aria-hidden="true"
-                          className={`pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 transition-transform duration-200 ease-out ${
-                            isSelected
-                              ? 'scale-x-100 bg-[#FF5500]'
-                              : 'scale-x-0 group-hover/ticket:scale-x-100'
-                          }`}
+                          className="pointer-events-none absolute left-0 right-0 bottom-0 h-px origin-left bg-[#F4F4F6]/80 scale-x-0 group-hover/ticket:scale-x-100 transition-transform duration-200 ease-out"
                         />
                       </span>
 
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <span className="text-xs tabular-nums text-[#8E8E96]">
+                          {formatDateTime(ticket.updatedAt, isJa)}
+                        </span>
                         {ticket.unreadByUser && (
                           <span className="w-2 h-2 rounded-full bg-[#FF5500]" aria-label="Unread" />
                         )}
@@ -455,111 +442,51 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                       </div>
                     </div>
 
-                    <div className="mt-1.5 text-xs text-[#A1A1AA] truncate">{ticket.subject}</div>
-
-                    <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-[#71717A]">
-                      <span className="truncate">{categoryLabels[ticket.category]}</span>
-                      <span className="tabular-nums shrink-0">
-                        {formatDateTime(ticket.updatedAt, isJa)}
-                      </span>
-                    </div>
+                    <div className="mt-1.5 text-sm text-[#D4D4D8] truncate">{ticket.subject}</div>
                   </button>
-                );
-              })}
-            </div>
-
-            {/* RIGHT PANE: Chat Thread (rendered only when a ticket is selected) */}
-            {activeTicket && (
-            <div
-              data-testid="ticket-detail-view"
-              className={`${
-                mobileDetailOpen ? 'flex' : 'hidden lg:flex'
-              } flex-col min-w-0 min-h-[480px] lg:min-h-0 h-full bg-[#111113]/60`}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                if (e.dataTransfer.files?.length && activeTicket) {
-                  const eff = computeEffectiveTicketStatus(activeTicket);
-                  if (eff !== 'resolved_final') {
-                    void handleAddReplyFiles(e.dataTransfer.files);
+                ))}
+              </motion.div>
+            ) : (
+              /* DEDICATED FULL-WIDTH CHAT VIEW */
+              <motion.div
+                key={`ticket-chat-view-${activeTicket.id}`}
+                data-testid="ticket-detail-view"
+                initial={{ opacity: 0, x: 14 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 14 }}
+                transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                className="border border-white/[0.09] bg-[#141417]/75 flex flex-col min-w-0 h-[640px] max-h-[76vh] overflow-hidden"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (e.dataTransfer.files?.length && activeTicket) {
+                    const eff = computeEffectiveTicketStatus(activeTicket);
+                    if (eff !== 'resolved_final') {
+                      void handleAddReplyFiles(e.dataTransfer.files);
+                    }
                   }
-                }
-              }}
-            >
-                  {/* Chat Header */}
-                  <div className="px-5 py-3.5 border-b border-white/[0.08] bg-[#141417]/80 shrink-0 space-y-1.5">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedTicketId(null);
-                            setMobileDetailOpen(false);
-                            setDiagPopoverOpen(false);
-                          }}
-                          aria-label={isJa ? '一覧へ戻る' : 'Back to list'}
-                          className="lg:hidden p-1 -ml-1 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"
-                        >
-                          <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
-                        </button>
-                        <span className="text-sm font-semibold tabular-nums text-[#F4F4F6]">
-                          {activeTicket.id}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label={isJa ? 'チケット番号をコピー' : 'Copy ticket ID'}
-                          onClick={() => void handleCopyTicketId(activeTicket.id)}
-                          className="p-0.5 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
-                        >
-                          {copiedId === activeTicket.id ? (
-                            <Check className="w-3.5 h-3.5 text-[#22C55E]" strokeWidth={2.2} />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
-                          )}
-                        </button>
-                        <span className="text-[#52525B]">·</span>
-                        <span className="text-xs text-[#A1A1AA] truncate">
-                          {categoryLabels[activeTicket.category]}
-                        </span>
-                      </div>
+                }}
+              >
+                {/* Chat Header: Top-left Back to Tickets, no X close button, no status badge */}
+                <div className="px-5 py-3.5 border-b border-white/[0.08] bg-[#141417] shrink-0 space-y-2">
+                  <div className="flex items-center justify-between gap-4">
+                    <button
+                      type="button"
+                      data-testid="ticket-back-to-list-btn"
+                      onClick={handleBackToList}
+                      className="inline-flex items-center gap-1.5 py-0.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer whitespace-nowrap"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
+                      <span>{isJa ? 'チケット一覧に戻る' : 'Back to Tickets'}</span>
+                    </button>
 
-                      <div className="flex items-center gap-3.5 shrink-0">
-                        <button
-                          type="button"
-                          data-testid="ticket-save-transcript-btn"
-                          onClick={() => handleSaveTranscript(activeTicket)}
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer whitespace-nowrap"
-                        >
-                          <Download className="w-3 h-3 shrink-0" strokeWidth={1.85} />
-                          <span>{isJa ? '履歴を保存' : 'Save Log'}</span>
-                        </button>
-                        {renderStatusBadge(activeTicket)}
-                        <button
-                          type="button"
-                          data-testid="ticket-close-detail-btn"
-                          aria-label={isJa ? '閉じる' : 'Close'}
-                          onClick={() => {
-                            setSelectedTicketId(null);
-                            setMobileDetailOpen(false);
-                            setDiagPopoverOpen(false);
-                          }}
-                          className="p-1 -mr-1 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
-                        >
-                          <X className="w-4 h-4" strokeWidth={1.75} />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-3">
-                      <h3 className="text-sm font-semibold text-[#E4E4E7] truncate">
-                        {activeTicket.subject}
-                      </h3>
+                    <div className="flex items-center gap-4 shrink-0">
                       {activeTicket.diagnosticsText && (
                         <div ref={diagPopoverRef} className="relative shrink-0">
                           <button
                             type="button"
                             onClick={() => setDiagPopoverOpen((prev) => !prev)}
-                            className="text-[11px] text-[#8E8E96] hover:text-[#D4D4D8] transition-colors cursor-pointer select-none"
+                            className="text-xs text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer select-none"
                           >
                             {isJa ? '診断情報' : 'Diagnostics'}
                           </button>
@@ -572,7 +499,7 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                                 transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
                                 className="absolute right-0 top-6 z-20 w-[320px] sm:w-[400px] max-w-[85vw] p-3 bg-[#0C0C0E] border border-white/[0.12] shadow-2xl"
                               >
-                                <pre className="text-[11px] font-mono text-[#A1A1AA] overflow-x-auto whitespace-pre-wrap max-h-48">
+                                <pre className="text-xs font-mono text-[#A1A1AA] overflow-x-auto whitespace-pre-wrap max-h-48">
                                   {activeTicket.diagnosticsText}
                                 </pre>
                               </motion.div>
@@ -580,21 +507,58 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                           </AnimatePresence>
                         </div>
                       )}
+
+                      <button
+                        type="button"
+                        data-testid="ticket-save-transcript-btn"
+                        onClick={() => handleSaveTranscript(activeTicket)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <Download className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
+                        <span>{isJa ? '履歴を保存' : 'Save Log'}</span>
+                      </button>
                     </div>
                   </div>
 
-                  {/* Chat Message Area */}
-                  <div
-                    ref={chatScrollRef}
-                    className="flex-1 overflow-y-auto subtle-scrollbar px-5 py-5 space-y-4"
-                  >
-                    {timelineItems.map((item) => {
-                      if (item.kind === 'event') {
-                        return (
-                          <div
-                            key={item.data.id}
-                            className="flex items-center gap-3 text-[11px] text-[#71717A] py-1"
-                          >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-sm font-semibold tabular-nums text-[#F4F4F6] shrink-0">
+                      {activeTicket.id}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={isJa ? 'チケット番号をコピー' : 'Copy ticket ID'}
+                      onClick={() => void handleCopyTicketId(activeTicket.id)}
+                      className="p-0.5 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer shrink-0"
+                    >
+                      {copiedId === activeTicket.id ? (
+                        <Check className="w-3.5 h-3.5 text-[#22C55E]" strokeWidth={2.2} />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
+                      )}
+                    </button>
+                    <span className="text-[#52525B] shrink-0">·</span>
+                    <h3 className="text-sm font-semibold text-[#E4E4E7] truncate">
+                      {activeTicket.subject}
+                    </h3>
+                  </div>
+                </div>
+
+                {/* Chat Message Area */}
+                <div
+                  ref={chatScrollRef}
+                  className="flex-1 overflow-y-auto subtle-scrollbar px-5 py-5 space-y-4 bg-[#111113]/60"
+                >
+                  {timelineItems.map((item) => {
+                    if (item.kind === 'event') {
+                      const isResolvedEvent =
+                        item.data.kind === 'user_resolved' || item.data.kind === 'auto_resolved';
+                      const reopenNotice = isResolvedEvent
+                        ? formatReopenDeadlineNotice(item.data.createdAt, isJa)
+                        : null;
+
+                      return (
+                        <div key={item.data.id} className="py-1.5 space-y-1.5">
+                          <div className="flex items-center gap-3 text-xs text-[#8E8E96]">
                             <span className="h-px flex-1 bg-white/[0.06]" />
                             <span className="whitespace-nowrap">
                               {isJa ? item.data.labelJa : item.data.labelEn} ·{' '}
@@ -604,78 +568,54 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                             </span>
                             <span className="h-px flex-1 bg-white/[0.06]" />
                           </div>
-                        );
-                      }
-
-                      const msg = item.data;
-                      const isSupport = msg.sender === 'support';
-
-                      if (isSupport) {
-                        return (
-                          <div key={msg.id} className="flex items-start gap-2.5 max-w-[82%]">
-                            <div
-                              aria-hidden="true"
-                              className="w-7 h-7 rounded-full bg-[#FF5500]/15 border border-[#FF5500]/35 flex items-center justify-center text-[#FF5500] shrink-0 mt-0.5"
+                          {reopenNotice && (
+                            <p
+                              data-testid="ticket-reopen-deadline-notice"
+                              className="text-center text-xs text-[#A1A1AA] tabular-nums"
                             >
-                              <Headset className="w-3.5 h-3.5" strokeWidth={1.9} />
-                            </div>
-                            <div className="min-w-0 space-y-1">
-                              <div className="flex items-center gap-1.5 text-[11px] flex-wrap">
-                                <span className="font-semibold text-[#FF5500]">
-                                  MOUSE DECK Support
-                                </span>
-                                <span
-                                  data-testid="ticket-official-badge"
-                                  className="inline-flex items-center gap-0.5 text-[10px] font-bold tracking-[0.06em] uppercase text-[#FF5500]"
-                                >
-                                  <BadgeCheck className="w-3 h-3 shrink-0" strokeWidth={2.2} />
-                                  <span>OFFICIAL</span>
-                                </span>
-                                <span className="tabular-nums text-[#71717A]">
-                                  {formatDateTime(msg.createdAt, isJa)}
-                                </span>
-                              </div>
-                              <div className="bg-[#1B1B20] border border-white/[0.08] px-3.5 py-2.5 rounded-2xl rounded-tl-sm space-y-2">
-                                {msg.body && (
-                                  <p className="text-[13px] leading-relaxed text-[#E4E4E7] whitespace-pre-wrap break-words">
-                                    {msg.body}
-                                  </p>
-                                )}
-                                {msg.attachments.length > 0 && (
-                                  <div className="flex flex-wrap gap-2">
-                                    {msg.attachments.map((att) => (
-                                      <button
-                                        key={att.id}
-                                        type="button"
-                                        onClick={() => setLightboxSrc(att.dataUrl)}
-                                        className="w-24 h-24 bg-black/40 overflow-hidden cursor-pointer hover:opacity-90 transition-opacity"
-                                      >
-                                        <img
-                                          src={att.dataUrl}
-                                          alt={att.name}
-                                          className="w-full h-full object-cover"
-                                        />
-                                      </button>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      }
+                              {reopenNotice}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    }
 
+                    const msg = item.data;
+                    const isSupport = msg.sender === 'support';
+
+                    if (isSupport) {
                       return (
-                        <div key={msg.id} className="flex flex-col items-end">
-                          <div className="max-w-[80%] space-y-1">
-                            <div className="bg-[#FF5500]/14 border border-[#FF5500]/30 px-3.5 py-2.5 rounded-2xl rounded-tr-sm space-y-2">
+                        <div key={msg.id} className="flex items-start gap-2.5 max-w-[82%]">
+                          <div
+                            aria-hidden="true"
+                            className="w-7 h-7 rounded-full bg-[#FF5500]/15 border border-[#FF5500]/35 flex items-center justify-center text-[#FF5500] shrink-0 mt-0.5"
+                          >
+                            <Headset className="w-3.5 h-3.5" strokeWidth={1.9} />
+                          </div>
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-1.5 text-xs flex-wrap">
+                              <span className="font-semibold text-[#FF5500]">
+                                MOUSE DECK Support
+                              </span>
+                              <span
+                                data-testid="ticket-official-badge"
+                                className="inline-flex items-center gap-0.5 text-[11px] font-bold tracking-[0.06em] uppercase text-[#FF5500]"
+                              >
+                                <BadgeCheck className="w-3 h-3 shrink-0" strokeWidth={2.2} />
+                                <span>OFFICIAL</span>
+                              </span>
+                              <span className="tabular-nums text-[#8E8E96]">
+                                {formatDateTime(msg.createdAt, isJa)}
+                              </span>
+                            </div>
+                            <div className="bg-[#1B1B20] border border-white/[0.08] px-3.5 py-2.5 rounded-2xl rounded-tl-sm space-y-2">
                               {msg.body && (
-                                <p className="text-[13px] leading-relaxed text-[#F4F4F6] whitespace-pre-wrap break-words">
+                                <p className="text-[13px] leading-relaxed text-[#E4E4E7] whitespace-pre-wrap break-words">
                                   {msg.body}
                                 </p>
                               )}
                               {msg.attachments.length > 0 && (
-                                <div className="flex flex-wrap gap-2 justify-end">
+                                <div className="flex flex-wrap gap-2">
                                   {msg.attachments.map((att) => (
                                     <button
                                       key={att.id}
@@ -693,197 +633,305 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                                 </div>
                               )}
                             </div>
-                            <div className="flex items-center justify-end gap-2 text-[11px] tabular-nums text-[#71717A]">
-                              {msg.readByAdminAt && (
-                                <span
-                                  data-testid={`ticket-msg-read-${msg.id}`}
-                                  className="text-[10px] font-medium text-[#8E8E96]"
-                                >
-                                  {isJa ? '既読' : 'Read'}
-                                </span>
-                              )}
-                              <span>{formatDateTime(msg.createdAt, isJa)}</span>
-                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Bottom Chat Input Bar */}
-                  {(() => {
-                    const eff = computeEffectiveTicketStatus(activeTicket);
-                    if (eff === 'resolved_final') {
-                      return (
-                        <div className="px-5 py-3.5 border-t border-white/[0.08] bg-[#141417]/60 text-xs text-[#8E8E96] shrink-0">
-                          {isJa ? '解決済み（完了）' : 'Resolved (Closed)'}
                         </div>
                       );
                     }
 
                     return (
-                      <form
-                        onSubmit={handleSendReply}
-                        className="px-4 py-3 border-t border-white/[0.08] bg-[#141417]/80 space-y-2.5 shrink-0"
-                      >
-                        {replyError && (
-                          <p className="text-xs text-[#EF4444]" data-testid="ticket-reply-error">
-                            {replyError}
-                          </p>
-                        )}
-
-                        {replyAttachments.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-2">
-                            {replyAttachments.map((att) => (
-                              <div
-                                key={att.id}
-                                className="relative w-12 h-12 bg-black/40 overflow-hidden"
-                              >
-                                <img
-                                  src={att.dataUrl}
-                                  alt={att.name}
-                                  onClick={() => setLightboxSrc(att.dataUrl)}
-                                  className="w-full h-full object-cover cursor-pointer"
-                                />
-                                <button
-                                  type="button"
-                                  aria-label={isJa ? '削除' : 'Remove'}
-                                  onClick={() =>
-                                    setReplyAttachments((prev) =>
-                                      prev.filter((a) => a.id !== att.id)
-                                    )
-                                  }
-                                  className="absolute top-0 right-0 w-4 h-4 bg-black/80 text-white flex items-center justify-center cursor-pointer"
-                                >
-                                  <X className="w-2.5 h-2.5" strokeWidth={2} />
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        <div className="flex items-end gap-2.5">
-                          {/* Left + Button with Upload Image Popover */}
-                          <div ref={replyPlusRef} className="relative shrink-0">
-                            <input
-                              ref={replyFileInputRef}
-                              type="file"
-                              accept="image/*"
-                              multiple
-                              className="hidden"
-                              onChange={(e) => {
-                                if (e.target.files?.length) {
-                                  void handleAddReplyFiles(e.target.files);
-                                }
-                                e.target.value = '';
-                              }}
-                            />
-                            <button
-                              type="button"
-                              data-testid="ticket-reply-plus-btn"
-                              disabled={replyAttachments.length >= MAX_ATTACHMENTS}
-                              aria-label={isJa ? '添付' : 'Attach'}
-                              onClick={() => setReplyPlusOpen((prev) => !prev)}
-                              className="w-9 h-9 flex items-center justify-center text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-white/[0.06] disabled:opacity-35 transition-colors cursor-pointer disabled:cursor-not-allowed"
-                            >
-                              <Plus className="w-4 h-4" strokeWidth={2} />
-                            </button>
-
-                            <AnimatePresence>
-                              {replyPlusOpen && (
-                                <motion.div
-                                  initial={{ opacity: 0, scale: 0.97, y: 4 }}
-                                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                                  exit={{ opacity: 0, scale: 0.97, y: 4 }}
-                                  transition={{ duration: 0.15, ease: EASE_OUT_EXPO }}
-                                  className="absolute left-0 bottom-full mb-2 z-30 min-w-[168px] bg-[#18181C] border border-white/[0.12] py-1 shadow-xl origin-bottom-left"
-                                >
-                                  <motion.button
+                      <div key={msg.id} className="flex flex-col items-end">
+                        <div className="max-w-[80%] space-y-1">
+                          <div className="bg-[#FF5500]/14 border border-[#FF5500]/30 px-3.5 py-2.5 rounded-2xl rounded-tr-sm space-y-2">
+                            {msg.body && (
+                              <p className="text-[13px] leading-relaxed text-[#F4F4F6] whitespace-pre-wrap break-words">
+                                {msg.body}
+                              </p>
+                            )}
+                            {msg.attachments.length > 0 && (
+                              <div className="flex flex-wrap gap-2 justify-end">
+                                {msg.attachments.map((att) => (
+                                  <button
+                                    key={att.id}
                                     type="button"
-                                    data-testid="ticket-reply-upload-image-btn"
-                                    initial={{ opacity: 0, y: -4 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.14, delay: 0.025, ease: EASE_OUT_EXPO }}
-                                    onClick={() => {
-                                      setReplyPlusOpen(false);
-                                      replyFileInputRef.current?.click();
-                                    }}
-                                    className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                                    onClick={() => setLightboxSrc(att.dataUrl)}
+                                    className="w-24 h-24 bg-black/40 overflow-hidden cursor-pointer hover:opacity-90 transition-opacity"
                                   >
-                                    <ImagePlus className="w-3.5 h-3.5 text-[#FF5500]" strokeWidth={1.85} />
-                                    <span>{isJa ? '画像をアップロード' : 'Upload Image'}</span>
-                                  </motion.button>
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
+                                    <img
+                                      src={att.dataUrl}
+                                      alt={att.name}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  </button>
+                                ))}
+                              </div>
+                            )}
                           </div>
-
-                          {/* Center Textarea (Enter = newline, Ctrl/Cmd+Enter = send) */}
-                          <textarea
-                            rows={2}
-                            data-testid="ticket-reply-textarea"
-                            value={replyBody}
-                            onChange={(e) => {
-                              setReplyBody(e.target.value);
-                              if (replyError) setReplyError(null);
-                            }}
-                            onPaste={(e) => void handlePasteReplyImages(e)}
-                            onKeyDown={(e) => {
-                              if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                                e.preventDefault();
-                                void submitReply();
-                              }
-                            }}
-                            className="flex-1 min-w-0 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] px-3 py-2 text-sm text-[#F4F4F6] focus:outline-none transition-colors resize-none leading-relaxed"
-                          />
-
-                          {/* Right Send Button */}
-                          <button
-                            type="submit"
-                            data-testid="ticket-reply-submit"
-                            disabled={
-                              replyBusy || (!replyBody.trim() && replyAttachments.length === 0)
-                            }
-                            aria-label={isJa ? '送信' : 'Send'}
-                            className="h-9 px-3.5 bg-[#FF5500] hover:bg-[#FF661A] disabled:opacity-40 text-[#09090B] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed shrink-0"
-                          >
-                            <Send className="w-3.5 h-3.5" strokeWidth={2} />
-                            <span>{isJa ? '送信' : 'Send'}</span>
-                          </button>
+                          <div className="flex items-center justify-end gap-2 text-xs tabular-nums text-[#8E8E96]">
+                            {msg.readByAdminAt && (
+                              <span
+                                data-testid={`ticket-msg-read-${msg.id}`}
+                                className="text-xs font-medium text-[#A1A1AA]"
+                              >
+                                {isJa ? '既読' : 'Read'}
+                              </span>
+                            )}
+                            <span>{formatDateTime(msg.createdAt, isJa)}</span>
+                          </div>
                         </div>
-
-                        {/* Quiet Status Action Row */}
-                        <div className="flex items-center justify-end gap-4 pt-0.5">
-                          {eff === 'open' && (
-                            <button
-                              type="button"
-                              data-testid="ticket-mark-resolved-btn"
-                              onClick={() => void markTicketResolved(activeTicket.id)}
-                              className="text-xs font-medium text-[#8E8E96] hover:text-[#22C55E] transition-colors cursor-pointer"
-                            >
-                              {isJa ? '解決しました' : 'Mark as Resolved'}
-                            </button>
-                          )}
-                          {eff === 'resolved_reopenable' && (
-                            <button
-                              type="button"
-                              data-testid="ticket-reopen-btn"
-                              onClick={() => void reopenTicket(activeTicket.id)}
-                              className="inline-flex items-center gap-1 text-xs font-medium text-[#FF5500] hover:text-[#FF7733] transition-colors cursor-pointer"
-                            >
-                              <RotateCcw className="w-3 h-3" strokeWidth={1.8} />
-                              <span>{isJa ? 'チケットを再開する' : 'Reopen Ticket'}</span>
-                            </button>
-                          )}
-                        </div>
-                      </form>
+                      </div>
                     );
-                  })()}
-            </div>
+                  })}
+                </div>
+
+                {/* Bottom Chat Input Bar */}
+                {(() => {
+                  const eff = computeEffectiveTicketStatus(activeTicket);
+                  if (eff === 'resolved_final') {
+                    return (
+                      <div className="px-5 py-3.5 border-t border-white/[0.08] bg-[#141417] text-xs text-[#A1A1AA] shrink-0">
+                        {isJa ? '解決済み（完了）' : 'Resolved (Closed)'}
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <form
+                      onSubmit={handleSendReply}
+                      className="px-4 py-3 border-t border-white/[0.08] bg-[#141417] space-y-2.5 shrink-0"
+                    >
+                      {replyError && (
+                        <p className="text-xs text-[#EF4444]" data-testid="ticket-reply-error">
+                          {replyError}
+                        </p>
+                      )}
+
+                      {replyAttachments.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          {replyAttachments.map((att) => (
+                            <div
+                              key={att.id}
+                              className="relative w-12 h-12 bg-black/40 overflow-hidden"
+                            >
+                              <img
+                                src={att.dataUrl}
+                                alt={att.name}
+                                onClick={() => setLightboxSrc(att.dataUrl)}
+                                className="w-full h-full object-cover cursor-pointer"
+                              />
+                              <button
+                                type="button"
+                                aria-label={isJa ? '削除' : 'Remove'}
+                                onClick={() =>
+                                  setReplyAttachments((prev) =>
+                                    prev.filter((a) => a.id !== att.id)
+                                  )
+                                }
+                                className="absolute top-0 right-0 w-4 h-4 bg-black/80 text-white flex items-center justify-center cursor-pointer"
+                              >
+                                <X className="w-2.5 h-2.5" strokeWidth={2} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="flex items-end gap-2.5">
+                        {/* Left + Button with Upload Image Popover */}
+                        <div ref={replyPlusRef} className="relative shrink-0">
+                          <input
+                            ref={replyFileInputRef}
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            className="hidden"
+                            onChange={(e) => {
+                              if (e.target.files?.length) {
+                                void handleAddReplyFiles(e.target.files);
+                              }
+                              e.target.value = '';
+                            }}
+                          />
+                          <button
+                            type="button"
+                            data-testid="ticket-reply-plus-btn"
+                            disabled={replyAttachments.length >= MAX_ATTACHMENTS}
+                            aria-label={isJa ? '添付' : 'Attach'}
+                            onClick={() => setReplyPlusOpen((prev) => !prev)}
+                            className="w-9 h-9 flex items-center justify-center text-[#A1A1AA] hover:text-[#F4F4F6] hover:bg-white/[0.06] disabled:opacity-35 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                          >
+                            <Plus className="w-4 h-4" strokeWidth={2} />
+                          </button>
+
+                          <AnimatePresence>
+                            {replyPlusOpen && (
+                              <motion.div
+                                initial={{ opacity: 0, scale: 0.97, y: 4 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                exit={{ opacity: 0, scale: 0.97, y: 4 }}
+                                transition={{ duration: 0.15, ease: EASE_OUT_EXPO }}
+                                className="absolute left-0 bottom-full mb-2 z-30 min-w-[168px] bg-[#18181C] border border-white/[0.12] py-1 shadow-xl origin-bottom-left"
+                              >
+                                <motion.button
+                                  type="button"
+                                  data-testid="ticket-reply-upload-image-btn"
+                                  initial={{ opacity: 0, y: -4 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  transition={{ duration: 0.14, delay: 0.025, ease: EASE_OUT_EXPO }}
+                                  onClick={() => {
+                                    setReplyPlusOpen(false);
+                                    replyFileInputRef.current?.click();
+                                  }}
+                                  className="w-full px-3.5 py-2 text-left text-xs text-[#E4E4E7] hover:bg-white/[0.06] inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                                >
+                                  <ImagePlus className="w-3.5 h-3.5 text-[#FF5500]" strokeWidth={1.85} />
+                                  <span>{isJa ? '画像をアップロード' : 'Upload Image'}</span>
+                                </motion.button>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+
+                        {/* Center Textarea (Enter = newline, Ctrl/Cmd+Enter = send) */}
+                        <textarea
+                          rows={2}
+                          data-testid="ticket-reply-textarea"
+                          value={replyBody}
+                          onChange={(e) => {
+                            setReplyBody(e.target.value);
+                            if (replyError) setReplyError(null);
+                          }}
+                          onPaste={(e) => void handlePasteReplyImages(e)}
+                          onKeyDown={(e) => {
+                            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                              e.preventDefault();
+                              void submitReply();
+                            }
+                          }}
+                          className="flex-1 min-w-0 bg-[#111113] border border-white/[0.1] focus:border-[#FF5500] px-3 py-2 text-sm text-[#F4F4F6] focus:outline-none transition-colors resize-none leading-relaxed"
+                        />
+
+                        {/* Right Send Button */}
+                        <button
+                          type="submit"
+                          data-testid="ticket-reply-submit"
+                          disabled={
+                            replyBusy || (!replyBody.trim() && replyAttachments.length === 0)
+                          }
+                          aria-label={isJa ? '送信' : 'Send'}
+                          className="h-9 px-3.5 bg-[#FF5500] hover:bg-[#FF661A] active:scale-[0.97] disabled:opacity-40 text-[#09090B] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-[background-color,transform] duration-150 cursor-pointer disabled:cursor-not-allowed shrink-0"
+                        >
+                          <Send className="w-3.5 h-3.5" strokeWidth={2} />
+                          <span>{isJa ? '送信' : 'Send'}</span>
+                        </button>
+                      </div>
+
+                      {/* Quiet Status Action Row */}
+                      <div className="flex items-center justify-end gap-4 pt-0.5">
+                        {eff === 'open' && (
+                          <button
+                            type="button"
+                            data-testid="ticket-mark-resolved-btn"
+                            onClick={() => void markTicketResolved(activeTicket.id)}
+                            className="text-xs font-medium text-[#A1A1AA] hover:text-[#22C55E] transition-colors cursor-pointer"
+                          >
+                            {isJa ? '解決しました' : 'Mark as Resolved'}
+                          </button>
+                        )}
+                        {eff === 'resolved_reopenable' && (
+                          <button
+                            type="button"
+                            data-testid="ticket-reopen-btn"
+                            onClick={() => void reopenTicket(activeTicket.id)}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
+                          >
+                            <RotateCcw className="w-3 h-3" strokeWidth={1.85} />
+                            <span>{isJa ? 'チケットを再開する' : 'Reopen Ticket'}</span>
+                          </button>
+                        )}
+                      </div>
+                    </form>
+                  );
+                })()}
+              </motion.div>
             )}
-          </div>
+          </AnimatePresence>
         </>
       )}
+
+      {/* Confirm Open Ticket Modal */}
+      <AnimatePresence>
+        {pendingOpenTicket && (
+          <motion.div
+            key="ticket-open-confirm-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ticket-open-confirm-title"
+            data-testid="ticket-open-confirm-modal"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+            onClick={() => setPendingOpenTicket(null)}
+            className="fixed inset-0 z-[75] flex items-center justify-center bg-black/75 px-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 6 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 6 }}
+              transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[420px] bg-[#18181B] shadow-[0_24px_64px_rgba(0,0,0,0.8)] overflow-hidden"
+            >
+              <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4">
+                <h3
+                  id="ticket-open-confirm-title"
+                  className="text-sm font-bold text-[#F4F4F6]"
+                >
+                  {isJa ? 'チケットを開く' : 'Open Ticket'}
+                </h3>
+                <button
+                  type="button"
+                  aria-label={isJa ? '閉じる' : 'Close'}
+                  onClick={() => setPendingOpenTicket(null)}
+                  className="p-1 text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.75} />
+                </button>
+              </div>
+
+              <div className="p-5 space-y-5">
+                <div className="space-y-1.5">
+                  <div className="text-xs font-semibold tabular-nums text-[#A1A1AA]">
+                    {pendingOpenTicket.id}
+                  </div>
+                  <div className="text-sm font-medium text-[#F4F4F6] leading-relaxed break-words">
+                    {pendingOpenTicket.subject}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-5 pt-1">
+                  <button
+                    type="button"
+                    data-testid="ticket-open-confirm-cancel"
+                    onClick={() => setPendingOpenTicket(null)}
+                    className="text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                  >
+                    {isJa ? 'キャンセル' : 'Cancel'}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="ticket-open-confirm-submit"
+                    onClick={handleConfirmOpenTicket}
+                    className="px-5 py-2 bg-[#FF5500] hover:bg-[#FF661A] active:scale-[0.97] text-[#09090B] text-xs font-bold transition-[background-color,transform] duration-150 cursor-pointer"
+                  >
+                    {isJa ? '開く' : 'Open'}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Shared Create Ticket Modal */}
       <CreateTicketModal
@@ -891,8 +939,8 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
         onClose={() => setCreateModalOpen(false)}
         diagnosticsPreviewText={diagnosticsPreviewText}
         onCreated={(created) => {
+          setPendingOpenTicket(null);
           setSelectedTicketId(created.id);
-          setMobileDetailOpen(true);
         }}
       />
 

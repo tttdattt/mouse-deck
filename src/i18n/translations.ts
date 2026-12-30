@@ -535,7 +535,6 @@ export interface Translations {
     taskbarDisplayTitle: string;
     taskbarDisabledHint: string;
     taskbarActiveSummary: (count: number) => string;
-    trayBatteryIconTitle: string;
     taskbarItems: {
       taskbarShowBattery: string;
       taskbarShowDpi: string;
@@ -600,7 +599,6 @@ export interface Translations {
     };
     help: {
       trayResident: string;
-      trayBatteryIcon: string;
       taskbarSettings: string;
       chargeTarget: string;
       telemetryOptIn: string;
@@ -2121,7 +2119,6 @@ export const translations: Record<Language, Translations> = {
       taskbarDisplayTitle: 'タスクバー表示',
       taskbarDisabledHint: 'オンにすると表示項目を設定できます',
       taskbarActiveSummary: (count) => `${count} 項目オン`,
-      trayBatteryIconTitle: 'トレイ残量アイコン',
       taskbarItems: {
         taskbarShowBattery: 'バッテリー残量',
         taskbarShowDpi: 'DPI',
@@ -2188,10 +2185,8 @@ export const translations: Record<Language, Translations> = {
       help: {
         trayResident:
           'ウィンドウを閉じても終了せずタスクトレイに常駐し、裏でバッテリー残量と学習を継続します。',
-        trayBatteryIcon:
-          '通知領域のアプリアイコンをバッテリー残量表示に切り替えます。',
         taskbarSettings:
-          'トレイ残量アイコンおよびタスクバーに表示するステータス項目（バッテリー残量・DPI・ポーリングレート）を一括管理します。「クリック操作を無効化（裏へ貫通）」をオンにするとウィジェットが完全固定され、クリックやホバーが裏のタスクバーへそのまま反応します。',
+          'タスクバーに表示するステータス項目（バッテリー残量・DPI・ポーリングレート）を一括管理します。「クリック操作を無効化（裏へ貫通）」をオンにするとウィジェットが完全固定され、クリックやホバーが裏のタスクバーへそのまま反応します。',
         chargeTarget:
           '有線充電中、満充電とは別に指定した目標残量（50〜99%）までの予測残り時間と到達通知を有効にします。',
         telemetryOptIn:
@@ -2402,7 +2397,7 @@ export const translations: Record<Language, Translations> = {
         controlsTrayHeading: 'トレイ常駐 ＆ タスクバー表示（クリック透過対応）',
         controlsTrayTag: '設定 → 一般 / 表示',
         controlsTrayBody:
-          '「設定 → 一般」のトレイ常駐でウィンドウを閉じても裏でバッテリー学習を継続でき、「設定 → 表示」のタスクバー表示（マスター ON/OFF ＋ 詳細アコーディオン）からトレイ残量アイコン・バッテリー残量・DPI・ポーリングレートの表示をまとめて管理できます。さらに「クリック操作を無効化（裏へ貫通）」をオンにするとウィジェットが完全固定され、クリックやホバーが裏のタスクバーへそのまま反応します。',
+          '「設定 → 一般」のトレイ常駐でウィンドウを閉じても裏でバッテリー学習を継続でき、「設定 → 表示」のタスクバー表示（マスター ON/OFF ＋ 詳細アコーディオン）からバッテリー残量・DPI・ポーリングレートの表示をまとめて管理できます。さらに「クリック操作を無効化（裏へ貫通）」をオンにするとウィジェットが完全固定され、クリックやホバーが裏のタスクバーへそのまま反応します。',
         controlsOverlayHeading: 'デスクトップオーバーレイ HUD',
         controlsOverlayTag: '設定 → 表示',
         controlsOverlayBody:
@@ -3088,7 +3083,7 @@ export const translations: Record<Language, Translations> = {
       ],
       section2LocalTitle: 'アカウント削除（7日間の猶予期間）と端末内データ',
       section2LocalParagraphs: [
-        'MOUSE DECK アカウントは「アカウント設定」からいつでも削除を予約できます。削除操作から7日間は復旧猶予期間となり、期間内に再ログインすることで復元できます。7日間が経過すると、メールアドレス・パスワード情報・外部連携トークン・同期済みコレクションや設定・ログインセッション等の個人情報は完全に削除されます（統計データおよび過去のサポート対応履歴は、個人を特定できない匿名化した状態で保持されます）。',
+        'MOUSE DECK アカウントは、Web の専用ページ「アカウント設定」またはアプリ内の「設定 ＞ アカウント設定」からいつでも削除を予約できます。削除操作から7日間は復旧猶予期間となり、期間内に再ログインすることで復元できます。7日間が経過すると、メールアドレス・パスワード情報・外部連携トークン・同期済みコレクションや設定・ログインセッション等の個人情報は完全に削除されます（統計データおよび過去のサポート対応履歴は、個人を特定できない匿名化した状態で保持されます）。',
         'マウスの本体プロファイル、ボタン割り当て・マクロ、バッテリー学習ログ、および「アプリ設定の自動保存」がオフのあいだのアプリ設定・書き出しマイプリセットは、利用者の PC 内にのみ保存されます。',
       ],
       section2LocalDeleteTitle: 'ローカルデータの削除方法',
@@ -3889,7 +3884,6 @@ export const translations: Record<Language, Translations> = {
       taskbarDisplayTitle: 'Taskbar Display',
       taskbarDisabledHint: 'Turn on to configure visible items',
       taskbarActiveSummary: (count) => `${count} enabled`,
-      trayBatteryIconTitle: 'Tray Battery Icon',
       taskbarItems: {
         taskbarShowBattery: 'Battery Level',
         taskbarShowDpi: 'DPI',
@@ -3956,10 +3950,8 @@ export const translations: Record<Language, Translations> = {
       help: {
         trayResident:
           'Keeps battery learning active in the system tray instead of exiting when you close the window.',
-        trayBatteryIcon:
-          'Replaces the system tray icon with a live battery percentage indicator.',
         taskbarSettings:
-          'Manage the tray battery icon and live taskbar telemetry items (Battery Level, DPI, Polling Rate) together. Turn on Click-Through to lock the widget in place so clicks and hover pass directly through to the taskbar behind it.',
+          'Manage live taskbar telemetry items (Battery Level, DPI, Polling Rate) together. Turn on Click-Through to lock the widget in place so clicks and hover pass directly through to the taskbar behind it.',
         chargeTarget:
           'During wired charging, shows an extra ETA and alert for reaching a custom target charge level (50%–99%).',
         telemetryOptIn:
@@ -4170,7 +4162,7 @@ export const translations: Record<Language, Translations> = {
         controlsTrayHeading: 'Tray Resident & Taskbar Display (Click-Through Lock)',
         controlsTrayTag: 'Settings → General / Display',
         controlsTrayBody:
-          'Keep battery tracking active in the system tray under Settings → General. Under Settings → Display, toggle Taskbar Display and expand its accordion to manage the Tray Battery Icon alongside Battery Level, DPI, and Polling Rate items. Turn on Click-Through (Lock Taskbar Widget) to lock the widget in place so clicks and hover pass directly through to the taskbar behind it.',
+          'Keep battery tracking active in the system tray under Settings → General. Under Settings → Display, toggle Taskbar Display and expand its accordion to manage Battery Level, DPI, and Polling Rate items. Turn on Click-Through (Lock Taskbar Widget) to lock the widget in place so clicks and hover pass directly through to the taskbar behind it.',
         controlsOverlayHeading: 'Desktop Overlay HUD',
         controlsOverlayTag: 'Settings → Display',
         controlsOverlayBody:
@@ -4856,7 +4848,7 @@ export const translations: Record<Language, Translations> = {
       ],
       section2LocalTitle: 'Account Deletion (7-Day Grace Period) & On-Device Data',
       section2LocalParagraphs: [
-        'You may request deletion of your MOUSE DECK Account anytime from Account Settings. Scheduled deletions enter a 7-day grace period during which signing back in restores your account; after 7 days, personal data including your email address, password hash, OAuth tokens, synced collection and settings, and active sessions is permanently removed, while anonymized statistics and support records are retained for service integrity and abuse prevention.',
+        'You may request deletion of your MOUSE DECK Account anytime from the dedicated Account Settings page on the web or Settings › Account Settings in the app. Scheduled deletions enter a 7-day grace period during which signing back in restores your account; after 7 days, personal data including your email address, password hash, OAuth tokens, synced collection and settings, and active sessions is permanently removed, while anonymized statistics and support records are retained for service integrity and abuse prevention.',
         'Mouse hardware profiles, button bindings, macros, battery learning logs, and (while App Settings Auto-Save is off) app preferences and export presets stay exclusively on your local PC.',
       ],
       section2LocalDeleteTitle: 'How to Delete Local Data',

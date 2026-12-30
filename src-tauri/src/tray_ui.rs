@@ -9,7 +9,6 @@ use crate::taskbar_widget::{self, WidgetData};
 pub struct TrayMenuHandles {
     pub show_item: MenuItem<Wry>,
     pub battery_item: MenuItem<Wry>,
-    pub tray_battery_icon_item: CheckMenuItem<Wry>,
     pub low_battery_notify_item: CheckMenuItem<Wry>,
     pub full_battery_notify_item: CheckMenuItem<Wry>,
     pub tray_resident_mode_item: CheckMenuItem<Wry>,
@@ -121,8 +120,7 @@ pub fn refresh_tray_appearance(
     // Update the taskbar strip FIRST so clicks/setting changes paint immediately (<1ms)
     // before Win32 tray menu / tooltip IPC calls.
     taskbar_widget::update_widget_full(WidgetData {
-        visible: (settings.tray_battery_icon
-            || settings.taskbar_show_battery
+        visible: (settings.taskbar_show_battery
             || settings.taskbar_show_dpi
             || settings.taskbar_show_polling)
             && connected,
@@ -147,11 +145,6 @@ pub fn refresh_tray_appearance(
             "Open MOUSE DECK"
         });
         let _ = handles.battery_item.set_text(&battery_label);
-        let _ = handles.tray_battery_icon_item.set_text(if is_ja {
-            "トレイアイコンに残量表示"
-        } else {
-            "Show Battery in Tray Icon"
-        });
         let _ = handles.low_battery_notify_item.set_text(if is_ja {
             "低バッテリー通知"
         } else {
@@ -168,9 +161,6 @@ pub fn refresh_tray_appearance(
             "Keep Running in Tray"
         });
         let _ = handles.quit_item.set_text(if is_ja { "終了" } else { "Quit" });
-        let _ = handles
-            .tray_battery_icon_item
-            .set_checked(settings.tray_battery_icon);
         let _ = handles
             .low_battery_notify_item
             .set_checked(settings.low_battery_notify);

@@ -712,7 +712,6 @@ export function getInitialHubState(): MouseHubState {
       chargeTargetEnabled: false,
       chargeTargetPct: 80,
       trayResidentMode: true,
-      trayBatteryIcon: true,
       taskbarShowBattery: true,
       taskbarShowDpi: true,
       taskbarShowPolling: true,
@@ -1130,10 +1129,6 @@ export const mouseApi = {
                 defaults.settings.chargeTargetEnabled ?? false
               ),
               chargeTargetPct,
-              trayBatteryIcon: boolOrDefault(
-                parsed.settings?.trayBatteryIcon,
-                defaults.settings.trayBatteryIcon
-              ),
               taskbarShowBattery: boolOrDefault(
                 parsed.settings?.taskbarShowBattery,
                 defaults.settings.taskbarShowBattery

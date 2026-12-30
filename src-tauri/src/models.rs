@@ -376,8 +376,6 @@ pub struct DeviceSettings {
     pub full_battery_notify: bool,
     pub tray_resident_mode: bool,
     #[serde(default = "default_true")]
-    pub tray_battery_icon: bool,
-    #[serde(default = "default_true")]
     pub taskbar_show_battery: bool,
     #[serde(default = "default_true")]
     pub taskbar_show_dpi: bool,
@@ -430,7 +428,6 @@ impl Default for DeviceSettings {
             low_battery_threshold: 20,
             full_battery_notify: true,
             tray_resident_mode: true,
-            tray_battery_icon: true,
             taskbar_show_battery: true,
             taskbar_show_dpi: true,
             taskbar_show_polling: true,

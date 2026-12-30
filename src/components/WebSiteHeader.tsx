@@ -18,6 +18,7 @@ export type WebHeaderActivePage =
   | 'tickets'
   | 'discord-verify'
   | 'collection'
+  | 'account'
   | 'terms'
   | 'privacy';
 

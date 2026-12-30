@@ -11,6 +11,7 @@ import {
   maskEmailAddress,
 } from './accountTicketApi';
 import type { AccountUser, SupportTicket } from '../types/accountTicket';
+import { formatDiscordVerifyReplyMessage } from '../../worker/discordVerify';
 
 function makeTicket(overrides: Partial<SupportTicket> = {}): SupportTicket {
   return {
@@ -149,4 +150,38 @@ test('buildCloudSafeAppSettings keeps only app settings and strips hardware/iden
   assert.equal('macros' in sanitized, false);
   assert.equal('buttons' in sanitized, false);
   assert.equal('bmsLogDir' in sanitized, false);
+});
+
+test('formatDiscordVerifyReplyMessage distinguishes newly granted vs already verified roles', () => {
+  const newly = formatDiscordVerifyReplyMessage({
+    userId: 'dr3ko_',
+    roles: ['DECK MEMBER'],
+    newlyAddedRoles: ['DECK MEMBER'],
+    hasHardware: false,
+    hasUserRoleConfigured: true,
+  });
+  assert.ok(newly.includes('認証が完了しました'));
+  assert.ok(newly.includes('DECK MEMBER'));
+  assert.ok(newly.includes('DECK USER'));
+
+  const already = formatDiscordVerifyReplyMessage({
+    userId: 'dr3ko_',
+    roles: ['DECK MEMBER', 'DECK USER'],
+    newlyAddedRoles: [],
+    hasHardware: true,
+    hasUserRoleConfigured: true,
+  });
+  assert.ok(already.includes('すでにロールが付与されており、認証は完了しています'));
+  assert.equal(already.includes('認証が完了しました'), false);
+  assert.equal(already.includes('実機マウスを接続'), false);
+
+  const alreadyMemberOnly = formatDiscordVerifyReplyMessage({
+    userId: 'dr3ko_',
+    roles: ['DECK MEMBER'],
+    newlyAddedRoles: [],
+    hasHardware: false,
+    hasUserRoleConfigured: true,
+  });
+  assert.ok(alreadyMemberOnly.includes('すでにロールが付与されており、認証は完了しています'));
+  assert.ok(alreadyMemberOnly.includes('DECK USER'));
 });

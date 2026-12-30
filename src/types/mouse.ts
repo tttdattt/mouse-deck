@@ -315,7 +315,6 @@ export interface DeviceSettings {
   chargeTargetEnabled?: boolean; // 初期値 false
   chargeTargetPct?: number;      // 初期値 80、範囲 50..=99
   trayResidentMode: boolean;
-  trayBatteryIcon: boolean;
   taskbarShowBattery: boolean;
   taskbarShowDpi: boolean;
   taskbarShowPolling: boolean;

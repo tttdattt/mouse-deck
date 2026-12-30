@@ -172,14 +172,14 @@ export function getGuideSections(lang: Language): GuideSectionMeta[] {
         : 'Sign in with Email, Google, or Discord across the app and web for app setting auto-save, Web My Collection, and chat support.',
       points: isJa
         ? [
-            '2段階認証・バックアップコード・ログイン中の端末管理に対応し、設定の「アプリ設定の自動保存」をオンにすると、常駐・オーバーレイ・通知設定や書き出しプリセットをアカウントへ保存できます（DPI・ボタン・マクロなどマウス本体の設定は本体メモリに保存されます）。',
-            'Web サイト上でマイコレクションを閲覧・画像書き出しでき、実機接続済みのマウスには VERIFIED 認証が表示されます。',
-            'チャット形式のサポートチケット（OFFICIAL 表示・既読・履歴保存対応）や、公式 Discord サーバーのロール認証（DECK MEMBER / DECK USER）も利用できます。',
+            '専用のアカウント設定画面（Web はアカウント設定ページ、アプリは設定内の「アカウント設定」タブ）から、通知用メールアドレス・外部連携・2段階認証・バックアップコード・ログイン中の端末を一元管理できます。',
+            'アプリ設定の「アプリ設定の自動保存」をオンにすると、常駐・オーバーレイ・通知設定や書き出しプリセットをアカウントへ保存できます（DPI・ボタン・マクロなどマウス本体の設定は本体メモリに保存されます）。',
+            'Web サイト上でマイコレクションを閲覧・画像書き出しでき（実機接続済みのマウスには VERIFIED 認証を表示）、チャット形式のサポートチケットや公式 Discord サーバーのロール認証（DECK MEMBER / DECK USER）も利用できます。',
           ]
         : [
-            'Protected by 2FA, backup codes, and active device controls. Turn on "Auto-save App Settings" in Settings to back up tray, overlay, notification preferences, and export presets for reinstalls or other PCs (DPI, buttons, and macros remain on onboard mouse memory).',
-            'View and export your My Collection on the web, where hardware-connected mice carry a VERIFIED mark.',
-            'Use chat-style support tickets (with OFFICIAL badge, read receipts, and .txt log export) and verify your account for official Discord roles (DECK MEMBER / DECK USER).',
+            'Manage your notification email, linked accounts, 2FA, backup codes, and active devices from the dedicated Account Settings page on the web or the Account Settings tab inside the app.',
+            'Turn on "Auto-save App Settings" in Settings to back up tray, overlay, notification preferences, and export presets for reinstalls or other PCs (DPI, buttons, and macros remain on onboard mouse memory).',
+            'View and export your My Collection on the web (with VERIFIED marks on hardware-connected mice), use chat-style support tickets (OFFICIAL badge, read receipts, and .txt log export), and verify your account for official Discord roles (DECK MEMBER / DECK USER).',
           ],
       screenshots: [],
     },

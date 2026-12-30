@@ -3601,7 +3601,6 @@ pub async fn update_device_settings(
         guard.low_battery_threshold = next_low_th;
         guard.full_battery_notify = settings.full_battery_notify;
         guard.tray_resident_mode = settings.tray_resident_mode;
-        guard.tray_battery_icon = settings.tray_battery_icon;
         guard.taskbar_show_battery = settings.taskbar_show_battery;
         guard.taskbar_show_dpi = settings.taskbar_show_dpi;
         guard.taskbar_show_polling = settings.taskbar_show_polling;

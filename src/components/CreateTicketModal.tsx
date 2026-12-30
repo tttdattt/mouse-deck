@@ -79,7 +79,7 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
 }) => {
   const { lang } = useI18n();
   const isJa = lang === 'ja';
-  const { user, quota, openSettingsModal, createTicket } = useAccount();
+  const { user, quota, openAccountSettings, createTicket } = useAccount();
 
   const [category, setCategory] = useState<Exclude<TicketCategory, 'admin'>>('bug');
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
@@ -293,7 +293,7 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
                     type="button"
                     onClick={() => {
                       onClose();
-                      openSettingsModal('account');
+                      openAccountSettings('account');
                     }}
                     className="text-xs text-[#8E8E96] hover:text-[#FF5500] transition-colors cursor-pointer shrink-0"
                   >

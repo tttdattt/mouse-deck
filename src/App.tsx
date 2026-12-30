@@ -52,8 +52,8 @@ import { DongleCandidateModal } from './components/DongleCandidateModal';
 import { ConnectionGate } from './components/ConnectionGate';
 import { AccountProvider, useAccount } from './context/AccountContext';
 import { AccountAuthModal } from './components/AccountAuthModal';
-import { AccountSettingsModal } from './components/AccountSettingsModal';
 import { AccountSuspensionScreen } from './components/AccountSuspensionScreen';
+import { AccountSettingsTab } from './types/accountTicket';
 import {
   accountTicketApi,
   buildCloudSafeAppSettings,
@@ -99,6 +99,12 @@ const WebDiscordVerifyPage = lazy(() =>
 );
 const WebCollectionPage = lazy(() =>
   import('./components/WebCollectionPage').then((m) => ({ default: m.WebCollectionPage }))
+);
+const WebAccountPage = lazy(() =>
+  import('./components/WebAccountPage').then((m) => ({ default: m.WebAccountPage }))
+);
+const AccountSettingsPanel = lazy(() =>
+  import('./components/AccountSettingsPanel').then((m) => ({ default: m.AccountSettingsPanel }))
 );
 const CollectionExportPage = lazy(() =>
   import('./components/CollectionExportPage').then((m) => ({ default: m.CollectionExportPage }))
@@ -188,6 +194,7 @@ type WebRoute =
   | 'tickets'
   | 'discord-verify'
   | 'collection'
+  | 'account'
   | 'terms'
   | 'privacy'
   | 'demo';
@@ -229,6 +236,7 @@ function buildWebPath(language: Language, route: WebRoute, brandSlug?: string | 
   if (route === 'tickets') return `/${seg}/tickets`;
   if (route === 'discord-verify') return `/${seg}/discord-verify`;
   if (route === 'collection') return `/${seg}/collection`;
+  if (route === 'account') return `/${seg}/account`;
   if (route === 'terms') return `/${seg}/terms`;
   if (route === 'privacy') return `/${seg}/privacy`;
   return `/${seg}`;
@@ -321,6 +329,9 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
     if (second === 'collection') {
       return { route: 'collection', lang: urlLang, canonicalNeeded: false };
     }
+    if (second === 'account') {
+      return { route: 'account', lang: urlLang, canonicalNeeded: parts.length > 2 };
+    }
     if (second === 'terms') {
       return { route: 'terms', lang: urlLang, canonicalNeeded: false };
     }
@@ -378,6 +389,10 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
 
   if (first === 'collection') {
     return { route: 'collection', lang: null, canonicalNeeded: true };
+  }
+
+  if (first === 'account') {
+    return { route: 'account', lang: null, canonicalNeeded: true };
   }
 
   if (first === 'terms' || first === 'legal') {
@@ -455,6 +470,7 @@ function enrichDongleCandidates(
 
 function AppContent(
   props: AppProps & {
+    registerAccountNavigator: (fn: (initialTab?: AccountSettingsTab) => void) => void;
     registerTicketNavigator: (fn: (ticketId?: string | null) => void) => void;
     registerContactNavigator: (fn: (opts?: { openEmailForm?: boolean }) => void) => void;
     registerCollectionNavigator: (fn: () => void) => void;
@@ -463,14 +479,17 @@ function AppContent(
   const {
     onDongleCandidateSelected,
     onDongleCorrectionSubmitted,
+    registerAccountNavigator,
     registerTicketNavigator,
     registerContactNavigator,
     registerCollectionNavigator,
   } = props;
   const { lang, setLang, t } = useI18n();
-  const { unreadPersonalCount, user: accountUser } = useAccount();
+  const { unreadPersonalCount, user: accountUser, openAuthModal } = useAccount();
   const [activeSupportTicketId, setActiveSupportTicketId] = useState<string | null>(null);
   const [contactAutoOpenEmailForm, setContactAutoOpenEmailForm] = useState<boolean>(false);
+  const [webAccountInitialTab, setWebAccountInitialTab] = useState<AccountSettingsTab>('settings');
+  const [appSettingsTab, setAppSettingsTab] = useState<'app' | 'account'>('app');
   const isTauri = isTauriRuntime();
   const { onlineCount, offlineCount } = usePresenceCounts();
   const [webRoute, setWebRoute] = useState<WebRoute>(() =>
@@ -794,6 +813,17 @@ function AppContent(
     setWebRoute('collection');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
+
+  const navigateToWebAccount = useCallback(() => {
+    if (isTauri) return;
+    const targetPath = buildWebPath(lang, 'account');
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setWebDevicesBrandSlug(null);
+    setWebRoute('account');
+    window.scrollTo(0, 0);
+  }, [isTauri, lang]);
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
   const [guideInitialLang, setGuideInitialLang] = useState<Language | undefined>(undefined);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
@@ -980,23 +1010,6 @@ function AppContent(
         window.clearTimeout(retryTimerRef.current);
       }
     };
-  }, []);
-
-  useEffect(() => {
-    const onAnonUpdated = (ev: Event) => {
-      const detail = (ev as CustomEvent<{ anonId?: string }>).detail;
-      const nextId = detail?.anonId?.trim();
-      if (!nextId) return;
-      setHubState((prev) => ({
-        ...prev,
-        settings: {
-          ...prev.settings,
-          anonId: nextId,
-        },
-      }));
-    };
-    window.addEventListener('md-anon-id-updated', onAnonUpdated);
-    return () => window.removeEventListener('md-anon-id-updated', onAnonUpdated);
   }, []);
 
   const hydrateFromDevice = useCallback(
@@ -1800,105 +1813,6 @@ function AppContent(
     [setLang, handleUpdateSettings]
   );
 
-  const cloudHydratedUserRef = useRef<string | null>(null);
-  const applyingCloudSettingsRef = useRef<boolean>(false);
-  const latestSettingsRef = useRef<DeviceSettings>(hubState.settings);
-  latestSettingsRef.current = hubState.settings;
-  const cloudSyncDebounceRef = useRef<number | null>(null);
-
-  // Hydrate cloud-synced app settings + export presets when enabled on account
-  useEffect(() => {
-    if (isTauri && !isHydrated) return;
-    if (!accountUser) {
-      cloudHydratedUserRef.current = null;
-      return;
-    }
-    if (accountUser.preferences?.cloudSettingsSyncEnabled !== true) {
-      cloudHydratedUserRef.current = null;
-      return;
-    }
-    if (cloudHydratedUserRef.current === accountUser.id) return;
-
-    let cancelled = false;
-    void (async () => {
-      const remote = await accountTicketApi.getSyncedAppSettings(accountUser);
-      if (cancelled) return;
-      if (remote && remote.settings && Object.keys(remote.settings).length > 0) {
-        const safePatch = buildCloudSafeAppSettings(remote.settings) as Partial<DeviceSettings>;
-        applyingCloudSettingsRef.current = true;
-        if (safePatch.language === 'ja' || safePatch.language === 'en') {
-          setLang(safePatch.language);
-        }
-        handleUpdateSettings(safePatch);
-        if (Array.isArray(remote.exportPresets)) {
-          writeLocalExportPresetsFromCloud(remote.exportPresets);
-        }
-        window.setTimeout(() => {
-          applyingCloudSettingsRef.current = false;
-        }, 0);
-      } else {
-        await accountTicketApi.syncAppSettings({
-          version: 1,
-          updatedAt: new Date().toISOString(),
-          settings: buildCloudSafeAppSettings(
-            latestSettingsRef.current as unknown as Record<string, unknown>
-          ),
-          exportPresets: readLocalExportPresets(),
-        });
-      }
-      cloudHydratedUserRef.current = accountUser.id;
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [accountUser, isHydrated, isTauri, setLang, handleUpdateSettings]);
-
-  // Continuous debounced auto-save for app settings & export presets (excludes hardware settings)
-  const triggerCloudAutoSave = useCallback(() => {
-    if (
-      !accountUser ||
-      accountUser.preferences?.cloudSettingsSyncEnabled !== true ||
-      cloudHydratedUserRef.current !== accountUser.id ||
-      applyingCloudSettingsRef.current
-    ) {
-      return;
-    }
-    if (cloudSyncDebounceRef.current !== null) {
-      window.clearTimeout(cloudSyncDebounceRef.current);
-    }
-    cloudSyncDebounceRef.current = window.setTimeout(() => {
-      cloudSyncDebounceRef.current = null;
-      void accountTicketApi.syncAppSettings({
-        version: 1,
-        updatedAt: new Date().toISOString(),
-        settings: buildCloudSafeAppSettings(
-          latestSettingsRef.current as unknown as Record<string, unknown>
-        ),
-        exportPresets: readLocalExportPresets(),
-      });
-    }, 600);
-  }, [accountUser]);
-
-  useEffect(() => {
-    if (settingsSyncSeq === 0) return;
-    triggerCloudAutoSave();
-  }, [settingsSyncSeq, triggerCloudAutoSave]);
-
-  useEffect(() => {
-    const onExportPresetsChanged = () => {
-      triggerCloudAutoSave();
-    };
-    window.addEventListener('md-export-presets-changed', onExportPresetsChanged);
-    return () => {
-      window.removeEventListener('md-export-presets-changed', onExportPresetsChanged);
-      if (cloudSyncDebounceRef.current !== null) {
-        window.clearTimeout(cloudSyncDebounceRef.current);
-        cloudSyncDebounceRef.current = null;
-      }
-    };
-  }, [triggerCloudAutoSave]);
-
   const handleFactoryReset = useCallback(async () => {
     if (isTauri && !isHydratedRef.current) return;
 
@@ -2230,6 +2144,7 @@ function AppContent(
   const isWebTickets = !isTauri && webRoute === 'tickets';
   const isWebDiscordVerify = !isTauri && webRoute === 'discord-verify';
   const isWebCollection = !isTauri && webRoute === 'collection';
+  const isWebAccount = !isTauri && webRoute === 'account';
   const isWebTerms = !isTauri && webRoute === 'terms';
   const isWebPrivacy = !isTauri && webRoute === 'privacy';
   const isWebDemo = !isTauri && webRoute === 'demo';
@@ -2245,6 +2160,7 @@ function AppContent(
     isWebTickets ||
     isWebDiscordVerify ||
     isWebCollection ||
+    isWebAccount ||
     isWebTerms ||
     isWebPrivacy;
   const effectiveDemoMode = isWebDemo;
@@ -2269,6 +2185,150 @@ function AppContent(
       }))
     );
   }, [accountUser, collectionSnapshot?.devices, isTauri, isWebDemo]);
+
+  // Keep local anonId state aligned when logout rotates the anonymous ID
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleAnonIdUpdated = (event: Event) => {
+      const custom = event as CustomEvent<{ anonId?: string | null }>;
+      const nextAnonId =
+        typeof custom.detail?.anonId === 'string' && custom.detail.anonId.trim()
+          ? custom.detail.anonId.trim()
+          : undefined;
+      setHubState((prev) => ({
+        ...prev,
+        settings: {
+          ...prev.settings,
+          userId: undefined,
+          ...(nextAnonId ? { anonId: nextAnonId } : {}),
+        },
+      }));
+    };
+    window.addEventListener('md-anon-id-updated', handleAnonIdUpdated as EventListener);
+    return () => {
+      window.removeEventListener('md-anon-id-updated', handleAnonIdUpdated as EventListener);
+    };
+  }, []);
+
+  // Cloud App Settings Auto-Save: startup / login restore & 600ms debounced save (opt-in only)
+  const cloudSyncEnabled = accountUser?.preferences?.cloudSettingsSyncEnabled === true;
+  const cloudSyncAccountId = accountUser?.id ?? null;
+  const latestHubSettingsRef = useRef<DeviceSettings>(hubState.settings);
+  latestHubSettingsRef.current = hubState.settings;
+  const cloudRestoredAccountRef = useRef<string | null>(null);
+  const cloudLastSnapshotRef = useRef<string | null>(null);
+  const cloudDebounceTimerRef = useRef<number | null>(null);
+  const [cloudRestoreReadyAccountId, setCloudRestoreReadyAccountId] = useState<string | null>(null);
+  const [localExportPresetsSeq, setLocalExportPresetsSeq] = useState<number>(0);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onExportPresetsUpdated = () => setLocalExportPresetsSeq((n) => n + 1);
+    window.addEventListener('md-export-presets-local-updated', onExportPresetsUpdated);
+    return () => {
+      window.removeEventListener('md-export-presets-local-updated', onExportPresetsUpdated);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!accountUser || !cloudSyncEnabled) {
+      cloudRestoredAccountRef.current = null;
+      cloudLastSnapshotRef.current = null;
+      setCloudRestoreReadyAccountId(null);
+      return;
+    }
+    if (isTauri && !isHydrated) return;
+    if (cloudRestoredAccountRef.current === accountUser.id) return;
+
+    let cancelled = false;
+    cloudRestoredAccountRef.current = accountUser.id;
+
+    void accountTicketApi
+      .getSyncedAppSettings(accountUser)
+      .then((payload) => {
+        if (cancelled) return;
+        if (payload?.settings && typeof payload.settings === 'object') {
+          const safeRestored = buildCloudSafeAppSettings(payload.settings);
+          const mergedSettings: DeviceSettings = {
+            ...latestHubSettingsRef.current,
+            ...safeRestored,
+          };
+          if (Object.keys(safeRestored).length > 0) {
+            if (safeRestored.language === 'ja' || safeRestored.language === 'en') {
+              setLang(safeRestored.language);
+            }
+            setHubState((prev) => ({
+              ...prev,
+              settings: {
+                ...prev.settings,
+                ...safeRestored,
+              },
+            }));
+            scheduleSettingsSync(mergedSettings);
+          }
+          if (Array.isArray(payload.exportPresets)) {
+            writeLocalExportPresetsFromCloud(payload.exportPresets);
+          }
+          cloudLastSnapshotRef.current = JSON.stringify({
+            settings: buildCloudSafeAppSettings(mergedSettings),
+            exportPresets: Array.isArray(payload.exportPresets)
+              ? payload.exportPresets
+              : readLocalExportPresets(),
+          });
+        }
+        setCloudRestoreReadyAccountId(accountUser.id);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCloudRestoreReadyAccountId(accountUser.id);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [accountUser, cloudSyncEnabled, isHydrated, isTauri, scheduleSettingsSync, setLang]);
+
+  useEffect(() => {
+    if (cloudDebounceTimerRef.current !== null) {
+      window.clearTimeout(cloudDebounceTimerRef.current);
+      cloudDebounceTimerRef.current = null;
+    }
+    if (!cloudSyncAccountId || !cloudSyncEnabled) return;
+    if (isTauri && !isHydrated) return;
+    if (cloudRestoreReadyAccountId !== cloudSyncAccountId) return;
+
+    const safeSettings = buildCloudSafeAppSettings(hubState.settings);
+    const exportPresets = readLocalExportPresets();
+    const serialized = JSON.stringify({ settings: safeSettings, exportPresets });
+    if (serialized === cloudLastSnapshotRef.current) return;
+
+    cloudDebounceTimerRef.current = window.setTimeout(() => {
+      cloudDebounceTimerRef.current = null;
+      cloudLastSnapshotRef.current = serialized;
+      void accountTicketApi.syncAppSettings({
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        settings: safeSettings as Record<string, unknown>,
+        exportPresets,
+      });
+    }, 600);
+
+    return () => {
+      if (cloudDebounceTimerRef.current !== null) {
+        window.clearTimeout(cloudDebounceTimerRef.current);
+        cloudDebounceTimerRef.current = null;
+      }
+    };
+  }, [
+    cloudRestoreReadyAccountId,
+    cloudSyncAccountId,
+    cloudSyncEnabled,
+    hubState.settings,
+    isHydrated,
+    isTauri,
+    localExportPresetsSeq,
+  ]);
 
   const handleOpenSupportTicket = useCallback(
     (ticketId?: string | null) => {
@@ -2322,6 +2382,29 @@ function AppContent(
       setShowAppExportScreen(false);
     }
   }, [isTauri, navigateToWebCollection]);
+
+  const handleOpenAccountFromAccount = useCallback(
+    (initialTab: AccountSettingsTab = 'settings') => {
+      if (isAnyPublicWebPage && !isTauri) {
+        setWebAccountInitialTab(initialTab);
+        navigateToWebAccount();
+      } else {
+        setShowAppTicketsScreen(false);
+        setShowAppContactScreen(false);
+        setShowAppDevicesScreen(false);
+        setShowAppFinderScreen(false);
+        setShowAppCompareScreen(false);
+        setShowAppExportScreen(false);
+        setAppSettingsTab(initialTab === 'account' ? 'account' : 'app');
+        setShowAppSettingsScreen(true);
+      }
+    },
+    [isAnyPublicWebPage, isTauri, navigateToWebAccount]
+  );
+
+  useEffect(() => {
+    registerAccountNavigator(handleOpenAccountFromAccount);
+  }, [registerAccountNavigator, handleOpenAccountFromAccount]);
 
   useEffect(() => {
     registerTicketNavigator(handleOpenSupportTicket);
@@ -2919,6 +3002,33 @@ function AppContent(
               offlineCount={offlineCount}
             />
           </motion.div>
+        ) : isWebAccount ? (
+          <motion.div
+            key="web-account-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebAccountPage
+              initialTab={webAccountInitialTab}
+              onBackToHome={navigateToWebLanding}
+              onOpenDevices={navigateToWebDevices}
+              onOpenFinder={navigateToWebFinder}
+              onOpenCompare={() => navigateToWebCompare()}
+              onOpenGuide={navigateToWebGuide}
+              onEnterDemo={navigateToWebDemo}
+              onOpenAbout={navigateToWebAbout}
+              onOpenCommunity={navigateToWebCommunity}
+              onOpenContact={navigateToWebContact}
+              onOpenTerms={navigateToWebTerms}
+              onOpenPrivacy={navigateToWebPrivacy}
+              onSelectLang={handleSelectWebLang}
+              onlineCount={onlineCount}
+              offlineCount={offlineCount}
+            />
+          </motion.div>
         ) : isWebTerms ? (
           <motion.div
             key="web-terms-screen"
@@ -3037,7 +3147,7 @@ function AppContent(
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="flex-1 min-h-screen w-full flex flex-col bg-[#111113]"
           >
-            <header className="sticky top-0 z-20 w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm">
+            <header className="sticky top-0 z-20 w-full border-b border-white/[0.08] bg-[#111113]">
               <div className="w-full px-6 md:px-10 h-14 flex items-center justify-between gap-4">
                 <button
                   type="button"
@@ -3046,35 +3156,123 @@ function AppContent(
                   className="inline-flex items-center gap-2 py-1 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
                 >
                   <ArrowLeft className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span>{lang === 'ja' ? 'コレクションに戻る' : 'Back to Collection'}</span>
+                  <span>
+                    {collectionSnapshot?.inCollectionView
+                      ? lang === 'ja'
+                        ? 'コレクションに戻る'
+                        : 'Back to Collection'
+                      : lang === 'ja'
+                        ? '戻る'
+                        : 'Back'}
+                  </span>
                 </button>
-                <span className="text-xs font-medium text-[#71717A] select-none">
-                  {lang === 'ja' ? '設定' : 'Settings'}
-                </span>
+
+                <div
+                  role="tablist"
+                  aria-label={lang === 'ja' ? '設定切替' : 'Settings sections'}
+                  className="flex items-center gap-6 h-full"
+                >
+                  {(
+                    [
+                      { id: 'app' as const, label: lang === 'ja' ? 'アプリ設定' : 'App Settings' },
+                      {
+                        id: 'account' as const,
+                        label: lang === 'ja' ? 'アカウント設定' : 'Account Settings',
+                      },
+                    ]
+                  ).map((tab) => {
+                    const selected = appSettingsTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        data-testid={`app-settings-tab-${tab.id}`}
+                        onClick={() => setAppSettingsTab(tab.id)}
+                        className={`relative h-full inline-flex items-center text-xs sm:text-[13px] font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none ${
+                          selected
+                            ? 'text-[#F4F4F6] font-semibold'
+                            : 'text-[#8E8E96] hover:text-[#D4D4D8]'
+                        }`}
+                      >
+                        {tab.label}
+                        {selected && (
+                          <motion.span
+                            layoutId="app-settings-tab-underline"
+                            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                            className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#FF5500]"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </header>
 
             <main className="flex-1 w-full px-6 md:px-10 py-8 md:py-10">
-              <SettingsView
-                settings={hubState.settings}
-                telemetry={viewTelemetry}
-                deviceSpec={deviceSpec}
-                profile={activeProfile}
-                activeProfileId={hubState.activeProfileId}
-                onUpdateProfile={handleUpdateProfile}
-                onUpdateSettings={handleUpdateSettings}
-                onUpdateTelemetryHardware={handleUpdateTelemetryHardware}
-                onFactoryReset={handleFactoryReset}
-                onOpenWelcome={() => setShowWelcomeModal(true)}
-                onOpenGuide={() => {
-                  setGuideInitialLang(undefined);
-                  setShowGuideModal(true);
-                }}
-                onOpenContact={() => setShowAppContactScreen(true)}
-                isWebDemo={isWebDemo}
-                hasConnectedDevice={false}
-                onNavigateDownload={isWebDemo ? navigateToWebLanding : undefined}
-              />
+              <AnimatePresence mode="wait" initial={false}>
+                {appSettingsTab === 'app' ? (
+                  <motion.div
+                    key="app-settings-tab-content-app"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <SettingsView
+                      settings={hubState.settings}
+                      telemetry={viewTelemetry}
+                      deviceSpec={deviceSpec}
+                      profile={activeProfile}
+                      activeProfileId={hubState.activeProfileId}
+                      onUpdateProfile={handleUpdateProfile}
+                      onUpdateSettings={handleUpdateSettings}
+                      onUpdateTelemetryHardware={handleUpdateTelemetryHardware}
+                      onFactoryReset={handleFactoryReset}
+                      onOpenWelcome={() => setShowWelcomeModal(true)}
+                      onOpenGuide={() => {
+                        setGuideInitialLang(undefined);
+                        setShowGuideModal(true);
+                      }}
+                      onOpenContact={() => setShowAppContactScreen(true)}
+                      isWebDemo={isWebDemo}
+                      hasConnectedDevice={!collectionSnapshot?.inCollectionView}
+                      onNavigateDownload={isWebDemo ? navigateToWebLanding : undefined}
+                    />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="app-settings-tab-content-account"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    {accountUser ? (
+                      <AccountSettingsPanel
+                        activeTab="account"
+                        includeNotificationsInAccountTab
+                      />
+                    ) : (
+                      <div className="py-12 flex flex-col items-start gap-5">
+                        <h2 className="text-xl font-bold tracking-[-0.02em] text-[#F4F4F6]">
+                          {lang === 'ja' ? 'アカウント設定' : 'Account Settings'}
+                        </h2>
+                        <button
+                          type="button"
+                          data-testid="app-account-settings-login-btn"
+                          onClick={() => openAuthModal('login')}
+                          className="px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
+                        >
+                          {lang === 'ja' ? 'ログイン' : 'Sign In'}
+                        </button>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </main>
           </motion.div>
         ) : showAppExportScreen ? (
@@ -3203,7 +3401,10 @@ function AppContent(
               onRegisterDetectedDevice={handleRegisterDetectedDevice}
               unreadAnnouncementCount={totalUnreadNotificationCount}
               onOpenAnnouncements={() => setShowAnnouncementsModal(true)}
-              onOpenSettings={() => setShowAppSettingsScreen(true)}
+              onOpenSettings={() => {
+                setAppSettingsTab('app');
+                setShowAppSettingsScreen(true);
+              }}
               onDevAddModels={handleDevAddModels}
               onDevAddAllModels={handleDevAddAllModels}
               onDevResetCollection={handleDevResetCollection}
@@ -3461,7 +3662,6 @@ function AppContent(
       />
 
       <AccountAuthModal />
-      <AccountSettingsModal />
       <AccountSuspensionScreen />
 
       <DongleCandidateModal
@@ -3552,9 +3752,14 @@ function AppContent(
 }
 
 export default function App(props: AppProps = {}) {
+  const accountNavRef = useRef<((initialTab?: AccountSettingsTab) => void) | null>(null);
   const ticketNavRef = useRef<((ticketId?: string | null) => void) | null>(null);
   const contactNavRef = useRef<((opts?: { openEmailForm?: boolean }) => void) | null>(null);
   const collectionNavRef = useRef<(() => void) | null>(null);
+
+  const handleNavigateToAccount = useCallback((initialTab?: AccountSettingsTab) => {
+    accountNavRef.current?.(initialTab);
+  }, []);
 
   const handleNavigateToTickets = useCallback((ticketId?: string | null) => {
     ticketNavRef.current?.(ticketId);
@@ -3567,6 +3772,13 @@ export default function App(props: AppProps = {}) {
   const handleNavigateToCollection = useCallback(() => {
     collectionNavRef.current?.();
   }, []);
+
+  const registerAccountNavigator = useCallback(
+    (fn: (initialTab?: AccountSettingsTab) => void) => {
+      accountNavRef.current = fn;
+    },
+    []
+  );
 
   const registerTicketNavigator = useCallback(
     (fn: (ticketId?: string | null) => void) => {
@@ -3588,12 +3800,14 @@ export default function App(props: AppProps = {}) {
 
   return (
     <AccountProvider
+      onNavigateToAccount={handleNavigateToAccount}
       onNavigateToTickets={handleNavigateToTickets}
       onNavigateToContact={handleNavigateToContact}
       onNavigateToCollection={handleNavigateToCollection}
     >
       <AppContent
         {...props}
+        registerAccountNavigator={registerAccountNavigator}
         registerTicketNavigator={registerTicketNavigator}
         registerContactNavigator={registerContactNavigator}
         registerCollectionNavigator={registerCollectionNavigator}
