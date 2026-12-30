@@ -81,8 +81,8 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
           ? `接続中 : ${deviceName}`
           : `Connected : ${deviceName}`,
       body: isJa
-        ? '公式ドライバでできる設定はすべてここで完結します。バッテリー学習機能付きで。'
-        : 'Every setting from the official driver is right here. Complete with adaptive battery learning.',
+        ? '公式ソフトと同じ設定変更に加え、残り稼働時間の予測にも対応しています。'
+        : 'Adjust all standard mouse settings in one place, with adaptive remaining-battery forecasting built in.',
     },
     {
       key: 'tools' as const,

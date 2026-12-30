@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, ChevronDown, Copy, RefreshCw, X } from 'lucide-react';
+import { Check, ChevronDown, Copy, Mail, RefreshCw, X } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { useAccount } from '../context/AccountContext';
 import {
@@ -25,6 +25,33 @@ import { OtpCodeInput } from './OtpCodeInput';
 import { PasswordInputField } from './PasswordInputField';
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const GoogleProviderIcon = () => (
+  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      fill="#4285F4"
+      d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+    />
+    <path
+      fill="#34A853"
+      d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"
+    />
+    <path
+      fill="#EA4335"
+      d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+    />
+  </svg>
+);
+
+const DiscordProviderIcon = () => (
+  <svg className="w-3.5 h-3.5 shrink-0 fill-[#5865F2]" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20.3 4.4A19.7 19.7 0 0 0 15.4 3c-.2.4-.4.9-.6 1.3a18.2 18.2 0 0 0-5.6 0C9 3.9 8.8 3.4 8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 .1 13.5.3 17.9a19.9 19.9 0 0 0 6 3c.5-.6.9-1.3 1.3-2-.7-.3-1.4-.6-2-1 .2-.1.3-.3.5-.4 3.9 1.8 8.2 1.8 12.1 0 .2.1.3.3.5.4-.6.4-1.3.7-2 1 .4.7.8 1.4 1.3 2a19.9 19.9 0 0 0 6-3c.4-5.1-.7-9.6-3.7-13.5zM8.5 15.2c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm7 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z" />
+  </svg>
+);
 
 const SolidToggle: React.FC<{
   checked: boolean;
@@ -726,18 +753,12 @@ export const AccountSettingsModal: React.FC = () => {
                   {/* Notification Toggle 1: Updates & Announcements */}
                   <div className="py-5 flex items-center justify-between gap-4">
                     <span className="text-xs font-semibold text-[#D4D4D8]">
-                      {isJa
-                        ? 'アップデート・お知らせのメールを受け取る'
-                        : 'Receive update & announcement emails'}
+                      {isJa ? 'お知らせメール' : 'News & update emails'}
                     </span>
                     <SolidToggle
                       checked={prefs.emailNewsNotificationsEnabled}
                       onToggle={() => void handleTogglePreference('emailNewsNotificationsEnabled')}
-                      label={
-                        isJa
-                          ? 'アップデート・お知らせのメールを受け取る'
-                          : 'Receive update & announcement emails'
-                      }
+                      label={isJa ? 'お知らせメール' : 'News & update emails'}
                       testId="settings-email-news-toggle"
                     />
                   </div>
@@ -750,19 +771,13 @@ export const AccountSettingsModal: React.FC = () => {
                           discordLinked ? 'text-[#D4D4D8]' : 'text-[#71717A]'
                         }`}
                       >
-                        {isJa
-                          ? 'チケットの更新通知を Discord DM でも受け取る'
-                          : 'Also receive ticket update alerts via Discord DM'}
+                        {isJa ? 'チケット更新の Discord DM' : 'Ticket updates via Discord DM'}
                       </span>
                       <SolidToggle
                         checked={discordLinked && prefs.discordTicketDmEnabled}
                         disabled={!discordLinked}
                         onToggle={() => void handleTogglePreference('discordTicketDmEnabled')}
-                        label={
-                          isJa
-                            ? 'チケットの更新通知を Discord DM でも受け取る'
-                            : 'Also receive ticket update alerts via Discord DM'
-                        }
+                        label={isJa ? 'チケット更新の Discord DM' : 'Ticket updates via Discord DM'}
                         testId="settings-discord-dm-toggle"
                       />
                     </div>
@@ -776,18 +791,12 @@ export const AccountSettingsModal: React.FC = () => {
                   {/* Notification Toggle 3: New Device Login Alert */}
                   <div className="py-5 flex items-center justify-between gap-4">
                     <span className="text-xs font-semibold text-[#D4D4D8]">
-                      {isJa
-                        ? '新しい端末からのログイン検知メールを受け取る'
-                        : 'Receive new-device sign-in alert emails'}
+                      {isJa ? '新しい端末のログイン通知' : 'New-device login alerts'}
                     </span>
                     <SolidToggle
                       checked={prefs.newDeviceLoginAlertEnabled}
                       onToggle={() => void handleTogglePreference('newDeviceLoginAlertEnabled')}
-                      label={
-                        isJa
-                          ? '新しい端末からのログイン検知メールを受け取る'
-                          : 'Receive new-device sign-in alert emails'
-                      }
+                      label={isJa ? '新しい端末のログイン通知' : 'New-device login alerts'}
                       testId="settings-new-device-alert-toggle"
                     />
                   </div>
@@ -876,7 +885,7 @@ export const AccountSettingsModal: React.FC = () => {
                         onClick={() => void handleSaveProfile()}
                         className="px-4 py-1.5 bg-[#FF5500] hover:bg-[#FF661A] disabled:bg-white/[0.08] disabled:text-[#52525B] text-[#09090B] text-xs font-bold transition-colors cursor-pointer disabled:cursor-not-allowed"
                       >
-                        {isJa ? '変更を保存' : 'Save'}
+                        {isJa ? '保存' : 'Save'}
                       </button>
                     </div>
                   </section>
@@ -893,7 +902,7 @@ export const AccountSettingsModal: React.FC = () => {
                           onClick={() => requireReauth(() => setEditingEmail(true))}
                           className="text-xs text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer"
                         >
-                          {isJa ? '別のアドレスに変更' : 'Use another email'}
+                          {isJa ? 'アドレスを変更' : 'Change email'}
                         </button>
                       )}
                     </div>
@@ -986,7 +995,7 @@ export const AccountSettingsModal: React.FC = () => {
                   {/* Linked Sign-In Methods (Google / Discord / Email strictly separated) */}
                   <section className="pt-5 border-t border-white/[0.08] space-y-3">
                     <h3 className="text-xs font-semibold text-[#D4D4D8]">
-                      {isJa ? '連携済みログイン手段' : 'Linked Sign-In Methods'}
+                      {isJa ? 'アカウント連携' : 'Linked Accounts'}
                     </h3>
                     <div className="divide-y divide-white/[0.06]">
                       {providerRows.map((row) => {
@@ -1003,6 +1012,13 @@ export const AccountSettingsModal: React.FC = () => {
                                   isLinked ? 'bg-[#22C55E]' : 'bg-white/[0.18]'
                                 }`}
                               />
+                              {row.id === 'google' ? (
+                                <GoogleProviderIcon />
+                              ) : row.id === 'discord' ? (
+                                <DiscordProviderIcon />
+                              ) : (
+                                <Mail className="w-3.5 h-3.5 text-[#A1A1AA] shrink-0" strokeWidth={1.75} />
+                              )}
                               <span className="text-[#D4D4D8] font-medium shrink-0">{row.label}</span>
                               {isLinked && row.email && (
                                 <span className="text-[11px] text-[#71717A] truncate">{row.email}</span>
@@ -1021,10 +1037,10 @@ export const AccountSettingsModal: React.FC = () => {
                             >
                               {isLinked
                                 ? isJa
-                                  ? '連携解除'
+                                  ? '解除'
                                   : 'Unlink'
                                 : isJa
-                                  ? '連携する'
+                                  ? '連携'
                                   : 'Link'}
                             </button>
                           </div>
@@ -1074,7 +1090,7 @@ export const AccountSettingsModal: React.FC = () => {
                               onClick={() => void handleConfirmLinkEmail()}
                               className="text-xs font-semibold text-[#FF5500] disabled:text-[#52525B] cursor-pointer"
                             >
-                              {isJa ? '連携を完了' : 'Confirm Link'}
+                              {isJa ? '連携' : 'Link'}
                             </button>
                           </div>
                         )}
@@ -1335,7 +1351,7 @@ export const AccountSettingsModal: React.FC = () => {
 
                           <div className="flex items-center justify-between gap-4 pt-1">
                             <span className="text-xs font-semibold text-[#D4D4D8]">
-                              {isJa ? '緊急バックアップコード' : 'Emergency Backup Codes'}
+                              {isJa ? 'バックアップコード' : 'Backup Codes'}
                             </span>
                             <button
                               type="button"
@@ -1343,7 +1359,7 @@ export const AccountSettingsModal: React.FC = () => {
                               onClick={() => void handleOpenBackupCodes()}
                               className="text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors cursor-pointer"
                             >
-                              {isJa ? 'コードを確認' : 'View Codes'}
+                              {isJa ? '表示' : 'View'}
                             </button>
                           </div>
                         </>
@@ -1364,7 +1380,7 @@ export const AccountSettingsModal: React.FC = () => {
                           onClick={() => void handleRevokeOtherSessions()}
                           className="text-[11px] text-[#A1A1AA] hover:text-[#EF4444] transition-colors cursor-pointer"
                         >
-                          {isJa ? 'この端末以外をすべてログアウト' : 'Sign out all other devices'}
+                          {isJa ? '他の端末をすべてログアウト' : 'Sign out other devices'}
                         </button>
                       )}
                     </div>
@@ -1404,16 +1420,16 @@ export const AccountSettingsModal: React.FC = () => {
                     </div>
                   </section>
 
-                  {/* Collapsible Recent Security History */}
-                  <section className="pt-5 border-t border-white/[0.08]">
+                  {/* Collapsible Recent Login History (subtle, no top divider) */}
+                  <section className="pt-2">
                     <button
                       type="button"
                       data-testid="settings-security-history-toggle"
                       onClick={() => setHistoryExpanded((prev) => !prev)}
-                      className="w-full flex items-center justify-between gap-3 text-xs font-semibold text-[#D4D4D8] hover:text-[#F4F4F6] cursor-pointer"
+                      className="w-full flex items-center justify-between gap-3 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
                     >
                       <span>
-                        {isJa ? '最近のログイン・セキュリティ履歴' : 'Recent Security History'}
+                        {isJa ? '最近のログイン履歴' : 'Recent Login History'}
                       </span>
                       <ChevronDown
                         className={`w-3.5 h-3.5 text-[#8E8E96] transition-transform duration-150 ${
@@ -1423,30 +1439,49 @@ export const AccountSettingsModal: React.FC = () => {
                       />
                     </button>
 
-                    {historyExpanded && (
-                      <div className="mt-3 divide-y divide-white/[0.06]">
-                        {securityHistory.slice(0, 10).map((item) => (
-                          <div
-                            key={item.id}
-                            className="py-2 flex items-center justify-between gap-3 text-[11px]"
-                          >
-                            <div className="min-w-0">
-                              <div className="text-[#D4D4D8] truncate">
-                                {isJa ? item.labelJa : item.labelEn}
+                    <AnimatePresence initial={false}>
+                      {historyExpanded && (
+                        <motion.div
+                          key="security-history-list"
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                          className="overflow-hidden"
+                        >
+                          <div className="mt-3 divide-y divide-white/[0.06]">
+                            {securityHistory.slice(0, 10).map((item) => (
+                              <div
+                                key={item.id}
+                                className="py-2 flex items-center justify-between gap-3 text-xs"
+                              >
+                                <div className="min-w-0">
+                                  <div className="text-[#D4D4D8] truncate">
+                                    {isJa ? item.labelJa : item.labelEn}
+                                  </div>
+                                  <div className="text-[#8E8E96] truncate">{item.deviceLabel}</div>
+                                </div>
+                                <span className="text-[#8E8E96] tabular-nums shrink-0">
+                                  {formatPasswordUpdatedAt(item.createdAt)}
+                                </span>
                               </div>
-                              <div className="text-[#71717A] truncate">{item.deviceLabel}</div>
-                            </div>
-                            <span className="text-[#71717A] tabular-nums shrink-0">
-                              {formatPasswordUpdatedAt(item.createdAt)}
-                            </span>
+                            ))}
                           </div>
-                        ))}
-                      </div>
-                    )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </section>
 
-                  {/* Recovery Link */}
-                  <section className="pt-5 border-t border-white/[0.08]">
+                  {/* Delete Account & Recovery Link on the same bottom row */}
+                  <section className="pt-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
+                    <button
+                      type="button"
+                      data-testid="settings-delete-account-btn"
+                      onClick={() => requireReauth(() => setDeleteConfirmOpen(true))}
+                      className="px-4 py-2 bg-[#EF4444] hover:bg-[#DC2626] active:scale-[0.97] text-white text-xs font-bold transition-[background-color,transform] duration-150 cursor-pointer"
+                    >
+                      {isJa ? 'アカウントを削除する' : 'Delete Account'}
+                    </button>
                     <button
                       type="button"
                       data-testid="settings-open-recovery-link"
@@ -1459,18 +1494,6 @@ export const AccountSettingsModal: React.FC = () => {
                       {isJa
                         ? 'パスワード または ID / メールアドレスを忘れた場合'
                         : 'Forgot password, User ID, or email?'}
-                    </button>
-                  </section>
-
-                  {/* Delete Account: Red Button opening a Re-auth gated Confirmation Modal */}
-                  <section className="pt-5 border-t border-white/[0.08]">
-                    <button
-                      type="button"
-                      data-testid="settings-delete-account-btn"
-                      onClick={() => requireReauth(() => setDeleteConfirmOpen(true))}
-                      className="px-4 py-2 bg-[#EF4444] hover:bg-[#DC2626] text-white text-xs font-bold transition-colors cursor-pointer"
-                    >
-                      {isJa ? 'アカウントを削除する' : 'Delete Account'}
                     </button>
                   </section>
                 </>
@@ -1503,7 +1526,7 @@ export const AccountSettingsModal: React.FC = () => {
                 >
                   <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between">
                     <h3 className="text-sm font-bold text-[#F4F4F6]">
-                      {isJa ? '緊急バックアップコード' : 'Emergency Backup Codes'}
+                      {isJa ? 'バックアップコード' : 'Backup Codes'}
                     </h3>
                     <button
                       type="button"

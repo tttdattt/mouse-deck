@@ -108,10 +108,49 @@ const CATEGORY_PREFIX: Record<TicketCategory, string> = {
 let schemaReady = false;
 let lastSweepMs = 0;
 
+const CLOUD_SAFE_SETTING_KEYS = new Set([
+  'lowBatteryNotify',
+  'lowBatteryThreshold',
+  'fullBatteryNotify',
+  'trayResidentMode',
+  'trayBatteryIcon',
+  'taskbarShowBattery',
+  'taskbarShowDpi',
+  'taskbarShowPolling',
+  'taskbarClickThrough',
+  'osdEnabled',
+  'autoStart',
+  'autoStartMode',
+  'chargeTargetEnabled',
+  'chargeTargetPct',
+  'updateNotifyEnabled',
+  'supportDesktopNotify',
+  'telemetryOptIn',
+  'language',
+  'startupBehavior',
+  'collectionGrayOffline',
+  'collectionHideOffline',
+  'collectionGalleryMode',
+  'overlay',
+]);
+
+function sanitizeCloudAppSettings(raw: unknown): Record<string, unknown> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const src = raw as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(src)) {
+    if (CLOUD_SAFE_SETTING_KEYS.has(key) && src[key] !== undefined) {
+      out[key] = src[key];
+    }
+  }
+  return out;
+}
+
 export function isAccountTicketPath(pathname: string): boolean {
   return (
     pathname.startsWith('/api/auth/') ||
     pathname === '/api/account/collection' ||
+    pathname === '/api/account/app-settings' ||
     pathname === '/api/tickets' ||
     pathname.startsWith('/api/tickets/') ||
     pathname.startsWith('/api/notifications/personal')
@@ -209,6 +248,11 @@ export async function ensureAccountTicketSchema(db: D1Like): Promise<void> {
       PRIMARY KEY (account_id, device_kind)
     )`,
     `CREATE INDEX IF NOT EXISTS idx_account_collections_account ON account_collections (account_id, updated_at DESC)`,
+    `CREATE TABLE IF NOT EXISTS account_cloud_settings (
+      account_id TEXT PRIMARY KEY,
+      payload_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )`,
     `CREATE TABLE IF NOT EXISTS account_email_codes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       email TEXT NOT NULL,
@@ -318,6 +362,7 @@ export async function ensureAccountTicketSchema(db: D1Like): Promise<void> {
     `ALTER TABLE accounts ADD COLUMN pref_email_news INTEGER NOT NULL DEFAULT 1`,
     `ALTER TABLE accounts ADD COLUMN pref_discord_dm INTEGER NOT NULL DEFAULT 1`,
     `ALTER TABLE accounts ADD COLUMN pref_login_alert INTEGER NOT NULL DEFAULT 1`,
+    `ALTER TABLE accounts ADD COLUMN pref_cloud_settings_sync INTEGER NOT NULL DEFAULT 0`,
     `ALTER TABLE accounts ADD COLUMN failed_auth_attempts INTEGER NOT NULL DEFAULT 0`,
     `ALTER TABLE accounts ADD COLUMN locked_until TEXT`,
     `ALTER TABLE accounts ADD COLUMN banned_at TEXT`,
@@ -442,7 +487,8 @@ function buildCorsHeaders(request: Request): Record<string, string> {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization, Accept, X-MD-Trusted-Device',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, Accept, X-MD-Trusted-Device, X-MD-Client',
+    'Accept-CH': 'Sec-CH-UA, Sec-CH-UA-Platform',
     Vary: 'Origin',
   };
 }
@@ -545,15 +591,25 @@ function generateTicketId(category: TicketCategory, now = new Date()): string {
 }
 
 function inferDeviceInfo(request: Request): { label: string; platform: 'app' | 'web' } {
+  const xClient = (request.headers.get('X-MD-Client') ?? '').trim().toLowerCase();
   const origin = request.headers.get('Origin') ?? '';
   const ua = request.headers.get('User-Agent') ?? '';
-  if (origin.includes('tauri.localhost') || origin.startsWith('tauri://') || ua.includes('Tauri')) {
-    return { label: 'MOUSE DECK Windows アプリ', platform: 'app' };
+  const chUa = request.headers.get('Sec-CH-UA') ?? '';
+  if (
+    xClient === 'app' ||
+    origin.includes('tauri.localhost') ||
+    origin.startsWith('tauri://') ||
+    ua.includes('Tauri')
+  ) {
+    return { label: 'MOUSE DECK アプリ (Windows)', platform: 'app' };
   }
   let browser = 'Browser';
-  if (ua.includes('Edg/')) browser = 'Edge';
-  else if (ua.includes('Chrome/')) browser = 'Chrome';
+  if (chUa.includes('Brave') || ua.includes('Brave')) browser = 'Brave';
+  else if (chUa.includes('Microsoft Edge') || ua.includes('Edg/')) browser = 'Edge';
+  else if (chUa.includes('Opera') || ua.includes('OPR/')) browser = 'Opera';
+  else if (chUa.includes('Vivaldi') || ua.includes('Vivaldi')) browser = 'Vivaldi';
   else if (ua.includes('Firefox/')) browser = 'Firefox';
+  else if (chUa.includes('Google Chrome') || ua.includes('Chrome/')) browser = 'Chrome';
   else if (ua.includes('Safari/')) browser = 'Safari';
   let os = '';
   if (ua.includes('Windows')) os = 'Windows';
@@ -716,6 +772,7 @@ export async function runTicketLifecycleSweep(
     await db.prepare(`DELETE FROM account_email_codes WHERE account_id = ?`).bind(acc.id).run();
     await db.prepare(`DELETE FROM personal_notifications WHERE account_id = ?`).bind(acc.id).run();
     await db.prepare(`DELETE FROM account_collections WHERE account_id = ?`).bind(acc.id).run();
+    await db.prepare(`DELETE FROM account_cloud_settings WHERE account_id = ?`).bind(acc.id).run();
     await db
       .prepare(
         `UPDATE accounts SET user_id = ?, display_name = '', email = NULL, anon_id = NULL, password_hash = NULL, password_salt = NULL, deleted_at = ?, updated_at = ?
@@ -796,7 +853,7 @@ async function getAuthenticatedAccount(db: D1Like, request: Request) {
   const nowIso = new Date().toISOString();
   const row = await db
     .prepare(
-      `SELECT a.*, s.session_id, s.reauthenticated_at
+      `SELECT a.*, s.session_id, s.reauthenticated_at, s.device_label AS session_device_label, s.platform AS session_platform
        FROM account_sessions s
        JOIN accounts a ON a.id = s.account_id
        WHERE s.token_hash = ? AND s.expires_at > ? AND a.deleted_at IS NULL`
@@ -804,8 +861,25 @@ async function getAuthenticatedAccount(db: D1Like, request: Request) {
     .bind(hash, nowIso)
     .first<Record<string, any>>();
   if (!row) return null;
-  // Touch last_used_at lightly
-  void db.prepare(`UPDATE account_sessions SET last_used_at = ? WHERE token_hash = ?`).bind(nowIso, hash).run();
+  const liveDev = inferDeviceInfo(request);
+  const storedLabel = String(row.session_device_label ?? '');
+  const storedPlatform = String(row.session_platform ?? 'web');
+  const shouldHealApp =
+    liveDev.platform === 'app' && (storedPlatform !== 'app' || storedLabel !== liveDev.label);
+  const shouldHealWeb =
+    liveDev.platform === 'web' &&
+    storedPlatform === 'web' &&
+    liveDev.label !== 'Browser' &&
+    !liveDev.label.startsWith('Chrome') &&
+    storedLabel.startsWith('Chrome');
+  if (shouldHealApp || shouldHealWeb) {
+    void db
+      .prepare(`UPDATE account_sessions SET last_used_at = ?, device_label = ?, platform = ? WHERE token_hash = ?`)
+      .bind(nowIso, liveDev.label, liveDev.platform, hash)
+      .run();
+  } else {
+    void db.prepare(`UPDATE account_sessions SET last_used_at = ? WHERE token_hash = ?`).bind(nowIso, hash).run();
+  }
   return { row, tokenHash: hash, sessionId: String(row.session_id ?? hash.slice(0, 16)) };
 }
 
@@ -843,6 +917,7 @@ async function formatAccountUser(db: D1Like, accountRow: Record<string, any>, la
       emailNewsNotificationsEnabled: accountRow.pref_email_news !== 0,
       discordTicketDmEnabled: accountRow.pref_discord_dm !== 0,
       newDeviceLoginAlertEnabled: accountRow.pref_login_alert !== 0,
+      cloudSettingsSyncEnabled: Boolean(accountRow.pref_cloud_settings_sync),
     },
     userIdLastChangedAt: accountRow.user_id_last_changed_at ? String(accountRow.user_id_last_changed_at) : null,
     createdAt: String(accountRow.created_at),
@@ -1680,6 +1755,10 @@ export async function handleAccountTicketRequest(
 
     const nowIso = new Date().toISOString();
     const confirmMerge = stRow.lang === 'merge';
+    const oauthDevInfo =
+      stRow.client_type === 'app'
+        ? { label: 'MOUSE DECK アプリ (Windows)', platform: 'app' as const }
+        : devInfo;
     let accountId = '';
 
     // 1) Check if this OAuth provider subject is already linked
@@ -1720,7 +1799,7 @@ export async function handleAccountTicketRequest(
         .prepare(`INSERT OR REPLACE INTO account_providers (account_id, provider, provider_subject, provider_email, created_at) VALUES (?, ?, ?, ?, ?)`)
         .bind(targetId, provider, subject, email, nowIso)
         .run();
-      await logSecurityEvent(db, targetId, sameEmailSlot ? 'provider_linked' : 'provider_linked', `${provider === 'google' ? 'Google' : 'Discord'} を連携しました`, `Linked ${provider}`, devInfo.label);
+      await logSecurityEvent(db, targetId, sameEmailSlot ? 'provider_linked' : 'provider_linked', `${provider === 'google' ? 'Google' : 'Discord'} を連携しました`, `Linked ${provider}`, oauthDevInfo.label);
       accountId = targetId;
       const targetAcc = await db.prepare(`SELECT email FROM accounts WHERE id = ?`).bind(targetId).first<{ email: string | null }>();
       if (targetAcc?.email) {
@@ -1766,7 +1845,7 @@ export async function handleAccountTicketRequest(
           .prepare(`INSERT OR REPLACE INTO account_providers (account_id, provider, provider_subject, provider_email, created_at) VALUES (?, ?, ?, ?, ?)`)
           .bind(accountId, provider, subject, email, nowIso)
           .run();
-        await logSecurityEvent(db, accountId, 'provider_linked', `${provider === 'google' ? 'Google' : 'Discord'} へ${confirmMerge ? '統合' : '連携'}しました`, `${confirmMerge ? 'Merged into' : 'Linked'} ${provider}`, devInfo.label);
+        await logSecurityEvent(db, accountId, 'provider_linked', `${provider === 'google' ? 'Google' : 'Discord'} へ${confirmMerge ? '統合' : '連携'}しました`, `${confirmMerge ? 'Merged into' : 'Linked'} ${provider}`, oauthDevInfo.label);
         if (email) {
           await sendTemplatedEmail(env, email, buildSecurityAlertEmail(confirmMerge ? 'provider_merged' : 'provider_linked', { provider: provider === 'google' ? 'Google' : 'Discord' }, 'ja'), 'ja');
         }
@@ -1789,7 +1868,13 @@ export async function handleAccountTicketRequest(
       }
     }
 
-    const { token } = await createSessionToken(db, accountId, devInfo);
+    const { token, isNewDevice } = await createSessionToken(db, accountId, oauthDevInfo);
+    if (stRow.mode !== 'link') {
+      const loginAcc = await db.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(accountId).first<Record<string, any>>();
+      if (loginAcc) {
+        await maybeSendNewDeviceLoginAlert(db, env, loginAcc, oauthDevInfo.label, isNewDevice);
+      }
+    }
     await db.prepare(`UPDATE account_oauth_states SET status = 'complete', result_token = ? WHERE state = ?`).bind(token, state).run();
     if (isDiscordVerify) {
       const roleRes = await grantDiscordVerifyRolesForAccount(db, env, accountId, subject, verifyGuildId);
@@ -2090,19 +2175,21 @@ export async function handleAccountTicketRequest(
     return jsonResp(request, { ok: true, userId: targetUserId });
   }
 
-  // --- Update synced notification preferences ---
-  if (method === 'PATCH' && path === '/api/auth/preferences') {
+  // --- Update synced notification & cloud settings preferences ---
+  if (method === 'PATCH' && (path === '/api/auth/preferences' || path === '/api/auth/preferences/notifications')) {
     const body = (await request.json().catch(() => ({}))) as {
       emailNewsNotificationsEnabled?: boolean;
       discordTicketDmEnabled?: boolean;
       newDeviceLoginAlertEnabled?: boolean;
+      cloudSettingsSyncEnabled?: boolean;
     };
     const news = typeof body.emailNewsNotificationsEnabled === 'boolean' ? (body.emailNewsNotificationsEnabled ? 1 : 0) : (auth.row.pref_email_news !== 0 ? 1 : 0);
     const dm = typeof body.discordTicketDmEnabled === 'boolean' ? (body.discordTicketDmEnabled ? 1 : 0) : (auth.row.pref_discord_dm !== 0 ? 1 : 0);
     const alert = typeof body.newDeviceLoginAlertEnabled === 'boolean' ? (body.newDeviceLoginAlertEnabled ? 1 : 0) : (auth.row.pref_login_alert !== 0 ? 1 : 0);
+    const cloudSync = typeof body.cloudSettingsSyncEnabled === 'boolean' ? (body.cloudSettingsSyncEnabled ? 1 : 0) : (auth.row.pref_cloud_settings_sync ? 1 : 0);
     await db
-      .prepare(`UPDATE accounts SET pref_email_news = ?, pref_discord_dm = ?, pref_login_alert = ?, updated_at = ? WHERE id = ?`)
-      .bind(news, dm, alert, new Date().toISOString(), accId)
+      .prepare(`UPDATE accounts SET pref_email_news = ?, pref_discord_dm = ?, pref_login_alert = ?, pref_cloud_settings_sync = ?, updated_at = ? WHERE id = ?`)
+      .bind(news, dm, alert, cloudSync, new Date().toISOString(), accId)
       .run();
     const updated = await db.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(accId).first<Record<string, any>>();
     return jsonResp(request, { user: await formatAccountUser(db, updated!, auth.row.reauthenticated_at) });
@@ -2457,6 +2544,49 @@ export async function handleAccountTicketRequest(
       await syncDiscordHardwareRoleForAccount(db, env, accId, auth.row.anon_id ? String(auth.row.anon_id) : null);
     }
     return jsonResp(request, { ok: true, count: items.length });
+  }
+
+  // --- Cloud App Settings Auto-Save (app settings + export presets only; excludes mouse hardware settings) ---
+  if (method === 'GET' && path === '/api/account/app-settings') {
+    const row = await db
+      .prepare(`SELECT payload_json, updated_at FROM account_cloud_settings WHERE account_id = ?`)
+      .bind(accId)
+      .first<{ payload_json: string; updated_at: string }>();
+    if (!row?.payload_json) {
+      return jsonResp(request, { payload: null });
+    }
+    try {
+      const parsed = JSON.parse(row.payload_json);
+      return jsonResp(request, { payload: parsed });
+    } catch {
+      return jsonResp(request, { payload: null });
+    }
+  }
+
+  if (method === 'PUT' && path === '/api/account/app-settings') {
+    const body = (await request.json().catch(() => ({}))) as { payload?: Record<string, unknown> };
+    const rawPayload = body.payload && typeof body.payload === 'object' ? body.payload : {};
+    const nowIso = new Date().toISOString();
+    const sanitizedSettings = sanitizeCloudAppSettings(rawPayload.settings);
+    const rawPresets = Array.isArray(rawPayload.exportPresets) ? rawPayload.exportPresets.slice(0, 100) : [];
+    const payload = {
+      version: 1,
+      updatedAt: nowIso,
+      settings: sanitizedSettings,
+      exportPresets: rawPresets,
+    };
+    const serialized = JSON.stringify(payload);
+    if (serialized.length > 262_144) {
+      return jsonResp(request, { error: 'payload_too_large' }, 413);
+    }
+    await db
+      .prepare(
+        `INSERT OR REPLACE INTO account_cloud_settings (account_id, payload_json, updated_at)
+         VALUES (?, ?, ?)`
+      )
+      .bind(accId, serialized, nowIso)
+      .run();
+    return jsonResp(request, { ok: true, updatedAt: nowIso });
   }
 
   // --- Support Tickets ---

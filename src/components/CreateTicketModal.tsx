@@ -345,16 +345,26 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
                           role="listbox"
                           aria-labelledby="ticket-category-label"
                           data-testid="ticket-create-category-listbox"
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
+                          initial={{ opacity: 0, scale: 0.97, y: -4 }}
+                          animate={{ opacity: 1, scale: 1, y: 0 }}
+                          exit={{ opacity: 0, scale: 0.97, y: -4 }}
                           transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
-                          className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 border border-white/[0.14] bg-[#141417] shadow-2xl py-1"
+                          className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 border border-white/[0.14] bg-[#141417] shadow-2xl py-1 origin-top"
                         >
-                          {TICKET_CREATE_CATEGORIES.map((cat) => {
+                          {TICKET_CREATE_CATEGORIES.map((cat, idx) => {
                             const selected = category === cat;
                             return (
-                              <li key={cat} role="presentation">
+                              <motion.li
+                                key={cat}
+                                role="presentation"
+                                initial={{ opacity: 0, y: -4 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                  duration: 0.14,
+                                  delay: idx * 0.025,
+                                  ease: EASE_OUT_EXPO,
+                                }}
+                              >
                                 <button
                                   type="button"
                                   role="option"
@@ -376,7 +386,7 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
                                     <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
                                   )}
                                 </button>
-                              </li>
+                              </motion.li>
                             );
                           })}
                         </motion.ul>
@@ -446,15 +456,18 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
                       <AnimatePresence>
                         {plusOpen && (
                           <motion.div
-                            initial={{ opacity: 0, y: 4 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: 4 }}
+                            initial={{ opacity: 0, scale: 0.97, y: 4 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.97, y: 4 }}
                             transition={{ duration: 0.15, ease: EASE_OUT_EXPO }}
-                            className="absolute left-0 top-full mt-1.5 z-30 min-w-[168px] bg-[#18181C] border border-white/[0.12] py-1 shadow-xl"
+                            className="absolute left-0 top-full mt-1.5 z-30 min-w-[168px] bg-[#18181C] border border-white/[0.12] py-1 shadow-xl origin-top-left"
                           >
-                            <button
+                            <motion.button
                               type="button"
                               data-testid="ticket-create-upload-image-btn"
+                              initial={{ opacity: 0, y: -4 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.14, delay: 0.025, ease: EASE_OUT_EXPO }}
                               onClick={() => {
                                 setPlusOpen(false);
                                 fileInputRef.current?.click();
@@ -463,7 +476,7 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
                             >
                               <ImagePlus className="w-3.5 h-3.5 text-[#FF5500]" strokeWidth={1.85} />
                               <span>{isJa ? '画像をアップロード' : 'Upload Image'}</span>
-                            </button>
+                            </motion.button>
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -556,14 +569,22 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
 
                 {error && <p className="text-xs text-[#EF4444]">{error}</p>}
 
-                <div className="flex items-center justify-end pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                  <span
+                    data-testid="ticket-create-quota"
+                    className="text-xs text-[#A1A1AA] tabular-nums"
+                  >
+                    {isJa
+                      ? `1日${quota.limit}件まで作成可能（本日残り ${quota.remainingToday} 件）`
+                      : `Up to ${quota.limit}/day (${quota.remainingToday} remaining today)`}
+                  </span>
                   <button
                     type="submit"
                     data-testid="ticket-create-submit"
                     disabled={
                       submitting || quota.remainingToday <= 0 || !subject.trim() || !body.trim()
                     }
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] disabled:opacity-40 text-[#09090B] text-xs font-bold transition-colors cursor-pointer disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] active:scale-[0.97] disabled:opacity-40 text-[#09090B] text-xs font-bold transition-[background-color,transform] duration-150 cursor-pointer disabled:cursor-not-allowed shrink-0"
                   >
                     <Send className="w-3.5 h-3.5" strokeWidth={2} />
                     <span>{isJa ? 'チケットを送信' : 'Submit Ticket'}</span>

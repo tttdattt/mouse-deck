@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
-  BadgeCheck,
   Bell,
   Check,
   ChevronDown,
@@ -903,7 +902,7 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                   onMouseLeave={handleScheduleCloseToolsMenu}
                   className="absolute right-0 top-full pt-2 z-40"
                 >
-                  <div className="min-w-[192px] py-1 flex flex-col gap-0.5 bg-[#141417]/95 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
+                  <div className="min-w-[192px] py-1 flex flex-col gap-0.5 bg-[#141417] border border-white/[0.08] shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
                     {[
                       {
                         id: 'add-device',
@@ -961,8 +960,8 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -4 }}
                           transition={{
-                            duration: 0.18,
-                            delay: idx * 0.03,
+                            duration: 0.16,
+                            delay: idx * 0.025,
                             ease: 'easeOut',
                           }}
                           onClick={() => {
@@ -1211,15 +1210,6 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                             · {t.collection.activeLabel}
                           </span>
                         )}
-                        {!galleryMode && (device.online || device.batteryPercent !== null) && (
-                          <span
-                            title={lang === 'ja' ? '実機接続認証済み' : 'Hardware Verified'}
-                            className="inline-flex items-center gap-0.5 text-[10px] font-semibold tracking-[0.06em] uppercase text-[#8E8E96] shrink-0"
-                          >
-                            <BadgeCheck className="w-3 h-3 text-[#22C55E] shrink-0" strokeWidth={2.1} />
-                            <span>VERIFIED</span>
-                          </span>
-                        )}
                       </div>
 
                       {/* Top-right action: ⋮ menu (hidden in Gallery Mode) */}
@@ -1249,11 +1239,11 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                 <motion.div
                                   role="menu"
                                   data-testid={`collection-menu-${device.deviceKind}`}
-                                  initial={{ opacity: 0 }}
-                                  animate={{ opacity: 1 }}
-                                  exit={{ opacity: 0 }}
-                                  transition={{ duration: 0.14, ease: 'easeOut' }}
-                                  className="absolute right-0 top-full mt-1.5 z-30 w-52 py-1 flex flex-col gap-0.5 bg-[#141417]/95 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.68)]"
+                                  initial={{ opacity: 0, scale: 0.97, y: -4 }}
+                                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                                  exit={{ opacity: 0, scale: 0.97, y: -4 }}
+                                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                                  className="absolute right-0 top-full mt-1.5 z-30 w-52 py-1 flex flex-col gap-0.5 bg-[#141417] border border-white/[0.08] shadow-[0_14px_34px_rgba(0,0,0,0.68)] origin-top-right"
                                 >
                                   {[
                                     {
@@ -1338,13 +1328,13 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
                                         type="button"
                                         role="menuitem"
                                         data-testid={menuItem.testId}
-                                        initial={{ opacity: 0, y: -6 }}
+                                        initial={{ opacity: 0, y: -4 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: -4 }}
                                         transition={{
-                                          duration: 0.16,
-                                          delay: itemIdx * 0.028,
-                                          ease: 'easeOut',
+                                          duration: 0.14,
+                                          delay: itemIdx * 0.025,
+                                          ease: [0.22, 1, 0.36, 1],
                                         }}
                                         onClick={menuItem.onClick}
                                         className={`w-full px-3.5 py-2 text-left text-xs flex items-center gap-2.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none ${

@@ -21,7 +21,7 @@ import { HelpTooltip } from './HelpTooltip';
 import { OverlaySettingsSection } from './OverlaySettingsSection';
 import { HardwareSpecsList } from './HardwareSpecsView';
 import { useAccount } from '../context/AccountContext';
-import { getUserDisplayLabel } from '../services/accountTicketApi';
+import { accountTicketApi, getUserDisplayLabel } from '../services/accountTicketApi';
 export type { AppUpdateUiStatus, AppUpdateViewState } from './UpdateConfirmModal';
 
 interface SettingsViewProps {
@@ -56,10 +56,6 @@ interface TaskbarSnapshot {
 }
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
-const DEVELOPER_X_URL = 'https://x.com/3koN0u9a';
-const DEVELOPER_X_HANDLE = '@3koN0u9a';
-const DEVELOPER_DISCORD_ID = 'dr.3ko_';
-const CONTACT_EMAIL = 'mousedeck.app@gmail.com';
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
   try {
@@ -179,9 +175,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onCorrectMouseModel,
 }) => {
   const { lang, setLang, t } = useI18n();
-  const { user: accountUser, openAuthModal, openSettingsModal, openTicketsView } = useAccount();
+  const {
+    user: accountUser,
+    openAuthModal,
+    openSettingsModal,
+    logout,
+    updatePreferences,
+  } = useAccount();
   const isTauri = isTauriRuntime();
   const supportDesktopNotifyEnabled = settings.supportDesktopNotify !== false;
+  const cloudSettingsSyncEnabled = accountUser?.preferences?.cloudSettingsSyncEnabled === true;
   const webLocked = isWebDemo && !isTauri;
 
   // Unified expandable accordions — all collapsed by default
@@ -189,7 +192,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [taskbarOpen, setTaskbarOpen] = useState<boolean>(false);
   const [batteryNotifyOpen, setBatteryNotifyOpen] = useState<boolean>(false);
   const [deviceInfoOpen, setDeviceInfoOpen] = useState<boolean>(false);
-  const [supportOpen, setSupportOpen] = useState<boolean>(false);
   const [maintenanceOpen, setMaintenanceOpen] = useState<boolean>(false);
 
   // Taskbar Display Master switch remembers previous 4-item selection when toggled OFF -> ON
@@ -252,11 +254,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </span>
     ) : null;
 
-  // Support diagnostics & Discord ID copy feedback
+  // Support diagnostics copy feedback
   const [copiedDiagnostics, setCopiedDiagnostics] = useState<boolean>(false);
-  const [copiedDiscord, setCopiedDiscord] = useState<boolean>(false);
   const diagCopyTimerRef = useRef<number | null>(null);
-  const discordCopyTimerRef = useRef<number | null>(null);
   const supportMountedRef = useRef<boolean>(true);
 
   useEffect(() => {
@@ -264,7 +264,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     return () => {
       supportMountedRef.current = false;
       if (diagCopyTimerRef.current !== null) window.clearTimeout(diagCopyTimerRef.current);
-      if (discordCopyTimerRef.current !== null) window.clearTimeout(discordCopyTimerRef.current);
     };
   }, []);
 
@@ -280,15 +279,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     }, 2200);
   };
 
-  const handleCopyDiscord = async () => {
-    const ok = await copyTextToClipboard(DEVELOPER_DISCORD_ID);
-    if (!ok || !supportMountedRef.current) return;
-    setCopiedDiscord(true);
-    if (discordCopyTimerRef.current !== null) window.clearTimeout(discordCopyTimerRef.current);
-    discordCopyTimerRef.current = window.setTimeout(() => {
-      discordCopyTimerRef.current = null;
-      if (supportMountedRef.current) setCopiedDiscord(false);
-    }, 2200);
+  const handleToggleCloudSettingsSync = async () => {
+    const nextEnabled = !cloudSettingsSyncEnabled;
+    await updatePreferences({ cloudSettingsSyncEnabled: nextEnabled });
+    if (nextEnabled) {
+      await accountTicketApi.syncAppSettings({
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        settings: settings as unknown as Record<string, unknown>,
+      });
+    }
   };
 
   const resolvedSpec = resolveDeviceSpec(telemetry, deviceSpec);
@@ -1150,43 +1150,21 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             />
           </div>
 
-          {/* サポート・個別通知のデスクトップ通知 */}
+          {/* サポート通知 */}
           <div className="py-5 flex items-center justify-between gap-8" data-testid="settings-support-desktop-notify-row">
-            <div className="min-w-0">
-              <div className="text-base font-medium text-[#F4F4F6]">
-                {lang === 'ja'
-                  ? 'サポート・個別通知のデスクトップ通知'
-                  : 'Support & Personal Desktop Notifications'}
-              </div>
-              <p className="mt-0.5 text-xs text-[#8E8E96]">
-                {lang === 'ja'
-                  ? 'チケットへの返信や運営からの個別通知をデスクトップでお知らせします。'
-                  : 'Show desktop alerts for support ticket replies and direct notices.'}
-              </p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={supportDesktopNotifyEnabled}
-              data-testid="support-desktop-notify-switch"
-              aria-label={
-                lang === 'ja'
-                  ? 'サポート・個別通知のデスクトップ通知'
-                  : 'Support & Personal Desktop Notifications'
-              }
-              onClick={() =>
+            <span className="text-base font-medium text-[#F4F4F6]">
+              {lang === 'ja' ? 'サポート通知' : 'Support Notifications'}
+            </span>
+            <SwitchControl
+              checked={supportDesktopNotifyEnabled}
+              label={lang === 'ja' ? 'サポート通知' : 'Support Notifications'}
+              onLabel={t.common.on}
+              offLabel={t.common.off}
+              onToggle={() =>
                 onUpdateSettings({ supportDesktopNotify: !supportDesktopNotifyEnabled })
               }
-              className={`relative inline-flex items-center w-10 h-5 rounded-full transition-colors duration-150 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
-                supportDesktopNotifyEnabled ? 'bg-[#FF5500]' : 'bg-white/[0.16]'
-              }`}
-            >
-              <span
-                className={`inline-block w-3.5 h-3.5 rounded-full bg-white shadow-sm transition-transform duration-150 ${
-                  supportDesktopNotifyEnabled ? 'translate-x-[22px]' : 'translate-x-[3px]'
-                }`}
-              />
-            </button>
+              testId="support-desktop-notify-switch"
+            />
           </div>
         </div>
       </div>
@@ -1332,55 +1310,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <div className="lg:col-span-8 xl:col-span-9">
           <div className="divide-y divide-white/[0.08]">
-          {/* MOUSE DECK アカウント */}
-          <div className="pt-1 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4" data-testid="settings-account-row">
-            <div className="min-w-0">
-              <div className="text-base font-medium text-[#F4F4F6]">
-                {lang === 'ja' ? 'MOUSE DECK アカウント' : 'MOUSE DECK Account'}
-              </div>
-              <p className="mt-0.5 text-xs text-[#8E8E96] truncate">
-                {accountUser
-                  ? `${getUserDisplayLabel(accountUser)} (@${accountUser.userId})`
-                  : lang === 'ja'
-                    ? '未ログイン'
-                    : 'Not signed in'}
-              </p>
-            </div>
-            <div className="flex items-center gap-4 shrink-0 text-xs font-medium">
-              {accountUser ? (
-                <>
-                  <button
-                    type="button"
-                    data-testid="settings-open-my-tickets"
-                    onClick={() => openTicketsView(null)}
-                    className="text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer"
-                  >
-                    {lang === 'ja' ? 'マイチケット' : 'My Tickets'}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="settings-open-account-settings"
-                    onClick={() => openSettingsModal('account')}
-                    className="text-[#FF5500] hover:text-[#FF7733] font-semibold transition-colors cursor-pointer"
-                  >
-                    {lang === 'ja' ? 'アカウント設定' : 'Account Settings'}
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  data-testid="settings-account-login"
-                  onClick={() => openAuthModal('login')}
-                  className="text-[#FF5500] hover:text-[#FF7733] font-semibold transition-colors cursor-pointer"
-                >
-                  {lang === 'ja' ? 'ログイン' : 'Sign In'}
-                </button>
-              )}
-            </div>
-          </div>
-
           {/* 匿名バッテリーデータの提供（デフォルト ON） */}
-          <div className="py-5 flex items-center justify-between gap-8">
+          <div className="pt-1 pb-5 flex items-center justify-between gap-8">
             <div className="flex items-center gap-2">
               <span className="text-base font-medium text-[#F4F4F6]">
                 {t.settings.telemetryOptInTitle}
@@ -1401,6 +1332,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               testId="telemetry-opt-in-switch"
             />
           </div>
+
+          {/* バッテリーログ保存先（有線専用・Webデモ以外） */}
+          {!wiredOnly && !webLocked && (
+            <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <span className="text-base font-medium text-[#F4F4F6]">
+                {t.settings.supportLogFolderLabel}
+              </span>
+              <button
+                type="button"
+                data-testid="settings-change-log-dir-btn"
+                onClick={() => void mouseApi.selectBmsLogDir()}
+                className="min-w-[144px] px-3 py-2 border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-xs font-medium text-[#F4F4F6] inline-flex items-center justify-center transition-[border-color,color,transform] duration-150 shrink-0 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
+              >
+                {t.settings.supportLogFolderBtn}
+              </button>
+            </div>
+          )}
 
           {/* デバイス情報（接続/選択中のマウスがある場合のみ表示） */}
           {hasConnectedDevice && (
@@ -1599,244 +1547,76 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
           )}
 
-          {/* サポート・お問い合わせ（展開式アコーディオン・初期折りたたみ） */}
-          <div className="py-5" data-testid="settings-support-section">
-            <div className="flex items-center justify-between gap-8">
-              <span className="text-base font-medium text-[#F4F4F6]">
-                {t.settings.supportTitle}
-              </span>
+          {/* お問い合わせ（非アコーディオン1行：診断情報コピー＋お問い合わせを開く） */}
+          <div
+            className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            data-testid="settings-support-section"
+          >
+            <span className="text-base font-medium text-[#F4F4F6]">
+              {lang === 'ja' ? 'お問い合わせ' : 'Contact'}
+            </span>
 
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <button
                 type="button"
-                data-testid="support-accordion-toggle"
-                aria-expanded={supportOpen}
-                onClick={() => setSupportOpen((prev) => !prev)}
-                className="inline-flex items-center gap-2 text-xs font-medium text-[#8E8E96] hover:text-[#F4F4F6] active:scale-[0.98] transition-[color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                data-testid="settings-copy-diagnostics-btn"
+                onClick={() => void handleCopyDiagnostics()}
+                className="min-w-[144px] px-3 py-2 border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] text-[#F4F4F6] text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-[border-color,color,transform] duration-150 active:scale-[0.97] shrink-0 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
               >
-                <span>
-                  {supportOpen ? t.settings.accordionClose : t.settings.accordionOpen}
-                </span>
-                <AccordionChevron open={supportOpen} />
+                {copiedDiagnostics ? (
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 14 14"
+                    fill="none"
+                    aria-hidden="true"
+                    className="shrink-0 text-[#22C55E]"
+                  >
+                    <path
+                      d="M2.5 7.2L5.6 10.3L11.5 3.8"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="square"
+                    />
+                  </svg>
+                ) : (
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                    className="shrink-0 opacity-75"
+                  >
+                    <rect
+                      x="5.5"
+                      y="5.5"
+                      width="8"
+                      height="8"
+                      stroke="currentColor"
+                      strokeWidth="1.3"
+                    />
+                    <path
+                      d="M10.5 5.5V2.5H2.5V10.5H5.5"
+                      stroke="currentColor"
+                      strokeWidth="1.3"
+                    />
+                  </svg>
+                )}
+                <span>{lang === 'ja' ? '診断情報をコピー' : 'Copy Diagnostics'}</span>
               </button>
-            </div>
 
-            <AnimatePresence initial={false}>
-              {supportOpen && (
-                <motion.div
-                  key="support-accordion"
-                  data-testid="support-accordion-panel"
-                  initial={{ opacity: 0, height: 0, y: -6 }}
-                  animate={{ opacity: 1, height: 'auto', y: 0 }}
-                  exit={{ opacity: 0, height: 0, y: -6 }}
-                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                  className="overflow-hidden"
+              {onOpenContact && (
+                <button
+                  type="button"
+                  data-testid="settings-open-contact-btn"
+                  onClick={onOpenContact}
+                  className="min-w-[144px] px-3 py-2 border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.97] text-xs font-medium text-[#F4F4F6] inline-flex items-center justify-center gap-1.5 transition-[border-color,color,transform] duration-150 shrink-0 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
                 >
-                  <div className="mt-4 pl-4 border-l border-white/[0.1] divide-y divide-white/[0.06]">
-                    {/* 説明文 + 診断情報をコピー */}
-                    <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <p className="text-xs text-[#8E8E96] max-w-2xl leading-relaxed [word-break:auto-phrase]">
-                        {t.settings.supportDesc}
-                      </p>
-
-                      <button
-                        type="button"
-                        data-testid="settings-copy-diagnostics-btn"
-                        onClick={() => void handleCopyDiagnostics()}
-                        className="min-w-[144px] px-3 py-2 border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] text-[#F4F4F6] text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-[border-color,color,transform] duration-150 active:scale-[0.98] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
-                      >
-                        {copiedDiagnostics ? (
-                          <svg
-                            width="13"
-                            height="13"
-                            viewBox="0 0 14 14"
-                            fill="none"
-                            aria-hidden="true"
-                            className="shrink-0 text-[#22C55E]"
-                          >
-                            <path
-                              d="M2.5 7.2L5.6 10.3L11.5 3.8"
-                              stroke="currentColor"
-                              strokeWidth="1.8"
-                              strokeLinecap="square"
-                            />
-                          </svg>
-                        ) : (
-                          <svg
-                            width="13"
-                            height="13"
-                            viewBox="0 0 16 16"
-                            fill="none"
-                            aria-hidden="true"
-                            className="shrink-0 opacity-75"
-                          >
-                            <rect
-                              x="5.5"
-                              y="5.5"
-                              width="8"
-                              height="8"
-                              stroke="currentColor"
-                              strokeWidth="1.3"
-                            />
-                            <path
-                              d="M10.5 5.5V2.5H2.5V10.5H5.5"
-                              stroke="currentColor"
-                              strokeWidth="1.3"
-                            />
-                          </svg>
-                        )}
-                        <span>{t.settings.supportCopyDiagnostics}</span>
-                      </button>
-                    </div>
-
-                    {/* メールでお問い合わせ（専用フル画面を開く） */}
-                    {onOpenContact && (
-                      <div
-                        data-testid="settings-support-email-row"
-                        className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                      >
-                        <div className="min-w-0 space-y-0.5">
-                          <div className="text-sm font-medium text-[#F4F4F6]">
-                            {t.settings.supportEmailLabel}
-                          </div>
-                          <div className="text-xs font-medium text-[#A1A1AA] truncate">
-                            {CONTACT_EMAIL}
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          data-testid="settings-open-contact-btn"
-                          onClick={onOpenContact}
-                          className="min-w-[144px] px-3 py-2 border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-xs font-medium text-[#F4F4F6] inline-flex items-center justify-center gap-1.5 transition-[border-color,color,transform] duration-150 shrink-0 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
-                        >
-                          <span>{t.settings.supportOpenContactBtn}</span>
-                          <svg
-                            width="11"
-                            height="11"
-                            viewBox="0 0 12 12"
-                            fill="none"
-                            aria-hidden="true"
-                            className="shrink-0"
-                          >
-                            <path
-                              d="M2.5 6H9.5M9.5 6L6.5 3M9.5 6L6.5 9"
-                              stroke="currentColor"
-                              strokeWidth="1.35"
-                              strokeLinecap="square"
-                            />
-                          </svg>
-                        </button>
-                      </div>
-                    )}
-
-                    {/* バッテリーログ保存先フォルダ変更（有線専用・Webデモ以外） */}
-                    {!wiredOnly && !webLocked && (
-                      <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <span className="text-sm font-medium text-[#F4F4F6]">
-                          {t.settings.supportLogFolderLabel}
-                        </span>
-                        <button
-                          type="button"
-                          data-testid="settings-change-log-dir-btn"
-                          onClick={() => void mouseApi.selectBmsLogDir()}
-                          className="min-w-[144px] px-3 py-2 border border-white/25 hover:border-[#FF5500] hover:text-[#FF5500] active:scale-[0.98] text-xs font-medium text-[#F4F4F6] inline-flex items-center justify-center transition-[border-color,color,transform] duration-150 shrink-0 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:border-[#FF5500]"
-                        >
-                          {t.settings.supportLogFolderBtn}
-                        </button>
-                      </div>
-                    )}
-
-                    {/* X (Twitter) */}
-                    <div className="py-2.5 flex items-center justify-between gap-4">
-                      <span className="text-sm text-[#8E8E96]">{t.settings.supportXLabel}</span>
-                      <a
-                        href={DEVELOPER_X_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
-                      >
-                        <span>{DEVELOPER_X_HANDLE}</span>
-                        <svg
-                          width="11"
-                          height="11"
-                          viewBox="0 0 12 12"
-                          fill="none"
-                          aria-hidden="true"
-                          className="shrink-0 opacity-75"
-                        >
-                          <path
-                            d="M4.5 2.5H9.5V7.5M9.5 2.5L2.5 9.5"
-                            stroke="currentColor"
-                            strokeWidth="1.3"
-                            strokeLinecap="square"
-                          />
-                        </svg>
-                      </a>
-                    </div>
-
-                    {/* Discord */}
-                    <div className="pt-2.5 pb-1 flex items-center justify-between gap-4">
-                      <span className="text-sm text-[#A1A1AA]">
-                        {t.settings.supportDiscordLabel}
-                      </span>
-                      <div className="inline-flex items-center gap-2.5">
-                        <span className="text-xs font-semibold text-[#F4F4F6]">
-                          {DEVELOPER_DISCORD_ID}
-                        </span>
-                        <button
-                          type="button"
-                          data-testid="settings-copy-discord-btn"
-                          aria-label={t.settings.supportCopyDiscordAria}
-                          onClick={() => void handleCopyDiscord()}
-                          className="inline-flex items-center justify-center p-1 text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
-                        >
-                          {copiedDiscord ? (
-                            <svg
-                              width="13"
-                              height="13"
-                              viewBox="0 0 14 14"
-                              fill="none"
-                              aria-hidden="true"
-                              className="shrink-0 text-[#22C55E]"
-                            >
-                              <path
-                                d="M2.5 7.2L5.6 10.3L11.5 3.8"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                strokeLinecap="square"
-                              />
-                            </svg>
-                          ) : (
-                            <svg
-                              width="13"
-                              height="13"
-                              viewBox="0 0 16 16"
-                              fill="none"
-                              aria-hidden="true"
-                              className="shrink-0"
-                            >
-                              <rect
-                                x="5.5"
-                                y="5.5"
-                                width="8"
-                                height="8"
-                                stroke="currentColor"
-                                strokeWidth="1.3"
-                              />
-                              <path
-                                d="M10.5 5.5V2.5H2.5V10.5H5.5"
-                                stroke="currentColor"
-                                strokeWidth="1.3"
-                              />
-                            </svg>
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
+                  <span>{lang === 'ja' ? 'お問い合わせを開く →' : 'Open Contact →'}</span>
+                </button>
               )}
-            </AnimatePresence>
+            </div>
           </div>
 
           {/* メンテナンス（展開式アコーディオン・初期折りたたみ） */}
@@ -1924,6 +1704,100 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </AnimatePresence>
           </div>
           </div>
+        </div>
+      </div>
+
+      {/* 6. アカウント (Account) */}
+      <div
+        data-testid="settings-section-account"
+        className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-start"
+      >
+        <div className="lg:col-span-4 xl:col-span-3 pt-1">
+          <h2 className="text-base font-medium text-[#F4F4F6]">
+            {lang === 'ja' ? 'アカウント' : 'Account'}
+          </h2>
+        </div>
+
+        <div className="lg:col-span-8 xl:col-span-9">
+          <div className="divide-y divide-white/[0.08]">
+            {/* MOUSE DECK アカウント */}
+            <div
+              className="pt-1 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              data-testid="settings-account-row"
+            >
+              <div className="min-w-0">
+                <div className="text-base font-medium text-[#F4F4F6]">
+                  {lang === 'ja' ? 'MOUSE DECK アカウント' : 'MOUSE DECK Account'}
+                </div>
+                <p className="mt-0.5 text-xs text-[#8E8E96] truncate">
+                  {accountUser
+                    ? `${getUserDisplayLabel(accountUser)} (@${accountUser.userId})`
+                    : lang === 'ja'
+                      ? '未ログイン'
+                      : 'Not signed in'}
+                </p>
+              </div>
+              <div className="flex items-center gap-4 shrink-0 text-xs font-medium">
+                {accountUser ? (
+                  <>
+                    <button
+                      type="button"
+                      data-testid="settings-open-account-settings"
+                      onClick={() => openSettingsModal('account')}
+                      className="text-[#FF5500] hover:text-[#FF7733] font-semibold transition-colors cursor-pointer"
+                    >
+                      {lang === 'ja' ? 'アカウント設定' : 'Account Settings'}
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="settings-account-logout"
+                      onClick={() => void logout()}
+                      className="text-[#8E8E96] hover:text-[#EF4444] transition-colors cursor-pointer"
+                    >
+                      {lang === 'ja' ? 'ログアウト' : 'Sign Out'}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    data-testid="settings-account-login"
+                    onClick={() => openAuthModal('login')}
+                    className="text-[#FF5500] hover:text-[#FF7733] font-semibold transition-colors cursor-pointer"
+                  >
+                    {lang === 'ja' ? 'ログイン' : 'Sign In'}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* アプリ設定の自動保存（ログイン時のみ表示・デフォルト OFF） */}
+            {accountUser && (
+              <div
+                className="py-5 flex items-center justify-between gap-8"
+                data-testid="settings-cloud-sync-row"
+              >
+                <div className="min-w-0">
+                  <div className="text-base font-medium text-[#F4F4F6]">
+                    {lang === 'ja' ? 'アプリ設定の自動保存' : 'Auto-save App Settings'}
+                  </div>
+                  <p className="mt-1 text-xs text-[#8E8E96] leading-relaxed">
+                    {lang === 'ja'
+                      ? '常駐・オーバーレイ・通知などのアプリ設定と書き出しプリセットを自動保存します（マウス本体の設定は保存しません）'
+                      : 'Automatically saves app settings and export presets to your account (excludes mouse hardware settings).'}
+                  </p>
+                </div>
+                <SwitchControl
+                  checked={cloudSettingsSyncEnabled}
+                  label={lang === 'ja' ? 'アプリ設定の自動保存' : 'Auto-save App Settings'}
+                  onLabel={t.common.on}
+                  offLabel={t.common.off}
+                  onToggle={() => void handleToggleCloudSettingsSync()}
+                  testId="cloud-settings-sync-switch"
+                />
+              </div>
+            )}
+          </div>
+
           <div
             data-testid="settings-version-footer"
             className="pt-3 flex justify-end select-none"

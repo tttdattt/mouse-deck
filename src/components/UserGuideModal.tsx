@@ -35,6 +35,7 @@ function toGuideSectionKey(section?: GuideSectionId): GuideSectionKey {
   if (section === 'buttons') return 'buttons';
   if (section === 'battery' || section === 'bms') return 'battery';
   if (section === 'tools' || section === 'device' || section === 'performance') return 'tools';
+  if (section === 'account') return 'account';
   return 'collection';
 }
 

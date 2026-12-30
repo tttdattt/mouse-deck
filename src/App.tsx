@@ -54,7 +54,12 @@ import { AccountProvider, useAccount } from './context/AccountContext';
 import { AccountAuthModal } from './components/AccountAuthModal';
 import { AccountSettingsModal } from './components/AccountSettingsModal';
 import { AccountSuspensionScreen } from './components/AccountSuspensionScreen';
-import { accountTicketApi } from './services/accountTicketApi';
+import {
+  accountTicketApi,
+  buildCloudSafeAppSettings,
+  readLocalExportPresets,
+  writeLocalExportPresetsFromCloud,
+} from './services/accountTicketApi';
 
 const WebLandingPage = lazy(() =>
   import('./components/WebLandingPage').then((m) => ({ default: m.WebLandingPage }))
@@ -1794,6 +1799,105 @@ function AppContent(
     },
     [setLang, handleUpdateSettings]
   );
+
+  const cloudHydratedUserRef = useRef<string | null>(null);
+  const applyingCloudSettingsRef = useRef<boolean>(false);
+  const latestSettingsRef = useRef<DeviceSettings>(hubState.settings);
+  latestSettingsRef.current = hubState.settings;
+  const cloudSyncDebounceRef = useRef<number | null>(null);
+
+  // Hydrate cloud-synced app settings + export presets when enabled on account
+  useEffect(() => {
+    if (isTauri && !isHydrated) return;
+    if (!accountUser) {
+      cloudHydratedUserRef.current = null;
+      return;
+    }
+    if (accountUser.preferences?.cloudSettingsSyncEnabled !== true) {
+      cloudHydratedUserRef.current = null;
+      return;
+    }
+    if (cloudHydratedUserRef.current === accountUser.id) return;
+
+    let cancelled = false;
+    void (async () => {
+      const remote = await accountTicketApi.getSyncedAppSettings(accountUser);
+      if (cancelled) return;
+      if (remote && remote.settings && Object.keys(remote.settings).length > 0) {
+        const safePatch = buildCloudSafeAppSettings(remote.settings) as Partial<DeviceSettings>;
+        applyingCloudSettingsRef.current = true;
+        if (safePatch.language === 'ja' || safePatch.language === 'en') {
+          setLang(safePatch.language);
+        }
+        handleUpdateSettings(safePatch);
+        if (Array.isArray(remote.exportPresets)) {
+          writeLocalExportPresetsFromCloud(remote.exportPresets);
+        }
+        window.setTimeout(() => {
+          applyingCloudSettingsRef.current = false;
+        }, 0);
+      } else {
+        await accountTicketApi.syncAppSettings({
+          version: 1,
+          updatedAt: new Date().toISOString(),
+          settings: buildCloudSafeAppSettings(
+            latestSettingsRef.current as unknown as Record<string, unknown>
+          ),
+          exportPresets: readLocalExportPresets(),
+        });
+      }
+      cloudHydratedUserRef.current = accountUser.id;
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [accountUser, isHydrated, isTauri, setLang, handleUpdateSettings]);
+
+  // Continuous debounced auto-save for app settings & export presets (excludes hardware settings)
+  const triggerCloudAutoSave = useCallback(() => {
+    if (
+      !accountUser ||
+      accountUser.preferences?.cloudSettingsSyncEnabled !== true ||
+      cloudHydratedUserRef.current !== accountUser.id ||
+      applyingCloudSettingsRef.current
+    ) {
+      return;
+    }
+    if (cloudSyncDebounceRef.current !== null) {
+      window.clearTimeout(cloudSyncDebounceRef.current);
+    }
+    cloudSyncDebounceRef.current = window.setTimeout(() => {
+      cloudSyncDebounceRef.current = null;
+      void accountTicketApi.syncAppSettings({
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        settings: buildCloudSafeAppSettings(
+          latestSettingsRef.current as unknown as Record<string, unknown>
+        ),
+        exportPresets: readLocalExportPresets(),
+      });
+    }, 600);
+  }, [accountUser]);
+
+  useEffect(() => {
+    if (settingsSyncSeq === 0) return;
+    triggerCloudAutoSave();
+  }, [settingsSyncSeq, triggerCloudAutoSave]);
+
+  useEffect(() => {
+    const onExportPresetsChanged = () => {
+      triggerCloudAutoSave();
+    };
+    window.addEventListener('md-export-presets-changed', onExportPresetsChanged);
+    return () => {
+      window.removeEventListener('md-export-presets-changed', onExportPresetsChanged);
+      if (cloudSyncDebounceRef.current !== null) {
+        window.clearTimeout(cloudSyncDebounceRef.current);
+        cloudSyncDebounceRef.current = null;
+      }
+    };
+  }, [triggerCloudAutoSave]);
 
   const handleFactoryReset = useCallback(async () => {
     if (isTauri && !isHydratedRef.current) return;

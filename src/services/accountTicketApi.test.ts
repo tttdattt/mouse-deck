@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  buildCloudSafeAppSettings,
   computeEffectiveTicketStatus,
   generateTicketId,
   getDeletionDaysRemaining,
@@ -117,4 +118,35 @@ test('maskEmailAddress, password cooldown, and deletion countdown helpers work a
     ),
     4
   );
+});
+
+test('buildCloudSafeAppSettings keeps only app settings and strips hardware/identity fields', () => {
+  const sanitized = buildCloudSafeAppSettings({
+    language: 'ja',
+    lowBatteryThreshold: 25,
+    collectionGalleryMode: true,
+    overlay: { enabled: true, opacity: 0.85 },
+    anonId: 'md_secret123',
+    previousAnonId: 'md_old',
+    anonIdCustom: true,
+    mouseFwVersion: '1.2.3',
+    dongleFwVersion: '4.5.6',
+    bmsLogDir: 'C:\\Users\\test\\Logs',
+    profiles: [{ id: 1, dpi: 800 }],
+    macros: [{ slotId: 1 }],
+    buttons: { main: {} },
+  });
+  assert.deepEqual(sanitized, {
+    language: 'ja',
+    lowBatteryThreshold: 25,
+    collectionGalleryMode: true,
+    overlay: { enabled: true, opacity: 0.85 },
+  });
+  assert.equal('anonId' in sanitized, false);
+  assert.equal('mouseFwVersion' in sanitized, false);
+  assert.equal('dongleFwVersion' in sanitized, false);
+  assert.equal('profiles' in sanitized, false);
+  assert.equal('macros' in sanitized, false);
+  assert.equal('buttons' in sanitized, false);
+  assert.equal('bmsLogDir' in sanitized, false);
 });

@@ -129,14 +129,46 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
               </ul>
             </div>
 
-            {/* Official Website Download Stats */}
-            <div className="p-6 space-y-2.5">
+            {/* 2. MOUSE DECK Account, My Collection & App Settings Auto-Save */}
+            <div className="p-6 space-y-3.5">
               <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6]">
-                {privacy.section1WebsiteTitle}
+                {privacy.section1AccountTitle}
               </h3>
               <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
-                {privacy.section1WebsiteBody}
+                {privacy.section1AccountBody}
               </p>
+              <ul className="pt-1 space-y-2 text-xs sm:text-[13px] text-[#D4D4D8] leading-relaxed">
+                {privacy.section1AccountItems.map((item, idx) => (
+                  <li key={`p1-acc-${idx}`} className="flex items-start gap-2.5">
+                    <span
+                      className="mt-1.5 w-1.5 h-1.5 bg-[#FF5500]/80 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* 3. Support Tickets & Anonymous Website Download Stats */}
+            <div className="p-6 space-y-3.5">
+              <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6]">
+                {privacy.section1SupportWebTitle}
+              </h3>
+              <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
+                {privacy.section1SupportWebBody}
+              </p>
+              <ul className="pt-1 space-y-2 text-xs sm:text-[13px] text-[#D4D4D8] leading-relaxed">
+                {privacy.section1SupportWebItems.map((item, idx) => (
+                  <li key={`p1-web-${idx}`} className="flex items-start gap-2.5">
+                    <span
+                      className="mt-1.5 w-1.5 h-1.5 bg-[#71717A] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             {/* Strictly Never Collected */}
@@ -198,13 +230,25 @@ export const WebPrivacyPage: React.FC<WebPrivacyPageProps> = ({
               </ol>
             </div>
 
-            {/* Local storage location & deletion */}
-            <div className="space-y-2.5">
+            {/* Account deletion & local data */}
+            <div className="space-y-3">
               <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6]">
                 {privacy.section2LocalTitle}
               </h3>
+              <div className="space-y-2.5 text-xs sm:text-[13px] text-[#D4D4D8] leading-relaxed">
+                {privacy.section2LocalParagraphs.map((paragraph, idx) => (
+                  <p key={`p2-loc-${idx}`}>{paragraph}</p>
+                ))}
+              </div>
+            </div>
+
+            {/* Local data deletion */}
+            <div className="space-y-2.5">
+              <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6]">
+                {privacy.section2LocalDeleteTitle}
+              </h3>
               <p className="text-xs sm:text-[13px] text-[#D4D4D8] leading-relaxed">
-                {privacy.section2LocalBody}
+                {privacy.section2LocalDeletePrimary}
               </p>
               <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
                 {privacy.section2LocalDeleteNote}

@@ -279,7 +279,6 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
   const {
     user: accountUser,
     tickets,
-    quota,
     openAuthModal,
     openTicketsView,
   } = useAccount();
@@ -817,16 +816,26 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
                           role="listbox"
                           aria-labelledby="contact-category-label"
                           data-testid="contact-category-listbox"
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
-                          className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 border border-white/[0.14] bg-[#141417] shadow-2xl py-1"
+                          initial={{ opacity: 0, scale: 0.97, y: -4 }}
+                          animate={{ opacity: 1, scale: 1, y: 0 }}
+                          exit={{ opacity: 0, scale: 0.97, y: -4 }}
+                          transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                          className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 border border-white/[0.14] bg-[#141417] shadow-2xl py-1 origin-top"
                         >
-                          {CATEGORY_KEYS.map((catKey) => {
+                          {CATEGORY_KEYS.map((catKey, idx) => {
                             const selected = category === catKey;
                             return (
-                              <li key={catKey} role="presentation">
+                              <motion.li
+                                key={catKey}
+                                role="presentation"
+                                initial={{ opacity: 0, y: -4 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                  duration: 0.14,
+                                  delay: idx * 0.025,
+                                  ease: EASE_OUT_EXPO,
+                                }}
+                              >
                                 <button
                                   type="button"
                                   role="option"
@@ -844,7 +853,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
                                     <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
                                   )}
                                 </button>
-                              </li>
+                              </motion.li>
                             );
                           })}
                         </motion.ul>
@@ -1180,7 +1189,7 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
   );
 
   const topTicketSection = accountUser ? (
-    <div className="space-y-2.5" data-testid="contact-ticket-actions">
+    <div data-testid="contact-ticket-actions">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <button
           type="button"
@@ -1196,10 +1205,13 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
           type="button"
           data-testid="contact-open-my-tickets-btn"
           onClick={() => openTicketsView()}
-          className="inline-flex items-center gap-2 py-1 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
+          className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-[#D4D4D8] hover:text-[#F4F4F6] transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:text-[#FF5500]"
         >
-          <span>{isJa ? 'マイチケットを見る' : 'View My Tickets'}</span>
-          <span className="text-[#8E8E96] tabular-nums">({tickets.length})</span>
+          <span>
+            {isJa
+              ? `マイチケットを見る (${tickets.length}) →`
+              : `View My Tickets (${tickets.length}) →`}
+          </span>
           {hasUnreadTickets && (
             <span
               data-testid="contact-my-tickets-unread-dot"
@@ -1209,12 +1221,6 @@ export const WebContactPage: React.FC<WebContactPageProps> = ({
           )}
         </button>
       </div>
-
-      <p className="text-[11px] text-[#71717A] tabular-nums">
-        {isJa
-          ? `1日${quota.limit}件まで作成可能（本日残り ${quota.remainingToday} 件）`
-          : `Up to ${quota.limit} tickets per day (${quota.remainingToday} remaining today)`}
-      </p>
     </div>
   ) : (
     <div className="py-2">

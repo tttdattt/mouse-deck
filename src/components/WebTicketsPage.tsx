@@ -51,7 +51,7 @@ export const WebTicketsPage: React.FC<WebTicketsPageProps> = ({
   const { lang, t } = useI18n();
   const isJa = lang === 'ja';
   const isAppMode = mode === 'app';
-  const { user, tickets, quota, openAuthModal } = useAccount();
+  const { user, tickets, openAuthModal } = useAccount();
   const [createModalOpen, setCreateModalOpen] = useState(false);
 
   const resolvedDiagnosticsPreview =
@@ -71,26 +71,19 @@ export const WebTicketsPage: React.FC<WebTicketsPageProps> = ({
         onClick={() => openAuthModal('login')}
         className="px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
       >
-        {isJa ? 'ログインしてマイチケットを表示' : 'Sign in to view My Tickets'}
+        {isJa ? 'ログイン' : 'Sign In'}
       </button>
     </div>
   ) : (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.08] pb-5">
-        <div className="space-y-1">
-          <div className="flex items-baseline gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#F4F4F6]">
-              {isJa ? 'マイチケット' : 'My Tickets'}
-            </h1>
-            <span className="text-sm font-semibold tabular-nums text-[#71717A]">
-              ({tickets.length})
-            </span>
-          </div>
-          <p className="text-[11px] text-[#71717A] tabular-nums">
-            {isJa
-              ? `1日${quota.limit}件まで作成可能（本日残り ${quota.remainingToday} 件）`
-              : `Up to ${quota.limit} tickets per day (${quota.remainingToday} remaining today)`}
-          </p>
+        <div className="flex items-baseline gap-2.5">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#F4F4F6]">
+            {isJa ? 'マイチケット' : 'My Tickets'}
+          </h1>
+          <span className="text-sm font-semibold tabular-nums text-[#71717A]">
+            ({tickets.length})
+          </span>
         </div>
 
         <button

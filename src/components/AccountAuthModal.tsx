@@ -32,8 +32,20 @@ type AuthStep =
 const GoogleIcon = () => (
   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
     <path
+      fill="#4285F4"
+      d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+    />
+    <path
+      fill="#34A853"
+      d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"
+    />
+    <path
       fill="#EA4335"
-      d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.8-5.4 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"
+      d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
     />
   </svg>
 );
@@ -128,8 +140,8 @@ export const AccountAuthModal: React.FC = () => {
   const formatLockoutError = (mins?: number) => {
     const m = mins && mins > 0 ? mins : 15;
     return isJa
-      ? `連続失敗の上限に達したため一時ロック中です（残り ${m} 分）。`
-      : `Temporarily locked after too many attempts (${m}m remaining).`;
+      ? `ログインが一時ロックされています（残り ${m} 分）`
+      : `Sign-in temporarily locked (${m} min left)`;
   };
 
   const resetAll = (initialMode: 'login' | 'signup' | 'recovery') => {
@@ -976,7 +988,7 @@ export const AccountAuthModal: React.FC = () => {
                     }}
                     className="w-full py-2.5 px-4 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-[#F4F4F6] transition-colors cursor-pointer"
                   >
-                    {isJa ? 'パスワードでログイン（2段階認証）' : 'Sign in with Password (2FA)'}
+                    {isJa ? 'パスワードでログイン' : 'Sign in with password'}
                   </button>
                   <button
                     type="button"
@@ -992,7 +1004,7 @@ export const AccountAuthModal: React.FC = () => {
                     }}
                     className="w-full py-2.5 px-4 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold transition-colors cursor-pointer"
                   >
-                    {isJa ? 'メール認証コードのみでログイン' : 'Sign in with Email Code Only'}
+                    {isJa ? '認証コードでログイン' : 'Sign in with code'}
                   </button>
                   <button
                     type="button"
@@ -1051,7 +1063,7 @@ export const AccountAuthModal: React.FC = () => {
                   ) : (
                     <label className="block space-y-1.5">
                       <span className="text-xs font-medium text-[#D4D4D8]">
-                        {isJa ? '緊急バックアップコード' : 'Emergency Backup Code'}
+                        {isJa ? 'バックアップコード' : 'Backup Code'}
                       </span>
                       <input
                         type="text"
@@ -1094,11 +1106,11 @@ export const AccountAuthModal: React.FC = () => {
                     >
                       {useBackupCode
                         ? isJa
-                          ? 'メール認証コードで入力する'
-                          : 'Use email verification code instead'
+                          ? '認証コードを使用'
+                          : 'Use verification code'
                         : isJa
-                          ? 'メールが見られない場合：緊急バックアップコードを使用'
-                          : "Can't access email? Use an emergency backup code"}
+                          ? 'バックアップコードを使用'
+                          : 'Use backup code'}
                     </button>
                   </div>
 
@@ -1324,7 +1336,7 @@ export const AccountAuthModal: React.FC = () => {
                     disabled={busy || onboardingIdBlocked}
                     className="w-full py-2.5 bg-[#FF5500] hover:bg-[#FF661A] disabled:bg-white/[0.08] disabled:text-[#52525B] text-[#09090B] text-xs font-bold transition-colors cursor-pointer disabled:cursor-not-allowed"
                   >
-                    {isJa ? '作成を完了' : 'Complete Setup'}
+                    {isJa ? '完了' : 'Done'}
                   </button>
                 </form>
               )}

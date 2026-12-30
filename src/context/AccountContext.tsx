@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   AccountAuthInitialMode,
+  AccountPreferences,
   AccountSettingsTab,
   AccountUser,
   AuthProviderId,
@@ -40,6 +41,7 @@ export interface AccountContextValue {
 
   refreshAll: () => Promise<void>;
   setAuthenticatedUser: (user: AccountUser | null) => Promise<void>;
+  updatePreferences: (patch: Partial<AccountPreferences>) => Promise<AccountUser | null>;
   logout: () => Promise<void>;
   createTicket: (payload: CreateTicketPayload) => Promise<{ ticket?: SupportTicket; error?: string }>;
   replyToTicket: (
@@ -147,6 +149,18 @@ export const AccountProvider: React.FC<{
       await loadUserData(nextUser);
     },
     [loadUserData]
+  );
+
+  const updatePreferences = useCallback(
+    async (patch: Partial<AccountPreferences>): Promise<AccountUser | null> => {
+      const res = await accountTicketApi.updatePreferences(patch);
+      if (res.user) {
+        setUser(res.user);
+        return res.user;
+      }
+      return null;
+    },
+    []
   );
 
   const signInWithProvider = useCallback(
@@ -296,6 +310,7 @@ export const AccountProvider: React.FC<{
       openContactView,
       refreshAll,
       setAuthenticatedUser,
+      updatePreferences,
       logout,
       createTicket,
       replyToTicket,
@@ -326,6 +341,7 @@ export const AccountProvider: React.FC<{
       openContactView,
       refreshAll,
       setAuthenticatedUser,
+      updatePreferences,
       logout,
       createTicket,
       replyToTicket,

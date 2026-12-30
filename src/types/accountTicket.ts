@@ -8,6 +8,14 @@ export interface AccountPreferences {
   emailNewsNotificationsEnabled: boolean;
   discordTicketDmEnabled: boolean;
   newDeviceLoginAlertEnabled: boolean;
+  cloudSettingsSyncEnabled?: boolean;
+}
+
+export interface CloudSyncedAppSettingsPayload {
+  version: number;
+  updatedAt: string;
+  settings: Record<string, unknown>;
+  exportPresets?: unknown[];
 }
 
 export interface AccountSuspensionInfo {

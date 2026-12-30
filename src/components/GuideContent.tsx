@@ -3,7 +3,13 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Maximize2, X } from 'lucide-react';
 import { Language } from '../i18n';
 
-export type GuideSectionKey = 'collection' | 'controls' | 'buttons' | 'battery' | 'tools';
+export type GuideSectionKey =
+  | 'collection'
+  | 'controls'
+  | 'buttons'
+  | 'battery'
+  | 'tools'
+  | 'account';
 
 export const GUIDE_SECTION_KEYS: GuideSectionKey[] = [
   'collection',
@@ -11,6 +17,7 @@ export const GUIDE_SECTION_KEYS: GuideSectionKey[] = [
   'buttons',
   'battery',
   'tools',
+  'account',
 ];
 
 export interface GuideScreenshotItem {
@@ -38,18 +45,18 @@ export function getGuideSections(lang: Language): GuideSectionMeta[] {
     {
       id: 'collection',
       navLabel: isJa ? 'コレクションと接続' : 'Collection & Connection',
-      title: isJa ? 'コレクションと接続・設定' : 'Collection, Connection & Colors',
+      title: isJa ? 'コレクションと接続' : 'Collection & Connection',
       summary: isJa
-        ? 'マウスや USB ドングルを繋ぐだけで自動認識し、一覧からすぐ設定画面を開けます。'
-        : 'Plug in your mouse or USB receiver to auto-detect it and open its settings in one click.',
+        ? 'USB ドングルや有線ケーブルを繋ぐだけで自動認識し、コレクション一覧からすぐ設定画面を開けます。'
+        : 'Plug in your USB receiver or cable to auto-detect your mouse and open its settings right from your collection.',
       points: isJa
         ? [
-            '共有ドングルで複数候補が出た場合は、一覧から自分の機種を 1 クリックで確定でき、実機接続済みのマウスには VERIFIED 認証バッジが付与されます。',
-            'カード右上の ⋮ メニューからカラー切替や仕様確認ができるほか、コレクション画像書き出しや、アカウントログインによる Web 版マイコレクション閲覧・書き出しにも対応しています。',
+            '共有ドングルで複数候補が出た場合は、一覧から自分の機種を 1 クリックで選択できます。',
+            'カード右上の ⋮ メニューからカラー変更やハードウェア仕様を確認でき、比率・背景・ライティング・マイプリセット対応のコレクション画像書き出しも行えます。',
           ]
         : [
-            'If a shared dongle shows multiple candidates, pick your model in one click; hardware-connected mice receive a VERIFIED badge.',
-            'Use the card ⋮ menu to switch colors or view specs, export your lineup image, or sign in to view and export your synced collection on the web.',
+            'If a shared dongle shows multiple candidates, pick your exact model in one click.',
+            'Use the top-right ⋮ menu on any card to switch colors or inspect specs, and export showcase images with custom aspect ratios, backgrounds, lighting, and My Presets.',
           ],
       screenshots: [
         {
@@ -61,18 +68,18 @@ export function getGuideSections(lang: Language): GuideSectionMeta[] {
     {
       id: 'controls',
       navLabel: isJa ? 'DPI・センサー設定' : 'DPI & Sensor',
-      title: isJa ? 'DPI・センサー設定と自動保存' : 'DPI, Polling Rate & Auto-Save',
+      title: isJa ? 'DPI・センサー設定' : 'DPI & Sensor',
       summary: isJa
-        ? 'DPI ステージ・最大 8K Hz・LOD・デバウンスなど、普段触る項目を 1 画面でまとめて調整できます。'
-        : 'Adjust DPI stages, up to 8K polling rate, LOD, and debounce together on one screen.',
+        ? 'DPI ステージ・最大 8000Hz ポーリングレート・LOD・デバウンス・競技モードを 1 画面でまとめて調整できます。'
+        : 'Adjust DPI stages, up to 8000Hz polling rate, LOD, debounce, and competitive modes in one view.',
       points: isJa
         ? [
-            '変更した設定はマウス本体のオンボードメモリへ自動で書き込まれます。',
-            '別の PC へ繋ぎ替えても、そのまま同じ設定で使えます。',
+            '変更した設定はマウス本体のオンボードメモリへ自動で保存されます。',
+            '別の PC に繋ぎ替えても、そのまま同じ設定で使えます。',
           ]
         : [
-            'Every change writes automatically to onboard mouse memory.',
-            'Your tuning travels with the mouse even when plugged into another PC.',
+            'Every change writes directly to onboard mouse memory.',
+            'Your settings stay on the mouse even when plugged into another PC.',
           ],
       screenshots: [
         {
@@ -84,18 +91,18 @@ export function getGuideSections(lang: Language): GuideSectionMeta[] {
     {
       id: 'buttons',
       navLabel: isJa ? 'ボタンとマクロ' : 'Buttons & Macros',
-      title: isJa ? 'ボタン割り当てとマクロ' : 'Button Remapping & Macros',
+      title: isJa ? 'ボタンとマクロ' : 'Buttons & Macros',
       summary: isJa
-        ? '実機写真を見ながら各ボタンにキーや機能を割り当て、よく使う操作をマクロとして登録できます。'
-        : 'Remap buttons visually beside your mouse photo and assign recorded macros cleanly.',
+        ? '実機写真を見ながら各ボタンにキーや機能を割り当て、遅延付きのマクロも作成・登録できます。'
+        : 'Assign keys and functions visually alongside your mouse photo, and create macros with custom delays.',
       points: isJa
         ? [
-            '左右クリック・サイドボタン・ホイール・底面 DPI ボタンに対応しています。',
-            '連打や遅延を含むキー入力をマクロ画面で記録し、任意のボタンへ割り当てられます。',
+            '左右クリック・サイドボタン・ホイール・底面 DPI ボタンの割り当てに対応しています。',
+            '連打や待機時間を含むキー入力をマクロ画面で作成し、任意のボタンへ登録できます。',
           ]
         : [
             'Supports main clicks, side buttons, scroll wheel, and bottom DPI buttons.',
-            'Record multi-step macros with timing in the Macro tab and bind them to any button.',
+            'Build multi-step timed macros in the Macro tab and bind them to any supported button.',
           ],
       screenshots: [
         {
@@ -113,18 +120,18 @@ export function getGuideSections(lang: Language): GuideSectionMeta[] {
     {
       id: 'battery',
       navLabel: isJa ? 'バッテリー予測と通知' : 'Battery & Alerts',
-      title: isJa ? 'バッテリー予測と通知設定' : 'Battery Forecast & Charge Alerts',
+      title: isJa ? 'バッテリー予測と通知' : 'Battery & Alerts',
       summary: isJa
-        ? '消費ペースを学習し、残り稼働時間と充電完了までの目安をリアルタイムに予測します。'
-        : 'Learns real power draw to forecast remaining runtime and charging time in real time.',
+        ? '普段の消費ペースを学習し、残り稼働時間と満充電までの目安をリアルタイムに予測します。'
+        : 'Learns your real usage pace to estimate remaining runtime and time until full charge.',
       points: isJa
         ? [
-            '低残量アラートや 80% 目標充電通知で、試合中の電池切れとバッテリー劣化を防ぎます。',
+            '低残量アラートや 80% 目標充電通知で、試合中の電池切れやバッテリー劣化を防ぎます。',
             '日ごとの使用時間・消費推移グラフの確認や、学習ログのリセットにも対応しています。',
           ]
         : [
-            'Use low-battery and 80% charge-target notices to avoid mid-match dropouts and wear.',
-            'Review daily usage and drain history, or reset learning logs anytime.',
+            'Use low-battery alerts and 80% charge-target notices to avoid mid-match dropouts and reduce battery wear.',
+            'Check daily usage and drain graphs, or reset battery learning logs anytime.',
           ],
       screenshots: [
         {
@@ -135,21 +142,19 @@ export function getGuideSections(lang: Language): GuideSectionMeta[] {
     },
     {
       id: 'tools',
-      navLabel: isJa ? '常駐・オーバーレイ・アカウント' : 'Tray, Overlay & Account',
-      title: isJa ? '常駐・オーバーレイ・アカウント・保守' : 'Tray Residency, Overlay, Account & Care',
+      navLabel: isJa ? '常駐とオーバーレイ' : 'Tray & Overlay',
+      title: isJa ? '常駐とオーバーレイ' : 'Tray & Overlay',
       summary: isJa
-        ? '画面を閉じてもトレイで静かに常駐し、ゲーム中のミニオーバーレイから Web 共通アカウント・通知・アプリ更新まで設定画面で完結します。'
-        : 'Close the window anytime to stay quietly in the tray, with HUD overlay, shared account controls, notifications, and updates in Settings.',
+        ? 'ウィンドウを閉じてもシステムトレイで静かに常駐し、ゲーム中のミニ表示や保守機能も設定画面から管理できます。'
+        : 'Close the window anytime to stay quietly in the system tray, with game overlay and app maintenance in Settings.',
       points: isJa
         ? [
-            'クリック透過のミニオーバーレイや Windows タスクバー表示で、残量や DPI をいつでも確認できます。',
-            'MOUSE DECK アカウント（メール／Google／Discord・2段階認証・緊急バックアップコード・ログイン中デバイス管理対応）でログインすると、右上の通知ベルやメール／Discord DM でお知らせやチャット形式のサポートチケット返信（OFFICIAL 表示・既読・履歴保存対応）を受け取れます。',
-            '言語・通知設定のアカウント同期、自動アップデート、不要時の完全アンインストールも設定から行えます。',
+            'クリック透過のミニオーバーレイや Windows タスクバー表示で、バッテリー残量や DPI をいつでも確認できます。',
+            '自動アップデートや、保存データ・バッテリーログを選んで消去できるアンインストーラーも設定画面から実行できます。',
           ]
         : [
-            'Show live battery and DPI via a click-through overlay or directly in the Windows taskbar.',
-            'Sign in with a MOUSE DECK Account (Email, Google, or Discord with 2FA, emergency backup codes, and active device management) to receive announcements and chat support replies (with OFFICIAL badge, read receipts, and .txt export) via the top-right bell, email, or Discord DM.',
-            'Sync language and notification settings across devices, run in-app updates, or cleanly uninstall from Settings.',
+            'Check live battery and DPI anytime via a click-through mini overlay or the Windows taskbar.',
+            'Run automatic updates or cleanly uninstall the app—with selectable data and battery log cleanup—straight from Settings.',
           ],
       screenshots: [
         {
@@ -157,6 +162,26 @@ export function getGuideSections(lang: Language): GuideSectionMeta[] {
           alt: isJa ? '設定画面（常駐・オーバーレイ・メンテナンス）' : 'Settings screen (tray, overlay, maintenance)',
         },
       ],
+    },
+    {
+      id: 'account',
+      navLabel: isJa ? 'アカウントとサポート' : 'Account & Support',
+      title: isJa ? 'アカウントとサポート' : 'Account & Support',
+      summary: isJa
+        ? 'メール・Google・Discord で使える Web 共通アカウントで、アプリ設定の自動保存やマイコレクション閲覧、サポートチケットを利用できます。'
+        : 'Sign in with Email, Google, or Discord across the app and web for app setting auto-save, Web My Collection, and chat support.',
+      points: isJa
+        ? [
+            '2段階認証・バックアップコード・ログイン中の端末管理に対応し、設定の「アプリ設定の自動保存」をオンにすると、常駐・オーバーレイ・通知設定や書き出しプリセットをアカウントへ保存できます（DPI・ボタン・マクロなどマウス本体の設定は本体メモリに保存されます）。',
+            'Web サイト上でマイコレクションを閲覧・画像書き出しでき、実機接続済みのマウスには VERIFIED 認証が表示されます。',
+            'チャット形式のサポートチケット（OFFICIAL 表示・既読・履歴保存対応）や、公式 Discord サーバーのロール認証（DECK MEMBER / DECK USER）も利用できます。',
+          ]
+        : [
+            'Protected by 2FA, backup codes, and active device controls. Turn on "Auto-save App Settings" in Settings to back up tray, overlay, notification preferences, and export presets for reinstalls or other PCs (DPI, buttons, and macros remain on onboard mouse memory).',
+            'View and export your My Collection on the web, where hardware-connected mice carry a VERIFIED mark.',
+            'Use chat-style support tickets (with OFFICIAL badge, read receipts, and .txt log export) and verify your account for official Discord roles (DECK MEMBER / DECK USER).',
+          ],
+      screenshots: [],
     },
   ];
 }
@@ -340,22 +365,24 @@ export const GuideContent: React.FC<GuideContentProps> = ({
               data-testid={`guide-section-${section.id}`}
               className={mode === 'all' ? 'py-10 first:pt-0 space-y-5' : 'space-y-5'}
             >
-              <div
-                className={
-                  isMultiImage
-                    ? 'grid grid-cols-1 sm:grid-cols-2 gap-4'
-                    : 'w-full'
-                }
-              >
-                {section.screenshots.map((shot) => (
-                  <GuideScreenshotFrame
-                    key={shot.src}
-                    image={shot}
-                    lang={lang}
-                    onZoom={handleZoom}
-                  />
-                ))}
-              </div>
+              {section.screenshots.length > 0 && (
+                <div
+                  className={
+                    isMultiImage
+                      ? 'grid grid-cols-1 sm:grid-cols-2 gap-4'
+                      : 'w-full'
+                  }
+                >
+                  {section.screenshots.map((shot) => (
+                    <GuideScreenshotFrame
+                      key={shot.src}
+                      image={shot}
+                      lang={lang}
+                      onZoom={handleZoom}
+                    />
+                  ))}
+                </div>
+              )}
 
               <div className="space-y-2.5 max-w-[66ch]">
                 <h3 className="text-base sm:text-lg font-semibold tracking-[-0.015em] text-[#F4F4F6] [word-break:auto-phrase]">

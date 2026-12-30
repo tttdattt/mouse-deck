@@ -148,12 +148,49 @@ export const WebTermsPage: React.FC<WebTermsPageProps> = ({
               {terms.section3Heading}
             </h2>
           </div>
-          <div className="md:col-span-8 space-y-6">
+          <div className="md:col-span-8 space-y-7">
             <div className="space-y-2">
               <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6]">
                 {terms.section3LicenseTitle}
               </h3>
               <p className="text-sm text-[#D4D4D8] leading-[1.85]">{terms.section3LicenseBody}</p>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6]">
+                {terms.section3AccountTitle}
+              </h3>
+              <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-relaxed">
+                {terms.section3AccountIntro}
+              </p>
+              <ul className="space-y-2.5 text-sm text-[#D4D4D8] leading-relaxed">
+                {terms.section3AccountItems.map((item, idx) => (
+                  <li key={`t3-acc-${idx}`} className="flex items-start gap-3">
+                    <span
+                      className="mt-2 w-1.5 h-1.5 bg-[#FF5500]/75 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6]">
+                {terms.section3SupportTitle}
+              </h3>
+              <ul className="space-y-2.5 text-sm text-[#D4D4D8] leading-relaxed">
+                {terms.section3SupportItems.map((item, idx) => (
+                  <li key={`t3-sup-${idx}`} className="flex items-start gap-3">
+                    <span
+                      className="mt-2 w-1.5 h-1.5 bg-[#71717A] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             <div className="space-y-3">

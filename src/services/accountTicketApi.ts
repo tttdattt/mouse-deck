@@ -5,6 +5,7 @@ import {
   AccountSyncedCollectionItem,
   AccountUser,
   AuthProviderId,
+  CloudSyncedAppSettingsPayload,
   CreateTicketPayload,
   DailyTicketQuota,
   LoginIdentifierLookupResult,
@@ -23,8 +24,98 @@ const SESSION_KEY = 'mouse_deck_account_session_v2';
 const TOKEN_KEY = 'mouse_deck_account_token_v1';
 const TRUSTED_TOKEN_KEY = 'mouse_deck_trusted_device_token_v1';
 const SYNCED_COLLECTION_KEY = 'mouse_deck_synced_collection_v1';
+const SYNCED_APP_SETTINGS_KEY = 'mouse_deck_synced_app_settings_v1';
+export const EXPORT_PRESETS_STORAGE_KEY = 'mouse_deck_export_presets_v1';
 const TICKETS_KEY = 'mouse_deck_support_tickets_v1';
 const NOTIFS_KEY = 'mouse_deck_personal_notifs_v1';
+
+export const CLOUD_SAFE_SETTING_KEYS = [
+  'lowBatteryNotify',
+  'lowBatteryThreshold',
+  'fullBatteryNotify',
+  'trayResidentMode',
+  'trayBatteryIcon',
+  'taskbarShowBattery',
+  'taskbarShowDpi',
+  'taskbarShowPolling',
+  'taskbarClickThrough',
+  'osdEnabled',
+  'autoStart',
+  'autoStartMode',
+  'chargeTargetEnabled',
+  'chargeTargetPct',
+  'updateNotifyEnabled',
+  'supportDesktopNotify',
+  'telemetryOptIn',
+  'language',
+  'startupBehavior',
+  'collectionGrayOffline',
+  'collectionHideOffline',
+  'collectionGalleryMode',
+  'overlay',
+] as const;
+
+export function buildCloudSafeAppSettings(
+  raw: Record<string, unknown> | null | undefined
+): Record<string, unknown> {
+  if (!raw || typeof raw !== 'object') return {};
+  const out: Record<string, unknown> = {};
+  for (const key of CLOUD_SAFE_SETTING_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(raw, key) && raw[key] !== undefined) {
+      out[key] = raw[key];
+    }
+  }
+  return out;
+}
+
+let suppressPresetHook = false;
+let presetStorageHookInstalled = false;
+
+function ensureExportPresetStorageHook(): void {
+  if (
+    presetStorageHookInstalled ||
+    typeof window === 'undefined' ||
+    typeof Storage === 'undefined' ||
+    !Storage.prototype?.setItem
+  ) {
+    return;
+  }
+  presetStorageHookInstalled = true;
+  const origSetItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function patchedSetItem(this: Storage, key: string, value: string): void {
+    origSetItem.call(this, key, value);
+    if (this === window.localStorage && key === EXPORT_PRESETS_STORAGE_KEY && !suppressPresetHook) {
+      window.dispatchEvent(new CustomEvent('md-export-presets-changed'));
+    }
+  };
+}
+
+ensureExportPresetStorageHook();
+
+export function readLocalExportPresets(): unknown[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(EXPORT_PRESETS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeLocalExportPresetsFromCloud(presets: unknown[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    suppressPresetHook = true;
+    window.localStorage.setItem(EXPORT_PRESETS_STORAGE_KEY, JSON.stringify(presets));
+  } catch {
+    // ignore storage errors
+  } finally {
+    suppressPresetHook = false;
+  }
+  window.dispatchEvent(new CustomEvent('md-export-presets-synced'));
+}
 
 const DAILY_TICKET_LIMIT = 5;
 const REOPEN_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
@@ -105,6 +196,7 @@ async function remoteJson<T>(path: string, init?: RequestInit): Promise<RemoteRe
   const headers: Record<string, string> = {
     Accept: 'application/json',
     ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+    ...(isTauriRuntime() ? { 'X-MD-Client': 'app' } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(trusted ? { 'X-MD-Trusted-Device': trusted } : {}),
     ...((init?.headers as Record<string, string> | undefined) ?? {}),
@@ -997,5 +1089,43 @@ export const accountTicketApi = {
     } catch {
       // ignore network failures cleanly
     }
+  },
+
+  async getSyncedAppSettings(
+    user: AccountUser | null
+  ): Promise<CloudSyncedAppSettingsPayload | null> {
+    if (!user) return null;
+    if (isDemoRoute()) {
+      const map = readJson<Record<string, CloudSyncedAppSettingsPayload>>(SYNCED_APP_SETTINGS_KEY, {});
+      return map[user.id] ?? null;
+    }
+    const res = await remoteJson<{ payload?: CloudSyncedAppSettingsPayload | null }>(
+      '/api/account/app-settings'
+    );
+    return res.ok ? (res.data.payload ?? null) : null;
+  },
+
+  async syncAppSettings(payload: CloudSyncedAppSettingsPayload): Promise<boolean> {
+    const sanitized: CloudSyncedAppSettingsPayload = {
+      version: 1,
+      updatedAt: payload.updatedAt || new Date().toISOString(),
+      settings: buildCloudSafeAppSettings(payload.settings),
+      exportPresets: Array.isArray(payload.exportPresets)
+        ? payload.exportPresets
+        : readLocalExportPresets(),
+    };
+    if (isDemoRoute()) {
+      const current = readJson<AccountUser | null>(SESSION_KEY, null);
+      if (!current) return false;
+      const map = readJson<Record<string, CloudSyncedAppSettingsPayload>>(SYNCED_APP_SETTINGS_KEY, {});
+      map[current.id] = sanitized;
+      writeJson(SYNCED_APP_SETTINGS_KEY, map);
+      return true;
+    }
+    const res = await remoteJson<{ ok?: boolean }>('/api/account/app-settings', {
+      method: 'PUT',
+      body: JSON.stringify({ payload: sanitized }),
+    });
+    return Boolean(res.ok && res.data.ok !== false);
   },
 };

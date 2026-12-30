@@ -70,7 +70,6 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
   const {
     user,
     tickets,
-    quota,
     replyToTicket,
     markTicketResolved,
     reopenTicket,
@@ -78,7 +77,7 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
   } = useAccount();
 
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(
-    () => initialTicketId ?? tickets[0]?.id ?? null
+    () => initialTicketId ?? null
   );
   const [mobileDetailOpen, setMobileDetailOpen] = useState<boolean>(() => Boolean(initialTicketId));
   const [uncontrolledCreateOpen, setUncontrolledCreateOpen] = useState(false);
@@ -125,15 +124,16 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
     }
   }, [initialTicketId, markTicketRead]);
 
-  // Ensure a ticket is selected on desktop when tickets exist
+  // Clear selection only if the currently selected ticket no longer exists
   useEffect(() => {
     if (tickets.length === 0) {
       setSelectedTicketId(null);
       setMobileDetailOpen(false);
       return;
     }
-    if (!selectedTicketId || !tickets.some((t) => t.id === selectedTicketId)) {
-      setSelectedTicketId(tickets[0].id);
+    if (selectedTicketId && !tickets.some((t) => t.id === selectedTicketId)) {
+      setSelectedTicketId(null);
+      setMobileDetailOpen(false);
     }
   }, [tickets, selectedTicketId]);
 
@@ -353,10 +353,6 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
 
   if (!user) return null;
 
-  const quotaLabel = isJa
-    ? `1日5件まで作成可能（本日残り ${quota.remainingToday} 件）`
-    : `Up to 5/day (${quota.remainingToday} remaining today)`;
-
   return (
     <div data-testid="support-ticket-workspace" className="space-y-5">
       {tickets.length === 0 ? (
@@ -375,7 +371,6 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
               <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
               <span>{isJa ? '新しいチケットを作成' : 'New Ticket'}</span>
             </button>
-            <span className="text-xs text-[#71717A] tabular-nums">{quotaLabel}</span>
           </div>
         )
       ) : (
@@ -391,28 +386,33 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3.5">
-                <button
-                  type="button"
-                  data-testid="ticket-open-create-modal-btn"
-                  onClick={() => setCreateModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold transition-colors cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
-                  <span>{isJa ? '新しいチケットを作成' : 'New Ticket'}</span>
-                </button>
-                <span className="text-xs text-[#71717A] tabular-nums">{quotaLabel}</span>
-              </div>
+              <button
+                type="button"
+                data-testid="ticket-open-create-modal-btn"
+                onClick={() => setCreateModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
+                <span>{isJa ? '新しいチケットを作成' : 'New Ticket'}</span>
+              </button>
             </div>
           )}
 
-          {/* 2-Pane Ticket List + Chat Bubble View */}
-          <div className="border border-white/[0.09] bg-[#141417]/75 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:h-[620px] overflow-hidden">
+          {/* List-Only Initially; 2-Pane Ticket List + Chat Bubble View when a ticket is selected */}
+          <div
+            className={
+              activeTicket
+                ? 'border border-white/[0.09] bg-[#141417]/75 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:h-[620px] overflow-hidden'
+                : 'border border-white/[0.09] bg-[#141417]/75 overflow-hidden'
+            }
+          >
             {/* LEFT PANE: Ticket List */}
             <div
               className={`${
-                mobileDetailOpen ? 'hidden lg:flex' : 'flex'
-              } flex-col lg:border-r border-white/[0.08] overflow-y-auto subtle-scrollbar divide-y divide-white/[0.08]`}
+                activeTicket && mobileDetailOpen ? 'hidden lg:flex' : 'flex'
+              } flex-col ${
+                activeTicket ? 'lg:border-r border-white/[0.08]' : ''
+              } overflow-y-auto subtle-scrollbar divide-y divide-white/[0.08]`}
             >
               {tickets.map((ticket) => {
                 const isSelected = activeTicket?.id === ticket.id;
@@ -468,7 +468,8 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
               })}
             </div>
 
-            {/* RIGHT PANE: Chat Thread */}
+            {/* RIGHT PANE: Chat Thread (rendered only when a ticket is selected) */}
+            {activeTicket && (
             <div
               data-testid="ticket-detail-view"
               className={`${
@@ -485,15 +486,17 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                 }
               }}
             >
-              {activeTicket ? (
-                <>
                   {/* Chat Header */}
                   <div className="px-5 py-3.5 border-b border-white/[0.08] bg-[#141417]/80 shrink-0 space-y-1.5">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2 min-w-0">
                         <button
                           type="button"
-                          onClick={() => setMobileDetailOpen(false)}
+                          onClick={() => {
+                            setSelectedTicketId(null);
+                            setMobileDetailOpen(false);
+                            setDiagPopoverOpen(false);
+                          }}
                           aria-label={isJa ? '一覧へ戻る' : 'Back to list'}
                           className="lg:hidden p-1 -ml-1 text-[#A1A1AA] hover:text-[#F4F4F6] cursor-pointer"
                         >
@@ -531,6 +534,19 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                           <span>{isJa ? '履歴を保存' : 'Save Log'}</span>
                         </button>
                         {renderStatusBadge(activeTicket)}
+                        <button
+                          type="button"
+                          data-testid="ticket-close-detail-btn"
+                          aria-label={isJa ? '閉じる' : 'Close'}
+                          onClick={() => {
+                            setSelectedTicketId(null);
+                            setMobileDetailOpen(false);
+                            setDiagPopoverOpen(false);
+                          }}
+                          className="p-1 -mr-1 text-[#8E8E96] hover:text-[#F4F4F6] transition-colors cursor-pointer"
+                        >
+                          <X className="w-4 h-4" strokeWidth={1.75} />
+                        </button>
                       </div>
                     </div>
 
@@ -776,15 +792,18 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                             <AnimatePresence>
                               {replyPlusOpen && (
                                 <motion.div
-                                  initial={{ opacity: 0, y: 4 }}
-                                  animate={{ opacity: 1, y: 0 }}
-                                  exit={{ opacity: 0, y: 4 }}
+                                  initial={{ opacity: 0, scale: 0.97, y: 4 }}
+                                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                                  exit={{ opacity: 0, scale: 0.97, y: 4 }}
                                   transition={{ duration: 0.15, ease: EASE_OUT_EXPO }}
-                                  className="absolute left-0 bottom-full mb-2 z-30 min-w-[168px] bg-[#18181C] border border-white/[0.12] py-1 shadow-xl"
+                                  className="absolute left-0 bottom-full mb-2 z-30 min-w-[168px] bg-[#18181C] border border-white/[0.12] py-1 shadow-xl origin-bottom-left"
                                 >
-                                  <button
+                                  <motion.button
                                     type="button"
                                     data-testid="ticket-reply-upload-image-btn"
+                                    initial={{ opacity: 0, y: -4 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.14, delay: 0.025, ease: EASE_OUT_EXPO }}
                                     onClick={() => {
                                       setReplyPlusOpen(false);
                                       replyFileInputRef.current?.click();
@@ -793,7 +812,7 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                                   >
                                     <ImagePlus className="w-3.5 h-3.5 text-[#FF5500]" strokeWidth={1.85} />
                                     <span>{isJa ? '画像をアップロード' : 'Upload Image'}</span>
-                                  </button>
+                                  </motion.button>
                                 </motion.div>
                               )}
                             </AnimatePresence>
@@ -860,9 +879,8 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                       </form>
                     );
                   })()}
-                </>
-              ) : null}
             </div>
+            )}
           </div>
         </>
       )}

@@ -1302,6 +1302,11 @@ export interface Translations {
     section3Heading: string;
     section3LicenseTitle: string;
     section3LicenseBody: string;
+    section3AccountTitle: string;
+    section3AccountIntro: string;
+    section3AccountItems: string[];
+    section3SupportTitle: string;
+    section3SupportItems: string[];
     section3ProhibitedTitle: string;
     section3ProhibitedItems: string[];
     section4Heading: string;
@@ -1329,8 +1334,12 @@ export interface Translations {
     section1TelemetryBadge: string;
     section1TelemetryBody: string;
     section1TelemetryItems: string[];
-    section1WebsiteTitle: string;
-    section1WebsiteBody: string;
+    section1AccountTitle: string;
+    section1AccountBody: string;
+    section1AccountItems: string[];
+    section1SupportWebTitle: string;
+    section1SupportWebBody: string;
+    section1SupportWebItems: string[];
     section1NeverTitle: string;
     section1NeverBody: string;
     section1NeverItems: string[];
@@ -1339,7 +1348,9 @@ export interface Translations {
     section2OptOutBody: string;
     section2OptOutSteps: string[];
     section2LocalTitle: string;
-    section2LocalBody: string;
+    section2LocalParagraphs: string[];
+    section2LocalDeleteTitle: string;
+    section2LocalDeletePrimary: string;
     section2LocalDeleteNote: string;
     section3Heading: string;
     section3Lead: string;
@@ -2944,7 +2955,7 @@ export const translations: Record<Language, Translations> = {
         {
           id: 'transparent',
           title: 'オープンで透明に',
-          body: 'コードは GitHub で公開しており、匿名バッテリー計測も個人情報は含めず設定からいつでもオフにできます。プロファイル・マクロ・バッテリーログや画面キャリブレーションも端末内のみに保存されます。',
+          body: 'コードは GitHub で公開しており、匿名バッテリー計測も個人情報は含めず設定からいつでもオフにできます。マウスの本体設定（プロファイル・マクロ）やバッテリーログ、画面キャリブレーションは端末内のみに保存され、アプリ設定のクラウド保存も初期オフの任意機能です。',
         },
       ],
       linksHeading: 'GitHub',
@@ -2955,9 +2966,9 @@ export const translations: Record<Language, Translations> = {
       kicker: 'TERMS OF USE',
       title: '利用規約',
       subtitle:
-        'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）のご利用条件、免責事項、および禁止事項について定めています。',
+        'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）のご利用条件、免責事項、アカウントおよび禁止事項について定めています。',
       lastUpdatedLabel: '最終更新日',
-      lastUpdatedDate: '2026年12月29日',
+      lastUpdatedDate: '2026年12月30日',
       backToHome: 'トップへ戻る',
       navAria: 'ページ内ナビゲーション',
       section1Nav: '位置づけ・商標',
@@ -2972,24 +2983,39 @@ export const translations: Record<Language, Translations> = {
       ],
       section2Heading: '免責事項',
       section2Paragraphs: [
-        '本ソフトウェアは無償かつ「現状有姿（AS-IS）」で提供されます。開発者は、本ソフトウェアの特定目的への適合性、完全性、正確性、有用性、および継続的な提供・動作について、明示黙示を問わず一切の保証を行いません。',
-        'USB HID 通信によるハードウェア設定の書き換え、仮想 BMS によるバッテリー残量・残り使用時間の推定表示、バッテリー寿命・劣化への影響、マウスファインダーの診断結果・マウス比較（画面設定による実寸較正を含む）の参考表示、およびアプリ内自動アップデート機能の利用は、すべて利用者自身の責任において行うものとします。',
+        '本ソフトウェアは無償かつ「現状有姿（AS-IS）」で提供されます。開発者は、特定目的への適合性、完全性、正確性、有用性、および継続的な提供・動作について、明示黙示を問わず一切の保証を行いません。',
+        'USB HID 通信によるマウス設定の書き換え、仮想 BMS によるバッテリー残量・残り使用時間の推定表示およびバッテリー寿命への影響、マウスファインダーの診断結果やマウス比較（画面キャリブレーションによる実寸比較を含む）の参考表示、アプリ設定の自動保存機能、ならびにアプリ内自動アップデートの利用は、すべて利用者自身の責任において行うものとします。',
         '本ソフトウェアの利用または利用不能によって生じたデバイスの不具合、設定の初期化、データの消失、業務やプレイの中断その他一切の直接的・間接的損害について、開発者に故意または重大な過失がある場合を除き、開発者は一切の責任を負いません。',
       ],
       section2AntiCheatTitle: 'ゲームおよびアンチチート規約上の注意',
       section2AntiCheatBody:
         'マクロ機能やボタン割り当て変更機能は、プレイするオンラインゲーム・大会レギュレーション・アンチチートシステムの方針により制限または禁止されている場合があります。各ゲームの利用規約およびルールを事前に確認し、利用者自身の責任で適切にご利用ください。',
       section3Heading: 'ライセンス・アカウント・禁止事項',
-      section3LicenseTitle: '利用許諾・MOUSE DECK アカウントおよびサポートチケット',
+      section3LicenseTitle: '利用許諾・オープンソースライセンス',
       section3LicenseBody:
-        '本ソフトウェアは個人利用において無料でご利用いただけます。ソースコードの閲覧・改変・再配布等の条件は、GitHub リポジトリに掲載されているオープンソースライセンスに準拠します。Web・アプリ共通の MOUSE DECK アカウントはメールアドレス認証（6桁コード／8文字以上のパスワード・任意のパスワードレス設定・メール2段階認証・30日間信頼済みデバイス・緊急バックアップコード）または Google / Discord 連携により作成できます。ログインすると、登録済みマイマウスコレクションおよび実機接続の認証状態（VERIFIED）の Web 閲覧・画像書き出し、チャット形式のサポートチケット（OFFICIAL 公式返信表示・既読表示・履歴保存・1日5件／1分5通まで・最終更新から7日で自動解決・解決後7日以内の再開可）、アプリ・メール・Discord DM による通知設定の同期、および公式 Discord サーバーでのアカウント認証ロール付与（DECK MEMBER / DECK USER）をご利用いただけます。なお、アカウント削除操作後は7日間の復旧猶予期間（再ログインで復元可能）を経て個人情報を完全削除します。',
+        '本ソフトウェアは個人利用において無料でご利用いただけます。ソースコードの閲覧・改変・再配布等の条件は、GitHub リポジトリに掲載されているオープンソースライセンスに準拠します。',
+      section3AccountTitle: 'MOUSE DECK アカウントとクラウド同期の範囲',
+      section3AccountIntro:
+        'Web とデスクトップアプリで共通利用できる MOUSE DECK アカウント（任意作成）では、以下の機能およびルールが適用されます。',
+      section3AccountItems: [
+        'ログインとセキュリティ：メールアドレス（6桁認証コード、任意のパスワード・パスワードレスログイン、メール2段階認証、30日間信頼済みデバイス、バックアップコード）または Google / Discord 連携でログインできます。',
+        'マイコレクション・通知・Discord ロール：ログイン中は登録済みマウスと実機接続による認証状態（VERIFIED）を Web マイコレクション閲覧・画像書き出しに同期し、お知らせ／サポート通知設定の同期および公式 Discord サーバーのロール認証（DECK MEMBER / DECK USER）を利用できます。',
+        'アプリ設定の自動保存（初期オフ・任意）：設定からオンにした場合のみ、トレイ・オーバーレイ・通知などのアプリ設定および画像書き出しマイプリセットをアカウントへ同期します。マウスの DPI・ボタン割り当て・マクロ等のハードウェア設定は同期対象外です。',
+        '匿名 ID の統合とアカウント削除：ログイン時にデスクトップアプリの匿名識別 ID はアカウントへ統合のうえ破棄され、ログアウト時には新しい匿名 ID へ切り替わります。アカウント削除の実行後は7日間の復旧猶予期間（再ログインで復元可）を経て個人情報を完全削除します。',
+      ],
+      section3SupportTitle: 'サポートチケット',
+      section3SupportItems: [
+        'ログイン状態でチャット形式のサポートチケット（OFFICIAL 公式返信表示・双方の既読表示・.txt 履歴保存）を利用できます。',
+        '安定した運用のため、新規チケット作成は1日5件まで、メッセージ送信は1分あたり5通までの上限を設けています。',
+        'サポートからの返信後7日間追加のやり取りがないチケットは自動的に解決済みとなり、解決から7日以内であれば再開できます。',
+      ],
       section3ProhibitedTitle: '禁止事項および利用制限',
       section3ProhibitedItems: [
         '本ソフトウェアのバイナリに対する悪意ある改変、および公式配布物や開発者になりすました不正な再配布行為',
-        '公式サポート・運営・第三者へのなりすまし（予約語・誤認を招くユーザーIDや表示名の設定を含む）',
-        'サポートチケット機能の乱用、スパム送信、1日5件・1分5通の送信上限回避を目的とした複数アカウントの不正取得、その他運営を妨害する行為（違反が確認された場合、事前通知なくチケット利用制限やアカウント停止を行うことがあります。停止対象となったアカウントは専用画面から1回限り異議申し立てを送信できます）',
-        '公開 API・ダウンロード配信経路・匿名計測エンドポイントに対する過度な負荷送信、不正アクセス、改ざん（ログイン連続失敗時の自動ロックアウトや重要操作時の再認証を含むセキュリティ機構の回避行為を含む）',
-        'セキュリティ機構の回避や悪用を目的としたリバースエンジニアリング、解析、その他法令・公序良俗または第三者の権利を侵害する行為',
+        '公式サポート・運営・第三者へのなりすまし（予約語や誤認を招くユーザー ID・表示名の使用を含む）',
+        'サポートチケット機能の乱用、スパム送信、1日5件・1分5通の上限を回避するための複数アカウント不正取得',
+        '公開 API・ダウンロード配信経路・匿名計測エンドポイントへの過度な負荷送信、不正アクセス、改ざん、およびログインロックアウトや再認証等のセキュリティ機構を回避する行為',
+        '上記を含む違反または運営妨害が確認された場合、事前通知なくチケット利用制限やアカウント停止を行うことがあります。停止されたアカウントは、専用画面から1回限り異議申し立てを送信できます。',
       ],
       section4Heading: '規約の変更・お問い合わせ',
       section4AmendmentTitle: '規約の変更',
@@ -3004,9 +3030,9 @@ export const translations: Record<Language, Translations> = {
       kicker: 'PRIVACY POLICY',
       title: 'プライバシーポリシー',
       subtitle:
-        'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）における情報の取り扱い、オプトアウト手順、および外部通信先について定めています。',
+        'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）における情報の取り扱い、オプトアウト・削除手順、および外部通信先について定めています。',
       lastUpdatedLabel: '最終更新日',
-      lastUpdatedDate: '2026年12月29日',
+      lastUpdatedDate: '2026年12月30日',
       backToHome: 'トップへ戻る',
       navAria: 'ページ内ナビゲーション',
       section1Nav: '取得する情報と利用目的',
@@ -3016,43 +3042,60 @@ export const translations: Record<Language, Translations> = {
       section1Heading: '取得する情報と利用目的',
       section1Lead:
         '本ソフトウェアは透明性を重視し、機能改善に必要な最小限の匿名データおよび利用者が任意に作成・送信したアカウント・サポート情報以外の取得を行いません。',
-      section1TelemetryTitle: 'デスクトップアプリの匿名利用状況テレメトリ',
+      section1TelemetryTitle: 'デスクトップアプリの匿名バッテリー・利用状況データ',
       section1TelemetryBadge: '設定からいつでもオフ可能',
       section1TelemetryBody:
-        '対応ハードウェアのプロファイル改善、仮想 BMS のバッテリー予測精度向上、および匿名の全体オンライン／オフライン集計を目的として、Windows アプリから以下の匿名統計データを Cloudflare Workers へ送信します。',
+        '対応デバイスのプロファイル改善、仮想 BMS のバッテリー予測精度向上、および匿名の全体オンライン／オフライン集計を目的として、以下の匿名統計データを送信します。',
       section1TelemetryItems: [
-        'ランダムに生成された匿名識別 ID（端末や個人を特定しないランダム値）',
+        'ランダム生成の匿名識別 ID（ログイン時はユーザー ID へ統合して破棄し、ログアウト時に新しいランダム ID へ切り替えます）',
         '接続デバイスの種別、ポーリングレート、接続モード（有線 / 2.4GHz 無線 / Bluetooth 等）',
         'バッテリー学習メトリクス（推定容量、消費電流、残り使用時間予測、BMS 信頼度等）',
         'ファームウェアバージョン、アプリバージョン、OS 大区分（Windows 10 / 11 等）',
-        '起動・終了時の匿名ハートビート（オンライン／オフライン総数の集計に使用）および HID 通信エラー回数',
+        '起動・終了時の匿名ハートビート（全体オンライン／オフライン集計）および HID 通信エラー回数',
       ],
-      section1WebsiteTitle: 'MOUSE DECK アカウント・マイコレクション同期・サポートチケット',
-      section1WebsiteBody:
-        'MOUSE DECK アカウントを作成した場合、メールアドレス、ハッシュ化されたパスワード（設定時）、2段階認証・パスワードレス・30日間信頼済みデバイス・緊急バックアップコード（ハッシュ）設定、ログイン中デバイス一覧およびセキュリティ履歴、同期された言語・通知設定（アプリ通知・メール通知・Discord 連携時の Discord DM 通知）、Google / Discord の外部 OAuth 連携識別子、ユーザーID（7日間クールダウンおよび変更履歴を含む）、表示名、および停止・異議申し立て履歴を認証・不正防止・アカウント復旧・サポート提供のために保存します。また、ログイン中のアカウントでは、Windows アプリに登録されたマイマウスコレクション（機種・お気に入り状態）および実機接続による認証状態（VERIFIED）を同期し、Web 版マイコレクション閲覧・画像書き出しや公式 Discord サーバーでのロール認証（DECK MEMBER / DECK USER）に利用します。チャット形式のサポートチケットでは、メッセージ本文・既読日時・添付画像・任意添付の MOUSE DECK Diagnostics を対応目的で保存し、認証コード・アカウント復旧・チケット更新の通知メールを mousedeck.app@gmail.com から送信します。公式サイトのダウンロード計測ではバージョン・ファイル名・表示言語・国地域区分・参照元・ブラウザ／OS 種別のみを集計し、マウス比較の画面設定・コレクション画像書き出しのマイプリセットはブラウザまたはローカル環境（localStorage / sessionStorage）にのみ保存されます。',
+      section1AccountTitle: 'MOUSE DECK アカウント・マイコレクション・アプリ設定の自動保存',
+      section1AccountBody:
+        '任意でアカウントを作成・ログインした場合、認証・セキュリティ保護・マイコレクション閲覧・設定同期のために以下の情報を保存します。',
+      section1AccountItems: [
+        'アカウントとセキュリティ情報：メールアドレス、ハッシュ化パスワード（設定時）、2段階認証・パスワードレス・30日間信頼済みデバイス・バックアップコード（ハッシュ）、ログイン中デバイス一覧とセキュリティ履歴、Google / Discord の OAuth 連携識別子、ユーザー ID（7日間変更クールダウンを含む）・表示名、停止・異議申し立て履歴',
+        'マイコレクションと通知設定：登録済みマウス（機種・お気に入り）と実機接続の認証状態（VERIFIED）、言語設定、通知設定（アプリ・メール・Discord 連携時の Discord DM）、および公式 Discord サーバーロール認証（DECK MEMBER / DECK USER）',
+        'アプリ設定の自動保存（初期オフ・任意）：設定でオンにした場合のみ、トレイ・オーバーレイ・通知などのアプリ設定および画像書き出しマイプリセットをアカウントへ同期します。オフのあいだは端末内およびブラウザのみに保存されます。',
+      ],
+      section1SupportWebTitle: 'サポートチケットおよび公式サイトの匿名ダウンロード統計',
+      section1SupportWebBody:
+        'お問い合わせ対応と配布状況の把握のため、以下の範囲に限って情報を処理します。',
+      section1SupportWebItems: [
+        'サポートチケット：メッセージ本文、既読日時、添付画像、任意添付の診断情報（MOUSE DECK Diagnostics）を対応目的で保存します。認証コード・アカウント復旧・チケット更新の通知メールは mousedeck.app@gmail.com から送信します。',
+        '公式サイトのダウンロード統計：バージョン、ファイル名、表示言語、国・地域区分、参照元、ブラウザ／OS 種別の集計データのみを記録します。',
+        'ブラウザ内完結ツール：マウス比較の画面サイズキャリブレーションはブラウザ内（localStorage / sessionStorage）にのみ保存され、サーバーへ送信されません。',
+      ],
       section1NeverTitle: '一切収集・送信しない情報',
       section1NeverBody:
         '以下のデータは、本ソフトウェアのどの機能においても収集・外部送信・サーバー保存を行いません。',
       section1NeverItems: [
-        'PC 名、OS ユーザー名、または利用者がアカウント登録・お問い合わせで自ら提供していない個人情報',
-        'IP アドレス（サーバー側にも永続保存しません）',
-        'デバイスのハードウェアシリアル番号',
-        'キー入力履歴、DPI・プロファイル設定、ボタン割り当て・マクロの具体的な内容',
-        'マウスカーソル座標、画面内容、アクティブウィンドウ情報、バッテリー学習ログ、および書き出し画像のクラウド自動保存',
+        'PC 名、OS ユーザー名、ローカルファイルパス、その他アカウント登録やお問い合わせで自ら提供していない個人情報',
+        'IP アドレス（サーバーに永続保存しません）およびデバイスのハードウェアシリアル番号',
+        'マウスの DPI・プロファイル設定、ボタン割り当て、マクロ定義、キー入力履歴',
+        'マウスカーソル座標、画面内容、アクティブウィンドウ情報、バッテリー学習ログ（CSV）、および書き出し画像ファイル本体',
       ],
       section2Heading: 'データの管理・削除とオプトアウト',
-      section2OptOutTitle: 'テレメトリ送信のオプトアウト手順',
+      section2OptOutTitle: '匿名バッテリーデータの提供をオフにする手順',
       section2OptOutBody:
-        'デスクトップアプリからの匿名テレメトリ送信は、アプリ内の設定画面からいつでもオフにできます。無効化した時点から計測データの外部送信は直ちに停止されます。',
+        'デスクトップアプリからの匿名バッテリー・利用状況データの送信は、設定画面からいつでもオフにできます。オフにした時点で送信は直ちに停止されます。',
       section2OptOutSteps: [
-        'MOUSE DECK アプリを開き、上部タブまたは右上の歯車アイコンから「設定」を開く',
-        '「プライバシー / 匿名テレメトリ」項目のトグルスイッチを OFF に切り替える',
+        'アプリ上部の「設定」を開く',
+        '「システム」内の「匿名バッテリーデータの提供」をオフに切り替える',
       ],
-      section2LocalTitle: 'アカウント削除（7日間の猶予期間）とローカル設定データの管理',
-      section2LocalBody:
-        'MOUSE DECK アカウントは「アカウント設定」からいつでも削除を予約できます。削除操作から7日間は復旧猶予期間となり、期間内に再ログインすることでアカウントを復元できます。7日間が経過すると、メールアドレス・パスワード情報・外部連携トークン・同期済みコレクション・ログインセッション等の個人情報は完全に削除されます。なお、不正利用防止およびサポート品質維持のため、統計データおよび過去のサポート対応履歴は個人を特定できない匿名化した状態で保持されます。また、デスクトップアプリのプロファイル設定、ボタン割り当て・マクロ、カスタム画像、書き出しマイプリセット、バッテリー学習ログは利用者の PC 内にのみ保存されます。',
+      section2LocalTitle: 'アカウント削除（7日間の猶予期間）と端末内データ',
+      section2LocalParagraphs: [
+        'MOUSE DECK アカウントは「アカウント設定」からいつでも削除を予約できます。削除操作から7日間は復旧猶予期間となり、期間内に再ログインすることで復元できます。7日間が経過すると、メールアドレス・パスワード情報・外部連携トークン・同期済みコレクションや設定・ログインセッション等の個人情報は完全に削除されます（統計データおよび過去のサポート対応履歴は、個人を特定できない匿名化した状態で保持されます）。',
+        'マウスの本体プロファイル、ボタン割り当て・マクロ、バッテリー学習ログ、および「アプリ設定の自動保存」がオフのあいだのアプリ設定・書き出しマイプリセットは、利用者の PC 内にのみ保存されます。',
+      ],
+      section2LocalDeleteTitle: 'ローカルデータの削除方法',
+      section2LocalDeletePrimary:
+        'アプリ内の「設定 ＞ システム ＞ メンテナンス ＞ アプリのアンインストール」を実行すると、アプリ本体とスタートアップ登録の解除に加え、保存された設定やバッテリーログを選択してまとめて削除できます。',
       section2LocalDeleteNote:
-        'ローカルデータを完全に削除したい場合は、アプリを終了したうえでローカルデータフォルダ（例：%APPDATA%\\MOUSE DECK\\）または実行ファイルを削除してください。Web 側の保存設定はブラウザのサイトデータ削除からいつでも消去できます。',
+        '手動で削除する場合は、アプリを終了したうえでローカルデータフォルダ（%APPDATA%\\MOUSE DECK\\ など）を削除してください。Web 側の保存設定はブラウザのサイトデータ削除からいつでも消去できます。',
       section3Heading: '外部サービスとの通信先',
       section3Lead:
         '本ソフトウェアおよび公式サイトが行う外部ネットワーク通信は、以下のサービスのみに限定されています。',
@@ -3070,7 +3113,7 @@ export const translations: Record<Language, Translations> = {
         {
           service: 'Cloudflare Workers',
           purpose:
-            '公式サイト配信、お知らせ・個別通知・サポートチケット管理、アカウント認証・セッション／セキュリティ管理・マイコレクション同期、ダウンロード統計集計、およびオプトアウト可能な匿名テレメトリ受信',
+            '公式サイト配信、お知らせ・サポートチケット管理、アカウント認証・セッション／セキュリティ管理・マイコレクションおよび任意のアプリ設定自動保存の同期、ダウンロード統計集計、オプトアウト可能な匿名バッテリーデータ受信',
         },
         {
           service: 'Google / Discord OAuth・Discord 連携・メール配信',
@@ -3099,10 +3142,10 @@ export const translations: Record<Language, Translations> = {
       section2Nav: 'その他の連絡先',
       fieldNameLabel: 'お名前 / ハンドルネーム',
       fieldNameOptional: '任意',
-      fieldNamePlaceholder: '例：Taro / @handle',
+      fieldNamePlaceholder: '',
       fieldEmailLabel: '返信先メールアドレス',
       fieldEmailRequired: '必須',
-      fieldEmailPlaceholder: 'you@example.com',
+      fieldEmailPlaceholder: '',
       fieldCategoryLabel: 'カテゴリ',
       categories: {
         bug: '不具合報告',
@@ -3114,7 +3157,7 @@ export const translations: Record<Language, Translations> = {
       },
       fieldSubjectLabel: '件名',
       fieldSubjectRequired: '必須',
-      fieldSubjectPlaceholder: '例：〇〇マウスのバッテリー残量が正しく表示されない',
+      fieldSubjectPlaceholder: '',
       fieldMessageLabel: 'お問い合わせ内容',
       fieldMessageRequired: '必須',
       fieldMessagePlaceholder:
@@ -4680,7 +4723,7 @@ export const translations: Record<Language, Translations> = {
         {
           id: 'transparent',
           title: 'Open & transparent',
-          body: 'Source code is open on GitHub, anonymous telemetry never includes personal data and can be turned off anytime in Settings, and profiles, macros, battery logs, and display calibration stay local on your device.',
+          body: 'Source code is open on GitHub, and anonymous battery telemetry contains no personal data and can be turned off anytime in Settings. Mouse hardware settings (profiles and macros), battery logs, and display calibration stay on your device only, and cloud auto-save for app settings is optional and off by default.',
         },
       ],
       linksHeading: 'GitHub',
@@ -4691,9 +4734,9 @@ export const translations: Record<Language, Translations> = {
       kicker: 'TERMS OF USE',
       title: 'Terms of Use',
       subtitle:
-        'Governs the terms of use, disclaimers, license scope, and prohibited acts for the MOUSE DECK Windows desktop application and official website.',
+        'Governs the terms of use, disclaimers, accounts, and prohibited acts for the MOUSE DECK Windows desktop application and official website.',
       lastUpdatedLabel: 'Last updated',
-      lastUpdatedDate: 'December 29, 2026',
+      lastUpdatedDate: 'December 30, 2026',
       backToHome: 'Back to Home',
       navAria: 'On-page navigation',
       section1Nav: 'Positioning & Trademarks',
@@ -4709,23 +4752,38 @@ export const translations: Record<Language, Translations> = {
       section2Heading: 'Disclaimer',
       section2Paragraphs: [
         'The Software is provided free of charge on an "AS-IS" and "AS-AVAILABLE" basis. The developer makes no express or implied warranties regarding fitness for a particular purpose, completeness, accuracy, reliability, or continued availability.',
-        'Writing hardware settings over USB HID, relying on Virtual BMS battery and runtime estimates, any impact on battery longevity, using MOUSE FINDER recommendations or Mouse Compare measurements (including Display Settings calibration) as reference guides, and applying in-app automatic updates are performed solely at the user\'s own risk.',
+        'Writing mouse hardware settings over USB HID, relying on Virtual BMS battery and runtime estimates or any impact on battery longevity, using MOUSE FINDER recommendations or Mouse Compare measurements (including screen size calibration) as reference guides, enabling optional cloud auto-save for app settings, and applying in-app automatic updates are performed solely at the user\'s own risk.',
         'Except in cases of willful misconduct or gross negligence by the developer, the developer assumes no liability for any direct, indirect, incidental, or consequential damages arising from the use or inability to use the Software—including device malfunction, unexpected settings resets, data loss, or interruption of use.',
       ],
       section2AntiCheatTitle: 'Notice on Games & Anti-Cheat Policies',
       section2AntiCheatBody:
         'Macro execution and button remapping features may be restricted or prohibited under the terms of service, tournament regulations, or anti-cheat policies of certain games. Users are solely responsible for verifying and complying with applicable game rules before using these features.',
       section3Heading: 'License, Accounts & Prohibited Acts',
-      section3LicenseTitle: 'License, MOUSE DECK Accounts & Support Tickets',
+      section3LicenseTitle: 'License & Open-Source Terms',
       section3LicenseBody:
-        'The Software is free for personal use, and source code usage is governed by the open-source license published in our GitHub repository. Users may optionally create a shared Web & App MOUSE DECK Account via Email (6-digit code, optional 8+ character password, passwordless sign-in, Email 2FA, 30-day trusted devices, and single-use emergency backup codes) or Google / Discord OAuth. Signed-in users can view and export their synced My Mouse Collection with hardware VERIFIED status on the web, use chat-style support tickets (OFFICIAL support badges, read receipts, .txt transcript export, up to 5 tickets/day and 5 messages/minute; auto-resolved after 7 inactive days and reopenable within 7 days), sync app/email/Discord DM notification preferences, and receive verification roles (DECK MEMBER / DECK USER) on the official Discord server. Requested account deletions enter a 7-day grace period (restorable by signing back in) before personal data is permanently removed.',
+        'The Software is free for personal use. Terms for viewing, modifying, and redistributing source code are governed by the open-source license published in our GitHub repository.',
+      section3AccountTitle: 'MOUSE DECK Account & Cloud Sync Scope',
+      section3AccountIntro:
+        'The optional MOUSE DECK Account shared across the desktop app and website operates under the following scope:',
+      section3AccountItems: [
+        'Sign-In & Security: Sign in via Email (6-digit verification code, optional password, passwordless sign-in, email 2FA, 30-day trusted devices, and backup codes) or Google / Discord OAuth.',
+        'My Collection, Notifications & Discord Roles: Signed-in accounts sync registered mice and hardware-verified (VERIFIED) status for Web My Collection viewing and image export, sync notification preferences, and support official Discord server verification roles (DECK MEMBER / DECK USER).',
+        'App Settings Auto-Save (optional, off by default): Only when enabled in Settings, syncs app preferences (tray, overlay, notifications) and image export presets to your account. Mouse hardware settings such as DPI, button bindings, and macros are excluded.',
+        'Anonymous ID & Account Deletion: On sign-in, the desktop app\'s anonymous ID is merged into your account and discarded (and rotated to a fresh random ID on sign-out). Requested account deletions enter a 7-day grace period (restorable by signing back in) before personal data is permanently removed.',
+      ],
+      section3SupportTitle: 'Support Tickets',
+      section3SupportItems: [
+        'Signed-in users can use chat-style support tickets featuring OFFICIAL support badges, two-way read receipts, and .txt transcript exports.',
+        'To maintain service stability, tickets are limited to 5 new tickets per day and 5 replies per minute.',
+        'Tickets with no further activity for 7 days after a support reply are automatically marked resolved and can be reopened within 7 days of resolution.',
+      ],
       section3ProhibitedTitle: 'Prohibited Acts & Restrictions',
       section3ProhibitedItems: [
         'Maliciously modifying binaries of the Software, or redistributing altered builds while impersonating the official distribution or developer',
         'Impersonating official support, staff, or third parties, including using reserved or misleading User IDs or display names',
-        'Abusing the support ticket system, spamming, or creating multiple accounts to bypass the 5-ticket/day or 5-message/minute limits (violations may result in ticket or account suspension without prior notice; suspended accounts may submit one appeal from the suspension screen)',
+        'Abusing the support ticket system, spamming, or creating multiple accounts to bypass the 5-ticket/day or 5-message/minute rate limits',
         'Sending excessive traffic, attempting unauthorized access, tampering, or bypassing security controls (including login lockouts or re-authentication checks) on public APIs, download routes, or telemetry endpoints',
-        'Reverse engineering for abuse or bypassing security controls, using the Software for unlawful purposes, or infringing upon third-party rights',
+        'Violations or disruptive conduct may result in ticket restrictions or account suspension without prior notice. Suspended accounts may submit one appeal from the dedicated suspension screen.',
       ],
       section4Heading: 'Amendments & Contact',
       section4AmendmentTitle: 'Changes to These Terms',
@@ -4740,9 +4798,9 @@ export const translations: Record<Language, Translations> = {
       kicker: 'PRIVACY POLICY',
       title: 'Privacy Policy',
       subtitle:
-        'Explains what data MOUSE DECK (Windows desktop application and official website) collects, how to opt out or delete local data, and which external services are contacted.',
+        'Explains what data MOUSE DECK (Windows desktop application and official website) collects, how to opt out or remove local data, and which external services are contacted.',
       lastUpdatedLabel: 'Last updated',
-      lastUpdatedDate: 'December 29, 2026',
+      lastUpdatedDate: 'December 30, 2026',
       backToHome: 'Back to Home',
       navAria: 'On-page navigation',
       section1Nav: 'Data Collected & Purpose',
@@ -4752,43 +4810,60 @@ export const translations: Record<Language, Translations> = {
       section1Heading: 'Information Collected & Purpose',
       section1Lead:
         'MOUSE DECK is built with transparency in mind and strictly limits external communication to minimal technical telemetry plus account and support data you voluntarily submit.',
-      section1TelemetryTitle: 'Anonymous Desktop App Telemetry',
+      section1TelemetryTitle: 'Anonymous Desktop App Battery & Usage Telemetry',
       section1TelemetryBadge: 'Opt-out anytime in Settings',
       section1TelemetryBody:
-        'To improve supported hardware profiles, Virtual BMS battery prediction accuracy, and aggregate anonymous online/offline presence counts, the Windows desktop app sends anonymous technical telemetry to our Cloudflare Workers endpoint.',
+        'To improve supported hardware profiles, Virtual BMS battery prediction accuracy, and aggregate anonymous online/offline presence counts, the desktop app sends the following anonymous statistics:',
       section1TelemetryItems: [
-        'A randomly generated anonymous identifier (non-personal, non-device-identifying)',
+        'A randomly generated anonymous ID (merged into your User ID and discarded when you sign in, and rotated to a fresh random ID when you sign out)',
         'Device kind, polling rate, and connection mode (wired / 2.4GHz wireless / Bluetooth, etc.)',
         'Battery learning metrics (estimated capacity, current draw, remaining runtime estimate, BMS confidence)',
         'Firmware version, app version, and major OS category (e.g., Windows 10 / 11)',
-        'Anonymous launch and exit heartbeats (used for aggregate online/offline counts) and HID communication error counts',
+        'Anonymous launch and exit heartbeats (for aggregate online/offline counts) and HID communication error counts',
       ],
-      section1WebsiteTitle: 'MOUSE DECK Accounts, Synced My Collection & Support Tickets',
-      section1WebsiteBody:
-        'When you create a MOUSE DECK Account, we store your email address, hashed password (if set), 2FA, passwordless, 30-day trusted device, and single-use backup code hashes, active device sessions and security activity history, synced language and notification preferences (app, email, and optional Discord DM notifications when Discord is linked), linked Google / Discord OAuth identifiers, User ID (including 7-day cooldown history), display name, and any suspension/appeal records for authentication, security, recovery, and support delivery. For signed-in accounts, registered My Mouse Collection metadata (models, favorites) and hardware VERIFIED connection status sync so you can view and export your collection on the web and verify official Discord server roles (DECK MEMBER / DECK USER). In chat-style support tickets, messages, read-receipt timestamps, attached images, and optional MOUSE DECK Diagnostics are stored to resolve your request, and automated verification, recovery, or ticket update emails are sent from mousedeck.app@gmail.com. Website download stats record only aggregate release metrics, while Display Settings calibration and Collection Export My Presets stay strictly in your browser or local storage.',
+      section1AccountTitle: 'MOUSE DECK Account, My Collection & App Settings Auto-Save',
+      section1AccountBody:
+        'When you voluntarily create and sign in to a MOUSE DECK Account, we store the following information for authentication, security, collection viewing, and optional sync:',
+      section1AccountItems: [
+        'Account & Security: Email address, hashed password (if set), 2FA / passwordless / 30-day trusted devices / backup code hashes, active device sessions and security history, linked Google / Discord OAuth identifiers, User ID (including 7-day change cooldown) & display name, and suspension/appeal records.',
+        'My Collection & Notifications: Registered mice (models, favorites) and hardware-connected VERIFIED status for Web My Collection viewing, image export, and official Discord server roles (DECK MEMBER / DECK USER), plus synced language and notification settings (app, email, and optional Discord DM when linked).',
+        'App Settings Auto-Save (optional, off by default): Only when enabled in Settings, syncs app preferences (tray, overlay, notifications) and image export presets to your account. While turned off, these remain strictly on your local PC or browser.',
+      ],
+      section1SupportWebTitle: 'Support Tickets & Anonymous Website Download Stats',
+      section1SupportWebBody:
+        'To handle support requests and understand release distribution, we process only the following:',
+      section1SupportWebItems: [
+        'Support Tickets: Message content, read-receipt timestamps, attached images, and optional MOUSE DECK Diagnostics are stored solely to resolve your inquiry. Verification, recovery, and ticket update emails are sent from mousedeck.app@gmail.com.',
+        'Website Download Stats: Records only aggregate metrics (version, filename, display language, country/region, referrer, browser/OS category).',
+        'Browser-Local Tools: Mouse Compare screen size calibration is stored strictly in your browser (localStorage / sessionStorage) and never sent to any server.',
+      ],
       section1NeverTitle: 'Information Never Collected or Transmitted',
       section1NeverBody:
         'The following data is never collected, transmitted, or stored by the Software or its backend:',
       section1NeverItems: [
-        'PC name, OS username, or any personal information not voluntarily submitted via account registration or support inquiries',
-        'IP addresses (never persisted on the server)',
-        'Hardware serial numbers',
-        'Keystroke history, DPI/profile settings, button bindings, or macro definitions',
-        'Cursor coordinates, screen contents, active window details, battery telemetry logs, or automatic cloud storage of exported images',
+        'PC name, OS username, local file paths, or any personal information not voluntarily submitted via account registration or support inquiries',
+        'IP addresses (never persisted on the server) and device hardware serial numbers',
+        'Mouse hardware DPI/profile settings, button bindings, macro definitions, or keystroke history',
+        'Cursor coordinates, screen contents, active window details, battery learning logs (CSV), or exported image files',
       ],
       section2Heading: 'Data Control, Deletion & Opt-Out',
-      section2OptOutTitle: 'How to Opt Out of Telemetry',
+      section2OptOutTitle: 'How to Opt Out of Anonymous Battery Data',
       section2OptOutBody:
-        'You can disable anonymous desktop app telemetry at any time from Settings. Telemetry transmission stops immediately once turned off.',
+        'You can disable anonymous desktop app battery telemetry at any time from Settings. Transmission stops immediately once turned off.',
       section2OptOutSteps: [
-        'Open MOUSE DECK and open "Settings" from the top tab or the top-right gear icon',
-        'Toggle off the "Privacy / Anonymous Telemetry" option',
+        'Open "Settings" in the app',
+        'Under "System", turn off "Share Anonymous Battery Data"',
       ],
-      section2LocalTitle: 'Account Deletion (7-Day Grace Period) & Local Data Storage',
-      section2LocalBody:
-        'You may request deletion of your MOUSE DECK Account anytime from Account Settings. Scheduled deletions enter a 7-day grace period during which signing back in restores your account; after 7 days, personal data including your email address, password hash, OAuth tokens, synced collection, and active sessions is permanently removed, while anonymized statistics and support records are retained for service integrity and abuse prevention. Desktop device profiles, button remaps, macros, custom images, Collection Export My Presets, and battery learning logs remain exclusively on your local PC.',
+      section2LocalTitle: 'Account Deletion (7-Day Grace Period) & On-Device Data',
+      section2LocalParagraphs: [
+        'You may request deletion of your MOUSE DECK Account anytime from Account Settings. Scheduled deletions enter a 7-day grace period during which signing back in restores your account; after 7 days, personal data including your email address, password hash, OAuth tokens, synced collection and settings, and active sessions is permanently removed, while anonymized statistics and support records are retained for service integrity and abuse prevention.',
+        'Mouse hardware profiles, button bindings, macros, battery learning logs, and (while App Settings Auto-Save is off) app preferences and export presets stay exclusively on your local PC.',
+      ],
+      section2LocalDeleteTitle: 'How to Delete Local Data',
+      section2LocalDeletePrimary:
+        'To remove local data cleanly, open Settings > System > Maintenance > Uninstall App. This removes the application and startup entry and lets you select saved settings and battery logs to delete in one step.',
       section2LocalDeleteNote:
-        'To permanently remove desktop data, close the application and delete the local data folder (e.g., %APPDATA%\\MOUSE DECK\\) and standalone executable. Website Display Settings and preference data can be cleared anytime via your browser site-data settings.',
+        'To remove files manually instead, close the application and delete the local data folder (e.g., %APPDATA%\\MOUSE DECK\\). Browser-stored website preferences can be cleared anytime via your browser\'s site-data settings.',
       section3Heading: 'External Services & Endpoints',
       section3Lead:
         'All external network communication made by the desktop app and official website is strictly limited to the following services:',
@@ -4806,7 +4881,7 @@ export const translations: Record<Language, Translations> = {
         {
           service: 'Cloudflare Workers',
           purpose:
-            'Hosting the official website, announcements, personal notifications, support tickets, account authentication, security sessions, synced My Collection, download stats, and opt-out anonymous telemetry',
+            'Hosting the official website, announcements, personal notifications, support tickets, account authentication, security sessions, synced My Collection and optional App Settings Auto-Save, download stats, and opt-out anonymous telemetry',
         },
         {
           service: 'Google / Discord OAuth, Discord Integration & Email Delivery',
@@ -4835,10 +4910,10 @@ export const translations: Record<Language, Translations> = {
       section2Nav: 'Direct Channels',
       fieldNameLabel: 'Name / Handle',
       fieldNameOptional: 'Optional',
-      fieldNamePlaceholder: 'e.g. Alex / @handle',
+      fieldNamePlaceholder: '',
       fieldEmailLabel: 'Reply Email Address',
       fieldEmailRequired: 'Required',
-      fieldEmailPlaceholder: 'you@example.com',
+      fieldEmailPlaceholder: '',
       fieldCategoryLabel: 'Category',
       categories: {
         bug: 'Bug Report',
@@ -4850,7 +4925,7 @@ export const translations: Record<Language, Translations> = {
       },
       fieldSubjectLabel: 'Subject',
       fieldSubjectRequired: 'Required',
-      fieldSubjectPlaceholder: 'e.g. Battery percentage not updating on [mouse model]',
+      fieldSubjectPlaceholder: '',
       fieldMessageLabel: 'Message',
       fieldMessageRequired: 'Required',
       fieldMessagePlaceholder:

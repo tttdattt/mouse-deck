@@ -377,7 +377,7 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                   }`}
                 >
                   <span id="announcements-modal-title">
-                    {isJa ? '全体のお知らせ' : 'Global News'}
+                    {isJa ? 'お知らせ' : 'News'}
                   </span>
                   {globalUnreadCount > 0 && topTab !== 'global' && (
                     <span className="w-1.5 h-1.5 rounded-full bg-[#FF5500]" />
@@ -401,7 +401,7 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                     topTab === 'personal' ? 'text-[#F4F4F6]' : 'text-[#8E8E96] hover:text-[#D4D4D8]'
                   }`}
                 >
-                  <span>{isJa ? '個人通知・チケット' : 'Personal & Tickets'}</span>
+                  <span>{isJa ? 'サポート' : 'Support'}</span>
                   {unreadPersonalCount > 0 && (
                     <span className="w-1.5 h-1.5 rounded-full bg-[#FF5500]" />
                   )}
@@ -631,7 +631,7 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
 
                     {personalNotifications.length === 0 ? (
                       <div className="py-14 px-6 text-center text-xs text-[#8E8E96]">
-                        {isJa ? '個人通知やチケット更新はまだありません。' : 'No personal notifications yet.'}
+                        {isJa ? '通知はまだありません' : 'No notifications yet'}
                       </div>
                     ) : (
                       <div className="divide-y divide-white/[0.08]">

@@ -86,8 +86,8 @@ export const WebGuidePage: React.FC<WebGuidePageProps> = ({
         ? 'DPI・最大 8K Hz・センサー設定を本体へ直接保存'
         : 'DPI, 8K Hz & Sensor Settings Saved Onboard',
       body: isJa
-        ? 'DPI ステージ・最大 8000Hz ポーリングレート・LOD・デバウンス・競技モードを 1 画面で軽快に調整できます。設定はマウス本体のオンボードメモリへ直接書き込まれるため、別の PC に繋ぎ替えてもそのまま使えます。'
-        : 'Fine-tune DPI stages, up to 8000Hz polling rate, LOD, debounce, and competitive modes on one clean screen. Every change writes straight to onboard mouse memory so it stays with your mouse on any PC.',
+        ? 'DPI ステージ、最大 8000Hz ポーリングレート、LOD、デバウンス、競技モードを 1 画面でまとめて調整できます。変更内容はマウス本体のオンボードメモリに保存されるため、別の PC に繋いでも同じ設定で使えます。'
+        : 'Tune DPI stages, up to 8000Hz polling rate, LOD, debounce, and competitive modes in one view. Settings write straight to onboard mouse memory so they follow your mouse to any PC.',
       screenshots: [
         {
           src: `${shotBase}/home.png`,
@@ -98,11 +98,11 @@ export const WebGuidePage: React.FC<WebGuidePageProps> = ({
     {
       id: 'buttons',
       title: isJa
-        ? '写真を見ながらボタン割り当て＆マクロ'
+        ? '実機写真を見ながらボタン割り当て＆マクロ'
         : 'Visual Button Remapping & Macros',
       body: isJa
-        ? '手元のマウス写真と照らし合わせながら、左右クリック・サイドボタン・ホイール・底面 DPI ボタンを直感的に設定できます。連打やタイミング指定のマクロ作成にも対応しています。'
-        : 'Remap main clicks, side buttons, scroll wheel, and bottom DPI buttons right alongside your mouse photo. Record timed macros and assign them cleanly to any supported button.',
+        ? 'マウスの写真を見ながら、左右クリック・サイドボタン・ホイール・底面 DPI ボタンへキーや機能を割り当てられます。待機時間や連打を含むマクロ作成にも対応しています。'
+        : 'Assign keys and functions to main clicks, side buttons, scroll wheel, and bottom DPI buttons right alongside your mouse photo, including timed multi-step macros.',
       screenshots: [
         {
           src: `${shotBase}/buttons.png`,
@@ -116,8 +116,8 @@ export const WebGuidePage: React.FC<WebGuidePageProps> = ({
         ? '「あと何時間使えるか」を予測＆充電通知'
         : 'Remaining Runtime Forecast & Charge Alerts',
       body: isJa
-        ? '普段の消費ペースを自動学習し、残り稼働時間と満充電までの目安をリアルタイムに算出します。低残量アラートや 80% 充電通知で、試合中の電池切れとバッテリー劣化を防ぎます。'
-        : 'Learns your real power draw to estimate remaining hours and time until full charge in real time. Low-battery alerts and 80% charge-target notices help prevent dropouts and battery wear.',
+        ? '普段の消費ペースを学習し、残り稼働時間と満充電までの目安をリアルタイムに表示します。低残量アラートや 80% 目標充電通知で、試合中の電池切れと劣化を防ぎます。'
+        : 'Learns your real usage pace to estimate remaining hours and charging time in real time, with low-battery alerts and 80% charge-target notices.',
       screenshots: [
         {
           src: `${shotBase}/battery.png`,
@@ -128,11 +128,11 @@ export const WebGuidePage: React.FC<WebGuidePageProps> = ({
     {
       id: 'overlay',
       title: isJa
-        ? 'ゲーム中も邪魔にならないミニ表示・トレイ常駐・通知'
-        : 'Click-Through Overlay, Tray Residency & Notifications',
+        ? 'ゲーム中も邪魔にならないミニ表示・トレイ常駐'
+        : 'Click-Through Overlay & Quiet Tray Residency',
       body: isJa
-        ? 'ゲーム画面上の好きな位置へ透過配置できるミニオーバーレイと、Windows タスクバー・システムトレイ表示に対応。ウィンドウを閉じても省メモリで静かに常駐し、右上の通知ベルから重要なお知らせやサポートチケットの返信も確認できます。'
-        : 'Pin a subtle click-through HUD anywhere over games, or check status right from the Windows taskbar and tray. Close the main window anytime while live readings, announcements, and support ticket replies stay within reach.',
+        ? 'クリック透過のミニオーバーレイや Windows タスクバー表示で、残量や DPI をいつでも確認できます。ウィンドウを閉じてもトレイで静かに常駐し、お知らせやサポート通知もすぐ確認できます。'
+        : 'Keep battery and DPI visible with a click-through game overlay or Windows taskbar readout. Close the window anytime while MOUSE DECK stays quietly in the tray.',
       screenshots: [
         {
           src: `${shotBase}/guide-overlay.png`,
@@ -143,11 +143,11 @@ export const WebGuidePage: React.FC<WebGuidePageProps> = ({
     {
       id: 'ecosystem',
       title: isJa
-        ? 'マウス探し・実寸比較・スタジオ画像書き出し'
+        ? 'マウス探し・実寸比較・コレクション画像書き出し'
         : 'Mouse Finder, True-Scale Compare & Export Studio',
       body: isJa
-        ? '31 メーカー・800 機種から重さや形状で絞り込める「マウスを探す」、1:1 実寸で輪郭を重ねて比べられる「マウスを比較する」、比率・背景・ライティング・マイプリセットまで自由に整えられるコレクション画像書き出しを搭載。さらに MOUSE DECK アカウントでログインすると、Web 上でのマイコレクション閲覧・画像書き出し、OFFICIAL バッジ・既読・履歴保存付きのチャットサポートチケット、公式 Discord サーバーのロール認証（DECK MEMBER / DECK USER）まで利用できます。'
-        : 'Search 800 models across 31 brands in Mouse Finder, overlay shapes at 1:1 true scale in Mouse Compare, and customize showcase images with ratios, lighting, patterns, and My Presets. Sign in with a shared MOUSE DECK Account to view and export your synced My Collection on the web, use chat support tickets (with OFFICIAL badge, read receipts, and .txt export), and unlock official Discord verification roles (DECK MEMBER / DECK USER).',
+        ? '31 メーカー・800 機種から探せる「マウスを探す」、1:1 実寸で形を重ねられる「マウスを比較する」、比率・背景・ライティング・マイプリセット対応のコレクション画像書き出しを備えています。アカウントでログインすれば Web 上でのコレクション閲覧・書き出しやサポートチケットも使えます。'
+        : 'Browse 800 models across 31 brands in Mouse Finder, overlay shapes at 1:1 true scale in Mouse Compare, and export collection images with custom ratios, lighting, and My Presets—plus view your collection on the web and use chat support when signed in.',
       screenshots: [
         {
           src: `${shotBase}/guide-compare.png`,
@@ -167,6 +167,44 @@ export const WebGuidePage: React.FC<WebGuidePageProps> = ({
       ],
     },
   ];
+
+  const faqItems: Array<{ q: string; a: string }> = isJa
+    ? [
+        {
+          q: '起動時に Windows の青い警告画面（SmartScreen）が出ます',
+          a: '個人開発の公開直後ビルドのため表示されることがあります。画面左の「詳細情報」をクリックし、表示された「実行」を押すと通常どおり起動します。',
+        },
+        {
+          q: 'マウスが認識されない、または別の機種候補が表示されます',
+          a: '共有 USB ドングルを使うモデルでは複数候補が表示されるため、手元の機種を選択してください。間違えた場合も「設定 ＞ システム ＞ デバイス情報」から後から変更できます。なお、ZOWIE や VAXEE などのドライバレス機種は認識・コレクション管理のみ対応しており、DPI 変更はマウス本体のボタンで行います。',
+        },
+        {
+          q: 'DPI やアプリの設定はどこに保存されますか？',
+          a: 'DPI・ポーリングレート・ボタン割り当て・マクロはマウス本体のオンボードメモリに保存されます。常駐・オーバーレイ・通知・書き出しプリセットなどのアプリ設定はこの PC に保存され、「設定 ＞ アカウント ＞ アプリ設定の自動保存」をオンにした場合のみアカウントにも保存されます。',
+        },
+        {
+          q: 'アプリをアンインストールしたい',
+          a: '「設定 ＞ システム ＞ メンテナンス ＞ アプリのアンインストール」から実行できます。アプリ本体と自動起動の解除に加え、保存設定やバッテリーログを消去するかも選んでまとめて削除できます。',
+        },
+      ]
+    : [
+        {
+          q: 'Windows shows a blue SmartScreen warning on first launch',
+          a: 'This can appear for newly released indie builds. Click "More info" on the prompt, then click "Run anyway" to launch normally.',
+        },
+        {
+          q: 'My mouse is not detected, or alternate model candidates appear',
+          a: 'Models that share a USB dongle show a candidate picker—select your model in one click, or change it later under Settings › System › Device Info. Driverless mice such as ZOWIE and VAXEE support detection and collection tracking only; change DPI using the mouse hardware buttons.',
+        },
+        {
+          q: 'Where are my mouse and app settings saved?',
+          a: 'DPI, polling rate, button bindings, and macros are written directly to onboard mouse memory. App preferences (tray, overlay, notifications, export presets) are stored on this PC, and are only saved to your account when you enable Settings › Account › Auto-save App Settings.',
+        },
+        {
+          q: 'How do I uninstall MOUSE DECK?',
+          a: 'Open Settings › System › Maintenance › Uninstall App. It removes the app and startup entry in one step and lets you choose whether to delete saved settings and battery logs too.',
+        },
+      ];
 
   return (
     <div
@@ -492,6 +530,31 @@ export const WebGuidePage: React.FC<WebGuidePageProps> = ({
                     mode="all"
                     onZoomImage={setZoomedImage}
                   />
+                </div>
+              </section>
+
+              {/* Troubleshooting & FAQ */}
+              <section
+                data-testid="guide-faq-section"
+                className="w-full border-t border-white/[0.08]"
+              >
+                <div className="w-full max-w-4xl px-5 sm:px-8 lg:px-10 xl:px-12 py-12 lg:py-16 space-y-6">
+                  <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#F4F4F6]">
+                    {isJa ? '困ったときは' : 'Troubleshooting & FAQ'}
+                  </h2>
+
+                  <div className="divide-y divide-white/[0.08]">
+                    {faqItems.map((item) => (
+                      <div key={item.q} className="py-5 first:pt-2 space-y-1.5">
+                        <h3 className="text-sm sm:text-[15px] font-semibold text-[#F4F4F6] [word-break:auto-phrase]">
+                          {item.q}
+                        </h3>
+                        <p className="text-xs sm:text-[13px] text-[#A1A1AA] leading-[1.72] break-keep [word-break:auto-phrase] max-w-[68ch]">
+                          {item.a}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </section>
             </motion.div>
