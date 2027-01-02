@@ -4,6 +4,7 @@
  * Blocks releases whenever UI controls, cloud-sync keys, D1 settings,
  * API routes, CustomEvents, error codes, or email builders are left unwired.
  */
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -227,6 +228,19 @@ function fail(code, msg) {
   }
   if (adminWorker.includes('md_help_account') || adminWorker.includes('md_help_connection') || adminWorker.includes('md_help_battery')) {
     fail('admin-unrequested-faq-btn', `Admin worker must not post unrequested FAQ buttons (md_help_*)`);
+  }
+}
+
+// 11. AI Studio [AUX] reverse-sync & static @tauri-apps import guard
+{
+  const syncGateRes = spawnSync(
+    process.execPath,
+    [path.join(__dirname, 'sync-aistudio-aux.mjs'), '--gate'],
+    { cwd: mouseDeckRoot, encoding: 'utf8' }
+  );
+  if (syncGateRes.status !== 0) {
+    const detail = [syncGateRes.stdout, syncGateRes.stderr].filter(Boolean).join('\n').trim();
+    fail('aistudio-aux-sync-gate', detail || 'sync-aistudio-aux.mjs --gate failed');
   }
 }
 

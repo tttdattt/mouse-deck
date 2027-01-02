@@ -13,7 +13,62 @@ import {
   TicketAttachment,
 } from '../types/accountTicket';
 import { accountTicketApi } from '../services/accountTicketApi';
-import { isTauriRuntime, listenTauriEvent, mouseApi } from '../services/mouseApi';
+import * as mouseApiModule from '../services/mouseApi';
+
+const mouseApi = mouseApiModule.mouseApi;
+
+type OptionalAccountFastApi = {
+  getCachedSession?: () => AccountUser | null;
+  getCachedTickets?: () => SupportTicket[];
+  getCachedPersonalNotifications?: () => PersonalNotification[];
+  hasStoredSessionToken?: () => boolean;
+  listTicketsWithQuota?: () => Promise<{ tickets: SupportTicket[]; quota: DailyTicketQuota }>;
+  prefetchAccountSecurityData?: () => Promise<void>;
+  claimAppIdentity?: (oldAnonId: string) => Promise<boolean>;
+};
+
+type OptionalMouseExtApi = {
+  syncAccountUserId?: (userId: string) => Promise<string | null>;
+  rotateLoggedOutAnonId?: () => Promise<string | null>;
+  setTaskbarUnreadBadge?: (count: number) => Promise<void>;
+};
+
+const extAccountApi = accountTicketApi as typeof accountTicketApi & OptionalAccountFastApi;
+const extMouseApi = mouseApi as typeof mouseApi & OptionalMouseExtApi;
+
+const checkIsTauri = (): boolean =>
+  typeof (mouseApiModule as { isTauriRuntime?: () => boolean }).isTauriRuntime === 'function' &&
+  Boolean((mouseApiModule as { isTauriRuntime: () => boolean }).isTauriRuntime());
+
+const subscribeTauriEvent = <T,>(
+  eventName: string,
+  handler: (payload: T) => void
+): Promise<() => void> =>
+  typeof (
+    mouseApiModule as {
+      listenTauriEvent?: <U>(e: string, h: (p: U) => void) => Promise<() => void>;
+    }
+  ).listenTauriEvent === 'function'
+    ? (
+        mouseApiModule as {
+          listenTauriEvent: <U>(e: string, h: (p: U) => void) => Promise<() => void>;
+        }
+      ).listenTauriEvent<T>(eventName, handler)
+    : Promise.resolve(() => {});
+
+const fetchTicketsWithQuotaCompat = async (): Promise<{
+  tickets: SupportTicket[];
+  quota: DailyTicketQuota;
+}> => {
+  if (typeof extAccountApi.listTicketsWithQuota === 'function') {
+    return await extAccountApi.listTicketsWithQuota();
+  }
+  const [t, q] = await Promise.all([
+    accountTicketApi.listTickets(),
+    accountTicketApi.getDailyTicketQuota(),
+  ]);
+  return { tickets: t, quota: q };
+};
 
 export interface AccountContextValue {
   user: AccountUser | null;
@@ -78,14 +133,20 @@ export const AccountProvider: React.FC<{
   onNavigateToTickets,
   onNavigateToContact,
 }) => {
-  const [user, setUser] = useState<AccountUser | null>(() => accountTicketApi.getCachedSession());
-  const [loading, setLoading] = useState<boolean>(() => !accountTicketApi.getCachedSession());
+  const [user, setUser] = useState<AccountUser | null>(
+    () => extAccountApi.getCachedSession?.() ?? null
+  );
+  const [loading, setLoading] = useState<boolean>(
+    () => !(extAccountApi.getCachedSession?.() ?? null)
+  );
   const [tickets, setTickets] = useState<SupportTicket[]>(() =>
-    accountTicketApi.getCachedSession() ? accountTicketApi.getCachedTickets() : []
+    extAccountApi.getCachedSession?.() ? (extAccountApi.getCachedTickets?.() ?? []) : []
   );
   const [quota, setQuota] = useState<DailyTicketQuota>({ limit: 5, usedToday: 0, remainingToday: 5 });
   const [personalNotifications, setPersonalNotifications] = useState<PersonalNotification[]>(() =>
-    accountTicketApi.getCachedSession() ? accountTicketApi.getCachedPersonalNotifications() : []
+    extAccountApi.getCachedSession?.()
+      ? (extAccountApi.getCachedPersonalNotifications?.() ?? [])
+      : []
   );
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalInitialMode, setAuthModalInitialMode] = useState<AccountAuthInitialMode>('login');
@@ -96,7 +157,7 @@ export const AccountProvider: React.FC<{
     if (lastSyncedUserIdRef.current === activeUser.userId) return;
     lastSyncedUserIdRef.current = activeUser.userId;
     try {
-      const oldId = await mouseApi.syncAccountUserId(activeUser.userId);
+      const oldId = await extMouseApi.syncAccountUserId?.(activeUser.userId);
       if (typeof window !== 'undefined') {
         window.dispatchEvent(
           new CustomEvent('md-anon-id-updated', {
@@ -105,7 +166,7 @@ export const AccountProvider: React.FC<{
         );
       }
       if (oldId !== null && oldId !== undefined) {
-        await accountTicketApi.claimAppIdentity(oldId);
+        await extAccountApi.claimAppIdentity?.(oldId);
       }
     } catch {
       // Keep auth state resilient if IPC or remote claim fails
@@ -120,27 +181,27 @@ export const AccountProvider: React.FC<{
       return;
     }
     const [{ tickets: nextTickets, quota: nextQuota }, nextNotifs] = await Promise.all([
-      accountTicketApi.listTicketsWithQuota(),
+      fetchTicketsWithQuotaCompat(),
       accountTicketApi.listPersonalNotifications(activeUser),
     ]);
     setTickets(nextTickets);
     setQuota(nextQuota);
     setPersonalNotifications(nextNotifs);
-    void accountTicketApi.prefetchAccountSecurityData();
+    void extAccountApi.prefetchAccountSecurityData?.();
   }, []);
 
   const refreshAll = useCallback(async () => {
-    const cached = accountTicketApi.getCachedSession();
-    if (cached && accountTicketApi.hasStoredSessionToken()) {
+    const cached = extAccountApi.getCachedSession?.() ?? null;
+    if (cached && Boolean(extAccountApi.hasStoredSessionToken?.())) {
       const [session, ticketBundle, nextNotifs] = await Promise.all([
         accountTicketApi.getSession(),
-        accountTicketApi.listTicketsWithQuota(),
+        fetchTicketsWithQuotaCompat(),
         accountTicketApi.listPersonalNotifications(cached),
       ]);
       setUser(session);
       if (session) {
         void syncSignedInAppIdentity(session);
-        void accountTicketApi.prefetchAccountSecurityData();
+        void extAccountApi.prefetchAccountSecurityData?.();
         setTickets(ticketBundle.tickets);
         setQuota(ticketBundle.quota);
         setPersonalNotifications(nextNotifs);
@@ -170,11 +231,11 @@ export const AccountProvider: React.FC<{
   }, [refreshAll]);
 
   useEffect(() => {
-    if (!isTauriRuntime()) return;
+    if (!checkIsTauri()) return;
     let active = true;
     let unlisten: (() => void) | null = null;
 
-    void listenTauriEvent<unknown>('personal-notifications-updated', () => {
+    void subscribeTauriEvent<unknown>('personal-notifications-updated', () => {
       if (!active) return;
       void refreshAll();
     })
@@ -237,7 +298,7 @@ export const AccountProvider: React.FC<{
     lastSyncedUserIdRef.current = null;
     await accountTicketApi.logout();
     try {
-      const nextAnonId = await mouseApi.rotateLoggedOutAnonId();
+      const nextAnonId = await extMouseApi.rotateLoggedOutAnonId?.();
       if (typeof window !== 'undefined') {
         window.dispatchEvent(
           new CustomEvent('md-anon-id-updated', {
@@ -256,7 +317,7 @@ export const AccountProvider: React.FC<{
   const createTicket = useCallback(async (payload: CreateTicketPayload) => {
     const res = await accountTicketApi.createTicket(payload);
     if (res.ticket) {
-      const { tickets: nextTickets, quota: nextQuota } = await accountTicketApi.listTicketsWithQuota();
+      const { tickets: nextTickets, quota: nextQuota } = await fetchTicketsWithQuotaCompat();
       setTickets(nextTickets);
       setQuota(nextQuota);
     }
@@ -317,9 +378,9 @@ export const AccountProvider: React.FC<{
   );
 
   useEffect(() => {
-    if (!isTauriRuntime()) return;
+    if (!checkIsTauri()) return;
     const total = user ? unreadTicketCount + unreadPersonalCount : 0;
-    void mouseApi.setTaskbarUnreadBadge(total);
+    void extMouseApi.setTaskbarUnreadBadge?.(total);
   }, [user, unreadTicketCount, unreadPersonalCount]);
 
   const openAuthModal = useCallback(

@@ -2,14 +2,20 @@
 /**
  * One-command read-only inspector for AI Studio ZIP archives.
  *
- * Compares ALL protected UI files and frontend helper files inside an AI Studio ZIP
- * against the local project in one shot, detects deletions, checks fixed meta tags
- * (e.g., Google Search Console verification tag in index.html), and warns if a newer
- * ZIP exists in the user's Downloads folder.
+ * Compares ALL protected UI files, bridge files (src/services/*), and frontend
+ * helper files ([AUX]: src/constants, src/context, src/types, src/utils, src/hooks;
+ * excluding *.test.*) inside an AI Studio ZIP against the local project in one shot,
+ * detects deletions and local-only [AUX] files missing from the ZIP, checks fixed
+ * meta tags (e.g., Google Search Console verification tag in index.html), and warns
+ * if a newer ZIP exists in the user's Downloads folder.
+ *
+ * Unless `--no-record` is passed, also updates `scripts/.aistudio-aux-state.json`
+ * via `sync-aistudio-aux.mjs --record-from-zip` and exports drifted [AUX] files to
+ * `<workspaceRoot>/AIStudio同期用/`.
  *
  * Usage:
  *   node scripts/inspect-aistudio-zip.mjs
- *   node scripts/inspect-aistudio-zip.mjs <zipPath> --target <mouse-deck|admin>
+ *   node scripts/inspect-aistudio-zip.mjs <zipPath> --target <mouse-deck|admin> [--no-record]
  *   node scripts/inspect-aistudio-zip.mjs --self-test
  */
 import { execFileSync } from 'node:child_process';
@@ -22,6 +28,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const mouseDeckRoot = path.resolve(__dirname, '..');
 const workspaceRoot = path.resolve(mouseDeckRoot, '..');
 const adminRoot = path.join(workspaceRoot, 'データ管理サイト', 'mouse-deck-telemetry-admin');
+const syncAuxScript = path.join(__dirname, 'sync-aistudio-aux.mjs');
 
 const FIXED_INDEX_TAGS = [
   {
@@ -75,7 +82,7 @@ function listCandidateZips() {
   return candidates;
 }
 
-function inspectZip(zipPath, target) {
+function inspectZip(zipPath, target, noRecord) {
   const destRoot = target === 'admin' ? adminRoot : mouseDeckRoot;
   if (!fs.existsSync(zipPath)) {
     console.error(`❌ ZIP not found: ${zipPath}`);
@@ -102,16 +109,30 @@ with zipfile.ZipFile(zp, 'r') as z:
         entries[norm] = z.read(norm)
 
 missing_markers = [m for m in required if m not in entries]
+aux_dirs = ('src/constants/', 'src/context/', 'src/types/', 'src/utils/', 'src/hooks/')
+test_suffixes = ('.test.ts', '.test.tsx', '.test.js', '.test.jsx', '.test.mjs')
 
-def is_inspected_path(p):
-    if p in ('index.html', 'src/App.tsx', 'src/index.css', 'src/main.tsx'):
-        return True
-    if p.startswith(('src/components/', 'src/i18n/', 'src/context/', 'src/types/', 'src/utils/', 'src/constants/', 'src/hooks/')):
-        return True
-    return False
+def is_test_file(p):
+    return p.lower().endswith(test_suffixes)
 
 def is_protected_ui(p):
     return p in ('index.html', 'src/App.tsx', 'src/index.css', 'src/main.tsx') or p.startswith(('src/components/', 'src/i18n/'))
+
+def is_bridge(p):
+    return p.startswith('src/services/') and not is_test_file(p)
+
+def is_aux(p):
+    return p.startswith(aux_dirs) and not is_test_file(p)
+
+def classify(p):
+    if is_protected_ui(p):
+        return 'UI'
+    if is_bridge(p):
+        return 'BRIDGE'
+    return 'AUX'
+
+def is_inspected_path(p):
+    return is_protected_ui(p) or is_bridge(p) or is_aux(p)
 
 def norm_lf(b):
     return b.replace(b'\\r\\n', b'\\n')
@@ -123,7 +144,7 @@ for p in sorted(entries.keys()):
         continue
     zb = norm_lf(entries[p])
     lp = os.path.join(dest, *p.split('/'))
-    kind = 'UI' if is_protected_ui(p) else 'AUX'
+    kind = classify(p)
     if not os.path.exists(lp):
         added.append({'path': p, 'kind': kind, 'bytes': len(zb)})
     else:
@@ -144,6 +165,21 @@ for sub in ('src/components', 'src/i18n'):
             if rel not in entries:
                 deleted_ui.append(rel)
 
+local_only_aux = []
+for sub in ('src/constants', 'src/context', 'src/types', 'src/utils', 'src/hooks'):
+    root_dir = os.path.join(dest, *sub.split('/'))
+    if not os.path.isdir(root_dir):
+        continue
+    for r, _, files in os.walk(root_dir):
+        for fn in sorted(files):
+            full = os.path.join(r, fn)
+            rel = os.path.relpath(full, dest).replace('\\\\', '/')
+            if is_test_file(rel):
+                continue
+            if rel not in entries:
+                local_only_aux.append(rel)
+local_only_aux.sort()
+
 missing_tags = []
 if target == 'mouse-deck':
     html_bytes = entries.get('index.html', b'')
@@ -158,6 +194,7 @@ print(json.dumps({
     'added': added,
     'modified': modified,
     'deletedUi': deleted_ui,
+    'localOnlyAux': local_only_aux,
     'missingTags': missing_tags,
 }, ensure_ascii=False))
 `;
@@ -216,16 +253,47 @@ print(json.dumps({
     console.log(`  - [UI] ${p}`);
   }
 
+  console.log(`\nLocal-only [AUX] missing from ZIP (${report.localOnlyAux.length}):`);
+  for (const p of report.localOnlyAux) {
+    console.log(`  - [AUX] ${p}`);
+  }
+
+  const auxDriftItems = report.modified.filter((m) => m.kind === 'AUX');
+  const hasAuxDrift = auxDriftItems.length > 0 || report.localOnlyAux.length > 0;
+
+  if (!noRecord && fs.existsSync(syncAuxScript) && report.missingMarkers.length === 0) {
+    console.log('');
+    execFileSync(
+      process.execPath,
+      [syncAuxScript, '--record-from-zip', path.resolve(zipPath), '--target', target],
+      { cwd: mouseDeckRoot, stdio: 'inherit' }
+    );
+    if (hasAuxDrift) {
+      execFileSync(process.execPath, [syncAuxScript, '--export'], {
+        cwd: mouseDeckRoot,
+        stdio: 'inherit',
+      });
+    }
+  }
+
+  if (hasAuxDrift) {
+    console.log(
+      `\n⚠️  [AISTUDIO-AUX-DRIFT] ${auxDriftItems.length} modified + ${report.localOnlyAux.length} local-only [AUX] file(s) differ from AI Studio!`
+    );
+    console.log(`   Do NOT ignore or defer this drift. Sync files exported to: ${path.join(workspaceRoot, 'AIStudio同期用', target)}`);
+  }
+
   const hasIssue = report.missingMarkers.length > 0 || report.missingTags.length > 0;
   return !hasIssue;
 }
 
 function main() {
   const args = process.argv.slice(2);
+  const noRecord = args.includes('--no-record');
   if (args.includes('--self-test')) {
     const cands = listCandidateZips();
-    console.log(`✅ [inspect-aistudio-zip] OK (workspaceRoot=${workspaceRoot}, detectedZips=${cands.length})`);
-    console.log('Usage: node scripts/inspect-aistudio-zip.mjs [zipPath] [--target mouse-deck|admin]');
+    console.log(`✅ [inspect-aistudio-zip] OK (workspaceRoot=${workspaceRoot}, detectedZips=${cands.length}, inspectedKinds=UI/BRIDGE/AUX)`);
+    console.log('Usage: node scripts/inspect-aistudio-zip.mjs [zipPath] [--target mouse-deck|admin] [--no-record]');
     process.exit(0);
   }
 
@@ -256,7 +324,7 @@ function main() {
       }
     }
 
-    const ok = inspectZip(zipPath, target);
+    const ok = inspectZip(zipPath, target, noRecord);
     process.exit(ok ? 0 : 2);
   }
 
@@ -277,7 +345,7 @@ function main() {
     if (explicitTarget && c.inferredTarget !== explicitTarget) continue;
     if (seenTargets.has(c.inferredTarget)) continue;
     seenTargets.add(c.inferredTarget);
-    const ok = inspectZip(c.path, c.inferredTarget);
+    const ok = inspectZip(c.path, c.inferredTarget, noRecord);
     if (!ok) allOk = false;
   }
 

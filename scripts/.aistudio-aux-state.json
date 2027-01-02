@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "updatedAt": "2027-01-02T19:11:57.674Z",
+  "targets": {
+    "mouse-deck": {
+      "aiStudioHashes": {
+        "src/constants/links.ts": "46267fe51baaae6cba3b1f75042a368e7fc1eba91f89b9f7e4a70da04de6d9a7",
+        "src/constants/menuTiming.ts": "d4c7b9d46909b489450d437649941579d50f449b6909c250528ac0909f835a8f",
+        "src/context/AccountContext.tsx": "UNSYNCED_IN_AISTUDIO",
+        "src/types/accountTicket.ts": "8ff42261368f1ade513e1512fa805e93cea325cdbcf77e013424f9b219c46a25",
+        "src/types/mouse.ts": "UNSYNCED_IN_AISTUDIO",
+        "src/utils/assetUrl.ts": "UNSYNCED_IN_AISTUDIO",
+        "src/utils/brandLogos.ts": "UNSYNCED_IN_AISTUDIO",
+        "src/utils/collectionExportRenderer.ts": "293ae2b56501f551e7f7720fc8a9a62f37146ac7bf3917163878e3680d8cd605",
+        "src/utils/diagnostics.ts": "UNSYNCED_IN_AISTUDIO",
+        "src/utils/expandDevices.ts": "UNSYNCED_IN_AISTUDIO",
+        "src/utils/formatTime.ts": "323bb6f34ee24d6353b9186e611812a1c4262774a48aaf8f2b311272f48fed9b",
+        "src/utils/mouseFinderEngine.ts": "UNSYNCED_IN_AISTUDIO",
+        "src/utils/mouseFinderFlow.ts": "UNSYNCED_IN_AISTUDIO",
+        "src/utils/overlayLayout.ts": "e8532afb21a56e10e9968e6fb6e4c3d12ecc07f2aec3af15965b558036f5ca6d",
+        "src/utils/releaseNotes.ts": "UNSYNCED_IN_AISTUDIO",
+        "src/utils/unreadTabBadge.ts": "c3f994e0c194c08b4ef1a3b672043f2aceb25ece3487773ab1858e246496eed5"
+      },
+      "exportedHashes": {
+        "src/context/AccountContext.tsx": "b17984faa9136737a9a1c49d00847686a2c834cd2bd40f55da8781c08fe5afc3",
+        "src/types/mouse.ts": "38c1f7cb799531ff9401a16965084efcf57279a1d1095f2e05e090179e91203a",
+        "src/utils/assetUrl.ts": "a11dad9b28ab7ba426a757aaa0958d3fd5d16222e882967f03e49b916be846c0",
+        "src/utils/brandLogos.ts": "4bf7a3bf496191f5ce9daf5c4160047d47b0d821ecb384967861bd752603dfe6",
+        "src/utils/diagnostics.ts": "11198fbf66e1f09de3c7e351c497981d2db88a50f89ee347bcaa7dd02db866dc",
+        "src/utils/expandDevices.ts": "27b6f0af2fafd1e299744a46a1a16abfd6e2fe7a390a3fe12a7ebfdc75194959",
+        "src/utils/mouseFinderEngine.ts": "f8a8ba0470ee457ec128df4c0265175a72db507aa0f1bffb3de512a8a400b862",
+        "src/utils/mouseFinderFlow.ts": "946b0e1dea2f9b1669c8f7231e0b4b6652472b34e1fc1fef288f868248fa40f0",
+        "src/utils/releaseNotes.ts": "0678325b63a76b1fdf365d17618e5e9514ac8534488a1243ab63b6ea8d80ccd8"
+      }
+    },
+    "admin": {
+      "aiStudioHashes": {
+        "src/types/announcements.ts": "7b29b84e58ce22d09f584a24ac248af3f316af73a0f4d9c415985eafda5c88aa",
+        "src/types/announcementsDiscord.ts": "e72891bc506a967392038e1016caa62509e76b16cfdc10fe4f3d945c4d3971d8",
+        "src/types/deviceLearning.ts": "71344ba8577eafa63cc21636eed77ee68e40f392b44ce2c238aa2e8933db1c71",
+        "src/types/downloads.ts": "3f165ae853790d46cdb8bf67902b3945ba18610a240aeeef49f871a3485868b0",
+        "src/types/telemetry.ts": "ab052e64609e334688781cedc6f040c1ef46f3028a90022401f344d10dbacb54",
+        "src/types/tickets.ts": "db2e2b1ee06e758a14fc46ddb2637e44ad323f2a6b8079bebf949787e7209044",
+        "src/types/users.ts": "cfa9e3100d32a3fe828e7806ff1fea96697b9ed509776d70c4a82f584ef86f64",
+        "src/utils/devices.ts": "0555c2edd41e969d2d0558e3049c0aed2518dcd67747404e97c541372ad14732",
+        "src/utils/unreadNotification.ts": "f8eda174ca5e8c1bef05e9cabacc0f0eb25ff427410b69673f897a08a1cc58cc"
+      },
+      "exportedHashes": {}
+    }
+  }
+}

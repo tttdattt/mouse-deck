@@ -1,12 +1,40 @@
-import {
-  APP_VERSION,
-  getHidDiagnosticSnapshot,
-  type HidDiagnosticEntry,
-  type HidDiagnosticSnapshot,
-} from '../services/mouseApi';
+import * as mouseApiModule from '../services/mouseApi';
 import { DeviceSettings, MouseTelemetry } from '../types/mouse';
 
-export type { HidDiagnosticEntry, HidDiagnosticSnapshot };
+export interface HidDiagnosticEntry {
+  vid: string;
+  pid: string;
+  usagePage: string;
+  usage: string;
+  interfaceNumber: number;
+  busType: string;
+  productString?: string | null;
+  manufacturerString?: string | null;
+  matchedSpecId?: string | null;
+  supportLevel?: string | null;
+  connectionMode?: string | null;
+}
+
+export interface HidDiagnosticSnapshot {
+  schemaVersion: number;
+  os: string;
+  arch: string;
+  totalHidInterfaces: number;
+  mouseInterfaceCount: number;
+  entries: HidDiagnosticEntry[];
+}
+
+const APP_VERSION =
+  typeof mouseApiModule.APP_VERSION === 'string' ? mouseApiModule.APP_VERSION : 'v1.20.1';
+
+const defaultFetchHidSnapshot = async (): Promise<HidDiagnosticSnapshot | null> => {
+  const fn = (
+    mouseApiModule as {
+      getHidDiagnosticSnapshot?: () => Promise<HidDiagnosticSnapshot | null>;
+    }
+  ).getHidDiagnosticSnapshot;
+  return typeof fn === 'function' ? await fn() : null;
+};
 
 const ANONYMOUS_USER_ID_STORAGE_KEY = 'mouse_deck_anonymous_user_id_v1';
 export const DIAGNOSTICS_MAX_LENGTH = 8000;
@@ -150,7 +178,7 @@ export function buildAppDiagnostics(
 export async function buildAppDiagnosticsWithHidSnapshot(
   telemetry: MouseTelemetry,
   settings?: DeviceSettings,
-  fetchSnapshot: () => Promise<HidDiagnosticSnapshot | null> = getHidDiagnosticSnapshot
+  fetchSnapshot: () => Promise<HidDiagnosticSnapshot | null> = defaultFetchHidSnapshot
 ): Promise<string> {
   let snapshot: HidDiagnosticSnapshot | null = null;
   try {
