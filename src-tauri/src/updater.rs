@@ -9,6 +9,28 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const GITHUB_REPO: &str = "tttdattt/mouse-deck";
+pub const SITE_LATEST_RELEASE_API: &str =
+    "https://mouse-deck.dr3ko.workers.dev/api/latest-release";
+
+static CACHED_UPDATE_INFO: std::sync::OnceLock<std::sync::Mutex<Option<AppUpdateInfo>>> =
+    std::sync::OnceLock::new();
+
+pub fn get_cached_update_info() -> Option<AppUpdateInfo> {
+    CACHED_UPDATE_INFO
+        .get_or_init(|| std::sync::Mutex::new(None))
+        .lock()
+        .ok()
+        .and_then(|g| g.clone())
+}
+
+fn set_cached_update_info(info: &AppUpdateInfo) {
+    if let Ok(mut guard) = CACHED_UPDATE_INFO
+        .get_or_init(|| std::sync::Mutex::new(None))
+        .lock()
+    {
+        *guard = Some(info.clone());
+    }
+}
 
 fn curl_exe_path() -> &'static str {
     const SYS_CURL: &str = r"C:\Windows\System32\curl.exe";
@@ -146,15 +168,24 @@ pub fn is_newer_version(current: &str, latest: &str) -> bool {
     }
 }
 
-/// Query GitHub Releases API (`latest`) without adding heavy HTTP crate dependencies.
+/// Query the official site cached `/api/latest-release` endpoint first (immune to GitHub 60 req/hr limit),
+/// falling back to the direct GitHub Releases API if unavailable or incomplete.
 pub fn check_github_latest_release() -> AppUpdateInfo {
     let current = format!("v{}", APP_VERSION);
-    let url = format!("https://api.github.com/repos/{GITHUB_REPO}/releases/latest");
-    let now_str = format!("{}", std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0));
+    let now_str = format!(
+        "{}",
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0)
+    );
 
+    if let Some(info) = fetch_release_from_site_cache(&current, &now_str) {
+        set_cached_update_info(&info);
+        return info;
+    }
+
+    let url = format!("https://api.github.com/repos/{GITHUB_REPO}/releases/latest");
     let out = Command::new(curl_exe_path())
         .args([
             "-sSL",
@@ -253,7 +284,7 @@ pub fn check_github_latest_release() -> AppUpdateInfo {
 
     let update_available = is_newer_version(&current, tag);
 
-    AppUpdateInfo {
+    let info = AppUpdateInfo {
         available: update_available,
         current_version: current,
         latest_version: Some(tag.to_string()),
@@ -262,7 +293,64 @@ pub fn check_github_latest_release() -> AppUpdateInfo {
         download_url: Some(exe_asset_url.unwrap_or(html_url)),
         checked_at: Some(now_str),
         error: None,
+    };
+    set_cached_update_info(&info);
+    info
+}
+
+fn fetch_release_from_site_cache(current: &str, now_str: &str) -> Option<AppUpdateInfo> {
+    let out = Command::new(curl_exe_path())
+        .args([
+            "-sSL",
+            "--proto",
+            "=https",
+            "--proto-redir",
+            "=https",
+            "--max-time",
+            "8",
+            "-H",
+            "User-Agent: MOUSE-DECK-Updater",
+            "-H",
+            "Accept: application/json",
+            SITE_LATEST_RELEASE_API,
+        ])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
     }
+    let json = serde_json::from_slice::<serde_json::Value>(&out.stdout).ok()?;
+    let tag = json
+        .get("tagName")
+        .or_else(|| json.get("version"))
+        .and_then(|v| v.as_str())?
+        .trim();
+    if tag.is_empty() || parse_semver(tag).is_none() {
+        return None;
+    }
+    let release_notes = json
+        .get("releaseNotes")
+        .and_then(|v| v.as_str())
+        .map(|s| truncate_release_notes(s, 6000));
+    let download_url = json
+        .get("assetDownloadUrl")
+        .and_then(|v| v.as_str())
+        .filter(|u| is_allowed_download_url(u))
+        .map(|s| s.to_string())
+        .unwrap_or_else(|| format!("https://github.com/{GITHUB_REPO}/releases/latest"));
+    let update_available = is_newer_version(current, tag);
+
+    Some(AppUpdateInfo {
+        available: update_available,
+        current_version: current.to_string(),
+        latest_version: Some(tag.to_string()),
+        update_available,
+        release_notes,
+        download_url: Some(download_url),
+        checked_at: Some(now_str.to_string()),
+        error: None,
+    })
 }
 
 /// Verify that a downloaded update file exists, is at least 1 MB, and starts with the Windows PE `"MZ"` header.

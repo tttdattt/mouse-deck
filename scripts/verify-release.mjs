@@ -20,7 +20,9 @@ const allowEngineChange =
   process.argv.includes('--allow-engine-change') || process.env.ALLOW_ENGINE_CHANGE === '1';
 
 const PROTECTED_GUARDRAIL_FILES = [
+  'scripts/aistudio-ui-lock.mjs',
   'scripts/device-integrity-engine.mjs',
+  'scripts/feature-wiring-gate.mjs',
   'scripts/validate-devices.mjs',
   'scripts/validate-images.py',
   'scripts/verify-release.mjs',
@@ -53,11 +55,30 @@ try {
   process.exit(1);
 }
 
+console.log('\n=== 0.5/5 AI Studio UI Hard-Lock Manifest Guard ===');
+{
+  const uiLockRes = spawnSync(
+    process.execPath,
+    ['scripts/aistudio-ui-lock.mjs', '--verify'],
+    { cwd: repoRoot, stdio: 'inherit', shell: false }
+  );
+  if (uiLockRes.status !== 0) {
+    console.error('❌ [ui-hard-lock] Direct UI modification detected outside AI Studio ZIP import!');
+    process.exit(uiLockRes.status || 1);
+  }
+}
+
 const steps = [
   {
     name: '1/5 Device Integrity Engine (Catalog + Anti-Faking + HID Evidence)',
     cmd: process.execPath,
     args: ['scripts/device-integrity-engine.mjs', '--check', '--strict-hid'],
+    cwd: repoRoot,
+  },
+  {
+    name: '1.5/5 Feature Wiring Anti-Stub Gate',
+    cmd: process.execPath,
+    args: ['scripts/feature-wiring-gate.mjs'],
     cwd: repoRoot,
   },
   {
@@ -79,6 +100,7 @@ const steps = [
       'tsx',
       '--test',
       'src/services/mouseApi.test.ts',
+      'src/services/accountTicketApi.test.ts',
       'src/utils/diagnostics.test.ts',
       'src/utils/formatTime.test.ts',
       'src/utils/mouseFinderEngine.test.ts',

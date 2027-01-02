@@ -608,7 +608,7 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                                 {formatDateTime(msg.createdAt, isJa)}
                               </span>
                             </div>
-                            <div className="bg-[#1B1B20] border border-white/[0.08] px-3.5 py-2.5 rounded-2xl rounded-tl-sm space-y-2">
+                            <div className="bg-[#1B1B20] px-3.5 py-2.5 rounded-2xl rounded-tl-sm space-y-2">
                               {msg.body && (
                                 <p className="text-[13px] leading-relaxed text-[#E4E4E7] whitespace-pre-wrap break-words">
                                   {msg.body}
@@ -641,7 +641,7 @@ export const SupportTicketWorkspace: React.FC<SupportTicketWorkspaceProps> = ({
                     return (
                       <div key={msg.id} className="flex flex-col items-end">
                         <div className="max-w-[80%] space-y-1">
-                          <div className="bg-[#FF5500]/14 border border-[#FF5500]/30 px-3.5 py-2.5 rounded-2xl rounded-tr-sm space-y-2">
+                          <div className="bg-[#FF5500]/14 px-3.5 py-2.5 rounded-2xl rounded-tr-sm space-y-2">
                             {msg.body && (
                               <p className="text-[13px] leading-relaxed text-[#F4F4F6] whitespace-pre-wrap break-words">
                                 {msg.body}

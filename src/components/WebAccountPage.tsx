@@ -80,71 +80,73 @@ export const WebAccountPage: React.FC<WebAccountPageProps> = ({
       />
 
       <main className="flex-1 w-full px-5 sm:px-8 lg:px-10 xl:px-12 pt-10 lg:pt-14 pb-24">
-        {!user ? (
-          <div className="py-16 flex flex-col items-start gap-5">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#F4F4F6]">
-              {isJa ? 'アカウント設定' : 'Account Settings'}
-            </h1>
-            <button
-              type="button"
-              data-testid="web-account-login-btn"
-              onClick={() => openAuthModal('login')}
-              className="px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
-            >
-              {isJa ? 'ログイン' : 'Sign In'}
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-10">
-            <div className="space-y-6">
+        <div className="w-full max-w-3xl mx-auto">
+          {!user ? (
+            <div className="py-16 flex flex-col items-start gap-5">
               <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#F4F4F6]">
-                {activeTab === 'settings'
-                  ? isJa
-                    ? '設定'
-                    : 'Settings'
-                  : isJa
-                    ? 'アカウント設定'
-                    : 'Account Settings'}
+                {isJa ? 'アカウント設定' : 'Account Settings'}
               </h1>
-
-              <div
-                role="tablist"
-                aria-label={isJa ? '設定タブ' : 'Settings tabs'}
-                className="flex items-center gap-7 border-b border-white/[0.08]"
+              <button
+                type="button"
+                data-testid="web-account-login-btn"
+                onClick={() => openAuthModal('login')}
+                className="px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none"
               >
-                {tabs.map((tab) => {
-                  const selected = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      data-testid={`web-account-tab-${tab.id}`}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`relative pb-3 text-sm font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none ${
-                        selected
-                          ? 'text-[#F4F4F6] font-semibold'
-                          : 'text-[#8E8E96] hover:text-[#D4D4D8]'
-                      }`}
-                    >
-                      {tab.label}
-                      {selected && (
-                        <motion.span
-                          layoutId="web-account-tab-underline"
-                          transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-                          className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#FF5500]"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+                {isJa ? 'ログイン' : 'Sign In'}
+              </button>
             </div>
+          ) : (
+            <div className="space-y-10">
+              <div className="space-y-6">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#F4F4F6]">
+                  {activeTab === 'settings'
+                    ? isJa
+                      ? '設定'
+                      : 'Settings'
+                    : isJa
+                      ? 'アカウント設定'
+                      : 'Account Settings'}
+                </h1>
 
-            <AccountSettingsPanel activeTab={activeTab} onSelectLang={onSelectLang} />
-          </div>
-        )}
+                <div
+                  role="tablist"
+                  aria-label={isJa ? '設定タブ' : 'Settings tabs'}
+                  className="flex items-center gap-7 border-b border-white/[0.08]"
+                >
+                  {tabs.map((tab) => {
+                    const selected = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        data-testid={`web-account-tab-${tab.id}`}
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`relative pb-3 text-sm font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none ${
+                          selected
+                            ? 'text-[#F4F4F6] font-semibold'
+                            : 'text-[#8E8E96] hover:text-[#D4D4D8]'
+                        }`}
+                      >
+                        {tab.label}
+                        {selected && (
+                          <motion.span
+                            layoutId="web-account-tab-underline"
+                            transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                            className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#FF5500]"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <AccountSettingsPanel activeTab={activeTab} onSelectLang={onSelectLang} />
+            </div>
+          )}
+        </div>
       </main>
 
       <footer className="w-full border-t border-white/[0.08] bg-[#0D0D0F]">

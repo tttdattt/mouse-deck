@@ -8,8 +8,15 @@ import { getUserDisplayLabel } from '../services/accountTicketApi';
 export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdPrefix = 'account-menu' }) => {
   const { lang } = useI18n();
   const isJa = lang === 'ja';
-  const { user, openAuthModal, openAccountSettings, openTicketsView, openCollectionView, logout } =
-    useAccount();
+  const {
+    user,
+    unreadTicketCount,
+    openAuthModal,
+    openAccountSettings,
+    openTicketsView,
+    openCollectionView,
+    logout,
+  } = useAccount();
 
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -58,7 +65,7 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
         type="button"
         data-testid={`${testIdPrefix}-login`}
         onClick={() => openAuthModal('login')}
-        className="group/item py-1 text-xs sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+        className="group/item py-1 text-[11px] sm:text-[13px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
       >
         <span className="relative inline-block pb-0.5">
           {isJa ? 'ログイン' : 'Sign In'}
@@ -72,7 +79,13 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
   }
 
   const label = getUserDisplayLabel(user);
-  const actions: Array<{ id: string; label: string; onClick: () => void; danger?: boolean }> = [
+  const actions: Array<{
+    id: string;
+    label: string;
+    badgeCount?: number;
+    onClick: () => void;
+    danger?: boolean;
+  }> = [
     {
       id: 'collection',
       label: isJa ? 'マイコレクション' : 'My Collection',
@@ -84,6 +97,7 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
     {
       id: 'tickets',
       label: isJa ? 'マイチケット' : 'My Tickets',
+      badgeCount: unreadTicketCount,
       onClick: () => {
         setOpen(false);
         openTicketsView(null);
@@ -127,11 +141,19 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
           clearTimer();
           setOpen((prev) => !prev);
         }}
-        className={`inline-flex items-center gap-1 py-1 text-xs sm:text-[13px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer max-w-[148px] focus-visible:outline-none focus-visible:text-[#FF5500] ${
+        className={`inline-flex items-center gap-1 sm:gap-1.5 py-1 text-[11px] sm:text-[13px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer max-w-[104px] sm:max-w-[168px] focus-visible:outline-none focus-visible:text-[#FF5500] ${
           open ? 'text-[#F4F4F6]' : 'text-[#D4D4D8] hover:text-[#F4F4F6]'
         }`}
       >
         <span className="truncate">{label}</span>
+        {unreadTicketCount > 0 && (
+          <span
+            data-testid={`${testIdPrefix}-unread-badge`}
+            className="min-w-[16px] h-[16px] px-1 rounded-full bg-[#EF4444] text-white tabular-nums text-[10px] font-bold leading-none inline-flex items-center justify-center shrink-0"
+          >
+            {unreadTicketCount > 99 ? '99+' : unreadTicketCount}
+          </span>
+        )}
         <ChevronDown
           className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
             open ? 'rotate-180 text-[#FF5500]' : 'text-[#71717A]'
@@ -169,9 +191,9 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16, delay: idx * 0.028, ease: 'easeOut' }}
+                  transition={{ duration: 0.16, delay: idx * 0.025, ease: 'easeOut' }}
                   onClick={item.onClick}
-                  className={`group/item w-full text-left px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer focus-visible:outline-none ${
+                  className={`group/item w-full text-left px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer focus-visible:outline-none flex items-center justify-between gap-3 ${
                     item.danger
                       ? 'text-[#A1A1AA] hover:text-[#EF4444]'
                       : 'text-[#D4D4D8] hover:text-[#F4F4F6]'
@@ -186,6 +208,14 @@ export const AccountMenuButton: React.FC<{ testIdPrefix?: string }> = ({ testIdP
                       }`}
                     />
                   </span>
+                  {item.badgeCount !== undefined && item.badgeCount > 0 && (
+                    <span
+                      data-testid={`${testIdPrefix}-item-${item.id}-badge`}
+                      className="min-w-[16px] h-[16px] px-1 rounded-full bg-[#EF4444] text-white tabular-nums text-[10px] font-bold leading-none inline-flex items-center justify-center shrink-0"
+                    >
+                      {item.badgeCount > 99 ? '99+' : item.badgeCount}
+                    </span>
+                  )}
                 </motion.button>
               ))}
             </div>

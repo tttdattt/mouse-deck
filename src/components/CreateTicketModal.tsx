@@ -207,11 +207,19 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
         includeDiagnostics,
         diagnosticsText: includeDiagnostics ? diagnosticsPreviewText : null,
       });
-      if (res.error === 'daily_limit_reached') {
+      if (res.error === 'daily_limit' || res.error === 'daily_limit_reached') {
         setError(
           isJa
-            ? '本日のチケット作成上限（5件）に達しました。'
-            : 'Daily ticket limit (5/day) reached.'
+            ? '本日のチケット作成上限（1日5件）に達しました。時間をおいて再度お試しください。'
+            : "You have reached today's ticket limit (5 per day). Please try again later."
+        );
+        return;
+      }
+      if (res.error === 'ticket_blocked') {
+        setError(
+          isJa
+            ? '現在このアカウントからの新規チケット作成は制限されています。'
+            : 'Creating new support tickets is currently restricted for this account.'
         );
         return;
       }

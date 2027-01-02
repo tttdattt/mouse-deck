@@ -1663,7 +1663,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
   return (
     <div
       data-testid={isAppMode ? 'app-mouse-finder-page' : 'web-mouse-finder-page'}
-      className="min-h-screen w-full bg-[#0B0B0D] text-[#F4F4F6] flex flex-col selection:bg-[#FF5500]/30 selection:text-white"
+      className="min-h-screen w-full overflow-x-clip bg-[#0B0B0D] text-[#F4F4F6] flex flex-col selection:bg-[#FF5500]/30 selection:text-white"
     >
       {/* Unified Sticky Top Bar (App & Web consistent) */}
       {isAppMode ? (
@@ -1698,7 +1698,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
       <main className="flex-1 w-full">
         {/* Page Hero Header (Unified across Web & App; no orange kicker, no boxed count) */}
         <section
-          className={`w-full px-5 sm:px-8 lg:px-10 xl:px-12 ${
+          className={`w-full px-4 sm:px-8 lg:px-10 xl:px-12 ${
             isAppMode ? 'pt-7 lg:pt-9 pb-6' : 'pt-10 lg:pt-14 pb-7'
           }`}
         >
@@ -1721,7 +1721,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
         </section>
 
         {/* Main Workspace */}
-        <section className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 pb-16">
+        <section className="w-full px-4 sm:px-8 lg:px-10 xl:px-12 pb-16">
           <AnimatePresence mode="wait" initial={false}>
             {status === 'loading' ? (
               <motion.div
@@ -1985,7 +1985,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                className="max-w-[820px] mx-auto space-y-5"
+                className="w-full max-w-[820px] mx-auto space-y-5 min-w-0"
               >
                 {/* Unboxed Progress Header + Mode Switch + Skip to Results */}
                 <div className="pb-4 border-b border-white/[0.08] space-y-3">
@@ -2046,8 +2046,8 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 </div>
 
                 {/* Active Question Card */}
-                <div className="bg-[#141417] overflow-hidden">
-                  <div className="p-6 sm:p-8">
+                <div className="bg-[#141417] overflow-hidden w-full">
+                  <div className="p-4 sm:p-8">
                     <AnimatePresence mode="wait" initial={false}>
                       {currentSingleQuestion ? (
                         <motion.div
@@ -2492,7 +2492,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                   <span className="text-xs sm:text-[13px] font-semibold text-[#E4E4E7] shrink-0">
                                     {mf.questions.referenceAdjust.size.label}
                                   </span>
-                                  <div className="grid grid-cols-3 gap-1.5 sm:w-[400px]">
+                                  <div className="grid grid-cols-3 gap-1.5 w-full sm:w-[400px]">
                                     {(
                                       [
                                         {
@@ -2550,7 +2550,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                   <span className="text-xs sm:text-[13px] font-semibold text-[#E4E4E7] shrink-0">
                                     {mf.questions.referenceAdjust.weight.label}
                                   </span>
-                                  <div className="grid grid-cols-3 gap-1.5 sm:w-[400px]">
+                                  <div className="grid grid-cols-3 gap-1.5 w-full sm:w-[400px]">
                                     {(
                                       [
                                         {
@@ -2642,7 +2642,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                               <span className="text-xs font-medium text-[#A1A1AA] shrink-0">
                                                 {mf.questions.referenceAdjust.length.label}
                                               </span>
-                                              <div className="grid grid-cols-3 gap-1.5 sm:w-[340px]">
+                                              <div className="grid grid-cols-3 gap-1.5 w-full sm:w-[340px]">
                                                 {(
                                                   [
                                                     {
@@ -2693,7 +2693,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                               <span className="text-xs font-medium text-[#A1A1AA] shrink-0">
                                                 {mf.questions.referenceAdjust.width.label}
                                               </span>
-                                              <div className="grid grid-cols-3 gap-1.5 sm:w-[340px]">
+                                              <div className="grid grid-cols-3 gap-1.5 w-full sm:w-[340px]">
                                                 {(
                                                   [
                                                     {
@@ -2744,7 +2744,7 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                                               <span className="text-xs font-medium text-[#A1A1AA] shrink-0">
                                                 {mf.questions.referenceAdjust.palmContact.label}
                                               </span>
-                                              <div className="grid grid-cols-3 gap-1.5 sm:w-[340px]">
+                                              <div className="grid grid-cols-3 gap-1.5 w-full sm:w-[340px]">
                                                 {(
                                                   [
                                                     {
@@ -3460,8 +3460,11 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
 
                     {/* Page Indicator & Borderless Actions */}
                     <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                      <span className="text-[13px] font-medium tabular-nums text-[#8E8E96]">
-                        {mf.results.pageIndicator(safePage + 1, totalPages)}
+                      <span
+                        data-testid="finder-matching-models-count"
+                        className="text-[13px] font-medium tabular-nums text-[#8E8E96]"
+                      >
+                        {mf.results.matchingModelsCount(filteredCandidates.length)}
                       </span>
                       <button
                         type="button"
@@ -4335,6 +4338,15 @@ export const MouseFinderPage: React.FC<MouseFinderPageProps> = ({
                 selectedSpecsDevice.id
               )}`
             : null
+        }
+        onAddToCompare={
+          onOpenCompare && selectedSpecsDevice
+            ? () => {
+                const targetId = selectedSpecsDevice.id;
+                setSelectedSpecsDevice(null);
+                handleOpenInCompare([targetId]);
+              }
+            : undefined
         }
         onClose={() => setSelectedSpecsDevice(null)}
       />

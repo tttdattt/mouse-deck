@@ -204,6 +204,7 @@ export interface PersonalNotification {
   bodyJa: string;
   bodyEn: string;
   ticketId?: string | null;
+  linkUrl?: string | null;
   createdAt: string;
   read: boolean;
 }

@@ -12,6 +12,7 @@ pub mod mouse_specs;
 pub mod osd_overlay;
 pub mod overlay_window;
 pub mod protocols;
+pub mod taskbar_badge;
 pub mod taskbar_widget;
 pub mod telemetry_upload;
 pub mod tray_ui;
@@ -248,6 +249,7 @@ fn create_main_window(app: &AppHandle, show: bool, minimized: bool) {
         .visible(false)
         .initialization_script(image_cache::MDASSET_INIT_SCRIPT);
     if let Ok(win) = builder.build() {
+        taskbar_badge::reapply_taskbar_unread_badge(app);
         if show {
             let _ = win.show();
             if minimized {
@@ -262,6 +264,12 @@ fn create_main_window(app: &AppHandle, show: bool, minimized: bool) {
 static LAST_UPDATE_TRIGGER_SECS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 fn trigger_throttled_update_check(app: &AppHandle) {
+    // Immediately re-emit any already-detected update so newly recreated WebView2 sees it without restart.
+    if let Some(cached) = updater::get_cached_update_info() {
+        if cached.update_available {
+            let _ = app.emit("app-update-available", &cached);
+        }
+    }
     let now_secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
@@ -290,6 +298,7 @@ fn ensure_main_window_visible(app: &AppHandle) {
         let _ = win.show();
         let _ = win.unminimize();
         let _ = win.set_focus();
+        taskbar_badge::reapply_taskbar_unread_badge(app);
     } else {
         create_main_window(app, true, false);
     }
@@ -401,6 +410,17 @@ pub fn run() {
                 image_cache::prefetch_mouse_images_bg(app_data_dir.clone(), urls);
             }
             crate::collection::init_dongle_overrides(&app_data_dir);
+            crate::collection::init_remote_dongle_overrides(&app_data_dir);
+            {
+                let ov_dir = app_data_dir.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(4));
+                    loop {
+                        let _ = crate::collection::refresh_remote_dongle_overrides_from_server(&ov_dir);
+                        std::thread::sleep(std::time::Duration::from_secs(6 * 60 * 60));
+                    }
+                });
+            }
             let initial_settings = state.settings.lock().map(|s| s.clone()).unwrap_or_default();
             commands::sync_windows_autostart(
                 initial_settings.auto_start,
@@ -2259,6 +2279,8 @@ pub fn run() {
             commands::set_account_session_token,
             commands::sync_account_user_id,
             commands::rotate_logged_out_anon_id,
+            commands::get_anon_id,
+            commands::set_taskbar_unread_badge,
             commands::dev_add_models_to_collection,
             commands::dev_add_all_models_to_collection,
             commands::dev_reset_collection,

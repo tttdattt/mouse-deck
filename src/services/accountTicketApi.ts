@@ -43,6 +43,7 @@ export const CLOUD_SAFE_SETTING_KEYS = [
   'autoStartMode',
   'chargeTargetEnabled',
   'chargeTargetPct',
+  'updateNotify',
   'updateNotifyEnabled',
   'supportDesktopNotify',
   'telemetryOptIn',
@@ -86,6 +87,7 @@ function ensureExportPresetStorageHook(): void {
     origSetItem.call(this, key, value);
     if (this === window.localStorage && key === EXPORT_PRESETS_STORAGE_KEY && !suppressPresetHook) {
       window.dispatchEvent(new CustomEvent('md-export-presets-changed'));
+      window.dispatchEvent(new CustomEvent('md-export-presets-local-updated'));
     }
   };
 }
@@ -106,15 +108,31 @@ export function readLocalExportPresets(): unknown[] {
 
 export function writeLocalExportPresetsFromCloud(presets: unknown[]): void {
   if (typeof window === 'undefined') return;
+  const serialized = JSON.stringify(presets);
+  let prev: string | null = null;
   try {
     suppressPresetHook = true;
-    window.localStorage.setItem(EXPORT_PRESETS_STORAGE_KEY, JSON.stringify(presets));
+    prev = window.localStorage.getItem(EXPORT_PRESETS_STORAGE_KEY);
+    window.localStorage.setItem(EXPORT_PRESETS_STORAGE_KEY, serialized);
   } catch {
     // ignore storage errors
   } finally {
     suppressPresetHook = false;
   }
   window.dispatchEvent(new CustomEvent('md-export-presets-synced'));
+  window.dispatchEvent(new CustomEvent('md-export-presets-changed'));
+  try {
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: EXPORT_PRESETS_STORAGE_KEY,
+        oldValue: prev,
+        newValue: serialized,
+        storageArea: window.localStorage,
+      })
+    );
+  } catch {
+    // Ignore environments where StorageEvent construction is restricted
+  }
 }
 
 const DAILY_TICKET_LIMIT = 5;
@@ -177,9 +195,8 @@ function setTrustedToken(token: string | null | undefined) {
 async function readLocalAnonId(): Promise<string | null> {
   if (!isTauriRuntime()) return null;
   try {
-    const state = await invoke<{ settings?: { anonId?: string } }>('get_hub_state');
-    const id = state?.settings?.anonId?.trim();
-    return id || null;
+    const id = await invoke<string>('get_anon_id');
+    return id?.trim() || null;
   } catch {
     return null;
   }
@@ -961,19 +978,45 @@ export const accountTicketApi = {
     }
   },
 
+  getCachedSession(): AccountUser | null {
+    return readJson<AccountUser | null>(SESSION_KEY, null);
+  },
+
+  getCachedTickets(): SupportTicket[] {
+    return readJson<SupportTicket[]>(TICKETS_KEY, []);
+  },
+
+  getCachedPersonalNotifications(): PersonalNotification[] {
+    return readJson<PersonalNotification[]>(NOTIFS_KEY, []);
+  },
+
+  hasStoredSessionToken(): boolean {
+    return Boolean(getStoredToken(TOKEN_KEY));
+  },
+
+  async listTicketsWithQuota(): Promise<{ tickets: SupportTicket[]; quota: DailyTicketQuota }> {
+    const res = await remoteJson<{ tickets?: SupportTicket[]; quota?: DailyTicketQuota }>('/api/tickets');
+    if (res.ok && Array.isArray(res.data.tickets)) {
+      writeJson(TICKETS_KEY, res.data.tickets);
+      return {
+        tickets: res.data.tickets,
+        quota: res.data.quota ?? { limit: DAILY_TICKET_LIMIT, usedToday: 0, remainingToday: DAILY_TICKET_LIMIT },
+      };
+    }
+    return {
+      tickets: readJson<SupportTicket[]>(TICKETS_KEY, []),
+      quota: { limit: DAILY_TICKET_LIMIT, usedToday: 0, remainingToday: DAILY_TICKET_LIMIT },
+    };
+  },
+
   async getDailyTicketQuota(): Promise<DailyTicketQuota> {
-    const res = await remoteJson<{ quota: DailyTicketQuota }>('/api/tickets');
-    if (res.ok && res.data.quota) return res.data.quota;
-    return { limit: DAILY_TICKET_LIMIT, usedToday: 0, remainingToday: DAILY_TICKET_LIMIT };
+    const { quota } = await this.listTicketsWithQuota();
+    return quota;
   },
 
   async listTickets(): Promise<SupportTicket[]> {
-    const res = await remoteJson<{ tickets: SupportTicket[] }>('/api/tickets');
-    if (res.ok && Array.isArray(res.data.tickets)) {
-      writeJson(TICKETS_KEY, res.data.tickets);
-      return res.data.tickets;
-    }
-    return readJson<SupportTicket[]>(TICKETS_KEY, []);
+    const { tickets } = await this.listTicketsWithQuota();
+    return tickets;
   },
 
   async createTicket(payload: CreateTicketPayload): Promise<{ ticket?: SupportTicket; error?: string }> {

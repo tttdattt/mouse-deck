@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Link2, X } from 'lucide-react';
+import { Check, Layers, Link2, X } from 'lucide-react';
 import { ColorPresetItem, MouseDimensionsMm } from '../types/mouse';
 import { Language, useI18n } from '../i18n';
 import { TopDownMouseSilhouette } from './MouseSilhouette';
@@ -291,7 +291,7 @@ export function formatObjectiveSizeKey(
   if (options?.shortEn) {
     switch (sizeKey) {
       case 'xs':
-        return 'Ultra Small';
+        return 'Mini';
       case 's':
         return 'Small';
       case 'm':
@@ -302,13 +302,13 @@ export function formatObjectiveSizeKey(
   }
   switch (sizeKey) {
     case 'xs':
-      return 'Ultra Small (XS)';
+      return 'Mini';
     case 's':
-      return 'Small (S)';
+      return 'Small';
     case 'm':
-      return 'Medium (M)';
+      return 'Medium';
     case 'l':
-      return 'Large (L)';
+      return 'Large';
   }
 }
 
@@ -585,6 +585,7 @@ export function buildHardwareSpecRows(
     encoder: string;
     weight: string;
     dimensions: string;
+    shape: string;
     shapeSize: string;
     shellMaterial: string;
     coating: string;
@@ -664,18 +665,19 @@ export function buildHardwareSpecRows(
   }
 
   const dims = spec?.dimensionsMm;
-  if (
+  const hasDimensions = Boolean(
     dims &&
-    typeof dims.length === 'number' &&
-    Number.isFinite(dims.length) &&
-    dims.length > 0 &&
-    typeof dims.width === 'number' &&
-    Number.isFinite(dims.width) &&
-    dims.width > 0 &&
-    typeof dims.height === 'number' &&
-    Number.isFinite(dims.height) &&
-    dims.height > 0
-  ) {
+      typeof dims.length === 'number' &&
+      Number.isFinite(dims.length) &&
+      dims.length > 0 &&
+      typeof dims.width === 'number' &&
+      Number.isFinite(dims.width) &&
+      dims.width > 0 &&
+      typeof dims.height === 'number' &&
+      Number.isFinite(dims.height) &&
+      dims.height > 0
+  );
+  if (hasDimensions && dims) {
     const dimText = `${dims.length} × ${dims.width} × ${dims.height} mm`;
     const objectiveSize = formatObjectiveSizeClass(dims, spec?.sizeClass, lang, { shortEn: true });
     const dimValue = objectiveSize
@@ -691,13 +693,24 @@ export function buildHardwareSpecRows(
     });
   }
 
-  const shapeSizeValue = formatShapeSize(spec?.shape, spec?.sizeClass, lang, spec?.dimensionsMm);
-  if (shapeSizeValue) {
-    rows.push({
-      key: 'shapeSize',
-      label: labels.shapeSize,
-      value: shapeSizeValue,
-    });
+  if (hasDimensions) {
+    const shapeOnly = formatMouseShape(spec?.shape, lang);
+    if (shapeOnly) {
+      rows.push({
+        key: 'shape',
+        label: labels.shape,
+        value: shapeOnly,
+      });
+    }
+  } else {
+    const shapeSizeValue = formatShapeSize(spec?.shape, spec?.sizeClass, lang, spec?.dimensionsMm);
+    if (shapeSizeValue) {
+      rows.push({
+        key: 'shapeSize',
+        label: labels.shapeSize,
+        value: shapeSizeValue,
+      });
+    }
   }
 
   const shellMaterial = nonEmpty(spec?.shellMaterial);
@@ -809,6 +822,7 @@ export interface HardwareSpecsListProps {
   editionLabel?: string | null;
   compact?: boolean;
   hideBrand?: boolean;
+  hideEdition?: boolean;
 }
 
 export const HardwareSpecsList: React.FC<HardwareSpecsListProps> = ({
@@ -816,10 +830,15 @@ export const HardwareSpecsList: React.FC<HardwareSpecsListProps> = ({
   editionLabel,
   compact = false,
   hideBrand = false,
+  hideEdition = false,
 }) => {
   const { lang, t } = useI18n();
   const allRows = buildHardwareSpecRows(spec, editionLabel, lang, t.hardwareSpecs);
-  const rows = hideBrand ? allRows.filter((r) => r.key !== 'brand') : allRows;
+  const rows = allRows.filter((r) => {
+    if (hideBrand && r.key === 'brand') return false;
+    if (hideEdition && r.key === 'edition') return false;
+    return true;
+  });
 
   if (rows.length === 0) {
     return (
@@ -874,6 +893,7 @@ export interface DeviceSpecsModalProps {
   initialEditionId?: string | null;
   initialVariationId?: string | null;
   shareUrl?: string | null;
+  onAddToCompare?: () => void;
   onClose: () => void;
 }
 
@@ -909,6 +929,7 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
   initialEditionId,
   initialVariationId,
   shareUrl,
+  onAddToCompare,
   onClose,
 }) => {
   const { t } = useI18n();
@@ -1083,51 +1104,24 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
   const showEditionTier = orderedEditions.length >= 2;
   const showColorTier = Boolean(selectedEdition && selectedEdition.colors.length >= 2);
 
-  const headerSubLabel = useMemo(() => {
-    if (showColorTier && selectedColor) {
-      return selectedColor.label;
-    }
-    if (selectedEdition && !activeOfficialName && selectedColor) {
-      return selectedColor.label;
-    }
-    if (
-      selectedEdition &&
-      selectedEdition.isCollab &&
-      selectedColor &&
-      !activeDisplayName.toLowerCase().includes(selectedColor.label.trim().toLowerCase()) &&
-      selectedColor.label.trim().toLowerCase() !== selectedEdition.label.trim().toLowerCase()
-    ) {
-      return selectedColor.label;
-    }
-    if (!selectedEdition && effectiveEdition && !displayName.includes(effectiveEdition)) {
-      return effectiveEdition;
-    }
-    return null;
-  }, [
-    showColorTier,
-    selectedColor,
-    selectedEdition,
-    activeOfficialName,
-    activeDisplayName,
-    effectiveEdition,
-    displayName,
-  ]);
-
   const specRowEditionLabel = useMemo(() => {
-    if (selectedEdition?.isCollab) {
-      if (selectedEdition.colors.length >= 2 && selectedColor) {
-        return `${selectedEdition.label} / ${selectedColor.label}`;
-      }
-      return selectedEdition.label;
+    // Edition/Color switcher directly above the specs table already displays the active selection.
+    if (showEditionTier || showColorTier) {
+      return null;
     }
-    if (selectedColor) {
-      return selectedColor.label;
+    const candidate = selectedEdition?.isCollab
+      ? selectedEdition.label
+      : selectedColor?.label ?? effectiveEdition;
+    const trimmed = nonEmpty(candidate);
+    if (!trimmed) return null;
+    if (activeDisplayName.toLowerCase().includes(trimmed.toLowerCase())) {
+      return null;
     }
-    return effectiveEdition;
-  }, [selectedEdition, selectedColor, effectiveEdition]);
+    return trimmed;
+  }, [showEditionTier, showColorTier, selectedEdition, selectedColor, effectiveEdition, activeDisplayName]);
 
-  const activeImageAlt = headerSubLabel
-    ? `${activeDisplayName} — ${headerSubLabel}`
+  const activeImageAlt = selectedColor?.label
+    ? `${activeDisplayName} — ${selectedColor.label}`
     : activeDisplayName;
 
   useEffect(() => {
@@ -1190,24 +1184,6 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                 >
                   {activeDisplayName}
                 </h3>
-                {headerSubLabel && (
-                  <div className="flex items-center gap-2 min-w-0">
-                    {selectedColor?.colorHex && (
-                      <span
-                        className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
-                        style={{ backgroundColor: selectedColor.colorHex }}
-                        aria-hidden="true"
-                      />
-                    )}
-                    <p
-                      data-testid="device-specs-active-variation"
-                      className="text-xs text-[#A1A1AA] truncate"
-                      title={headerSubLabel}
-                    >
-                      {headerSubLabel}
-                    </p>
-                  </div>
-                )}
               </div>
 
               <button
@@ -1357,25 +1333,42 @@ export const DeviceSpecsModal: React.FC<DeviceSpecsModalProps> = ({
                 spec={spec}
                 editionLabel={specRowEditionLabel}
                 hideBrand={Boolean(effectiveBrand)}
+                hideEdition={!specRowEditionLabel}
               />
             </div>
 
-            {/* Footer (Only shown when share link action is available; top-right × handles closing) */}
-            {shareUrl && (
-              <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-start gap-3 shrink-0">
-                <button
-                  type="button"
-                  data-testid="device-specs-copy-link"
-                  onClick={handleCopyShareUrl}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
-                >
-                  {copiedShareUrl ? (
-                    <Check className="w-3.5 h-3.5 shrink-0 text-[#22C55E]" strokeWidth={2.25} />
-                  ) : (
-                    <Link2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+            {/* Footer (Only shown when actions are available; top-right × handles closing) */}
+            {(onAddToCompare || shareUrl) && (
+              <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#141417] flex items-center justify-between gap-4 shrink-0">
+                <div className="flex items-center gap-5">
+                  {onAddToCompare && (
+                    <button
+                      type="button"
+                      data-testid="device-specs-add-to-compare"
+                      onClick={onAddToCompare}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FF5500] hover:text-[#ff7029] transition-[color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none"
+                    >
+                      <Layers className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                      <span>{t.hardwareSpecs.addToCompare}</span>
+                    </button>
                   )}
-                  <span>{t.hardwareSpecs.copyLink}</span>
-                </button>
+
+                  {shareUrl && (
+                    <button
+                      type="button"
+                      data-testid="device-specs-copy-link"
+                      onClick={handleCopyShareUrl}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F6] transition-[color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500]"
+                    >
+                      {copiedShareUrl ? (
+                        <Check className="w-3.5 h-3.5 shrink-0 text-[#22C55E]" strokeWidth={2.25} />
+                      ) : (
+                        <Link2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                      )}
+                      <span>{t.hardwareSpecs.copyLink}</span>
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </motion.div>

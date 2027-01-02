@@ -9,11 +9,24 @@ import {
   sendTemplatedEmail,
 } from './mailer';
 import {
+  forwardTicketToDiscordContactChannel,
   grantDiscordVerifyRolesForAccount,
   postDiscordVerifyPublicNotice,
+  revokeDiscordVerifyRolesForUser,
+  sendRichTicketDiscordDm,
   syncDiscordHardwareRoleForAccount,
   verifyDiscordVerifyToken,
 } from './discordVerify';
+import { parseClientDeviceInfo } from './deviceInfo';
+
+type BgCtx = { waitUntil(promise: Promise<unknown>): void };
+
+function runInBg(ctx: BgCtx | undefined, promise: Promise<unknown>): void {
+  const safe = promise.catch(() => undefined);
+  if (ctx) ctx.waitUntil(safe);
+}
+
+let activeBgCtx: BgCtx | undefined;
 
 export { sendMailViaGas };
 
@@ -123,6 +136,7 @@ const CLOUD_SAFE_SETTING_KEYS = new Set([
   'autoStartMode',
   'chargeTargetEnabled',
   'chargeTargetPct',
+  'updateNotify',
   'updateNotifyEnabled',
   'supportDesktopNotify',
   'telemetryOptIn',
@@ -167,6 +181,13 @@ async function tryAlter(db: D1Like, sql: string) {
 
 export async function ensureAccountTicketSchema(db: D1Like): Promise<void> {
   if (schemaReady) return;
+  try {
+    await db.prepare(`SELECT 1 FROM account_cloud_settings LIMIT 1`).first();
+    schemaReady = true;
+    return;
+  } catch {
+    // Fresh DB or missing table; proceed with full schema initialization
+  }
   const statements = [
     `CREATE TABLE IF NOT EXISTS accounts (
       id TEXT PRIMARY KEY,
@@ -591,33 +612,8 @@ function generateTicketId(category: TicketCategory, now = new Date()): string {
 }
 
 function inferDeviceInfo(request: Request): { label: string; platform: 'app' | 'web' } {
-  const xClient = (request.headers.get('X-MD-Client') ?? '').trim().toLowerCase();
-  const origin = request.headers.get('Origin') ?? '';
-  const ua = request.headers.get('User-Agent') ?? '';
-  const chUa = request.headers.get('Sec-CH-UA') ?? '';
-  if (
-    xClient === 'app' ||
-    origin.includes('tauri.localhost') ||
-    origin.startsWith('tauri://') ||
-    ua.includes('Tauri')
-  ) {
-    return { label: 'MOUSE DECK アプリ (Windows)', platform: 'app' };
-  }
-  let browser = 'Browser';
-  if (chUa.includes('Brave') || ua.includes('Brave')) browser = 'Brave';
-  else if (chUa.includes('Microsoft Edge') || ua.includes('Edg/')) browser = 'Edge';
-  else if (chUa.includes('Opera') || ua.includes('OPR/')) browser = 'Opera';
-  else if (chUa.includes('Vivaldi') || ua.includes('Vivaldi')) browser = 'Vivaldi';
-  else if (ua.includes('Firefox/')) browser = 'Firefox';
-  else if (chUa.includes('Google Chrome') || ua.includes('Chrome/')) browser = 'Chrome';
-  else if (ua.includes('Safari/')) browser = 'Safari';
-  let os = '';
-  if (ua.includes('Windows')) os = 'Windows';
-  else if (ua.includes('Mac OS X')) os = 'macOS';
-  else if (ua.includes('Android')) os = 'Android';
-  else if (ua.includes('iPhone') || ua.includes('iPad')) os = 'iOS';
-  else if (ua.includes('Linux')) os = 'Linux';
-  return { label: os ? `${browser} (${os})` : browser, platform: 'web' };
+  const info = parseClientDeviceInfo(request);
+  return { label: info.label, platform: info.platform };
 }
 
 function getLockedMinutesRemaining(lockedUntil: string | null | undefined): number {
@@ -737,6 +733,17 @@ export async function runTicketLifecycleSweep(
       const lang = row.language === 'en' ? 'en' : 'ja';
       await sendTemplatedEmail(env, row.email, buildTicketAutoResolvedEmail(row.id, row.subject, lang), lang);
     }
+    await sendRichTicketDiscordDm(db, env, {
+      accountId: row.account_id,
+      ticketId: row.id,
+      subject: row.subject,
+      excerpt:
+        row.language === 'en'
+          ? 'No reply for 7 days. You can reopen within 7 days.'
+          : '7日間返信がなかったため自動で解決済みになりました。7日以内であれば再開できます。',
+      eventType: 'auto_resolved',
+      lang: row.language === 'en' ? 'en' : 'ja',
+    });
   }
 
   // 2) Reopenable resolved tickets >= 7 days past resolved_at -> resolved_final
@@ -997,11 +1004,14 @@ async function maybeSendNewDeviceLoginAlert(
 ) {
   await logSecurityEvent(db, String(accountRow.id), 'login', 'ログインしました', 'Signed in', deviceLabel);
   if (isNewDevice && accountRow.pref_login_alert !== 0 && accountRow.email) {
-    await sendTemplatedEmail(
-      env,
-      String(accountRow.email),
-      buildSecurityAlertEmail('new_device_login', { deviceLabel }, 'ja'),
-      'ja'
+    runInBg(
+      activeBgCtx,
+      sendTemplatedEmail(
+        env,
+        String(accountRow.email),
+        buildSecurityAlertEmail('new_device_login', { deviceLabel }, 'ja'),
+        'ja'
+      )
     );
   }
 }
@@ -1069,7 +1079,17 @@ async function createAndSendOtp(
     )
     .bind(email.toLowerCase(), purpose, accountId, codeHash, expiresIso, nowIso)
     .run();
-  const sent = await sendTemplatedEmail(env, email, buildOtpEmail(purpose, code, 'ja'), 'ja');
+  const mailConfigured = Boolean(
+    (env.MAIL_GAS_URL || env.CONTACT_GAS_URL || '').trim() &&
+      (env.MAIL_GAS_SECRET || env.CONTACT_GAS_SECRET || '').trim()
+  );
+  if (!mailConfigured) return { ok: false, error: 'mail_not_configured' };
+  const sendPromise = sendTemplatedEmail(env, email, buildOtpEmail(purpose, code, 'ja'), 'ja');
+  if (activeBgCtx) {
+    activeBgCtx.waitUntil(sendPromise);
+    return { ok: true };
+  }
+  const sent = await sendPromise;
   if (!sent) return { ok: false, error: 'mail_not_configured' };
   return { ok: true };
 }
@@ -1231,7 +1251,8 @@ function daysRemainingUntil(iso: string | null | undefined): number {
 export async function handleAccountTicketRequest(
   env: AccountTicketEnv,
   request: Request,
-  url: URL
+  url: URL,
+  ctx?: BgCtx
 ): Promise<Response> {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: buildCorsHeaders(request) });
@@ -1239,9 +1260,10 @@ export async function handleAccountTicketRequest(
   if (!env.DB) {
     return jsonResp(request, { error: 'db_unavailable' }, 503);
   }
+  activeBgCtx = ctx;
   const db = env.DB;
   await ensureAccountTicketSchema(db);
-  await runTicketLifecycleSweep(db, env, false);
+  runInBg(ctx, runTicketLifecycleSweep(db, env, false));
 
   const path = url.pathname;
   const method = request.method;
@@ -2280,14 +2302,26 @@ export async function handleAccountTicketRequest(
     const list = (provs.results ?? []).map((p) => p.provider);
     if (list.length <= 1) return jsonResp(request, { error: 'min_one_provider' }, 400);
 
+    let discordSubjectToRevoke: string | null = null;
+    if (provider === 'discord') {
+      const dRow = await db
+        .prepare(`SELECT provider_subject FROM account_providers WHERE account_id = ? AND provider = 'discord' LIMIT 1`)
+        .bind(accId)
+        .first<{ provider_subject: string }>();
+      discordSubjectToRevoke = dRow?.provider_subject ? String(dRow.provider_subject) : null;
+    }
+
     await db.prepare(`DELETE FROM account_providers WHERE account_id = ? AND provider = ?`).bind(accId, provider).run();
     if (provider === 'email') {
       await db.prepare(`UPDATE accounts SET password_hash = NULL, password_salt = NULL, two_factor_enabled = 0, passwordless_login_enabled = 0, updated_at = ? WHERE id = ?`).bind(new Date().toISOString(), accId).run();
     }
+    if (discordSubjectToRevoke) {
+      runInBg(ctx, revokeDiscordVerifyRolesForUser(db, env, discordSubjectToRevoke));
+    }
     const label = provider === 'google' ? 'Google' : provider === 'discord' ? 'Discord' : 'メールアドレス';
     await logSecurityEvent(db, accId, 'provider_unlinked', `${label} の連携を解除しました`, `Unlinked ${label}`, devInfo.label);
     if (auth.row.email) {
-      await sendTemplatedEmail(env, String(auth.row.email), buildSecurityAlertEmail('provider_unlinked', { provider: label }, 'ja'), 'ja');
+      runInBg(ctx, sendTemplatedEmail(env, String(auth.row.email), buildSecurityAlertEmail('provider_unlinked', { provider: label }, 'ja'), 'ja'));
     }
     const updated = await db.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(accId).first<Record<string, any>>();
     return jsonResp(request, { user: await formatAccountUser(db, updated!, auth.row.reauthenticated_at) });
@@ -2660,10 +2694,31 @@ export async function handleAccountTicketRequest(
       .bind(`ev_${randomHex(6)}`, ticketId, nowIso)
       .run();
 
-    // Receipt email to user
+    // Receipt email to user + optional Discord contact channel forward (non-blocking)
+    const ticketLang: 'ja' | 'en' = body.lang === 'en' ? 'en' : 'ja';
     if (auth.row.email) {
-      await sendTemplatedEmail(env, String(auth.row.email), buildTicketCreatedEmail(ticketId, subject, body.lang === 'en' ? 'en' : 'ja'), body.lang === 'en' ? 'en' : 'ja');
+      runInBg(
+        ctx,
+        sendTemplatedEmail(
+          env,
+          String(auth.row.email),
+          buildTicketCreatedEmail(ticketId, subject, ticketLang),
+          ticketLang
+        )
+      );
     }
+    runInBg(
+      ctx,
+      forwardTicketToDiscordContactChannel(db, env, {
+        ticketId,
+        category,
+        subject,
+        body: messageBody,
+        userLabel: String(auth.row.display_name || auth.row.user_id),
+        source: devInfo.platform === 'app' ? 'app' : 'web',
+        lang: ticketLang,
+      })
+    );
 
     // Notify admin app ONLY on new ticket creation
     const adminAcc = await db
@@ -2781,7 +2836,7 @@ export async function handleAccountTicketRequest(
   if (method === 'GET' && path === '/api/notifications/personal') {
     const rows = await db
       .prepare(
-        `SELECT id, kind, title_ja, title_en, body_ja, body_en, ticket_id, read, created_at
+        `SELECT id, kind, title_ja, title_en, body_ja, body_en, ticket_id, link_url, read, created_at
          FROM personal_notifications WHERE account_id = ? ORDER BY created_at DESC LIMIT 80`
       )
       .bind(accId)
@@ -2795,6 +2850,7 @@ export async function handleAccountTicketRequest(
         bodyJa: String(n.body_ja ?? ''),
         bodyEn: String(n.body_en ?? ''),
         ticketId: n.ticket_id ? String(n.ticket_id) : null,
+        linkUrl: n.link_url ? String(n.link_url) : null,
         createdAt: String(n.created_at ?? ''),
         read: Boolean(n.read),
       })),

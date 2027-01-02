@@ -999,9 +999,9 @@ export const ConnectionGate: React.FC<ConnectionGateProps> = ({
               {unreadAnnouncementCount > 0 && (
                 <span
                   data-testid="collection-announcements-unread-dot"
-                  className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-1 bg-[#FF5500] text-[#111113] tabular-nums text-[10px] font-bold leading-[14px] text-center"
+                  className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#EF4444] text-white tabular-nums text-[10px] font-bold leading-none inline-flex items-center justify-center"
                 >
-                  {unreadAnnouncementCount > 9 ? '9+' : unreadAnnouncementCount}
+                  {unreadAnnouncementCount > 99 ? '99+' : unreadAnnouncementCount}
                 </span>
               )}
             </button>

@@ -273,27 +273,8 @@ export function buildTicketCreatedEmail(ticketId: string, subject: string, lang:
   }
   return {
     subject: `【MOUSE DECK】サポートチケットを受け付けました（${ticketId}）`,
-    textBody: `サポートチケットを受け付けました。\n\nチケット番号: ${ticketId}\n件名: ${subject}\n\nアプリまたは公式サイトから返信・進捗をご確認いただけます：\n${SITE_JA}/contact`,
+    textBody: `サポートチケットを受け付けました。\n\nチケット番号: ${ticketId}\n件名: ${subject}\n\nアプリまたは公式サイトから返信・進捗をご確認いただけます：\n${SITE_JA}/tickets`,
     senderName: 'MOUSE DECK Support',
-  };
-}
-
-export function buildTicketUpdatedEmail(ticketId: string, subject: string, lang: 'ja' | 'en' = 'ja'): RenderedEmail {
-  if (lang === 'en') {
-    return {
-      subject: `[MOUSE DECK Support] Ticket updated (${ticketId})`,
-      textBody: `Your support ticket has been updated.\n\nTicket ID: ${ticketId}\nSubject: ${subject}\n\nPlease open the MOUSE DECK app or website (${SITE_EN}/contact) to read the message.`,
-      senderName: 'MOUSE DECK Support',
-      legacyType: 'ticket_updated',
-      legacyExtra: { ticketId, subject },
-    };
-  }
-  return {
-    subject: `【MOUSE DECK】チケットが更新されました（${ticketId}）`,
-    textBody: `お問い合わせチケットが更新されました。\n\nチケット番号: ${ticketId}\n件名: ${subject}\n\nMOUSE DECK のアプリまたは公式サイト（${SITE_JA}/contact）から内容を確認してください。`,
-    senderName: 'MOUSE DECK Support',
-    legacyType: 'ticket_updated',
-    legacyExtra: { ticketId, subject },
   };
 }
 
@@ -301,7 +282,7 @@ export function buildTicketAutoResolvedEmail(ticketId: string, subject: string, 
   if (lang === 'en') {
     return {
       subject: `[MOUSE DECK Support] Ticket automatically resolved (${ticketId})`,
-      textBody: `Because 7 days passed without a reply after our last message, your ticket was automatically marked as resolved.\n\nTicket ID: ${ticketId}\nSubject: ${subject}\n\nYou can reopen this ticket within the next 7 days at ${SITE_EN}/contact.`,
+      textBody: `Because 7 days passed without a reply after our last message, your ticket was automatically marked as resolved.\n\nTicket ID: ${ticketId}\nSubject: ${subject}\n\nYou can reopen this ticket within the next 7 days at ${SITE_EN}/tickets.`,
       senderName: 'MOUSE DECK Support',
       legacyType: 'ticket_auto_resolved',
       legacyExtra: { ticketId, subject },
@@ -309,25 +290,65 @@ export function buildTicketAutoResolvedEmail(ticketId: string, subject: string, 
   }
   return {
     subject: `【MOUSE DECK】チケットが自動で解決済みになりました（${ticketId}）`,
-    textBody: `運営からの返信後、7日間ご返信がなかったためシステムが自動で解決済みと判断しました。\n\nチケット番号: ${ticketId}\n件名: ${subject}\n\n7日以内であれば、アプリまたは公式サイト（${SITE_JA}/contact）からいつでも再開できます。`,
+    textBody: `運営からの返信後、7日間ご返信がなかったためシステムが自動で解決済みと判断しました。\n\nチケット番号: ${ticketId}\n件名: ${subject}\n\n7日以内であれば、アプリまたは公式サイト（${SITE_JA}/tickets）からいつでも再開できます。`,
     senderName: 'MOUSE DECK Support',
     legacyType: 'ticket_auto_resolved',
     legacyExtra: { ticketId, subject },
   };
 }
 
-export function buildReleaseEmail(titleJa: string, bodyJa: string, linkUrl?: string | null): RenderedEmail {
+export function buildReleaseEmail(
+  title: string,
+  body: string,
+  linkUrl?: string | null,
+  lang: 'ja' | 'en' = 'ja'
+): RenderedEmail {
+  if (lang === 'en') {
+    return {
+      subject: `[MOUSE DECK] ${title}`,
+      textBody: `${title}\n\n${body}${linkUrl ? `\n\nDetails: ${linkUrl}` : ''}\n\n* You received this email because Release & News Email Alerts are enabled. You can turn this off anytime in Account Settings.`,
+      senderName: 'MOUSE DECK',
+    };
+  }
   return {
-    subject: `【MOUSE DECK】${titleJa}`,
-    textBody: `${titleJa}\n\n${bodyJa}${linkUrl ? `\n\n詳細：${linkUrl}` : ''}\n\n※このメールは「アップデート・お知らせメール」設定がオンの方に送信されています。公式サイトまたはアプリの「設定」からいつでもオフにできます。`,
+    subject: `【MOUSE DECK】${title}`,
+    textBody: `${title}\n\n${body}${linkUrl ? `\n\n詳細：${linkUrl}` : ''}\n\n※このメールは「お知らせメール」設定がオンの方に送信されています。公式サイトまたはアプリの「アカウント設定」からいつでもオフにできます。`,
     senderName: 'MOUSE DECK',
   };
+}
+
+export async function sendReleaseEmailsToSubscribers(
+  env: MailerEnv,
+  subscribers: Array<{ email: string; lang?: 'ja' | 'en' }>,
+  params: { titleJa: string; titleEn?: string; bodyJa: string; bodyEn?: string; linkUrl?: string | null }
+): Promise<number> {
+  let sent = 0;
+  for (const sub of subscribers) {
+    const lang = sub.lang === 'en' ? 'en' : 'ja';
+    const rendered = buildReleaseEmail(
+      lang === 'en' ? params.titleEn || params.titleJa : params.titleJa,
+      lang === 'en' ? params.bodyEn || params.bodyJa : params.bodyJa,
+      params.linkUrl,
+      lang
+    );
+    const ok = await sendTemplatedEmail(env, sub.email, rendered, lang);
+    if (ok) sent += 1;
+  }
+  return sent;
 }
 
 export async function sendDiscordDm(
   botToken: string | undefined,
   discordUserId: string | null | undefined,
   content: string
+): Promise<boolean> {
+  return sendDiscordDmPayload(botToken, discordUserId, { content: content.slice(0, 1900) });
+}
+
+export async function sendDiscordDmPayload(
+  botToken: string | undefined,
+  discordUserId: string | null | undefined,
+  payload: Record<string, unknown>
 ): Promise<boolean> {
   const token = (botToken ?? '').trim();
   const uid = (discordUserId ?? '').trim();
@@ -352,9 +373,37 @@ export async function sendDiscordDm(
         'Content-Type': 'application/json',
         'User-Agent': 'MOUSE-DECK/1.0',
       },
-      body: JSON.stringify({ content: content.slice(0, 1900) }),
+      body: JSON.stringify(payload),
     });
     return msgRes.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function removeDiscordRole(
+  botToken: string | undefined,
+  guildId: string | undefined,
+  discordUserId: string,
+  roleId: string
+): Promise<boolean> {
+  const token = (botToken ?? '').trim();
+  const gid = (guildId ?? '').trim();
+  if (!token || !gid || !/^\d{5,30}$/.test(discordUserId) || !/^\d{5,30}$/.test(roleId)) {
+    return false;
+  }
+  try {
+    const res = await fetch(
+      `https://discord.com/api/v10/guilds/${gid}/members/${discordUserId}/roles/${roleId}`,
+      {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bot ${token}`,
+          'User-Agent': 'MOUSE-DECK/1.0',
+        },
+      }
+    );
+    return res.ok || res.status === 204 || res.status === 404;
   } catch {
     return false;
   }

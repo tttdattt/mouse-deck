@@ -152,8 +152,20 @@ static DONGLE_OVERRIDES_CACHE: std::sync::OnceLock<
     std::sync::RwLock<HashMap<(u16, u16), &'static str>>,
 > = std::sync::OnceLock::new();
 
+static REMOTE_DONGLE_OVERRIDES_CACHE: std::sync::OnceLock<
+    std::sync::RwLock<HashMap<(u16, u16), &'static str>>,
+> = std::sync::OnceLock::new();
+
+const REMOTE_OVERRIDES_URL: &str =
+    "https://mouse-deck-telemetry.dr3ko.workers.dev/api/device-id-overrides";
+const REMOTE_OVERRIDES_FILE: &str = "remote_dongle_overrides.json";
+
 fn dongle_overrides_cache() -> &'static std::sync::RwLock<HashMap<(u16, u16), &'static str>> {
     DONGLE_OVERRIDES_CACHE.get_or_init(|| std::sync::RwLock::new(HashMap::new()))
+}
+
+fn remote_dongle_overrides_cache() -> &'static std::sync::RwLock<HashMap<(u16, u16), &'static str>> {
+    REMOTE_DONGLE_OVERRIDES_CACHE.get_or_init(|| std::sync::RwLock::new(HashMap::new()))
 }
 
 fn parse_dongle_key_hex(raw: &str) -> Option<(u16, u16)> {
@@ -210,7 +222,103 @@ pub fn get_dongle_override(vid: u16, pid: u16) -> Option<&'static str> {
     if vid == 0 || pid == 0 {
         return None;
     }
-    dongle_overrides_cache().read().ok()?.get(&(vid, pid)).copied()
+    if let Some(local) = dongle_overrides_cache().read().ok().and_then(|g| g.get(&(vid, pid)).copied()) {
+        return Some(local);
+    }
+    remote_dongle_overrides_cache().read().ok()?.get(&(vid, pid)).copied()
+}
+
+pub fn parse_remote_overrides_json(raw: &str) -> HashMap<(u16, u16), &'static str> {
+    let mut parsed = HashMap::new();
+    let Ok(val) = serde_json::from_str::<serde_json::Value>(raw) else {
+        return parsed;
+    };
+    let Some(map) = val.get("overrides").and_then(|v| v.as_object()) else {
+        return parsed;
+    };
+    for (_key, entry) in map {
+        let status = entry.get("status").and_then(|v| v.as_str()).unwrap_or("");
+        if status != "confirmed" {
+            continue;
+        }
+        let Some(vid_raw) = entry.get("vid").and_then(|v| v.as_str()) else {
+            continue;
+        };
+        let Some(pid_raw) = entry.get("pid").and_then(|v| v.as_str()) else {
+            continue;
+        };
+        let Some(dk_raw) = entry.get("deviceKind").and_then(|v| v.as_str()) else {
+            continue;
+        };
+        let Some((vid, pid)) = parse_dongle_key_hex(&format!("{vid_raw}:{pid_raw}")) else {
+            continue;
+        };
+        if let Some(&static_kind) = ALL_SUPPORTED_DEVICE_KINDS.iter().find(|&&s| s == dk_raw) {
+            parsed.insert((vid, pid), static_kind);
+        }
+    }
+    parsed
+}
+
+pub fn init_remote_dongle_overrides(app_data_dir: &Path) {
+    let path = app_data_dir.join(REMOTE_OVERRIDES_FILE);
+    let Ok(raw) = std::fs::read_to_string(path) else {
+        return;
+    };
+    let parsed = parse_remote_overrides_json(&raw);
+    if parsed.is_empty() {
+        return;
+    }
+    if let Ok(mut guard) = remote_dongle_overrides_cache().write() {
+        *guard = parsed;
+    }
+}
+
+pub fn refresh_remote_dongle_overrides_from_server(app_data_dir: &Path) -> usize {
+    let curl_bin = if cfg!(windows) {
+        let sys = r"C:\Windows\System32\curl.exe";
+        if Path::new(sys).exists() { sys } else { "curl.exe" }
+    } else {
+        "curl"
+    };
+    let mut cmd = std::process::Command::new(curl_bin);
+    cmd.args([
+        "-sSL",
+        "--proto",
+        "=https",
+        "--proto-redir",
+        "=https",
+        "--max-time",
+        "10",
+        "-H",
+        "User-Agent: MOUSE-DECK-App/1.0",
+        "-H",
+        "Accept: application/json",
+        REMOTE_OVERRIDES_URL,
+    ]);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    let Ok(out) = cmd.output() else {
+        return 0;
+    };
+    if !out.status.success() {
+        return 0;
+    }
+    let raw = String::from_utf8_lossy(&out.stdout);
+    let parsed = parse_remote_overrides_json(&raw);
+    if parsed.is_empty() {
+        return 0;
+    }
+    let count = parsed.len();
+    if let Ok(mut guard) = remote_dongle_overrides_cache().write() {
+        *guard = parsed;
+    }
+    let _ = std::fs::create_dir_all(app_data_dir);
+    let _ = std::fs::write(app_data_dir.join(REMOTE_OVERRIDES_FILE), raw.as_bytes());
+    count
 }
 
 /// Returns `true` if `(vid, pid)` is exclusively owned by a dedicated protocol enumerator
@@ -634,35 +742,39 @@ pub fn enumerate_all_connected_devices() -> Vec<ConnectedDevicePresence> {
         }
     }
 
-    // Apply saved user overrides for unresolved shared dongles
-    if let Ok(overrides) = dongle_overrides_cache().read() {
-        if !overrides.is_empty() {
-            let resolved_pairs: std::collections::HashSet<(u16, u16)> = list
-                .iter()
-                .filter(|d| d.vid != 0 && d.pid != 0)
-                .map(|d| (d.vid, d.pid))
-                .collect();
-            for &(vid, pid) in &seen_usb_pairs {
-                if resolved_pairs.contains(&(vid, pid)) {
+    // Apply saved user overrides (local first, then confirmed remote overrides) for unresolved shared dongles
+    let local_overrides = dongle_overrides_cache().read().ok().map(|g| g.clone()).unwrap_or_default();
+    let remote_overrides = remote_dongle_overrides_cache().read().ok().map(|g| g.clone()).unwrap_or_default();
+    if !local_overrides.is_empty() || !remote_overrides.is_empty() {
+        let resolved_pairs: std::collections::HashSet<(u16, u16)> = list
+            .iter()
+            .filter(|d| d.vid != 0 && d.pid != 0)
+            .map(|d| (d.vid, d.pid))
+            .collect();
+        for &(vid, pid) in &seen_usb_pairs {
+            if resolved_pairs.contains(&(vid, pid)) {
+                continue;
+            }
+            let override_kind_opt = local_overrides
+                .get(&(vid, pid))
+                .copied()
+                .or_else(|| remote_overrides.get(&(vid, pid)).copied());
+            if let Some(override_kind) = override_kind_opt {
+                if !crate::mouse_specs::is_wireless_receiver_pid_for_kind(override_kind, vid, pid)
+                {
                     continue;
                 }
-                if let Some(&override_kind) = overrides.get(&(vid, pid)) {
-                    if !crate::mouse_specs::is_wireless_receiver_pid_for_kind(override_kind, vid, pid)
-                    {
-                        continue;
-                    }
-                    if let Some(existing) = list.iter_mut().find(|d| d.device_kind == override_kind) {
-                        existing.dongle_connected = true;
-                    } else {
-                        list.push(ConnectedDevicePresence {
-                            device_kind: override_kind,
-                            dongle_connected: true,
-                            wired_connected: false,
-                            bluetooth_connected: false,
-                            vid,
-                            pid,
-                        });
-                    }
+                if let Some(existing) = list.iter_mut().find(|d| d.device_kind == override_kind) {
+                    existing.dongle_connected = true;
+                } else {
+                    list.push(ConnectedDevicePresence {
+                        device_kind: override_kind,
+                        dongle_connected: true,
+                        wired_connected: false,
+                        bluetooth_connected: false,
+                        vid,
+                        pid,
+                    });
                 }
             }
         }

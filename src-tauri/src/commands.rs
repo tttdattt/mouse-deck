@@ -3611,6 +3611,7 @@ pub async fn update_device_settings(
         guard.charge_target_enabled = settings.charge_target_enabled;
         guard.charge_target_pct = next_target_pct;
         guard.update_notify_enabled = settings.update_notify_enabled;
+        guard.support_desktop_notify = settings.support_desktop_notify;
         guard.telemetry_opt_in = settings.telemetry_opt_in;
         guard.startup_behavior = match settings.startup_behavior.as_str() {
             "collection" => "collection".to_string(),
@@ -4764,6 +4765,20 @@ pub fn rotate_logged_out_anon_id(
     let next = apply_rotate_logged_out_anon_id(&mut guard);
     save_settings_to_disk(&state.app_data_dir, &guard);
     Ok(next)
+}
+
+#[tauri::command]
+pub fn get_anon_id(state: State<'_, AppState>) -> String {
+    state
+        .settings
+        .lock()
+        .map(|g| g.anon_id.clone())
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+pub fn set_taskbar_unread_badge(app: tauri::AppHandle, count: u32) {
+    crate::taskbar_badge::set_taskbar_unread_badge(&app, count);
 }
 
 #[tauri::command]
@@ -6473,5 +6488,21 @@ mod tests {
         assert_eq!(reloaded.anon_id, rotated);
         assert!(reloaded.anon_id_custom);
         let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn remote_dongle_overrides_accepts_confirmed_only() {
+        let raw = r#"{
+            "ok": true,
+            "overrides": {
+                "373B:10C9": { "vid": "373B", "pid": "10C9", "deviceKind": "vxe-r1", "status": "confirmed" },
+                "3554:F507": { "vid": "3554", "pid": "F507", "deviceKind": "lamzu-maya", "status": "grace" },
+                "3554:F508": { "vid": "3554", "pid": "F508", "deviceKind": "nonexistent-mouse", "status": "confirmed" }
+            }
+        }"#;
+        let parsed = crate::collection::parse_remote_overrides_json(raw);
+        assert_eq!(parsed.get(&(0x373B, 0x10C9)).copied(), Some("vxe-r1"));
+        assert!(!parsed.contains_key(&(0x3554, 0xF507)));
+        assert!(!parsed.contains_key(&(0x3554, 0xF508)));
     }
 }

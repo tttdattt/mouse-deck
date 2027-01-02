@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
@@ -33,6 +33,22 @@ type CapabilityKey = 'tuning' | 'buttons' | 'battery' | 'overlay' | 'ecosystem';
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const DOWNLOAD_LATEST_URL = '/api/download/latest';
 
+function isMobileOsUserAgent(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const uaData = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData;
+  if (uaData && typeof uaData.mobile === 'boolean' && uaData.mobile) {
+    return true;
+  }
+  const ua = navigator.userAgent || '';
+  if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)) {
+    return true;
+  }
+  if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) {
+    return true;
+  }
+  return false;
+}
+
 export const WebGuidePage: React.FC<WebGuidePageProps> = ({
   onBackToHome,
   onOpenDevices,
@@ -50,6 +66,7 @@ export const WebGuidePage: React.FC<WebGuidePageProps> = ({
 }) => {
   const { lang, t } = useI18n();
   const isJa = lang === 'ja';
+  const isMobileOs = useMemo(() => isMobileOsUserAgent(), []);
   const [activeTab, setActiveTab] = useState<GuideTabId>('overview');
   const [zoomedImage, setZoomedImage] = useState<GuideScreenshotItem | null>(null);
 
@@ -364,16 +381,18 @@ export const WebGuidePage: React.FC<WebGuidePageProps> = ({
                 {/* Quiet Borderless Next-Step Links */}
                 <div className="max-w-6xl mt-4 pt-10 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-6">
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium">
-                    <a
-                      href={DOWNLOAD_LATEST_URL}
-                      data-testid="guide-overview-download-link"
-                      className="inline-flex items-center gap-1.5 text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
-                    >
-                      <span className="border-b border-[#FF5500] pb-0.5">
-                        {isJa ? 'Windows 版をダウンロード' : 'Download for Windows'}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#FF5500]" strokeWidth={1.75} aria-hidden="true" />
-                    </a>
+                    {!isMobileOs && (
+                      <a
+                        href={DOWNLOAD_LATEST_URL}
+                        data-testid="guide-overview-download-link"
+                        className="hidden md:inline-flex items-center gap-1.5 text-[#F4F4F6] hover:text-[#FF5500] transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#FF5500]"
+                      >
+                        <span className="border-b border-[#FF5500] pb-0.5">
+                          {isJa ? 'Windows 版をダウンロード' : 'Download for Windows'}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#FF5500]" strokeWidth={1.75} aria-hidden="true" />
+                      </a>
+                    )}
 
                     <a
                       href={devicesHref}

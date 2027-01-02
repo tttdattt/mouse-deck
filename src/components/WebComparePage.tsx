@@ -1798,6 +1798,47 @@ export const WebComparePage: React.FC<WebComparePageProps> = ({
           </div>
         </section>
 
+        {/* Quiet 1-line notice when display calibration has not been saved yet */}
+        <AnimatePresence initial={false}>
+          {!calibration && (
+            <motion.p
+              key="compare-uncalibrated-hint"
+              data-testid="compare-uncalibrated-hint"
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="mb-4 text-xs text-[#A1A1AA] leading-relaxed"
+            >
+              {lang === 'ja' ? (
+                <>
+                  実寸で表示するには
+                  <button
+                    type="button"
+                    onClick={handleOpenCalModal}
+                    className="mx-1 font-medium text-[#FF5500] hover:text-[#ff7029] transition-colors cursor-pointer focus-visible:outline-none"
+                  >
+                    画面設定
+                  </button>
+                  からモニターサイズを合わせてください
+                </>
+              ) : (
+                <>
+                  Set your monitor size in
+                  <button
+                    type="button"
+                    onClick={handleOpenCalModal}
+                    className="mx-1 font-medium text-[#FF5500] hover:text-[#ff7029] transition-colors cursor-pointer focus-visible:outline-none"
+                  >
+                    Display Settings
+                  </button>
+                  for true 1:1 scale
+                </>
+              )}
+            </motion.p>
+          )}
+        </AnimatePresence>
+
         {/* Main Upper Workspace: Top-Left Slimmed Image Canvas + Top-Right Full Spec Comparison */}
         <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Top-Left: Slimmed True-Scale Image Canvas (~42% width on desktop) */}

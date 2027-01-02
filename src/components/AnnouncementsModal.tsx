@@ -29,6 +29,12 @@ export function isSafeHttpUrl(url: string | null | undefined): url is string {
   return /^https?:\/\//i.test(url.trim());
 }
 
+export function isSafeNotificationLinkUrl(url: string | null | undefined): url is string {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  return /^https?:\/\//i.test(trimmed) || /^\/(?!\/)/.test(trimmed);
+}
+
 /**
  * Formats an ISO or date string into concise `YY.MM.DD` format (e.g. `26.12.14`).
  */
@@ -403,7 +409,9 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                 >
                   <span>{isJa ? 'サポート' : 'Support'}</span>
                   {unreadPersonalCount > 0 && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF5500]" />
+                    <span className="min-w-[16px] h-[16px] px-1 rounded-full bg-[#EF4444] text-white tabular-nums text-[10px] font-bold leading-none inline-flex items-center justify-center">
+                      {unreadPersonalCount > 99 ? '99+' : unreadPersonalCount}
+                    </span>
                   )}
                   {topTab === 'personal' && (
                     <motion.span
@@ -637,6 +645,10 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                       <div className="divide-y divide-white/[0.08]">
                         {personalNotifications.map((notif, idx) => {
                           const hasTicket = Boolean(notif.ticketId);
+                          const safeLink = isSafeNotificationLinkUrl(notif.linkUrl)
+                            ? notif.linkUrl.trim()
+                            : null;
+                          const isExternalLink = safeLink ? /^https?:\/\//i.test(safeLink) : false;
                           return (
                             <motion.div
                               key={notif.id}
@@ -648,11 +660,18 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                                 ease: 'easeOut',
                               }}
                             >
-                              <button
-                                type="button"
+                              <div
+                                role="button"
+                                tabIndex={0}
                                 data-testid={`personal-notif-${notif.id}`}
                                 onClick={() => void handlePersonalNotifClick(notif)}
-                                className="w-full px-6 py-4 text-left hover:bg-white/[0.025] transition-colors cursor-pointer flex items-start justify-between gap-4"
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    void handlePersonalNotifClick(notif);
+                                  }
+                                }}
+                                className="w-full px-6 py-4 text-left hover:bg-white/[0.025] transition-colors cursor-pointer flex items-start justify-between gap-4 focus-visible:outline-none focus-visible:bg-white/[0.03]"
                               >
                                 <div className="min-w-0 space-y-1 flex-1">
                                   <div className="flex items-center gap-2 text-[11px]">
@@ -677,6 +696,33 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                                   <p className="text-xs text-[#A1A1AA] leading-relaxed">
                                     {isJa ? notif.bodyJa : notif.bodyEn}
                                   </p>
+                                  {safeLink && (
+                                    <div className="pt-1">
+                                      <a
+                                        href={safeLink}
+                                        target={isExternalLink ? '_blank' : undefined}
+                                        rel={isExternalLink ? 'noopener noreferrer' : undefined}
+                                        data-testid={`personal-notif-link-${notif.id}`}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          if (!notif.read) {
+                                            void markPersonalNotificationRead(notif.id);
+                                          }
+                                          if (isExternalLink) {
+                                            const api = mouseApi as MouseApiWithExternalUrl;
+                                            if (typeof api.openExternalUrl === 'function') {
+                                              e.preventDefault();
+                                              void api.openExternalUrl(safeLink);
+                                            }
+                                          }
+                                        }}
+                                        className="inline-flex items-center gap-1 text-xs font-medium text-[#FF5500] hover:text-[#ff7029] hover:underline underline-offset-4 whitespace-nowrap transition-colors focus-visible:outline-none"
+                                      >
+                                        <span>{isJa ? '詳細を見る' : 'View details'}</span>
+                                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} />
+                                      </a>
+                                    </div>
+                                  )}
                                 </div>
                                 {hasTicket && (
                                   <ChevronRight
@@ -684,7 +730,7 @@ export const AnnouncementsModal: React.FC<AnnouncementsModalProps> = ({
                                     strokeWidth={1.75}
                                   />
                                 )}
-                              </button>
+                              </div>
                             </motion.div>
                           );
                         })}

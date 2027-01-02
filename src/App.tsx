@@ -51,9 +51,9 @@ import { UserGuideModal } from './components/UserGuideModal';
 import { DongleCandidateModal } from './components/DongleCandidateModal';
 import { ConnectionGate } from './components/ConnectionGate';
 import { AccountProvider, useAccount } from './context/AccountContext';
-import { AccountAuthModal } from './components/AccountAuthModal';
 import { AccountSuspensionScreen } from './components/AccountSuspensionScreen';
-import { AccountSettingsTab } from './types/accountTicket';
+import { AccountAuthInitialMode, AccountSettingsTab } from './types/accountTicket';
+import { applyUnreadTabBadge } from './utils/unreadTabBadge';
 import {
   accountTicketApi,
   buildCloudSafeAppSettings,
@@ -102,6 +102,9 @@ const WebCollectionPage = lazy(() =>
 );
 const WebAccountPage = lazy(() =>
   import('./components/WebAccountPage').then((m) => ({ default: m.WebAccountPage }))
+);
+const WebLoginPage = lazy(() =>
+  import('./components/WebLoginPage').then((m) => ({ default: m.WebLoginPage }))
 );
 const AccountSettingsPanel = lazy(() =>
   import('./components/AccountSettingsPanel').then((m) => ({ default: m.AccountSettingsPanel }))
@@ -195,6 +198,7 @@ type WebRoute =
   | 'discord-verify'
   | 'collection'
   | 'account'
+  | 'login'
   | 'terms'
   | 'privacy'
   | 'demo';
@@ -237,6 +241,7 @@ function buildWebPath(language: Language, route: WebRoute, brandSlug?: string | 
   if (route === 'discord-verify') return `/${seg}/discord-verify`;
   if (route === 'collection') return `/${seg}/collection`;
   if (route === 'account') return `/${seg}/account`;
+  if (route === 'login') return `/${seg}/login`;
   if (route === 'terms') return `/${seg}/terms`;
   if (route === 'privacy') return `/${seg}/privacy`;
   return `/${seg}`;
@@ -332,6 +337,9 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
     if (second === 'account') {
       return { route: 'account', lang: urlLang, canonicalNeeded: parts.length > 2 };
     }
+    if (second === 'login') {
+      return { route: 'login', lang: urlLang, canonicalNeeded: parts.length > 2 };
+    }
     if (second === 'terms') {
       return { route: 'terms', lang: urlLang, canonicalNeeded: false };
     }
@@ -393,6 +401,10 @@ function parseWebPathname(pathname: string): ParsedWebUrl {
 
   if (first === 'account') {
     return { route: 'account', lang: null, canonicalNeeded: true };
+  }
+
+  if (first === 'login') {
+    return { route: 'login', lang: null, canonicalNeeded: true };
   }
 
   if (first === 'terms' || first === 'legal') {
@@ -470,6 +482,8 @@ function enrichDongleCandidates(
 
 function AppContent(
   props: AppProps & {
+    registerLoginNavigator: (fn: (initialMode?: AccountAuthInitialMode) => void) => void;
+    registerLoginCloser: (fn: () => void) => void;
     registerAccountNavigator: (fn: (initialTab?: AccountSettingsTab) => void) => void;
     registerTicketNavigator: (fn: (ticketId?: string | null) => void) => void;
     registerContactNavigator: (fn: (opts?: { openEmailForm?: boolean }) => void) => void;
@@ -479,16 +493,25 @@ function AppContent(
   const {
     onDongleCandidateSelected,
     onDongleCorrectionSubmitted,
+    registerLoginNavigator,
+    registerLoginCloser,
     registerAccountNavigator,
     registerTicketNavigator,
     registerContactNavigator,
     registerCollectionNavigator,
   } = props;
   const { lang, setLang, t } = useI18n();
-  const { unreadPersonalCount, user: accountUser, openAuthModal } = useAccount();
+  const { unreadPersonalCount, unreadTicketCount, user: accountUser, openAuthModal } = useAccount();
   const [activeSupportTicketId, setActiveSupportTicketId] = useState<string | null>(null);
   const [contactAutoOpenEmailForm, setContactAutoOpenEmailForm] = useState<boolean>(false);
   const [webAccountInitialTab, setWebAccountInitialTab] = useState<AccountSettingsTab>('settings');
+  const [loginInitialMode, setLoginInitialMode] = useState<AccountAuthInitialMode>('login');
+  const [showAppLoginScreen, setShowAppLoginScreen] = useState<boolean>(false);
+  const loginReturnRouteRef = useRef<{
+    route: WebRoute;
+    brandSlug: string | null;
+    search: string;
+  } | null>(null);
   const [appSettingsTab, setAppSettingsTab] = useState<'app' | 'account'>('app');
   const isTauri = isTauriRuntime();
   const { onlineCount, offlineCount } = usePresenceCounts();
@@ -824,6 +847,21 @@ function AppContent(
     setWebRoute('account');
     window.scrollTo(0, 0);
   }, [isTauri, lang]);
+
+  const navigateToWebLogin = useCallback(
+    (initialMode: AccountAuthInitialMode = 'login') => {
+      if (isTauri) return;
+      setLoginInitialMode(initialMode);
+      const targetPath = buildWebPath(lang, 'login');
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({}, '', targetPath);
+      }
+      setWebDevicesBrandSlug(null);
+      setWebRoute('login');
+      window.scrollTo(0, 0);
+    },
+    [isTauri, lang]
+  );
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
   const [guideInitialLang, setGuideInitialLang] = useState<Language | undefined>(undefined);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
@@ -904,7 +942,26 @@ function AppContent(
     unreadCount: unreadAnnouncementCount,
     markAllRead: markAllAnnouncementsRead,
   } = useAnnouncements();
-  const totalUnreadNotificationCount = unreadAnnouncementCount + unreadPersonalCount;
+  const totalUnreadNotificationCount =
+    unreadAnnouncementCount + unreadPersonalCount + unreadTicketCount;
+  const webUnreadSupportCount = unreadTicketCount + unreadPersonalCount;
+
+  // Update browser tab title prefix and dynamic Canvas favicon badge on Web
+  useEffect(() => {
+    if (isTauri) return;
+    applyUnreadTabBadge(webUnreadSupportCount);
+  }, [isTauri, webUnreadSupportCount, webRoute, lang]);
+
+  // Allow WebSiteHeader notification bell to open global AnnouncementsModal
+  useEffect(() => {
+    const onOpenAnnouncementsEvent = () => {
+      setShowAnnouncementsModal(true);
+    };
+    window.addEventListener('md-open-announcements', onOpenAnnouncementsEvent);
+    return () => {
+      window.removeEventListener('md-open-announcements', onOpenAnnouncementsEvent);
+    };
+  }, []);
   const appUpdateInfoRef = useRef<AppUpdateInfo | null>(null);
   const runAppUpdateCheckRef = useRef<((options?: { manual?: boolean }) => Promise<void>) | null>(
     null
@@ -2145,6 +2202,7 @@ function AppContent(
   const isWebDiscordVerify = !isTauri && webRoute === 'discord-verify';
   const isWebCollection = !isTauri && webRoute === 'collection';
   const isWebAccount = !isTauri && webRoute === 'account';
+  const isWebLogin = !isTauri && webRoute === 'login';
   const isWebTerms = !isTauri && webRoute === 'terms';
   const isWebPrivacy = !isTauri && webRoute === 'privacy';
   const isWebDemo = !isTauri && webRoute === 'demo';
@@ -2161,6 +2219,7 @@ function AppContent(
     isWebDiscordVerify ||
     isWebCollection ||
     isWebAccount ||
+    isWebLogin ||
     isWebTerms ||
     isWebPrivacy;
   const effectiveDemoMode = isWebDemo;
@@ -2402,6 +2461,54 @@ function AppContent(
     [isAnyPublicWebPage, isTauri, navigateToWebAccount]
   );
 
+  const handleOpenLoginFromAccount = useCallback(
+    (initialMode: AccountAuthInitialMode = 'login') => {
+      setLoginInitialMode(initialMode);
+      if (isAnyPublicWebPage && !isTauri) {
+        if (webRoute !== 'login') {
+          loginReturnRouteRef.current = {
+            route: webRoute,
+            brandSlug: webRoute === 'devices' ? webDevicesBrandSlug : null,
+            search: typeof window !== 'undefined' ? window.location.search : '',
+          };
+        }
+        navigateToWebLogin(initialMode);
+      } else {
+        setShowAppLoginScreen(true);
+      }
+    },
+    [isAnyPublicWebPage, isTauri, webRoute, webDevicesBrandSlug, navigateToWebLogin]
+  );
+
+  const handleCloseLoginFromAccount = useCallback(() => {
+    setShowAppLoginScreen(false);
+    if (!isTauri && webRoute === 'login') {
+      const returnTo = loginReturnRouteRef.current;
+      loginReturnRouteRef.current = null;
+      if (returnTo && returnTo.route !== 'login') {
+        const targetPath = buildWebPath(lang, returnTo.route, returnTo.brandSlug);
+        const searchSuffix = routePreservesSearch(returnTo.route) ? returnTo.search : '';
+        const nextUrl = `${targetPath}${searchSuffix}`;
+        if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+          window.history.pushState({}, '', nextUrl);
+        }
+        setWebDevicesBrandSlug(returnTo.route === 'devices' ? returnTo.brandSlug : null);
+        setWebRoute(returnTo.route);
+        window.scrollTo(0, 0);
+      } else {
+        navigateToWebLanding();
+      }
+    }
+  }, [isTauri, webRoute, lang, navigateToWebLanding]);
+
+  useEffect(() => {
+    registerLoginNavigator(handleOpenLoginFromAccount);
+  }, [registerLoginNavigator, handleOpenLoginFromAccount]);
+
+  useEffect(() => {
+    registerLoginCloser(handleCloseLoginFromAccount);
+  }, [registerLoginCloser, handleCloseLoginFromAccount]);
+
   useEffect(() => {
     registerAccountNavigator(handleOpenAccountFromAccount);
   }, [registerAccountNavigator, handleOpenAccountFromAccount]);
@@ -2447,6 +2554,7 @@ function AppContent(
 
   useEffect(() => {
     if (isAnyPublicWebPage) {
+      if (showAppLoginScreen) setShowAppLoginScreen(false);
       if (showAppContactScreen) setShowAppContactScreen(false);
       if (showAppTicketsScreen) setShowAppTicketsScreen(false);
       if (showAppSettingsScreen) setShowAppSettingsScreen(false);
@@ -2457,6 +2565,7 @@ function AppContent(
     }
   }, [
     isAnyPublicWebPage,
+    showAppLoginScreen,
     showAppContactScreen,
     showAppTicketsScreen,
     showAppSettingsScreen,
@@ -3029,6 +3138,36 @@ function AppContent(
               offlineCount={offlineCount}
             />
           </motion.div>
+        ) : isWebLogin ? (
+          <motion.div
+            key="web-login-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebLoginPage
+              mode="web"
+              initialMode={loginInitialMode}
+              onComplete={handleCloseLoginFromAccount}
+              onBack={handleCloseLoginFromAccount}
+              onBackToHome={navigateToWebLanding}
+              onOpenDevices={navigateToWebDevices}
+              onOpenFinder={navigateToWebFinder}
+              onOpenCompare={() => navigateToWebCompare()}
+              onOpenGuide={navigateToWebGuide}
+              onEnterDemo={navigateToWebDemo}
+              onOpenAbout={navigateToWebAbout}
+              onOpenCommunity={navigateToWebCommunity}
+              onOpenContact={navigateToWebContact}
+              onOpenTerms={navigateToWebTerms}
+              onOpenPrivacy={navigateToWebPrivacy}
+              onSelectLang={handleSelectWebLang}
+              onlineCount={onlineCount}
+              offlineCount={offlineCount}
+            />
+          </motion.div>
         ) : isWebTerms ? (
           <motion.div
             key="web-terms-screen"
@@ -3096,6 +3235,22 @@ function AppContent(
             <p className="mt-2 text-xs text-[#A1A1AA]">
               {t.app.loadingSub}
             </p>
+          </motion.div>
+        ) : showAppLoginScreen ? (
+          <motion.div
+            key="app-login-screen"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 min-h-screen w-full"
+          >
+            <WebLoginPage
+              mode="app"
+              initialMode={loginInitialMode}
+              onComplete={handleCloseLoginFromAccount}
+              onBack={handleCloseLoginFromAccount}
+            />
           </motion.div>
         ) : showAppTicketsScreen ? (
           <motion.div
@@ -3250,26 +3405,28 @@ function AppContent(
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    {accountUser ? (
-                      <AccountSettingsPanel
-                        activeTab="account"
-                        includeNotificationsInAccountTab
-                      />
-                    ) : (
-                      <div className="py-12 flex flex-col items-start gap-5">
-                        <h2 className="text-xl font-bold tracking-[-0.02em] text-[#F4F4F6]">
-                          {lang === 'ja' ? 'アカウント設定' : 'Account Settings'}
-                        </h2>
-                        <button
-                          type="button"
-                          data-testid="app-account-settings-login-btn"
-                          onClick={() => openAuthModal('login')}
-                          className="px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
-                        >
-                          {lang === 'ja' ? 'ログイン' : 'Sign In'}
-                        </button>
-                      </div>
-                    )}
+                    <div className="w-full max-w-3xl mx-auto">
+                      {accountUser ? (
+                        <AccountSettingsPanel
+                          activeTab="account"
+                          includeNotificationsInAccountTab
+                        />
+                      ) : (
+                        <div className="py-12 flex flex-col items-start gap-5">
+                          <h2 className="text-xl font-bold tracking-[-0.02em] text-[#F4F4F6]">
+                            {lang === 'ja' ? 'アカウント設定' : 'Account Settings'}
+                          </h2>
+                          <button
+                            type="button"
+                            data-testid="app-account-settings-login-btn"
+                            onClick={() => openAuthModal('login')}
+                            className="px-5 py-2.5 bg-[#FF5500] hover:bg-[#FF661A] text-[#09090B] text-xs font-bold active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none"
+                          >
+                            {lang === 'ja' ? 'ログイン' : 'Sign In'}
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -3580,6 +3737,7 @@ function AppContent(
 
       {isWebDemo &&
         !showInitialHydrationLoading &&
+        !showAppLoginScreen &&
         !showAppDevicesScreen &&
         !showAppFinderScreen &&
         !showAppCompareScreen &&
@@ -3597,6 +3755,7 @@ function AppContent(
         open={
           showLanguageWelcomeModal &&
           !isAnyPublicWebPage &&
+          !showAppLoginScreen &&
           !showInitialHydrationLoading
         }
         onSelectLanguage={handleSelectInitialLanguage}
@@ -3608,6 +3767,7 @@ function AppContent(
           showWelcomeModal &&
           !showLanguageWelcomeModal &&
           !isAnyPublicWebPage &&
+          !showAppLoginScreen &&
           !showInitialHydrationLoading &&
           (!showConnectionGate || showAppSettingsScreen) &&
           !showAppExportScreen &&
@@ -3661,7 +3821,6 @@ function AppContent(
         }}
       />
 
-      <AccountAuthModal />
       <AccountSuspensionScreen />
 
       <DongleCandidateModal
@@ -3752,10 +3911,20 @@ function AppContent(
 }
 
 export default function App(props: AppProps = {}) {
+  const loginNavRef = useRef<((initialMode?: AccountAuthInitialMode) => void) | null>(null);
+  const loginCloseRef = useRef<(() => void) | null>(null);
   const accountNavRef = useRef<((initialTab?: AccountSettingsTab) => void) | null>(null);
   const ticketNavRef = useRef<((ticketId?: string | null) => void) | null>(null);
   const contactNavRef = useRef<((opts?: { openEmailForm?: boolean }) => void) | null>(null);
   const collectionNavRef = useRef<(() => void) | null>(null);
+
+  const handleNavigateToLogin = useCallback((initialMode?: AccountAuthInitialMode) => {
+    loginNavRef.current?.(initialMode);
+  }, []);
+
+  const handleCloseLogin = useCallback(() => {
+    loginCloseRef.current?.();
+  }, []);
 
   const handleNavigateToAccount = useCallback((initialTab?: AccountSettingsTab) => {
     accountNavRef.current?.(initialTab);
@@ -3771,6 +3940,17 @@ export default function App(props: AppProps = {}) {
 
   const handleNavigateToCollection = useCallback(() => {
     collectionNavRef.current?.();
+  }, []);
+
+  const registerLoginNavigator = useCallback(
+    (fn: (initialMode?: AccountAuthInitialMode) => void) => {
+      loginNavRef.current = fn;
+    },
+    []
+  );
+
+  const registerLoginCloser = useCallback((fn: () => void) => {
+    loginCloseRef.current = fn;
   }, []);
 
   const registerAccountNavigator = useCallback(
@@ -3800,6 +3980,8 @@ export default function App(props: AppProps = {}) {
 
   return (
     <AccountProvider
+      onNavigateToLogin={handleNavigateToLogin}
+      onCloseLogin={handleCloseLogin}
       onNavigateToAccount={handleNavigateToAccount}
       onNavigateToTickets={handleNavigateToTickets}
       onNavigateToContact={handleNavigateToContact}
@@ -3807,6 +3989,8 @@ export default function App(props: AppProps = {}) {
     >
       <AppContent
         {...props}
+        registerLoginNavigator={registerLoginNavigator}
+        registerLoginCloser={registerLoginCloser}
         registerAccountNavigator={registerAccountNavigator}
         registerTicketNavigator={registerTicketNavigator}
         registerContactNavigator={registerContactNavigator}

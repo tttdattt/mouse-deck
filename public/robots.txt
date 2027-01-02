@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://mouse-deck.dr3ko.workers.dev/sitemap.xml

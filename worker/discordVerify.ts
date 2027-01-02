@@ -1,4 +1,11 @@
-import { grantDiscordRole } from './mailer';
+import {
+  buildTicketCreatedEmail,
+  grantDiscordRole,
+  MailerEnv,
+  removeDiscordRole,
+  sendDiscordDmPayload,
+  sendTemplatedEmail,
+} from './mailer';
 
 interface D1Like {
   prepare(query: string): {
@@ -13,11 +20,29 @@ interface D1Like {
   };
 }
 
-export interface DiscordVerifyEnv {
+export interface DiscordVerifyEnv extends MailerEnv {
   DB?: D1Like;
   DISCORD_PUBLIC_KEY?: string;
   DISCORD_BOT_TOKEN?: string;
   DISCORD_GUILD_ID?: string;
+  DISCORD_CONTACT_CHANNEL_ID?: string;
+  DISCORD_CONTACT_WEBHOOK_URL?: string;
+}
+
+interface DiscordLanguagePanelConfig {
+  channelId: string;
+  jpRoleId: string;
+  enRoleId: string;
+}
+
+interface DiscordCommunityPanelsConfig {
+  language: DiscordLanguagePanelConfig;
+  support: { channelId: string };
+}
+
+interface DiscordContactConfig {
+  enabled: boolean;
+  channelId: string;
 }
 
 interface DiscordVerifyConfig {
@@ -85,6 +110,212 @@ export async function loadDiscordVerifyConfig(db: D1Like): Promise<DiscordVerify
     };
   } catch {
     return { enabled: false, guildId: '', channelId: '', memberRoleId: '', userRoleId: '' };
+  }
+}
+
+export async function loadDiscordCommunityPanelsConfig(db: D1Like): Promise<DiscordCommunityPanelsConfig> {
+  const empty: DiscordCommunityPanelsConfig = {
+    language: { channelId: '', jpRoleId: '', enRoleId: '' },
+    support: { channelId: '' },
+  };
+  try {
+    const row = await db
+      .prepare(`SELECT value FROM discord_settings WHERE key = 'discord_community_panels'`)
+      .first<{ value: string }>();
+    if (!row?.value) return empty;
+    const parsed = JSON.parse(row.value) as Partial<DiscordCommunityPanelsConfig>;
+    return {
+      language: {
+        channelId: String(parsed.language?.channelId ?? ''),
+        jpRoleId: String(parsed.language?.jpRoleId ?? ''),
+        enRoleId: String(parsed.language?.enRoleId ?? ''),
+      },
+      support: {
+        channelId: String(parsed.support?.channelId ?? ''),
+      },
+    };
+  } catch {
+    return empty;
+  }
+}
+
+export async function loadDiscordContactConfig(db: D1Like): Promise<DiscordContactConfig> {
+  try {
+    const row = await db
+      .prepare(`SELECT value FROM discord_settings WHERE key = 'discord_contact_config'`)
+      .first<{ value: string }>();
+    if (row?.value) {
+      const parsed = JSON.parse(row.value) as Partial<DiscordContactConfig>;
+      return {
+        enabled: Boolean(parsed.enabled),
+        channelId: String(parsed.channelId ?? '').trim(),
+      };
+    }
+    const legacy = await db
+      .prepare(`SELECT value FROM discord_settings WHERE key = 'contact_channel_id'`)
+      .first<{ value: string }>();
+    const ch = String(legacy?.value ?? '').trim();
+    return { enabled: Boolean(ch), channelId: ch };
+  } catch {
+    return { enabled: false, channelId: '' };
+  }
+}
+
+export async function forwardTicketToDiscordContactChannel(
+  db: D1Like,
+  env: DiscordVerifyEnv,
+  params: {
+    ticketId: string;
+    category: string;
+    subject: string;
+    body: string;
+    userLabel: string;
+    source: 'web' | 'app' | 'discord';
+    lang: 'ja' | 'en';
+  }
+): Promise<boolean> {
+  const token = (env.DISCORD_BOT_TOKEN ?? '').trim();
+  const cfg = await loadDiscordContactConfig(db);
+  const channelId = cfg.enabled ? cfg.channelId : (env.DISCORD_CONTACT_CHANNEL_ID ?? '').trim();
+  const webhookUrl = (env.DISCORD_CONTACT_WEBHOOK_URL ?? '').trim();
+  const useBot = Boolean(token && /^\d{5,30}$/.test(channelId));
+  const useWebhook = Boolean(!useBot && webhookUrl && /^https:\/\/discord\.com\/api\/webhooks\//i.test(webhookUrl));
+  if (!useBot && !useWebhook) return false;
+
+  const color =
+    params.category === 'bug' ? 0xef4444 : params.category === 'device' ? 0x3b82f6 : 0xff5500;
+  const excerpt = params.body.trim().slice(0, 800) || '(no body)';
+  const payload = {
+    embeds: [
+      {
+        title: `[新規チケット] ${params.ticketId} — ${params.subject}`.slice(0, 256),
+        description: excerpt,
+        color,
+        fields: [
+          { name: 'ユーザー', value: params.userLabel.slice(0, 128), inline: true },
+          { name: 'カテゴリ / 経路', value: `${params.category} / ${params.source} (${params.lang})`, inline: true },
+        ],
+        timestamp: new Date().toISOString(),
+      },
+    ],
+  };
+
+  try {
+    const res = useBot
+      ? await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bot ${token}`,
+            'Content-Type': 'application/json',
+            'User-Agent': 'MOUSE-DECK-Site/1.0',
+          },
+          body: JSON.stringify(payload),
+        })
+      : await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function revokeDiscordVerifyRolesForUser(
+  db: D1Like,
+  env: DiscordVerifyEnv,
+  discordUserId: string
+): Promise<boolean> {
+  const token = (env.DISCORD_BOT_TOKEN ?? '').trim();
+  const uid = discordUserId.trim();
+  if (!token || !/^\d{5,30}$/.test(uid)) return false;
+  const cfg = await loadDiscordVerifyConfig(db);
+  const guildId = await resolveGuildId(env, cfg);
+  if (!guildId) return false;
+  let ok = true;
+  if (cfg.memberRoleId) {
+    ok = (await removeDiscordRole(token, guildId, uid, cfg.memberRoleId)) && ok;
+  }
+  if (cfg.userRoleId) {
+    ok = (await removeDiscordRole(token, guildId, uid, cfg.userRoleId)) && ok;
+  }
+  return ok;
+}
+
+export async function sendRichTicketDiscordDm(
+  db: D1Like,
+  env: DiscordVerifyEnv,
+  params: {
+    accountId: string;
+    ticketId: string;
+    subject: string;
+    excerpt?: string;
+    eventType: 'reply' | 'admin_ticket' | 'resolved' | 'auto_resolved' | 'locked';
+    lang?: 'ja' | 'en';
+  }
+): Promise<boolean> {
+  const token = (env.DISCORD_BOT_TOKEN ?? '').trim();
+  if (!token) return false;
+  try {
+    const prefRow = await db
+      .prepare(
+        `SELECT a.pref_discord_dm, ap.provider_subject
+         FROM accounts a
+         JOIN account_providers ap ON ap.account_id = a.id
+         WHERE a.id = ? AND ap.provider = 'discord'
+         LIMIT 1`
+      )
+      .bind(params.accountId)
+      .first<{ pref_discord_dm: number | null; provider_subject: string }>();
+    if (!prefRow?.provider_subject || prefRow.pref_discord_dm === 0) return false;
+
+    const isEn = params.lang === 'en';
+    const ticketsUrl = isEn
+      ? 'https://mouse-deck.dr3ko.workers.dev/en/tickets'
+      : 'https://mouse-deck.dr3ko.workers.dev/jp/tickets';
+    const headingMap: Record<typeof params.eventType, { ja: string; en: string; color: number }> = {
+      reply: { ja: 'サポートから返信がありました', en: 'Support replied to your ticket', color: 0xff5500 },
+      admin_ticket: { ja: '運営から新しいチケットが届きました', en: 'Support opened a ticket for you', color: 0x3b82f6 },
+      resolved: { ja: 'チケットが解決済みになりました', en: 'Your ticket was marked resolved', color: 0x22c55e },
+      auto_resolved: { ja: 'チケットが自動で解決済みになりました', en: 'Your ticket was auto-resolved', color: 0x22c55e },
+      locked: { ja: 'チケットが完了しました', en: 'Your ticket has been finalized', color: 0x71717a },
+    };
+    const meta = headingMap[params.eventType];
+    const cleanExcerpt = (params.excerpt ?? '').trim().slice(0, 300);
+    const descriptionLines = [
+      `**${params.subject.slice(0, 120)}**`,
+      ...(cleanExcerpt ? ['', cleanExcerpt] : []),
+    ];
+
+    return await sendDiscordDmPayload(token, prefRow.provider_subject, {
+      embeds: [
+        {
+          title: meta[isEn ? 'en' : 'ja'],
+          description: descriptionLines.join('\n'),
+          color: meta.color,
+          fields: [
+            { name: isEn ? 'Ticket ID' : 'チケットID', value: `\`${params.ticketId}\``, inline: true },
+          ],
+          timestamp: new Date().toISOString(),
+        },
+      ],
+      components: [
+        {
+          type: 1,
+          components: [
+            {
+              type: 2,
+              style: 5,
+              label: isEn ? 'Open Ticket ↗' : 'チケットを開く ↗',
+              url: ticketsUrl,
+            },
+          ],
+        },
+      ],
+    });
+  } catch {
+    return false;
   }
 }
 
@@ -516,9 +747,41 @@ function ephemeralReply(content: string, components?: unknown[]): Response {
   );
 }
 
+function detectInteractionLang(body: Record<string, any>, panelsCfg?: DiscordCommunityPanelsConfig): 'ja' | 'en' {
+  const memberRoles = Array.isArray(body.member?.roles)
+    ? body.member.roles.map((r: unknown) => String(r))
+    : [];
+  if (panelsCfg?.language?.enRoleId && memberRoles.includes(panelsCfg.language.enRoleId)) return 'en';
+  if (panelsCfg?.language?.jpRoleId && memberRoles.includes(panelsCfg.language.jpRoleId)) return 'ja';
+  const locale = String(body.locale ?? body.guild_locale ?? '').toLowerCase();
+  if (locale.startsWith('ja')) return 'ja';
+  if (locale) return 'en';
+  return 'ja';
+}
+
+function generateDiscordTicketId(category: string): string {
+  const prefixMap: Record<string, string> = {
+    bug: 'BUG',
+    device: 'DEV',
+    feature: 'FEA',
+    account: 'ACC',
+    legal: 'LEG',
+    other: 'OTH',
+  };
+  const now = new Date();
+  const ym = `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const buf = new Uint8Array(6);
+  crypto.getRandomValues(buf);
+  let code = '';
+  for (let i = 0; i < 6; i++) code += chars[buf[i] % chars.length];
+  return `MD-${prefixMap[category] ?? 'OTH'}-${ym}-${code}`;
+}
+
 export async function handleDiscordInteraction(
   env: DiscordVerifyEnv,
-  request: Request
+  request: Request,
+  ctx?: { waitUntil(promise: Promise<unknown>): void }
 ): Promise<Response> {
   if (request.method !== 'POST') {
     return new Response('Method Not Allowed', { status: 405 });
@@ -551,19 +814,325 @@ export async function handleDiscordInteraction(
     });
   }
 
-  // Component button click
-  if (body.type === 3 && body.data?.custom_id === 'md_verify_account') {
-    if (!env.DB) {
-      return ephemeralReply('現在認証サーバーに接続できません。少し時間をおいてお試しください。');
+  const customId = String(body.data?.custom_id ?? '');
+  const panelsCfg = env.DB ? await loadDiscordCommunityPanelsConfig(env.DB) : undefined;
+  const lang = detectInteractionLang(body, panelsCfg);
+  const isEn = lang === 'en';
+  const discordUserId = String(body.member?.user?.id ?? body.user?.id ?? '').trim();
+  const guildIdFromBody = String(body.guild_id ?? env.DISCORD_GUILD_ID ?? '').trim();
+
+  // --- Language selector buttons (JP / EN) ---
+  if (body.type === 3 && (customId === 'md_lang_jp' || customId === 'md_lang_en')) {
+    if (!env.DB || !env.DISCORD_BOT_TOKEN || !discordUserId) {
+      return ephemeralReply(
+        customId === 'md_lang_en'
+          ? 'Could not update language role right now.'
+          : '現在言語ロールを更新できません。少し時間をおいてお試しください。'
+      );
     }
-    const discordUserId = String(body.member?.user?.id ?? body.user?.id ?? '').trim();
+    const targetRoleId = customId === 'md_lang_en' ? panelsCfg?.language.enRoleId : panelsCfg?.language.jpRoleId;
+    const otherRoleId = customId === 'md_lang_en' ? panelsCfg?.language.jpRoleId : panelsCfg?.language.enRoleId;
+    if (!targetRoleId) {
+      return ephemeralReply(
+        customId === 'md_lang_en'
+          ? 'The English role is not configured yet.'
+          : '日本語ロールがまだ設定されていません。'
+      );
+    }
+    const verifyCfg = await loadDiscordVerifyConfig(env.DB);
+    const guildId = guildIdFromBody || (await resolveGuildId(env, verifyCfg));
+    if (!guildId) {
+      return ephemeralReply('Server ID not configured.');
+    }
+    await putDiscordMemberRole(env.DISCORD_BOT_TOKEN.trim(), guildId, discordUserId, targetRoleId);
+    if (otherRoleId && otherRoleId !== targetRoleId) {
+      await removeDiscordRole(env.DISCORD_BOT_TOKEN.trim(), guildId, discordUserId, otherRoleId);
+    }
+    return ephemeralReply(
+      customId === 'md_lang_en'
+        ? 'Language set to **English**. Announcements and support replies will be shown in English.'
+        : '言語を **日本語** に設定しました。今後の案内は日本語で表示されます。'
+    );
+  }
+
+  // --- Self-help quick answer buttons ---
+  if (
+    body.type === 3 &&
+    (customId === 'md_help_connection' ||
+      customId === 'md_help_battery' ||
+      customId === 'md_help_account')
+  ) {
+    const guideUrl = `https://mouse-deck.dr3ko.workers.dev/${isEn ? 'en' : 'jp'}/guide`;
+    const accountUrl = `https://mouse-deck.dr3ko.workers.dev/${isEn ? 'en' : 'jp'}/account`;
+    if (customId === 'md_help_connection') {
+      return ephemeralReply(
+        isEn
+          ? '**Mouse not detected?**\n1. Reconnect your USB receiver or cable directly to a motherboard port.\n2. Close other mouse driver apps that may lock HID access.\n3. Open Collection → Menu → Rescan devices.'
+          : '**マウスが認識されない場合**\n1. レシーバー／ケーブルを PC 背面の USB ポートへ直接挿し直してください。\n2. 他のマウス専用ソフトが起動していれば終了してください。\n3. コレクション画面の「メニュー」から再スキャンを実行してください。',
+        [{ type: 1, components: [{ type: 2, style: 5, label: isEn ? 'App Guide ↗' : 'アプリガイド ↗', url: guideUrl }] }]
+      );
+    }
+    if (customId === 'md_help_battery') {
+      return ephemeralReply(
+        isEn
+          ? '**Battery % & Runtime Estimates**\n• MOUSE DECK learns your real usage pace over time.\n• Keep the app in the system tray to maintain accurate learning.\n• Charge-target alerts (default 80%) can be adjusted in Settings.'
+          : '**バッテリー残量・予測について**\n• MOUSE DECK は普段の使用ペースを学習して残り時間を予測します。\n• トレイ常駐をオンにすると学習が途切れにくくなります。\n• 低残量通知・80% 充電目標通知は「設定」から調整できます。',
+        [{ type: 1, components: [{ type: 2, style: 5, label: isEn ? 'App Guide ↗' : 'アプリガイド ↗', url: guideUrl }] }]
+      );
+    }
+    return ephemeralReply(
+      isEn
+        ? '**Account & Discord Verification**\n• Sign in with Email, Google, or Discord across Web and App.\n• Unlinking Discord automatically removes server verification roles.\n• App Settings auto-save is opt-in (DPI/buttons/macros stay on mouse memory).'
+        : '**アカウント・Discord 連携について**\n• メール・Google・Discord で Web とアプリを共通利用できます。\n• Discord 連携を解除するとサーバーロール（DECK MEMBER / DECK USER）も自動で解除されます。\n• アプリ設定の自動保存は初期オフです（DPI・ボタン・マクロは本体メモリ保存）。',
+      [{ type: 1, components: [{ type: 2, style: 5, label: isEn ? 'Account Settings ↗' : 'アカウント設定 ↗', url: accountUrl }] }]
+    );
+  }
+
+  // --- Support ticket creation button -> open Modal (or verify link if unlinked) ---
+  if (body.type === 3 && customId === 'md_support_create_ticket') {
+    if (!env.DB || !discordUserId) {
+      return ephemeralReply(
+        isEn ? 'Support server is temporarily unavailable.' : '現在サポートサーバーに接続できません。'
+      );
+    }
+    const account = await env.DB
+      .prepare(
+        `SELECT a.id, a.user_id, a.banned_at, a.ticket_blocked
+         FROM account_providers ap
+         JOIN accounts a ON a.id = ap.account_id
+         WHERE ap.provider = 'discord' AND ap.provider_subject = ? AND a.deleted_at IS NULL
+         LIMIT 1`
+      )
+      .bind(discordUserId)
+      .first<{ id: string; user_id: string; banned_at: string | null; ticket_blocked: number | null }>();
+
+    if (!account) {
+      const cfg = await loadDiscordVerifyConfig(env.DB);
+      const signingSecret = (env.DISCORD_PUBLIC_KEY || env.DISCORD_BOT_TOKEN || '').trim();
+      const guildId = guildIdFromBody || cfg.guildId || '';
+      const verifyToken = signingSecret
+        ? await createDiscordVerifyToken(signingSecret, { discordUserId, guildId })
+        : '';
+      const verifyUrl = verifyToken
+        ? `https://mouse-deck.dr3ko.workers.dev/${isEn ? 'en' : 'jp'}/discord-verify?verify_token=${encodeURIComponent(verifyToken)}`
+        : `https://mouse-deck.dr3ko.workers.dev/${isEn ? 'en' : 'jp'}/discord-verify`;
+      return ephemeralReply(
+        isEn
+          ? 'Link your MOUSE DECK account first to create a support ticket from Discord.'
+          : 'Discord からチケットを作成するには、先に MOUSE DECK アカウントとの連携が必要です。',
+        [{ type: 1, components: [{ type: 2, style: 5, label: isEn ? 'Link Discord Account' : 'Discord 連携ページへ進む', url: verifyUrl }] }]
+      );
+    }
+    if (account.banned_at || account.ticket_blocked) {
+      return ephemeralReply(
+        isEn
+          ? 'Creating new support tickets is currently restricted for this account.'
+          : '現在このアカウントからの新規チケット作成は制限されています。'
+      );
+    }
+    const startOfDayIso = new Date(new Date().setUTCHours(0, 0, 0, 0)).toISOString();
+    const usedRow = await env.DB
+      .prepare(`SELECT COUNT(*) AS cnt FROM support_tickets WHERE account_id = ? AND initiated_by_admin = 0 AND created_at >= ?`)
+      .bind(account.id, startOfDayIso)
+      .first<{ cnt: number }>();
+    if (Number(usedRow?.cnt ?? 0) >= 5) {
+      return ephemeralReply(
+        isEn
+          ? 'You have reached today\'s ticket limit (5 per day). Please try again later.'
+          : '本日のチケット作成上限（1日5件）に達しました。時間をおいて再度お試しください。'
+      );
+    }
+
+    return new Response(
+      JSON.stringify({
+        type: 9, // MODAL
+        data: {
+          custom_id: 'md_modal_create_ticket',
+          title: isEn ? 'Create Support Ticket' : 'サポートチケットを作成',
+          components: [
+            {
+              type: 1,
+              components: [
+                {
+                  type: 4,
+                  custom_id: 'category',
+                  style: 1,
+                  label: isEn ? 'Category (bug / device / feature / account / other)' : 'カテゴリ（bug / device / feature / account / other）',
+                  placeholder: 'bug',
+                  required: false,
+                  max_length: 20,
+                },
+              ],
+            },
+            {
+              type: 1,
+              components: [
+                {
+                  type: 4,
+                  custom_id: 'subject',
+                  style: 1,
+                  label: isEn ? 'Subject' : '件名',
+                  required: true,
+                  min_length: 2,
+                  max_length: 100,
+                },
+              ],
+            },
+            {
+              type: 1,
+              components: [
+                {
+                  type: 4,
+                  custom_id: 'body',
+                  style: 2,
+                  label: isEn ? 'Details' : 'お問い合わせ内容',
+                  required: true,
+                  min_length: 5,
+                  max_length: 2000,
+                },
+              ],
+            },
+          ],
+        },
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  }
+
+  // --- Modal submit: create support ticket ---
+  if (body.type === 5 && customId === 'md_modal_create_ticket') {
+    if (!env.DB || !discordUserId) {
+      return ephemeralReply(
+        isEn ? 'Failed to create ticket.' : 'チケットの作成に失敗しました。'
+      );
+    }
+    const account = await env.DB
+      .prepare(
+        `SELECT a.id, a.user_id, a.display_name, a.email, a.banned_at, a.ticket_blocked
+         FROM account_providers ap
+         JOIN accounts a ON a.id = ap.account_id
+         WHERE ap.provider = 'discord' AND ap.provider_subject = ? AND a.deleted_at IS NULL
+         LIMIT 1`
+      )
+      .bind(discordUserId)
+      .first<{ id: string; user_id: string; display_name: string; email: string | null; banned_at: string | null; ticket_blocked: number | null }>();
+    if (!account) {
+      return ephemeralReply(
+        isEn ? 'Linked account not found.' : '連携済みアカウントが見つかりませんでした。'
+      );
+    }
+    if (account.banned_at || account.ticket_blocked) {
+      return ephemeralReply(
+        isEn
+          ? 'Creating new support tickets is currently restricted for this account.'
+          : '現在このアカウントからの新規チケット作成は制限されています。'
+      );
+    }
+    const startOfDayIso = new Date(new Date().setUTCHours(0, 0, 0, 0)).toISOString();
+    const usedRow = await env.DB
+      .prepare(`SELECT COUNT(*) AS cnt FROM support_tickets WHERE account_id = ? AND initiated_by_admin = 0 AND created_at >= ?`)
+      .bind(account.id, startOfDayIso)
+      .first<{ cnt: number }>();
+    if (Number(usedRow?.cnt ?? 0) >= 5) {
+      return ephemeralReply(
+        isEn
+          ? 'You have reached today\'s ticket limit (5 per day).'
+          : '本日のチケット作成上限（1日5件）に達しました。'
+      );
+    }
+
+    const values: Record<string, string> = {};
+    for (const row of Array.isArray(body.data?.components) ? body.data.components : []) {
+      for (const comp of Array.isArray(row?.components) ? row.components : []) {
+        if (comp?.custom_id && typeof comp?.value === 'string') {
+          values[String(comp.custom_id)] = comp.value.trim();
+        }
+      }
+    }
+    const allowedCats = new Set(['bug', 'device', 'feature', 'account', 'legal', 'other']);
+    const catRaw = (values.category ?? 'other').toLowerCase();
+    const category = allowedCats.has(catRaw) ? catRaw : 'other';
+    const subject = (values.subject ?? '').slice(0, 120);
+    const msgBody = (values.body ?? '').slice(0, 4000);
+    if (!subject || !msgBody) {
+      return ephemeralReply(
+        isEn ? 'Subject and details are required.' : '件名とお問い合わせ内容は必須です。'
+      );
+    }
+
+    const nowIso = new Date().toISOString();
+    const ticketId = generateDiscordTicketId(category);
+    const seqRow = await env.DB
+      .prepare(`SELECT COALESCE(MAX(seq_no), 0) + 1 AS next_seq FROM support_tickets`)
+      .first<{ next_seq: number }>();
+    const senderLabel = String(account.display_name || account.user_id);
+    const randSuffix = () => crypto.randomUUID().replace(/-/g, '').slice(0, 10);
+
+    await env.DB
+      .prepare(
+        `INSERT INTO support_tickets (id, seq_no, account_id, category, subject, language, status, unread_by_user, unread_by_admin, diagnostics_text, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'open', 0, 1, NULL, ?, ?)`
+      )
+      .bind(ticketId, Number(seqRow?.next_seq ?? 1), account.id, category, subject, lang, nowIso, nowIso)
+      .run();
+    await env.DB
+      .prepare(`INSERT INTO support_ticket_messages (id, ticket_id, sender, sender_label, body, attachments_json, created_at) VALUES (?, ?, 'user', ?, ?, '[]', ?)`)
+      .bind(`msg_${randSuffix()}`, ticketId, senderLabel, msgBody, nowIso)
+      .run();
+    await env.DB
+      .prepare(`INSERT INTO support_ticket_events (id, ticket_id, kind, label_ja, label_en, created_at) VALUES (?, ?, 'created', 'Discord からチケットを作成しました', 'Ticket created from Discord', ?)`)
+      .bind(`ev_${randSuffix()}`, ticketId, nowIso)
+      .run();
+
+    const sideTasks: Promise<unknown>[] = [
+      forwardTicketToDiscordContactChannel(env.DB, env, {
+        ticketId,
+        category,
+        subject,
+        body: msgBody,
+        userLabel: senderLabel,
+        source: 'discord',
+        lang,
+      }),
+    ];
+    if (account.email) {
+      sideTasks.push(
+        sendTemplatedEmail(env, account.email, buildTicketCreatedEmail(ticketId, subject, lang), lang)
+      );
+    }
+    const bgPromise = Promise.allSettled(sideTasks);
+    if (ctx) ctx.waitUntil(bgPromise);
+    else void bgPromise;
+
+    const ticketsUrl = `https://mouse-deck.dr3ko.workers.dev/${isEn ? 'en' : 'jp'}/tickets`;
+    return ephemeralReply(
+      isEn
+        ? `Ticket **\`${ticketId}\`** created.\nSubject: **${subject}**\nYou can view and continue the conversation on My Tickets.`
+        : `チケット **\`${ticketId}\`** を作成しました。\n件名：**${subject}**\nマイチケットページまたはアプリでやり取りを確認できます。`,
+      [{ type: 1, components: [{ type: 2, style: 5, label: isEn ? 'Open My Tickets ↗' : 'マイチケットを開く ↗', url: ticketsUrl }] }]
+    );
+  }
+
+  // Component button click: role verification
+  if (body.type === 3 && customId === 'md_verify_account') {
+    if (!env.DB) {
+      return ephemeralReply(
+        isEn
+          ? 'Verification server is temporarily unavailable.'
+          : '現在認証サーバーに接続できません。少し時間をおいてお試しください。'
+      );
+    }
     if (!discordUserId) {
-      return ephemeralReply('Discord ユーザー情報を取得できませんでした。');
+      return ephemeralReply(
+        isEn ? 'Could not retrieve Discord user info.' : 'Discord ユーザー情報を取得できませんでした。'
+      );
     }
 
     const cfg = await loadDiscordVerifyConfig(env.DB);
     if (!cfg.enabled) {
-      return ephemeralReply('現在アカウント認証機能は一時停止中です。');
+      return ephemeralReply(
+        isEn ? 'Account verification is temporarily paused.' : '現在アカウント認証機能は一時停止中です。'
+      );
     }
 
     const account = await env.DB
@@ -579,33 +1148,42 @@ export async function handleDiscordInteraction(
 
     if (!account) {
       const signingSecret = (env.DISCORD_PUBLIC_KEY || env.DISCORD_BOT_TOKEN || '').trim();
-      const guildId = String(body.guild_id ?? env.DISCORD_GUILD_ID ?? cfg.guildId ?? '');
+      const guildId = guildIdFromBody || cfg.guildId || '';
       const verifyToken = signingSecret
         ? await createDiscordVerifyToken(signingSecret, { discordUserId, guildId })
         : '';
       const verifyUrl = verifyToken
-        ? `https://mouse-deck.dr3ko.workers.dev/jp/discord-verify?verify_token=${encodeURIComponent(verifyToken)}`
-        : 'https://mouse-deck.dr3ko.workers.dev/jp/discord-verify';
-      return ephemeralReply('下のボタンから Discord 連携ページへ進んで認証を完了してください。', [
-        {
-          type: 1,
-          components: [
-            {
-              type: 2,
-              style: 5,
-              label: 'Discord 連携ページへ進む',
-              url: verifyUrl,
-            },
-          ],
-        },
-      ]);
+        ? `https://mouse-deck.dr3ko.workers.dev/${isEn ? 'en' : 'jp'}/discord-verify?verify_token=${encodeURIComponent(verifyToken)}`
+        : `https://mouse-deck.dr3ko.workers.dev/${isEn ? 'en' : 'jp'}/discord-verify`;
+      return ephemeralReply(
+        isEn
+          ? 'Click below to link your Discord account and complete role verification.'
+          : '下のボタンから Discord 連携ページへ進んで認証を完了してください。',
+        [
+          {
+            type: 1,
+            components: [
+              {
+                type: 2,
+                style: 5,
+                label: isEn ? 'Link Discord Account' : 'Discord 連携ページへ進む',
+                url: verifyUrl,
+              },
+            ],
+          },
+        ]
+      );
     }
 
     if (account.banned_at) {
-      return ephemeralReply('このアカウントは現在利用制限中のため認証できません。');
+      return ephemeralReply(
+        isEn
+          ? 'This account is currently suspended and cannot be verified.'
+          : 'このアカウントは現在利用制限中のため認証できません。'
+      );
     }
 
-    const guildId = String(body.guild_id ?? env.DISCORD_GUILD_ID ?? cfg.guildId ?? '');
+    const guildId = guildIdFromBody || cfg.guildId || '';
     const interactionChannelId = String(body.channel_id ?? cfg.channelId ?? '').trim();
     const knownExistingRoleIds = Array.isArray(body.member?.roles)
       ? body.member.roles.map((r: unknown) => String(r))
@@ -620,7 +1198,9 @@ export async function handleDiscordInteraction(
     );
     if (!res.ok) {
       return ephemeralReply(
-        `アカウント（\`${account.user_id}\`）の確認はできましたが、ロール付与に失敗しました。時間をおいてお試しください。`
+        isEn
+          ? `Verified account (\`${account.user_id}\`), but failed to assign roles. Please try again later.`
+          : `アカウント（\`${account.user_id}\`）の確認はできましたが、ロール付与に失敗しました。時間をおいてお試しください。`
       );
     }
 
@@ -639,5 +1219,5 @@ export async function handleDiscordInteraction(
     );
   }
 
-  return ephemeralReply('未対応の操作です。');
+  return ephemeralReply(isEn ? 'Unsupported action.' : '未対応の操作です。');
 }

@@ -117,30 +117,30 @@ export const WebCommunityPage: React.FC<WebCommunityPageProps> = ({
       ? [
           {
             num: '01',
-            title: '質問・相談・チケット',
-            body: '設定やマウス選びの相談ができるほか、サーバー内チケットやアカウント連携によるサポート返信の Discord DM 通知にも対応しています。',
+            title: '言語選択・サポートパネル',
+            body: '参加時に日本語 / English を選べるほか、サーバー内サポートパネルからセルフヘルプの確認やチケット作成、Discord DM での返信通知を利用できます。',
           },
           {
             num: '02',
             title: 'アカウント連携ロール',
-            body: 'MOUSE DECK アカウントを Discord と連携すると、実機利用・登録状況に応じて DECK MEMBER / DECK USER などの専用ロールが付与されます。',
+            body: 'MOUSE DECK アカウントを Discord と連携すると、登録・実機接続状況に応じて DECK MEMBER / DECK USER ロールが付与されます。連携解除時はロールも自動で解除されます。',
           },
           {
             num: '03',
             title: '不具合報告・コレクション共有',
-            body: '対応マウスの追加要望や不具合報告のほか、書き出したマイマウスコレクション画像や DPI・バッテリー運用を気軽に共有できます。',
+            body: '対応マウスの追加要望や不具合報告のほか、書き出したマイコレクション画像や DPI・バッテリー運用を気軽に共有できます。',
           },
         ]
       : [
           {
             num: '01',
-            title: 'Questions & Tickets',
-            body: 'Ask about settings or mouse picks, use server tickets, or link Discord in Account Settings to receive support ticket replies via Discord DM.',
+            title: 'Language & Support Panel',
+            body: 'Pick JP or EN when you join, check self-help guides or open tickets directly from the in-server support panel, and receive ticket replies via Discord DM.',
           },
           {
             num: '02',
             title: 'Account Verification Roles',
-            body: 'Link your MOUSE DECK Account with Discord to unlock server roles such as DECK MEMBER and DECK USER based on your account and verified mice.',
+            body: 'Link your MOUSE DECK Account with Discord to receive DECK MEMBER or DECK USER roles. Unlinking Discord in Account Settings automatically removes these roles.',
           },
           {
             num: '03',
@@ -193,12 +193,12 @@ export const WebCommunityPage: React.FC<WebCommunityPageProps> = ({
               <p className="mt-6 text-sm sm:text-base text-[#A1A1AA] leading-[1.9] max-w-2xl [word-break:auto-phrase]">
                 {lang === 'ja' ? (
                   <>
-                    質問・チケットサポート・対応マウスのリクエスト・コレクション共有に加え、アカウント連携によるロール認証（DECK MEMBER / DECK USER）も利用できる公式 Discord サーバーです。
+                    参加時の言語選択（JP / EN）やサーバー内サポートパネルでのチケット作成・セルフヘルプ確認、アカウント連携ロール（DECK MEMBER / DECK USER）に対応した公式 Discord サーバーです。
                     <br className="hidden sm:inline" />
                     どなたでも気軽にご参加いただけます。
                   </>
                 ) : (
-                  'Our official Discord server for questions, ticket support, mouse requests, collection sharing, and MOUSE DECK Account role verification (DECK MEMBER / DECK USER). Everyone is welcome to join.'
+                  'Our official Discord server with join-time language selection (JP / EN), an in-server support panel for tickets and self-help, collection sharing, and account verification roles (DECK MEMBER / DECK USER). Everyone is welcome to join.'
                 )}
               </p>
 

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown } from 'lucide-react';
+import { Bell, ChevronDown } from 'lucide-react';
 import { Language, useI18n } from '../i18n';
 import { BrandLockup } from './BrandLockup';
 import { AccountMenuButton } from './AccountMenuButton';
@@ -19,6 +19,7 @@ export type WebHeaderActivePage =
   | 'discord-verify'
   | 'collection'
   | 'account'
+  | 'login'
   | 'terms'
   | 'privacy';
 
@@ -54,10 +55,13 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
   onOpenFinder,
   onOpenCompare,
   onOpenGuide,
+  onOpenNews,
   onSelectLang,
 }) => {
   const { lang, setLang, t } = useI18n();
-  const { user } = useAccount();
+  const { user, unreadPersonalCount, unreadTicketCount } = useAccount();
+  const webUnreadBellCount = user ? unreadPersonalCount + unreadTicketCount : 0;
+  const webUnreadBellLabel = webUnreadBellCount > 99 ? '99+' : String(webUnreadBellCount);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuWrapperRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -187,8 +191,8 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-30 w-full border-b border-white/[0.08] bg-[#111113]/95 backdrop-blur-sm">
-      <div className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 py-3">
-        <div className="flex items-center justify-between gap-4 min-h-[36px]">
+      <div className="w-full px-3.5 sm:px-8 lg:px-10 xl:px-12 py-2.5 sm:py-3">
+        <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-[36px]">
           {/* Left: Brand Lockup */}
           {showBrand ? (
             <a
@@ -204,7 +208,7 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
           )}
 
           {/* Right: Single Hover Menu Button + Language Switch */}
-          <div className="flex items-center justify-end gap-4 sm:gap-5 shrink-0">
+          <div className="flex items-center justify-end gap-2 sm:gap-5 min-w-0 shrink-0">
               {/* Hover + Click Feature Dropdown Menu */}
               <div
                 ref={menuWrapperRef}
@@ -221,7 +225,7 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
                     clearCloseTimer();
                     setMenuOpen((prev) => !prev);
                   }}
-                  className={`inline-flex items-center gap-1 py-1 text-xs sm:text-[13px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
+                  className={`inline-flex items-center gap-0.5 sm:gap-1 py-1 text-[11px] sm:text-[13px] font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:text-[#FF5500] ${
                     menuOpen || isMenuPageActive
                       ? 'text-[#F4F4F6]'
                       : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
@@ -229,7 +233,7 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
                 >
                   <span>{lang === 'ja' ? 'メニュー' : 'Menu'}</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                    className={`w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-150 ${
                       menuOpen ? 'rotate-180 text-[#FF5500]' : 'text-[#71717A]'
                     }`}
                     strokeWidth={1.75}
@@ -291,18 +295,44 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
                 </AnimatePresence>
               </div>
 
-              <span className="h-3.5 w-px bg-white/[0.12] shrink-0" aria-hidden="true" />
+              <span className="h-3 sm:h-3.5 w-px bg-white/[0.12] shrink-0" aria-hidden="true" />
+
+              {user && (
+                <button
+                  type="button"
+                  data-testid="web-header-notifications-btn"
+                  aria-label={lang === 'ja' ? '通知' : 'Notifications'}
+                  onClick={() => {
+                    if (onOpenNews) {
+                      onOpenNews();
+                    } else {
+                      window.dispatchEvent(new CustomEvent('md-open-announcements'));
+                    }
+                  }}
+                  className="relative p-1 text-[#A1A1AA] hover:text-[#F4F4F6] active:scale-[0.97] transition-[color,transform] duration-150 cursor-pointer shrink-0 focus:outline-none focus-visible:outline-none"
+                >
+                  <Bell className="w-4 h-4" strokeWidth={1.75} />
+                  {webUnreadBellCount > 0 && (
+                    <span
+                      data-testid="web-header-notifications-badge"
+                      className="pointer-events-none absolute -top-1 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#EF4444] text-white text-[9px] font-bold leading-none tabular-nums inline-flex items-center justify-center ring-2 ring-[#111113]"
+                    >
+                      {webUnreadBellLabel}
+                    </span>
+                  )}
+                </button>
+              )}
 
               <AccountMenuButton testIdPrefix="web-header-account" />
 
               {!user && (
                 <>
-                  <span className="h-3.5 w-px bg-white/[0.12] shrink-0" aria-hidden="true" />
+                  <span className="h-3 sm:h-3.5 w-px bg-white/[0.12] shrink-0" aria-hidden="true" />
 
                   <div
                     role="group"
                     aria-label={t.webLanding.langSwitchAria}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide shrink-0"
+                    className="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-medium tracking-wide shrink-0"
                   >
                     {LANG_OPTIONS.map((opt, idx) => {
                       const active = lang === opt.value;
@@ -323,7 +353,14 @@ export const WebSiteHeader: React.FC<WebSiteHeaderProps> = ({
                                 : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
                             }`}
                           >
-                            {opt.label}
+                            {opt.value === 'ja' ? (
+                              <>
+                                <span className="sm:hidden">JP</span>
+                                <span className="hidden sm:inline">{opt.label}</span>
+                              </>
+                            ) : (
+                              opt.label
+                            )}
                           </button>
                         </React.Fragment>
                       );

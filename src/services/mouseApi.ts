@@ -1692,7 +1692,11 @@ export const mouseApi = {
           typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
             ? AbortSignal.timeout(5000)
             : undefined;
-        const res = await fetch(url, { cache: 'no-cache', signal });
+        const res = await fetch(url, {
+          cache: 'no-cache',
+          signal,
+          ...(isTauriRuntime() ? { headers: { 'X-MD-Client': 'app' } } : {}),
+        });
         if (!res.ok) continue;
         const data = (await res.json()) as { announcements?: AnnouncementItem[] };
         if (Array.isArray(data?.announcements)) {
@@ -1861,6 +1865,26 @@ export const mouseApi = {
       return next ?? null;
     } catch {
       return null;
+    }
+  },
+
+  async getAnonId(): Promise<string | null> {
+    if (!isTauriRuntime()) return null;
+    try {
+      const id = await invoke<string>('get_anon_id');
+      return id?.trim() || null;
+    } catch {
+      return null;
+    }
+  },
+
+  async setTaskbarUnreadBadge(count: number): Promise<void> {
+    if (!isTauriRuntime()) return;
+    try {
+      const safeCount = Number.isFinite(count) ? Math.max(0, Math.min(999, Math.trunc(count))) : 0;
+      await invoke<void>('set_taskbar_unread_badge', { count: safeCount });
+    } catch {
+      // Ignore if backend command is unavailable
     }
   },
 

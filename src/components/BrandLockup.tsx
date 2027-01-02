@@ -33,10 +33,10 @@ export const BrandLockup: React.FC<BrandLockupProps> = ({ size = 'md', className
             textClass: 'text-[13px] tracking-[0.04em]',
           }
         : {
-            gap: 'gap-2.5',
-            wordmarkHeight: 'h-[15px] sm:h-[17px]',
-            symbolHeight: 'h-[21px] sm:h-[24px]',
-            textClass: 'text-[16px] sm:text-[18px] tracking-[0.035em]',
+            gap: 'gap-1.5 sm:gap-2.5',
+            wordmarkHeight: 'h-[12px] sm:h-[17px]',
+            symbolHeight: 'h-[17px] sm:h-[24px]',
+            textClass: 'text-[13px] sm:text-[18px] tracking-[0.035em]',
           };
 
   return (

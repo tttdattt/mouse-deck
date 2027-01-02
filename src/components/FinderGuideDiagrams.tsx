@@ -30,7 +30,7 @@ export const GripGuideDiagram: React.FC<GripGuideDiagramProps> = ({
   return (
     <div
       data-testid="finder-grip-guide-diagram"
-      className="grid grid-cols-3 gap-2.5 sm:gap-3"
+      className="grid grid-cols-3 gap-2 sm:gap-3 w-full"
     >
       {items.map((item) => {
         const active = selectedGrip === item.id;
@@ -44,7 +44,7 @@ export const GripGuideDiagram: React.FC<GripGuideDiagramProps> = ({
             data-testid={`finder-opt-grip-${item.id}`}
             aria-pressed={active}
             onClick={() => onSelect?.(item.id)}
-            className={`group relative flex flex-col items-center justify-between gap-3 px-3 sm:px-4 py-4 sm:py-5 transition-[background-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
+            className={`group relative min-w-0 flex flex-col items-center justify-between gap-2.5 sm:gap-3 px-2 sm:px-4 py-3.5 sm:py-5 transition-[background-color,transform] duration-150 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500] ${
               active
                 ? 'bg-[#FF5500]/[0.14]'
                 : 'bg-[#0E0E11] hover:bg-[#1A1A1F]'

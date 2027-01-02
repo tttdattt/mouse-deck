@@ -125,6 +125,9 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
     email: string;
   } | null>(null);
 
+  // Unlink provider confirmation
+  const [pendingUnlinkProvider, setPendingUnlinkProvider] = useState<AuthProviderId | null>(null);
+
   // Password setup / change
   const [passwordEditOpen, setPasswordEditOpen] = useState(false);
   const [pwCodeSent, setPwCodeSent] = useState(false);
@@ -432,19 +435,7 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
         );
         return;
       }
-      requireReauth(async () => {
-        const res = await accountTicketApi.unlinkProvider(provider);
-        if (res.error === 'min_one_provider') {
-          setProviderError(
-            isJa ? 'ログイン手段は最低1つ必要です。' : 'Keep at least one linked sign-in method.'
-          );
-          return;
-        }
-        if (res.user) {
-          await setAuthenticatedUser(res.user);
-          void refreshSessionsAndHistory();
-        }
-      });
+      setPendingUnlinkProvider(provider);
       return;
     }
 
@@ -466,6 +457,25 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
       await setAuthenticatedUser(res.user);
       void refreshSessionsAndHistory();
     }
+  };
+
+  const handleConfirmUnlinkProvider = () => {
+    const provider = pendingUnlinkProvider;
+    if (!provider) return;
+    setPendingUnlinkProvider(null);
+    requireReauth(async () => {
+      const res = await accountTicketApi.unlinkProvider(provider);
+      if (res.error === 'min_one_provider') {
+        setProviderError(
+          isJa ? 'ログイン手段は最低1つ必要です。' : 'Keep at least one linked sign-in method.'
+        );
+        return;
+      }
+      if (res.user) {
+        await setAuthenticatedUser(res.user);
+        void refreshSessionsAndHistory();
+      }
+    });
   };
 
   const handleConfirmOAuthMerge = async () => {
@@ -703,7 +713,10 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
   );
 
   return (
-    <div data-testid="account-settings-panel" className="w-full">
+    <div
+      data-testid="account-settings-panel"
+      className="w-full [&_button]:focus:outline-none [&_button]:focus-visible:outline-none [&_input]:focus:outline-none [&_input]:focus-visible:outline-none"
+    >
       <AnimatePresence mode="wait" initial={false}>
         {activeTab === 'settings' ? (
           <motion.div
@@ -715,13 +728,13 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
             className="space-y-12"
           >
             {/* Display Language */}
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-14 items-start">
-              <div className="lg:col-span-4 xl:col-span-3 pt-1">
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+              <div className="lg:col-span-4 pt-1">
                 <h2 className="text-base font-medium text-[#F4F4F6]">
                   {isJa ? '表示言語' : 'Language'}
                 </h2>
               </div>
-              <div className="lg:col-span-8 xl:col-span-9">
+              <div className="lg:col-span-8">
                 <div className="pt-1 pb-5 flex items-center gap-6 text-sm font-medium">
                   {(
                     [
@@ -733,7 +746,7 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
                       key={opt.code}
                       type="button"
                       onClick={() => handleLanguageChange(opt.code)}
-                      className={`pb-1 border-b-2 transition-colors duration-150 cursor-pointer ${
+                      className={`pb-1 border-b-2 transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:outline-none ${
                         lang === opt.code
                           ? 'border-[#FF5500] text-[#F4F4F6] font-semibold'
                           : 'border-transparent text-[#8E8E96] hover:text-[#D4D4D8]'
@@ -747,13 +760,13 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
             </section>
 
             {/* Notifications */}
-            <section className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-14 items-start">
-              <div className="lg:col-span-4 xl:col-span-3 pt-1">
+            <section className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+              <div className="lg:col-span-4 pt-1">
                 <h2 className="text-base font-medium text-[#F4F4F6]">
                   {isJa ? '通知' : 'Notifications'}
                 </h2>
               </div>
-              <div className="lg:col-span-8 xl:col-span-9">{notificationToggleRows}</div>
+              <div className="lg:col-span-8">{notificationToggleRows}</div>
             </section>
           </motion.div>
         ) : (
@@ -766,14 +779,14 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
             className="space-y-12"
           >
             {/* 1. Profile: User ID & Display Name */}
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-14 items-start">
-              <div className="lg:col-span-4 xl:col-span-3 pt-1">
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+              <div className="lg:col-span-4 pt-1">
                 <h2 className="text-base font-medium text-[#F4F4F6]">
                   {isJa ? 'プロフィール' : 'Profile'}
                 </h2>
               </div>
 
-              <div className="lg:col-span-8 xl:col-span-9 max-w-xl space-y-6">
+              <div className="lg:col-span-8 space-y-6">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <label className="text-xs font-semibold text-[#D4D4D8]">
@@ -858,14 +871,14 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
             </section>
 
             {/* 2. Notification Email (Strictly 1 registered email displayed) */}
-            <section className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-14 items-start">
-              <div className="lg:col-span-4 xl:col-span-3 pt-1">
+            <section className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+              <div className="lg:col-span-4 pt-1">
                 <h2 className="text-base font-medium text-[#F4F4F6]">
                   {isJa ? '通知用メールアドレス' : 'Notification Email'}
                 </h2>
               </div>
 
-              <div className="lg:col-span-8 xl:col-span-9 max-w-xl space-y-4">
+              <div className="lg:col-span-8 space-y-4">
                 <div className="flex items-center justify-between gap-4">
                   <div
                     data-testid="account-notification-email-value"
@@ -960,27 +973,27 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
 
             {/* Optional Notification Preferences inline for App Settings' Account tab */}
             {includeNotificationsInAccountTab && (
-              <section className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-14 items-start">
-                <div className="lg:col-span-4 xl:col-span-3 pt-1">
+              <section className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+                <div className="lg:col-span-4 pt-1">
                   <h2 className="text-base font-medium text-[#F4F4F6]">
                     {isJa ? 'アカウント通知' : 'Account Notifications'}
                   </h2>
                 </div>
-                <div className="lg:col-span-8 xl:col-span-9 max-w-xl">
+                <div className="lg:col-span-8">
                   {notificationToggleRows}
                 </div>
               </section>
             )}
 
             {/* 3. Linked Accounts */}
-            <section className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-14 items-start">
-              <div className="lg:col-span-4 xl:col-span-3 pt-1">
+            <section className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+              <div className="lg:col-span-4 pt-1">
                 <h2 className="text-base font-medium text-[#F4F4F6]">
                   {isJa ? 'アカウント連携' : 'Linked Accounts'}
                 </h2>
               </div>
 
-              <div className="lg:col-span-8 xl:col-span-9 max-w-xl space-y-4">
+              <div className="lg:col-span-8 space-y-4">
                 <div className="divide-y divide-white/[0.08]">
                   {providerRows.map((row) => {
                     const isLinked = user.linkedProviders.includes(row.id);
@@ -1013,7 +1026,7 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
                           disabled={isLast}
                           data-testid={`settings-provider-toggle-${row.id}`}
                           onClick={() => void handleToggleProvider(row.id)}
-                          className={`text-xs transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${
+                          className={`text-xs transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus-visible:outline-none ${
                             isLinked
                               ? 'text-[#A1A1AA] hover:text-[#EF4444]'
                               : 'text-[#FF5500] hover:text-[#FF7733] font-medium'
@@ -1134,14 +1147,14 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
             </section>
 
             {/* 4. Security: Password, 2FA, Passwordless, Backup Codes */}
-            <section className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-14 items-start">
-              <div className="lg:col-span-4 xl:col-span-3 pt-1">
+            <section className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+              <div className="lg:col-span-4 pt-1">
                 <h2 className="text-base font-medium text-[#F4F4F6]">
                   {isJa ? 'セキュリティ' : 'Security'}
                 </h2>
               </div>
 
-              <div className="lg:col-span-8 xl:col-span-9 max-w-xl divide-y divide-white/[0.08]">
+              <div className="lg:col-span-8 divide-y divide-white/[0.08]">
                 {/* Password */}
                 <div className="pt-1 pb-5 space-y-3">
                   <div className="flex items-center justify-between gap-4">
@@ -1385,14 +1398,14 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
             </section>
 
             {/* 5. Active Devices & Recent Login History */}
-            <section className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-14 items-start">
-              <div className="lg:col-span-4 xl:col-span-3 pt-1">
+            <section className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+              <div className="lg:col-span-4 pt-1">
                 <h2 className="text-base font-medium text-[#F4F4F6]">
                   {isJa ? 'ログイン中の端末' : 'Active Devices'}
                 </h2>
               </div>
 
-              <div className="lg:col-span-8 xl:col-span-9 max-w-xl space-y-5">
+              <div className="lg:col-span-8 space-y-5">
                 {otherSessionCount > 0 && (
                   <div className="flex justify-end">
                     <button
@@ -1493,14 +1506,14 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
             </section>
 
             {/* 6. Account Deletion & Recovery */}
-            <section className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-14 items-start">
-              <div className="lg:col-span-4 xl:col-span-3 pt-1">
+            <section className="pt-12 border-t border-white/[0.08] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+              <div className="lg:col-span-4 pt-1">
                 <h2 className="text-base font-medium text-[#F4F4F6]">
                   {isJa ? 'アカウント管理' : 'Account Actions'}
                 </h2>
               </div>
 
-              <div className="lg:col-span-8 xl:col-span-9 max-w-xl flex flex-wrap items-center justify-between gap-4">
+              <div className="lg:col-span-8 flex flex-wrap items-center justify-between gap-4">
                 <button
                   type="button"
                   data-testid="settings-delete-account-btn"
@@ -1787,6 +1800,94 @@ export const AccountSettingsPanel: React.FC<AccountSettingsPanelProps> = ({
                     className="px-4 py-2 bg-[#EF4444] hover:bg-[#DC2626] active:scale-[0.97] text-white text-xs font-bold transition-[background-color,transform] duration-150 cursor-pointer"
                   >
                     {isJa ? '削除を申請する' : 'Request Deletion'}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {/* Unlink Linked Account Confirmation Dialog */}
+      <AnimatePresence>
+        {pendingUnlinkProvider && (
+          <motion.div
+            key="unlink-provider-confirm-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="unlink-provider-confirm-title"
+            data-testid="unlink-provider-confirm-modal"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+            onClick={() => setPendingUnlinkProvider(null)}
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 px-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 6 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 6 }}
+              transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[390px] bg-[#18181B] shadow-[0_24px_64px_rgba(0,0,0,0.8)] overflow-hidden"
+            >
+              <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between">
+                <h3
+                  id="unlink-provider-confirm-title"
+                  className="text-sm font-bold text-[#F4F4F6]"
+                >
+                  {isJa ? '連携解除の確認' : 'Confirm Unlink'}
+                </h3>
+                <button
+                  type="button"
+                  aria-label={isJa ? '閉じる' : 'Close'}
+                  onClick={() => setPendingUnlinkProvider(null)}
+                  className="p-1 text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer focus:outline-none focus-visible:outline-none"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.75} />
+                </button>
+              </div>
+              <div className="p-5 space-y-5">
+                <div className="space-y-2 text-xs leading-relaxed text-[#D4D4D8]">
+                  <p>
+                    {(() => {
+                      const label =
+                        pendingUnlinkProvider === 'google'
+                          ? 'Google'
+                          : pendingUnlinkProvider === 'discord'
+                            ? 'Discord'
+                            : isJa
+                              ? 'メールアドレス'
+                              : 'Email';
+                      return isJa
+                        ? `${label} との連携を解除しますか？`
+                        : `Unlink ${label} from your account?`;
+                    })()}
+                  </p>
+                  {pendingUnlinkProvider === 'discord' && (
+                    <p className="text-[#A1A1AA]">
+                      {isJa
+                        ? '公式 Discord サーバーのロール（DECK MEMBER / DECK USER）も自動で解除されます。'
+                        : 'Your official Discord server roles (DECK MEMBER / DECK USER) will also be removed automatically.'}
+                    </p>
+                  )}
+                </div>
+                <div className="flex items-center justify-end gap-4">
+                  <button
+                    type="button"
+                    data-testid="unlink-provider-cancel-btn"
+                    onClick={() => setPendingUnlinkProvider(null)}
+                    className="text-xs text-[#A1A1AA] hover:text-[#F4F4F6] transition-colors cursor-pointer focus:outline-none focus-visible:outline-none"
+                  >
+                    {isJa ? 'キャンセル' : 'Cancel'}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="unlink-provider-confirm-btn"
+                    onClick={handleConfirmUnlinkProvider}
+                    className="px-4 py-2 bg-[#EF4444] hover:bg-[#DC2626] active:scale-[0.97] text-white text-xs font-bold transition-[background-color,transform] duration-150 cursor-pointer focus:outline-none focus-visible:outline-none"
+                  >
+                    {isJa ? '解除' : 'Unlink'}
                   </button>
                 </div>
               </div>

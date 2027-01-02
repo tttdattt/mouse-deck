@@ -1219,6 +1219,7 @@ export interface Translations {
       siblingsToggleShow: (count: number) => string;
       siblingsToggleHide: string;
       pageIndicator: (current: number, total: number) => string;
+      matchingModelsCount: (count: number) => string;
       totalAnalyzed: (total: number) => string;
       viewSpecsBtn: string;
       specsShortBtn: string;
@@ -1449,6 +1450,7 @@ export interface Translations {
     encoder: string;
     weight: string;
     dimensions: string;
+    shape: string;
     shapeSize: string;
     shellMaterial: string;
     coating: string;
@@ -1467,6 +1469,7 @@ export interface Translations {
     officialHoursValue: (hours: number) => string;
     buttonCountValue: (count: number) => string;
     copyLink: string;
+    addToCompare: string;
   };
   webDemoLock: {
     badgeLabel: string;
@@ -2566,7 +2569,7 @@ export const translations: Record<Language, Translations> = {
       filterButton: '絞り込み',
       filterDrawerTitle: '絞り込み条件',
       filterDrawerCloseAria: '絞り込みパネルを閉じる',
-      filterDrawerReset: '条件をリセット',
+      filterDrawerReset: 'リセット',
       filterDrawerApply: (count) => `適用（${count}件表示）`,
       clearAllFilters: 'すべてクリア',
       removeFilterAria: (label) => `${label} を解除`,
@@ -2587,7 +2590,7 @@ export const translations: Record<Language, Translations> = {
       rangeMinAria: (label) => `${label} の最小値`,
       rangeMaxAria: (label) => `${label} の最大値`,
       showingCount: (shown) => `${shown} 機種`,
-      resetFilters: 'フィルタをリセット',
+      resetFilters: 'リセット',
       loadingText: '最新の対応デバイス一覧を読み込んでいます...',
       errorTitle: '対応デバイス一覧を取得できませんでした',
       errorDescription: '通信環境をご確認のうえ、しばらくしてから再度お試しください。',
@@ -2878,6 +2881,7 @@ export const translations: Record<Language, Translations> = {
         siblingsToggleShow: (count) => `近似モデル ${count} 台を見る`,
         siblingsToggleHide: '近似モデルを閉じる',
         pageIndicator: (current, total) => `${current} / ${total}`,
+        matchingModelsCount: (count) => `候補 ${count} 機種`,
         totalAnalyzed: (total) => `全 ${total} 機種`,
         viewSpecsBtn: '詳細スペックを見る',
         specsShortBtn: 'スペック',
@@ -2963,7 +2967,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）のご利用条件、免責事項、アカウントおよび禁止事項について定めています。',
       lastUpdatedLabel: '最終更新日',
-      lastUpdatedDate: '2026年12月30日',
+      lastUpdatedDate: '2027年1月2日',
       backToHome: 'トップへ戻る',
       navAria: 'ページ内ナビゲーション',
       section1Nav: '位置づけ・商標',
@@ -2993,8 +2997,8 @@ export const translations: Record<Language, Translations> = {
       section3AccountIntro:
         'Web とデスクトップアプリで共通利用できる MOUSE DECK アカウント（任意作成）では、以下の機能およびルールが適用されます。',
       section3AccountItems: [
-        'ログインとセキュリティ：メールアドレス（6桁認証コード、任意のパスワード・パスワードレスログイン、メール2段階認証、30日間信頼済みデバイス、バックアップコード）または Google / Discord 連携でログインできます。',
-        'マイコレクション・通知・Discord ロール：ログイン中は登録済みマウスと実機接続による認証状態（VERIFIED）を Web マイコレクション閲覧・画像書き出しに同期し、お知らせ／サポート通知設定の同期および公式 Discord サーバーのロール認証（DECK MEMBER / DECK USER）を利用できます。',
+        'ログインとセキュリティ：Web の専用ログインページ（/jp/login・/en/login）およびアプリ内の専用ログイン画面から、メールアドレス（6桁認証コード、任意のパスワード・パスワードレスログイン、メール2段階認証、30日間信頼済みデバイス、バックアップコード）または Google / Discord 連携でログインできます。',
+        'マイコレクション・通知・Discord ロール：ログイン中は登録済みマウスと実機接続による認証状態（VERIFIED）を Web マイコレクション閲覧・画像書き出しに同期し、お知らせ／サポート通知設定の同期および公式 Discord サーバーのロール認証（DECK MEMBER / DECK USER）を利用できます。アカウント設定から Discord 連携を解除すると、公式 Discord サーバーのロールも自動で解除されます。',
         'アプリ設定の自動保存（初期オフ・任意）：設定からオンにした場合のみ、トレイ・オーバーレイ・通知などのアプリ設定および画像書き出しマイプリセットをアカウントへ同期します。マウスの DPI・ボタン割り当て・マクロ等のハードウェア設定は同期対象外です。',
         '匿名 ID の統合とアカウント削除：ログイン時にデスクトップアプリの匿名識別 ID はアカウントへ統合のうえ破棄され、ログアウト時には新しい匿名 ID へ切り替わります。アカウント削除の実行後は7日間の復旧猶予期間（再ログインで復元可）を経て個人情報を完全削除します。',
       ],
@@ -3027,7 +3031,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'MOUSE DECK（Windows デスクトップアプリおよび公式サイト）における情報の取り扱い、オプトアウト・削除手順、および外部通信先について定めています。',
       lastUpdatedLabel: '最終更新日',
-      lastUpdatedDate: '2026年12月30日',
+      lastUpdatedDate: '2027年1月2日',
       backToHome: 'トップへ戻る',
       navAria: 'ページ内ナビゲーション',
       section1Nav: '取得する情報と利用目的',
@@ -3052,8 +3056,8 @@ export const translations: Record<Language, Translations> = {
       section1AccountBody:
         '任意でアカウントを作成・ログインした場合、認証・セキュリティ保護・マイコレクション閲覧・設定同期のために以下の情報を保存します。',
       section1AccountItems: [
-        'アカウントとセキュリティ情報：メールアドレス、ハッシュ化パスワード（設定時）、2段階認証・パスワードレス・30日間信頼済みデバイス・バックアップコード（ハッシュ）、ログイン中デバイス一覧とセキュリティ履歴、Google / Discord の OAuth 連携識別子、ユーザー ID（7日間変更クールダウンを含む）・表示名、停止・異議申し立て履歴',
-        'マイコレクションと通知設定：登録済みマウス（機種・お気に入り）と実機接続の認証状態（VERIFIED）、言語設定、通知設定（アプリ・メール・Discord 連携時の Discord DM）、および公式 Discord サーバーロール認証（DECK MEMBER / DECK USER）',
+        'アカウントとセキュリティ情報：Web の専用ログインページ（/jp/login・/en/login）およびアプリの専用ログイン画面を通じた認証に必要なメールアドレス、ハッシュ化パスワード、2段階認証・パスワードレス・30日間信頼済みデバイス・バックアップコード、ログイン中デバイス一覧とセキュリティ履歴、Google / Discord の OAuth 連携識別子、ユーザー ID・表示名、停止・異議申し立て履歴',
+        'マイコレクションと通知設定：登録済みマウスと実機接続の認証状態（VERIFIED）、言語設定、通知設定（アプリ・メール・Discord DM）、および公式 Discord サーバーのロール認証（DECK MEMBER / DECK USER）。Discord 連携を解除すると、公式 Discord サーバーのロールも自動で解除されます。',
         'アプリ設定の自動保存（初期オフ・任意）：設定でオンにした場合のみ、トレイ・オーバーレイ・通知などのアプリ設定および画像書き出しマイプリセットをアカウントへ同期します。オフのあいだは端末内およびブラウザのみに保存されます。',
       ],
       section1SupportWebTitle: 'サポートチケットおよび公式サイトの匿名ダウンロード統計',
@@ -3216,6 +3220,7 @@ export const translations: Record<Language, Translations> = {
       encoder: 'エンコーダー',
       weight: '重量',
       dimensions: 'サイズ',
+      shape: '形状',
       shapeSize: '形状 / サイズ',
       shellMaterial: '筐体素材',
       coating: 'コーティング',
@@ -3234,6 +3239,7 @@ export const translations: Record<Language, Translations> = {
       officialHoursValue: (hours) => `${hours} 時間 @ 1000Hz`,
       buttonCountValue: (count) => `${count}`,
       copyLink: 'リンクをコピー',
+      addToCompare: '比較に追加',
     },
     webDemoLock: {
       badgeLabel: 'Windows',
@@ -4352,7 +4358,7 @@ export const translations: Record<Language, Translations> = {
       rangeMinAria: (label) => `Minimum ${label}`,
       rangeMaxAria: (label) => `Maximum ${label}`,
       showingCount: (shown) => (shown === 1 ? '1 model' : `${shown} models`),
-      resetFilters: 'Reset filters',
+      resetFilters: 'Reset',
       loadingText: 'Loading supported devices...',
       errorTitle: 'Unable to load supported devices',
       errorDescription: 'Please check your connection and try again.',
@@ -4643,6 +4649,8 @@ export const translations: Record<Language, Translations> = {
         siblingsToggleShow: (count) => `View ${count} similar model${count > 1 ? 's' : ''}`,
         siblingsToggleHide: 'Hide similar models',
         pageIndicator: (current, total) => `${current} / ${total}`,
+        matchingModelsCount: (count) =>
+          count === 1 ? '1 matching model' : `${count} matching models`,
         totalAnalyzed: (total) => `${total} models`,
         viewSpecsBtn: 'View Full Specs',
         specsShortBtn: 'Specs',
@@ -4728,7 +4736,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'Governs the terms of use, disclaimers, accounts, and prohibited acts for the MOUSE DECK Windows desktop application and official website.',
       lastUpdatedLabel: 'Last updated',
-      lastUpdatedDate: 'December 30, 2026',
+      lastUpdatedDate: 'January 2, 2027',
       backToHome: 'Back to Home',
       navAria: 'On-page navigation',
       section1Nav: 'Positioning & Trademarks',
@@ -4758,8 +4766,8 @@ export const translations: Record<Language, Translations> = {
       section3AccountIntro:
         'The optional MOUSE DECK Account shared across the desktop app and website operates under the following scope:',
       section3AccountItems: [
-        'Sign-In & Security: Sign in via Email (6-digit verification code, optional password, passwordless sign-in, email 2FA, 30-day trusted devices, and backup codes) or Google / Discord OAuth.',
-        'My Collection, Notifications & Discord Roles: Signed-in accounts sync registered mice and hardware-verified (VERIFIED) status for Web My Collection viewing and image export, sync notification preferences, and support official Discord server verification roles (DECK MEMBER / DECK USER).',
+        'Sign-In & Security: Sign in from the dedicated web login pages (/jp/login, /en/login) or the dedicated app login screen via Email (6-digit code, optional password, passwordless sign-in, email 2FA, 30-day trusted devices, backup codes) or Google / Discord OAuth.',
+        'My Collection, Notifications & Discord Roles: Signed-in accounts sync registered mice and hardware-verified (VERIFIED) status for Web My Collection viewing and export, sync notification preferences, and support official Discord server roles (DECK MEMBER / DECK USER). Unlinking Discord in Account Settings automatically removes those server roles.',
         'App Settings Auto-Save (optional, off by default): Only when enabled in Settings, syncs app preferences (tray, overlay, notifications) and image export presets to your account. Mouse hardware settings such as DPI, button bindings, and macros are excluded.',
         'Anonymous ID & Account Deletion: On sign-in, the desktop app\'s anonymous ID is merged into your account and discarded (and rotated to a fresh random ID on sign-out). Requested account deletions enter a 7-day grace period (restorable by signing back in) before personal data is permanently removed.',
       ],
@@ -4792,7 +4800,7 @@ export const translations: Record<Language, Translations> = {
       subtitle:
         'Explains what data MOUSE DECK (Windows desktop application and official website) collects, how to opt out or remove local data, and which external services are contacted.',
       lastUpdatedLabel: 'Last updated',
-      lastUpdatedDate: 'December 30, 2026',
+      lastUpdatedDate: 'January 2, 2027',
       backToHome: 'Back to Home',
       navAria: 'On-page navigation',
       section1Nav: 'Data Collected & Purpose',
@@ -4817,8 +4825,8 @@ export const translations: Record<Language, Translations> = {
       section1AccountBody:
         'When you voluntarily create and sign in to a MOUSE DECK Account, we store the following information for authentication, security, collection viewing, and optional sync:',
       section1AccountItems: [
-        'Account & Security: Email address, hashed password (if set), 2FA / passwordless / 30-day trusted devices / backup code hashes, active device sessions and security history, linked Google / Discord OAuth identifiers, User ID (including 7-day change cooldown) & display name, and suspension/appeal records.',
-        'My Collection & Notifications: Registered mice (models, favorites) and hardware-connected VERIFIED status for Web My Collection viewing, image export, and official Discord server roles (DECK MEMBER / DECK USER), plus synced language and notification settings (app, email, and optional Discord DM when linked).',
+        'Account & Security: Information used for authentication on the dedicated web login pages (/jp/login, /en/login) and app login screen, including your email address, hashed password, 2FA, passwordless login, 30-day trusted devices, backup code hashes, active sessions and security history, linked Google / Discord OAuth identifiers, User ID and display name, and suspension or appeal records.',
+        'My Collection & Notifications: Registered mice and hardware-connected VERIFIED status for Web My Collection and image export, synced language and notification settings (app, email, Discord DM), and official Discord server roles (DECK MEMBER / DECK USER). Unlinking Discord automatically removes those server roles.',
         'App Settings Auto-Save (optional, off by default): Only when enabled in Settings, syncs app preferences (tray, overlay, notifications) and image export presets to your account. While turned off, these remain strictly on your local PC or browser.',
       ],
       section1SupportWebTitle: 'Support Tickets & Anonymous Website Download Stats',
@@ -4981,6 +4989,7 @@ export const translations: Record<Language, Translations> = {
       encoder: 'Scroll Encoder',
       weight: 'Weight',
       dimensions: 'Dimensions',
+      shape: 'Shape',
       shapeSize: 'Shape / Size',
       shellMaterial: 'Shell Material',
       coating: 'Coating',
@@ -4999,6 +5008,7 @@ export const translations: Record<Language, Translations> = {
       officialHoursValue: (hours) => `${hours} h @ 1000Hz`,
       buttonCountValue: (count) => `${count}`,
       copyLink: 'Copy link',
+      addToCompare: 'Add to Compare',
     },
     webDemoLock: {
       badgeLabel: 'Windows',

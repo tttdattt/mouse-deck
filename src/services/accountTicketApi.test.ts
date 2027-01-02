@@ -12,6 +12,7 @@ import {
 } from './accountTicketApi';
 import type { AccountUser, SupportTicket } from '../types/accountTicket';
 import { formatDiscordVerifyReplyMessage } from '../../worker/discordVerify';
+import { parseClientDeviceInfo } from '../../worker/deviceInfo';
 
 function makeTicket(overrides: Partial<SupportTicket> = {}): SupportTicket {
   return {
@@ -184,4 +185,67 @@ test('formatDiscordVerifyReplyMessage distinguishes newly granted vs already ver
   });
   assert.ok(alreadyMemberOnly.includes('すでにロールが付与されており、認証は完了しています'));
   assert.ok(alreadyMemberOnly.includes('DECK USER'));
+});
+
+test('buildCloudSafeAppSettings includes updateNotify', () => {
+  const sanitized = buildCloudSafeAppSettings({
+    updateNotify: false,
+    supportDesktopNotify: true,
+    anonId: 'should-strip',
+  });
+  assert.deepEqual(sanitized, { updateNotify: false, supportDesktopNotify: true });
+});
+
+test('parseClientDeviceInfo classifies iOS/iPadOS before macOS and detects Windows 11 + browsers', () => {
+  const iphoneReq = new Request('https://mouse-deck.dr3ko.workers.dev/api/download/latest', {
+    headers: {
+      'User-Agent':
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1',
+    },
+  });
+  const iphone = parseClientDeviceInfo(iphoneReq);
+  assert.equal(iphone.os, 'iOS 18.2');
+  assert.equal(iphone.browser, 'Safari');
+  assert.equal(iphone.deviceType, 'Mobile');
+  assert.equal(iphone.label, 'Safari (iOS 18.2)');
+
+  const ipadReq = new Request('https://mouse-deck.dr3ko.workers.dev/api/download/latest', {
+    headers: {
+      'User-Agent':
+        'Mozilla/5.0 (iPad; CPU OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1',
+    },
+  });
+  const ipad = parseClientDeviceInfo(ipadReq);
+  assert.equal(ipad.os, 'iPadOS 17.6');
+  assert.equal(ipad.deviceType, 'Tablet');
+
+  const win11Req = new Request('https://mouse-deck.dr3ko.workers.dev/api/auth/session', {
+    headers: {
+      'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+      'Sec-CH-UA': '"Brave";v="131", "Chromium";v="131"',
+      'Sec-CH-UA-Platform-Version': '"15.0.0"',
+    },
+  });
+  const win11 = parseClientDeviceInfo(win11Req);
+  assert.equal(win11.os, 'Windows 11');
+  assert.equal(win11.browser, 'Brave');
+  assert.equal(win11.deviceType, 'PC');
+
+  const androidReq = new Request('https://mouse-deck.dr3ko.workers.dev/api/download/latest', {
+    headers: {
+      'User-Agent':
+        'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+    },
+  });
+  const android = parseClientDeviceInfo(androidReq);
+  assert.equal(android.os, 'Android 15');
+  assert.equal(android.deviceType, 'Mobile');
+
+  const appReq = new Request('https://mouse-deck.dr3ko.workers.dev/api/auth/session', {
+    headers: { 'X-MD-Client': 'app' },
+  });
+  const app = parseClientDeviceInfo(appReq);
+  assert.equal(app.platform, 'app');
+  assert.equal(app.label, 'MOUSE DECK アプリ (Windows)');
 });

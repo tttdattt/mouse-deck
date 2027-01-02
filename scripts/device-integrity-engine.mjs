@@ -814,6 +814,7 @@ for (const { rel, text } of protoRsNonTest) {
     repoRoot,
     '..',
     'データ管理サイト',
+    'mouse-deck-telemetry-admin',
     'worker',
     'unverifiedSharedDongles.ts'
   );
@@ -858,6 +859,7 @@ for (const { rel, text } of protoRsNonTest) {
     repoRoot,
     '..',
     'データ管理サイト',
+    'mouse-deck-telemetry-admin',
     'worker',
     'deviceDisplayNames.ts'
   );

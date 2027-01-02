@@ -327,11 +327,17 @@ export const WebCollectionPage: React.FC<WebCollectionPageProps> = ({
                         <div className="text-sm font-semibold text-[#F4F4F6] truncate">
                           {item.displayName}
                         </div>
-                        {item.editionLabel && (
-                          <div className="text-[11px] text-[#8E8E96] truncate mt-0.5">
-                            {item.editionLabel}
-                          </div>
-                        )}
+                        {(() => {
+                          const ed = item.editionLabel?.trim();
+                          if (!ed) return null;
+                          const nameLower = item.displayName.trim().toLowerCase();
+                          if (nameLower.includes(ed.toLowerCase())) return null;
+                          return (
+                            <div className="text-[11px] text-[#8E8E96] truncate mt-0.5">
+                              {ed}
+                            </div>
+                          );
+                        })()}
                       </div>
                     </div>
                   );

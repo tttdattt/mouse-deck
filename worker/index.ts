@@ -3,7 +3,8 @@ import {
   isAccountTicketPath,
   runTicketLifecycleSweep,
 } from './accountTickets';
-import { handleDiscordInteraction } from './discordVerify';
+import { handleDiscordInteraction, loadDiscordContactConfig } from './discordVerify';
+import { parseClientDeviceInfo } from './deviceInfo';
 
 interface WorkerExecutionContext {
   waitUntil(promise: Promise<unknown>): void;
@@ -59,6 +60,7 @@ interface GitHubAsset {
 
 interface GitHubRelease {
   tag_name: string;
+  body?: string;
   published_at?: string;
   assets?: GitHubAsset[];
 }
@@ -70,8 +72,10 @@ interface LatestReleaseInfo {
   size: number;
   sizeBytes: number;
   publishedAt: string | null;
+  releaseNotes?: string | null;
   downloadUrl: string;
   directAssetUrl: string;
+  assetDownloadUrl?: string;
 }
 
 const GITHUB_LATEST_API = 'https://api.github.com/repos/tttdattt/mouse-deck/releases/latest';
@@ -327,8 +331,10 @@ async function fetchLatestRelease(ctx: WorkerExecutionContext): Promise<LatestRe
           size: exe.size,
           sizeBytes: exe.size,
           publishedAt: data.published_at ?? null,
+          releaseNotes: typeof data.body === 'string' ? data.body.slice(0, 6000) : null,
           downloadUrl: '/api/download/latest',
           directAssetUrl: exe.browser_download_url,
+          assetDownloadUrl: exe.browser_download_url,
         };
       }
     }
@@ -367,8 +373,10 @@ async function fetchLatestRelease(ctx: WorkerExecutionContext): Promise<LatestRe
           size,
           sizeBytes: size,
           publishedAt: null,
+          releaseNotes: null,
           downloadUrl: '/api/download/latest',
           directAssetUrl,
+          assetDownloadUrl: directAssetUrl,
         };
       }
     } catch {
@@ -408,25 +416,6 @@ function withSecurityHeaders(res: Response): Response {
   });
 }
 
-function parseBrowser(ua: string): string {
-  if (/Edg\//i.test(ua)) return 'Edge';
-  if (/OPR\/|Opera/i.test(ua)) return 'Opera';
-  if (/Firefox\//i.test(ua)) return 'Firefox';
-  if (/Brave/i.test(ua)) return 'Brave';
-  if (/Chrome\//i.test(ua)) return 'Chrome';
-  if (/Safari\//i.test(ua)) return 'Safari';
-  return 'Other';
-}
-
-function parseOs(ua: string): string {
-  if (/Windows NT/i.test(ua)) return 'Windows';
-  if (/Android/i.test(ua)) return 'Android';
-  if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS';
-  if (/Mac OS X|Macintosh/i.test(ua)) return 'macOS';
-  if (/Linux/i.test(ua)) return 'Linux';
-  return 'Other';
-}
-
 function parseLanguage(request: Request, url: URL, referer: string): string {
   const qLang = url.searchParams.get('lang')?.trim().toLowerCase();
   if (qLang === 'ja' || qLang === 'jp') return 'ja';
@@ -450,6 +439,8 @@ function parseRefererHost(referer: string): string {
   }
 }
 
+let downloadsDeviceTypeChecked = false;
+
 async function recordDownloadEvent(
   env: Env,
   request: Request,
@@ -463,18 +454,25 @@ async function recordDownloadEvent(
     const region = (cf?.region ?? '').slice(0, 64);
     const colo = (cf?.colo ?? '').slice(0, 16);
     const referer = request.headers.get('referer') ?? '';
-    const ua = request.headers.get('user-agent') ?? '';
     const lang = parseLanguage(request, url, referer);
     const refererHost = parseRefererHost(referer);
-    const browser = parseBrowser(ua);
-    const os = parseOs(ua);
+    const dev = parseClientDeviceInfo(request);
     const version = (info?.version ?? 'unknown').slice(0, 32);
     const assetName = (info?.assetName ?? 'MOUSE-DECK-latest-win-x64.exe').slice(0, 128);
 
+    if (!downloadsDeviceTypeChecked) {
+      downloadsDeviceTypeChecked = true;
+      try {
+        await env.DB.prepare('ALTER TABLE downloads ADD COLUMN device_type TEXT').run();
+      } catch {
+        // column already exists
+      }
+    }
+
     await env.DB.prepare(
       `INSERT INTO downloads (
-        received_at, version, asset_name, lang, country, region, colo, referer_host, browser, os
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        received_at, version, asset_name, lang, country, region, colo, referer_host, browser, os, device_type
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
       .bind(
         new Date().toISOString(),
@@ -485,8 +483,9 @@ async function recordDownloadEvent(
         region,
         colo,
         refererHost,
-        browser,
-        os
+        dev.browser,
+        dev.os,
+        dev.deviceType
       )
       .run();
   } catch {
@@ -595,15 +594,26 @@ export default {
     }
 
     if (url.pathname === '/api/discord/interactions') {
-      return await handleDiscordInteraction(env, request);
+      return await handleDiscordInteraction(env, request, ctx);
     }
 
     if (isAccountTicketPath(url.pathname)) {
-      return await handleAccountTicketRequest(env, request, url);
+      return await handleAccountTicketRequest(env, request, url, ctx);
     }
 
     if (url.pathname === '/api/contact') {
-      return withSecurityHeaders(await handleContactRequest(env, request));
+      return withSecurityHeaders(await handleContactRequest(env, request, ctx));
+    }
+
+    if (url.pathname === '/robots.txt' || url.pathname === '/sitemap.xml') {
+      const seoAsset = await env.ASSETS.fetch(request);
+      const headers = new Headers(seoAsset.headers);
+      headers.set(
+        'Content-Type',
+        url.pathname === '/sitemap.xml' ? 'application/xml; charset=utf-8' : 'text/plain; charset=utf-8'
+      );
+      headers.set('Cache-Control', 'public, max-age=3600');
+      return withSecurityHeaders(new Response(request.method === 'HEAD' ? null : seoAsset.body, { status: seoAsset.status, headers }));
     }
 
     if (url.pathname === '/api/download/latest') {
@@ -735,7 +745,9 @@ async function rewriteHtmlOgp(
   const isJa = /^\/jp(\/|$)/i.test(pathname);
   const canonicalUrl = `${origin}${pathname}`;
 
-  let title = 'MOUSE DECK';
+  let title = isJa
+    ? 'MOUSE DECK｜ゲーミングマウス設定・バッテリー管理アプリ'
+    : 'MOUSE DECK | Gaming Mouse Settings & Battery Hub';
   let description = isJa
     ? 'ゲーミングマウス向けの軽量 Windows デスクトップハブ。USB HID 直接通信・カスタムオーバーレイ・バーチャル BMS 対応の単体 .exe アプリ。'
     : 'Lightweight Windows desktop hub, customizable overlay & Virtual BMS for gaming mice. Direct USB HID, portable single .exe.';
@@ -760,8 +772,16 @@ async function rewriteHtmlOgp(
     !ticketsMatch &&
     !discordVerifyMatch &&
     /^\/(?:(?:jp|en)\/)?account\/?$/i.test(pathname);
+  const loginMatch =
+    !finderMatch &&
+    !compareMatch &&
+    !guideMatch &&
+    !ticketsMatch &&
+    !discordVerifyMatch &&
+    !accountMatch &&
+    /^\/(?:(?:jp|en)\/)?login\/?$/i.test(pathname);
   const brandMatch =
-    !finderMatch && !compareMatch && !guideMatch && !ticketsMatch && !discordVerifyMatch && !accountMatch
+    !finderMatch && !compareMatch && !guideMatch && !ticketsMatch && !discordVerifyMatch && !accountMatch && !loginMatch
       ? pathname.match(/^\/(?:(?:jp|en)\/)?devices\/([a-z0-9-]+)\/?$/i)
       : null;
   const devicesRootMatch =
@@ -771,10 +791,16 @@ async function rewriteHtmlOgp(
     !ticketsMatch &&
     !discordVerifyMatch &&
     !accountMatch &&
+    !loginMatch &&
     !brandMatch &&
     /^\/(?:(?:jp|en)\/)?devices\/?$/i.test(pathname);
 
-  if (accountMatch) {
+  if (loginMatch) {
+    title = isJa ? 'ログイン — MOUSE DECK' : 'Sign In — MOUSE DECK';
+    description = isJa
+      ? 'MOUSE DECK アカウントへログインして、マイコレクション・設定同期・サポートチケットを利用できます。'
+      : 'Sign in to your MOUSE DECK account to access My Collection, setting sync, and support tickets.';
+  } else if (accountMatch) {
     title = isJa ? 'アカウント設定 — MOUSE DECK' : 'Account Settings — MOUSE DECK';
     description = isJa
       ? 'MOUSE DECK アカウントの設定・連携・セキュリティ管理を行えます。'
@@ -862,6 +888,12 @@ async function rewriteHtmlOgp(
   let html = await assetRes.text();
   html = html.replace(/<html\s+lang="[^"]*"/i, `<html lang="${isJa ? 'ja' : 'en'}"`);
   html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtmlAttr(title)}</title>`);
+  if (!/name=["']google-site-verification["']/i.test(html)) {
+    html = html.replace(
+      /<\/head>/i,
+      '    <meta name="google-site-verification" content="htK31ZQ3Vd65VVIOm89b0USf8PnPBlfKKa2da0fPrkY" />\n  </head>'
+    );
+  }
   html = replaceMetaContent(html, 'name', 'description', description);
   html = replaceMetaContent(html, 'property', 'og:title', title);
   html = replaceMetaContent(html, 'property', 'og:description', description);
@@ -1026,7 +1058,28 @@ async function handleAnnouncementsRequest(
             .bind(limit)
             .all<AnnouncementRow>();
 
-    const rows = result?.results ?? [];
+    const isAppClient = (request.headers.get('X-MD-Client') ?? '').trim().toLowerCase() === 'app';
+    let allowChangelog = true;
+    try {
+      const cfgRow = await env.DB.prepare(
+        `SELECT value FROM discord_settings WHERE key = 'release_notify_config'`
+      ).first<{ value?: string }>();
+      if (cfgRow?.value) {
+        const cfg = JSON.parse(cfgRow.value) as {
+          enabled?: boolean;
+          channels?: { app?: boolean; web?: boolean };
+        };
+        if (cfg.enabled !== false && cfg.channels) {
+          allowChangelog = isAppClient ? cfg.channels.app !== false : cfg.channels.web !== false;
+        }
+      }
+    } catch {
+      allowChangelog = true;
+    }
+
+    const rows = (result?.results ?? []).filter((row) =>
+      row.category === 'changelog' ? allowChangelog : true
+    );
     const announcements = rows.map((row) => {
       const seqNo =
         typeof row.seq_no === 'number' && Number.isFinite(row.seq_no) && row.seq_no > 0
@@ -1250,13 +1303,11 @@ async function forwardContactToDiscord(
   let targetChannelId = env.DISCORD_CONTACT_CHANNEL_ID?.trim() ?? '';
 
   if (token && !targetChannelId && env.DB) {
-    try {
-      const row = await env.DB.prepare(
-        `SELECT value FROM discord_settings WHERE key = 'contact_channel_id'`
-      ).first<{ value?: string }>();
-      targetChannelId = (row?.value ?? '').trim();
-    } catch {
-      targetChannelId = '';
+    const contactCfg = await loadDiscordContactConfig(env.DB);
+    if (contactCfg.enabled && contactCfg.channelId) {
+      targetChannelId = contactCfg.channelId;
+    } else if (!contactCfg.enabled) {
+      return;
     }
   }
 
@@ -1339,7 +1390,7 @@ function jsonError(status: number, code: string, message: string): Response {
   });
 }
 
-async function handleContactRequest(env: Env, request: Request): Promise<Response> {
+async function handleContactRequest(env: Env, request: Request, ctx?: WorkerExecutionContext): Promise<Response> {
   if (request.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
@@ -1570,7 +1621,7 @@ async function handleContactRequest(env: Env, request: Request): Promise<Respons
     return jsonError(500, 'storage_unavailable', 'Contact service is temporarily unavailable.');
   }
 
-  await forwardContactToDiscord(env, {
+  const fwdPromise = forwardContactToDiscord(env, {
     category,
     name,
     email,
@@ -1582,6 +1633,8 @@ async function handleContactRequest(env: Env, request: Request): Promise<Respons
     country,
     nowIso,
   });
+  if (ctx) ctx.waitUntil(fwdPromise);
+  else await fwdPromise;
 
   return new Response(JSON.stringify({ ok: true }), {
     status: 200,

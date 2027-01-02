@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
 import { APP_VERSION } from '../services/mouseApi';
@@ -33,6 +33,22 @@ interface ReleaseMeta {
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const DOWNLOAD_LATEST_URL = '/api/download/latest';
 const LATEST_RELEASE_API = '/api/latest-release';
+
+function isMobileOsUserAgent(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const uaData = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData;
+  if (uaData && typeof uaData.mobile === 'boolean' && uaData.mobile) {
+    return true;
+  }
+  const ua = navigator.userAgent || '';
+  if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)) {
+    return true;
+  }
+  if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) {
+    return true;
+  }
+  return false;
+}
 
 type LandingSlide =
   | { id: 'preview'; type: 'video'; labelKey: 'preview' }
@@ -501,12 +517,16 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
     return () => el.removeEventListener('wheel', handleWheel);
   }, [isVideoMode, goNextSlide, goPrevSlide]);
 
+  const isMobileOs = useMemo(() => isMobileOsUserAgent(), []);
+  const suppressImageTapRef = useRef(false);
+
   const handleCarouselPointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (isVideoMode) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if ((e.target as HTMLElement | null)?.closest('button')) return;
 
+      suppressImageTapRef.current = false;
       dragStateRef.current = {
         active: true,
         pointerId: e.pointerId,
@@ -531,6 +551,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
       if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
       if (Math.abs(dx) >= Math.abs(dy)) {
         drag.axisLocked = 'x';
+        suppressImageTapRef.current = true;
         try {
           e.currentTarget.setPointerCapture(e.pointerId);
         } catch {
@@ -539,6 +560,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
         setIsDragging(true);
       } else {
         drag.axisLocked = 'y';
+        suppressImageTapRef.current = true;
         drag.active = false;
         return;
       }
@@ -1114,7 +1136,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
 
       <main className="flex-1 w-full">
         {/* Hero Section */}
-        <section className="w-full px-5 sm:px-8 lg:px-10 xl:px-12 pt-10 sm:pt-12 lg:pt-14 pb-16 lg:pb-20">
+        <section className="w-full px-4 sm:px-8 lg:px-10 xl:px-12 pt-10 sm:pt-12 lg:pt-14 pb-16 lg:pb-20">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -1130,28 +1152,30 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
 
             {/* Primary & Secondary CTAs */}
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a
-                href={DOWNLOAD_LATEST_URL}
-                data-testid="landing-download-cta"
-                className="inline-flex items-center justify-center gap-2.5 px-6 py-3 bg-[#FF5500] hover:bg-[#ff661a] text-white text-sm font-semibold tracking-tight transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60"
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  aria-hidden="true"
-                  className="shrink-0"
+              {!isMobileOs && (
+                <a
+                  href={DOWNLOAD_LATEST_URL}
+                  data-testid="landing-download-cta"
+                  className="hidden md:inline-flex items-center justify-center gap-2.5 px-6 py-3 bg-[#FF5500] hover:bg-[#ff661a] text-white text-sm font-semibold tracking-tight transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]/60"
                 >
-                  <path
-                    d="M8 2.2V10.5M8 10.5L4.8 7.3M8 10.5L11.2 7.3M2.5 13.3H13.5"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="square"
-                  />
-                </svg>
-                <span>{t.webLanding.downloadPrimary}</span>
-              </a>
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                    className="shrink-0"
+                  >
+                    <path
+                      d="M8 2.2V10.5M8 10.5L4.8 7.3M8 10.5L11.2 7.3M2.5 13.3H13.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="square"
+                    />
+                  </svg>
+                  <span>{t.webLanding.downloadPrimary}</span>
+                </a>
+              )}
 
               <button
                 type="button"
@@ -1163,6 +1187,14 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                 <ArrowRight className="w-3.5 h-3.5 text-[#A1A1AA]" strokeWidth={1.75} />
               </button>
             </div>
+
+            {/* Quiet Windows-only notice on mobile viewports / mobile OS */}
+            <p
+              data-testid="landing-windows-only-notice"
+              className={`${isMobileOs ? 'block' : 'block md:hidden'} mt-3 text-xs text-[#8E8E96]`}
+            >
+              {lang === 'ja' ? 'Windows でのみ利用できます' : 'Available on Windows only'}
+            </p>
 
             {/* Quiet Release Metadata */}
             <div
@@ -1257,13 +1289,13 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                     </button>
                   </div>
 
-                  <span className="w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
+                  <span className="hidden lg:block w-px h-3.5 bg-white/[0.12] shrink-0" aria-hidden="true" />
 
-                  {/* Quiet Borderless Compact / Large Size Toggle */}
+                  {/* Quiet Borderless Compact / Large Size Toggle (desktop layout only) */}
                   <div
                     role="group"
                     aria-label={lang === 'ja' ? '表示サイズ切替' : 'Preview size'}
-                    className="inline-flex items-center gap-2.5 text-xs shrink-0"
+                    className="hidden lg:inline-flex items-center gap-2.5 text-xs shrink-0"
                   >
                     <button
                       type="button"
@@ -1380,7 +1412,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                 tabIndex={0}
                 data-testid="landing-screenshot-carousel"
                 onKeyDown={handleCarouselKeyDown}
-                className="border border-white/[0.1] bg-[#18181B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
+                className="-mx-4 sm:mx-0 border-y sm:border border-white/[0.1] bg-[#18181B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5500]"
               >
                 {isVideoMode ? (
                   /* Dedicated Video View (no slide arrows, no dots, no horizontal swipe) */
@@ -1445,6 +1477,14 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                       onPointerMove={handleCarouselPointerMove}
                       onPointerUp={finishCarouselDrag}
                       onPointerCancel={finishCarouselDrag}
+                      onClick={(e) => {
+                        if (suppressImageTapRef.current) {
+                          suppressImageTapRef.current = false;
+                          return;
+                        }
+                        if ((e.target as HTMLElement | null)?.closest('button')) return;
+                        openLightbox();
+                      }}
                       className="relative w-full bg-[#111113] overflow-hidden touch-pan-y select-none cursor-grab active:cursor-grabbing"
                     >
                       <div
@@ -2037,7 +2077,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
                 </button>
 
                 {/* Floating Bottom Center Dot Indicators */}
-                <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 h-9 px-3 bg-[#111113]/85 backdrop-blur-sm border border-white/[0.12] flex items-center justify-center gap-1.5">
+                <div className="fixed bottom-16 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 h-9 px-3 bg-[#111113]/85 backdrop-blur-sm border border-white/[0.12] flex items-center justify-center gap-1.5">
                   {IMAGE_SLIDES.map((slide, idx) => {
                     const isActive = idx === activeSlide;
                     const slideLabel = getSlideLabel(slide);
@@ -2068,7 +2108,7 @@ export const WebLandingPage: React.FC<WebLandingPageProps> = ({
             {/* Floating Bottom-Right Control Bar (Play/Pause for Video | Zoom Out / % Reset / Zoom In | Exit Fullscreen) */}
             <div
               data-testid="landing-lightbox-controls"
-              className="fixed bottom-5 right-5 z-20 h-9 bg-[#111113]/90 backdrop-blur-sm border border-white/[0.14] flex items-center shadow-2xl"
+              className="fixed bottom-4 left-1/2 -translate-x-1/2 sm:bottom-5 sm:left-auto sm:translate-x-0 sm:right-5 z-20 h-9 bg-[#111113]/90 backdrop-blur-sm border border-white/[0.14] flex items-center shadow-2xl"
             >
               {isVideoSlideActive && (
                 <>

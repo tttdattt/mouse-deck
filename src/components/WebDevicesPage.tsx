@@ -2244,12 +2244,15 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
   const sizeLabel = useCallback(
     (key: ObjectiveSizeKey): string => {
       if (lang === 'ja') {
-        if (key === 'xs') return 'XS（超小型）';
-        if (key === 's') return 'S（小型）';
-        if (key === 'm') return 'M（標準）';
-        return 'L（大型）';
+        if (key === 'xs') return '超小型';
+        if (key === 's') return '小型';
+        if (key === 'm') return '中型';
+        return '大型';
       }
-      return key.toUpperCase();
+      if (key === 'xs') return 'Mini';
+      if (key === 's') return 'Small';
+      if (key === 'm') return 'Medium';
+      return 'Large';
     },
     [lang]
   );
@@ -2638,15 +2641,6 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                       </button>
                     </span>
                   ))}
-
-                  <button
-                    type="button"
-                    data-testid="devices-clear-all-chips-btn"
-                    onClick={handleClearDrawerFilters}
-                    className="ml-1 text-xs font-medium text-[#A1A1AA] hover:text-[#FF5500] transition-colors duration-150 cursor-pointer focus-visible:outline-none"
-                  >
-                    {t.webDevices.clearAllFilters}
-                  </button>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -2879,7 +2873,7 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                       exit={{ opacity: 0, scale: 0.96 }}
                       transition={{ duration: 0.14, ease: EASE_OUT_EXPO }}
                       onClick={handleResetAllFilters}
-                      className="text-xs font-medium text-[#FF5500] hover:text-[#ff7029] transition-colors duration-150 cursor-pointer focus-visible:outline-none underline underline-offset-4 whitespace-nowrap"
+                      className="text-xs font-medium text-[#FF5500] hover:text-[#ff7029] transition-colors duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none whitespace-nowrap"
                     >
                       {t.webDevices.resetFilters}
                     </motion.button>
@@ -4130,6 +4124,15 @@ export const WebDevicesPage: React.FC<WebDevicesPageProps> = ({
                 selectedSpecsModal.device.id
               )}`
             : null
+        }
+        onAddToCompare={
+          onOpenCompare && selectedSpecsModal
+            ? () => {
+                const targetId = selectedSpecsModal.device.id;
+                setSelectedSpecsModal(null);
+                onOpenCompare([targetId]);
+              }
+            : undefined
         }
         onClose={() => setSelectedSpecsModal(null)}
       />

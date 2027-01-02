@@ -33,6 +33,8 @@ pub struct RemotePersonalNotification {
     #[serde(default)]
     pub ticket_id: Option<String>,
     #[serde(default)]
+    pub link_url: Option<String>,
+    #[serde(default)]
     pub created_at: String,
     #[serde(default)]
     pub read: bool,
@@ -169,6 +171,7 @@ mod tests {
             body_ja: "b".to_string(),
             body_en: "b".to_string(),
             ticket_id: None,
+            link_url: None,
             created_at: "2026-12-29T00:00:00Z".to_string(),
             read,
         }

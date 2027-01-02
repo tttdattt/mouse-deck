@@ -22,6 +22,7 @@ export interface AccountContextValue {
   quota: DailyTicketQuota;
   personalNotifications: PersonalNotification[];
   unreadPersonalCount: number;
+  unreadTicketCount: number;
 
   authModalOpen: boolean;
   authModalInitialMode: AccountAuthInitialMode;
@@ -62,22 +63,30 @@ const AccountContext = createContext<AccountContextValue | null>(null);
 
 export const AccountProvider: React.FC<{
   children: React.ReactNode;
+  onNavigateToLogin?: (initialMode?: AccountAuthInitialMode) => void;
+  onCloseLogin?: () => void;
   onNavigateToAccount?: (initialTab?: AccountSettingsTab) => void;
   onNavigateToCollection?: () => void;
   onNavigateToTickets?: (ticketId?: string | null) => void;
   onNavigateToContact?: (options?: { openEmailForm?: boolean }) => void;
 }> = ({
   children,
+  onNavigateToLogin,
+  onCloseLogin,
   onNavigateToAccount,
   onNavigateToCollection,
   onNavigateToTickets,
   onNavigateToContact,
 }) => {
-  const [user, setUser] = useState<AccountUser | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [tickets, setTickets] = useState<SupportTicket[]>([]);
+  const [user, setUser] = useState<AccountUser | null>(() => accountTicketApi.getCachedSession());
+  const [loading, setLoading] = useState<boolean>(() => !accountTicketApi.getCachedSession());
+  const [tickets, setTickets] = useState<SupportTicket[]>(() =>
+    accountTicketApi.getCachedSession() ? accountTicketApi.getCachedTickets() : []
+  );
   const [quota, setQuota] = useState<DailyTicketQuota>({ limit: 5, usedToday: 0, remainingToday: 5 });
-  const [personalNotifications, setPersonalNotifications] = useState<PersonalNotification[]>([]);
+  const [personalNotifications, setPersonalNotifications] = useState<PersonalNotification[]>(() =>
+    accountTicketApi.getCachedSession() ? accountTicketApi.getCachedPersonalNotifications() : []
+  );
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalInitialMode, setAuthModalInitialMode] = useState<AccountAuthInitialMode>('login');
   const lastSyncedUserIdRef = useRef<string | null>(null);
@@ -110,9 +119,8 @@ export const AccountProvider: React.FC<{
       setQuota({ limit: 5, usedToday: 0, remainingToday: 5 });
       return;
     }
-    const [nextTickets, nextQuota, nextNotifs] = await Promise.all([
-      accountTicketApi.listTickets(),
-      accountTicketApi.getDailyTicketQuota(),
+    const [{ tickets: nextTickets, quota: nextQuota }, nextNotifs] = await Promise.all([
+      accountTicketApi.listTicketsWithQuota(),
       accountTicketApi.listPersonalNotifications(activeUser),
     ]);
     setTickets(nextTickets);
@@ -121,14 +129,37 @@ export const AccountProvider: React.FC<{
   }, []);
 
   const refreshAll = useCallback(async () => {
+    const cached = accountTicketApi.getCachedSession();
+    if (cached && accountTicketApi.hasStoredSessionToken()) {
+      const [session, ticketBundle, nextNotifs] = await Promise.all([
+        accountTicketApi.getSession(),
+        accountTicketApi.listTicketsWithQuota(),
+        accountTicketApi.listPersonalNotifications(cached),
+      ]);
+      setUser(session);
+      if (session) {
+        void syncSignedInAppIdentity(session);
+        setTickets(ticketBundle.tickets);
+        setQuota(ticketBundle.quota);
+        setPersonalNotifications(nextNotifs);
+      } else {
+        lastSyncedUserIdRef.current = null;
+        setTickets([]);
+        setPersonalNotifications([]);
+        setQuota({ limit: 5, usedToday: 0, remainingToday: 5 });
+      }
+      setLoading(false);
+      return;
+    }
     const session = await accountTicketApi.getSession();
     setUser(session);
     if (session) {
       void syncSignedInAppIdentity(session);
+      await loadUserData(session);
     } else {
       lastSyncedUserIdRef.current = null;
+      await loadUserData(null);
     }
-    await loadUserData(session);
     setLoading(false);
   }, [loadUserData, syncSignedInAppIdentity]);
 
@@ -223,10 +254,7 @@ export const AccountProvider: React.FC<{
   const createTicket = useCallback(async (payload: CreateTicketPayload) => {
     const res = await accountTicketApi.createTicket(payload);
     if (res.ticket) {
-      const [nextTickets, nextQuota] = await Promise.all([
-        accountTicketApi.listTickets(),
-        accountTicketApi.getDailyTicketQuota(),
-      ]);
+      const { tickets: nextTickets, quota: nextQuota } = await accountTicketApi.listTicketsWithQuota();
       setTickets(nextTickets);
       setQuota(nextQuota);
     }
@@ -281,14 +309,30 @@ export const AccountProvider: React.FC<{
     [personalNotifications]
   );
 
-  const openAuthModal = useCallback((initialMode: AccountAuthInitialMode = 'login') => {
-    setAuthModalInitialMode(initialMode);
-    setAuthModalOpen(true);
-  }, []);
+  const unreadTicketCount = useMemo(
+    () => tickets.filter((t) => t.unreadByUser).length,
+    [tickets]
+  );
+
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    const total = user ? unreadTicketCount + unreadPersonalCount : 0;
+    void mouseApi.setTaskbarUnreadBadge(total);
+  }, [user, unreadTicketCount, unreadPersonalCount]);
+
+  const openAuthModal = useCallback(
+    (initialMode: AccountAuthInitialMode = 'login') => {
+      setAuthModalInitialMode(initialMode);
+      setAuthModalOpen(true);
+      onNavigateToLogin?.(initialMode);
+    },
+    [onNavigateToLogin]
+  );
 
   const closeAuthModal = useCallback(() => {
     setAuthModalOpen(false);
-  }, []);
+    onCloseLogin?.();
+  }, [onCloseLogin]);
 
   const openAccountSettings = useCallback(
     (initialTab: AccountSettingsTab = 'settings') => {
@@ -323,6 +367,7 @@ export const AccountProvider: React.FC<{
       quota,
       personalNotifications,
       unreadPersonalCount,
+      unreadTicketCount,
       authModalOpen,
       authModalInitialMode,
       openAuthModal,
@@ -351,6 +396,7 @@ export const AccountProvider: React.FC<{
       quota,
       personalNotifications,
       unreadPersonalCount,
+      unreadTicketCount,
       authModalOpen,
       authModalInitialMode,
       openAuthModal,
